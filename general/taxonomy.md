@@ -1,0 +1,125 @@
+<!-- rule-prefix: TAX -->
+# Taxonomy
+
+The map of the field: what a generator makes, how it behaves, how to judge what it makes, and which families of technique exist. The other pages use the terms defined here.
+
+> Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
+
+## Adopted references
+
+- `9` [Procedural Content Generation in Games, chapter 1: Introduction](https://www.pcgbook.com/chapter01.pdf) (Togelius, Shaker and Nelson, final author version, 2016): the definition of procedural content generation (PCG), the desirable properties of a generator (section 1.5) and the current taxonomy of how generators behave (section 1.6). **Start here.**
+- `9` [Procedural Content Generation for Games: A Survey](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) (Hendrikx, Meijer, Van der Velden and Iosup, ACM Transactions on Multimedia Computing, Communications and Applications 9(1), 2013, authors' copy): the six layers of game content, and the methods used for each layer.
+- `9` [Search-based Procedural Content Generation: A Taxonomy and Survey](https://julian.togelius.com/Togelius2011Searchbased.pdf) (Togelius, Yannakakis, Stanley and Browne, IEEE Transactions on Computational Intelligence and AI in Games 3(3), 2011, author's copy): the original five distinctions, which the textbook later revised, and the case for search guided by an evaluation function.
+- `9` [So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator) (Kate Compton, 2016): how to plan a generator from lists of good and bad properties, the main families of methods, the ways generators fail, and the 10,000 bowls of oatmeal problem.
+- `9` [Analyzing the Expressive Range of a Level Generator](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260) (Smith and Whitehead, PCG Workshop 2010): the original expressive range analysis, which plots 10,000 generated levels on two metrics to show what a generator tends to make.
+- `8` [Practical Procedural Generation for Everyone](https://www.youtube.com/watch?v=WumyfLEa6bU) (Kate Compton, GDC 2017): a catalogue of methods, sorted into additive methods that build up a space of good content and subtractive methods that remove the bad, with their costs.
+- `8` [Procedural Content Generation in Games, chapter 12: Evaluating content generators](https://www.pcgbook.com/chapter12.pdf) (Shaker, Smith and Yannakakis, 2016): expressive range, content metrics and studies with players.
+
+## How it works
+
+The textbook defines PCG as "the algorithmic creation of game content with limited or indirect user input" ([chapter 1](https://www.pcgbook.com/chapter01.pdf)). Three questions place any generator on the map: what it makes, how it behaves, and how good its output is.
+
+### What is generated: the six layers
+
+Hendrikx et al. sort game content into six layers, ordered by complexity, where each layer uses the techniques and content of the layers below it ([survey](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf)). The [content-type pages](../specific/README.md) are grouped by these layers. The survey files levels under game scenarios, as the order in which challenges unfold, and floor plans under game space, as indoor maps. This repository files [dungeons and levels](../specific/dungeons/README.md) under game space.
+
+| Layer, from the bottom | What it is | Examples in the survey | Pages here | Source |
+| --- | --- | --- | --- | --- |
+| 1. Game bits | Elementary units of content, which usually don't engage the player on their own | Textures, sound, vegetation, buildings, behaviour; fire, water, stone and clouds | None yet | [Hendrikx et al., section 2.1](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
+| 2. Game space | The environment the game takes place in, partly filled with game bits that players move among | Indoor maps, outdoor maps, bodies of water | [Terrain](../specific/terrain/README.md), [caves](../specific/caves/README.md), [dungeons and levels](../specific/dungeons/README.md) | [Hendrikx et al., section 2.2](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
+| 3. Game systems | Systems modelled on real complex systems, which make the game more believable | Ecosystems, road networks, urban environments, entity behaviour | None yet | [Hendrikx et al., section 2.3](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
+| 4. Game scenarios | The way and order in which game events unfold, often hidden from the player | Puzzles, storyboards, story, levels | None yet | [Hendrikx et al., section 2.4](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
+| 5. Game design | The rules and goals of the game, and its aesthetic parts, such as a dramatic arc or a graphical theme | System design, world design | None yet | [Hendrikx et al., section 2.5](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
+| 6. Derived content | Content created as a side product of the game world, such as records of what players did | News and broadcasts, leaderboards | None yet | [Hendrikx et al., section 2.6](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
+
+### How a generator behaves: seven axes
+
+Togelius et al. proposed five distinctions in 2011 ([taxonomy and survey](https://julian.togelius.com/Togelius2011Searchbased.pdf)). The textbook revised them into the seven axes below: "random seeds versus parameter vectors" became "degree and dimensions of control", and "generic versus adaptive" and "automatic generation versus mixed authorship" were added ([chapter 1, section 1.6](https://www.pcgbook.com/chapter01.pdf)). The axes are mostly independent, so a generator takes one position on each.
+
+| Axis (the textbook's wording) | One end | Other end | Source |
+| --- | --- | --- | --- |
+| Online versus offline | Online: generated while the player plays, which allows endless variation and content adapted to the player | Offline: generated during development, or before a game session starts | [Textbook, chapter 1](https://www.pcgbook.com/chapter01.pdf), [Togelius et al.](https://julian.togelius.com/Togelius2011Searchbased.pdf) |
+| Necessary versus optional | Necessary: required to complete a level, so it must always be correct | Optional: extra content that can be thrown away or swapped for other content | [Textbook, chapter 1](https://www.pcgbook.com/chapter01.pdf), [Togelius et al.](https://julian.togelius.com/Togelius2011Searchbased.pdf) |
+| Degree and dimensions of control | A random seed is the only control | A set of parameters controls the output along several dimensions | [Textbook, chapter 1](https://www.pcgbook.com/chapter01.pdf) |
+| Generic versus adaptive | Generic: generated without taking the player into account | Adaptive: generated from an analysis of how this player has played | [Textbook, chapter 1](https://www.pcgbook.com/chapter01.pdf) |
+| Stochastic versus deterministic | Stochastic: the same content usually can't be recreated | Deterministic: the same starting point and parameters give the same content again (see [randomness and seeds](randomness.md)) | [Textbook, chapter 1](https://www.pcgbook.com/chapter01.pdf), [Togelius et al.](https://julian.togelius.com/Togelius2011Searchbased.pdf) |
+| Constructive versus generate-and-test | Constructive: generated in one pass | Generate-and-test: generate and test in a loop until a result passes | [Textbook, chapter 1](https://www.pcgbook.com/chapter01.pdf), [Togelius et al.](https://julian.togelius.com/Togelius2011Searchbased.pdf) |
+| Automatic generation versus mixed authorship | Automatic: designers only tune the parameters | Mixed authorship: designers or players take part in the design process | [Textbook, chapter 1](https://www.pcgbook.com/chapter01.pdf) |
+
+A layer and a position on each axis describe a generator well. Take the floors of The Binding of Isaac, as Boris the Brave reconstructs them from a decompilation and from answers by the developers: game space, generated during play, necessary, because the player must reach the boss, and generate-and-test. The floor is grown room by room at random, then checked: it must have the right number of rooms, and the boss room must not touch the start room. If it fails, the generator starts again ([Boris the Brave](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/)).
+
+<div class="demo" data-demo="room-floors" data-step="5" data-steps="1-5" markdown>
+[Interactive demo: rooms on a grid, steps 1 to 5, ending with the check and retry](../demos/room-floors.html#step=5&steps=1-5)
+</div>
+
+The terrain in Joshua Tippetts' cube-world article is constructive and implicit: one function that can be evaluated at any point, with a value that doesn't depend on the points around it. Turbulence shifts a simple gradient, and floating islands appear ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html)). Because no point waits for another, any part of the world can be generated in any order. The [density functions](density-functions.md) page explains the approach.
+
+<div class="demo" data-demo="terrain-pipeline" data-step="4" data-steps="1-4" markdown>
+[Interactive demo: terrain from one function, steps 1 to 4, ending with turbulence](../demos/terrain-pipeline.html#step=4&steps=1-4)
+</div>
+
+### How good it is: properties and measures
+
+The textbook lists five properties that a generator may need, in different amounts for different games ([chapter 1, section 1.5](https://www.pcgbook.com/chapter01.pdf)). Compton adds that variety only counts when players can see it ([So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator)), and Smith and Whitehead show how to measure what a generator tends to make ([expressive range](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260)).
+
+| Property or measure | The question it answers | Source |
+| --- | --- | --- |
+| Speed | How long may generation take? Anything from milliseconds during play to months during development | [Textbook, section 1.5](https://www.pcgbook.com/chapter01.pdf) |
+| Reliability | Does the generator guarantee that its content meets given quality criteria? | [Textbook, section 1.5](https://www.pcgbook.com/chapter01.pdf) |
+| Controllability | Can a person, or an algorithm such as a player-adaptive system, specify aspects of the output? | [Textbook, section 1.5](https://www.pcgbook.com/chapter01.pdf) |
+| Expressivity and diversity | Is the output varied, or all minor variations on one theme? | [Textbook, section 1.5](https://www.pcgbook.com/chapter01.pdf) |
+| Creativity and believability | Does the content look designed, rather than made by a generator? | [Textbook, section 1.5](https://www.pcgbook.com/chapter01.pdf) |
+| Possibility space | What can the generator make at all? Most of it should have the good properties, and little or none the bad ones | [Compton, So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator) |
+| Perceptual uniqueness, not mathematical uniqueness | Will players see the difference? 10,000 bowls of oatmeal can all be mathematically unique and still look like a lot of oatmeal. Perceptual differentiation (this one isn't identical to the last) is the easier bar, perceptual uniqueness (each one is memorable) the harder one | [Compton, So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator) |
+| Expressive range | Which kinds of content does the generator make, how often, and which can't it make? Many samples, scored on a few metrics and plotted, show biases and holes | [Smith and Whitehead, 2010](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260) |
+
+## Techniques
+
+Compton's essay groups methods by how they work: distribution, parametric methods, tile-based methods, grammars, constraint solvers, and agents and simulations ([So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator)). In her GDC 2017 talk she also sorts them into additive methods, which build up content, and subtractive methods, which filter, rank or search it, such as generate-and-test ([Practical Procedural Generation for Everyone](https://www.youtube.com/watch?v=WumyfLEa6bU)). The families below follow the textbook's chapters. Only the first three have their own page so far.
+
+| Technique | What it does | Good for | Source |
+| --- | --- | --- | --- |
+| [Randomness and seeds](randomness.md) | Turns a seed into a repeatable series of decisions | Recreating the same content from the same seed and parameters | [Textbook, chapter 1](https://www.pcgbook.com/chapter01.pdf) |
+| [Noise](noise.md) | Gives smooth, random-looking values at any point, often summed over several scales (fractal noise) | Heightmaps, landscapes and textures | [Textbook, chapter 4](https://www.pcgbook.com/chapter04.pdf) |
+| [Density functions](density-functions.md) | Builds terrain as one function of position, chained from simple modules | Infinite voxel worlds with overhangs, floating islands and caves | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
+| Sampling and Voronoi | Scatters seed points (on a jittered grid, by Poisson disc sampling or with relaxation) and splits the space into cells around them | Region and island maps, with biomes and rivers | [Red Blob Games, Voronoi maps tutorial](https://www.redblobgames.com/x/2022-voronoi-maps-tutorial/) |
+| Cellular automata | Updates every cell again and again from the states of its neighbours | Fast, cave-like levels | [Textbook, chapter 3, section 3.4](https://www.pcgbook.com/chapter03.pdf) |
+| Agents and random walks | Moves one or more agents that dig tunnels and rooms, or shape terrain, as they go | Organic dungeons and caves; landscapes with more control than fractals | [Textbook, chapter 3, section 3.3](https://www.pcgbook.com/chapter03.pdf), [chapter 4, section 4.4](https://www.pcgbook.com/chapter04.pdf) |
+| Grammars and L-systems | Rewrites symbols by rules, then reads the result as geometry or structure | Plants (L-systems), and missions and level structure (graph grammars) | [Textbook, chapter 5](https://www.pcgbook.com/chapter05.pdf) |
+| Constraint solving and Wave Function Collapse | Fills a grid or structure so that every hard constraint holds; Wave Function Collapse does this with arc consistency and a "fewest options first" heuristic | Tile maps whose every neighbourhood must match an example | [Karth and Smith, WaveFunctionCollapse is Constraint Solving in the Wild](https://dl.acm.org/doi/pdf/10.1145/3102071.3110566) |
+| Search-based and evolutionary | Searches a space of candidates, such as with an evolutionary algorithm, scored by an evaluation function | Content with goals you can measure, such as balance or playability | [Textbook, chapter 2](https://www.pcgbook.com/chapter02.pdf) |
+| Simulation | Runs a process over the content, such as wind, rainfall and evaporation | Biomes and rivers that follow from the climate | [Red Blob Games, mapgen4](https://www.redblobgames.com/maps/mapgen4/) |
+| Machine learning | Trains a model on existing content and generates new content from it | Content in the style of an existing set of levels, maps or cards | [Summerville et al., Procedural Content Generation via Machine Learning](https://arxiv.org/abs/1702.00539) |
+
+## Key rules
+
+### Before you choose a technique
+
+- `10` **Make necessary content always correct, and let only optional content fail.** An impassable dungeon, an unplayable rule set or an unbeatable monster is never acceptable when it stops the player from progressing; optional content may be thrown away or swapped. ([Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf), [Textbook, chapter 1](https://www.pcgbook.com/chapter01.pdf))
+- `9` **Write down what the generator must guarantee before you choose a technique.** List the properties that good output has and the deal-breakers it must never have: the deal-breakers are your constraints, and together the two lists decide which methods can work. ([Compton, So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator), [Textbook, chapter 1, section 1.5](https://www.pcgbook.com/chapter01.pdf))
+- `8` **Choose online or offline generation on purpose, and budget for what it costs.** Online generation gives endless and player-adapted variation, but it must be very fast, take a predictable time and give a predictable quality; offline generation runs during development, so it can take far longer. ([Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf), [Textbook, chapter 1](https://www.pcgbook.com/chapter01.pdf))
+
+### Generate and test
+
+- `8` **Put a limit on every generate-and-test loop.** When valid results are rare or the constraints are many, the loop can run forever: cap the tries and keep a fallback, rank candidates instead of only rejecting them, or move to a constraint solver or a more conservative generator. ([Compton, So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator), [Compton, Practical Procedural Generation for Everyone](https://www.youtube.com/watch?v=WumyfLEa6bU), [Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf))
+- `5` **When you can't yet test quality in code, curate seeds.** Generate many results offline, keep the seeds of the good ones, and ship only those; this needs a [deterministic generator](randomness.md). ([Compton, Practical Procedural Generation for Everyone](https://www.youtube.com/watch?v=WumyfLEa6bU))
+
+### Judging the output
+
+- `8` **Aim for perceptual differentiation, not only mathematical uniqueness.** Players must see that each result differs from the last: millions of mathematically unique outputs can still look like the same bowl of oatmeal. ([Compton, So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator), [Textbook, chapter 1, section 1.5](https://www.pcgbook.com/chapter01.pdf))
+- `7` **Measure the expressive range before you ship, and again after you change the generator.** Generate a large batch, score each result on a few metrics and plot them, to find biases and gaps that single samples hide. ([Smith and Whitehead, 2010](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260), [Textbook, chapter 12](https://www.pcgbook.com/chapter12.pdf))
+
+## How to check
+
+- `9` [Expressive range analysis](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260) (Smith and Whitehead, 2010): generate thousands of samples (the paper uses 10,000 levels), score each on two metrics, such as linearity and leniency, and plot a 2D histogram; repeat for each parameter setting and compare the plots. Checks "Measure the expressive range before you ship, and again after you change the generator", and gives evidence for "Aim for perceptual differentiation, not only mathematical uniqueness".
+- `8` [Simulation-based evaluation](https://www.pcgbook.com/chapter02.pdf) (textbook, chapter 2, section 2.4.2): an AI agent plays through each generated piece of content, for example to find a path from the start to the end; run it over many seeds. Checks "Make necessary content always correct, and let only optional content fail".
+
+## Used in
+
+| Example | Where it sits on the map | Source |
+| --- | --- | --- |
+| [The Binding of Isaac](../examples/the-binding-of-isaac/README.md) | Game space generated during play: necessary floors made by generate-and-test, retried until they have the right number of rooms and a boss room away from the start | [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) |
+
+## Tutorials and further reading
+
+The [reading list](reading-list.md) collects the books, explainers, talks, papers and communities of the field.

@@ -1,0 +1,75 @@
+<!-- rule-prefix: CAVE -->
+# Caves
+
+Scope: caves in 2D and 3D, part of the game space layer of the [Hendrikx pyramid](../../general/taxonomy.md): side-view caves under a surface, top-down cave levels, and tunnels and caverns in voxel worlds. It covers noise caves inside a density function, cellular automata, random walks and worm carvers, filling caves with water or lava, and checking that the player can reach them. The ground the caves cut into is in [terrain](../terrain/README.md), and the method of building both as one function of position is in [density functions](../../general/density-functions.md). Room-and-corridor levels are in [dungeons](../dungeons/README.md).
+
+## Adopted references
+
+- `9` [3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) (Joshua Tippetts, Accidental Noise Library, 2011): **start here for noise caves.** Its cave section thresholds a one-octave ridged multifractal, perturbs it, multiplies it into the ground, and makes it grow with depth. Its 3D section intersects two ridged noises to get tunnels.
+- `8` [Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) (RogueBasin): **start here for cave levels on a grid.** A random fill, then repeated smoothing with the 4-5 rule; the isolated cave problem and three fixes: tweaking the rules, flood fill, and blanking a horizontal strip.
+- `7` [Cave](https://minecraft.wiki/w/Cave) (Minecraft Wiki): Minecraft Java Edition's noise caves (cheese, spaghetti and noodle caves, and noise pillars), its carver caves, and the aquifers that fill caves with water, lava or air, with the history since the 1.17 snapshots.
+- `6` [Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation) (RogueBasin): the drunkard's walk, which carves a level that is always fully connected.
+
+## How it works
+
+A noise cave is a place where a second field says "open" inside ground that is otherwise solid. Tippetts uses a ridged multifractal with a single octave: its ridges form thin, winding lines, and a threshold on it gives 2D tunnels. He multiplies this 0-or-1 mask into the ground, so the caves only remove rock. Near the surface such caves cut large holes, so he multiplies the cave shape by the cached terrain function, which grows with depth: entrances stay small and open into large caverns further down.
+
+<div class="demo" data-demo="terrain-pipeline" data-step="7" data-steps="7-8" markdown>
+[Interactive demo: terrain from one function, steps 7 to 8](../../demos/terrain-pipeline.html#step=7&steps=7-8)
+</div>
+
+In 3D, the same single ridged noise carves curved shells instead of tunnels. Tippetts' fix is two ridged noises with different seeds, each thresholded, and multiplied together, so that a cave opens only where both are open: along the lines where the two shells cross. Minecraft Java Edition has used noise caves since 1.18 as part of its base terrain: large cheese caves where the noise is high, long spaghetti caves and thin noodle caves along the edges between high and low noise, and stone pillars inside them. Carver caves are added afterwards as features, and aquifers decide what fills each open block ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave)).
+
+Cellular automata and walkers work on a grid and look at neighbours, so they are explicit methods. A cellular automaton starts from random walls (about 45 percent) and repeatedly makes each cell more like its neighbours, which leaves smooth cave shapes but often isolated pockets. A random walk carves a path cell by cell, so everything it opens is connected. Worm carvers, often called "Perlin worms", move a sphere along a path that noise steers, and carve a long tunnel where it passes. Minecraft's carver caves work this way ([Zucconi, The World Generation of Minecraft](https://www.alanzucconi.com/2022/06/05/minecraft-world-generation/)).
+
+## Techniques
+
+| Technique | What it does | Good for | Source |
+| --- | --- | --- | --- |
+| Thresholded ridged noise | Opens space where a one-octave ridged multifractal is above a threshold | 2D tunnels inside density terrain | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
+| Two intersecting ridged noises | Opens space only where two independent ridged noises are both above their thresholds | 3D tunnels that are not sheets | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
+| Depth attenuation | Multiplies the cave field by a value that grows with depth | Small entrances and large caverns deep down | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
+| Cheese, spaghetti and noodle caves | Open large pockets where 3D noise is high, and tunnels along the edges between high and low noise | Varied caves computed with the base terrain | [Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave), [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation) |
+| Cellular automata | Fills a grid at random, then smooths it: a cell becomes wall when at least 5 cells of its 3×3 area are walls | Natural-looking cave levels on a bounded grid | [RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) |
+| Random walk (drunkard's walk) | A walker moves at random and turns every cell it visits into floor | Levels that must be fully connected | [RogueBasin, Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation) |
+| Worm carvers ("Perlin worms") | A sphere moves in gently changing directions and carves a tunnel along its path | Long tunnels with branches and rooms | [Zucconi, The World Generation of Minecraft](https://www.alanzucconi.com/2022/06/05/minecraft-world-generation/), [Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave), [libnoise, Perlin worms](https://libnoise.sourceforge.net/examples/worms/index.html) |
+| Aquifers | Decide for each open block whether it holds water, lava or air, and put stone between fluids at different levels | Underground lakes and lava pools without fluid leaking between them | [Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave) |
+| Flood fill | Marks every cell that can be reached from a start cell | Finding isolated pockets and checking reachability | [Red Blob Games, Introduction to A*](https://www.redblobgames.com/pathfinding/a-star/introduction.html), [RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) |
+
+## Key rules
+
+### Shape
+
+- `6` **Compute caves as a separate mask and apply it to the finished ground, for example by multiplying the ground with a 0-or-1 cave field, so that the caves only remove rock.** Cave settings can then be tuned without moving the surface. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+- `6` **Scale cave size with depth, so that entrances near the surface stay small and caverns open up deeper down.** Without this, caves cut large holes out of the surface. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+- `6` **In 3D, open tunnels only where two independent ridged noises both pass their thresholds; one ridged noise carves curved shells.** Give the two noises different seeds. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+- `4` **Perturb cave noise along more than one axis.** Perturbing only along x leaves occasional smooth, unnatural tunnels in the x direction. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+
+### Choosing a method
+
+- `5` **Use noise caves when chunks must be generated independently, and walkers or cellular automata on a bounded area when you need control over connectivity.** Noise caves are computed with the base terrain, point by point; cellular automata need their neighbours, and a single random walk guarantees a connected level. Minecraft combines noise caves with carvers. ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave), [RogueBasin, Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation), [RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels))
+
+### Connectivity
+
+- `8` **Check that every area the player must reach is connected, with a flood fill from the start or the entrance, and fill, connect or regenerate what it does not reach.** Cellular automata often leave isolated pockets, which can block the player's progress. ([RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels), [Red Blob Games, Introduction to A*](https://www.redblobgames.com/pathfinding/a-star/introduction.html))
+- `5` **For natural-looking cave levels, keep the largest connected region, fill in the rest, and regenerate when that region covers too little of the map, instead of joining regions with corridors.** Joined regions tend to look unnatural, and on large maps retrying until there is no isolated region almost never succeeds. ([RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels))
+
+### Filling caves
+
+- `5` **Decide what fills each open space, such as air, water or lava, in its own step after the caves are shaped, and keep solid barriers between bodies of fluid with different levels.** Minecraft's aquifers do this for every non-solid block and add stone rims where two fluid bodies meet. ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave))
+
+## How to check
+
+- `8` [Breadth First Search](https://www.redblobgames.com/pathfinding/a-star/introduction.html) (Red Blob Games): a flood fill from the start marks every reachable cell; compare it with the cells that must be reachable, in a test that runs over many seeds. Checks "Check that every area the player must reach is connected".
+
+## Used in
+
+| Example | How it generates this content | Source |
+| --- | --- | --- |
+| [Minecraft](../../examples/minecraft/README.md) | Java Edition 1.18 and later: cheese, spaghetti and noodle noise caves are part of the base terrain, carver caves and canyons are added afterwards, and aquifers fill caves with water, lava or air | [Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave) |
+| [Terraria](../../examples/terraria/README.md) | Cave passes in a fixed order: Small Holes (some filled with water or lava by depth), Dirt Layer Caves, Rock Layer Caves (larger) and Surface Caves (straight or zigzag tunnels); described from the 1.4.4.9 source | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) |
+
+## Tutorials and further reading
+
+- `6` [The World Generation of Minecraft](https://www.alanzucconi.com/2022/06/05/minecraft-world-generation/) (Alan Zucconi, 2022) (Analysis): Minecraft's carver caves as "Perlin worms", and the 1.18 noise caves as thresholds on 3D noise.
+- `5` [Example: Perlin worms](https://libnoise.sourceforge.net/examples/worms/index.html) (libnoise): animated worms whose segment angles come from noise sampled along a line, the steering idea behind worm carvers.
