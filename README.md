@@ -1,0 +1,153 @@
+# Procedural Generation Guidelines
+
+Everything worth knowing about procedural generation, in one place: techniques, kinds of content, how real games build their worlds, and interactive demos to learn from while you read. Plus AI skills that apply it.
+
+**Read it as a website:** [depuschm.github.io/procedural-generation-guidelines](https://depuschm.github.io/procedural-generation-guidelines/), with search, dark mode, live demos and a link to every rule.
+
+The repo is **reference-first**, like its sister project, the [Architecture Guidelines](https://github.com/depuschm/architecture-guidelines). Where a good explanation already exists (the paper by the inventor of a technique, a developer's talk about their game, an interactive explainer, a free textbook), we link to it and adopt it. We only write our own short rules where nothing suitable exists, where sources disagree, or where a choice has to be made. Every rule we write links to a source.
+
+Every source and every rule has a **score from 1 to 10**, and lists are sorted by it, so the most important entries come first:
+
+| Score | Sources | Rules |
+| --- | --- | --- |
+| 9–10 | Start here | Strongly recommended |
+| 6–8 | Recommended | Recommended |
+| 1–5 | Further reading | Conditional |
+
+[RANKING.md](RANKING.md) explains the criteria, and [SOURCES.md](SOURCES.md) lists every source in one place, ranked, with the date each was last verified.
+
+Every rule also has a **stable ID**, such as `SEED-1`, so reviews, design records and pull requests can cite it. [RULES.md](RULES.md) lists all rules by ID.
+
+## Structure
+
+```
+general/            Foundations and techniques for any generator (taxonomy, seeds, noise, density functions, …)
+specific/<content>  One folder per kind of content, grouped by the layers of the Hendrikx pyramid (terrain, caves, dungeons, …)
+examples/<game>     How real games generate their content, step by step, with the evidence for every claim
+demos/              Interactive demos that the pages embed, each following one contract
+skills/             AI skills (Agent Skills format) that apply these guidelines
+checklists/         One checklist per area, for generator reviews and pull requests (generated)
+docs/decisions/     Architecture decision records for this repository
+RANKING.md          How sources and rules are scored from 1 to 10, and the evidence types for examples
+SOURCES.md          Every linked source, ranked (generated from sources.csv)
+RULES.md            Every rule by ID (generated)
+GLOSSARY.md         Abbreviations and their meanings
+sources.csv         Score and last-verified date of every source
+rules.csv           Registry of rule IDs, including retired ones (never reused)
+.claude-plugin/     Makes this repo installable as a Claude Code plugin and marketplace
+scripts/            Repository checks (citations, scores, IDs, source freshness, demos) and the website build
+zensical.toml       Website configuration, built by scripts/build_site.py
+```
+
+## General guidelines
+
+| Topic | What it covers |
+| --- | --- |
+| [Taxonomy](general/taxonomy.md) | What generators make (the Hendrikx pyramid), how they behave, and how to judge their output |
+| [Randomness and seeds](general/randomness.md) | Seeded generators, hashing by coordinates, determinism across platforms and versions, seeds as a feature |
+| [Noise](general/noise.md) | Value, Perlin, simplex and cellular noise, octaves, ridged noise, domain warping |
+| [Density functions](general/density-functions.md) | Generators that are a function of position, built as a graph of modules, and the passes that must look at neighbours |
+| [Reading list](general/reading-list.md) | Books, interactive explainers, talks, papers and communities |
+
+## Content types
+
+| Layer | Content | Main adopted source |
+| --- | --- | --- |
+| Game space | [Terrain](specific/terrain/README.md) | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) |
+| Game space | [Caves](specific/caves/README.md) | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
+| Game space | [Dungeons and levels](specific/dungeons/README.md) | [Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) and [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) |
+
+To add a content type, copy [`specific/_template`](specific/_template/README.md) and follow [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Examples
+
+How real games generate their content, step by step. Every claim names its evidence: the developers' own words, official data, a wiki, an analysis, or only observation.
+
+| Game | What it shows |
+| --- | --- |
+| [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |
+| [Terraria](examples/terraria/README.md) | A finite side-view world built by a long, ordered list of generation passes |
+| [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
+| [The Binding of Isaac](examples/the-binding-of-isaac/README.md) | Floors grown room by room on a small grid, with hand-made rooms placed afterwards |
+
+To add an example, copy [`examples/_template`](examples/_template/README.md).
+
+## Demos
+
+Interactive demos that explain one generator step by step. The pages embed them right where the text needs them, and one demo can appear at different steps on different pages. Every demo is deterministic: the seed and the settings are in the address, so a link reproduces exactly what you saw.
+
+| Demo | What you can try |
+| --- | --- |
+| [Terrain from one function](demos/terrain-pipeline.html) | Build side-view terrain from a gradient, noise and thresholds, carve caves, then see what needs a second pass |
+| [Rooms on a grid](demos/room-floors.html) | Grow a dungeon floor room by room, then place the boss, a hidden room and the special rooms |
+
+[demos/README.md](demos/README.md) describes the demo contract that every demo follows.
+
+## Checklists
+
+Every rule of an area in one list, grouped by level and sorted by score, with the tests that can check each rule automatically. Paste one into a generator design review or a pull request:
+
+[General](checklists/general.md) · [Terrain](checklists/terrain.md) · [Caves](checklists/caves.md) · [Dungeons and levels](checklists/dungeons.md)
+
+## AI skills
+
+The [`skills/`](skills) folder uses the [Agent Skills](https://agentskills.io/specification) format (a folder with a `SKILL.md`), which Claude Code and other agent tools can load.
+
+| Skill | Use it to |
+| --- | --- |
+| [`ask-guidelines`](skills/ask-guidelines/SKILL.md) | Answer "which technique fits?", "how do I seed this?" or "how does Minecraft do it?" with the relevant rules by ID, score and source, the evidence behind claims about games, and the demo to try |
+
+More skills are planned: reviewing a generator's code against the rules, recording the design of a generator, drawing its pipeline, and measuring its expressive range.
+
+Maintainers also get two project skills: [`add-guideline`](.claude/skills/add-guideline/SKILL.md) adds guidelines and examples the reference-first way, and [`reverify-sources`](.claude/skills/reverify-sources/SKILL.md) re-checks stale or retired sources.
+
+### Install in Claude Code
+
+The repo is a [Claude Code plugin](https://code.claude.com/docs/en/plugins) and its own marketplace:
+
+```bash
+claude plugin marketplace add depuschm/procedural-generation-guidelines
+```
+
+```bash
+claude plugin install procedural-generation-guidelines@procedural-generation-guidelines
+```
+
+The skills then run as `/procedural-generation-guidelines:ask-guidelines`. Claude also loads them on its own when a request matches.
+
+The plugin has no fixed version, so every commit to `main` is a new release. To receive updates automatically, open `/plugin`, go to **Marketplaces**, select `procedural-generation-guidelines` and choose **Enable auto-update**. Otherwise, update by hand with `claude plugin update procedural-generation-guidelines@procedural-generation-guidelines`.
+
+### Use with other agents
+
+Tools that read [`AGENTS.md`](AGENTS.md) or support Agent Skills can use the `skills/` folders directly. The skills find the guideline files relative to their own location, so keep the repo layout intact.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). The short version:
+
+1. **Reference first.** Link to an existing source before writing a new rule.
+2. **Every rule has a source.** Each list item and table row in `general/`, `specific/` and `examples/` must contain a link. CI enforces this with [`scripts/check_citations.py`](scripts/check_citations.py).
+3. **Every entry has a score.** Score sources in `sources.csv` and rules inline, following [RANKING.md](RANKING.md). Then run `python3 scripts/rank.py fix`, which also gives new rules their ID, sorts the lists and updates SOURCES.md and RULES.md.
+4. **Examples describe, with evidence.** Example pages have no rules, and every claim about a game names its evidence and version ([ADR-0006](docs/decisions/0006-examples-describe-and-have-no-rules.md)).
+5. **Demos follow the contract.** Deterministic, with the state in the address, and checked by `npm test` ([ADR-0007](docs/decisions/0007-interactive-demos-in-the-repository.md)).
+6. **Links must work and stay current.** CI runs [lychee](https://lychee.cli.rs/) and [`scripts/verify_sources.py`](scripts/verify_sources.py) on every push and once a week.
+
+### Automation
+
+| What runs | When | Where |
+| --- | --- | --- |
+| Citation, score and rule ID checks, and plugin validation | Every push and pull request | [`checks.yml`](.github/workflows/checks.yml) |
+| Demo contract tests in Chromium | Every push and pull request | [`checks.yml`](.github/workflows/checks.yml) |
+| Workflow security audit with [zizmor](https://docs.zizmor.sh/) | Every push and pull request | [`checks.yml`](.github/workflows/checks.yml) |
+| Link check and retired-page detection | Every push and pull request, and weekly | [`checks.yml`](.github/workflows/checks.yml) |
+| Sources not verified for a year fail the weekly run, and a failed weekly run opens (or updates) an issue | Weekly | [`checks.yml`](.github/workflows/checks.yml) |
+| Website build in strict mode (broken links fail it), deployed to GitHub Pages | Pull requests build it, pushes to `main` deploy it | [`site.yml`](.github/workflows/site.yml) |
+| Update pull requests for GitHub Actions, the site generator and Playwright | Weekly | [`dependabot.yml`](.github/dependabot.yml) |
+
+Issue templates cover suggesting a source, disputing a score, reporting an outdated source and requesting a content type, example or demo. The decisions behind how this repository works are recorded in [docs/decisions](docs/decisions/README.md).
+
+## License
+
+- **Guideline content and documentation** (`general/`, `specific/`, `examples/` and the Markdown files at the root) is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE).
+- **Code, demos and AI skills** (`scripts/`, `demos/`, `skills/`, `.claude/`, `.claude-plugin/`, `.github/` and config files) are licensed under the [MIT License](LICENSE-CODE).
+- Linked third-party sources keep their own licenses. This repository links to them and summarises them. It doesn't copy them. Games named here are the property of their owners; the example pages describe their techniques for learning, and the demos are original implementations of published techniques.

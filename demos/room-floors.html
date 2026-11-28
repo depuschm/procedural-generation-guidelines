@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A dungeon floor from rooms on a grid, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 600px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .fails { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fails figure { margin: 0; width: 84px; }
+  .fails canvas { width: 84px; height: auto; display: block; border: 1px solid var(--border); border-radius: 4px; }
+  .fails figcaption { font-size: .72rem; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 data-full-only>A dungeon floor from rooms on a grid, step by step</h1>
+  <p class="lede" data-full-only>
+    Many roguelikes build each floor as a handful of same-sized rooms on a small grid: a start, some corridors of rooms,
+    and a boss at the far end. This page grows one such floor, one rule at a time. Click through the steps, move the sliders and change the seed.
+    The method follows Boris the Brave's write-up,
+    <a href="https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/">Dungeon Generation in Binding of Isaac</a>.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="600" height="536" role="img" aria-label="Generated dungeon floor"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this floor</button>
+  </div>
+
+  <div class="controls">
+    <label>Seed
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label>Level (deeper floors want more rooms) <output id="levelOut"></output>
+      <input type="range" id="level" min="1" max="10" step="1">
+    </label>
+    <label data-full-only>Chance to give up on a neighbour <output id="giveupOut"></output>
+      <input type="range" id="giveup" min="0.1" max="0.9" step="0.05">
+    </label>
+    <label data-full-only>Filled neighbours a new room may touch <output id="maxnOut"></output>
+      <input type="range" id="maxn" min="1" max="2" step="1">
+    </label>
+    <label id="playLabel">Growth replay (step 3 only) <output id="playOut"></output>
+      <input type="range" id="play" min="0" max="100" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> Show the inside (queue, rejected cells, distances)</label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why does this never make a loop?</strong> A new room is only allowed where it would touch exactly one existing room: the one that added it.
+    So every room has one way back to the start, and the floor is a tree of corridors. Set the neighbour slider to 2 to see what the rule was holding back.
+    The article's values are a 50% give-up chance and at most 1 filled neighbour.
+  </div>
+
+  <h2 data-full-only>Same step, twelve seeds</h2>
+  <p class="lede" data-full-only>A generator is only as good as its variety. Do these look different, or like twelve bowls of the same oatmeal? Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: Boris the Brave, <a href="https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/" target="_blank" rel="noopener">Dungeon Generation in Binding of Isaac</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="room-floors.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    Prototype demo for <em>procedural-generation-guidelines</em>. Technique: Boris the Brave,
+    <a href="https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/">Dungeon Generation in Binding of Isaac</a> (2020),
+    which describes the floor layout of the original game by Florian Himsl and Edmund McMillen, and was written with answers from Himsl and from Simon Parzer.
+    The developer's own description: Florian Himsl, <a href="https://www.youtube.com/watch?v=1-HIA6-LBJc">Binding of Isaac: Room Generation Explained!</a> (video). This page is a technique demo with generic shapes, not a recreation of the game.
+    Simplifications: single-cell rooms only, no double-sized floors, a boss, a reward room and a shop on every floor plus one optional room, and room contents are not generated.
+    Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact floor.
+    See also the first demo, <a href="terrain-pipeline.html">Terrain from one function, step by step</a>.
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// ---------------------------------------------------------------------------
+// The grid. Cells are numbered as in the article: tens digit = row (0-7),
+// units digit = column (1-9; column 0 is never used). Moving is +10, -10, +1, -1.
+// ---------------------------------------------------------------------------
+const COLS = 9, ROWS = 8, START = 35;
+const DIRS = [10, -10, 1, -1];
+const DIR_NAME = { "10": "below", "-10": "above", "1": "right", "-1": "left" };
+const MAX_ATTEMPTS = 2000;
+const SPECIAL_END_ROOMS = 3;           // boss, reward and shop each need their own dead end
+const pad2 = n => String(n).padStart(2, "0");
+
+// Is `to` a real cell one step from `from`? (The original relies on the empty column instead.)
+function onGrid(from, to) {
+  if (to < 1 || to > 79) return false;
+  const x = to % 10;
+  if (x < 1 || x > COLS) return false;
+  return Math.abs((from % 10) - x) <= 1;
+}
+function neighbours(c) { return DIRS.map(d => c + d).filter(n => onGrid(c, n)); }
+function filledNeighbours(floor, c) { let n = 0; for (const m of neighbours(c)) if (floor[m]) n++; return n; }
+
+// One attempt at a floorplan: breadth-first growth from the start room.
+function growFloor(rand, target, P) {
+  const floor = new Uint8Array(80);
+  const parent = new Int8Array(80).fill(-1);
+  const order = [START], queue = [START], events = [], ends = [];
+  floor[START] = 1;
+  let qi = 0, reseeds = 0;
+  for (;;) {
+    while (qi < queue.length) {
+      const c = queue[qi++];
+      const ev = { cell: c, tries: [], reseed: reseeds > 0 && c === START };
+      let added = 0;
+      for (const d of DIRS) {
+        const n = c + d;
+        if (!onGrid(c, n)) { ev.tries.push({ to: n, d, r: "edge" }); continue; }
+        let r;
+        if (floor[n]) r = "taken";                                       // already a room
+        else if (filledNeighbours(floor, n) > P.maxn) r = "crowded";     // would join two corridors
+        else if (order.length >= target) r = "full";                     // room budget is spent
+        else if (rand() < P.giveup) r = "chance";                        // coin flip
+        else { r = "added"; floor[n] = 1; parent[n] = c; order.push(n); queue.push(n); added++; }
+        ev.tries.push({ to: n, d, r });
+      }
+      if (!added && c !== START) { ends.push(c); ev.end = true; }
+      ev.countAfter = order.length; ev.qi = qi; ev.qlen = queue.length;
+      events.push(ev);
+    }
+    // Big floors: put the start room back in the queue to encourage more growth.
+    if (target > 16 && order.length < target && reseeds < 3) { reseeds++; queue.push(START); } else break;
+  }
+  return { floor, parent, order, queue, events, ends, reseeds };
+}
+
+function pickHidden(rand, floor, endSet, boss) {
+  for (let e = 0; e < 900; e++) {
+    const x = 1 + Math.floor(rand() * COLS), y = Math.floor(rand() * ROWS);
+    const c = y * 10 + x;
+    const tier = e < 300 ? 0 : e < 600 ? 1 : 2;
+    if (hiddenOk(floor, endSet, boss, c, tier)) return { cell: c, tries: e + 1, tier };
+  }
+  return null;
+}
+// Tier 0: touches 3+ rooms and no dead end. Tier 1: 2+ rooms. Tier 2: any room, only the boss is off limits.
+function hiddenOk(floor, endSet, boss, c, tier) {
+  if (floor[c]) return false;
+  const ns = neighbours(c);
+  const count = ns.filter(n => floor[n]).length;
+  if (tier === 2) return count >= 1 && !ns.includes(boss);
+  if (ns.some(n => endSet.has(n))) return false;
+  return count >= (tier === 0 ? 3 : 2);
+}
+
+const genCache = new Map();
+function generate(P) {
+  const key = [P.seed, P.level, P.giveup, P.maxn].join("|");
+  let G = genCache.get(key);
+  if (G) return G;
+
+  const rand = mulberry32(hashString(P.seed + "/rooms"));
+  const roll = Math.floor(rand() * 2);                               // random(2): 0 or 1
+  const target = Math.floor(roll + 5 + P.level * 2.6);
+  const fails = [];
+  let attempts = 0, A = null, ok = false, special = null;
+
+  while (attempts < MAX_ATTEMPTS && !ok) {
+    attempts++;
+    A = growFloor(rand, target, P);
+    let why = "";
+    const boss = A.ends[A.ends.length - 1];
+    if (A.order.length !== target) why = "only " + A.order.length + " of " + target + " rooms";
+    else if (neighbours(START).includes(boss)) why = "boss would touch the start";
+    else if (A.ends.length < SPECIAL_END_ROOMS) why = "only " + A.ends.length + " dead end" + (A.ends.length === 1 ? "" : "s");
+    else {
+      // Special rooms, in the article's order: boss, hidden room, then the rest on random dead ends.
+      const free = A.ends.slice();
+      free.pop();
+      const endSet = new Set(A.ends);
+      const hidden = pickHidden(rand, A.floor, endSet, boss);
+      if (!hidden) why = "no spot for the hidden room";
+      else {
+        const take = () => free.splice(Math.floor(rand() * free.length), 1)[0];
+        const reward = take(), shop = take();
+        const optional = rand() < 1 / 7 && free.length ? take() : -1;   // an optional room, 1 time in 7
+        special = { boss, hidden, reward, shop, optional };
+        ok = true;
+      }
+    }
+    if (!ok && fails.length < 8) fails.push({ floor: A.floor, why, n: attempts });
+  }
+
+  G = { ...A, target, roll, attempts, ok, fails, special: ok ? special : null };
+  if (ok) {
+    G.floor = A.floor.slice();
+    G.floor[special.hidden.cell] = 2;
+    const endSet = new Set(A.ends);
+    G.candidates = [];
+    for (let c = 1; c < 80; c++) if (c % 10 && hiddenOk(A.floor, endSet, special.boss, c, special.hidden.tier)) G.candidates.push(c);
+  }
+  // Distance from the start, counted in rooms (breadth-first search).
+  G.dist = new Int16Array(80).fill(-1);
+  G.dist[START] = 0;
+  const bfs = [START];
+  for (let i = 0; i < bfs.length; i++) for (const n of neighbours(bfs[i])) {
+    if (A.floor[n] === 1 && G.dist[n] < 0) { G.dist[n] = G.dist[bfs[i]] + 1; bfs.push(n); }
+  }
+  if (genCache.size > 200) genCache.clear();
+  genCache.set(key, G);
+  return G;
+}
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Grid", "A small grid and one start room",
+   "The floor is a grid 9 cells wide and 8 tall, and each cell will hold one room or stay empty. Cells are numbered so the tens digit is the row and the units digit is the column: add or subtract 10 to move down or up, 1 to move right or left. The start room goes in cell 35, near the middle. A deeper level asks for more rooms: random(2) + 5 + level × 2.6."],
+  ["First rooms", "Ask the four neighbours",
+   "Put the start room in a queue, take it out again and look at each of its four neighbour cells. Skip a cell if it already has a room, if it already touches more than one room, if the floor has enough rooms, or if a coin flip says no. Otherwise it becomes a room and joins the back of the queue. Turn on “Show the inside” to see which rule stopped each cell."],
+  ["Grow", "Repeat until the queue is empty",
+   "Keep taking rooms from the front of the queue: new rooms wait at the back, so the floor spreads outward from the start one ring at a time (a breadth-first search). The “more than one neighbour” rule keeps corridors from touching, so there are no loops. Drag “Growth replay” to watch it happen. For floors of more than 16 rooms the start room is put back in the queue to push out more branches."],
+  ["Dead ends", "Remember the dead ends",
+   "A room that added no neighbours when its turn came is a dead end. The generator writes these down in the order it finds them. Dead ends are valuable: a room with one door is the natural place for something special, because you only go there on purpose."],
+  ["Check", "Check the floor, or throw it away",
+   "Growth is random, so it can stop early. The floor is kept only if it has exactly the number of rooms asked for and the future boss room (the last dead end) does not touch the start; otherwise the generator starts again from an empty grid. Retrying is far simpler than repairing, and each try is cheap. The side panel shows the tries that were thrown away."],
+  ["Boss", "The boss goes in the last dead end",
+   "Take the last dead end on the list for the boss room. The floor grew outward ring by ring, so the last dead end found is one of the rooms furthest from the start, and no path-finding is needed. On big floors, where the start is put back in the queue, it can fall a little short of the very furthest. Turn on “Show the inside” to check the distances."],
+  ["Hidden room", "Wedge in a hidden room",
+   "The hidden room breaks the neighbour rule on purpose. Pick random empty cells until one touches at least three rooms and no dead end. After 300 misses, two rooms are enough; after 600, almost any cell beside a room will do. So a hidden room is always found, and it usually sits in a busy corner where it makes a shortcut."],
+  ["Special rooms", "Hand out the other dead ends",
+   "Every other special room takes a dead end picked at random. A reward room and a shop appear on every floor. Other rooms are optional: the article's example of such a room appears 1 time in 7, so this demo places one optional room at those odds. Dead ends that are left over stay ordinary rooms."],
+  ["Doors", "Doors need no planning",
+   "Every pair of rooms that share a wall gets a door in the middle of that wall, and every room is designed to work with doors on any side. So the layout never has to check whether rooms fit together. Only now would a real game choose what is inside each room, from pools sorted by difficulty: layout first, contents second."],
+];
+const S = { GRID: 0, FIRST: 1, GROW: 2, ENDS: 3, CHECK: 4, BOSS: 5, HIDDEN: 6, SPECIAL: 7, DOORS: 8 };
+
+const DEFAULTS = { seed: "cellar", step: 9, level: 2, giveup: 0.5, maxn: 1, play: 100, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// What is visible at this step: a view of the finished generation.
+function viewOf(G, P) {
+  const s = P.step, n = G.events.length;
+  const k = s === S.GRID ? 0 : s === S.FIRST ? Math.min(1, n) : s === S.GROW ? Math.round(P.play / 100 * n) : n;
+  const V = { k, kind: new Array(80).fill(null), rejects: new Map(), queued: [], current: -1, ends: new Set(), doors: s >= S.DOORS };
+  const rooms = k === 0 ? 1 : G.events[k - 1].countAfter;
+  for (let i = 0; i < rooms; i++) V.kind[G.order[i]] = "room";
+  V.kind[START] = "start";
+  V.rooms = rooms;
+  for (let i = 0; i < k; i++) {
+    const ev = G.events[i];
+    if (ev.end && s >= S.GROW) V.ends.add(ev.cell);
+    for (const t of ev.tries) if (t.r === "crowded" || t.r === "full" || t.r === "chance") {
+      if (!V.rejects.has(t.to)) V.rejects.set(t.to, new Set());
+      V.rejects.get(t.to).add(t.r);
+    }
+  }
+  for (const c of V.rejects.keys()) if (V.kind[c]) V.rejects.delete(c);   // it became a room later
+  if (s <= S.GROW) {
+    V.queued = k === 0 ? [START] : G.queue.slice(G.events[k - 1].qi, G.events[k - 1].qlen);
+    if (k > 0) V.current = G.events[k - 1].cell;
+  }
+  const sp = G.special;
+  if (sp) {
+    if (s >= S.BOSS) V.kind[sp.boss] = "boss";
+    if (s >= S.HIDDEN) V.kind[sp.hidden.cell] = "hidden";
+    if (s >= S.SPECIAL) { V.kind[sp.reward] = "reward"; V.kind[sp.shop] = "shop"; if (sp.optional >= 0) V.kind[sp.optional] = "optional"; }
+  }
+  return V;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: plain rectangles and simple shapes.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", cell: "#ebe7dd", grid: "#d5d0c3", text: "#5f6670", ink: "#1f2328", link: "#6b5d49",
+    room: "#cdbb9d", start: "#5aa469", boss: "#c4473d", hidden: "#6d5a9c", reward: "#e2b33c", shop: "#3f88c5", optional: "#2a9d8f",
+    edge: "#5c4f3d", end: "#1f2328", current: "#d9480f", crowded: "#c4473d", chance: "#5f6670", full: "#b7791f", cand: "#6d5a9c",
+  },
+  dark: {
+    bg: "#1a1c22", cell: "#20232b", grid: "#343944", text: "#a2a9b3", ink: "#f1f3f5", link: "#b9a98c",
+    room: "#8b7b62", start: "#4f9a60", boss: "#c9544a", hidden: "#8672b8", reward: "#d9aa35", shop: "#4a90cc", optional: "#2fa597",
+    edge: "#d7c9ad", end: "#f1f3f5", current: "#ff922b", crowded: "#f0766c", chance: "#a2a9b3", full: "#e0a84a", cand: "#b3a3dd",
+  },
+};
+const palette = () => PALETTES[state.theme || (darkQuery.matches ? "dark" : "light")];
+const ICON_INK = { start: "#fff", boss: "#fff", hidden: "#fff", reward: "#3b2c00", shop: "#fff", optional: "#fff" };
+
+function icon(ctx, kind, cx, cy, r, ink) {
+  ctx.save();
+  ctx.fillStyle = ink; ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1.5, r * 0.28); ctx.lineJoin = "round";
+  ctx.beginPath();
+  if (kind === "start") {                       // a ring with a dot: "you are here"
+    ctx.arc(cx, cy, r * 0.85, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.32, 0, Math.PI * 2); ctx.fill();
+  } else if (kind === "boss") {                 // a crown
+    const pts = [[-1, 0.7], [-1, -0.5], [-0.45, 0.05], [0, -0.8], [0.45, 0.05], [1, -0.5], [1, 0.7]];
+    pts.forEach(([x, y], i) => i ? ctx.lineTo(cx + x * r, cy + y * r) : ctx.moveTo(cx + x * r, cy + y * r));
+    ctx.closePath(); ctx.fill();
+  } else if (kind === "reward") {               // a star
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r * 1.05;
+      const x = cx + Math.cos(a) * q, y = cy + Math.sin(a) * q;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath(); ctx.fill();
+  } else if (kind === "shop") {                 // a coin
+    ctx.arc(cx, cy, r * 0.85, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillRect(cx - r * 0.14, cy - r * 0.45, r * 0.28, r * 0.9);
+  } else if (kind === "hidden") {               // a keyhole
+    ctx.arc(cx, cy - r * 0.3, r * 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.3); ctx.lineTo(cx + r * 0.45, cy + r * 0.9); ctx.lineTo(cx - r * 0.45, cy + r * 0.9); ctx.closePath(); ctx.fill();
+  } else if (kind === "optional") {             // a plus
+    ctx.fillRect(cx - r * 0.2, cy - r * 0.9, r * 0.4, r * 1.8);
+    ctx.fillRect(cx - r * 0.9, cy - r * 0.2, r * 1.8, r * 0.4);
+  }
+  ctx.restore();
+}
+
+// Marks for a cell that was turned down. Shape and colour both differ.
+function rejectMark(ctx, reason, cx, cy, r, pal) {
+  ctx.save();
+  ctx.strokeStyle = pal[reason]; ctx.fillStyle = pal[reason]; ctx.lineWidth = Math.max(1.5, r * 0.45); ctx.lineCap = "round";
+  ctx.beginPath();
+  if (reason === "crowded") { ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r); ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r); ctx.stroke(); }
+  else if (reason === "chance") { ctx.arc(cx, cy, r * 0.9, 0, Math.PI * 2); ctx.stroke(); }
+  else { ctx.fillRect(cx - r, cy - r, r * 2, r * 2); }
+  ctx.restore();
+}
+
+function roomRect(ctx, x, y, cell, kind, pal, opt = {}) {
+  const g = Math.max(1, Math.round(cell * 0.1)), w = cell - 2 * g;
+  ctx.fillStyle = pal[kind];
+  ctx.fillRect(x + g, y + g, w, w);
+  ctx.lineWidth = Math.max(1, cell / 32); ctx.strokeStyle = pal.edge;
+  ctx.strokeRect(x + g + 0.5, y + g + 0.5, w - 1, w - 1);
+  if (opt.end) {                                // dead end: a heavy double border
+    const lw = Math.max(1.5, cell / 16);
+    ctx.lineWidth = lw; ctx.strokeStyle = pal.end;
+    ctx.strokeRect(x + g + lw / 2, y + g + lw / 2, w - lw, w - lw);
+  }
+  if (opt.current) {
+    const lw = Math.max(2, cell / 12);
+    ctx.lineWidth = lw; ctx.strokeStyle = pal.current; ctx.setLineDash([lw * 2, lw]);
+    ctx.strokeRect(x + g - lw, y + g - lw, w + 2 * lw, w + 2 * lw);
+    ctx.setLineDash([]);
+  }
+}
+
+function draw(canvas, P, cell, inside, mini) {
+  const G = generate(P), V = viewOf(G, P), pal = palette(), s = P.step;
+  const pad = mini ? 4 : 12;
+  canvas.width = COLS * cell + 2 * pad; canvas.height = ROWS * cell + 2 * pad;
+  const ctx = canvas.getContext("2d");
+  const px = c => pad + (c % 10 - 1) * cell, py = c => pad + Math.floor(c / 10) * cell;
+  const cells = [];
+  for (let y = 0; y < ROWS; y++) for (let x = 1; x <= COLS; x++) cells.push(y * 10 + x);
+
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = pal.cell; ctx.fillRect(pad, pad, COLS * cell, ROWS * cell);
+  ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x <= COLS; x++) { ctx.moveTo(pad + x * cell + 0.5, pad); ctx.lineTo(pad + x * cell + 0.5, pad + ROWS * cell); }
+  for (let y = 0; y <= ROWS; y++) { ctx.moveTo(pad, pad + y * cell + 0.5); ctx.lineTo(pad + COLS * cell, pad + y * cell + 0.5); }
+  ctx.stroke();
+
+  // Connections: thin "who added whom" links for the inside view, chunky doors in the last step.
+  const bridge = (a, b, thick, colour, dashed) => {
+    const ax = px(a) + cell / 2, ay = py(a) + cell / 2, bx = px(b) + cell / 2, by = py(b) + cell / 2;
+    const mx = (ax + bx) / 2, my = (ay + by) / 2, len = cell * 0.28;
+    ctx.fillStyle = colour;
+    if (dashed) {
+      for (const o of [-1, 1]) {
+        if (ax === bx) ctx.fillRect(mx - thick / 2 + o * thick * 0.5 - thick * 0.15, my - len / 2, thick * 0.3, len);
+        else ctx.fillRect(mx - len / 2, my - thick / 2 + o * thick * 0.5 - thick * 0.15, len, thick * 0.3);
+      }
+    } else if (ax === bx) ctx.fillRect(mx - thick / 2, my - len / 2, thick, len);
+    else ctx.fillRect(mx - len / 2, my - thick / 2, len, thick);
+  };
+  if (V.doors) {
+    for (const c of cells) if (V.kind[c]) for (const d of [1, 10]) {
+      const n = c + d;
+      if (onGrid(c, n) && V.kind[n]) bridge(c, n, cell * 0.3, pal.link, V.kind[c] === "hidden" || V.kind[n] === "hidden");
+    }
+  } else if (inside) {
+    for (const c of cells) if (V.kind[c] && G.parent[c] >= 0) bridge(c, G.parent[c], Math.max(2, cell * 0.08), pal.link, false);
+  }
+
+  for (const c of cells) {
+    const kind = V.kind[c];
+    if (!kind) continue;
+    const x = px(c), y = py(c);
+    roomRect(ctx, x, y, cell, kind, pal, { end: V.ends.has(c), current: c === V.current });
+    if (kind !== "room") {
+      const numbered = inside && !mini;
+      icon(ctx, kind, x + cell / 2, y + cell / 2 - (numbered && kind !== "start" ? cell * 0.08 : 0), cell * (numbered ? 0.19 : 0.24), ICON_INK[kind]);
+    }
+  }
+
+  // Hidden-room candidates (inside view, hidden-room step).
+  if (inside && s === S.HIDDEN && G.candidates) {
+    ctx.strokeStyle = pal.cand; ctx.lineWidth = Math.max(1.5, cell / 24); ctx.setLineDash([cell / 8, cell / 10]);
+    for (const c of G.candidates) ctx.strokeRect(px(c) + cell * 0.04, py(c) + cell * 0.04, cell * 0.92, cell * 0.92);
+    ctx.setLineDash([]);
+  }
+
+  if (inside) {
+    // Rejected cells.
+    if (s === S.FIRST || s === S.GROW) for (const [c, set] of V.rejects) {
+      const list = ["crowded", "full", "chance"].filter(r => set.has(r));
+      const r = cell * 0.09, gap = r * 3.2, x0 = px(c) + cell / 2 - (list.length - 1) * gap / 2;
+      list.forEach((reason, i) => rejectMark(ctx, reason, x0 + i * gap, py(c) + cell * 0.56, r, pal));
+    }
+    if (!mini) {
+      ctx.textBaseline = "alphabetic";
+      // Queue marks: a small triangle on rooms still waiting for their turn.
+      if (s <= S.GROW) for (const c of V.queued) {
+        const x = px(c) + cell * 0.8, y = py(c) + cell * 0.2, r = cell * 0.07;
+        ctx.fillStyle = pal.current; ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x - r, y + r); ctx.closePath(); ctx.fill();
+      }
+      // Numbers on rooms: order added, then dead-end list position, then distance from the start.
+      ctx.textAlign = "center"; ctx.font = "600 " + Math.round(cell * 0.24) + "px system-ui, sans-serif";
+      const endIndex = new Map(G.ends.map((c, i) => [c, i + 1]));
+      for (const c of cells) {
+        const kind = V.kind[c];
+        if (!kind || kind === "hidden" || kind === "start") continue;
+        let label = "";
+        if (s === S.FIRST || s === S.GROW) label = String(G.order.indexOf(c) + 1);
+        else if (s === S.ENDS || s === S.CHECK) label = V.ends.has(c) ? "#" + endIndex.get(c) : "";
+        else if (s >= S.BOSS) label = String(G.dist[c]);
+        if (!label) continue;
+        const special = kind !== "room";
+        ctx.fillStyle = special ? ICON_INK[kind] : pal.ink;
+        ctx.fillText(label, px(c) + cell / 2, py(c) + cell * (special ? 0.84 : 0.6));
+      }
+      // Cell numbers.
+      ctx.textAlign = "left"; ctx.font = Math.round(cell * 0.17) + "px system-ui, sans-serif";
+      for (const c of cells) {
+        const kind = V.kind[c];
+        ctx.fillStyle = !kind ? pal.text : kind === "room" ? pal.ink : ICON_INK[kind];
+        ctx.fillText(pad2(c), px(c) + cell * (kind ? 0.2 : 0.15), py(c) + cell * (kind ? 0.35 : 0.3));
+      }
+    }
+  }
+  return { G, V };
+}
+
+function drawFloorMini(canvas, floor, cell) {
+  const pal = palette();
+  canvas.width = COLS * cell + 2; canvas.height = ROWS * cell + 2;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.cell; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (let c = 1; c < 80; c++) if (floor[c]) {
+    ctx.fillStyle = c === START ? pal.start : pal.room;
+    ctx.fillRect(1 + (c % 10 - 1) * cell + 1, 1 + Math.floor(c / 10) * cell + 1, cell - 2, cell - 2);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the algorithm's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(kind, text, opt) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  if (opt && opt.mark) rejectMark(ctx, kind, 22, 22, 9, pal);
+  else if (kind === "queued") { ctx.fillStyle = pal.current; ctx.beginPath(); ctx.moveTo(12, 10); ctx.lineTo(34, 22); ctx.lineTo(12, 34); ctx.closePath(); ctx.fill(); }
+  else if (kind === "cand") { ctx.strokeStyle = pal.cand; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.strokeRect(8, 8, 28, 28); }
+  else { roomRect(ctx, 0, 0, 44, kind, pal, opt); if (kind !== "room") icon(ctx, kind, 22, 22, 10, ICON_INK[kind]); }
+  li.append(cv, el("span", text));
+  return li;
+}
+
+const REASON_TEXT = { edge: "off the grid", taken: "already a room", crowded: "too crowded", full: "enough rooms already", chance: "coin flip said no", added: "added" };
+function tryText(t, P) {
+  const where = DIR_NAME[t.d] + (t.r === "edge" ? "" : " (" + pad2(t.to) + ")");
+  const why = t.r === "crowded" ? "would touch " + (P.maxn + 1) + " or more rooms" : REASON_TEXT[t.r];
+  return where + ": " + why;
+}
+
+function renderSide(G, V) {
+  const box = $("side"), s = state.step;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  lg.append(legendItem("start", "Start"), legendItem("room", "Room"));
+  if (s >= S.GROW) lg.append(legendItem("room", "Dead end", { end: true }));
+  if (s >= S.BOSS) lg.append(legendItem("boss", "Boss"));
+  if (s >= S.HIDDEN) lg.append(legendItem("hidden", "Hidden room"));
+  if (s >= S.SPECIAL) lg.append(legendItem("reward", "Reward"), legendItem("shop", "Shop"), legendItem("optional", "Optional (1 in 7)"));
+  if (state.inside && (s === S.FIRST || s === S.GROW)) lg.append(
+    legendItem("queued", "In the queue"), legendItem("crowded", "Too crowded", { mark: true }),
+    legendItem("chance", "Coin flip: no", { mark: true }), legendItem("full", "Enough rooms", { mark: true }));
+  if (state.inside && s === S.HIDDEN) lg.append(legendItem("cand", "Could hold it"));
+  box.append(lg);
+
+  if (!G.ok) {
+    box.append(el("h3", "No floor found"));
+    box.append(el("p", "None of " + G.attempts + " tries passed the checks with these settings. Showing the last try. Lower the level or the give-up chance."));
+  }
+
+  if (s === S.CHECK) {
+    box.append(el("h3", "Tries"));
+    box.append(el("p", G.ok
+      ? (G.attempts === 1 ? "The first try passed every check." : "Try " + G.attempts + " passed. Earlier tries thrown away: " + (G.attempts - 1) + (G.attempts - 1 > G.fails.length ? " (first " + G.fails.length + " shown)." : "."))
+      : "First " + G.fails.length + " failed tries:"));
+    const wrap = el("div", null, "fails");
+    for (const f of G.fails) {
+      const fig = el("figure"), cv = document.createElement("canvas");
+      drawFloorMini(cv, f.floor, 9);
+      cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Discarded try " + f.n + ": " + f.why);
+      fig.append(cv, el("figcaption", "Try " + f.n + ": " + f.why));
+      wrap.append(fig);
+    }
+    if (G.fails.length) box.append(wrap);
+    if (G.ok) box.append(el("p", "Besides the two checks above, this demo also retries when there are fewer than " + SPECIAL_END_ROOMS + " dead ends or no place for the hidden room."));
+  }
+
+  if (!state.inside) {
+    box.append(el("h3", "Inside"));
+    box.append(el("p", "Tick “Show the inside” to see the queue, the rejected cells and the numbers the algorithm keeps."));
+    return;
+  }
+
+  box.append(el("h3", "Inside"));
+  if (s === S.GRID) {
+    box.append(el("p", "Room budget: random(2) + 5 + level × 2.6 = " + G.roll + " + 5 + " + (state.level * 2.6).toFixed(1) + ", rounded down to " + G.target + "."));
+    box.append(el("p", "Small numbers are cell numbers. The queue holds one cell: 35."));
+  } else if (s === S.FIRST || s === S.GROW) {
+    const ev = V.k > 0 ? G.events[V.k - 1] : null;
+    box.append(el("p", "Turn " + V.k + " of " + G.events.length + ". Rooms: " + V.rooms + " of " + G.target + ". Big numbers show the order rooms were added."));
+    if (ev) {
+      box.append(el("p", "Room " + pad2(ev.cell) + (ev.reseed ? " (start, put back in the queue)" : "") + " asked its neighbours:"));
+      const ul = el("ul");
+      for (const t of ev.tries) ul.append(el("li", (t.r === "added" ? "✓ " : "✗ ") + tryText(t, state)));
+      box.append(ul);
+      if (ev.end) box.append(el("p", "Nothing added, so " + pad2(ev.cell) + " is a dead end."));
+    }
+    box.append(el("h3", "Queue (front first)"));
+    const q = el("div", null, "queue");
+    if (V.queued.length) for (const c of V.queued) q.append(el("span", pad2(c))); else q.append(el("em", "empty: growth is over"));
+    box.append(q);
+    const tally = { taken: 0, crowded: 0, full: 0, chance: 0, added: 0, edge: 0 };
+    for (let i = 0; i < V.k; i++) for (const t of G.events[i].tries) tally[t.r]++;
+    box.append(el("h3", "Answers so far"));
+    box.append(el("p", "Added " + tally.added + " · already a room " + tally.taken + " · too crowded " + tally.crowded + " · enough rooms " + tally.full + " · coin flip " + tally.chance + " · off the grid " + tally.edge, "num"));
+  } else if (s === S.ENDS || s === S.CHECK) {
+    box.append(el("p", "Dead ends, in the order found (#1 first): " + (G.ends.map(pad2).join(", ") || "none") + "."));
+    box.append(el("p", "Rooms: " + G.order.length + " of " + G.target + " wanted." + (G.reseeds ? " The start was put back in the queue " + G.reseeds + " time" + (G.reseeds > 1 ? "s." : ".") : "")));
+    if (s === S.CHECK && G.ends.length) box.append(el("p", "Last dead end " + pad2(G.ends[G.ends.length - 1]) + " is " + G.dist[G.ends[G.ends.length - 1]] + " rooms from the start, so it does not touch it."));
+  } else if (G.special) {
+    const sp = G.special, far = Math.max(...G.order.map(c => G.dist[c]));
+    box.append(el("p", "Numbers show distance from the start, counted in rooms."));
+    box.append(el("p", "Boss: cell " + pad2(sp.boss) + ", distance " + G.dist[sp.boss] + ". The furthest room on this floor is at distance " + far + "."));
+    if (s >= S.HIDDEN) {
+      const rule = ["3 or more rooms, no dead end", "2 or more rooms, no dead end", "any room except the boss"][sp.hidden.tier];
+      box.append(el("p", "Hidden room: cell " + pad2(sp.hidden.cell) + ", found on random pick " + sp.hidden.tries + " (rule in force: touches " + rule + "). " + G.candidates.length + " cell" + (G.candidates.length === 1 ? "" : "s") + " on this floor passed that rule."));
+    }
+    if (s >= S.SPECIAL) {
+      box.append(el("p", "Reward: " + pad2(sp.reward) + ". Shop: " + pad2(sp.shop) + ". Optional room: " + (sp.optional >= 0 ? pad2(sp.optional) : "not this time") + "."));
+      const used = new Set([sp.boss, sp.reward, sp.shop, sp.optional]);
+      const left = G.ends.filter(c => !used.has(c));
+      box.append(el("p", "Dead ends left ordinary: " + (left.map(pad2).join(", ") || "none") + "."));
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce floors)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.level = Math.round(num("level", 1, 10));
+  state.giveup = Math.round(num("giveup", 0.1, 0.9) * 20) / 20;
+  state.maxn = Math.round(num("maxn", 1, 2));
+  state.play = Math.round(num("play", 0, 100));
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, level: state.level, giveup: state.giveup,
+    maxn: state.maxn, play: state.play, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed and steps
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed }, 32, state.inside, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function update() {
+  const { G, V } = draw(view, state, 64, state.inside, false);
+  renderSide(G, V);
+  const [, title, text] = STEPS[state.step];
+  $("stepTitle").textContent = "Step " + (state.step + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", "Dungeon floor on a 9 by 8 grid, step " + (state.step + 1) + ": " + title + ", seed " + state.seed + ", " + V.rooms + " rooms shown");
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === state.step));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = state.step <= state.lo;
+  $("next").disabled = state.step >= state.hi;
+  $("playLabel").hidden = state.embed && (state.lo > S.GROW || state.hi < S.GROW);
+  $("seed").value = state.seed;
+  $("level").value = state.level; $("levelOut").textContent = state.level;
+  $("giveup").value = state.giveup; $("giveupOut").textContent = Math.round(state.giveup * 100) + "%";
+  $("maxn").value = state.maxn; $("maxnOut").textContent = state.maxn;
+  $("play").value = state.play; $("playOut").textContent = state.play + "%";
+  $("play").disabled = state.step !== S.GROW;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "Level " + state.level + " wants " + G.target + " rooms";
+  $("summary").textContent = G.ok
+    ? V.rooms + " room" + (V.rooms === 1 ? "" : "s") + " shown · kept try " + G.attempts + " of " + G.attempts
+    : "no valid floor in " + G.attempts + " tries";
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: state.step + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["attic", "barrow", "crypt", "depot", "engine", "forge", "grotto", "hollow", "icehouse", "keep", "larder", "mill", "nook", "oubliette", "pantry", "quarry", "refuge", "sewer", "tunnel", "vault"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const [id, parse] of [["level", v => parseInt(v, 10)], ["giveup", parseFloat], ["maxn", v => parseInt(v, 10)], ["play", v => parseInt(v, 10)]]) {
+    $(id).addEventListener("input", e => { state[id] = parse(e.target.value); update(); });
+  }
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this floor"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { readHash(); update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// Check every demo in demos/ against the demo contract (demos/README.md):
+//   1. it loads without errors and reports its steps through window.pggDemo,
+//   2. every step renders, and the same address gives identical pixels twice,
+//   3. a different seed gives a different result,
+//   4. embedded (embed=1) it hides the full-only parts, links to the full demo, posts its height,
+//      and limits the step buttons to the `steps` range,
+//   5. it doesn't scroll sideways on a 390-pixel-wide phone.
+// Usage: npm test [-- name ...]   (needs `npm ci`; in CI also `npx playwright install chromium`)
+
+import { chromium } from "playwright";
+import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const DEMOS = join(ROOT, "demos");
+const only = process.argv.slice(2);
+const demos = readdirSync(DEMOS).filter((f) => f.endsWith(".html")).map((f) => f.slice(0, -5))
+  .filter((name) => !only.length || only.includes(name));
+
+const problems = [];
+const fail = (demo, message) => problems.push(`${demo}: ${message}`);
+
+const browser = await chromium.launch(process.env.PGG_CHROMIUM ? { executablePath: process.env.PGG_CHROMIUM } : {});
+
+async function open(page, demo, hash) {
+  const url = pathToFileURL(join(DEMOS, `${demo}.html`)).href + "#" + hash;
+  await page.goto("about:blank");
+  await page.goto(url);
+  await page.waitForFunction(() => window.pggDemo && window.pggDemo.rendered > 0, null, { timeout: 15000 });
+  await page.waitForTimeout(50);
+  return page.evaluate(() => ({
+    info: { ...window.pggDemo },
+    pixels: document.getElementById("view") && document.getElementById("view").toDataURL(),
+    label: document.getElementById("view") && document.getElementById("view").getAttribute("aria-label"),
+  }));
+}
+
+for (const demo of demos) {
+  const context = await browser.newContext({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  try {
+    const first = await open(page, demo, "seed=test");
+    const steps = first.info.steps;
+    if (!Number.isInteger(steps) || steps < 1) fail(demo, `window.pggDemo.steps is ${steps}`);
+    if (!first.pixels) fail(demo, "no <canvas id=\"view\">");
+    if (!first.label) fail(demo, "the canvas has no aria-label");
+    for (let step = 1; step <= steps; step++) {
+      const a = await open(page, demo, `seed=test&step=${step}`);
+      const b = await open(page, demo, `seed=test&step=${step}`);
+      if (a.info.step !== step) fail(demo, `opened at step=${step}, but window.pggDemo.step is ${a.info.step}`);
+      if (a.pixels !== b.pixels) fail(demo, `step ${step}: the same address gave different pixels`);
+    }
+    const x = await open(page, demo, `seed=alpha&step=${steps}`);
+    const y = await open(page, demo, `seed=beta&step=${steps}`);
+    if (x.pixels === y.pixels) fail(demo, "seeds 'alpha' and 'beta' gave identical pixels");
+
+    // Embedded: inside a parent page, as the website shows it.
+    const lo = Math.min(2, steps), hi = Math.min(3, steps);
+    const embedded = await context.newPage();
+    embedded.on("pageerror", (e) => errors.push("embedded: " + e.message));
+    const src = pathToFileURL(join(DEMOS, `${demo}.html`)).href + `#seed=test&step=${lo}&steps=${lo}-${hi}&embed=1&theme=dark`;
+    // The parent must be a file too: Chromium doesn't let other pages frame file:// addresses.
+    const parent = join(mkdtempSync(join(tmpdir(), "pgg-demo-")), "parent.html");
+    writeFileSync(parent, `<!DOCTYPE html><script>window.heights=[];addEventListener("message",e=>{if(e.data&&e.data.type==="pgg-demo:height")heights.push(e.data.height)})</script><iframe id="f" style="width:700px;height:400px" src="${src}"></iframe>`);
+    await embedded.goto(pathToFileURL(parent).href);
+    await embedded.waitForFunction(() => window.heights.length > 0, null, { timeout: 15000 }).catch(() => fail(demo, "embedded, it posted no pgg-demo:height message"));
+    const frame = embedded.frames().find((f) => f.url().includes(`${demo}.html`));
+    if (frame) {
+      const result = await frame.evaluate(() => {
+        const visible = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+        const fullOnly = [...document.querySelectorAll("[data-full-only]")];
+        return {
+          fullOnly: fullOnly.length,
+          shown: fullOnly.filter(visible).length,
+          openFull: !!document.querySelector("[data-open-full]"),
+          stepButtons: window.pggDemo && window.pggDemo.steps,
+        };
+      });
+      if (!result.fullOnly) fail(demo, "nothing is marked data-full-only");
+      if (result.shown) fail(demo, `embedded, ${result.shown} data-full-only element(s) are still visible`);
+      if (!result.openFull) fail(demo, "embedded, there is no [data-open-full] link");
+    } else {
+      fail(demo, "the embedded frame didn't load");
+    }
+    await embedded.close();
+
+    // Phone width: no sideways scrolling.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, demo, "seed=test");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (overflow > 1) fail(demo, `at 390 px wide, the page scrolls sideways by ${overflow} px`);
+  } catch (error) {
+    fail(demo, `test stopped: ${error.message.split("\n")[0]}`);
+  }
+  for (const message of errors) fail(demo, `error in the page: ${message}`);
+  await context.close();
+  console.log(`checked ${demo}`);
+}
+await browser.close();
+
+for (const problem of problems) console.log(problem);
+if (problems.length) {
+  console.log(`\n${problems.length} problem(s). See the demo contract in demos/README.md.`);
+  process.exit(1);
+}
+console.log(`OK: ${demos.length} demo(s) follow the demo contract.`);

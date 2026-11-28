@@ -1,0 +1,61 @@
+# Demos
+
+Interactive demos that the guideline pages embed, so readers learn by changing things while they read. Each demo shows one generator step by step, and one demo can be embedded at different steps on different pages ([ADR-0007](../docs/decisions/0007-interactive-demos-in-the-repository.md)).
+
+| Demo | What it shows | Steps | Sources it implements |
+| --- | --- | --- | --- |
+| [Terrain from one function](terrain-pipeline.html) | Side-view terrain built from one function of position: gradient, threshold, turbulence, terrain types, caves, and a pass that looks at neighbours | 9 | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
+| [Rooms on a grid](room-floors.html) | A dungeon floor grown room by room on a grid, with dead ends, a boss room, a hidden room and special rooms | 9 | [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) |
+
+## The demo contract
+
+Every demo follows these rules, and `npm test` ([`scripts/test_demos.mjs`](../scripts/test_demos.mjs)) checks the ones marked *(tested)*.
+
+### Files
+
+- One self-contained HTML file per demo: `demos/<name>.html`. No external scripts, fonts, images or network requests, and no cookies or storage.
+- It works when opened directly from the file system, on the website, and embedded in a page.
+- The main drawing is a `<canvas id="view">` with an `aria-label` that describes the current step. *(tested)*
+- The footer cites the sources the demo implements, with links. Summarise in your own words: don't copy code or text from them.
+
+### Determinism
+
+- **All generation randomness comes from the seed**, through the demo's own PRNG or hash. Never use `Math.random()` in generation. Picking a new random seed name is the only place where non-seeded randomness is allowed.
+- **The same address gives the same pixels**, every time, in the same browser. *(tested)*
+- Different seeds give different results. *(tested)*
+
+### State in the address
+
+The address hash holds the whole state, as URL-encoded `key=value` pairs, so a copied link reproduces the exact result:
+
+| Key | Meaning |
+| --- | --- |
+| `seed` | The seed, any text |
+| `step` | The current step, **numbered from 1** |
+| `steps` | Optional: a range such as `3-5`. Only these steps get buttons, and Previous/Next stay inside the range |
+| `embed` | `1` for the compact embedded layout (below) |
+| `theme` | Optional: `light` or `dark`, overriding the system preference, so an embedded demo matches the website's theme toggle |
+| *other keys* | The demo's own settings, such as `freq` or `level`. Missing or invalid values fall back to the defaults, clamped to their range |
+
+The demo updates the hash with `history.replaceState` as the reader changes things, and listens for `hashchange`.
+
+### Embedded layout (`embed=1`)
+
+- Hide everything marked `data-full-only`: at least the title, introduction, notes, gallery and footer. Keep the canvas, the step buttons (limited by `steps`), the explanation of the current step and the most important controls. *(tested)*
+- Show one compact line with the source credit and an **"Open full demo"** link (`target="_blank"`) to the same file with the current state, without `embed` and `steps`. *(tested: the link has `data-open-full`)*
+- Post the page's height to the parent whenever it changes, so the website can size the frame without scroll bars: `parent.postMessage({ type: "pgg-demo:height", height }, "*")`, using a `ResizeObserver`. *(tested)*
+
+### Test hook
+
+After every render, set `window.pggDemo = { steps: <number of steps>, step: <current step, from 1>, rendered: <a counter that increases on every render> }`. *(tested)*
+
+### Quality
+
+- One idea per step, with a plain-English explanation of one to four sentences.
+- A way to "show the inside": the field, queue or state that drives the current step.
+- Light and dark mode, labelled controls, `aria-pressed` on step buttons, arrow keys to change step, and no horizontal scrolling at 390 pixels wide.
+- Keep a full render fast. Show how long it took where cost is part of the lesson.
+
+## Embedding
+
+See [CONTRIBUTING.md](../CONTRIBUTING.md#5-demos) for the Markdown that embeds a demo in a page. On the website, a small script ([`scripts/build_site.py`](../scripts/build_site.py) writes it to `assets/demos.js`) loads the demo when the reader scrolls to it, passes the website's theme, and sizes the frame.
