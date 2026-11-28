@@ -119,7 +119,9 @@ Joshua Tippetts' "3D Cube World Level Generation" (2011) builds a Minecraft-*sty
 The last row is the main difference in design. Both generators answer "solid or air?" with one function of position. The article stops there and says that grass, snow and similar materials need methods that look at the surroundings. Minecraft adds them in later stages: material rules use the depth below the surface, and features check the blocks around them. The demo below builds the article's function step by step, and opens at such a second pass.
 
 <div class="demo" data-demo="terrain-pipeline" data-step="12" markdown>
-[Interactive demo: terrain from one function, step 12, what a point function cannot do](../../demos/terrain-pipeline.html#step=12)
+
+[Interactive demo: a world from one function, step 12, what a point function cannot do](../../demos/terrain-pipeline.html#step=12)
+
 </div>
 
 | Tool | What it shows | Source |

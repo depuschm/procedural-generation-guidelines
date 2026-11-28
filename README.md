@@ -53,9 +53,9 @@ zensical.toml       Website configuration, built by scripts/build_site.py
 
 | Layer | Content | Main adopted source |
 | --- | --- | --- |
-| Game space | [Terrain](specific/terrain/README.md) | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) |
-| Game space | [Caves](specific/caves/README.md) | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
-| Game space | [Dungeons and levels](specific/dungeons/README.md) | [Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) and [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) |
+| Game space | [Terrain](specific/terrain/README.md) | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) and [Patel, Polygonal Map Generation for Games](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/) |
+| Game space | [Caves](specific/caves/README.md) | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) and [RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) |
+| Game space | [Dungeons and levels](specific/dungeons/README.md) | [PCG book, chapter 3](https://www.pcgbook.com/chapter03.pdf) and [Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) |
 
 To add a content type, copy [`specific/_template`](specific/_template/README.md) and follow [CONTRIBUTING.md](CONTRIBUTING.md).
 

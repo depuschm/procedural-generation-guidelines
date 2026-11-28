@@ -3,12 +3,14 @@
 
 Scope: caves in 2D and 3D, part of the game space layer of the [Hendrikx pyramid](../../general/taxonomy.md): side-view caves under a surface, top-down cave levels, and tunnels and caverns in voxel worlds. It covers noise caves inside a density function, cellular automata, random walks and worm carvers, filling caves with water or lava, and checking that the player can reach them. The ground the caves cut into is in [terrain](../terrain/README.md), and the method of building both as one function of position is in [density functions](../../general/density-functions.md). Room-and-corridor levels are in [dungeons](../dungeons/README.md).
 
+> Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
+
 ## Adopted references
 
-- `9` [3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) (Joshua Tippetts, Accidental Noise Library, 2011): **start here for noise caves.** Its cave section thresholds a one-octave ridged multifractal, perturbs it, multiplies it into the ground, and makes it grow with depth. Its 3D section intersects two ridged noises to get tunnels.
-- `8` [Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) (RogueBasin): **start here for cave levels on a grid.** A random fill, then repeated smoothing with the 4-5 rule; the isolated cave problem and three fixes: tweaking the rules, flood fill, and blanking a horizontal strip.
+- `8` [3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) (Joshua Tippetts, Accidental Noise Library, 2011): **start here for noise caves.** Its cave section thresholds a one-octave ridged multifractal, perturbs it, multiplies it into the ground, and makes it grow with depth. Its 3D section intersects two ridged noises to get tunnels.
+- `7` [Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) (RogueBasin): **start here for cave levels on a grid.** A random fill, then repeated smoothing with the 4-5 rule; the isolated cave problem and three fixes: tweaking the rules, flood fill, and blanking a horizontal strip.
 - `7` [Cave](https://minecraft.wiki/w/Cave) (Minecraft Wiki): Minecraft Java Edition's noise caves (cheese, spaghetti and noodle caves, and noise pillars), its carver caves, and the aquifers that fill caves with water, lava or air, with the history since the 1.17 snapshots.
-- `6` [Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation) (RogueBasin): the drunkard's walk, which carves a level that is always fully connected.
+- `5` [Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation) (RogueBasin): the drunkard's walk, which carves a level that is always fully connected.
 
 ## How it works
 
@@ -50,27 +52,27 @@ Cellular automata and walkers work on a grid and look at neighbours, so they are
 
 ### Shape
 
-- `6` **Compute caves as a separate mask and apply it to the finished ground, for example by multiplying the ground with a 0-or-1 cave field, so that the caves only remove rock.** Cave settings can then be tuned without moving the surface. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
-- `6` **Scale cave size with depth, so that entrances near the surface stay small and caverns open up deeper down.** Without this, caves cut large holes out of the surface. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
-- `6` **In 3D, open tunnels only where two independent ridged noises both pass their thresholds; one ridged noise carves curved shells.** Give the two noises different seeds. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
-- `4` **Perturb cave noise along more than one axis.** Perturbing only along x leaves occasional smooth, unnatural tunnels in the x direction. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+- `6` `CAVE-1` **Compute caves as a separate mask and apply it to the finished ground, for example by multiplying the ground with a 0-or-1 cave field, so that the caves only remove rock.** Cave settings can then be tuned without moving the surface. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+- `6` `CAVE-2` **Scale cave size with depth, so that entrances near the surface stay small and caverns open up deeper down.** Without this, caves cut large holes out of the surface. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+- `6` `CAVE-3` **In 3D, open tunnels only where two independent ridged noises both pass their thresholds; one ridged noise carves curved shells.** Give the two noises different seeds. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+- `4` `CAVE-4` **Perturb cave noise along more than one axis.** Perturbing only along x leaves occasional smooth, unnatural tunnels in the x direction. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
 
 ### Choosing a method
 
-- `5` **Use noise caves when chunks must be generated independently, and walkers or cellular automata on a bounded area when you need control over connectivity.** Noise caves are computed with the base terrain, point by point; cellular automata need their neighbours, and a single random walk guarantees a connected level. Minecraft combines noise caves with carvers. ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave), [RogueBasin, Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation), [RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels))
+- `5` `CAVE-5` **Use noise caves when chunks must be generated independently, and walkers or cellular automata on a bounded area when you need control over connectivity.** Noise caves are computed with the base terrain, point by point; cellular automata need their neighbours, and a single random walk guarantees a connected level. Minecraft combines noise caves with carvers. ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave), [RogueBasin, Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation), [RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels))
 
 ### Connectivity
 
-- `8` **Check that every area the player must reach is connected, with a flood fill from the start or the entrance, and fill, connect or regenerate what it does not reach.** Cellular automata often leave isolated pockets, which can block the player's progress. The general principle is in [taxonomy](../../general/taxonomy.md): "Make necessary content always correct, and let only optional content fail", and [dungeons](../dungeons/README.md) has the same check for room levels. ([RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels), [Red Blob Games, Introduction to A*](https://www.redblobgames.com/pathfinding/a-star/introduction.html))
-- `5` **For natural-looking cave levels, keep the largest connected region, fill in the rest, and regenerate when that region covers too little of the map, instead of joining regions with corridors.** Joined regions tend to look unnatural, and on large maps retrying until there is no isolated region almost never succeeds. Limit the retries, as in [taxonomy](../../general/taxonomy.md): "Put a limit on every generate-and-test loop". ([RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels))
+- `8` `CAVE-6` **Check that every area the player must reach is connected, with a flood fill from the start or the entrance, and fill, connect or regenerate what it does not reach.** Cellular automata often leave isolated pockets, which can block the player's progress. The general principle is in [`TAX-1`](../../general/taxonomy.md#TAX-1), and [dungeons](../dungeons/README.md) has the same check for room levels. ([RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels), [Red Blob Games, Introduction to A*](https://www.redblobgames.com/pathfinding/a-star/introduction.html))
+- `5` `CAVE-7` **For natural-looking cave levels, keep the largest connected region, fill in the rest, and regenerate when that region covers too little of the map, instead of joining regions with corridors.** Joined regions tend to look unnatural, and on large maps retrying until there is no isolated region almost never succeeds. Limit the retries, as in [`TAX-4`](../../general/taxonomy.md#TAX-4). ([RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels))
 
 ### Filling caves
 
-- `5` **Decide what fills each open space, such as air, water or lava, in its own step after the caves are shaped, and keep solid barriers between bodies of fluid with different levels.** Minecraft's aquifers do this for every non-solid block and add stone rims where two fluid bodies meet. ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave))
+- `5` `CAVE-8` **Decide what fills each open space, such as air, water or lava, in its own step after the caves are shaped, and keep solid barriers between bodies of fluid with different levels.** Minecraft's aquifers do this for every non-solid block and add stone rims where two fluid bodies meet. ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave))
 
 ## How to check
 
-- `8` [Breadth First Search](https://www.redblobgames.com/pathfinding/a-star/introduction.html) (Red Blob Games): a flood fill from the start marks every reachable cell; compare it with the cells that must be reachable, in a test that runs over many seeds. Checks "Check that every area the player must reach is connected".
+- `8` [Breadth First Search](https://www.redblobgames.com/pathfinding/a-star/introduction.html) (Red Blob Games): a flood fill from the start marks every reachable cell; compare it with the cells that must be reachable, in a test that runs over many seeds. Checks `CAVE-6`.
 
 ## Used in
 
