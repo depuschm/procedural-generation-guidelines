@@ -1,0 +1,97 @@
+<!-- rule-prefix: SEED -->
+# Seeds and randomness
+
+Scope: where a generator gets its random numbers, and how to keep its output reproducible. It covers seeds, pseudo-random number generators (PRNGs), hash functions used as random number sources, and determinism across runs, platforms and versions. Smooth, coherent noise built on these hashes is covered in [noise](noise.md).
+
+## Adopted references
+
+- `8` [Math for Game Programmers: Noise-Based RNG](https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise) (Squirrel Eiserloh, GDC 2017, free video): compares stateful RNGs with noise functions, and argues that a position-based noise (hash) function should replace the generator in most game code, because it gives unordered access, easy reseeding, record and playback, and lock-free parallel use. **Start here.**
+- `7` [SquirrelNoise5.hpp](http://eiserloh.net/noise/SquirrelNoise5.hpp) (Squirrel Eiserloh): the talk's code, updated to version 5. It hashes 1D to 4D integer positions plus a seed into 32 well-mixed bits. The header explains why it is stateless and order-independent, and warns that many bit-noise functions found online are badly biased.
+- `8` [PCG, A Family of Better Random Number Generators](https://www.pcg-random.org/) (Melissa O'Neill): small, fast and statistically good generators, with multiple streams and jump-ahead.
+- `8` [xoshiro / xoroshiro generators and the PRNG shootout](https://prng.di.unimi.it/) (David Blackman and Sebastiano Vigna): recommends xoshiro256++ for 64-bit and xoshiro128++ for 32-bit output, provides jump functions for non-overlapping streams, and recommends SplitMix64 to turn a 64-bit seed into a generator state.
+- `8` [Hash Functions for GPU Rendering](https://jcgt.org/published/0009/03/02/) (Mark Jarzynski and Marc Olano, JCGT 2020, open access): tests over 100 hash functions for quality and speed. It recommends pcg3d and pcg4d for multidimensional input and output, and xxhash32 for 3D input with one output.
+- `8` [Floating-Point Determinism](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/) (Bruce Dawson, 2013, updated 2023): what makes the same floating-point code give different results: compiler settings, FMA, x87 versus SSE, maths libraries, CPUs and compiler versions.
+- `7` [Reproducibility](https://rust-random.github.io/book/crate-reprod.html) (The Rust Rand Book): a clear policy on which generators and distributions give the same values across platforms and releases, and how to test that with test vectors.
+- `7` [Fast splittable pseudorandom number generators](https://doi.org/10.1145/2714064.2660195) (Guy Steele, Doug Lea and Christine Flood, OOPSLA 2014): the paper that introduces SplitMix, a fast generator that can split into independent child generators.
+- `6` [Parallel random numbers: as easy as 1, 2, 3](https://doi.org/10.1145/2063384.2063405) (John Salmon and others, SC 2011): counter-based generators such as Philox, where each output is a keyed function of a counter, so any element can be computed directly.
+
+## How it works
+
+A seeded PRNG holds a state and steps it forward, so each value depends on how many values were drawn before it. That is fine inside one closed unit of work, such as one dungeon floor, but it ties the result to the order of generation. A hash or counter-based generator instead computes each value directly from its inputs: the seed plus a position, an index or a name. The value for chunk (1000, −3) is then the same whether that chunk is generated first, last or twice, on any thread.
+
+Most generators combine both. One world seed is hashed together with stable keys, such as a system name and coordinates, into sub-seeds. Each sub-seed then drives either a stateless hash (for terrain sampled at a position) or a small local PRNG (for sequential choices inside one room or one run).
+
+The demo below keeps its seed in the page address, so a copied link reproduces the same terrain. Its "Jump to x = 1,000,000" button generates a column far from the origin without generating anything in between, which only a stateless, position-based function can do. Step 9 shows a pass that a pure point function can't do on its own: placing materials by looking at the neighbouring cells.
+
+<div class="demo" data-demo="terrain-pipeline" data-step="9" markdown>
+[Interactive demo: terrain from one function, step 9](../demos/terrain-pipeline.html#step=9)
+</div>
+
+Determinism also has to survive new compilers, new platforms and new versions of the game. The engines of the C++ standard library, such as `std::mt19937`, are specified exactly, but its distributions, many language runtimes' default generators, and floating-point maths are not. And any change to the generator itself changes every seed's world.
+
+## Techniques
+
+| Technique | What it does | Good for | Source |
+| --- | --- | --- | --- |
+| Stateful PRNG | Steps an internal state; the n-th value depends on the n − 1 values before it | Sequential choices inside one unit, such as one level or one run | [PCG](https://www.pcg-random.org/) |
+| Jumpable or multi-stream PRNG | Skips ahead in constant time, or selects one of many streams, to give non-overlapping sequences | Several systems that each need their own sequence from one seed | [Blackman and Vigna](https://prng.di.unimi.it/) |
+| Splittable PRNG (SplitMix) | Splits a generator into independent children | Recursive or parallel generation, such as subdividing a world | [Steele, Lea and Flood](https://doi.org/10.1145/2714064.2660195) |
+| Counter-based PRNG (Philox) | Computes each output as a keyed function of a counter, with no state between calls | Random access and parallel generation; standard in C++26 as `std::philox_engine` | [cppreference, philox_engine](https://en.cppreference.com/cpp/numeric/random/philox_engine) |
+| Noise-based RNG (coordinate hash) | Hashes a position or index plus a seed into random bits | Infinite or chunked worlds, where generation order must not matter | [Eiserloh, GDC 2017](https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise) |
+| Seed sequence | Mixes a user seed with counters or keys into well-spread generator states | Turning one world seed into many independent sub-seeds | [NumPy, Parallel random number generation](https://numpy.org/doc/stable/reference/random/parallel.html) |
+
+## Key rules
+
+### Seeding
+
+- `10` **Derive every random decision in generation from the world seed.** The seed, together with the generator version, must be enough to rebuild the world exactly, so players can share it and you can reproduce bug reports. ([Mojang, Speedrunning Minecraft](https://www.minecraft.net/en-us/article/speedrunning-minecraft), [Eiserloh, Noise-Based RNG](https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise))
+- `9` **Never call the platform's global random generator inside generation code.** JavaScript's `Math.random()` can't be seeded at all, and `UnityEngine.Random` is one static state that is seeded from the operating system and shared by all code, so any other draw shifts your sequence; pass an explicit generator or hash instead. ([MDN, Math.random()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/random), [Unity 6.6, Random](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/random))
+- `9` **Derive sub-seeds from the world seed and stable keys, not from the order of generation.** Hash the world seed with a system name and the chunk, level or object coordinates, so a place is the same whether it was generated first or last, and adding a new system doesn't shift the others. ([SquirrelNoise5](http://eiserloh.net/noise/SquirrelNoise5.hpp), [NumPy, Parallel random number generation](https://numpy.org/doc/stable/reference/random/parallel.html), [Unity Mathematics 1.3, Random.CreateFromIndex](https://docs.unity3d.com/Packages/com.unity.mathematics@1.3/api/Unity.Mathematics.Random.html))
+- `7` **Mix every seed through a good hash before you use it.** Small or adjacent seeds such as 12345 and 12346 can give similar streams; a seed sequence or SplitMix64 spreads them over the whole state. ([NumPy, Parallel random number generation](https://numpy.org/doc/stable/reference/random/parallel.html), [Blackman and Vigna](https://prng.di.unimi.it/))
+
+### Generators and hashes
+
+- `8` **Prefer stateless, position-based randomness for anything generated on demand.** A hash of seed and position gives random access, no dependence on generation order and lock-free parallelism; keep stateful generators for sequential choices inside one unit. ([Eiserloh, Noise-Based RNG](https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise), [Salmon and others, Parallel random numbers](https://doi.org/10.1145/2063384.2063405))
+- `7` **Use a documented, tested generator or hash family, not ad hoc bit mixing.** PCG, xoshiro256++ or xoshiro128++, SplitMix64 for seeding, and pcg3d, pcg4d or xxhash32 for coordinates are fast and tested; many hash snippets found online are badly biased. ([PCG](https://www.pcg-random.org/), [Blackman and Vigna](https://prng.di.unimi.it/), [Jarzynski and Olano](https://jcgt.org/published/0009/03/02/), [SquirrelNoise5](http://eiserloh.net/noise/SquirrelNoise5.hpp))
+
+### Determinism across platforms and versions
+
+- `9` **Own the code of your generator and of every distribution you use.** C++ engines such as `std::mt19937` give the same output everywhere, but the standard distributions don't, and Microsoft's `std::uniform_int_distribution` changed its output between Visual Studio 17.4 and 17.5; .NET's `System.Random` and most of Python's `random` module may also change between versions. ([P2059R0, Make Pseudo-random Numbers Portable](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2020/p2059r0.pdf), [microsoft/STL issue 3541](https://github.com/microsoft/STL/issues/3541), [.NET, Random class](https://learn.microsoft.com/en-us/dotnet/api/system.random), [Python, Notes on reproducibility](https://docs.python.org/3/library/random.html#notes-on-reproducibility))
+- `8` **Make random decisions with integer arithmetic, and keep floating point for shapes.** Floating-point results can change with compiler flags, FMA, CPU and maths library, and types whose size depends on the platform, such as Rust's `usize`, change results between 32-bit and 64-bit targets. ([Dawson, Floating-Point Determinism](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/), [Rust Rand Book, Reproducibility](https://rust-random.github.io/book/crate-reprod.html))
+- `9` **Version the generator, and store the version with every seed.** Any change to the generator changes every seed's world: when Mojang replaced the world-generation random number generator in snapshot 21w41a, it told players to "expect all worlds to look different". ([Mojang, Minecraft Snapshot 21w41a](https://www.minecraft.net/en-us/article/minecraft-snapshot-21w41a))
+- `7` **Keep the old generator when old seeds must keep producing the same world.** Freeze it behind the stored version instead of fixing it in place, as NumPy keeps its legacy `RandomState` stream unchanged and Python keeps a backward-compatible seeder. ([NumPy, NEP 19](https://numpy.org/neps/nep-0019-rng-policy.html), [Python, Notes on reproducibility](https://docs.python.org/3/library/random.html#notes-on-reproducibility))
+- `7` **Pin the exact versions of your random and noise libraries, and treat an upgrade as a generator change.** Rand's `StdRng` and `SmallRng` may change values in any release and other items in minor releases, and Abseil's generators promise the same sequence only within one process. ([Rust Rand Book, Reproducibility](https://rust-random.github.io/book/crate-reprod.html), [Abseil, Random library](https://abseil.io/docs/cpp/guides/random))
+
+### Seeds as a feature
+
+- `6` **Show the seed, and let players enter and share it.** A shared seed lets players play the same world, which supports set-seed challenges such as Minecraft's set-seed speedrun categories. ([Mojang, Speedrunning Minecraft](https://www.minecraft.net/en-us/article/speedrunning-minecraft))
+- `5` **Give every player the same seed for a daily or weekly challenge.** Slay the Spire's Daily Climb uses one seed for everyone, so players can compare their results on the same choices. ([Mega Crit, Weekly Patch 14](https://steamcommunity.com/games/646570/announcements/detail/1667893138240704350))
+
+## How to check
+
+- `7` [Abseil Random library: generator stability](https://abseil.io/docs/cpp/guides/random): explains why "same seed, same output" must be tested across separate processes and builds, not only within one run. Determinism test: generate the same seeds twice in two processes and compare a hash of the full output. Checks "Derive every random decision in generation from the world seed" and "Never call the platform's global random generator inside generation code".
+- `7` [Jest snapshot testing](https://jestjs.io/docs/snapshot-testing) (Jest 30): golden-seed test. Store the output, or a hash of it, for a few fixed seeds as committed snapshot files; the test fails when the output changes, and an intended change is accepted with `jest --updateSnapshot` in the same commit as a generator version bump. Run it in CI on every target platform and compiler. Checks "Version the generator, and store the version with every seed", "Own the code of your generator and of every distribution you use" and "Make random decisions with integer arithmetic, and keep floating point for shapes".
+- `6` [insta](https://insta.rs/docs/): the same golden-seed snapshot test for Rust. Checks "Version the generator, and store the version with every seed".
+- `7` [Rust Rand Book: Reproducibility, Testing](https://rust-random.github.io/book/crate-reprod.html): test each generator and sampling function against a fixed vector of expected values, which catches a library upgrade that changed values. Checks "Pin the exact versions of your random and noise libraries, and treat an upgrade as a generator change".
+
+## Tools and libraries
+
+- `6` [Unity.Mathematics.Random](https://docs.unity3d.com/Packages/com.unity.mathematics@1.3/api/Unity.Mathematics.Random.html) (Unity Mathematics 1.3.2): a seedable xorshift generator stored in a 32-bit struct, with `CreateFromIndex` to hash an index into a separate generator per entity, job or chunk; use it instead of the global `UnityEngine.Random`.
+- `6` [NumPy parallel random number generation](https://numpy.org/doc/stable/reference/random/parallel.html) (NumPy 2.5): `SeedSequence` spawning, which mixes a user seed with counters into independent streams.
+- `6` [std::philox_engine](https://en.cppreference.com/cpp/numeric/random/philox_engine) (C++26): a counter-based engine in the C++ standard library.
+- `5` [Java SplittableRandom](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SplittableRandom.html) (Java 21): a splittable generator whose `split()` gives an independent child generator for a subtask.
+
+## Used in
+
+| Example | How it uses this | Source |
+| --- | --- | --- |
+| [Minecraft](../examples/minecraft/README.md) | Java Edition snapshot 21w41a (on the way to 1.18) replaced the world-generation random number generator, which moved everything in every seed's world | [Mojang, Minecraft Snapshot 21w41a](https://www.minecraft.net/en-us/article/minecraft-snapshot-21w41a) |
+| [Minecraft](../examples/minecraft/README.md) | Data-pack noise settings keep a `legacy_random_source` switch that selects the generator from before 1.18; according to the wiki, the vanilla Nether and End still use it | [Minecraft Wiki, Noise settings](https://minecraft.wiki/w/Noise_settings) |
+| [Minecraft](../examples/minecraft/README.md) | The same seed gives the same world, which set-seed speedrun categories rely on | [Mojang, Speedrunning Minecraft](https://www.minecraft.net/en-us/article/speedrunning-minecraft) |
+
+## Tutorials and further reading
+
+- `7` [P2059R0, Make Pseudo-random Numbers Portable](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2020/p2059r0.pdf) (Martin Hořeňovský, WG21, 2020): why the C++ standard distributions differ across implementations, and a proposal to fix it for testing, simulation and games.
+- `7` [Python, Notes on reproducibility](https://docs.python.org/3/library/random.html#notes-on-reproducibility) (Python 3.15 documentation): exactly what the `random` module promises to keep across Python versions.
+- `6` [NEP 19, Random number generator policy](https://numpy.org/neps/nep-0019-rng-policy.html) (NumPy): how a large library separates a frozen legacy stream from a generator that may improve.
+- `6` [microsoft/STL issue 3541](https://github.com/microsoft/STL/issues/3541): a real case where tests broke because `std::uniform_int_distribution` output changed with a compiler update.

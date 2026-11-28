@@ -28,6 +28,18 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | --- | --- | --- |
 | https://www.youtube.com/watch?v=1-HIA6-LBJc | Firecrawl on 2026-11-28: title "Binding of Isaac: Room Generation Explained!", channel "Himsl Games". The video's content wasn't checked | The developer's own description of Isaac's floor generation (room-floors demo footer, The Binding of Isaac) |
 
+## Left out because they couldn't be fetched
+
+Sources that the first content pass wanted but couldn't read, so they aren't cited yet. Fetch them with Firecrawl. If one holds up, add it to the page named here with a score, and delete its row.
+
+| URL | What happened | Meant for |
+| --- | --- | --- |
+| https://www.reddit.com/r/proceduralgeneration/ | Reported as unsupported by Firecrawl, but that may not have been tested directly. WebFetch blocked, and the JSON endpoint answered 403 | The reading list, under communities |
+| jorisdormans.nl/pdf/dormans2010_AdventuresInLevelDesign.pdf (as reported; check the exact address) | 403, also for its Internet Archive copy. The ACM page of the same paper is cited, but only its abstract was read | Dungeons: the full text of Dormans' missions-and-spaces paper |
+| Amit Patel's polygon map generation page on www-cs-students.stanford.edu | Answered 502 and 503. His Red Blob Games Voronoi maps tutorial is cited instead | Reading list, Realm of the Mad God |
+| Danesh, the expressive-range tool | Its site answered 503, and its README doesn't describe the claims needed | Taxonomy: a tool for "How to check" |
+| Sebastian Lague's procedural terrain video playlist | Its content couldn't be checked | Reading list, terrain |
+
 ## Not yet verified (from the first content pass)
 
 Links the research agents couldn't fetch after the Firecrawl credits ran out. They're added here as the agents report.
