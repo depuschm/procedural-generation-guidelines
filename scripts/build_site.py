@@ -66,6 +66,11 @@ NAV_ICONS = {
     "general/noise.md": "lucide/waves",
     "general/density-functions.md": "lucide/square-function",
     "general/reading-list.md": "lucide/library",
+    "general/cellular-automata.md": "lucide/grid-2x2",
+    "general/sampling.md": "lucide/hexagon",
+    "general/constraint-solving.md": "lucide/puzzle",
+    "general/grammars.md": "lucide/sprout",
+    "general/showcase.md": "lucide/sparkles",
     "terrain": "lucide/mountain",
     "caves": "lucide/pickaxe",
     "dungeons": "lucide/castle",
@@ -73,6 +78,10 @@ NAV_ICONS = {
     "terraria": "lucide/trees",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",
+    "spelunky": "lucide/gem",
+    "cube-world": "lucide/box",
+    "no-mans-sky": "lucide/orbit",
+    "dwarf-fortress": "lucide/shovel",
 }
 DEFAULT_TOPIC_ICON = "lucide/file-text"
 DEFAULT_CONTENT_ICON = "lucide/shapes"

@@ -81,6 +81,10 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [A world from one function](demos/terrain-pipeline.html) | Build side-view terrain from a gradient, noise and thresholds, carve caves, count what it costs, see what needs a second pass, and step into 3D |
 | [Rooms on a grid](demos/room-floors.html) | Grow a dungeon floor room by room, then place the boss, a hidden room and the special rooms |
 | [Rooms and mazes](demos/rooms-and-mazes.html) | Scatter rooms, fill the gaps with mazes, connect everything with a few extra doors for loops, then remove the dead ends |
+| [Caves from cellular automata](demos/cellular-automata.html) | Fill a grid at random, apply the 4-5 rule, break up open spaces, find the separate caves and join them, then grow a neighbouring chunk |
+| [Points, cells and a map graph](demos/sampling-and-voronoi.html) | Compare random, jittered and Poisson-disc points, then build triangles, Voronoi cells and a graph, relax them, and raise a small island |
+| [Wave Function Collapse](demos/wave-function-collapse.html) | Watch a grid of tiles collapse cell by cell, see the constraints spread, and hit a contradiction |
+| [Plants from rewriting rules](demos/l-systems.html) | Rewrite strings, hand them to a turtle, grow the book's plants, and plant a seeded forest where no two plants are alike |
 
 [demos/README.md](demos/README.md) describes the demo contract that every demo follows.
 

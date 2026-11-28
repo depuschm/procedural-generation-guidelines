@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Points, cells and a map graph, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 600px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .fails { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fails figure { margin: 0; width: 84px; }
+  .fails canvas { width: 84px; height: auto; display: block; border: 1px solid var(--border); border-radius: 4px; }
+  .fails figcaption { font-size: .72rem; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+  .legend canvas { width: 22px; height: 22px; flex: none; }
+  .spark { width: 100%; max-width: 280px; height: auto; display: block; border: 1px solid var(--border); border-radius: 4px; margin: 2px 0 4px; }
+  footer p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 data-full-only>Points, cells and a map graph, step by step</h1>
+  <p class="lede" data-full-only>
+    Many generators start by scattering points: trees in a forest, stars in a sky, or the regions of a map. How the points are scattered decides how even the result looks.
+    This page compares three ways to place points, then turns the points into triangles, cells, a graph and a small island.
+    Click through the steps, move the sliders and change the seed. The sampling step follows Robert Bridson's
+    <a href="https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf">Fast Poisson Disk Sampling in Arbitrary Dimensions</a>,
+    and the map steps follow Amit Patel's
+    <a href="http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/">Polygonal Map Generation for Games</a>.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="600" height="600" role="img" aria-label="Generated points"></canvas>
+      <div class="meta">
+        <span id="metaL"></span>
+        <span id="metaR"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label>Seed
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="nLabel">Point count (random and grid) <output id="nOut"></output>
+      <input type="range" id="n" min="30" max="600" step="10">
+    </label>
+    <label id="rLabel">Poisson-disc radius r <output id="rOut"></output>
+      <input type="range" id="r" min="3" max="15" step="0.5">
+    </label>
+    <label id="kLabel">Candidates per turn, k <output id="kOut"></output>
+      <input type="range" id="k" min="1" max="60" step="1">
+    </label>
+    <label id="playLabel">Poisson-disc replay (step 3 only) <output id="playOut"></output>
+      <input type="range" id="play" min="0" max="100" step="1">
+    </label>
+    <label id="srcLabel">Points used from step 4 on
+      <select id="src">
+        <option value="random">Random points (step 1)</option>
+        <option value="grid">Jittered grid (step 2)</option>
+        <option value="poisson">Poisson disc (step 3)</option>
+      </select>
+    </label>
+    <label id="lloydLabel">Lloyd relaxation rounds (from step 6) <output id="lloydOut"></output>
+      <input type="range" id="lloyd" min="0" max="30" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> Show the inside (gaps, grid, circles, cell sizes, distances)</label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Two ways to get even cells.</strong> Patel's article starts from random points and repairs them with two rounds of Lloyd relaxation, and adds that his newer projects
+    start from Poisson-disc points instead, which are even from the beginning. Try both: set “Points used from step 4 on” to Poisson disc and the relaxation rounds to 0, then compare steps 5 and 8
+    with random points and 2 rounds. Tick “Show the inside” on step 5 to colour the cells by size.
+  </div>
+
+  <h2 data-full-only>Same step, twelve seeds</h2>
+  <p class="lede" data-full-only>A generator is only as good as its variety. Do these look different, or like twelve bowls of the same oatmeal? Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Methods: Bridson, <a href="https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf" target="_blank" rel="noopener">Fast Poisson Disk Sampling</a>,
+    and Patel, <a href="http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/" target="_blank" rel="noopener">Polygonal Map Generation for Games</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="sampling-and-voronoi.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Techniques: Robert Bridson,
+      <a href="https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf">Fast Poisson Disk Sampling in Arbitrary Dimensions</a> (SIGGRAPH 2007 sketch), for step 3;
+      Amit Patel, <a href="http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/">Polygonal Map Generation for Games</a> (2010, updated 2025;
+      <a href="https://web.archive.org/web/20260101103942/http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/">archived copy</a>), for steps 5 to 8;
+      and his Red Blob Games <a href="https://www.redblobgames.com/x/2022-voronoi-maps-tutorial/">Voronoi maps tutorial</a>, for the jittered grid in step 2.
+      Colouring cells by their size to judge a point set is an idea from Mike Bostock's <a href="https://bost.ocks.org/mike/algorithms/">Visualizing Algorithms</a> (2014).
+      Nothing is copied from them: this page is a new implementation with plain shapes.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified. Bridson's method works in any number of dimensions; this page uses two, and keeps points inside a square without wrapping around.
+      The jitter is the tutorial's: the difference of two random numbers, times half a grid cell.
+      The triangulation is a plain Bowyer–Watson that adds points from left to right, written for this page; Patel's projects use libraries (Delaunator in the newer ones).
+      Cells are true Voronoi cells cut off at the square, where the tutorial uses triangle centroids as corners and adds extra points outside the map,
+      and the final demo of Patel's article moves the corners too. Two points whose shared border falls outside the square don't count as neighbours in the graph.
+      Lloyd relaxation uses the average of a cell's corners, as the article does, instead of the true centroid.
+      The island shape is noise minus the distance from the centre, with this demo's own constants; the article names noise as one of several shape functions.
+      A cell is water when at least 30% of its corners are: the article leaves that share open.
+      Elevation counts edges from the coast along the corner graph, and edges along a lake shore cost nothing, which is this demo's way to keep lakes flat as the article asks.
+      Corners at the same distance get the same elevation when the elevations are reshaped, where a plain sort would split them arbitrarily.
+      Rivers, moisture, biomes and noisy edges are left out.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact map.
+      See also the sibling demos, <a href="terrain-pipeline.html">A world from one function</a>, <a href="room-floors.html">A dungeon floor from rooms on a grid</a>
+      and <a href="rooms-and-mazes.html">A dungeon from rooms and mazes, step by step</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const rngFor = (seed, stage) => mulberry32(hashString(seed + "|" + stage));   // each stage has its own stream
+
+// ---------------------------------------------------------------------------
+// Three ways to scatter points in the unit square.
+// ---------------------------------------------------------------------------
+function pointsRandom(seed, n) {
+  const rand = rngFor(seed, "random"), xs = new Float64Array(n), ys = new Float64Array(n);
+  for (let i = 0; i < n; i++) { xs[i] = rand(); ys[i] = rand(); }
+  return { xs, ys };
+}
+
+// One point per grid cell, pushed off the cell's middle by up to half a cell each way.
+function pointsGrid(seed, n) {
+  const rand = rngFor(seed, "grid");
+  const cols = Math.max(2, Math.round(Math.sqrt(n))), rows = Math.max(2, Math.round(n / cols));
+  const xs = new Float64Array(cols * rows), ys = new Float64Array(cols * rows);
+  for (let j = 0, i = 0; j < rows; j++) for (let c = 0; c < cols; c++, i++) {
+    xs[i] = (c + 0.5 + 0.5 * (rand() - rand())) / cols;
+    ys[i] = (j + 0.5 + 0.5 * (rand() - rand())) / rows;
+  }
+  return { xs, ys, cols, rows };
+}
+
+// Bridson's Poisson-disc sampling. Every turn is recorded so the page can replay it.
+function pointsPoisson(seed, r, k) {
+  const rand = rngFor(seed, "poisson");
+  const cell = r / Math.SQRT2, gw = Math.ceil(1 / cell);
+  const grid = new Int32Array(gw * gw).fill(-1);          // step 0: the background grid, -1 = empty
+  const X = [], Y = [], active = [], events = [];
+  let checks = 0, tried = 0;
+  const put = (x, y) => {
+    grid[Math.min(gw - 1, Math.floor(y / cell)) * gw + Math.min(gw - 1, Math.floor(x / cell))] = X.length;
+    X.push(x); Y.push(y); active.push(X.length - 1);
+  };
+  const free = (x, y) => {                                 // is (x, y) at least r from every sample?
+    const gx = Math.min(gw - 1, Math.floor(x / cell)), gy = Math.min(gw - 1, Math.floor(y / cell));
+    for (let j = Math.max(0, gy - 2); j <= Math.min(gw - 1, gy + 2); j++)
+      for (let i = Math.max(0, gx - 2); i <= Math.min(gw - 1, gx + 2); i++) {
+        const s = grid[j * gw + i];
+        if (s < 0) continue;
+        checks++;
+        const dx = X[s] - x, dy = Y[s] - y;
+        if (dx * dx + dy * dy < r * r) return false;
+      }
+    return true;
+  };
+  put(rand(), rand());                                     // step 1: the first sample, anywhere
+  while (active.length) {                                  // step 2
+    const pos = Math.floor(rand() * active.length), i = active[pos];
+    const cands = [];
+    let added = -1;
+    for (let t = 0; t < k && added < 0; t++) {
+      const a = rand() * Math.PI * 2, d = r * Math.sqrt(1 + 3 * rand());   // uniform over the ring from r to 2r
+      const x = X[i] + Math.cos(a) * d, y = Y[i] + Math.sin(a) * d;
+      tried++;
+      if (x < 0 || x >= 1 || y < 0 || y >= 1) { cands.push(x, y, 1); continue; }
+      if (!free(x, y)) { cands.push(x, y, 0); continue; }
+      added = X.length; put(x, y); cands.push(x, y, 2);
+    }
+    if (added < 0) { active[pos] = active[active.length - 1]; active.pop(); }
+    events.push({ i, pos, added, cands, len: active.length, count: X.length });
+  }
+  return { xs: Float64Array.from(X), ys: Float64Array.from(Y), events, cell, gw, checks, tried, r };
+}
+
+// ---------------------------------------------------------------------------
+// Delaunay triangulation (Bowyer-Watson). Points are added from left to right, so a triangle
+// whose circle lies wholly to the left of the new point can never change again and is set aside.
+// ---------------------------------------------------------------------------
+function delaunay(xs, ys) {
+  const n = xs.length, X = new Float64Array(n + 3), Y = new Float64Array(n + 3);
+  X.set(xs); Y.set(ys);
+  const BIG = 2000;                                        // a triangle far larger than the square holds every point
+  X[n] = 0.5 - 3 * BIG; Y[n] = 0.5 - BIG; X[n + 1] = 0.5 + 3 * BIG; Y[n + 1] = 0.5 - BIG; X[n + 2] = 0.5; Y[n + 2] = 0.5 + 3 * BIG;
+  const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => xs[a] - xs[b] || ys[a] - ys[b] || a - b);
+  const tri = (a, b, c) => {
+    const ax = X[a], ay = Y[a], bx = X[b] - ax, by = Y[b] - ay, cx = X[c] - ax, cy = Y[c] - ay;
+    const d = 2 * (bx * cy - by * cx);
+    if (d === 0) return { a, b, c, x: 0, y: 0, r2: Infinity };
+    const b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
+    const ux = (cy * b2 - by * c2) / d, uy = (bx * c2 - cx * b2) / d;
+    return { a, b, c, x: ax + ux, y: ay + uy, r2: ux * ux + uy * uy };
+  };
+  let open = [tri(n, n + 1, n + 2)];
+  const done = [], edges = [];
+  for (const p of order) {
+    const px = X[p], py = Y[p];
+    edges.length = 0;
+    for (let t = open.length - 1; t >= 0; t--) {
+      const T = open[t], dx = px - T.x, dy = py - T.y;
+      if (dx > 0 && dx * dx > T.r2) { done.push(T); open[t] = open[open.length - 1]; open.pop(); }
+      else if (dx * dx + dy * dy < T.r2) { edges.push(T.a, T.b, T.b, T.c, T.c, T.a); open[t] = open[open.length - 1]; open.pop(); }
+    }
+    // The hole left by the removed triangles: edges that belonged to only one of them.
+    for (let i = 0; i < edges.length; i += 2) {
+      let shared = false;
+      for (let j = 0; j < edges.length && !shared; j += 2)
+        if (j !== i && ((edges[i] === edges[j + 1] && edges[i + 1] === edges[j]) || (edges[i] === edges[j] && edges[i + 1] === edges[j + 1]))) shared = true;
+      if (!shared) open.push(tri(edges[i], edges[i + 1], p));
+    }
+  }
+  const tris = done.concat(open).filter(T => T.a < n && T.b < n && T.c < n);
+  const sets = Array.from({ length: n }, () => new Set());
+  for (const T of tris) { sets[T.a].add(T.b).add(T.c); sets[T.b].add(T.a).add(T.c); sets[T.c].add(T.a).add(T.b); }
+  return { tris, nbr: sets.map(s => Array.from(s).sort((a, b) => a - b)) };
+}
+
+// ---------------------------------------------------------------------------
+// Voronoi cells. A point's cell is the square, cut by the halfway line to each Delaunay neighbour.
+// Every polygon edge remembers which neighbour made it (or -1 to -4 for the sides of the square).
+// ---------------------------------------------------------------------------
+function voronoi(xs, ys, D) {
+  const n = xs.length, cells = new Array(n), area = new Float64Array(n);
+  const d = [];
+  for (let i = 0; i < n; i++) {
+    let px = [0, 1, 1, 0], py = [0, 0, 1, 1], pl = [-1, -2, -3, -4];
+    const x0 = xs[i], y0 = ys[i];
+    for (const j of D.nbr[i]) {
+      const nx = xs[j] - x0, ny = ys[j] - y0, c = (nx * (xs[j] + x0) + ny * (ys[j] + y0)) / 2;
+      const m = px.length;
+      let cut = false;
+      for (let t = 0; t < m; t++) { d[t] = nx * px[t] + ny * py[t] - c; if (d[t] > 0) cut = true; }
+      if (!cut) continue;
+      const qx = [], qy = [], ql = [];
+      for (let t = 0; t < m; t++) {
+        const u = (t + 1) % m, da = d[t], db = d[u];
+        if (da <= 0) {
+          qx.push(px[t]); qy.push(py[t]); ql.push(pl[t]);
+          if (db > 0) { const s = da / (da - db); qx.push(px[t] + (px[u] - px[t]) * s); qy.push(py[t] + (py[u] - py[t]) * s); ql.push(j); }
+        } else if (db <= 0) {
+          const s = da / (da - db); qx.push(px[t] + (px[u] - px[t]) * s); qy.push(py[t] + (py[u] - py[t]) * s); ql.push(pl[t]);
+        }
+      }
+      px = qx; py = qy; pl = ql;
+      if (px.length < 3) break;
+    }
+    let a = 0;
+    for (let t = 0, m = px.length; t < m; t++) { const u = (t + 1) % m; a += px[t] * py[u] - px[u] * py[t]; }
+    area[i] = Math.abs(a) / 2;
+    cells[i] = { x: px, y: py, lab: pl };
+  }
+  return { cells, area };
+}
+
+function mesh(xs, ys) {
+  const t0 = performance.now(), D = delaunay(xs, ys), V = voronoi(xs, ys, D), n = xs.length;
+  let mean = 0, sd = 0, lo = Infinity, hi = 0;
+  for (let i = 0; i < n; i++) { mean += V.area[i]; lo = Math.min(lo, V.area[i]); hi = Math.max(hi, V.area[i]); }
+  mean /= n;
+  for (let i = 0; i < n; i++) sd += (V.area[i] - mean) ** 2;
+  return { xs, ys, D, V, mean, lo, hi, spread: Math.sqrt(sd / n) / mean, ms: performance.now() - t0 };
+}
+
+// Clumps and gaps: the closest pair of points, and the biggest circle with no point in it.
+function gaps(M) {
+  const { xs, ys, D, V } = M, n = xs.length, nn = new Float64Array(n);
+  let a = 0, b = 0, best = Infinity, gx = 0, gy = 0, gr = 0;
+  for (let i = 0; i < n; i++) {
+    let m = Infinity;
+    for (const j of D.nbr[i]) { const d = Math.hypot(xs[i] - xs[j], ys[i] - ys[j]); if (d < m) m = d; if (d < best) { best = d; a = i; b = j; } }
+    nn[i] = m;
+    const c = V.cells[i];
+    for (let t = 0; t < c.x.length; t++) { const d = Math.hypot(c.x[t] - xs[i], c.y[t] - ys[i]); if (d > gr) { gr = d; gx = c.x[t]; gy = c.y[t]; } }
+  }
+  return { nn, a, b, best, gx, gy, gr };
+}
+
+// Lloyd relaxation as in Patel's article: each point moves to the average of its cell's corners.
+function relax(xs, ys, rounds) {
+  const hist = [mesh(xs, ys)];
+  for (let it = 0; it < rounds; it++) {
+    const M = hist[it], n = xs.length, nx = new Float64Array(n), ny = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const c = M.V.cells[i], m = c.x.length;
+      if (m < 3) { nx[i] = M.xs[i]; ny[i] = M.ys[i]; continue; }
+      let sx = 0, sy = 0;
+      for (let t = 0; t < m; t++) { sx += c.x[t]; sy += c.y[t]; }
+      nx[i] = sx / m; ny[i] = sy / m;
+    }
+    hist.push(mesh(nx, ny));
+  }
+  return hist;
+}
+
+// ---------------------------------------------------------------------------
+// The map graph: cells (centres), corners, and edges that each know two cells and two corners.
+// ---------------------------------------------------------------------------
+function buildGraph(M) {
+  const { xs, ys, V } = M, n = xs.length;
+  const ids = new Map(), cx = [], cy = [], touch = [], adj = [], onRim = [];
+  const corner = (x, y) => {
+    const key = Math.round(x * 1e6) * 2000003 + Math.round(y * 1e6);
+    let id = ids.get(key);
+    if (id === undefined) { id = cx.length; ids.set(key, id); cx.push(x); cy.push(y); touch.push([]); adj.push([]); onRim.push(x < 1e-9 || y < 1e-9 || x > 1 - 1e-9 || y > 1 - 1e-9); }
+    return id;
+  };
+  const cellCorners = new Array(n), cellNbr = Array.from({ length: n }, () => []), rimCell = new Uint8Array(n), edges = [];
+  for (let i = 0; i < n; i++) {
+    const c = V.cells[i], m = c.x.length, list = [];
+    const id = c.x.map((x, t) => corner(x, c.y[t]));
+    for (let t = 0; t < m; t++) {
+      const u = id[t], v = id[(t + 1) % m], lab = c.lab[t];
+      if (u === v) continue;
+      list.push(u); touch[u].push(i);
+      if (lab < 0) { rimCell[i] = 1; edges.push({ a: i, b: -1, u, v }); }
+      else if (i < lab) edges.push({ a: i, b: lab, u, v });
+    }
+    cellCorners[i] = list;
+  }
+  for (const e of edges) {
+    adj[e.u].push(e.v); adj[e.v].push(e.u);
+    if (e.b >= 0) { cellNbr[e.a].push(e.b); cellNbr[e.b].push(e.a); }
+  }
+  return { n, xs, ys, cx, cy, touch, adj, onRim, cellCorners, cellNbr, rimCell, edges, inner: edges.filter(e => e.b >= 0).length };
+}
+
+// Smooth noise from the seed, used only to shape the island.
+function makeNoise(seed) {
+  const base = hashString(seed + "|island");
+  const lat = (x, y) => { let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ base; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
+  const one = (x, y) => {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = lat(ix, iy), b = lat(ix + 1, iy), c = lat(ix, iy + 1), d = lat(ix + 1, iy + 1);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  };
+  return (x, y) => (one(x * 3.1, y * 3.1) * 2 + one(x * 6.7 + 19, y * 6.7 + 7)) / 3;
+}
+
+// Island: water or land on the corners, then on the cells; ocean by flood fill; elevation from the coast.
+function buildIsland(seed, G) {
+  const noise = makeNoise(seed), nc = G.cx.length, n = G.n;
+  const wet = new Uint8Array(nc);
+  for (let c = 0; c < nc; c++) {
+    const dx = G.cx[c] - 0.5, dy = G.cy[c] - 0.5;
+    wet[c] = G.onRim[c] || noise(G.cx[c], G.cy[c]) < 0.22 + 2.1 * (dx * dx + dy * dy) ? 1 : 0;
+  }
+  // kind: 0 land, 1 ocean, 2 lake
+  const kind = new Uint8Array(n), stack = [];
+  for (let i = 0; i < n; i++) {
+    const cc = G.cellCorners[i];
+    let w = 0;
+    for (const c of cc) w += wet[c];
+    if (G.rimCell[i] || w >= 0.3 * cc.length) kind[i] = 2;
+    if (G.rimCell[i]) { kind[i] = 1; stack.push(i); }
+  }
+  while (stack.length) { const i = stack.pop(); for (const j of G.cellNbr[i]) if (kind[j] === 2) { kind[j] = 1; stack.push(j); } }
+  // Corners: steps from the coast along corner-to-corner edges; edges along a lake shore are free.
+  const dist = new Int32Array(nc).fill(1e9), lakeCorner = new Uint8Array(nc);
+  for (let c = 0; c < nc; c++) for (const i of G.touch[c]) { if (kind[i] === 1) dist[c] = 0; if (kind[i] === 2) lakeCorner[c] = 1; }
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const e of G.edges) {
+      const w = lakeCorner[e.u] && lakeCorner[e.v] ? 0 : 1;
+      if (dist[e.u] + w < dist[e.v]) { dist[e.v] = dist[e.u] + w; changed = true; }
+      if (dist[e.v] + w < dist[e.u]) { dist[e.u] = dist[e.v] + w; changed = true; }
+    }
+  }
+  // Reshape: sort the land corners by distance and give each the elevation 1 - sqrt(1 - rank), so low land is common.
+  const land = [];
+  for (let c = 0; c < nc; c++) if (dist[c] > 0 && dist[c] < 1e9) land.push(c);
+  land.sort((a, b) => dist[a] - dist[b] || a - b);
+  const elev = new Float64Array(nc);
+  let maxDist = 0;
+  for (let s = 0; s < land.length;) {
+    let e = s;
+    while (e < land.length && dist[land[e]] === dist[land[s]]) e++;
+    const y = land.length > 1 ? ((s + e - 1) / 2) / (land.length - 1) : 0;
+    for (let t = s; t < e; t++) elev[land[t]] = 1 - Math.sqrt(1 - y);
+    maxDist = dist[land[s]];
+    s = e;
+  }
+  const cellElev = new Float64Array(n), count = [0, 0, 0];
+  let top = 1e-9;
+  for (let i = 0; i < n; i++) {
+    count[kind[i]]++;
+    let sum = 0;
+    for (const c of G.cellCorners[i]) sum += elev[c];
+    cellElev[i] = G.cellCorners[i].length ? sum / G.cellCorners[i].length : 0;
+    if (kind[i] === 0 && cellElev[i] > top) top = cellElev[i];
+  }
+  return { kind, dist, elev, cellElev, top, lakeCorner, count, maxDist, landCorners: land.length };
+}
+
+// ---------------------------------------------------------------------------
+// Everything a seed and its settings produce, built on demand and remembered.
+// ---------------------------------------------------------------------------
+const cache = new Map();
+function memo(key, fn) {
+  if (cache.has(key)) return cache.get(key);
+  if (cache.size > 300) cache.clear();
+  const v = fn(); cache.set(key, v); return v;
+}
+function world(P) {
+  const kRandom = "random|" + P.seed + "|" + P.n, kGrid = "grid|" + P.seed + "|" + P.n, kPoisson = "poisson|" + P.seed + "|" + P.r + "|" + P.k;
+  const kSrc = P.src === "poisson" ? kPoisson : P.src === "grid" ? kGrid : kRandom, kRelax = "relax|" + kSrc + "|" + P.lloyd;
+  const W = {
+    random: () => memo(kRandom, () => pointsRandom(P.seed, P.n)),
+    grid: () => memo(kGrid, () => pointsGrid(P.seed, P.n)),
+    poisson: () => memo(kPoisson, () => pointsPoisson(P.seed, P.r / 100, P.k)),
+    points: which => (which === "poisson" ? W.poisson() : which === "grid" ? W.grid() : W.random()),
+    meshOf: which => memo("mesh|" + (which === "poisson" ? kPoisson : which === "grid" ? kGrid : kRandom), () => { const p = W.points(which); return mesh(p.xs, p.ys); }),
+    relax: () => memo(kRelax, () => { const p = W.points(P.src); return relax(p.xs, p.ys, P.lloyd); }),
+    final: () => { const h = W.relax(); return h[h.length - 1]; },
+    graph: () => memo("graph|" + kRelax, () => buildGraph(W.final())),
+    island: () => memo("island|" + kRelax, () => buildIsland(P.seed, W.graph())),
+  };
+  return W;
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Random points", "Throw points at random",
+   "Pick each point's place from the seed's random numbers, without looking at the points that are already there. The result is uneven: some points almost touch, and other areas stay empty. Random numbers are clumpier than people expect, and a map built on these points gets cramped regions next to huge ones."],
+  ["Jittered grid", "One point per grid square, nudged",
+   "Lay a grid over the square, put one point in the middle of each grid square, then push each point a random distance of up to half a square sideways and up or down. No area is left empty, because every grid square still holds one point. But two points on either side of a grid line can still end up close together, and the rows and columns stay faintly visible."],
+  ["Poisson disc", "Keep every point at least r from the others",
+   "Bridson's method keeps a list of active points. Each turn picks one of them at random and tries up to k candidates in the ring between r and 2r around it: the first candidate that is at least r from every point becomes a new point and joins the list. If all k fail, the picked point leaves the list, and when the list is empty the square is full. A background grid with squares of r/√2 holds at most one point per square, so each check only looks at the squares nearby."],
+  ["Delaunay", "Join the points into triangles",
+   "Connect the points into triangles so that the circle through the three corners of each triangle has no other point inside it. That rule avoids long thin triangles where it can, and it links each point to its natural neighbours. This page adds the points one at a time: it removes the triangles whose circles contain the new point and joins the edge of the hole to the point (the Bowyer–Watson method)."],
+  ["Voronoi cells", "Give each point the area closest to it",
+   "Each point gets a cell: everything that is closer to it than to any other point. A cell's borders lie halfway between the point and its Delaunay neighbours, and its corners are the centres of the Delaunay circles. So every triangle becomes one corner, and every point becomes one cell. Uneven points give uneven cells."],
+  ["Lloyd relaxation", "Move each point to the middle of its cell",
+   "Move every point to the middle of its cell, build the cells again, and repeat. Each round makes the cell sizes more even. As in Patel's article, the middle is the average of the cell's corners, which is cheaper than the true centre of area. He uses two rounds. More rounds make the cells more regular, and too many make the map look like a honeycomb, so stop when it looks right for your game."],
+  ["Dual graph", "Two graphs on the same edges",
+   "A map has to answer two kinds of question. Which cells are neighbours? That is the graph of centres, the Delaunay triangulation, useful for movement and pathfinding. What shape is a cell? That is the graph of corners, the Voronoi diagram, useful for borders and rivers. Every border between two cells is crossed by exactly one link between their centres, so one edge record can point to all four: two centres and two corners."],
+  ["Island", "Elevation is the distance from the coast",
+   "Mark each corner as land or water with any shape function: here, noise minus the distance from the centre. A cell is water when enough of its corners are, and a flood fill from the rim of the map tells ocean from lakes. Then each corner's elevation is its distance from the coast, counted along the edges, and reshaped so that low land is common and peaks are rare. Each cell takes the average of its corners, so the land rises from the beach towards the middle of the island."],
+];
+const S = { RANDOM: 0, GRID: 1, POISSON: 2, DELAUNAY: 3, VORONOI: 4, LLOYD: 5, GRAPH: 6, ISLAND: 7 };
+const SRC_NAME = { random: "random points", grid: "a jittered grid", poisson: "Poisson-disc points" };
+
+const DEFAULTS = { seed: "atoll", step: 8, n: 200, r: 6, k: 30, lloyd: 2, src: "random", play: 100, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Drawing: dots, lines and polygons.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", cell: "#fbfaf6", grid: "#d5d0c3", text: "#5f6670", ink: "#1f2328", point: "#1f2328",
+    active: "#d9480f", ring: "rgba(217,72,15,.16)", ok: "#2b8a3e", bad: "#c4473d", zone: "rgba(43,108,176,.16)",
+    gap: "#2b6cb0", pair: "#c4473d", disc: "rgba(31,35,40,.10)", tri: "#8a6d3b", vor: "#1f6f78", centre: "#c2410c", corner: "#1f6f78",
+    tint: ["#e9e4d6", "#dfe7dc", "#e6dfe8", "#dbe5ea", "#ece2d3"], ghost: "#9aa1ab", quad: "rgba(226,179,60,.55)",
+    small: [196, 71, 61], mid: [244, 241, 234], big: [43, 108, 176],
+  },
+  dark: {
+    bg: "#1a1c22", cell: "#20232b", grid: "#3a404c", text: "#a2a9b3", ink: "#f1f3f5", point: "#f1f3f5",
+    active: "#ff922b", ring: "rgba(255,146,43,.20)", ok: "#69db7c", bad: "#f0766c", zone: "rgba(111,168,240,.20)",
+    gap: "#6fa8f0", pair: "#f0766c", disc: "rgba(241,243,245,.12)", tri: "#c9a66b", vor: "#5cc4cf", centre: "#ff922b", corner: "#5cc4cf",
+    tint: ["#2a2d36", "#27322d", "#302a36", "#26303a", "#332d27"], ghost: "#737b87", quad: "rgba(226,179,60,.45)",
+    small: [201, 84, 74], mid: [38, 42, 51], big: [74, 144, 204],
+  },
+};
+const palette = () => PALETTES[state.theme || (darkQuery.matches ? "dark" : "light")];
+const MAP = { ocean: "#3d6a99", lake: "#74aede", coast: "#22303f", line: "rgba(20,30,40,.28)" };
+const RAMP = [[0, [222, 208, 150]], [0.14, [166, 199, 122]], [0.4, [92, 156, 88]], [0.65, [141, 122, 84]], [0.85, [172, 166, 158]], [1, [246, 246, 242]]];
+const mix = (a, b, t) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",") + ")";
+function landColour(e) {
+  e = clamp(e, 0, 1);
+  for (let i = 1; i < RAMP.length; i++) if (e <= RAMP[i][0]) return mix(RAMP[i - 1][1], RAMP[i][1], (e - RAMP[i - 1][0]) / (RAMP[i][0] - RAMP[i - 1][0]));
+  return mix(RAMP[5][1], RAMP[5][1], 0);
+}
+// Cell size against the average: small cells warm, average cells plain, big cells cool.
+function sizeColour(pal, ratio) {
+  const t = clamp(Math.log2(ratio), -1.5, 1.5) / 1.5;
+  return t < 0 ? mix(pal.mid, pal.small, -t) : mix(pal.mid, pal.big, t);
+}
+
+// How far the Poisson-disc replay has got: the points so far, the active list, and the turn on show.
+function poissonView(Pd, play) {
+  const total = Pd.events.length, k = play >= 100 ? total : Math.round(play / 100 * total);
+  const active = [0], isActive = new Uint8Array(Pd.xs.length);
+  for (let e = 0; e < k; e++) {
+    const ev = Pd.events[e];
+    if (ev.added >= 0) active.push(ev.added); else { active[ev.pos] = active[active.length - 1]; active.pop(); }
+  }
+  for (const i of active) isActive[i] = 1;
+  return { k, total, count: k ? Pd.events[k - 1].count : 1, active, isActive, ev: k > 0 && k < total ? Pd.events[k - 1] : null };
+}
+
+function draw(canvas, P, size, inside, mini) {
+  const pal = palette(), s = P.step, pad = mini ? 3 : 20, Z = size - 2 * pad, W = world(P);
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  const tx = x => pad + x * Z, ty = y => pad + y * Z;
+  const dotR = Math.max(1.2, Z * (mini ? 0.008 : 0.0058));
+  const info = { W };
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = pal.cell; ctx.fillRect(pad, pad, Z, Z);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+
+  const dots = (xs, ys, n, colourOf, r = dotR) => {
+    for (let i = 0; i < n; i++) { ctx.fillStyle = colourOf(i); ctx.beginPath(); ctx.arc(tx(xs[i]), ty(ys[i]), r, 0, Math.PI * 2); ctx.fill(); }
+  };
+  const polygon = c => { ctx.beginPath(); for (let t = 0; t < c.x.length; t++) t ? ctx.lineTo(tx(c.x[t]), ty(c.y[t])) : ctx.moveTo(tx(c.x[t]), ty(c.y[t])); ctx.closePath(); };
+  const fillCells = (M, colourOf) => { for (let i = 0; i < M.xs.length; i++) { if (M.V.cells[i].x.length < 3) continue; ctx.fillStyle = colourOf(i); polygon(M.V.cells[i]); ctx.fill(); ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 0.6; ctx.stroke(); } };
+  // Cell borders: each one is drawn once, from the cell with the smaller number.
+  const cellLines = (M, colour, width) => {
+    ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.beginPath();
+    for (let i = 0; i < M.xs.length; i++) {
+      const c = M.V.cells[i], m = c.x.length;
+      for (let t = 0; t < m; t++) if (c.lab[t] > i) { const u = (t + 1) % m; ctx.moveTo(tx(c.x[t]), ty(c.y[t])); ctx.lineTo(tx(c.x[u]), ty(c.y[u])); }
+    }
+    ctx.stroke();
+  };
+  const triLines = (M, colour, width) => {
+    ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.beginPath();
+    for (let i = 0; i < M.xs.length; i++) for (const j of M.D.nbr[i]) if (j > i) { ctx.moveTo(tx(M.xs[i]), ty(M.ys[i])); ctx.lineTo(tx(M.xs[j]), ty(M.ys[j])); }
+    ctx.stroke();
+  };
+  const frame = () => { ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.strokeRect(pad + 0.5, pad + 0.5, Z - 1, Z - 1); };
+  const clipSquare = () => { ctx.save(); ctx.beginPath(); ctx.rect(pad, pad, Z, Z); ctx.clip(); };
+  // Clumps and gaps: a disc around each point that reaches halfway to its nearest neighbour.
+  const showGaps = M => {
+    const g = gaps(M);
+    clipSquare();
+    ctx.fillStyle = pal.disc;
+    for (let i = 0; i < M.xs.length; i++) { ctx.beginPath(); ctx.arc(tx(M.xs[i]), ty(M.ys[i]), g.nn[i] / 2 * Z, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = pal.zone; ctx.strokeStyle = pal.gap; ctx.lineWidth = mini ? 1 : 2; ctx.setLineDash(mini ? [3, 2] : [7, 5]);
+    ctx.beginPath(); ctx.arc(tx(g.gx), ty(g.gy), g.gr * Z, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+    ctx.strokeStyle = pal.pair; ctx.lineWidth = mini ? 1.5 : 2.5;
+    const mx = (tx(M.xs[g.a]) + tx(M.xs[g.b])) / 2, my = (ty(M.ys[g.a]) + ty(M.ys[g.b])) / 2;
+    ctx.beginPath(); ctx.arc(mx, my, Math.max(g.best * Z / 2 + dotR + 3, dotR * 3), 0, Math.PI * 2); ctx.stroke();
+    info.gaps = g;
+  };
+
+  if (s === S.RANDOM || s === S.GRID) {
+    const which = s === S.GRID ? "grid" : "random", Pt = W.points(which);
+    if (s === S.GRID) {
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+      for (let c = 1; c < Pt.cols; c++) { const x = Math.round(tx(c / Pt.cols)) + 0.5; ctx.moveTo(x, pad); ctx.lineTo(x, pad + Z); }
+      for (let r = 1; r < Pt.rows; r++) { const y = Math.round(ty(r / Pt.rows)) + 0.5; ctx.moveTo(pad, y); ctx.lineTo(pad + Z, y); }
+      ctx.stroke();
+    }
+    if (inside) showGaps(W.meshOf(which));
+    dots(Pt.xs, Pt.ys, Pt.xs.length, () => pal.point);
+    info.count = Pt.xs.length; info.pts = Pt;
+  } else if (s === S.POISSON) {
+    const Pd = W.poisson(), V = poissonView(Pd, P.play), r = Pd.r;
+    if (inside) {
+      // The background grid, and the area that is too close to a point for a new one.
+      clipSquare();
+      ctx.fillStyle = pal.zone; ctx.beginPath();
+      for (let i = 0; i < V.count; i++) { ctx.moveTo(tx(Pd.xs[i]) + r * Z, ty(Pd.ys[i])); ctx.arc(tx(Pd.xs[i]), ty(Pd.ys[i]), r * Z, 0, Math.PI * 2); }
+      ctx.fill();
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+      for (let g = 1; g < Pd.gw; g++) { const q = Math.round(pad + g * Pd.cell * Z) + 0.5; ctx.moveTo(q, pad); ctx.lineTo(q, pad + Z); ctx.moveTo(pad, q); ctx.lineTo(pad + Z, q); }
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (V.ev && !mini) {
+      const ev = V.ev, cx = tx(Pd.xs[ev.i]), cy = ty(Pd.ys[ev.i]);
+      clipSquare();
+      ctx.fillStyle = pal.ring; ctx.beginPath(); ctx.arc(cx, cy, 2 * r * Z, 0, Math.PI * 2); ctx.arc(cx, cy, r * Z, 0, Math.PI * 2, true); ctx.fill();
+      ctx.strokeStyle = pal.active; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, 2 * r * Z, 0, Math.PI * 2); ctx.moveTo(cx + r * Z, cy); ctx.arc(cx, cy, r * Z, 0, Math.PI * 2); ctx.stroke();
+      const q = Math.max(3, dotR * 1.1);
+      for (let t = 0; t < ev.cands.length; t += 3) {
+        const x = tx(ev.cands[t]), y = ty(ev.cands[t + 1]), code = ev.cands[t + 2];
+        if (code === 2) { ctx.strokeStyle = pal.ok; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke(); }
+        else if (code === 0) { ctx.strokeStyle = pal.bad; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - q, y - q); ctx.lineTo(x + q, y + q); ctx.moveTo(x + q, y - q); ctx.lineTo(x - q, y + q); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+    if (inside && !V.ev && V.k === V.total && V.count > 2) {
+      const g = gaps(W.meshOf("poisson"));
+      clipSquare();
+      ctx.strokeStyle = pal.gap; ctx.lineWidth = mini ? 1 : 2; ctx.setLineDash(mini ? [3, 2] : [7, 5]);
+      ctx.beginPath(); ctx.arc(tx(g.gx), ty(g.gy), g.gr * Z, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+      ctx.strokeStyle = pal.pair; ctx.lineWidth = mini ? 1.5 : 2.5;
+      ctx.beginPath(); ctx.arc((tx(Pd.xs[g.a]) + tx(Pd.xs[g.b])) / 2, (ty(Pd.ys[g.a]) + ty(Pd.ys[g.b])) / 2, g.best * Z / 2 + dotR + 3, 0, Math.PI * 2); ctx.stroke();
+      info.gaps = g;
+    }
+    dots(Pd.xs, Pd.ys, V.count, i => (V.isActive[i] ? pal.active : pal.point));
+    if (V.ev && !mini) {
+      const ev = V.ev;
+      ctx.strokeStyle = pal.active; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(tx(Pd.xs[ev.i]), ty(Pd.ys[ev.i]), dotR + 4, 0, Math.PI * 2); ctx.stroke();
+      if (ev.added >= 0) { ctx.strokeStyle = pal.ok; ctx.beginPath(); ctx.arc(tx(Pd.xs[ev.added]), ty(Pd.ys[ev.added]), dotR + 4, 0, Math.PI * 2); ctx.stroke(); }
+    }
+    info.count = V.count; info.pd = Pd; info.pv = V;
+  } else if (s === S.DELAUNAY) {
+    const M = W.meshOf(P.src);
+    if (inside && !mini) {
+      // A few triangles with their circles: no point may lie inside.
+      const rand = rngFor(P.seed, "circles"), fits = M.D.tris.filter(T => { const r = Math.sqrt(T.r2); return T.x - r > 0.01 && T.x + r < 0.99 && T.y - r > 0.01 && T.y + r < 0.99; });
+      const picks = [];
+      for (let t = 0; t < 400 && picks.length < 6 && fits.length; t++) {
+        const T = fits[Math.floor(rand() * fits.length)];
+        if (picks.every(Q => Math.hypot(Q.x - T.x, Q.y - T.y) > Math.sqrt(Q.r2) + Math.sqrt(T.r2))) picks.push(T);
+      }
+      for (const T of picks) {
+        ctx.fillStyle = pal.quad; ctx.beginPath(); ctx.moveTo(tx(M.xs[T.a]), ty(M.ys[T.a])); ctx.lineTo(tx(M.xs[T.b]), ty(M.ys[T.b])); ctx.lineTo(tx(M.xs[T.c]), ty(M.ys[T.c])); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = pal.zone; ctx.strokeStyle = pal.gap; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(tx(T.x), ty(T.y), Math.sqrt(T.r2) * Z, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      triLines(M, pal.tri, 1.2);
+      ctx.fillStyle = pal.corner;
+      for (const T of picks) ctx.fillRect(tx(T.x) - 3.5, ty(T.y) - 3.5, 7, 7);
+      let broken = 0;
+      for (const T of M.D.tris) for (let i = 0; i < M.xs.length; i++) if (i !== T.a && i !== T.b && i !== T.c && (M.xs[i] - T.x) ** 2 + (M.ys[i] - T.y) ** 2 < T.r2 * (1 - 1e-9)) broken++;
+      info.broken = broken; info.picks = picks.length;
+    } else triLines(M, pal.tri, mini ? 0.8 : 1.2);
+    dots(M.xs, M.ys, M.xs.length, () => pal.point);
+    info.count = M.xs.length; info.M = M;
+  } else if (s === S.VORONOI || s === S.LLOYD) {
+    const hist = s === S.LLOYD ? W.relax() : null, M = hist ? hist[hist.length - 1] : W.meshOf(P.src);
+    fillCells(M, inside ? i => sizeColour(pal, M.V.area[i] / M.mean) : i => pal.tint[i % 5]);
+    if (inside && s === S.VORONOI) triLines(M, pal.tri, mini ? 0.5 : 0.8);
+    cellLines(M, pal.vor, mini ? 0.8 : 1.4);
+    if (hist && hist.length > 1) {
+      // The path each point took, from its first place (hollow) to where it is now.
+      ctx.strokeStyle = pal.ghost; ctx.lineWidth = mini ? 0.8 : 1.2; ctx.beginPath();
+      for (let i = 0; i < M.xs.length; i++) { ctx.moveTo(tx(hist[0].xs[i]), ty(hist[0].ys[i])); for (let h = 1; h < hist.length; h++) ctx.lineTo(tx(hist[h].xs[i]), ty(hist[h].ys[i])); }
+      ctx.stroke();
+      if (!mini) for (let i = 0; i < M.xs.length; i++) { ctx.beginPath(); ctx.arc(tx(hist[0].xs[i]), ty(hist[0].ys[i]), dotR * 0.8, 0, Math.PI * 2); ctx.fillStyle = pal.cell; ctx.fill(); ctx.stroke(); }
+    }
+    dots(M.xs, M.ys, M.xs.length, () => pal.point);
+    info.count = M.xs.length; info.M = M; info.hist = hist;
+  } else if (s === S.GRAPH) {
+    const M = W.final(), G = W.graph();
+    fillCells(M, () => pal.cell);
+    // The edge on show: the inner edge whose middle is nearest the middle of the square.
+    let pick = null, best = Infinity;
+    for (const e of G.edges) if (e.b >= 0) { const d = Math.hypot((G.cx[e.u] + G.cx[e.v]) / 2 - 0.5, (G.cy[e.u] + G.cy[e.v]) / 2 - 0.5) - Math.min(0.05, Math.hypot(G.cx[e.u] - G.cx[e.v], G.cy[e.u] - G.cy[e.v])); if (d < best) { best = d; pick = e; } }
+    if (inside && pick) {
+      ctx.fillStyle = pal.quad; ctx.beginPath();
+      ctx.moveTo(tx(G.xs[pick.a]), ty(G.ys[pick.a])); ctx.lineTo(tx(G.cx[pick.u]), ty(G.cy[pick.u])); ctx.lineTo(tx(G.xs[pick.b]), ty(G.ys[pick.b])); ctx.lineTo(tx(G.cx[pick.v]), ty(G.cy[pick.v]));
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = pal.centre; ctx.lineWidth = mini ? 0.7 : 1.3; ctx.beginPath();
+    for (const e of G.edges) if (e.b >= 0) { ctx.moveTo(tx(G.xs[e.a]), ty(G.ys[e.a])); ctx.lineTo(tx(G.xs[e.b]), ty(G.ys[e.b])); }
+    ctx.stroke();
+    ctx.strokeStyle = pal.corner; ctx.lineWidth = mini ? 0.9 : 1.8; ctx.beginPath();
+    for (const e of G.edges) { ctx.moveTo(tx(G.cx[e.u]), ty(G.cy[e.u])); ctx.lineTo(tx(G.cx[e.v]), ty(G.cy[e.v])); }
+    ctx.stroke();
+    const q = Math.max(1.2, dotR * 0.85);
+    ctx.fillStyle = pal.corner;
+    for (let c = 0; c < G.cx.length; c++) ctx.fillRect(tx(G.cx[c]) - q, ty(G.cy[c]) - q, 2 * q, 2 * q);
+    dots(G.xs, G.ys, G.n, () => pal.centre);
+    if (inside && pick && !mini) {
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = pal.centre; ctx.beginPath(); ctx.moveTo(tx(G.xs[pick.a]), ty(G.ys[pick.a])); ctx.lineTo(tx(G.xs[pick.b]), ty(G.ys[pick.b])); ctx.stroke();
+      ctx.strokeStyle = pal.corner; ctx.beginPath(); ctx.moveTo(tx(G.cx[pick.u]), ty(G.cy[pick.u])); ctx.lineTo(tx(G.cx[pick.v]), ty(G.cy[pick.v])); ctx.stroke();
+      const mx = (G.cx[pick.u] + G.cx[pick.v]) / 2, my = (G.cy[pick.u] + G.cy[pick.v]) / 2;
+      ctx.font = "700 15px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const tag = (text, x, y, colour) => {
+        const dx = x - mx, dy = y - my, len = Math.hypot(dx, dy) || 1, px = tx(x) + dx / len * 15, py = ty(y) + dy / len * 15;
+        ctx.fillStyle = pal.cell; ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = pal.ink; ctx.fillText(text, px, py + 1);
+      };
+      tag("A", G.xs[pick.a], G.ys[pick.a], pal.centre); tag("B", G.xs[pick.b], G.ys[pick.b], pal.centre);
+      tag("1", G.cx[pick.u], G.cy[pick.u], pal.corner); tag("2", G.cx[pick.v], G.cy[pick.v], pal.corner);
+    }
+    info.count = G.n; info.G = G; info.pick = pick;
+  } else {
+    const M = W.final(), G = W.graph(), I = W.island();
+    fillCells(M, i => (I.kind[i] === 1 ? MAP.ocean : I.kind[i] === 2 ? MAP.lake : landColour(I.cellElev[i] / I.top)));
+    cellLines(M, MAP.line, mini ? 0.5 : 1);
+    ctx.strokeStyle = MAP.coast; ctx.lineWidth = mini ? 1.2 : 2.6; ctx.beginPath();
+    for (const e of G.edges) if (e.b >= 0 && (I.kind[e.a] === 1) !== (I.kind[e.b] === 1)) { ctx.moveTo(tx(G.cx[e.u]), ty(G.cy[e.u])); ctx.lineTo(tx(G.cx[e.v]), ty(G.cy[e.v])); }
+    ctx.stroke();
+    if (inside) {
+      // Corner-to-corner edges on land, and each land corner's distance from the coast.
+      ctx.strokeStyle = "rgba(20,30,40,.55)"; ctx.lineWidth = mini ? 0.6 : 1.2; ctx.beginPath();
+      for (const e of G.edges) if (I.dist[e.u] > 0 || I.dist[e.v] > 0) { ctx.moveTo(tx(G.cx[e.u]), ty(G.cy[e.u])); ctx.lineTo(tx(G.cx[e.v]), ty(G.cy[e.v])); }
+      ctx.stroke();
+      const numbers = !mini && I.landCorners <= 320;
+      ctx.font = "700 10px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (let c = 0; c < G.cx.length; c++) {
+        if (I.dist[c] > 1e8 || (I.dist[c] === 0 && !G.touch[c].some(i => I.kind[i] === 0))) continue;
+        const x = tx(G.cx[c]), y = ty(G.cy[c]), q = numbers ? 6.5 : Math.max(1.5, dotR);
+        ctx.fillStyle = I.dist[c] === 0 ? MAP.coast : "#fff"; ctx.beginPath(); ctx.arc(x, y, I.dist[c] === 0 ? Math.min(q, 3.5) : q, 0, Math.PI * 2); ctx.fill();
+        if (I.dist[c] > 0) { ctx.strokeStyle = MAP.coast; ctx.lineWidth = 1; ctx.stroke(); if (numbers) { ctx.fillStyle = "#1f2328"; ctx.fillText(String(I.dist[c]), x, y + 0.5); } }
+      }
+    }
+    info.count = G.n; info.G = G; info.I = I;
+  }
+  frame();
+  return info;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the state behind the picture in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const pct = (x, digits = 1) => (x * 100).toFixed(digits) + "%";
+const num = x => Math.round(x).toLocaleString("en-US");
+
+function legendItem(kind, text) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  const dot = (colour, r = 7) => { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(22, 22, r, 0, Math.PI * 2); ctx.fill(); };
+  const line = (colour, w = 4) => { ctx.strokeStyle = colour; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(6, 32); ctx.lineTo(38, 12); ctx.stroke(); };
+  const ring = (colour, fill, dash) => { ctx.fillStyle = fill || "transparent"; ctx.strokeStyle = colour; ctx.lineWidth = 3; if (dash) ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(22, 22, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); };
+  const box = colour => { ctx.fillStyle = colour; ctx.fillRect(6, 6, 32, 32); ctx.strokeStyle = pal.grid; ctx.lineWidth = 2; ctx.strokeRect(6, 6, 32, 32); };
+  if (kind === "point") dot(pal.point);
+  else if (kind === "active") dot(pal.active);
+  else if (kind === "first") { ctx.strokeStyle = pal.ghost; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(22, 22, 7, 0, Math.PI * 2); ctx.stroke(); }
+  else if (kind === "centre") dot(pal.centre);
+  else if (kind === "corner") { ctx.fillStyle = pal.corner; ctx.fillRect(14, 14, 16, 16); }
+  else if (kind === "tri") line(pal.tri);
+  else if (kind === "vor") line(pal.vor);
+  else if (kind === "link") line(pal.centre);
+  else if (kind === "coast") { box(landColour(0.05)); line(MAP.coast, 5); }
+  else if (kind === "ringzone") { ctx.fillStyle = pal.ring; ctx.strokeStyle = pal.active; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(22, 22, 18, 0, Math.PI * 2); ctx.arc(22, 22, 9, 0, Math.PI * 2, true); ctx.fill(); ctx.beginPath(); ctx.arc(22, 22, 18, 0, Math.PI * 2); ctx.moveTo(31, 22); ctx.arc(22, 22, 9, 0, Math.PI * 2); ctx.stroke(); }
+  else if (kind === "reject") { ctx.strokeStyle = pal.bad; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(12, 12); ctx.lineTo(32, 32); ctx.moveTo(32, 12); ctx.lineTo(12, 32); ctx.stroke(); }
+  else if (kind === "accept") line(pal.ok);
+  else if (kind === "zone") box(pal.zone);
+  else if (kind === "gap") ring(pal.gap, pal.zone, true);
+  else if (kind === "pair") ring(pal.pair);
+  else if (kind === "disc") { dot(pal.disc, 17); dot(pal.point, 5); }
+  else if (kind === "circle") ring(pal.gap, pal.zone);
+  else if (kind === "small") box(mix(pal.mid, pal.small, 1));
+  else if (kind === "big") box(mix(pal.mid, pal.big, 1));
+  else if (kind === "quad") box(pal.quad);
+  else if (kind === "ocean") box(MAP.ocean);
+  else if (kind === "lake") box(MAP.lake);
+  else if (kind === "low") box(landColour(0.05));
+  else if (kind === "high") box(landColour(0.75));
+  else if (kind === "dist") { ctx.fillStyle = "#fff"; ctx.strokeStyle = MAP.coast; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(22, 22, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#1f2328"; ctx.font = "700 20px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("3", 22, 23); }
+  li.append(cv, el("span", text));
+  return li;
+}
+
+// The length of the active list at every turn, with a marker at the turn on show.
+function sparkline(Pd, V) {
+  const cv = document.createElement("canvas"), pal = palette(), w = 280, h = 70, n = Pd.events.length;
+  cv.width = w; cv.height = h; cv.className = "spark";
+  let peak = 1;
+  for (const ev of Pd.events) peak = Math.max(peak, ev.len);
+  cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Length of the active list over " + n + " turns: it grows to " + peak + " and falls back to 0");
+  const ctx = cv.getContext("2d"), x = e => 4 + e / Math.max(1, n) * (w - 8), y = len => h - 5 - len / peak * (h - 12);
+  ctx.fillStyle = pal.cell; ctx.fillRect(0, 0, w, h);
+  ctx.beginPath(); ctx.moveTo(x(0), y(0)); ctx.lineTo(x(0), y(1));
+  for (let e = 0; e < n; e++) ctx.lineTo(x(e + 1), y(Pd.events[e].len));
+  ctx.lineTo(x(n), y(0)); ctx.closePath();
+  ctx.fillStyle = pal.ring; ctx.fill(); ctx.strokeStyle = pal.active; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x(V.k), 2); ctx.lineTo(x(V.k), h - 2); ctx.stroke();
+  return cv;
+}
+
+function gapText(box, g, r) {
+  box.append(el("p", "Closest pair (red ring): " + pct(g.best, 2) + " of the width apart" + (r ? ", never less than r = " + pct(r) + "." : ".")));
+  box.append(el("p", "Biggest empty circle (dashed): radius " + pct(g.gr) + " of the width" + (r ? ". When the square is full it stays close to r." : ".")));
+}
+
+function renderSide(info) {
+  const box = $("side"), s = state.step, inside = state.inside;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const add = (...items) => { for (const [kind, text] of items) lg.append(legendItem(kind, text)); };
+  if (s <= S.GRID) { add(["point", "Point"]); if (inside) add(["disc", "Half-way to nearest"], ["pair", "Closest pair"], ["gap", "Biggest gap"]); }
+  else if (s === S.POISSON) {
+    add(["active", "Active point"], ["point", "Finished point"]);
+    if (info.pv.ev) add(["ringzone", "Ring: r to 2r"], ["reject", "Too close"], ["accept", "Accepted"]);
+    if (inside) { add(["zone", "Closer than r"]); if (info.gaps) add(["pair", "Closest pair"], ["gap", "Biggest gap"]); }
+  }
+  else if (s === S.DELAUNAY) { add(["point", "Point"], ["tri", "Triangle edge"]); if (inside) add(["circle", "Triangle's circle"], ["corner", "Circle centre"]); }
+  else if (s === S.VORONOI || s === S.LLOYD) {
+    add(["point", "Point"], ["vor", "Cell border"]);
+    if (s === S.LLOYD && state.lloyd > 0) add(["first", "First place"]);
+    if (inside) { add(["small", "Small cell"], ["big", "Big cell"]); if (s === S.VORONOI) add(["tri", "Triangle edge"]); }
+  }
+  else if (s === S.GRAPH) { add(["centre", "Centre"], ["link", "Centre to centre"], ["corner", "Corner"], ["vor", "Corner to corner"]); if (inside) add(["quad", "One edge record"]); }
+  else { add(["ocean", "Ocean"]); if (info.I.count[2]) add(["lake", "Lake"]); add(["low", "Low land"], ["high", "High land"], ["coast", "Coast"]); if (inside) add(["dist", "Edges from coast"]); }
+  box.append(lg);
+
+  if (s === S.POISSON) {
+    const Pd = info.pd, V = info.pv, ev = V.ev;
+    box.append(el("h3", "Active list"));
+    box.append(el("p", "Turn " + num(V.k) + " of " + num(V.total) + ". Points: " + V.count + ". Active: " + V.active.length + "."));
+    box.append(sparkline(Pd, V));
+    box.append(el("p", "The chart shows the length of the list at every turn. It grows while there is room, then drains to zero."));
+    if (ev) {
+      let close = 0, out = 0;
+      for (let t = 2; t < ev.cands.length; t += 3) { if (ev.cands[t] === 0) close++; else if (ev.cands[t] === 1) out++; }
+      box.append(el("p", "Point " + ev.i + " was picked. " + (ev.added >= 0
+        ? "Candidate " + (ev.cands.length / 3) + " was free and became point " + ev.added + "."
+        : "All " + state.k + " candidates failed, so it left the list.")
+        + " Too close: " + close + ". Outside the square: " + out + "."));
+    }
+    const q = el("div", null, "queue"), shown = V.active.slice(0, 24);
+    if (shown.length) for (const i of shown) q.append(el("span", String(i))); else q.append(el("em", "empty: the square is full"));
+    if (V.active.length > shown.length) q.append(el("em", "and " + (V.active.length - shown.length) + " more"));
+    box.append(q);
+  }
+
+  box.append(el("h3", "Inside"));
+  if (!inside) {
+    const hint = ["the closest pair and the biggest gap", "the closest pair and the biggest gap", "the background grid and the area that is already taken", "the circles behind the triangles, and a check of the rule",
+      "the cells coloured by size", "the cells coloured by size, round by round", "one edge record and its four ends", "the distances the elevation comes from"][s];
+    box.append(el("p", "Tick “Show the inside” to see " + hint + "."));
+    return;
+  }
+  if (s <= S.GRID) {
+    if (s === S.GRID) box.append(el("p", "Grid: " + info.pts.cols + " × " + info.pts.rows + " squares, one point in each."));
+    box.append(el("p", "Each grey disc reaches halfway to the nearest other point. Small discs are clumps."));
+    gapText(box, info.gaps);
+  } else if (s === S.POISSON) {
+    const Pd = info.pd;
+    box.append(el("p", "Grid: " + Pd.gw + " × " + Pd.gw + " squares of r/√2 = " + pct(Pd.cell, 2) + " of the width. No square can hold two points."));
+    box.append(el("p", "Blue is closer than r to a point, so no new point may land there. " + (info.gaps ? "What little is left uncovered are spots that " + state.k + " tries per point didn't hit." : "")));
+    if (info.gaps) gapText(box, info.gaps, Pd.r);
+    box.append(el("p", "Whole run: " + num(Pd.tried) + " candidates, " + num(Pd.checks) + " distance checks. Testing every candidate against every point would take about " + num(Pd.tried * Pd.xs.length / 2) + "."));
+  } else if (s === S.DELAUNAY) {
+    const M = info.M;
+    box.append(el("p", M.xs.length + " points, " + M.D.tris.length + " triangles."));
+    box.append(el("p", info.picks + " triangles are shown with their circles. Each circle passes through three points and holds none."));
+    box.append(el("p", "Checked every triangle against every point: " + (info.broken ? info.broken + " points lie inside a circle." : "no point lies inside any circle.")));
+    box.append(el("p", "The small squares are the circle centres. In the next step they become the corners of the cells."));
+  } else if (s === S.VORONOI || s === S.LLOYD) {
+    const M = info.M;
+    box.append(el("p", "Cells are coloured by area. Smallest: " + (M.lo / M.mean).toFixed(2) + " × the average. Biggest: " + (M.hi / M.mean).toFixed(2) + " ×."));
+    box.append(el("p", "Spread of the cell areas (standard deviation ÷ average): " + pct(M.spread, 0) + "."));
+    if (s === S.LLOYD) {
+      box.append(el("h3", "Spread after each round"));
+      const h = info.hist, rows = [];
+      for (let i = 0; i < h.length; i++) if (i < 6 || i === h.length - 1 || i % 5 === 0) rows.push(i + ": " + pct(h[i].spread, 0));
+      box.append(el("p", rows.join(" · "), "num"));
+    } else box.append(el("p", "The thin lines are the Delaunay triangles: every cell border is at a right angle to one triangle edge, halfway along it."));
+  } else if (s === S.GRAPH) {
+    const G = info.G, e = info.pick;
+    box.append(el("p", G.n + " centres, " + G.cx.length + " corners, " + G.edges.length + " edges (" + (G.edges.length - G.inner) + " on the rim of the map)."));
+    box.append(el("p", "Check: centres − edges + corners = " + (G.n - G.edges.length + G.cx.length) + ". For a flat map without holes it is always 1."));
+    if (e) {
+      box.append(el("h3", "One edge record"));
+      box.append(el("p", "Edge between cells A = " + e.a + " and B = " + e.b + ", from corner 1 = " + e.u + " to corner 2 = " + e.v + "."));
+      box.append(el("p", "A–B is the link in the graph of centres. 1–2 is the border in the graph of corners. The yellow shape A, 1, B, 2 belongs to this edge alone, and such shapes tile the whole map."));
+    }
+  } else {
+    const I = info.I;
+    box.append(el("p", "Cells: " + I.count[0] + " land, " + I.count[1] + " ocean, " + I.count[2] + " lake."));
+    box.append(el("p", "Numbers count edges from the coast along the corner graph. The furthest corner is " + I.maxDist + " edges inland." + (I.landCorners > 320 ? " (Too many corners to print the numbers: lower the point count.)" : "")));
+    box.append(el("p", "Corners on a lake shore share one distance, so lakes stay flat."));
+    box.append(el("p", "Reshaping: sort the " + I.landCorners + " land corners by distance. A corner at position y, from 0 to 1, gets elevation 1 − √(1 − y)."));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce maps)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numOf = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numOf("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.n = Math.round(numOf("n", 30, 600));
+  state.r = Math.round(numOf("r", 3, 15) * 2) / 2;
+  state.k = Math.round(numOf("k", 1, 60));
+  state.lloyd = Math.round(numOf("lloyd", 0, 30));
+  state.src = ["random", "grid", "poisson"].includes(q.get("src")) ? q.get("src") : DEFAULTS.src;
+  state.play = Math.round(numOf("play", 0, 100));
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, n: state.n, r: state.r, k: state.k, lloyd: state.lloyd, src: state.src,
+    play: state.play, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed and steps
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed }, 300, state.inside, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function metaText(info) {
+  const s = state.step;
+  if (s === S.RANDOM) return [info.count + " random points", ""];
+  if (s === S.GRID) return [info.pts.cols + " × " + info.pts.rows + " grid = " + info.count + " points", ""];
+  if (s === S.POISSON) return [info.count + " of " + info.pd.xs.length + " points · r = " + state.r + "% of the width", num(info.pd.tried) + " candidates tried in all"];
+  const from = "from " + SRC_NAME[state.src];
+  if (s === S.DELAUNAY) return [info.count + " points " + from, info.M.D.tris.length + " triangles · built in " + info.M.ms.toFixed(1) + " ms"];
+  if (s === S.VORONOI) return [info.count + " cells " + from, "cell sizes vary by " + pct(info.M.spread, 0)];
+  if (s === S.LLOYD) return [info.count + " cells " + from + " · " + state.lloyd + " round" + (state.lloyd === 1 ? "" : "s"), "cell sizes vary by " + pct(info.hist[0].spread, 0) + " → " + pct(info.M.spread, 0)];
+  if (s === S.GRAPH) return [info.G.n + " centres · " + info.G.cx.length + " corners · " + info.G.edges.length + " edges", ""];
+  return [info.I.count[0] + " land cells of " + info.G.n, "highest corner: " + info.I.maxDist + " edges from the coast"];
+}
+
+function update() {
+  const info = draw(view, state, 600, state.inside, false);
+  renderSide(info);
+  const [, title, text] = STEPS[state.step], s = state.step;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", "Step " + (s + 1) + ": " + title + ". Seed " + state.seed + ", " + info.count + " points in a square"
+    + (s === S.ISLAND ? ", " + info.I.count[0] + " land cells coloured by elevation" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  // Embedded, keep only the controls that change something in the steps on show.
+  const has = (a, b) => state.lo <= b && state.hi >= a, later = state.hi >= S.DELAUNAY;
+  $("nLabel").hidden = state.embed && !(has(S.RANDOM, S.GRID) || (later && state.src !== "poisson"));
+  $("rLabel").hidden = $("kLabel").hidden = state.embed && !(has(S.POISSON, S.POISSON) || (later && state.src === "poisson"));
+  $("playLabel").hidden = state.embed && !has(S.POISSON, S.POISSON);
+  $("srcLabel").hidden = state.embed && !later;
+  $("lloydLabel").hidden = state.embed && state.hi < S.LLOYD;
+  $("seed").value = state.seed;
+  $("n").value = state.n; $("nOut").textContent = state.n;
+  $("r").value = state.r; $("rOut").textContent = state.r + "% of the width";
+  $("k").value = state.k; $("kOut").textContent = state.k;
+  $("lloyd").value = state.lloyd; $("lloydOut").textContent = state.lloyd;
+  $("src").value = state.src;
+  $("play").value = state.play; $("playOut").textContent = state.play + "%";
+  $("play").disabled = s !== S.POISSON;
+  $("inside").checked = state.inside;
+  const [left, right] = metaText(info);
+  $("metaL").textContent = left; $("metaR").textContent = right;
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["atoll", "bay", "cape", "delta", "estuary", "fjord", "gulf", "harbour", "isle", "jetty", "key", "lagoon", "marsh", "narrows", "oxbow", "plateau", "quay", "reef", "strait", "tarn"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const [id, parse] of [["n", v => parseInt(v, 10)], ["r", parseFloat], ["k", v => parseInt(v, 10)], ["lloyd", v => parseInt(v, 10)], ["play", v => parseInt(v, 10)]]) {
+    $(id).addEventListener("input", e => { state[id] = parse(e.target.value); update(); });
+  }
+  $("src").addEventListener("change", e => { state.src = e.target.value; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { readHash(); update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+update();
+</script>
+</body>
+</html>

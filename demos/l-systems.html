@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plants from rewriting rules: L-systems, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; --mark: #ffd9a8; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; --mark: #8a4b12; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; --mark: #8a4b12; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 600px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  code { font: .92em/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .sys li { overflow-wrap: anywhere; }
+  .sys .lab { color: var(--muted); }
+  .str { display: block; background: var(--chip); border: 1px solid var(--border); border-radius: 6px; padding: 4px 7px; margin: 2px 0 6px; overflow-wrap: anywhere; word-break: break-all; }
+  .str mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2px; font-weight: 700; }
+  .str .rest { color: var(--muted); font-family: system-ui, sans-serif; word-break: normal; }
+  sub { font-size: .72em; line-height: 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"], .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .controls input[type="text"] { flex: 1; }
+  .controls input:disabled, .controls select:disabled { opacity: .5; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 data-full-only>Plants from rewriting rules: L-systems, step by step</h1>
+  <p class="lede" data-full-only>
+    Write down a short string of letters and a rule for replacing each letter. Apply the rules to every letter at once, a few times over,
+    then hand the result to a turtle that reads it as drawing commands. Out comes a snowflake, a weed or a tree. This page builds the idea up
+    a step at a time: click through the steps, move the sliders and change the seed.
+    The notation and the examples follow chapter 1 of Prusinkiewicz and Lindenmayer,
+    <a href="https://algorithmicbotany.org/papers/#abop">The Algorithmic Beauty of Plants</a>.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="600" height="460" role="img" aria-label="Drawing made by an L-system"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="The L-system, legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="book">Back to the book's n and δ</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this plant</button>
+  </div>
+
+  <div class="controls">
+    <label>Seed
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="presetLabel">Rule set (step 5)
+      <select id="preset"></select>
+    </label>
+    <label>Iterations: derivation length n <output id="nOut"></output>
+      <input type="range" id="n" min="0" max="8" step="1">
+    </label>
+    <label id="angleLabel">Angle δ <output id="angleOut"></output>
+      <input type="range" id="angle" min="0" max="120" step="0.1">
+    </label>
+    <label id="playLabel">Replay the turtle (steps 2 to 6) <output id="playOut"></output>
+      <input type="range" id="play" min="0" max="100" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> Show the inside (the string, the stack, the productions applied)</label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Things to try.</strong> At step 5, pick rule set (a) and slide δ from 10° to 90°: the string stays the same, letter for letter, and only the turtle's reading of it changes.
+    At step 3, nudge δ a few degrees away from 90° and the island no longer closes up. At step 6, tick “Show the inside” and step the iterations up from 0:
+    the plant at n = 4 is the plant at n = 3 after one more round of random picks, because one stream of random numbers runs through all the derivation steps.
+  </div>
+
+  <h2 data-full-only>Same step, twelve seeds</h2>
+  <p class="lede" id="galleryText" data-full-only></p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Notation and rule sets: Prusinkiewicz and Lindenmayer, <a href="https://algorithmicbotany.org/papers/#abop" target="_blank" rel="noopener">The Algorithmic Beauty of Plants</a>, chapter 1.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="l-systems.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Source: Przemyslaw Prusinkiewicz and Aristid Lindenmayer,
+      <a href="https://algorithmicbotany.org/papers/#abop">The Algorithmic Beauty of Plants</a> (Springer, 1990), which the authors' group offers free of charge,
+      <a href="https://algorithmicbotany.org/papers/abop/abop-ch1.pdf">chapter 1, “Graphical modeling using L-systems”</a>.
+      The rule sets are the book's: the two-letter example of section 1.2 (Figure 1.3) in step 1, the quadratic Koch island (Figure 1.6) in steps 2 and 3,
+      the six bracketed systems of Figure 1.24 in steps 4 and 5, the stochastic system of section 1.7 (Figure 1.27) in steps 6 to 8,
+      and the signal production of section 1.8 (Figure 1.30a) in step 8. The turtle commands are those of Figure 1.5 and section 1.6.3, and the lengths in step 1 are the growth function of section 1.9.
+      The drawings, the code and the wording are this page's own.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified: everything is flat. The book's turtle also moves without drawing (f), turns in three dimensions, fills polygons and changes line width and colour; none of that is here.
+      The step length d is chosen so that each drawing fits the picture (for the Koch island that amounts to the book's rule of dividing d by 4 per derivation step).
+      Iterations are capped per rule set, at one or two above the book's n, because the strings grow exponentially.
+      The book gives no angle for its stochastic example, so this page uses 25.7°, the angle of Figure 1.24a, whose production is the first of the three.
+      Random picks go through the string from left to right with one seeded stream of numbers for all derivation steps; the book does not prescribe an order.
+      The book's flower field (Figure 1.28) is a four-by-four grid of a three-dimensional flowering plant with stochastic growth; the forest here is nine of the simple plants in two rows, with the back row drawn at 0.72 of the size.
+      The book runs its signal on a fixed structure of seven segments, F<sub>b</sub>[+F<sub>a</sub>]F<sub>a</sub>[−F<sub>a</sub>]F<sub>a</sub>[+F<sub>a</sub>]F<sub>a</sub>; step 8 runs the same production on the seeded plant of step 6 after three derivation steps.
+      Only that one kind of context is implemented: a single letter to the left. Right context, two-sided context and the parametric L-systems of section 1.10 are left out.
+      “Replay”, the colours for stack depth and the counts in the inside view are additions for teaching.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="terrain-pipeline.html">A world from one function</a>, <a href="room-floors.html">A dungeon floor from rooms on a grid</a>
+      and <a href="rooms-and-mazes.html">A dungeon from rooms and mazes, step by step</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const stream = (seed, name) => mulberry32(hashString(seed + "/" + name));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => fmt(n) + " " + word + (n === 1 ? "" : "s");
+const fmt = n => n.toLocaleString("en-US");
+
+// ---------------------------------------------------------------------------
+// The L-systems. A rule is [predecessor, successor, probability]. Symbols:
+//   F  forward one step, drawing a line     + / -  turn left / right by the angle δ
+//   [  push the turtle's state              ]      pop it
+//   X  ignored by the turtle (it only marks where to grow)
+//   a, b  two kinds of F for the signal in the last step (the book writes Fa and Fb)
+// ---------------------------------------------------------------------------
+const REWRITE = { axiom: "b", rules: [["a", "ab"], ["b", "a"]] };
+const KOCH = { axiom: "F-F-F-F", rules: [["F", "F-F+F+FF-F-F+F"]] };
+const PRESETS = {
+  a: { axiom: "F", rules: [["F", "F[+F]F[-F]F"]], n: 5, delta: 25.7, cap: 6, plant: true },
+  b: { axiom: "F", rules: [["F", "F[+F]F[-F][F]"]], n: 5, delta: 20, cap: 6, plant: true },
+  c: { axiom: "F", rules: [["F", "FF-[-F+F+F]+[+F-F-F]"]], n: 4, delta: 22.5, cap: 5, plant: true },
+  d: { axiom: "X", rules: [["X", "F[+X]F[-X]+X"], ["F", "FF"]], n: 7, delta: 20, cap: 8, plant: true },
+  e: { axiom: "X", rules: [["X", "F[+X][-X]FX"], ["F", "FF"]], n: 7, delta: 25.7, cap: 8, plant: true },
+  f: { axiom: "X", rules: [["X", "F-[[X]+X]+F[+FX]-X"], ["F", "FF"]], n: 5, delta: 22.5, cap: 7, plant: true },
+};
+const STOCH = { axiom: "F", rules: [["F", "F[+F]F[-F]F", 0.33], ["F", "F[+F]F", 0.33], ["F", "F[-F]F", 0.34]], plant: true, stochastic: true };
+const SIGNAL_GROWTH = 3;               // the plant of the last step: the stochastic one after this many derivation steps
+const FOREST = [                       // slot centre (in a 600-wide picture), row: 0 = back, 1 = front
+  [60, 0], [180, 0], [300, 0], [420, 0], [540, 0], [120, 1], [240, 1], [360, 1], [480, 1],
+];
+const BACK_SCALE = 0.72;
+
+// One derivation of length n. Every letter is replaced in the same derivation step; a letter without a production is copied.
+function derive(sys, n, rand) {
+  const byPred = {};
+  sys.rules.forEach((r, k) => { (byPred[r[0]] = byPred[r[0]] || []).push(k); });
+  let cur = sys.axiom, tags = new Uint8Array(cur.length);
+  const strings = [cur], applied = [];
+  for (let g = 0; g < n; g++) {
+    const out = [], tg = [], counts = new Array(sys.rules.length).fill(0);
+    let copied = 0;
+    for (let i = 0; i < cur.length; i++) {
+      const options = byPred[cur[i]];
+      if (!options) { out.push(cur[i]); tg.push(0); copied++; continue; }
+      let k = options[0];
+      if (options.length > 1) {                              // stochastic: pick one production for this occurrence
+        const r = rand();
+        let sum = 0;
+        k = options[options.length - 1];
+        for (const o of options) { sum += sys.rules[o][2]; if (r < sum) { k = o; break; } }
+      }
+      counts[k]++;
+      const succ = sys.rules[k][1];
+      out.push(succ);
+      for (let j = 0; j < succ.length; j++) tg.push(k + 1);  // which production wrote this symbol
+    }
+    cur = out.join(""); tags = Uint8Array.from(tg);
+    strings.push(cur); applied.push({ counts, copied });
+  }
+  return { strings, str: cur, tags, applied };
+}
+
+// One derivation step of the context-sensitive production  b < a → b : an a becomes b when the segment before it
+// is b. "Before" follows the plant, not the string: turns are ignored, and a finished side branch [ ... ] is skipped.
+function signalStep(str) {
+  const out = str.split(""), stack = [];
+  let prev = "", hits = 0;
+  for (let i = 0; i < str.length; i++) {
+    const c = str[i];
+    if (c === "[") stack.push(prev);
+    else if (c === "]") prev = stack.pop();
+    else if (c === "a" || c === "b") {
+      if (c === "a" && prev === "b") { out[i] = "b"; hits++; }
+      prev = c;
+    }
+  }
+  return { str: out.join(""), hits };
+}
+
+// Turtle interpretation: the list of line segments, in units of the step length d. The turtle starts at (0, 0) facing up.
+function interpret(str, deltaDeg) {
+  let m = 0;
+  for (let i = 0; i < str.length; i++) { const c = str[i]; if (c === "F" || c === "a" || c === "b") m++; }
+  const xy = new Float32Array(m * 4), depth = new Uint8Array(m), at = new Int32Array(m);
+  const rad = deltaDeg * Math.PI / 180, stack = [];
+  let x = 0, y = 0, turns = 0, k = 0, deepest = 0, minX = 0, maxX = 0, minY = 0, maxY = 0;
+  for (let i = 0; i < str.length; i++) {
+    const c = str[i];
+    if (c === "F" || c === "a" || c === "b") {
+      const h = Math.PI / 2 + turns * rad, nx = x + Math.cos(h), ny = y + Math.sin(h);
+      xy[k * 4] = x; xy[k * 4 + 1] = y; xy[k * 4 + 2] = nx; xy[k * 4 + 3] = ny;
+      depth[k] = Math.min(255, stack.length / 3); at[k] = i; k++;
+      x = nx; y = ny;
+      if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+    } else if (c === "+") turns++;
+    else if (c === "-") turns--;
+    else if (c === "[") { stack.push(x, y, turns); deepest = Math.max(deepest, stack.length / 3); }
+    else if (c === "]" && stack.length) { turns = stack.pop(); y = stack.pop(); x = stack.pop(); }
+  }
+  return { m, xy, depth, at, deepest, minX, maxX, minY, maxY };
+}
+// Where the turtle is after reading the first k symbols, and what is on its stack.
+function turtleAt(str, deltaDeg, k) {
+  const stack = [];
+  let x = 0, y = 0, turns = 0;
+  const rad = deltaDeg * Math.PI / 180;
+  for (let i = 0; i < k; i++) {
+    const c = str[i];
+    if (c === "F" || c === "a" || c === "b") { const h = Math.PI / 2 + turns * rad; x += Math.cos(h); y += Math.sin(h); }
+    else if (c === "+") turns++;
+    else if (c === "-") turns--;
+    else if (c === "[") stack.push(x, y, turns);
+    else if (c === "]" && stack.length) { turns = stack.pop(); y = stack.pop(); x = stack.pop(); }
+  }
+  return { x, y, turns, stack };
+}
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Rewriting", "Rewrite every letter at once",
+   "An L-system starts from a string called the axiom, here the single letter b. Each letter has a production, a rule that says what to replace it with: a → ab and b → a. One derivation step replaces every letter of the string at the same moment, and then the result is rewritten again. Follow the lines to see which letter produced which, and count the letters in each row: 1, 1, 2, 3, 5, 8 …"],
+  ["Turtle", "Hand the string to a turtle",
+   "A string becomes a picture when a turtle reads it as commands. The turtle has a position and a heading, and starts out facing up. F means go forward one step of length d and draw a line, + means turn left by the angle δ, and − means turn right by δ. Drag “Replay” to walk the turtle through this string: it is the book's quadratic Koch island after one derivation step, with δ = 90°."],
+  ["Iterations", "Derive again, and the string explodes",
+   "The production swaps every F for a zigzag of eight Fs, so each derivation step multiplies the number of lines by 8: 4, 32, 256, 2,048 … The step length d shrinks by 4 each time, which keeps the island the same size. Detail is cheap to ask for and expensive to get, and that is why the iterations slider stops early."],
+  ["Brackets", "Branch with a stack",
+   "One unbroken line can't be a plant. Two more symbols make branches. [ saves the turtle's position and heading on a stack. ] takes the newest saved state off the stack and puts the turtle back there, without drawing. So whatever sits between a pair of brackets is a side branch, and afterwards the turtle carries on up the stem. Drag “Replay” and watch the saved states."],
+  ["A plant", "A whole plant from one or two productions",
+   "These six rule sets are the book's classic examples. In (a), (b) and (c) the production rewrites F itself, so every line sprouts a small copy of the whole pattern. In (d), (e) and (f) a second letter, X, does the branching: the turtle ignores X, so it only marks where the plant will grow next, while F → FF makes every existing segment twice as long. Change the angle δ, and the same string draws a different-looking plant."],
+  ["Chance", "Let chance pick the production",
+   "A deterministic L-system grows the same plant every time. A stochastic one gives a letter several productions, each with a probability, and picks one separately for every occurrence of the letter in every derivation step. Here F has three: branch on both sides, only to the left, or only to the right. The picks come from the seed, so each seed is a different specimen of the same species, and the same seed always grows the same plant."],
+  ["Forest", "Plant a forest",
+   "Copies of one plant side by side look artificial, and that is the problem stochastic productions solve. Every plant here grows from the same three productions, each with its own stream of random numbers taken from the seed, and the turtle draws them all with the same angle. They differ in how they branch, not only in size, and they still read as one species."],
+  ["Context", "Productions that look at the neighbours",
+   "So far a production looked only at the letter it replaces. A context-sensitive production also checks what is next to it: Fb < Fa → Fb says that a segment Fa turns into Fb only if the segment just below it is already Fb. Start with one Fb at the base, and a signal climbs one segment per derivation step, splitting wherever the plant branches. To find the segment below, the matching ignores the turns and skips over whole bracketed side branches."],
+];
+const S = { REWRITE: 0, TURTLE: 1, ITER: 2, BRACKETS: 3, PLANT: 4, STOCH: 5, FOREST: 6, SIGNAL: 7 };
+const REPLAY_STEPS = [S.TURTLE, S.ITER, S.BRACKETS, S.PLANT, S.STOCH];
+const SEEDED_STEPS = [S.STOCH, S.FOREST, S.SIGNAL];
+
+// Which L-system a step uses, with the book's derivation length n and angle δ, and this page's cap on n.
+function plan(P) {
+  switch (P.step) {
+    case S.REWRITE: return { sys: REWRITE, n: 6, cap: 7, delta: 0 };
+    case S.TURTLE: return { sys: KOCH, n: 1, cap: 2, delta: 90 };
+    case S.ITER: return { sys: KOCH, n: 2, cap: 4, delta: 90 };
+    case S.BRACKETS: return { sys: PRESETS.a, n: 2, cap: 3, delta: 25.7 };
+    case S.PLANT: { const p = PRESETS[P.preset]; return { sys: p, n: p.n, cap: p.cap, delta: p.delta }; }
+    case S.STOCH: return { sys: STOCH, n: 5, cap: 6, delta: 25.7 };
+    case S.FOREST: return { sys: STOCH, n: 5, cap: 6, delta: 25.7 };
+    default: return { sys: STOCH, n: 5, cap: 99, delta: 25.7 };
+  }
+}
+
+const DEFAULTS = { seed: "fern", step: 7, preset: "f", play: 100, inside: false };
+// state.step counts from 0, the address from 1. n and angle are null while they follow the book's values.
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, n: null, angle: null, lo: 0, hi: STEPS.length - 1, embed: false, theme: "" };
+
+const genCache = new Map();
+function build(P) {
+  const pl = plan(P), seeded = SEEDED_STEPS.includes(P.step);
+  const wanted = clamp(P.n == null ? pl.n : Math.round(P.n), 0, pl.cap);
+  const key = [P.step, P.step === S.PLANT ? P.preset : "", P.step === S.SIGNAL ? "" : wanted, seeded ? P.seed : ""].join("|");
+  let D = genCache.get(key);
+  if (!D) {
+    const t0 = performance.now();
+    if (P.step === S.FOREST) {
+      const jitter = stream(P.seed, "forest-layout");
+      D = { plants: FOREST.map(([x, row], i) => ({ ...derive(STOCH, wanted, stream(P.seed, "forest-" + (i + 1))), x: x + Math.round((jitter() - 0.5) * 50), row })), cap: pl.cap };
+    } else if (P.step === S.SIGNAL) {
+      // The same plant as step 6 at n = 3. Its first segment becomes Fb (written b), every other one Fa (written a).
+      let first = true;
+      const start = derive(STOCH, SIGNAL_GROWTH, stream(P.seed, "plant")).str.replace(/F/g, () => { const c = first ? "b" : "a"; first = false; return c; });
+      const strings = [start], hits = [];
+      for (;;) {
+        const r = signalStep(strings[strings.length - 1]);
+        if (!r.hits) break;
+        strings.push(r.str); hits.push(r.hits);
+      }
+      D = { strings, hits, cap: strings.length - 1 };
+    } else {
+      D = { ...derive(pl.sys, wanted, pl.sys.stochastic ? stream(P.seed, "plant") : null), cap: pl.cap };
+    }
+    D.ms = performance.now() - t0;
+    if (genCache.size > 300) genCache.clear();
+    genCache.set(key, D);
+  }
+  const n = Math.min(wanted, D.cap);
+  const M = { ...D, sys: pl.sys, n, delta: P.angle == null ? pl.delta : P.angle, bookN: Math.min(pl.n, D.cap), bookDelta: pl.delta };
+  if (P.step === S.SIGNAL) { M.str = D.strings[n]; M.before = n > 0 ? D.strings[n - 1] : null; }
+  return M;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: lines, dots and letters.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f6f4ec", ink: "#1f2328", text: "#5f6670", curve: "#2b5f8f", plant: "#2f7d32", back: "#93b58f", ground: "#e6e0cf", groundLine: "#b9ad8f",
+    current: "#d9480f", stack: "#d9480f", start: "#5f6670", idle: "#a9b3a3", signal: "#c2255c",
+    depth: ["#8a5a2b", "#2f7d32", "#1c7ed6", "#ae3ec9", "#e8590c", "#c2255c"],
+    prod: ["#2f7d32", "#1c7ed6", "#e8590c"], letterA: "#cfe3c4", letterB: "#f3d6a6",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", text: "#a2a9b3", curve: "#7fb4e6", plant: "#7fc97f", back: "#48704b", ground: "#22262c", groundLine: "#4a4f45",
+    current: "#ff922b", stack: "#ff922b", start: "#a2a9b3", idle: "#59625b", signal: "#f06595",
+    depth: ["#c79a63", "#7fc97f", "#5aa9f0", "#d08be6", "#ff922b", "#f06595"],
+    prod: ["#7fc97f", "#5aa9f0", "#ff922b"], letterA: "#2f5a36", letterB: "#6b4d1c",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const show = s => s.replace(/-/g, "−");                       // the book prints a real minus sign
+
+function strokeSegments(ctx, T, tf, upto, colourOf, colours, width) {
+  ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (let c = 0; c < colours.length; c++) {
+    let any = false;
+    ctx.beginPath();
+    for (let i = 0; i < T.m; i++) {
+      if (T.at[i] >= upto) break;
+      if (colourOf(i) !== c) continue;
+      ctx.moveTo(tf.x(T.xy[i * 4]), tf.y(T.xy[i * 4 + 1])); ctx.lineTo(tf.x(T.xy[i * 4 + 2]), tf.y(T.xy[i * 4 + 3]));
+      any = true;
+    }
+    if (any) { ctx.strokeStyle = colours[c]; ctx.stroke(); }
+  }
+}
+
+// Step 1: the developmental sequence as rows of letters, with a line from every letter to what replaced it.
+function drawRewrite(ctx, W, H, M, pal, mini, inside) {
+  const u = W / 600, rows = M.strings.length, longest = M.str.length;
+  const left = mini ? 6 : 62, right = mini ? 6 : (inside ? 122 : 62), top = 12 * u, usable = W - left - right;
+  const rowH = Math.min(58 * u, (H - 2 * top) / rows);
+  const pitch = Math.min(34 * u, usable / longest), box = Math.max(2, Math.min(pitch - 3 * u, rowH * 0.52, 24 * u));
+  const y0 = (H - rows * rowH) / 2;
+  const cx = (r, j) => left + usable / 2 + (j - (M.strings[r].length - 1) / 2) * pitch;
+  const cy = r => y0 + r * rowH + rowH / 2;
+  ctx.lineWidth = Math.max(1, 1.6 * u);
+  for (let k = 0; k < 2; k++) {                              // lines, coloured by the production applied
+    ctx.strokeStyle = pal.prod[k]; ctx.beginPath();
+    for (let r = 0; r + 1 < rows; r++) {
+      let child = 0;
+      for (let j = 0; j < M.strings[r].length; j++) {
+        const isA = M.strings[r][j] === "a", kids = isA ? 2 : 1;
+        for (let c = 0; c < kids; c++, child++) {
+          if ((isA ? 0 : 1) !== k) continue;
+          ctx.moveTo(cx(r, j), cy(r) + box / 2); ctx.lineTo(cx(r + 1, child), cy(r + 1) - box / 2);
+        }
+      }
+    }
+    ctx.stroke();
+  }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let r = 0; r < rows; r++) {
+    const s = M.strings[r];
+    for (let j = 0; j < s.length; j++) {
+      ctx.fillStyle = s[j] === "a" ? pal.letterA : pal.letterB;
+      ctx.fillRect(cx(r, j) - box / 2, cy(r) - box / 2, box, box);
+      if (box >= 9) { ctx.fillStyle = pal.ink; ctx.font = "600 " + Math.round(box * 0.72) + "px ui-monospace, Menlo, Consolas, monospace"; ctx.fillText(s[j], cx(r, j), cy(r) + 0.5); }
+    }
+    if (!mini) {
+      ctx.fillStyle = pal.text; ctx.font = "13px system-ui, sans-serif";
+      ctx.textAlign = "left"; ctx.fillText(r === 0 ? "axiom" : "n = " + r, 10, cy(r) + 0.5);
+      ctx.textAlign = "right";
+      const a = s.split("a").length - 1;
+      ctx.fillText(inside ? s.length + " = " + a + " a + " + (s.length - a) + " b" : plural(s.length, "letter"), W - 10, cy(r) + 0.5);
+      ctx.textAlign = "center";
+    }
+  }
+}
+
+// Steps 2 to 6 and 8: one string, drawn by the turtle.
+function drawTurtle(ctx, W, H, M, P, pal, mini, inside) {
+  const s = P.step, u = W / 600, str = M.str, T = interpret(str, M.delta);
+  const pad = (mini ? 8 : 24) * u * (mini ? 3 : 1);
+  const bw = Math.max(T.maxX - T.minX, 1e-6), bh = Math.max(T.maxY - T.minY, 1e-6);
+  const d = Math.min((W - 2 * pad) / bw, (H - 2 * pad) / bh, 110 * u);
+  const midX = (T.minX + T.maxX) / 2, midY = (T.minY + T.maxY) / 2;
+  const tf = {
+    x: x => W / 2 + (x - midX) * d,
+    y: M.sys.plant ? y => H - pad - (y - T.minY) * d : y => H / 2 - (y - midY) * d,
+  };
+  const replay = REPLAY_STEPS.includes(s);
+  const upto = replay ? Math.round(P.play / 100 * str.length) : str.length;
+
+  let colours = [M.sys.plant ? pal.plant : pal.curve], colourOf = () => 0;
+  if (s === S.SIGNAL) {
+    colours = [pal.idle, pal.signal, pal.current];
+    colourOf = i => str[T.at[i]] === "a" ? 0 : M.before && M.before[T.at[i]] === "a" ? 2 : 1;
+  } else if (inside && (s === S.BRACKETS || s === S.PLANT)) {
+    colours = pal.depth; colourOf = i => Math.min(5, T.depth[i]);
+  } else if (inside && s === S.STOCH && M.n > 0) {
+    colours = pal.prod; colourOf = i => M.tags[T.at[i]] - 1;
+  } else if (inside && s === S.ITER) {
+    colours = pal.depth.slice(1, 5); colourOf = i => Math.floor(4 * i / T.m);     // the four edges of the axiom
+  }
+  const width = mini ? 1 : s === S.SIGNAL ? clamp(d * 0.3, 1.5, 4) : clamp(d * 0.22, 1, 3);
+  strokeSegments(ctx, T, tf, upto, colourOf, colours, width);
+
+  if (!mini && s === S.TURTLE && inside) {                   // every place the turtle stops
+    ctx.fillStyle = pal.ink;
+    for (let i = 0; i < T.m && T.at[i] < upto; i++) { ctx.beginPath(); ctx.arc(tf.x(T.xy[i * 4 + 2]), tf.y(T.xy[i * 4 + 3]), 2.5, 0, Math.PI * 2); ctx.fill(); }
+  }
+  const showTurtle = !mini && replay && (upto < str.length || s === S.TURTLE || s === S.BRACKETS);
+  let now = null;
+  if (replay) now = turtleAt(str, M.delta, upto);
+  if (!mini && replay && s !== S.STOCH && s !== S.PLANT || showTurtle) {     // where the turtle started
+    ctx.fillStyle = pal.start; ctx.beginPath(); ctx.arc(tf.x(0), tf.y(0), 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+  if (showTurtle) {
+    ctx.strokeStyle = pal.stack; ctx.lineWidth = 2;          // the saved states, oldest first
+    ctx.font = "700 11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    for (let i = 0; i < now.stack.length; i += 3) {
+      const px = tf.x(now.stack[i]), py = tf.y(now.stack[i + 1]);
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.stroke();
+      if (inside && now.stack.length <= 24) { ctx.fillStyle = pal.ink; ctx.fillText(String(i / 3 + 1), px + 8, py + 0.5); }
+    }
+    const h = Math.PI / 2 + now.turns * M.delta * Math.PI / 180, px = tf.x(now.x), py = tf.y(now.y), c = Math.cos(h), q = -Math.sin(h);
+    ctx.fillStyle = pal.current; ctx.strokeStyle = pal.bg; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(px + c * 11, py + q * 11); ctx.lineTo(px - c * 6 - q * 7, py - q * 6 + c * 7); ctx.lineTo(px - c * 6 + q * 7, py - q * 6 - c * 7);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  return { T, d, upto, now, segments: T.m };
+}
+
+// Step 7: several plants on one piece of ground, all drawn with the same angle and step length.
+function drawForest(ctx, W, H, M, pal, mini, inside) {
+  const u = W / 600, turtles = M.plants.map(p => interpret(p.str, M.delta));
+  let tall = 1, wide = 1;
+  for (const T of turtles) { tall = Math.max(tall, T.maxY - T.minY); wide = Math.max(wide, T.maxX - T.minX); }
+  const d = Math.min(360 * u / tall, 230 * u / wide, 60 * u);
+  const groundY = [H - 100 * u, H - 30 * u];
+  ctx.fillStyle = pal.ground; ctx.fillRect(0, groundY[0], W, H - groundY[0]);
+  ctx.strokeStyle = pal.groundLine; ctx.lineWidth = 1;
+  let segments = 0;
+  for (let row = 0; row < 2; row++) {
+    ctx.beginPath(); ctx.moveTo(0, Math.round(groundY[row]) + 0.5); ctx.lineTo(W, Math.round(groundY[row]) + 0.5); ctx.stroke();
+    const size = d * (row ? 1 : BACK_SCALE);
+    M.plants.forEach((p, i) => {
+      if (p.row !== row) return;
+      const T = turtles[i], tf = { x: x => p.x * u + x * size, y: y => groundY[row] - y * size };
+      strokeSegments(ctx, T, tf, p.str.length, () => 0, [row ? pal.plant : pal.back], mini ? 1 : clamp(size * 0.22, 1, 2.5));
+      segments += T.m;
+      if (inside && !mini) {
+        ctx.fillStyle = pal.ink; ctx.font = "700 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+        ctx.fillText(String(i + 1), p.x * u, groundY[row] + 5);
+      }
+    });
+    ctx.strokeStyle = pal.groundLine;
+  }
+  return { d, segments, deepest: Math.max(...turtles.map(T => T.deepest)) };
+}
+
+function draw(canvas, P, mini) {
+  const M = build(P), pal = palette(), inside = P.inside;
+  canvas.width = mini ? 200 : 600; canvas.height = mini ? 154 : 460;
+  const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  let R = {};
+  if (P.step === S.REWRITE) drawRewrite(ctx, W, H, M, pal, mini, inside);
+  else if (P.step === S.FOREST) R = drawForest(ctx, W, H, M, pal, mini, inside);
+  else R = drawTurtle(ctx, W, H, M, P, pal, mini, inside);
+  return { M, R };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: the L-system, a legend, and the internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+// Text with book-style subscripts: "F_a" becomes F with a small a.
+function rich(tag, text, cls) {
+  const e = el(tag, null, cls);
+  text.split(/_([a-z0-9])/).forEach((part, i) => { if (i % 2) e.append(el("sub", part)); else if (part) e.append(part); });
+  return e;
+}
+const pretty = (str, signal) => signal ? show(str).replace(/([ab])/g, "F_$1") : show(str);
+
+// A stretch of a string. With `current`, the symbol the turtle has just read is marked.
+function stringBlock(str, from, to, current, signal) {
+  const box = el("code", null, "str");
+  from = Math.max(0, from); to = Math.min(str.length, to);
+  if (from > 0) box.append(el("span", "… ", "rest"));
+  if (current != null && current >= from && current < to) {
+    box.append(rich("span", pretty(str.slice(from, current), signal)));
+    box.append(rich("mark", pretty(str[current], signal)));
+    box.append(rich("span", pretty(str.slice(current + 1, to), signal)));
+  } else box.append(rich("span", pretty(str.slice(from, to), signal)));
+  if (to < str.length) box.append(el("span", " … and " + fmt(str.length - to) + " more", "rest"));
+  return box;
+}
+
+function legendItem(kind, text, colour) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 44, 44);
+  if (kind === "line") { ctx.strokeStyle = colour; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(10, 34); ctx.lineTo(34, 10); ctx.stroke(); }
+  else if (kind === "letter") { ctx.fillStyle = colour; ctx.fillRect(7, 7, 30, 30); ctx.fillStyle = pal.ink; ctx.font = "600 24px ui-monospace, Menlo, Consolas, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text[0], 22, 23); }
+  else if (kind === "turtle") { ctx.fillStyle = pal.current; ctx.beginPath(); ctx.moveTo(22, 6); ctx.lineTo(36, 36); ctx.lineTo(8, 36); ctx.closePath(); ctx.fill(); }
+  else if (kind === "ring") { ctx.strokeStyle = pal.stack; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(22, 22, 12, 0, Math.PI * 2); ctx.stroke(); }
+  else if (kind === "dot") { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(22, 22, 8, 0, Math.PI * 2); ctx.fill(); }
+  li.append(cv, rich("span", text));
+  return li;
+}
+function chips(items) {
+  const q = el("div", null, "queue");
+  items.forEach(t => q.append(el("span", t)));
+  return q;
+}
+const ruleName = (sys, k) => sys.rules.length > 1 ? "p" + (k + 1) : "p";
+
+function renderSide(M, R) {
+  const box = $("side"), s = state.step, inside = state.inside, pal = palette(), sys = M.sys;
+  box.textContent = "";
+
+  box.append(el("h3", "The L-system"));
+  const list = el("ul", null, "sys");
+  const line = (lab, text) => { const li = el("li"); li.append(el("span", lab + " : ", "lab"), rich("code", text)); list.append(li); };
+  if (s === S.SIGNAL) {
+    line("#ignore", "+ −");
+    list.append(rich("li", "ω : the plant of step 6 after " + SIGNAL_GROWTH + " derivation steps, with the first F as F_b and every other F as F_a"));
+    line("p", "F_b < F_a → F_b");
+  } else {
+    line("ω", show(sys.axiom));
+    sys.rules.forEach((r, k) => line(ruleName(sys, k) + (r[2] ? " (" + r[2] + ")" : ""), r[0] + " → " + show(r[1])));
+  }
+  line("n", String(M.n) + (s === S.REWRITE ? "" : ", δ = " + M.delta + "°"));
+  box.append(list);
+
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  if (s === S.REWRITE) lg.append(legendItem("letter", "a", pal.letterA), legendItem("letter", "b", pal.letterB), legendItem("line", "a → ab", pal.prod[0]), legendItem("line", "b → a", pal.prod[1]));
+  else if (s === S.FOREST) lg.append(legendItem("line", "Front row", pal.plant), legendItem("line", "Back row", pal.back));
+  else if (s === S.SIGNAL) lg.append(legendItem("line", "F_a: not reached", pal.idle), legendItem("line", "F_b: reached", pal.signal), legendItem("line", "Reached in this step", pal.current));
+  else {
+    const byDepth = inside && (s === S.BRACKETS || s === S.PLANT), byRule = inside && s === S.STOCH && M.n > 0;
+    if (byDepth) pal.depth.forEach((c, i) => { if (i <= Math.min(5, R.T.deepest)) lg.append(legendItem("line", "Stack depth " + i + (i === 5 ? "+" : ""), c)); });
+    else if (byRule) sys.rules.forEach((r, k) => lg.append(legendItem("line", "Written by p" + (k + 1), pal.prod[k])));
+    else if (inside && s === S.ITER) lg.append(legendItem("line", "From one F of the axiom", pal.depth[1]));
+    else lg.append(legendItem("line", "Line drawn by F", sys.plant ? pal.plant : pal.curve));
+    if (s === S.TURTLE && inside) lg.append(legendItem("dot", "Turtle stopped here", pal.ink));
+    if (s === S.TURTLE || s === S.BRACKETS || R.upto < M.str.length) lg.append(legendItem("turtle", "Turtle"));
+    if (s === S.BRACKETS || (R.now && R.now.stack.length)) lg.append(legendItem("ring", "Saved state"));
+  }
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  if (!inside) {
+    box.append(el("p", "Tick “Show the inside” to see the string itself, how deep the turtle's stack gets and how often each production was applied."));
+    return;
+  }
+
+  if (s === S.FOREST) {
+    box.append(el("p", "Nine derivations of length " + M.n + " from the same axiom and productions. Only the random picks differ. Symbols in each string:", "num"));
+    box.append(chips(M.plants.map((p, i) => (i + 1) + ": " + fmt(p.str.length))));
+    box.append(el("p", "Plant 1 begins:"));
+    box.append(stringBlock(M.plants[0].str, 0, 90));
+    if (M.n > 0) {
+      const tot = [0, 0, 0];
+      for (const p of M.plants) p.applied.forEach(a => a.counts.forEach((c, k) => { tot[k] += c; }));
+      box.append(el("h3", "Productions applied, all plants, all steps"));
+      box.append(chips(tot.map((c, k) => "p" + (k + 1) + " × " + fmt(c))));
+    }
+    box.append(el("p", "Deepest stack while drawing: " + R.deepest + ". Step length d: " + R.d.toFixed(1) + " pixels in front, " + (R.d * BACK_SCALE).toFixed(1) + " at the back.", "num"));
+    return;
+  }
+
+  const str = M.str, signal = s === S.SIGNAL;
+  if (s === S.REWRITE) {
+    box.append(el("p", "The string after " + plural(M.n, "derivation step") + " has " + plural(str.length, "letter") + ":", "num"));
+    box.append(stringBlock(str, 0, 240));
+  } else if (R.upto < str.length || ((s === S.TURTLE || s === S.BRACKETS) && R.upto > 0)) {
+    const cur = R.upto - 1, names = { F: "forward, drawing a line", "+": "turn left by δ", "-": "turn right by δ", "[": "push the state on the stack", "]": "pop the newest state", X: "ignored by the turtle" };
+    box.append(el("p", R.upto === 0 ? "The turtle has not read anything yet. The string has " + plural(str.length, "symbol") + "."
+      : "The turtle has read " + fmt(R.upto) + " of " + plural(str.length, "symbol") + ". The last one was " + show(str[cur]) + ": " + names[str[cur]] + ".", "num"));
+    box.append(stringBlock(str, cur - 60, cur + 70, cur >= 0 ? cur : null));
+  } else {
+    box.append(el("p", "The string after " + plural(M.n, "derivation step") + " has " + plural(str.length, "symbol") + ":", "num"));
+    box.append(stringBlock(str, 0, signal ? 110 : 200, null, signal));
+  }
+
+  if (s === S.SIGNAL) {
+    const total = str.replace(/[^ab]/g, "").length, reached = str.replace(/[^b]/g, "").length;
+    box.append(el("p", "Derivation step " + M.n + " of " + M.cap + ". Reached: " + reached + " of " + plural(total, "segment") + ".", "num"));
+    box.append(rich("p", M.n > 0 ? "In this step the production matched " + plural(M.hits[M.n - 1], "segment") + ". Every other symbol was copied unchanged."
+      : "Nothing has been rewritten yet: only the first segment is F_b.", "num"));
+    box.append(el("h3", "Segments reached per derivation step"));
+    box.append(chips(M.hits.map((h, i) => (i + 1) + ": " + h)));
+    box.append(el("p", "Deepest stack while drawing: " + R.T.deepest + ". The matching uses a stack of its own: at [ it remembers the segment below, and at ] it goes back to it."));
+    return;
+  }
+
+  if (s !== S.REWRITE) {
+    if (R.now) box.append(el("p", "Stack depth now: " + R.now.stack.length / 3 + ". Deepest it gets for this string: " + R.T.deepest + ".", "num"));
+    if (R.now && (s === S.TURTLE || s === S.BRACKETS || R.upto < str.length)) {
+      const heading = ((90 + R.now.turns * M.delta) % 360 + 360) % 360;
+      box.append(el("p", "Turtle state (x, y, heading): (" + R.now.x.toFixed(1) + ", " + R.now.y.toFixed(1) + ", " + (Math.round(heading * 10) / 10) + "°), in steps of length d from the start. Heading 90° is up.", "num"));
+    }
+    box.append(el("p", plural(R.segments, "line") + " in the whole string, each d = " + (R.d >= 10 ? R.d.toFixed(0) : R.d.toFixed(1)) + " pixels long.", "num"));
+  }
+
+  if (M.n > 0) {
+    const last = M.applied[M.n - 1];
+    box.append(el("h3", "Productions applied in derivation step " + M.n));
+    const items = last.counts.map((c, k) => ruleName(sys, k) + " × " + fmt(c));
+    if (last.copied) items.push("copied unchanged × " + fmt(last.copied));
+    box.append(chips(items));
+  }
+  box.append(el("h3", "String length after each derivation step"));
+  box.append(chips(M.strings.map((t, i) => i + ": " + fmt(t.length))));
+  if (s === S.REWRITE) box.append(el("p", "Each length is the sum of the two before it, because every a came from a letter one row up and every b from an a, which came from a letter two rows up."));
+  if (s === S.ITER || s === S.TURTLE) box.append(el("p", "Lines: 4 × 8ⁿ. The symbols + and − have no production, so they are copied unchanged."));
+  if (s === S.STOCH) box.append(el("p", "On average an F is replaced by 4.3 Fs, so the string grows about that much per step, but how much exactly depends on the picks."));
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi, fallback) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : fallback; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length, DEFAULTS.step)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.preset = PRESETS[q.get("preset")] ? q.get("preset") : DEFAULTS.preset;
+  state.n = num("n", 0, 99, null);                           // clamped to the step's cap when it is used
+  state.angle = num("angle", 0, 120, null);
+  if (state.angle != null) state.angle = Math.round(state.angle * 10) / 10;
+  state.play = Math.round(num("play", 0, 100, DEFAULTS.play));
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full, M) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, preset: state.preset, n: M.n, angle: M.delta, play: state.play, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+  }
+  return q.toString();
+}
+function writeHash(M) {
+  history.replaceState(null, "", "#" + stateParams(false, M));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true, M);   // same state, without embed and steps
+}
+// A new step or rule set starts from the book's n and δ again, with the whole string drawn.
+function goTo(step) { state.step = clamp(step, state.lo, state.hi); state.n = null; state.angle = null; state.play = 100; update(); }
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => goTo(i));
+    box.appendChild(b);
+  });
+  for (const k of Object.keys(PRESETS)) {
+    const o = el("option", "(" + k + ")  " + PRESETS[k].rules.map(r => r[0] + " → " + show(r[1])).join(",  "));
+    o.value = k;
+    $("preset").append(o);
+  }
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed }, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function update() {
+  const { M, R } = draw(view, state, false);
+  renderSide(M, R);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const symbols = s === S.FOREST ? M.plants.reduce((n, p) => n + p.str.length, 0) : M.str.length;
+  view.setAttribute("aria-label", "Drawing made by an L-system, step " + (s + 1) + ": " + title + ". Derivation length " + M.n
+    + (s === S.REWRITE ? "" : ", angle " + M.delta + " degrees") + (s === S.PLANT ? ", rule set " + state.preset : "")
+    + (SEEDED_STEPS.includes(s) ? ", seed " + state.seed : "") + ", " + plural(symbols, "symbol") + (s === S.FOREST ? " in nine strings" : " in the string"));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("book").disabled = M.n === M.bookN && M.delta === M.bookDelta;
+  const inRange = list => list.some(r => r >= state.lo && r <= state.hi);
+  $("playLabel").hidden = state.embed && !inRange(REPLAY_STEPS);
+  $("presetLabel").hidden = state.embed && !inRange([S.PLANT]);
+  $("angleLabel").hidden = state.embed && state.lo === S.REWRITE && state.hi === S.REWRITE;
+  $("seed").value = state.seed;
+  $("preset").value = state.preset; $("preset").disabled = s !== S.PLANT;
+  $("n").max = M.cap; $("n").value = M.n;
+  $("nOut").textContent = M.n + " of at most " + M.cap;
+  $("angle").value = M.delta; $("angle").disabled = s === S.REWRITE;
+  $("angleOut").textContent = s === S.REWRITE ? "not used in this step" : M.delta + "°";
+  $("play").value = state.play; $("playOut").textContent = state.play + "%";
+  $("play").disabled = !REPLAY_STEPS.includes(s);
+  $("inside").checked = state.inside;
+  const ms = M.ms < 10 ? M.ms.toFixed(1) : Math.round(M.ms);
+  $("budget").textContent = "n = " + M.n + (s === S.REWRITE ? "" : " · δ = " + M.delta + "°") + " · " + plural(symbols, "symbol") + (s === S.FOREST ? " in 9 strings" : "");
+  $("summary").textContent = (s === S.REWRITE ? "" : plural(R.segments, "line") + " · ") + "rewritten in " + ms + " ms";
+  $("galleryText").textContent = SEEDED_STEPS.includes(s)
+    ? "A generator is only as good as its variety. Do these look like twelve specimens of one species, or like twelve copies? Click one to open it."
+    : "Nothing in this step is random, so twelve seeds give the same picture twelve times. That sameness is the problem that step 6 solves.";
+  writeHash(M);
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => goTo(state.step - 1));
+  $("next").addEventListener("click", () => goTo(state.step + 1));
+  $("book").addEventListener("click", () => { state.n = null; state.angle = null; update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["alder", "birch", "cedar", "dogwood", "elm", "fern", "ginkgo", "hazel", "ivy", "juniper", "kelp", "larch", "moss", "nettle", "oak", "pine", "quince", "rowan", "sedge", "thistle", "willow", "yew"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("preset").addEventListener("change", e => { state.preset = e.target.value; state.n = null; state.angle = null; update(); });
+  $("n").addEventListener("input", e => { state.n = parseInt(e.target.value, 10); update(); });
+  $("angle").addEventListener("input", e => { state.angle = parseFloat(e.target.value); update(); });
+  $("play").addEventListener("input", e => { state.play = parseInt(e.target.value, 10); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this plant"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight" && state.step < state.hi) goTo(state.step + 1);
+    if (e.key === "ArrowLeft" && state.step > state.lo) goTo(state.step - 1);
+  });
+  window.addEventListener("hashchange", () => { readHash(); update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+update();
+</script>
+</body>
+</html>

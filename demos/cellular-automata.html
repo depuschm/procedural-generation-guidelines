@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caves from cellular automata, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 600px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 data-full-only>Caves from cellular automata, step by step</h1>
+  <p class="lede" data-full-only>
+    Fill a grid with random walls, then let every tile copy what most of its neighbours are, a few times over. The noise settles into caves.
+    This page builds one, a step at a time, and then deals with the two things that go wrong: huge open spaces, and caves that don't connect.
+    Click through the steps, move the sliders and change the seed. The method follows the RogueBasin article
+    <a href="https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels">Cellular Automata Method for Generating Random Cave-Like Levels</a>.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="602" height="410" role="img" aria-label="Generated cave"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this cave</button>
+  </div>
+
+  <div class="controls">
+    <label>Seed
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label>Walls in the random fill <output id="fillOut"></output>
+      <input type="range" id="fill" min="20" max="65" step="1">
+    </label>
+    <label>Generations <output id="gensOut"></output>
+      <input type="range" id="gens" min="0" max="10" step="1">
+    </label>
+    <label>Wall cutoff: wall if R1 is at least <output id="r1Out"></output>
+      <input type="range" id="r1" min="3" max="7" step="1">
+    </label>
+    <label id="r2Label">Open-space cutoff (from step 5): wall if R2 is at most <output id="r2Out"></output>
+      <input type="range" id="r2" min="-1" max="5" step="1">
+    </label>
+    <label id="smoothLabel">Smoothing generations (from step 5) <output id="smoothOut"></output>
+      <input type="range" id="smooth" min="0" max="6" step="1">
+    </label>
+    <label id="modeLabel">Isolated caves (step 7)
+      <select id="mode">
+        <option value="keep">Keep the largest</option>
+        <option value="connect">Connect them all</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> Show the inside (wall counts, tiles that flip, region numbers)</label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why 5?</strong> The count covers nine tiles, so “at least 5” is a majority vote: each tile turns into whatever most of its 3 × 3 square is.
+    That is why the rule smooths without growing or shrinking the caves much. Move the wall cutoff to 4 and walls win every tie and close the map up; move it to 6 and the caves eat the rock.
+    The wall percentage decides which side starts ahead: a few points either way is the difference between one big cavern and a handful of pockets.
+    None of these dials says “one connected cave, please”, which is why steps 6 and 7 exist.
+  </div>
+
+  <h2 data-full-only>Same step, twelve seeds</h2>
+  <p class="lede" data-full-only>A generator is only as good as its variety. Do these look different, or like twelve bowls of the same oatmeal? Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: RogueBasin, <a href="https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels" target="_blank" rel="noopener">Cellular Automata Method for Generating Random Cave-Like Levels</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="cellular-automata.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Technique: the RogueBasin article
+      <a href="https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels">Cellular Automata Method for Generating Random Cave-Like Levels</a>
+      (original article by Jim Babcock, with the flood-fill section signed by Jlund3), for steps 1 to 7.
+      Step 8 follows the cellular automata section of chapter 3 of <em>Procedural Content Generation in Games</em>,
+      <a href="https://www.pcgbook.com/chapter03.pdf">Constructive generation methods for dungeons and levels</a> (Shaker, Liapis, Togelius, Lopes and Bidarra),
+      which describes the infinite cave levels of Johnson, Yannakakis and Togelius. Nothing is copied from them: this page is a new implementation with plain shapes.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified: the map is a small 48 × 32 tiles. The counts follow the article's example program where its prose leaves details open:
+      R1 is the walls in the 3 × 3 square including the tile itself, R2 covers the 5 × 5 square without its four corners, tiles outside the map are not counted for R2, and the tiles along the edge always stay walls.
+      The article raises the open-space cutoff from 0 to 1 to 2 as it tunes the rule, and its program accepts any list of rule phases; here there are two phases, the combined rule and then the plain rule.
+      Steps 3 and 4 always use the plain rule, on the same random fill, so that step 5 can be compared with them.
+      For isolated caves the article's flood fill starts from one random open tile, fills in everything else, and starts the whole map again if less than about 45% is open.
+      This demo labels every region, always keeps the largest and never starts again; the panel shows the open percentage instead.
+      The article says that regions can be connected after the fact but not how: the tunnels here go from the main cave to the nearest other region, one tile wide, an idea borrowed from the book.
+      The article's third fix, blanking a horizontal strip before the first generation, is not shown.
+    </p>
+    <p>
+      In step 8 the book's version has rooms of 50 × 50 tiles with half the tiles sprinkled with rock, generates all eight neighbours of a room, and runs the last two generations over all nine.
+      This demo adds only the neighbour to the east and uses this page's own settings for both chunks. The book gives no tunnel width; here it is three tiles, because with the cutoff at 5 the two smoothing generations close a tunnel one tile wide.
+      Seeding each chunk from the seed and its position is this demo's choice. The book's separate look for rock that borders open space is the darker rock in steps 7 and 8.
+      The chapter was read, not the original paper by Johnson, Yannakakis and Togelius.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact cave.
+      See also the sibling demos, <a href="terrain-pipeline.html">A world from one function</a>, <a href="room-floors.html">A dungeon floor from rooms on a grid</a>
+      and <a href="rooms-and-mazes.html">A dungeon from rooms and mazes, step by step</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function stream(seed, name) {
+  const rand = mulberry32(hashString(seed + "/" + name));
+  rand.int = n => Math.floor(rand() * n);
+  return rand;
+}
+
+// ---------------------------------------------------------------------------
+// The grid: 1 = wall, 0 = open floor. One chunk is COLS x ROWS tiles.
+// The functions take a width and height, because step 8 runs them on two chunks side by side.
+// ---------------------------------------------------------------------------
+const COLS = 48, ROWS = 32, N = COLS * ROWS;
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const pct = (a, b) => (b ? Math.round(a / b * 100) : 0) + "%";
+
+// Step 1: every tile inside the edge is a wall with the given chance. The same seed gives the same
+// random numbers whatever the percentage, so raising the percentage only ever adds walls.
+function randomFill(seed, cx, cy, fill) {
+  const rand = stream(seed, "fill/" + cx + "," + cy), g = new Uint8Array(N).fill(1);
+  for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) g[y * COLS + x] = rand.int(100) < fill ? 1 : 0;
+  return g;
+}
+
+// R1: walls in the 3 x 3 square centred on the tile, the tile itself included. (Outside the map counts
+// as wall, which only matters for showing the numbers: the edge tiles are never changed.)
+function countR1(g, w, h) {
+  const out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx < 0 || yy < 0 || xx >= w || yy >= h || g[yy * w + xx]) n++;
+    }
+    out[y * w + x] = n;
+  }
+  return out;
+}
+// R2: walls within two steps: the 5 x 5 square without its four corners. Tiles outside the map are not counted.
+function countR2(g, w, h, x, y) {
+  let n = 0;
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    if ((dy === 2 || dy === -2) && (dx === 2 || dx === -2)) continue;
+    const xx = x + dx, yy = y + dy;
+    if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+    if (g[yy * w + xx]) n++;
+  }
+  return n;
+}
+
+// One generation: a new map made from the old one. t2 < 0 switches the open-space clause off.
+// `byR2` collects the tiles that are walls only because of that clause.
+function generation(g, w, h, t1, t2, byR2) {
+  const r1 = countR1(g, w, h), next = new Uint8Array(w * h).fill(1);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x;
+    if (r1[i] >= t1) continue;
+    if (t2 >= 0 && countR2(g, w, h, x, y) <= t2) { if (byR2) byR2.push(i); continue; }
+    next[i] = 0;
+  }
+  return next;
+}
+function changes(a, b) {                 // tiles that differ: [became wall, became floor]
+  const toWall = [], toFloor = [];
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) (b[i] ? toWall : toFloor).push(i);
+  return { toWall, toFloor, total: toWall.length + toFloor.length };
+}
+
+// Step 6: flood fill. Regions are numbered from 1, largest first; walls are region 0.
+function floodRegions(g, w, h) {
+  const id = new Int16Array(w * h), found = [], stack = [];
+  for (let s = 0; s < w * h; s++) {
+    if (g[s] || id[s]) continue;
+    const r = found.length + 1;
+    let size = 0;
+    id[s] = r; stack.push(s);
+    while (stack.length) {
+      const c = stack.pop(), x = c % w, y = (c - x) / w;
+      size++;
+      for (let d = 0; d < 4; d++) {
+        const xx = x + DX[d], yy = y + DY[d];
+        if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+        const n = yy * w + xx;
+        if (!g[n] && !id[n]) { id[n] = r; stack.push(n); }
+      }
+    }
+    found.push({ old: r, size, start: s });
+  }
+  found.sort((a, b) => b.size - a.size || a.start - b.start);
+  const rename = new Int16Array(found.length + 1);
+  found.forEach((f, k) => { rename[f.old] = k + 1; });
+  let open = 0;
+  for (let i = 0; i < w * h; i++) if (id[i]) { id[i] = rename[id[i]]; open++; }
+  return { id, n: found.length, size: [0].concat(found.map(f => f.size)), open };
+}
+// A place to write a region's number: the tile of the region nearest to the middle of its tiles.
+function regionSpots(R, w) {
+  const sx = new Float64Array(R.n + 1), sy = new Float64Array(R.n + 1), spot = new Int32Array(R.n + 1).fill(-1), best = new Float64Array(R.n + 1).fill(1e9);
+  for (let i = 0; i < R.id.length; i++) { const r = R.id[i]; if (r) { sx[r] += i % w; sy[r] += Math.floor(i / w); } }
+  for (let i = 0; i < R.id.length; i++) {
+    const r = R.id[i];
+    if (!r) continue;
+    const dx = i % w - sx[r] / R.size[r], dy = Math.floor(i / w) - sy[r] / R.size[r], d = dx * dx + dy * dy;
+    if (d < best[r]) { best[r] = d; spot[r] = i; }
+  }
+  return spot;
+}
+
+// The shortest way from any `from` tile to any `to` tile, stepping through rock or anything else
+// inside the edge. Returns the tiles in between, and the tile it arrived at.
+function shortestGap(w, h, from, to) {
+  const prev = new Int32Array(w * h).fill(-2), queue = new Int32Array(w * h);
+  let head = 0, tail = 0;
+  for (let i = 0; i < w * h; i++) if (from[i]) { prev[i] = -1; queue[tail++] = i; }
+  while (head < tail) {
+    const c = queue[head++];
+    if (to[c]) {
+      const path = [];
+      for (let p = prev[c]; p >= 0 && !from[p]; p = prev[p]) path.push(p);
+      return { path: path.reverse(), hit: c };
+    }
+    const x = c % w, y = (c - x) / w;
+    for (let d = 0; d < 4; d++) {
+      const xx = x + DX[d], yy = y + DY[d];
+      if (xx < 1 || yy < 1 || xx > w - 2 || yy > h - 2) continue;
+      const n = yy * w + xx;
+      if (prev[n] !== -2) continue;
+      prev[n] = c; queue[tail++] = n;
+    }
+  }
+  return null;
+}
+
+// Steps 1 to 5 for one chunk.
+function cave(P, cx, cy) {
+  const g0 = randomFill(P.seed, cx, cy, P.fill);
+  // Steps 3 and 4: the plain rule, at least once so that step 3 always has something to show.
+  const plain = [g0];
+  for (let k = 0; k < Math.max(1, P.gens); k++) plain.push(generation(plain[k], COLS, ROWS, P.r1, -1));
+  // Step 5: the combined rule, then the plain rule to smooth.
+  const combo = [g0], phase = [], everR2 = new Uint8Array(N);
+  let r2Events = 0;
+  for (let k = 0; k < P.gens + P.smooth; k++) {
+    const combined = k < P.gens, byR2 = [];
+    combo.push(generation(combo[k], COLS, ROWS, P.r1, combined ? P.r2 : -1, byR2));
+    phase.push(combined && P.r2 >= 0 ? "combined" : combined ? "plain" : "smooth");
+    for (const i of byR2) everR2[i] = 1;
+    r2Events += byR2.length;
+  }
+  return { g0, plain, combo, phase, everR2, r2Events, grid: combo[combo.length - 1] };
+}
+
+// Step 8: two chunks side by side. Find the largest open space in each, drill a tunnel where they
+// are least separated, then run the plain rule twice over both together.
+const TUNNEL_SMOOTHING = 2;
+function joinChunks(P, left, right) {
+  const W = COLS * 2, H = ROWS, before = new Uint8Array(W * H);
+  const RL = floodRegions(left, COLS, ROWS), RR = floodRegions(right, COLS, ROWS);
+  const a = new Uint8Array(W * H), b = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < COLS; x++) {
+    const i = y * COLS + x;
+    before[y * W + x] = left[i]; before[y * W + COLS + x] = right[i];
+    if (RL.id[i] === 1) a[y * W + x] = 1;
+    if (RR.id[i] === 1) b[y * W + COLS + x] = 1;
+  }
+  const J = { W, H, before, a, b, sizeA: RL.size[1] || 0, sizeB: RR.size[1] || 0, path: [], carved: [], drilled: before, after: before, changed: null, connected: false };
+  if (!J.sizeA || !J.sizeB) return J;
+  const gap = shortestGap(W, H, a, b);
+  if (!gap) return J;
+  J.path = gap.path;
+  J.drilled = before.slice();
+  const seen = new Uint8Array(W * H);
+  for (const c of gap.path) {
+    const x = c % W, y = (c - x) / W;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx < 1 || yy < 1 || xx > W - 2 || yy > H - 2) continue;
+      const n = yy * W + xx;
+      if (J.drilled[n] && !seen[n]) { seen[n] = 1; J.drilled[n] = 0; J.carved.push(n); }
+    }
+  }
+  J.tunnel = seen;
+  J.after = J.drilled;
+  for (let k = 0; k < TUNNEL_SMOOTHING; k++) J.after = generation(J.after, W, H, P.r1, -1);
+  J.changed = changes(J.drilled, J.after);
+  // Are the two spaces really one now? Look for a region that holds tiles of both.
+  const R = floodRegions(J.after, W, H), inA = new Uint8Array(R.n + 1);
+  for (let i = 0; i < W * H; i++) if (a[i] && R.id[i]) inA[R.id[i]] = 1;
+  for (let i = 0; i < W * H; i++) if (b[i] && R.id[i] && inA[R.id[i]]) { J.connected = true; break; }
+  J.regions = R;
+  return J;
+}
+
+const genCache = new Map();
+function generate(P) {
+  const key = [P.seed, P.fill, P.gens, P.r1, P.r2, P.smooth].join("|");
+  let G = genCache.get(key);
+  if (G) return G;
+  const t0 = performance.now();
+  G = cave(P, 0, 0);
+  G.count0 = countR1(G.g0, COLS, ROWS);
+  G.next0 = G.plain[1];
+  G.regions = floodRegions(G.grid, COLS, ROWS);
+
+  // Step 7, first way: every region but the largest goes back to wall.
+  const R = G.regions;
+  G.keep = new Uint8Array(N); G.filled = [];
+  for (let i = 0; i < N; i++) { G.keep[i] = R.id[i] === 1 ? 0 : 1; if (R.id[i] > 1) G.filled.push(i); }
+
+  // Step 7, second way: tunnel from the main cave to the nearest other region, until none are left.
+  G.joined = G.grid.slice(); G.tunnel = new Uint8Array(N); G.tunnels = [];
+  const main = new Uint8Array(N), other = new Uint8Array(N);
+  for (let i = 0; i < N; i++) { if (R.id[i] === 1) main[i] = 1; else if (R.id[i] > 1) other[i] = 1; }
+  for (let left = R.n - 1; left > 0; left--) {
+    const gap = shortestGap(COLS, ROWS, main, other);
+    if (!gap) break;
+    const r = R.id[gap.hit];
+    for (let i = 0; i < N; i++) if (R.id[i] === r) { main[i] = 1; other[i] = 0; }
+    for (const c of gap.path) { G.joined[c] = 0; G.tunnel[c] = 1; main[c] = 1; }
+    G.tunnels.push({ region: r, length: gap.path.length });
+  }
+
+  // Step 8: the chunk to the east, made the same way from the same seed and its own position.
+  G.east = cave(P, 1, 0);
+  G.join = joinChunks(P, G.grid, G.east.grid);
+
+  G.ms = performance.now() - t0;
+  if (genCache.size > 200) genCache.clear();
+  genCache.set(key, G);
+  return G;
+}
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Random fill", "Fill the grid at random",
+   "Start with a grid of 48 × 32 tiles. Each tile becomes a wall with a fixed chance, and open floor otherwise; the tiles along the edge are always walls, so the cave is closed. This is plain noise: no tile knows anything about the tiles beside it. The article starts with 45% walls and later settles on 40%."],
+  ["Neighbours", "Count the walls around each tile",
+   "For every tile, count the walls in the 3 × 3 square centred on it: the tile itself and its eight neighbours. The article calls this number R1. Here, darker means more walls: a tile deep inside a clump of walls scores 9 and a tile out in the open scores 0. The tiles in between are the ones the next step has to decide."],
+  ["One generation", "Apply the rule once",
+   "Make a new map from the old one: a tile is a wall in the new map if its count was at least 5, and open floor otherwise. The article calls this the 4-5 rule, because a wall stays a wall with 4 or more walls among its eight neighbours, and a floor tile becomes a wall with 5 or more. Every tile is decided from the old map, so the order of the tiles doesn't matter. Each tile ends up more like its neighbours."],
+  ["Repeat", "Repeat the rule a few times",
+   "Run the same rule again on its own output. Each generation removes more noise: specks vanish, edges get rounder, and after a handful of generations almost nothing changes. Drag “Generations” to watch. The article names two problems with the result: caves that are cut off from each other, and sometimes one huge open space."],
+  ["Open spaces", "Fill in the middle of big open spaces",
+   "The article's fix is a second count, R2: the walls within two steps of the tile. If R2 is at or below a small cutoff, the tile is in the middle of an open space, and it becomes a wall as well. Those new walls grow into pillars and ridges that break up the big caverns. They also leave stray single walls, so the article runs this combined rule for a few generations and then the plain rule for a few more to smooth things out."],
+  ["Regions", "Flood fill to find the separate caves",
+   "Is the cave in one piece? Start at any open tile and spread to every open tile that can be reached from it by steps up, down, left and right: that is one region. Do it again from an open tile that was not reached, until none are left. Here each region has its own colour. Nothing in the rule promises that there is only one."],
+  ["Connect", "Keep the largest cave, or connect them all",
+   "One way out is to turn every region but the largest back into wall. It is simple and the cave still looks natural, but it wastes the map when the cave has split into big parts. The other way is to dig a tunnel from the main cave to the nearest other region until all are joined: that keeps everything, but the straight tunnels look dug, not eroded. Switch between the two with “Isolated caves”."],
+  ["Next chunk", "Add the neighbouring chunk",
+   "For a cave without end, make the map in chunks as the player reaches them, each from the seed and its own position. Two chunks made separately don't line up. So, following Johnson, Yannakakis and Togelius, find the largest open space in each, drill a tunnel where the two are least separated, and run two more generations of the plain rule over both chunks together to round off the tunnel."],
+];
+const S = { FILL: 0, COUNT: 1, ONCE: 2, REPEAT: 3, OPEN: 4, REGIONS: 5, CONNECT: 6, CHUNK: 7 };
+
+const DEFAULTS = { seed: "cavern", step: 7, fill: 40, gens: 4, r1: 5, r2: 2, smooth: 3, mode: "keep", inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// What is visible at this step: a view of the finished generation.
+function viewOf(G, P) {
+  const s = P.step, V = { w: COLS, h: ROWS, grid: G.g0 };
+  if (s === S.COUNT) {
+    V.flip = changes(G.g0, G.next0);
+    // A sample tile to explain the count on: prefer one that is close to the cutoff.
+    const rand = stream(P.seed, "sample");
+    for (let k = 0; k < 60; k++) {
+      V.sample = (2 + rand.int(ROWS - 4)) * COLS + 2 + rand.int(COLS - 4);
+      if (Math.abs(G.count0[V.sample] - P.r1) <= 1) break;
+    }
+  } else if (s === S.ONCE) {
+    V.grid = G.plain[1]; V.last = changes(G.plain[0], G.plain[1]);
+  } else if (s === S.REPEAT) {
+    V.grid = G.plain[P.gens];
+    if (P.gens > 0) V.last = changes(G.plain[P.gens - 1], V.grid);
+  } else if (s === S.OPEN || s === S.REGIONS) {
+    V.grid = G.grid;
+  } else if (s === S.CONNECT) {
+    V.grid = P.mode === "connect" ? G.joined : G.keep;
+  } else if (s === S.CHUNK) {
+    V.grid = G.join.after; V.w = G.join.W;
+  }
+  V.regions = s === S.OPEN || s === S.REGIONS ? G.regions : s === S.CHUNK && G.join.regions ? G.join.regions : floodRegions(V.grid, V.w, V.h);
+  return V;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: plain squares.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", rock: "#b5ab97", edge: "#93886f", deep: "#6f6652", grid: "rgba(60,50,35,.13)", floor: "#fbf8f1", text: "#5f6670",
+    onRock: "#2c261b", onFloor: "#6a6455", toWall: "#d9480f", toFloor: "#2b6cb0", tunnel: "#f2b26b", byR2: "#c4473d", removed: "#8d8371", sample: "#d9480f",
+    regionS: 62, regionL: 70,
+  },
+  dark: {
+    bg: "#1a1c22", rock: "#272b34", edge: "#4a5263", deep: "#15171c", grid: "rgba(255,255,255,.07)", floor: "#cbbfa7", text: "#a2a9b3",
+    onRock: "#aab1bd", onFloor: "#3b362b", toWall: "#ff922b", toFloor: "#5aa2f0", tunnel: "#e09a4f", byR2: "#f0766c", removed: "#5d6472", sample: "#ff922b",
+    regionS: 48, regionL: 56,
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+// Region colours: step round the colour wheel by the golden angle, so neighbours in the numbering differ clearly.
+const regionColour = (r, pal) => "hsl(" + Math.round((r * 137.508 + 20) % 360) + " " + pal.regionS + "% " + (pal.regionL + (r % 3 - 1) * 6) + "%)";
+// The ramp of step 2: from open floor (0 walls) to the darkest rock (9 walls).
+function mix(a, b, t) {
+  const p = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)), A = p(a), B = p(b);
+  return "rgb(" + A.map((v, k) => Math.round(v + (B[k] - v) * t)).join(",") + ")";
+}
+const rampColour = (n, pal) => mix(pal.floor, pal.deep, n / 9);
+
+function label(ctx, text, cx, cy, size, ink, plate) {
+  ctx.font = "700 " + size + "px system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (plate) {
+    const w = Math.max(size, ctx.measureText(text).width + 4);
+    ctx.fillStyle = plate; ctx.fillRect(Math.round(cx - w / 2), Math.round(cy - size / 2 - 1), Math.round(w), size + 2);
+  }
+  ctx.fillStyle = ink; ctx.fillText(text, cx, cy + 0.5);
+}
+
+// One map: `colour(i)` gives the fill of tile i. With `edges`, rock that touches open floor is drawn darker.
+function drawMap(ctx, pal, g, w, h, ox, oy, cell, colour, edges, lines) {
+  ctx.fillStyle = pal.rock; ctx.fillRect(ox, oy, w * cell, h * cell);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    let c = colour(i);
+    if (!c && g[i] && edges) {
+      let touch = false;
+      for (let dy = -1; dy <= 1 && !touch; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx >= 0 && yy >= 0 && xx < w && yy < h && !g[yy * w + xx]) { touch = true; break; }
+      }
+      if (touch) c = pal.edge;
+    }
+    if (!c) continue;
+    ctx.fillStyle = c; ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+  }
+  if (lines) {                                           // faint tile lines, so tiles can be counted
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = 0; x <= w; x++) { ctx.moveTo(ox + x * cell + 0.5, oy); ctx.lineTo(ox + x * cell + 0.5, oy + h * cell); }
+    for (let y = 0; y <= h; y++) { ctx.moveTo(ox, oy + y * cell + 0.5); ctx.lineTo(ox + w * cell, oy + y * cell + 0.5); }
+    ctx.stroke();
+  }
+}
+
+function draw(canvas, P, cell, inside, mini) {
+  const G = generate(P), V = viewOf(G, P), pal = palette(), s = P.step;
+  const pad = mini ? 4 : 13;
+  const ctx = canvas.getContext("2d");
+  const floorOr = (g, f) => i => g[i] ? null : (f && f(i)) || pal.floor;
+
+  if (s === S.CHUNK) { drawChunks(canvas, ctx, G, P, pal, cell / 2, pad, inside, mini); return { G, V }; }
+
+  canvas.width = COLS * cell + 2 * pad; canvas.height = ROWS * cell + 2 * pad;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const px = i => pad + (i % COLS) * cell, py = i => pad + Math.floor(i / COLS) * cell;
+  const mark = (i, size, colour) => { const g = Math.round((cell - size) / 2); ctx.fillStyle = colour; ctx.fillRect(px(i) + g, py(i) + g, cell - 2 * g, cell - 2 * g); };
+  const g = V.grid;
+
+  let colour = floorOr(g);
+  if (s === S.COUNT && !inside) colour = i => rampColour(G.count0[i], pal);
+  if (s === S.REGIONS) colour = floorOr(g, i => regionColour(G.regions.id[i], pal));
+  if (s === S.CONNECT && P.mode === "connect") colour = floorOr(g, i => G.tunnel[i] ? pal.tunnel : null);
+  drawMap(ctx, pal, g, COLS, ROWS, pad, pad, cell, colour, s === S.CONNECT, !mini);
+
+  if (s === S.COUNT) {
+    if (inside) {                                        // the tiles that the rule is about to change, and every count
+      for (const i of V.flip.toWall) mark(i, cell, pal.toWall);
+      for (const i of V.flip.toFloor) mark(i, cell, pal.toFloor);
+      if (!mini) {
+        ctx.font = "700 " + Math.round(cell * 0.72) + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const flips = new Uint8Array(N);
+        for (const i of V.flip.toWall) flips[i] = 1;
+        for (const i of V.flip.toFloor) flips[i] = 1;
+        for (let i = 0; i < N; i++) {
+          ctx.fillStyle = flips[i] ? "#fff" : g[i] ? pal.onRock : pal.onFloor;
+          ctx.fillText(String(G.count0[i]), px(i) + cell / 2, py(i) + cell / 2 + 0.5);
+        }
+      }
+    }
+    if (!mini) {                                         // the sample tile and its 3 x 3 square
+      ctx.strokeStyle = pal.sample; ctx.lineWidth = 2;
+      ctx.strokeRect(px(V.sample) - cell, py(V.sample) - cell, cell * 3, cell * 3);
+      ctx.strokeRect(px(V.sample) + 1, py(V.sample) + 1, cell - 2, cell - 2);
+    }
+  }
+  if (inside && V.last) {                                // what the latest generation changed
+    const size = mini ? cell : cell * 0.5;
+    for (const i of V.last.toWall) mark(i, size, pal.toWall);
+    for (const i of V.last.toFloor) mark(i, size, pal.toFloor);
+  }
+  if (inside && s === S.OPEN) {                          // walls that the open-space clause put there
+    for (let i = 0; i < N; i++) if (G.everR2[i] && g[i]) mark(i, mini ? cell : cell * 0.5, pal.byR2);
+  }
+  if (inside && s === S.CONNECT && P.mode === "keep") for (const i of G.filled) mark(i, mini ? cell : cell * 0.34, pal.removed);
+  if (inside && !mini && (s === S.REGIONS || s === S.CONNECT)) {       // region numbers
+    const spot = regionSpots(G.regions, COLS), big = Math.round(cell * 0.92);
+    for (let r = 1; r <= G.regions.n; r++) {
+      if (s === S.CONNECT && P.mode === "keep" && r > 1) continue;
+      label(ctx, String(r), px(spot[r]) + cell / 2, py(spot[r]) + cell / 2, big, "#14161a", s === S.CONNECT ? "rgba(255,255,255,.6)" : null);
+    }
+  }
+  return { G, V };
+}
+
+// Step 8: the two chunks as they were generated (above), and after the tunnel and the smoothing (below).
+function drawChunks(canvas, ctx, G, P, pal, cell, pad, inside, mini) {
+  const J = G.join, W = J.W, H = J.H, head = mini ? 0 : 17, gapY = mini ? 0 : 8;
+  const rows = mini ? 1 : 2;
+  canvas.width = W * cell + 2 * pad; canvas.height = rows * (H * cell + head) + (rows - 1) * gapY + 2 * pad;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const caption = (text, y) => { ctx.font = "600 12px system-ui, sans-serif"; ctx.fillStyle = pal.text; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(text, pad, y + head / 2); };
+  const seam = oy => {
+    ctx.strokeStyle = pal.text; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.beginPath();
+    ctx.moveTo(pad + COLS * cell + 0.5, oy - 3); ctx.lineTo(pad + COLS * cell + 0.5, oy + H * cell + 3); ctx.stroke(); ctx.setLineDash([]);
+  };
+  const cells = (oy, list, colour, size) => {
+    const g = Math.round((cell - size) / 2);
+    ctx.fillStyle = colour;
+    for (const i of list) ctx.fillRect(pad + (i % W) * cell + g, oy + Math.floor(i / W) * cell + g, cell - 2 * g, cell - 2 * g);
+  };
+  let oy = pad;
+  if (!mini) {
+    caption("As generated: this chunk and the one to its east, the largest open space of each in colour", oy);
+    oy += head;
+    drawMap(ctx, pal, J.before, W, H, pad, oy, cell, i => J.before[i] ? null : J.a[i] ? regionColour(1, pal) : J.b[i] ? regionColour(2, pal) : pal.floor, false, false);
+    cells(oy, J.path, pal.sample, cell);
+    seam(oy);
+    oy += H * cell + gapY;
+    caption("Tunnel drilled, then " + TUNNEL_SMOOTHING + " more generations over both chunks", oy);
+    oy += head;
+  }
+  drawMap(ctx, pal, J.after, W, H, pad, oy, cell, i => J.after[i] ? null : J.tunnel && J.tunnel[i] ? pal.tunnel : pal.floor, true, false);
+  if (inside && J.changed) {
+    cells(oy, J.changed.toWall, pal.toWall, mini ? cell : cell * 0.67);
+    cells(oy, J.changed.toFloor, pal.toFloor, mini ? cell : cell * 0.67);
+  }
+  if (!mini) seam(oy);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the algorithm's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(kind, text) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  const base = c => { ctx.fillStyle = c; ctx.fillRect(0, 0, 44, 44); };
+  const dot = (c, size) => { ctx.fillStyle = c; ctx.fillRect(22 - size / 2, 22 - size / 2, size, size); };
+  if (kind === "rock") base(pal.rock);
+  else if (kind === "floor") { base(pal.rock); dot(pal.floor, 36); }
+  else if (kind === "edge") { base(pal.rock); dot(pal.edge, 36); dot(pal.floor, 20); }
+  else if (kind === "ramp") { for (let n = 0; n < 10; n++) { ctx.fillStyle = rampColour(n, pal); ctx.fillRect(Math.round(n * 4.4), 0, 5, 44); } }
+  else if (kind === "region") { base(regionColour(1, pal)); ctx.fillStyle = regionColour(2, pal); ctx.fillRect(22, 0, 22, 22); ctx.fillStyle = regionColour(3, pal); ctx.fillRect(0, 22, 22, 22); ctx.fillStyle = regionColour(5, pal); ctx.fillRect(22, 22, 22, 22); }
+  else if (kind === "largest") { base(regionColour(1, pal)); ctx.fillStyle = regionColour(2, pal); ctx.fillRect(22, 0, 22, 44); }
+  else if (kind === "toWall") { base(pal.floor); dot(pal.toWall, 26); }
+  else if (kind === "toFloor") { base(pal.rock); dot(pal.toFloor, 26); }
+  else if (kind === "byR2") { base(pal.rock); dot(pal.byR2, 22); }
+  else if (kind === "tunnel") { base(pal.rock); dot(pal.tunnel, 36); }
+  else if (kind === "gap") { base(pal.rock); dot(pal.sample, 30); }
+  else if (kind === "removed") { base(pal.rock); dot(pal.removed, 14); }
+  else if (kind === "sample") { base(pal.floor); ctx.strokeStyle = pal.sample; ctx.lineWidth = 4; ctx.strokeRect(6, 6, 32, 32); ctx.strokeRect(17, 17, 10, 10); }
+  li.append(cv, el("span", text));
+  return li;
+}
+
+function chips(items, done) {
+  const q = el("div", null, "queue");
+  items.forEach((t, i) => q.append(el("span", t, i < done ? "done" : "")));
+  return q;
+}
+const ruleText = (P, combined) => "R1 ≥ " + P.r1 + (combined && P.r2 >= 0 ? " or R2 ≤ " + P.r2 : "");
+const xy = i => "(" + (i % COLS) + ", " + Math.floor(i / COLS) + ")";
+
+function renderSide(G, V) {
+  const box = $("side"), s = state.step, inside = state.inside, P = state;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  if (s === S.COUNT && !inside) lg.append(legendItem("ramp", "0 to 9 walls"));
+  else lg.append(legendItem("rock", "Wall"), legendItem("floor", s === S.REGIONS ? "Open floor" : "Open floor"));
+  if (s === S.COUNT) lg.append(legendItem("sample", "Sample tile"));
+  if (s === S.COUNT && inside) lg.append(legendItem("toWall", "Will be wall"), legendItem("toFloor", "Will be floor"));
+  if ((s === S.ONCE || s === S.REPEAT) && inside) lg.append(legendItem("toWall", "Became wall"), legendItem("toFloor", "Became floor"));
+  if (s === S.OPEN && inside) lg.append(legendItem("byR2", "Open-space wall"));
+  if (s === S.REGIONS) lg.append(legendItem("region", "One region each"));
+  if (s === S.CONNECT || s === S.CHUNK) lg.append(legendItem("edge", "Wall beside floor"));
+  if ((s === S.CONNECT && P.mode === "connect") || s === S.CHUNK) lg.append(legendItem("tunnel", "Tunnel"));
+  if (s === S.CONNECT && P.mode === "keep" && inside) lg.append(legendItem("removed", "Filled in"));
+  if (s === S.CHUNK) {
+    lg.append(legendItem("largest", "Largest spaces"), legendItem("gap", "Shortest gap"));
+    if (inside) lg.append(legendItem("toWall", "Became wall"), legendItem("toFloor", "Became floor"));
+  }
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  if (!inside) {
+    box.append(el("p", "Tick “Show the inside” to see the wall count of every tile, the tiles that each generation flips, the region numbers and the numbers the algorithm keeps."));
+    return;
+  }
+
+  const inner = (COLS - 2) * (ROWS - 2), wallsOf = g => { let n = 0; for (let i = 0; i < g.length; i++) n += g[i]; return n; };
+  if (s === S.FILL) {
+    const walls = wallsOf(G.g0) - (N - inner);
+    box.append(el("p", "Each of the " + (COLS - 2) + " × " + (ROWS - 2) + " = " + inner + " tiles inside the edge draws a number from 0 to 99, and is a wall if the number is below " + P.fill + ".", "num"));
+    box.append(el("p", walls + " came out as walls (" + (walls / inner * 100).toFixed(1) + "%). The " + (N - inner) + " tiles along the edge are walls whatever they draw.", "num"));
+    box.append(el("p", "The draws depend only on the seed, so raising the percentage adds walls and never moves the ones that are there."));
+  } else if (s === S.COUNT) {
+    const hist = new Array(10).fill(0);
+    for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) hist[G.count0[y * COLS + x]]++;
+    box.append(el("h3", "Tiles with each count (R1)"));
+    box.append(chips(hist.map((n, k) => k + ": " + n), 0));
+    const c = G.count0[V.sample], wall = G.g0[V.sample];
+    box.append(el("p", "Sample tile " + xy(V.sample) + " is " + (wall ? "a wall" : "open floor") + " and has " + plural(c, "wall") + " in its 3 × 3 square" + (wall ? ", itself included" : "") + ". The cutoff is " + P.r1 + ", so it will be " + (c >= P.r1 ? "a wall" : "open floor") + (wall === (c >= P.r1 ? 1 : 0) ? ": no change." : ": it flips."), "num"));
+    box.append(el("p", "The rule is about to flip " + plural(V.flip.total, "tile") + ": " + V.flip.toWall.length + " to wall and " + V.flip.toFloor.length + " to floor.", "num"));
+  } else if (s === S.ONCE || s === S.REPEAT) {
+    const shown = s === S.ONCE ? 1 : P.gens;
+    box.append(el("p", "Rule: a tile is a wall if " + ruleText(P, false) + ". Generations run: " + shown + ".", "num"));
+    if (V.last) box.append(el("p", "Generation " + shown + " changed " + plural(V.last.total, "tile") + ": " + V.last.toWall.length + " became wall, " + V.last.toFloor.length + " became floor. The marks show them.", "num"));
+    if (s === S.REPEAT) {
+      box.append(el("h3", "Tiles changed by each generation"));
+      const per = [];
+      for (let k = 1; k <= P.gens; k++) per.push(k + ": " + changes(G.plain[k - 1], G.plain[k]).total);
+      box.append(per.length ? chips(per, 0) : el("p", "None yet: this is still the random fill."));
+      const next = changes(V.grid, generation(V.grid, COLS, ROWS, P.r1, -1)).total;
+      box.append(el("p", next ? "One more generation would change " + plural(next, "tile") + "." : "One more generation would change nothing: the map has settled.", "num"));
+    }
+    const before = wallsOf(G.g0), now = wallsOf(V.grid);
+    box.append(el("p", "Walls: " + pct(before, N) + " of the map after the random fill, " + pct(now, N) + " now. Open tiles are in " + plural(V.regions.n, "region") + ".", "num"));
+  } else if (s === S.OPEN) {
+    box.append(el("p", plural(P.gens, "generation") + " of “wall if " + ruleText(P, true) + "”, then " + P.smooth + " of “wall if " + ruleText(P, false) + "”.", "num"));
+    box.append(el("h3", "Tiles changed by each generation"));
+    const per = G.phase.map((ph, k) => (k + 1) + (ph === "smooth" ? " smooth" : "") + ": " + changes(G.combo[k], G.combo[k + 1]).total);
+    box.append(per.length ? chips(per, 0) : el("p", "No generations: this is still the random fill."));
+    let stay = 0;
+    for (let i = 0; i < N; i++) if (G.everR2[i] && V.grid[i]) stay++;
+    box.append(el("p", P.r2 < 0 ? "The open-space clause is switched off, so this is the plain rule."
+      : "The open-space clause made a wall " + plural(G.r2Events, "time") + ". " + plural(stay, "tile") + " it touched " + (stay === 1 ? "is" : "are") + " still wall at the end (the marks).", "num"));
+    const plainR = floodRegions(G.plain[P.gens], COLS, ROWS);
+    box.append(el("p", "Open tiles: " + plainR.open + " in " + plural(plainR.n, "region") + " with the plain rule of step 4, " + V.regions.open + " in " + plural(V.regions.n, "region") + " here.", "num"));
+  } else if (s === S.REGIONS) {
+    const R = G.regions;
+    if (!R.n) { box.append(el("p", "There is no open tile, so there are no regions.")); return; }
+    box.append(el("p", plural(R.open, "open tile") + " in " + plural(R.n, "region") + ", numbered from the largest.", "num"));
+    box.append(el("h3", "Regions, largest first (tiles)"));
+    box.append(chips(R.size.slice(1, 15).map((n, k) => (k + 1) + ": " + n), 0));
+    if (R.n > 14) box.append(el("p", "…and " + (R.n - 14) + " more."));
+    box.append(el("p", "The article's flood fill starts from one random open tile. Here that tile would be in region 1 " + pct(R.size[1], R.open) + " of the time.", "num"));
+  } else if (s === S.CONNECT) {
+    const R = G.regions;
+    if (!R.n) { box.append(el("p", "There is no open tile, so there is nothing to keep or connect.")); return; }
+    if (P.mode === "keep") {
+      box.append(el("p", "Kept region 1 (" + plural(R.size[1], "tile") + "). Filled in " + plural(R.n - 1, "region") + ", " + plural(G.filled.length, "tile") + " together (the marks).", "num"));
+      const share = R.size[1] / N * 100;
+      box.append(el("p", "The cave is now " + share.toFixed(0) + "% of the map. The article's flood fill starts the whole map again when this is under about 45%" + (share < 45 ? ", so it would try again here. This demo never does." : ", so it would accept this one."), "num"));
+    } else {
+      const total = G.tunnels.reduce((n, t) => n + t.length, 0);
+      box.append(el("p", "Dug " + plural(G.tunnels.length, "tunnel") + ", " + plural(total, "tile") + " together. Each one goes from the main cave to the region nearest to it at that moment.", "num"));
+      if (G.tunnels.length) {
+        box.append(el("h3", "Region joined: tunnel length"));
+        box.append(chips(G.tunnels.slice(0, 14).map(t => t.region + ": " + t.length), 0));
+        if (G.tunnels.length > 14) box.append(el("p", "…and " + (G.tunnels.length - 14) + " more."));
+      }
+      box.append(el("p", "All " + (R.open + total) + " open tiles are now one region.", "num"));
+    }
+  } else if (s === S.CHUNK) {
+    const J = G.join;
+    box.append(el("p", "Largest open space: " + plural(J.sizeA, "tile") + " in this chunk, " + plural(J.sizeB, "tile") + " in the chunk to the east.", "num"));
+    if (!J.sizeA || !J.sizeB) { box.append(el("p", "One of the chunks has no open tile, so there is nothing to connect.")); return; }
+    box.append(el("p", "They are least separated by " + plural(J.path.length, "tile") + ". The tunnel is three tiles wide and turned " + plural(J.carved.length, "wall") + " into floor.", "num"));
+    box.append(el("p", "The " + TUNNEL_SMOOTHING + " generations of “wall if " + ruleText(P, false) + "” over both chunks changed " + plural(J.changed.total, "tile") + ": " + J.changed.toWall.length + " became wall, " + J.changed.toFloor.length + " became floor.", "num"));
+    box.append(el("p", J.connected ? "Checked with a flood fill: the two spaces are now one region." : "Checked with a flood fill: the smoothing closed the tunnel again, so the two spaces are still apart. A game would have to drill again.", "num"));
+    box.append(el("p", "Smaller pockets in either chunk are left as they are."));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce caves)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.fill = Math.round(num("fill", 20, 65));
+  state.gens = Math.round(num("gens", 0, 10));
+  state.r1 = Math.round(num("r1", 3, 7));
+  state.r2 = Math.round(num("r2", -1, 5));
+  state.smooth = Math.round(num("smooth", 0, 6));
+  state.mode = q.get("mode") === "connect" || q.get("mode") === "keep" ? q.get("mode") : DEFAULTS.mode;
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, fill: state.fill, gens: state.gens, r1: state.r1, r2: state.r2,
+    smooth: state.smooth, mode: state.mode, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed and steps
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed }, 4, state.inside, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function update() {
+  const { G, V } = draw(view, state, 12, state.inside, false);
+  renderSide(G, V);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const R = V.regions, tiles = V.w * V.h;
+  view.setAttribute("aria-label", "Cave on a grid of " + V.w + " by " + V.h + " tiles, step " + (s + 1) + ": " + title + ", seed " + state.seed + ", " + plural(R.open, "open tile") + " in " + plural(R.n, "region"));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  // Embedded, leave out the controls that no step in the range uses.
+  $("r2Label").hidden = state.embed && state.hi < S.OPEN;
+  $("smoothLabel").hidden = state.embed && state.hi < S.OPEN;
+  $("modeLabel").hidden = state.embed && (state.lo > S.CONNECT || state.hi < S.CONNECT);
+  $("seed").value = state.seed;
+  $("fill").value = state.fill; $("fillOut").textContent = state.fill + "%";
+  $("gens").value = state.gens; $("gensOut").textContent = state.gens;
+  $("r1").value = state.r1; $("r1Out").textContent = state.r1;
+  $("r2").value = state.r2; $("r2Out").textContent = state.r2 < 0 ? "off" : state.r2;
+  $("smooth").value = state.smooth; $("smoothOut").textContent = state.smooth;
+  $("gens").disabled = s <= S.ONCE;
+  $("r2").disabled = s < S.OPEN; $("smooth").disabled = s < S.OPEN;
+  $("mode").value = state.mode; $("mode").disabled = s !== S.CONNECT;
+  $("inside").checked = state.inside;
+  const rule = s <= S.COUNT ? "no rule applied yet"
+    : s === S.ONCE ? "1 generation of “wall if " + ruleText(state, false) + "”"
+    : s === S.REPEAT ? plural(state.gens, "generation") + " of “wall if " + ruleText(state, false) + "”"
+    : state.gens + " × “wall if " + ruleText(state, true) + "”, then " + state.smooth + " × “wall if " + ruleText(state, false) + "”";
+  $("budget").textContent = state.fill + "% walls to start · " + rule;
+  $("summary").textContent = plural(R.open, "open tile") + " (" + pct(R.open, tiles) + ") in " + plural(R.n, "region") + " · generated in " + (G.ms < 10 ? G.ms.toFixed(1) : Math.round(G.ms)) + " ms";
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["adit", "burrow", "cavern", "chasm", "den", "fissure", "gallery", "grotto", "hollow", "karst", "lair", "mine", "niche", "pit", "pothole", "rift", "seam", "sinkhole", "sump", "warren"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["fill", "gens", "r1", "r2", "smooth"]) {
+    $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  }
+  $("mode").addEventListener("change", e => { state.mode = e.target.value; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this cave"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { readHash(); update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+update();
+</script>
+</body>
+</html>
