@@ -16,4 +16,5 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | PCGML | Procedural content generation via machine learning: generating game content with models trained on existing content | [Taxonomy](general/taxonomy.md) |
 | PRNG | Pseudo-random number generator: an algorithm that produces a repeatable sequence of random-looking numbers from a seed | [Randomness and seeds](general/randomness.md) |
 | RNG | Random number generator | [Randomness and seeds](general/randomness.md) |
+| SIMD | Single instruction, multiple data: processor instructions that apply one operation to several values at once | [Noise](general/noise.md) |
 | WFC | Wave Function Collapse: a constraint-solving algorithm that fills a grid so that every neighbourhood matches an example | [Taxonomy](general/taxonomy.md) |
