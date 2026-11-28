@@ -11,6 +11,7 @@ Sources drift. Pages move, get retired, or change their advice (for example, a g
 ## 1. Pick the batch
 
 - If the user named URLs, use those.
+- Then the links in [docs/link-recheck.md](../../../docs/link-recheck.md): links that couldn't be checked the usual way when they were added, for example because a site blocks automated requests or the fetching tool was unavailable. Delete each row once its link is checked.
 - Otherwise start with the parked pages: the URLs in the "Temporarily unavailable" part of `exclude` in `lychee.toml`. The link checks skip them, so only this re-check notices when they're back.
 - Then run `python3 scripts/verify_sources.py` and take every BROKEN, RETIRED, SUSPECT and MOVED source. MOVED means a permanent redirect (301 or 308): the link still works, but should point to the new address.
 - Then fill the batch from `python3 scripts/verify_sources.py --stale --max-age 0`, oldest first. Default batch size: 20.
