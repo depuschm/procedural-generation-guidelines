@@ -60,6 +60,10 @@ Real landscapes are shaped by water. Particle-based hydraulic erosion drops many
 - `8` **Sample every field in world coordinates, never in chunk-local coordinates, so that neighbouring chunks agree along their borders.** A function of world position returns the same value whichever chunk asks, which is what makes infinite terrain possible. Seeding by coordinates is in [randomness](../../general/randomness.md), and the reach of passes that look at neighbours is in [density functions](../../general/density-functions.md). ([Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
 - `4` **When you mesh density terrain at several levels of detail, stitch the borders between resolutions, for example with Transvoxel transition cells.** Meshes of neighbouring blocks at different resolutions leave cracks and holes along their shared boundary. ([Lengyel, Transvoxel](https://transvoxel.org/))
 
+### Order of passes
+
+- `7` **Place objects only after the terrain under them is final.** Passes that reshape terrain late can break objects placed before them, such as Terraria's chests and other multi-tile objects. Minecraft places features after the terrain, the surface and the carvers. ([tModLoader wiki, World Generation](https://github.com/tModLoader/tModLoader/wiki/World-Generation), [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation))
+
 ### Erosion
 
 - `5` **Add erosion as an explicit pass over a finished heightmap region, and budget its run time.** Droplets travel across many cells, so the result cannot be computed at a point, and a convincing result can take hundreds of thousands of droplets. ([McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/), [Lague, Hydraulic-Erosion](https://github.com/SebLague/Hydraulic-Erosion))

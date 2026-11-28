@@ -56,7 +56,7 @@ Evaluating one point at a time has a price: the function cannot ask about its su
 
 ### Implicit shape, explicit passes
 
-- `8` **Generate the shape implicitly, then add explicit passes for anything that depends on neighbours, flow or simulation: surface materials, water, vegetation, snow and erosion.** A point function has no notion of flow, gravity or what lies next to the point. Minecraft orders its generation this way: density first, then surface rules, carvers and features. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation))
+- `8` **Add a neighbour-aware pass for what a point function can't express.** Keep the shape implicit, and use explicit passes for surface materials, water, vegetation, snow and erosion, because a point function has no notion of flow, gravity or what lies next to the point. Minecraft orders its generation this way: density first, then surface rules, carvers and features. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation))
 - `6` **Limit how far an explicit pass may read and write, for example to the chunks next to the one it works on, so that chunks can still be generated one at a time.** Minecraft lets features place blocks only within the 3×3 chunks around the chunk being decorated, and places only the part of a structure that lies inside the current chunk. ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation))
 
 ### Graph structure
