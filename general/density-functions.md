@@ -80,7 +80,7 @@ Evaluating one point at a time has a price: the function cannot ask about its su
 
 ## Tools and libraries
 
-- `6` [FastNoise2](https://github.com/Auburn/FastNoise2): a node-graph noise library in C++17 with SIMD (SSE2 to AVX-512, NEON, WASM). Graphs are built in code or in its visual node editor, and can be saved as compact encoded strings. Bindings for C#, Rust, Java and Unreal Engine. Version 1.1.1.
+- `6` [FastNoise2](https://github.com/Auburn/FastNoise2): a node-graph noise library in C++17 that uses SIMD instructions on x86, ARM and WebAssembly. Graphs are built in code or in its visual node editor, and can be saved as compact encoded strings. Bindings for C#, Rust, Java and Unreal Engine. Version 1.1.1.
 - `5` [libnoise: Noise modules](https://libnoise.sourceforge.net/docs/group__modules.html): a C++ library of generator, modifier, combiner, selector and transformer modules, with a Cache module for shared inputs.
 - `5` [Density Function Generator](https://misode.github.io/worldgen/density-function/) (misode): a browser editor for Minecraft density functions, for Java Edition 26.2 to 26.4.
 
