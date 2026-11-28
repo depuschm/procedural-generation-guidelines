@@ -4,8 +4,9 @@ Interactive demos that the guideline pages embed, so readers learn by changing t
 
 | Demo | What it shows | Steps | Sources it implements |
 | --- | --- | --- | --- |
-| [Terrain from one function](terrain-pipeline.html) | Side-view terrain built from one function of position: gradient, threshold, turbulence, terrain types, caves, and a pass that looks at neighbours | 9 | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
+| [A world from one function](terrain-pipeline.html) | Side-view terrain built from one function of position: gradient, threshold, jitter, turbulence, heightmap, overhangs, terrain types, caves and depth, caching and cost, a pass that looks at neighbours, and 3D tunnels | 13 | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
 | [Rooms on a grid](room-floors.html) | A dungeon floor grown room by room on a grid, with dead ends, a boss room, a hidden room and special rooms | 9 | [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) |
+| [Rooms and mazes](rooms-and-mazes.html) | A dungeon of rooms and winding corridors: scatter rooms, fill the gaps with mazes, connect the regions with a spanning tree and a few extra doors, then fill the dead ends back in | 7 | [Nystrom, Rooms and Mazes: A Procedural Dungeon Generator](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) |
 
 ## The demo contract
 

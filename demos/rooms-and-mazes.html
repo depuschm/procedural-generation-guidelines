@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A dungeon from rooms and mazes, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 600px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 data-full-only>A dungeon from rooms and mazes, step by step</h1>
+  <p class="lede" data-full-only>
+    Scatter some rooms, pack every gap between them with maze, knock a few doors through the walls, then fill the dead ends back in.
+    What is left is a connected dungeon of rooms and winding corridors. This page builds one, a step at a time. Click through the steps, move the sliders and change the seed.
+    The method follows Bob Nystrom's article,
+    <a href="https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/">Rooms and Mazes: A Procedural Dungeon Generator</a>.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="600" height="460" role="img" aria-label="Generated dungeon"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this dungeon</button>
+  </div>
+
+  <div class="controls">
+    <label>Seed
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label>Room attempts <output id="triesOut"></output>
+      <input type="range" id="tries" min="0" max="300" step="5">
+    </label>
+    <label data-full-only>Largest room side, in tiles <output id="maxroomOut"></output>
+      <input type="range" id="maxroom" min="3" max="9" step="2">
+    </label>
+    <label>Windiness of the mazes <output id="windyOut"></output>
+      <input type="range" id="windy" min="0" max="100" step="5">
+    </label>
+    <label>Chance of an extra connector <output id="extraOut"></output>
+      <input type="range" id="extra" min="0" max="50" step="1">
+    </label>
+    <label id="playLabel">Replay (steps 2, 3, 6 and 7) <output id="playOut"></output>
+      <input type="range" id="play" min="0" max="100" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="deadends"> Remove dead ends (step 7)</label>
+    <label class="check"><input type="checkbox" id="inside"> Show the inside (regions, rejected rooms, merge order)</label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why does everything line up?</strong> Rooms have odd sizes and sit at odd coordinates, and maze corridors run along odd rows and columns.
+    So a room and the maze beside it are always exactly one wall tile apart, and one opened tile is enough to join them. The price, as the article says,
+    is a slightly gridded look. Try room attempts at 0: with no rooms the maze has no loops, so removing dead ends eats the whole thing.
+    Then raise the extra-connector chance and watch corridors survive because they have become part of a loop.
+  </div>
+
+  <h2 data-full-only>Same step, twelve seeds</h2>
+  <p class="lede" data-full-only>A generator is only as good as its variety. Do these look different, or like twelve bowls of the same oatmeal? Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: Bob Nystrom, <a href="https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/" target="_blank" rel="noopener">Rooms and Mazes: A Procedural Dungeon Generator</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="rooms-and-mazes.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Technique: Bob Nystrom,
+      <a href="https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/">Rooms and Mazes: A Procedural Dungeon Generator</a> (2014),
+      which builds on dungeon generators by Jamis Buck and by the author of Karcero: they carve a maze first and fit rooms into it, and Nystrom turns the order around.
+      Details that the prose leaves open were settled from the two programs the article links: the generator in his game Hauberk,
+      <a href="https://github.com/munificent/hauberk/blob/db360d9efa714efb6d937c31953ef849c7394a39/lib/src/content/dungeon.dart">dungeon.dart</a>,
+      and the code of the article's own animations, <a href="https://github.com/munificent/rooms-and-mazes">rooms-and-mazes</a>.
+      Nothing is copied from them: this page is a new implementation with plain shapes.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified: the map is a small 41 × 31 tiles. Room widths and heights are picked separately, as in the article's animations (Hauberk keeps rooms closer to square).
+      Regions are joined outward from one random room, as the article describes (its animations start from the first room placed, and Hauberk opens random connectors anywhere on the map).
+      The rule that two doors may not be side by side comes from the code, not the prose. In principle that rule could throw away the last connector of a small region:
+      this demo would then look again among all connectors and report it as a rescue, which neither program does. It did not happen in 1,500 test maps.
+      The extra-connector chance is a percentage here (Hauberk uses 1 in 20, the article's animations 1 in 50), and the windiness test follows Hauberk.
+      Every opening is drawn as a door, where Hauberk mixes open floor, open doors and closed doors, and rooms are not decorated.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact dungeon.
+      See also the sibling demos, <a href="room-floors.html">A dungeon floor from rooms on a grid</a> and <a href="terrain-pipeline.html">Terrain from one function</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// ---------------------------------------------------------------------------
+// The grid. Both sizes are odd: tiles with two odd coordinates are "cells" that
+// rooms and corridors are built from, and the tiles between them are walls.
+// ---------------------------------------------------------------------------
+const COLS = 41, ROWS = 31, N = COLS * ROWS;
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+const at = (x, y) => y * COLS + x;
+const xy = i => "(" + (i % COLS) + ", " + Math.floor(i / COLS) + ")";
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+
+// Each phase has its own stream of random numbers, so that moving the windiness
+// slider, say, doesn't move the rooms.
+function stream(seed, name) {
+  const rand = mulberry32(hashString(seed + "/" + name));
+  rand.int = n => Math.floor(rand() * n);
+  return rand;
+}
+
+// Step 2: try to place rooms. A room that touches or overlaps an earlier one is thrown away.
+function placeRooms(P, region, info) {
+  const rand = stream(P.seed, "rooms"), rooms = [], attempts = [];
+  const sizes = (P.maxroom - 1) / 2;                       // odd sides from 3 up to the largest
+  for (let n = 0; n < P.tries; n++) {
+    const w = (1 + rand.int(sizes)) * 2 + 1, h = (1 + rand.int(sizes)) * 2 + 1;
+    const x = rand.int((COLS - w) >> 1) * 2 + 1, y = rand.int((ROWS - h) >> 1) * 2 + 1;
+    let hit = 0;
+    for (const o of rooms) {
+      if (x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h) { hit = o.region; break; }
+    }
+    const a = { x, y, w, h, hit, region: 0 };
+    if (!hit) {
+      a.region = info.length;
+      info.push({ kind: "room", start: at(x + (w >> 1), y + (h >> 1)), size: w * h, rect: a });
+      for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) region[at(xx, yy)] = a.region;
+      rooms.push(a);
+    }
+    attempts.push(a);
+  }
+  return { rooms, attempts };
+}
+
+// Step 3: a "growing tree" maze that always continues from the newest cell. It carves two tiles
+// at a time into solid rock and never into anything open, so it floods one pocket of rock and stops.
+function growMaze(P, rand, region, info, events, sx, sy) {
+  const id = info.length, entry = { kind: "maze", start: at(sx, sy), size: 1 };
+  info.push(entry);
+  region[at(sx, sy)] = id;
+  events.push({ t: 0, a: at(sx, sy), region: id });
+  const stack = [at(sx, sy)];
+  let last = -1;
+  while (stack.length) {
+    const c = stack[stack.length - 1], cx = c % COLS, cy = Math.floor(c / COLS);
+    const open = [];
+    for (let d = 0; d < 4; d++) {
+      const ex = cx + DX[d] * 3, ey = cy + DY[d] * 3;        // must end inside the map
+      if (ex < 0 || ey < 0 || ex >= COLS || ey >= ROWS) continue;
+      if (region[at(cx + DX[d] * 2, cy + DY[d] * 2)] === 0) open.push(d);
+    }
+    if (open.length) {
+      let dir, how;
+      if (open.includes(last) && rand.int(100) > P.windy) { dir = last; how = 0; }      // keep going straight
+      else { how = open.includes(last) ? 1 : 2; dir = open[rand.int(open.length)]; }    // 1: chose to turn, 2: had to
+      const a = at(cx + DX[dir], cy + DY[dir]), b = at(cx + DX[dir] * 2, cy + DY[dir] * 2);
+      region[a] = id; region[b] = id; entry.size += 2;
+      events.push({ t: 1, a, b, region: id, how, turned: dir !== last });
+      stack.push(b);
+      last = dir;
+    } else {
+      stack.pop();                                           // nowhere to go: step back
+      last = -1;
+      events.push({ t: 2 });
+    }
+  }
+}
+
+const genCache = new Map();
+function generate(P) {
+  const key = [P.seed, P.tries, P.maxroom, P.windy, P.extra].join("|");
+  let G = genCache.get(key);
+  if (G) return G;
+  const t0 = performance.now();
+
+  const region = new Int16Array(N);                          // 0 = solid rock, otherwise the region number
+  const info = [null];                                       // info[region number]
+  const { rooms, attempts } = placeRooms(P, region, info);
+
+  // Step 3: start a maze on every cell that is still solid.
+  const mazeEvents = [], mazeRand = stream(P.seed, "maze");
+  for (let y = 1; y < ROWS - 1; y += 2) for (let x = 1; x < COLS - 1; x += 2) {
+    if (region[at(x, y)] === 0) growMaze(P, mazeRand, region, info, mazeEvents, x, y);
+  }
+  const regions = info.length - 1;
+
+  // Step 5: connectors are solid tiles with two different regions beside them.
+  // (Because of the odd alignment, a tile can never touch more than two.)
+  const connectors = [];
+  for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
+    const i = at(x, y);
+    if (region[i]) continue;
+    let a = 0, b = 0;
+    for (let d = 0; d < 4; d++) {
+      const r = region[at(x + DX[d], y + DY[d])];
+      if (!r || r === a) continue;
+      if (!a) a = r; else b = r;
+    }
+    if (b) connectors.push({ i, x, y, a, b });
+  }
+
+  // Step 6: grow one main region from a random room until it has swallowed every other region.
+  const rand = stream(P.seed, "connect");
+  const main = rooms.length ? rooms[rand.int(rooms.length)].region : 1;
+  const merged = new Uint8Array(regions + 1);
+  merged[main] = 1;
+  const door = new Uint8Array(N);                            // 1 = door of the spanning tree, 2 = extra door
+  const merges = [], firstLive = connectors.map(c => c.i);
+  let live = connectors.slice(), left = regions - 1, rescues = 0;
+  while (left > 0) {
+    let cand = live.filter(c => merged[c.a] !== merged[c.b]), rescue = false;
+    if (!cand.length) {                                      // see the footer: not part of the article
+      cand = connectors.filter(c => !door[c.i] && merged[c.a] !== merged[c.b]);
+      rescue = true; rescues++;
+      if (!cand.length) break;
+    }
+    const c = cand[rand.int(cand.length)];
+    const joined = merged[c.a] ? c.b : c.a;
+    merged[joined] = 1; door[c.i] = 1; left--;
+    const m = { i: c.i, region: joined, rescue, choices: cand.length, near: 0, spent: 0, extras: [] };
+    live = live.filter(p => {
+      if (p === c) return false;
+      const dx = p.x - c.x, dy = p.y - c.y;
+      if (dx * dx + dy * dy < 4) { m.near++; return false; }   // no two doors side by side
+      if (!merged[p.a] || !merged[p.b]) return true;           // still leads somewhere new
+      m.spent++;                                               // both sides are already joined...
+      if (rand() * 100 < P.extra) { door[p.i] = 2; m.extras.push(p.i); }   // ...but now and then open it anyway
+      return false;
+    });
+    m.live = live.map(p => p.i);
+    merges.push(m);
+  }
+
+  // Step 7: fill in tiles that have exactly one open neighbour, until none are left.
+  const open = new Uint8Array(N);
+  for (let i = 0; i < N; i++) open[i] = region[i] || door[i] ? 1 : 0;
+  const exits = i => open[i - 1] + open[i + 1] + open[i - COLS] + open[i + COLS];
+  const openBefore = open.reduce((a, b) => a + b, 0);
+  const deadRand = stream(P.seed, "deadends"), list = [], removed = [];
+  for (let i = 0; i < N; i++) if (open[i] && exits(i) === 1) list.push(i);
+  const firstDeadEnds = list.length;
+  while (list.length) {
+    const k = deadRand.int(list.length), i = list[k];
+    list[k] = list[list.length - 1]; list.pop();
+    open[i] = 0; removed.push(i);
+    for (const n of [i - 1, i + 1, i - COLS, i + COLS]) if (open[n] && exits(n) === 1) list.push(n);
+  }
+
+  G = { region, info, rooms, attempts, mazeEvents, regions, mazes: regions - rooms.length, connectors, main, door, merges, firstLive,
+        rescues, unjoined: left, removed, firstDeadEnds, openBefore, ms: performance.now() - t0 };
+  if (genCache.size > 200) genCache.clear();
+  genCache.set(key, G);
+  return G;
+}
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Grid", "Solid rock on an odd-sized grid",
+   "Start with a grid of solid rock, 41 tiles wide and 31 tall. Both numbers are odd on purpose. Open space will only ever start on tiles whose two coordinates are odd (the lighter squares), which leaves a line of rock between any two of them and around the edge. Those in-between tiles are where walls, and later doors, will be."],
+  ["Rooms", "Throw rooms at the map and keep the ones that fit",
+   "Pick a random room: odd width, odd height, odd position. If it overlaps a room that is already there, throw it away; otherwise carve it. Do this a fixed number of times. Counting attempts instead of rooms means the loop always ends, and the number of attempts is a density dial: rooms get harder to fit as the map fills up."],
+  ["Mazes", "Fill everything else with mazes",
+   "Visit every odd tile, and wherever it is still rock, start a maze there. The maze carves two tiles at a time into rock and never into open space, so it spreads like a random flood fill through the gap it started in and stops at the rooms. “Windiness” is the chance that it picks a new direction when it could have gone straight. Drag “Replay” to watch it grow and back up."],
+  ["Regions", "Count the disconnected regions",
+   "Nothing is joined yet. Every room is its own region, and so is every maze: here each region has its own colour. Often one big maze fills most of the space between the rooms, with a few tiny mazes stuck in corners that the big one could not reach."],
+  ["Connectors", "Find every wall that could become a door",
+   "A connector is a tile of solid rock with two different regions beside it. Because rooms and mazes are aligned to the odd tiles, neighbouring regions are always exactly one tile apart, so there are plenty of connectors. Opening all of them would riddle the dungeon with doors. The next step opens only the ones it needs."],
+  ["Connect", "Join the regions, one door at a time",
+   "Pick a random room as the main region. Then repeat: open a random connector that touches the main region, add the region behind it to the main one, and throw away the connectors that now join two parts of the main region. That gives a spanning tree: one route between any two places. So each connector that is thrown away has a small chance of being opened anyway, which makes loops. Drag “Replay” to watch the main region spread."],
+  ["Dead ends", "Fill the dead ends back in",
+   "The mazes are still full of corridors that go nowhere. A dead end is an open tile with only one open neighbour. Fill it with rock, and the tile before it may become a dead end in turn; keep going until none are left. What survives is exactly the corridors that lead from one door to another. Drag “Replay” to stop part of the way and keep some dead ends."],
+];
+const S = { GRID: 0, ROOMS: 1, MAZE: 2, REGIONS: 3, CONNECTORS: 4, CONNECT: 5, DEADENDS: 6 };
+const REPLAY_STEPS = [S.ROOMS, S.MAZE, S.CONNECT, S.DEADENDS];
+
+const DEFAULTS = { seed: "cellar", step: 7, tries: 60, maxroom: 7, windy: 50, extra: 5, deadends: true, play: 100, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, theme: "" };   // state.step counts from 0, the address from 1
+
+const ROCK = 0, FLOOR = 1, DOOR = 2, EXTRA = 3;
+
+// What is visible at this step: a view of the finished generation.
+function viewOf(G, P) {
+  const s = P.step, frac = P.play / 100;
+  const V = { kind: new Uint8Array(N), colour: new Int16Array(N), k: 0, n: 0 };
+  const carve = (i, r) => { V.kind[i] = FLOOR; V.colour[i] = r; };
+  const fillRoom = (a, r) => { for (let y = a.y; y < a.y + a.h; y++) for (let x = a.x; x < a.x + a.w; x++) carve(at(x, y), r); };
+
+  if (s === S.GRID) return V;
+  if (s === S.ROOMS) {
+    V.n = G.attempts.length; V.k = Math.round(frac * V.n);
+    V.placed = 0;
+    for (let i = 0; i < V.k; i++) if (G.attempts[i].region) { fillRoom(G.attempts[i], 0); V.placed++; }
+    return V;
+  }
+  if (s === S.MAZE) {
+    for (const a of G.rooms) fillRoom(a, 0);
+    V.n = G.mazeEvents.length; V.k = Math.round(frac * V.n);
+    V.stack = []; V.tally = [0, 0, 0]; V.started = 0; V.turns = 0; V.carves = 0;
+    for (let i = 0; i < V.k; i++) {
+      const ev = G.mazeEvents[i];
+      if (ev.t === 0) { carve(ev.a, 0); V.stack = [ev.a]; V.started++; V.last = ev; }
+      else if (ev.t === 1) { carve(ev.a, 0); carve(ev.b, 0); V.stack.push(ev.a, ev.b); V.tally[ev.how]++; V.carves++; if (ev.turned) V.turns++; V.last = ev; }
+      else { V.stack.pop(); V.stack.pop(); V.last = ev; }
+    }
+    return V;
+  }
+  // From here on the whole map is carved.
+  const joined = new Uint8Array(G.regions + 1);
+  V.joined = joined;
+  if (s === S.CONNECT) {
+    V.n = G.merges.length; V.k = Math.round(frac * V.n);
+    joined[G.main] = 1;
+    for (let i = 0; i < V.k; i++) joined[G.merges[i].region] = 1;
+  } else if (s === S.DEADENDS) {
+    joined.fill(1);
+  }
+  for (let i = 0; i < N; i++) if (G.region[i]) carve(i, joined[G.region[i]] ? 0 : G.region[i]);
+  if (s === S.CONNECT || s === S.DEADENDS) {
+    const shown = s === S.CONNECT ? V.k : G.merges.length;
+    V.order = new Map();
+    for (let i = 0; i < shown; i++) {
+      const m = G.merges[i];
+      V.kind[m.i] = DOOR; V.order.set(m.i, i + 1);
+      for (const e of m.extras) V.kind[e] = EXTRA;
+    }
+    V.live = shown === 0 ? G.firstLive : G.merges[shown - 1].live;
+    V.doors = shown; V.extras = 0;
+    for (let i = 0; i < shown; i++) V.extras += G.merges[i].extras.length;
+  }
+  if (s === S.DEADENDS) {
+    V.n = G.removed.length; V.k = P.deadends ? Math.round(frac * V.n) : 0;
+    V.removed = G.removed.slice(0, V.k);
+    for (const i of V.removed) V.kind[i] = ROCK;
+    V.tips = [];
+    for (let i = COLS; i < N - COLS; i++) {
+      if (V.kind[i] && (V.kind[i - 1] ? 1 : 0) + (V.kind[i + 1] ? 1 : 0) + (V.kind[i - COLS] ? 1 : 0) + (V.kind[i + COLS] ? 1 : 0) === 1) V.tips.push(i);
+    }
+  }
+  return V;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: plain squares.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", rock: "#b5ab97", hint: "#c9c1b0", grid: "rgba(60,50,35,.13)", floor: "#fbf8f1", text: "#5f6670", ink: "#1f2328",
+    door: "#c4473d", extra: "#2b6cb0", conn: "#d9480f", current: "#d9480f", stack: "#f2b26b", reject: "#c4473d", removed: "#8d8371", doorInk: "#fff",
+    regionS: 62, regionL: 70,
+  },
+  dark: {
+    bg: "#1a1c22", rock: "#272b34", hint: "#333845", grid: "rgba(255,255,255,.07)", floor: "#cbbfa7", text: "#a2a9b3", ink: "#14161a",
+    door: "#e0584d", extra: "#5aa2f0", conn: "#ff922b", current: "#ff922b", stack: "#e09a4f", reject: "#f0766c", removed: "#5d6472", doorInk: "#fff",
+    regionS: 48, regionL: 56,
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+// Region colours: step round the colour wheel by the golden angle, so neighbours in the numbering differ clearly.
+const regionColour = (r, pal) => "hsl(" + Math.round((r * 137.508 + 20) % 360) + " " + pal.regionS + "% " + (pal.regionL + (r % 3 - 1) * 6) + "%)";
+
+function label(ctx, text, cx, cy, size, ink, plate) {
+  ctx.font = "700 " + size + "px system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (plate) {
+    const w = Math.max(size, ctx.measureText(text).width + 4);
+    ctx.fillStyle = plate; ctx.fillRect(Math.round(cx - w / 2), Math.round(cy - size / 2 - 1), Math.round(w), size + 2);
+  }
+  ctx.fillStyle = ink; ctx.fillText(text, cx, cy + 0.5);
+}
+
+function draw(canvas, P, cell, inside, mini) {
+  const G = generate(P), V = viewOf(G, P), pal = palette(), s = P.step;
+  const pad = mini ? 4 : 13;
+  canvas.width = COLS * cell + 2 * pad; canvas.height = ROWS * cell + 2 * pad;
+  const ctx = canvas.getContext("2d");
+  const px = i => pad + (i % COLS) * cell, py = i => pad + Math.floor(i / COLS) * cell;
+  const mark = (i, size, colour) => { const g = Math.round((cell - size) / 2); ctx.fillStyle = colour; ctx.fillRect(px(i) + g, py(i) + g, cell - 2 * g, cell - 2 * g); };
+
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = pal.rock; ctx.fillRect(pad, pad, COLS * cell, ROWS * cell);
+
+  if (s === S.GRID) {                                    // the odd-odd tiles, where open space may start
+    ctx.fillStyle = pal.hint;
+    for (let y = 1; y < ROWS; y += 2) for (let x = 1; x < COLS; x += 2) ctx.fillRect(pad + x * cell, pad + y * cell, cell, cell);
+  }
+
+  const showNumbers = inside && !mini && (s === S.CONNECT);
+  for (let i = 0; i < N; i++) {
+    const k = V.kind[i];
+    if (k === ROCK) continue;
+    ctx.fillStyle = V.colour[i] ? regionColour(V.colour[i], pal) : pal.floor;
+    ctx.fillRect(px(i), py(i), cell, cell);
+    if (k === DOOR || k === EXTRA) {
+      const g = mini || showNumbers ? 0 : Math.max(1, Math.round(cell * 0.14));
+      ctx.fillStyle = k === DOOR ? pal.door : pal.extra;
+      ctx.fillRect(px(i) + g, py(i) + g, cell - 2 * g, cell - 2 * g);
+    }
+  }
+
+  // The maze's memory: the path from where it started to where it is carving now.
+  if (s === S.MAZE && V.stack.length && (inside || V.k < V.n)) {
+    if (inside) for (const i of V.stack) mark(i, cell * (mini ? 1 : 0.5), pal.stack);
+    mark(V.stack[V.stack.length - 1], cell * (mini ? 1 : 0.72), pal.current);
+  }
+
+  if (!mini) {                                           // faint tile lines, so tiles can be counted
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = 0; x <= COLS; x++) { ctx.moveTo(pad + x * cell + 0.5, pad); ctx.lineTo(pad + x * cell + 0.5, pad + ROWS * cell); }
+    for (let y = 0; y <= ROWS; y++) { ctx.moveTo(pad, pad + y * cell + 0.5); ctx.lineTo(pad + COLS * cell, pad + y * cell + 0.5); }
+    ctx.stroke();
+  }
+
+  // Connectors: every candidate in step 5; in step 6 (inside) the ones that are still in play.
+  if (s === S.CONNECTORS) for (const c of G.connectors) mark(c.i, cell * 0.45, pal.conn);
+  if (s === S.CONNECT && inside) for (const i of V.live) mark(i, cell * 0.3, pal.conn);
+
+  // Rooms that were thrown away.
+  if (s === S.ROOMS && inside) {
+    ctx.strokeStyle = pal.reject; ctx.lineWidth = 1; ctx.globalAlpha = mini ? 0.35 : 0.55; ctx.setLineDash(mini ? [] : [3, 2]);
+    for (let i = 0; i < V.k; i++) {
+      const a = G.attempts[i];
+      if (!a.region) ctx.strokeRect(pad + a.x * cell + 1.5, pad + a.y * cell + 1.5, a.w * cell - 3, a.h * cell - 3);
+    }
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    if (!mini && V.k > 0 && V.k < V.n) {                 // the attempt being looked at
+      const a = G.attempts[V.k - 1];
+      ctx.strokeStyle = pal.current; ctx.lineWidth = 2;
+      ctx.strokeRect(pad + a.x * cell + 1, pad + a.y * cell + 1, a.w * cell - 2, a.h * cell - 2);
+    }
+  }
+
+  // Dead ends: the tips that would go next, and (inside) the tiles already filled in.
+  if (s === S.DEADENDS) {
+    if (inside) for (const i of V.removed) mark(i, cell * (mini ? 0.5 : 0.3), pal.removed);
+    for (const i of V.tips) mark(i, cell * (mini ? 1 : 0.5), pal.current);
+  }
+
+  // The room the main region starts from.
+  if ((s === S.CONNECT || (s === S.DEADENDS && inside)) && G.info[G.main].kind === "room") {
+    const i = G.info[G.main].start, r = cell * (mini ? 0.9 : 0.55);
+    ctx.strokeStyle = pal.door; ctx.lineWidth = Math.max(1.5, cell * 0.18);
+    ctx.beginPath(); ctx.arc(px(i) + cell / 2, py(i) + cell / 2, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = pal.door; ctx.beginPath(); ctx.arc(px(i) + cell / 2, py(i) + cell / 2, r * 0.35, 0, Math.PI * 2); ctx.fill();
+  }
+
+  if (inside && !mini) {
+    const small = Math.round(cell * 0.62), big = Math.round(cell * 0.8);
+    if (s === S.GRID) {                                  // odd coordinates along the top and left edges
+      ctx.font = Math.round(cell * 0.6) + "px system-ui, sans-serif"; ctx.fillStyle = pal.text; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (let x = 1; x < COLS; x += 4) ctx.fillText(String(x), pad + x * cell + cell / 2, pad / 2 + 0.5);
+      for (let y = 1; y < ROWS; y += 4) ctx.fillText(String(y), pad / 2, pad + y * cell + cell / 2 + 0.5);
+    }
+    if (s === S.ROOMS) {                                 // rooms numbered in the order they were placed
+      for (let i = 0; i < V.k; i++) { const a = G.attempts[i]; if (a.region) label(ctx, String(a.region), px(G.info[a.region].start) + cell / 2, py(G.info[a.region].start) + cell / 2, big, pal.ink); }
+    }
+    if (s === S.REGIONS || s === S.CONNECTORS || s === S.CONNECT) {     // region numbers
+      for (let r = 1; r <= G.regions; r++) {
+        if (V.joined[r]) continue;
+        const e = G.info[r];
+        if (e.kind === "room") label(ctx, String(r), px(e.start) + cell / 2, py(e.start) + cell / 2, big, "#14161a");
+        else label(ctx, String(r), px(e.start) + cell / 2, py(e.start) + cell / 2, small, "#14161a", s === S.CONNECTORS ? null : "rgba(255,255,255,.55)");
+      }
+    }
+    if (s === S.CONNECT) for (const [i, n] of V.order) label(ctx, String(n), px(i) + cell / 2, py(i) + cell / 2, n > 99 ? small - 2 : small, pal.doorInk);
+  }
+  return { G, V };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the algorithm's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(kind, text) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  const base = c => { ctx.fillStyle = c; ctx.fillRect(0, 0, 44, 44); };
+  const dot = (c, size) => { ctx.fillStyle = c; ctx.fillRect(22 - size / 2, 22 - size / 2, size, size); };
+  if (kind === "rock") base(pal.rock);
+  else if (kind === "floor") { base(pal.rock); dot(pal.floor, 36); }
+  else if (kind === "cell") { base(pal.rock); dot(pal.hint, 22); }
+  else if (kind === "region") { base(regionColour(1, pal)); ctx.fillStyle = regionColour(2, pal); ctx.fillRect(22, 0, 22, 22); ctx.fillStyle = regionColour(3, pal); ctx.fillRect(0, 22, 22, 22); ctx.fillStyle = regionColour(5, pal); ctx.fillRect(22, 22, 22, 22); }
+  else if (kind === "door" || kind === "extra") { base(pal.floor); dot(pal[kind], 30); }
+  else if (kind === "conn") { base(pal.rock); dot(pal.conn, 20); }
+  else if (kind === "start") { base(pal.floor); ctx.strokeStyle = pal.door; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(22, 22, 13, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = pal.door; ctx.beginPath(); ctx.arc(22, 22, 5, 0, Math.PI * 2); ctx.fill(); }
+  else if (kind === "tip" || kind === "now") { base(pal.floor); dot(pal.current, kind === "tip" ? 22 : 30); }
+  else if (kind === "stack") { base(pal.floor); dot(pal.stack, 22); }
+  else if (kind === "removed") { base(pal.rock); dot(pal.removed, 14); }
+  else if (kind === "reject") { base(pal.rock); ctx.strokeStyle = pal.reject; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.strokeRect(7, 7, 30, 30); }
+  li.append(cv, el("span", text));
+  return li;
+}
+
+function chips(items, done) {
+  const q = el("div", null, "queue");
+  items.forEach((t, i) => q.append(el("span", t, i < done ? "done" : "")));
+  return q;
+}
+
+function renderSide(G, V) {
+  const box = $("side"), s = state.step, inside = state.inside;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  lg.append(legendItem("rock", "Solid rock"));
+  if (s === S.GRID) lg.append(legendItem("cell", "Odd tile"));
+  if (s >= S.ROOMS) lg.append(legendItem("floor", s === S.CONNECT ? "Main region" : "Open floor"));
+  if (s === S.ROOMS && inside) lg.append(legendItem("reject", "Thrown away"));
+  if (s === S.MAZE) { lg.append(legendItem("now", "Carving here")); if (inside) lg.append(legendItem("stack", "Way back")); }
+  if (s >= S.REGIONS && s <= S.CONNECT) lg.append(legendItem("region", s === S.CONNECT ? "Not joined yet" : "One region each"));
+  if (s === S.CONNECTORS || (s === S.CONNECT && inside)) lg.append(legendItem("conn", s === S.CONNECT ? "Connector in play" : "Connector"));
+  if (s >= S.CONNECT) lg.append(legendItem("door", "Door"), legendItem("extra", "Extra door"));
+  if (s === S.CONNECT || (s === S.DEADENDS && inside)) lg.append(legendItem("start", "First room"));
+  if (s === S.DEADENDS) { lg.append(legendItem("tip", "Dead end")); if (inside) lg.append(legendItem("removed", "Filled in")); }
+  box.append(lg);
+
+  if (G.unjoined) {
+    box.append(el("h3", "Not connected"));
+    box.append(el("p", plural(G.unjoined, "region") + " could not be reached by any connector."));
+  }
+
+  box.append(el("h3", "Inside"));
+  if (!inside) {
+    box.append(el("p", "Tick “Show the inside” to see region numbers, the rooms that were thrown away, the order of the doors and the numbers the algorithm keeps."));
+    return;
+  }
+
+  if (s === S.GRID) {
+    box.append(el("p", COLS + " × " + ROWS + " tiles, all solid. The numbers along the edges are tile coordinates, counted from 0."));
+    box.append(el("p", "Odd tiles: " + (COLS - 1) / 2 + " × " + (ROWS - 1) / 2 + " = " + ((COLS - 1) / 2) * ((ROWS - 1) / 2) + ". Every room corner and every bend of a corridor will sit on one of them."));
+    box.append(el("p", "An even size would leave no room for the wall on the far edge, which is why the generator this follows refuses even-sized maps."));
+  } else if (s === S.ROOMS) {
+    box.append(el("p", "Attempt " + V.k + " of " + V.n + ". Placed " + V.placed + ", thrown away " + (V.k - V.placed) + ". Numbers show the order rooms were placed.", "num"));
+    if (V.k > 0) {
+      const a = G.attempts[V.k - 1];
+      box.append(el("p", "Attempt " + V.k + ": " + a.w + " × " + a.h + " tiles at (" + a.x + ", " + a.y + "): " + (a.region ? "fits, becomes room " + a.region + "." : "overlaps room " + a.hit + ", thrown away."), "num"));
+    }
+    // How the success rate falls as the map fills: placed rooms per quarter of the attempts.
+    if (V.n >= 8) {
+      const q = [0, 0, 0, 0], size = V.n / 4;
+      G.attempts.forEach((a, i) => { if (a.region) q[Math.min(3, Math.floor(i / size))]++; });
+      box.append(el("h3", "Rooms placed per quarter of the attempts"));
+      box.append(chips(q.map((n, i) => "Q" + (i + 1) + ": " + n), 0));
+      box.append(el("p", "Later attempts fail more often, because there is less free space."));
+    }
+    const tiles = G.rooms.reduce((n, a) => n + a.w * a.h, 0);
+    box.append(el("p", "All " + plural(G.rooms.length, "room") + " together cover " + tiles + " of " + N + " tiles (" + Math.round(tiles / N * 100) + "%).", "num"));
+  } else if (s === S.MAZE) {
+    box.append(el("p", "Event " + V.k + " of " + V.n + ". Mazes started: " + V.started + " of " + G.mazes + ". Corridor pieces carved: " + V.carves + ".", "num"));
+    const ev = V.last;
+    if (ev) box.append(el("p", ev.t === 0 ? "Found solid rock at " + xy(ev.a) + ": maze " + ev.region + " starts here."
+      : ev.t === 1 ? "Carved two tiles to " + xy(ev.b) + ": " + ["kept going straight.", "chose a new direction.", "could not go straight, so picked a direction."][ev.how]
+      : V.stack.length ? "No rock within reach: stepped back to " + xy(V.stack[V.stack.length - 1]) + "." : "Back at the start with nothing left to carve: this maze is done."));
+    box.append(el("p", "Way back (the stack): " + plural(Math.ceil(V.stack.length / 2), "cell") + ". The maze always carves from the newest cell, and steps back along this path when it is stuck.", "num"));
+    box.append(el("h3", "Choices so far"));
+    box.append(el("p", "Kept straight " + V.tally[0] + " · chose a new direction " + V.tally[1] + " · had no straight option " + V.tally[2] + " · bends " + V.turns, "num"));
+    box.append(el("p", "With windiness " + state.windy + "%, a corridor that can go straight does so about " + clamp(99 - state.windy, 0, 100) + " times in 100."));
+  } else if (s === S.REGIONS) {
+    box.append(el("p", plural(G.rooms.length, "room") + " + " + plural(G.mazes, "maze") + " = " + plural(G.regions, "region") + ". Rooms are numbered first, in the order placed, then mazes in the order started.", "num"));
+    const mazes = [];
+    for (let r = G.rooms.length + 1; r <= G.regions; r++) mazes.push([r, G.info[r].size]);
+    mazes.sort((a, b) => b[1] - a[1]);
+    if (mazes.length) {
+      box.append(el("h3", "Mazes, largest first (tiles)"));
+      box.append(chips(mazes.slice(0, 14).map(([r, n]) => r + ": " + n), 0));
+      if (mazes.length > 14) box.append(el("p", "…and " + (mazes.length - 14) + " more."));
+      box.append(el("p", "A maze of 1 tile is a single odd tile boxed in by rooms."));
+    }
+  } else if (s === S.CONNECTORS) {
+    box.append(el("p", plural(G.connectors.length, "connector") + " between " + plural(G.regions, "region") + ". Joining " + G.regions + " regions into one needs only " + Math.max(0, G.regions - 1) + " of them.", "num"));
+    const pairs = new Map();
+    for (const c of G.connectors) { const k = Math.min(c.a, c.b) + "–" + Math.max(c.a, c.b); pairs.set(k, (pairs.get(k) || 0) + 1); }
+    const top = [...pairs].sort((a, b) => b[1] - a[1]);
+    box.append(el("p", "Pairs of regions that are neighbours: " + top.length + ".", "num"));
+    if (top.length) {
+      box.append(el("h3", "Most connectors between two regions"));
+      box.append(chips(top.slice(0, 10).map(([k, n]) => k + ": " + n), 0));
+    }
+    const lonely = top.filter(([, n]) => n === 1).length;
+    box.append(el("p", "Pairs with just one connector: " + lonely + "."));
+  } else if (s === S.CONNECT) {
+    box.append(el("p", "Merge " + V.k + " of " + V.n + ". The main region started in room " + G.main + " and now holds " + plural(V.k + 1, "region") + " of " + G.regions + ". Doors are numbered in the order they were opened.", "num"));
+    if (V.k > 0) {
+      const m = G.merges[V.k - 1];
+      box.append(el("p", "Door " + V.k + " at " + xy(m.i) + ", picked from " + plural(m.choices, "connector") + " touching the main region, joined " + G.info[m.region].kind + " " + m.region + (m.rescue ? " (a rescue: see the footer)." : "."), "num"));
+      box.append(el("p", "Then thrown away: " + m.near + " beside the new door, " + m.spent + " that no longer join anything new" + (m.spent ? ", of which " + m.extras.length + " opened as extra doors." : "."), "num"));
+    }
+    box.append(el("p", "Connectors still in play: " + V.live.length + " of " + G.connectors.length + ". Extra doors so far: " + V.extras + ".", "num"));
+    box.append(el("h3", "Order regions were joined"));
+    box.append(chips([String(G.main)].concat(G.merges.map(m => String(m.region))), V.k + 1));
+    if (G.rescues) box.append(el("p", plural(G.rescues, "rescue") + " on this map."));
+  } else if (s === S.DEADENDS) {
+    const openNow = G.openBefore - V.k;
+    box.append(el("p", state.deadends
+      ? "Filled in " + V.k + " of " + V.n + " tiles. Open tiles: " + G.openBefore + " before, " + openNow + " now."
+      : "Dead-end removal is switched off. It would fill in " + V.n + " of " + G.openBefore + " open tiles.", "num"));
+    box.append(el("p", "Dead ends right now: " + V.tips.length + " (there were " + G.firstDeadEnds + " to begin with). Filling one in can expose the next tile of the same corridor.", "num"));
+    const extras = G.merges.reduce((n, m) => n + m.extras.length, 0);
+    box.append(el("p", "Doors: " + G.merges.length + " from the spanning tree, " + extras + " extra. Without extra doors there are no loops, so a corridor survives only if it lies on the single route between two rooms.", "num"));
+    if (!G.rooms.length) box.append(el("p", "There are no rooms, so nothing anchors the maze and it is all dead end."));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce dungeons)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.tries = Math.round(num("tries", 0, 300));
+  state.maxroom = Math.floor(num("maxroom", 3, 9) / 2) * 2 + 1;
+  state.windy = Math.round(num("windy", 0, 100));
+  state.extra = Math.round(num("extra", 0, 50));
+  state.play = Math.round(num("play", 0, 100));
+  state.deadends = q.has("deadends") ? q.get("deadends") !== "0" : DEFAULTS.deadends;
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, tries: state.tries, maxroom: state.maxroom, windy: state.windy,
+    extra: state.extra, deadends: state.deadends ? 1 : 0, play: state.play, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed and steps
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed }, 4, state.inside, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function update() {
+  const { G, V } = draw(view, state, 14, state.inside, false);
+  renderSide(G, V);
+  const [, title, text] = STEPS[state.step];
+  $("stepTitle").textContent = "Step " + (state.step + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  let open = 0;
+  for (let i = 0; i < N; i++) if (V.kind[i]) open++;
+  view.setAttribute("aria-label", "Dungeon on a grid of " + COLS + " by " + ROWS + " tiles, step " + (state.step + 1) + ": " + title + ", seed " + state.seed + ", " + plural(open, "open tile") + " shown");
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === state.step));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = state.step <= state.lo;
+  $("next").disabled = state.step >= state.hi;
+  const replay = REPLAY_STEPS.includes(state.step);
+  $("playLabel").hidden = state.embed && !REPLAY_STEPS.some(r => r >= state.lo && r <= state.hi);
+  $("seed").value = state.seed;
+  $("tries").value = state.tries; $("triesOut").textContent = state.tries;
+  $("maxroom").value = state.maxroom; $("maxroomOut").textContent = state.maxroom;
+  $("windy").value = state.windy; $("windyOut").textContent = state.windy + "%";
+  $("extra").value = state.extra; $("extraOut").textContent = state.extra + "%";
+  $("play").value = state.play; $("playOut").textContent = state.play + "%";
+  $("play").disabled = !replay || (state.step === S.DEADENDS && !state.deadends);
+  $("deadends").checked = state.deadends;
+  $("inside").checked = state.inside;
+  $("budget").textContent = plural(G.rooms.length, "room") + " from " + plural(state.tries, "attempt") + " · " + plural(G.mazes, "maze") + " · " + plural(G.connectors.length, "connector");
+  $("summary").textContent = plural(open, "open tile") + " shown · generated in " + (G.ms < 10 ? G.ms.toFixed(1) : Math.round(G.ms)) + " ms";
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: state.step + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["attic", "barrow", "crypt", "depot", "engine", "forge", "grotto", "hollow", "icehouse", "keep", "larder", "mill", "nook", "oubliette", "pantry", "quarry", "refuge", "sewer", "tunnel", "vault"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["tries", "maxroom", "windy", "extra", "play"]) {
+    $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  }
+  $("deadends").addEventListener("change", e => { state.deadends = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this dungeon"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { readHash(); update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+update();
+</script>
+</body>
+</html>

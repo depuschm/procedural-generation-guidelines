@@ -78,8 +78,9 @@ Interactive demos that explain one generator step by step. The pages embed them 
 
 | Demo | What you can try |
 | --- | --- |
-| [Terrain from one function](demos/terrain-pipeline.html) | Build side-view terrain from a gradient, noise and thresholds, carve caves, then see what needs a second pass |
+| [A world from one function](demos/terrain-pipeline.html) | Build side-view terrain from a gradient, noise and thresholds, carve caves, count what it costs, see what needs a second pass, and step into 3D |
 | [Rooms on a grid](demos/room-floors.html) | Grow a dungeon floor room by room, then place the boss, a hidden room and the special rooms |
+| [Rooms and mazes](demos/rooms-and-mazes.html) | Scatter rooms, fill the gaps with mazes, connect everything with a few extra doors for loops, then remove the dead ends |
 
 [demos/README.md](demos/README.md) describes the demo contract that every demo follows.
 
