@@ -97,8 +97,10 @@ The [`skills/`](skills) folder uses the [Agent Skills](https://agentskills.io/sp
 | Skill | Use it to |
 | --- | --- |
 | [`ask-guidelines`](skills/ask-guidelines/SKILL.md) | Answer "which technique fits?", "how do I seed this?" or "how does Minecraft do it?" with the relevant rules by ID, score and source, the evidence behind claims about games, and the demo to try |
-
-More skills are planned: reviewing a generator's code against the rules, recording the design of a generator, drawing its pipeline, and measuring its expressive range.
+| [`generator-review`](skills/generator-review/SKILL.md) | Review a generator's code or design: seeds and determinism, guarantees and validation, retry limits, chunk seams, cost and variety. Each finding cites the rule and its source |
+| [`generator-design-record`](skills/generator-design-record/SKILL.md) | Record how a generator is designed and why: what it must guarantee, online or offline, the technique and the options considered, the pipeline, seeds and versions, validation, budgets and how variety will be measured |
+| [`pipeline-diagram`](skills/pipeline-diagram/SKILL.md) | Draw a generator's stages, module graph or seed flow as a Mermaid diagram, marking functions of position, passes that look at neighbours, and checks with their retry limits |
+| [`expressive-range`](skills/expressive-range/SKILL.md) | Measure what a generator makes: many seeds, a few metrics, 2D histograms, before and after a change, following Smith and Whitehead |
 
 Maintainers also get two project skills: [`add-guideline`](.claude/skills/add-guideline/SKILL.md) adds guidelines and examples the reference-first way, and [`reverify-sources`](.claude/skills/reverify-sources/SKILL.md) re-checks stale or retired sources.
 
@@ -114,7 +116,7 @@ claude plugin marketplace add depuschm/procedural-generation-guidelines
 claude plugin install procedural-generation-guidelines@procedural-generation-guidelines
 ```
 
-The skills then run as `/procedural-generation-guidelines:ask-guidelines`. Claude also loads them on its own when a request matches.
+The skills then run as `/procedural-generation-guidelines:generator-review` and so on. Claude also loads them on its own when a request matches.
 
 The plugin has no fixed version, so every commit to `main` is a new release. To receive updates automatically, open `/plugin`, go to **Marketplaces**, select `procedural-generation-guidelines` and choose **Enable auto-update**. Otherwise, update by hand with `claude plugin update procedural-generation-guidelines@procedural-generation-guidelines`.
 
