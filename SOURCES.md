@@ -369,7 +369,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Bob Nystrom, rooms-and-mazes (demo code)](https://github.com/munificent/rooms-and-mazes) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [Boris the Brave, Fractal Jittered Voronoi Partitions (2026)](https://www.boristhebrave.com/2026/08/29/fractal-jittered-voronoi-partitions/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Boris the Brave, gen.js (Isaac generator demo code)](https://www.boristhebrave.com/permanent/20/09/isaac_gen/gen.js) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
-| 5 | [ChrisMiuchiz, CWSDK, modding SDK for the Cube World release (GitHub)](https://github.com/ChrisMiuchiz/CWSDK) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 5 | [ChrisMiuchiz, CWSDK, modding SDK for the Cube World release (GitHub)](https://github.com/coremaze/CWSDK) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Chunkbase, Seed Map](https://www.chunkbase.com/apps/seed-map) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 5 | [cuwo, constants.py (world scale constants)](https://github.com/matpow2/cuwo/blob/master/cuwo/constants.py) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, convert.cpp (loads the alpha's Server.exe)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/convert.cpp) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -492,9 +492,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Cube World Wiki, Artifacts](https://cubeworld.fandom.com/wiki/Artifacts) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Cube World Wiki, Landscape](https://cubeworld.fandom.com/wiki/Landscape) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [cuwo, tgen.pyx (zone data wrapper)](https://github.com/matpow2/cuwo/blob/master/cuwo/tgen.pyx) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
-| 4 | [CWSDK, Field.h](https://github.com/ChrisMiuchiz/CWSDK/blob/master/cube/Field.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
-| 4 | [CWSDK, World.h](https://github.com/ChrisMiuchiz/CWSDK/blob/master/cube/World.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
-| 4 | [CWSDK, Zone.h](https://github.com/ChrisMiuchiz/CWSDK/blob/master/cube/Zone.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 4 | [CWSDK, Field.h](https://github.com/coremaze/CWSDK/blob/master/cube/Field.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 4 | [CWSDK, World.h](https://github.com/coremaze/CWSDK/blob/master/cube/World.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 4 | [CWSDK, Zone.h](https://github.com/coremaze/CWSDK/blob/master/cube/Zone.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Dwarf Fortress Wiki, Legends](https://dwarffortresswiki.org/index.php/Legends) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 4 | [Esri, Esri Acquires 3D Software Company Procedural (2011)](https://www.esri.com/news/releases/11-3qtr/esri-acquires-3d-software-company-procedural.html) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 4 | [Esri, seedian shape attribute (CityEngine)](https://doc.arcgis.com/en/cityengine/latest/cga/cga-seedian-attribute.htm) | [general/grammars](general/grammars.md) | 2026-11-28 |
