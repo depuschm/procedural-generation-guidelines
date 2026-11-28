@@ -1,0 +1,83 @@
+<!-- rule-prefix: TERR -->
+# Terrain
+
+Scope: the ground of the game space layer of the [Hendrikx pyramid](../../general/taxonomy.md): heightmaps for top-down and 3D worlds, side-view 2D terrain, and 3D voxel or density terrain, with biomes, chunks and erosion. Caves are in [caves](../caves/README.md). Building terrain as one function of position, and the passes that follow it, is in [density functions](../../general/density-functions.md). Octaves, ridged noise and domain warping are in [noise](../../general/noise.md).
+
+## Adopted references
+
+- `9` [Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) (Amit Patel, Red Blob Games, 2015, updated until 2022): **start here for heightmaps.** Interactive: noise as elevation, frequency and octaves, redistribution with a power, water level, biomes from elevation and moisture, islands, ridges, terraces, wraparound and infinite maps, and the limits of the approach.
+- `9` [3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) (Joshua Tippetts, Accidental Noise Library, 2011): **start here for side-view and voxel terrain.** Terrain as one density function: why floating islands appear, how scaling y to 0 turns the function into a heightmap, how a little sideways turbulence brings overhangs back, and how low-frequency selectors switch between lowlands, highlands and mountains.
+- `8` [Polygonal Map Generation for Games](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/) (Amit Patel, 2010): islands on Voronoi polygons. Elevation is the distance from the coast, then redistributed; rivers are added; moisture falls off with the distance from fresh water; biomes come from an adapted Whittaker diagram. Its gameplay constraints came partly from Realm of the Mad God.
+- `8` [Generating Complex Procedural Terrains Using the GPU](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) (Ryan Geiss, GPU Gems 3, NVIDIA): smooth 3D density terrain with overhangs and caves, built from a ground plane, noise octaves, warping, floors, terraces and hand-placed flat spots, meshed with marching cubes.
+- `7` [World generation](https://minecraft.wiki/w/World_generation) (Minecraft Wiki): a production generator step by step: chunks, 3D density, surface, carvers, and features limited to a 3×3 chunk area.
+
+## How it works
+
+A heightmap stores one number per column. Red Blob Games builds one from noise: noise at several frequencies is added up (octaves), raised to a power to flatten the valleys, cut at a water level, and combined with a second noise for moisture to choose biomes. Every position is computed on its own, so the map is fast, can be generated in parallel and can be infinite. The same article names the limits: places do not relate to each other, every part of the map feels the same, and there are no global features such as a river that runs from the highest peak to the sea.
+
+A density function stores one value per point in space instead (per point of the plane, for side-view 2D terrain), and the ground is wherever the value passes a threshold. That allows overhangs, arches, caves and floating islands, which a heightmap cannot represent. Tippetts shows what goes wrong and how to fix it. If a fractal shifts the vertical coordinate differently at every height, rock floats in the air. Scaling the fractal's vertical input to 0 turns it into a 1D heightmap and removes the islands, and a small sideways turbulence brings back cliffs and overhangs. Varied land then comes from separate shapes for lowlands, highlands and mountains, chosen by one low-frequency fractal through selects with a falloff band.
+
+<div class="demo" data-demo="terrain-pipeline" data-step="4" data-steps="4-6" markdown>
+[Interactive demo: terrain from one function, steps 4 to 6](../../demos/terrain-pipeline.html#step=4&steps=4-6)
+</div>
+
+Large or infinite worlds are generated in chunks, such as Minecraft's columns of 16×16 blocks. A function of world position gives the same value on both sides of a chunk border, so seams appear only where something is local to a chunk: noise sampled in chunk coordinates, a pass that reads or writes across the border, or meshes of neighbouring chunks built at different levels of detail ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation), [Lengyel, Transvoxel](https://transvoxel.org/)).
+
+Real landscapes are shaped by water. Particle-based hydraulic erosion drops many droplets on a heightmap; each slides downhill, exchanges sediment with the ground and slowly evaporates. Nick McDonald's implementation needs about 200,000 particles for a good result, which took 10 to 20 seconds. Because each droplet's path depends on the terrain around it, erosion is an explicit pass, not something a point function can compute ([McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/)).
+
+## Techniques
+
+| Technique | What it does | Good for | Source |
+| --- | --- | --- | --- |
+| Heightmap from noise octaves | Adds noise at several frequencies and amplitudes into one elevation per column | Top-down maps and 3D landscapes without overhangs | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) |
+| Redistribution | Raises elevation to a power, or passes it through a curve | Flat valleys and steep peaks; a chosen share of land and water | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), [Patel, Polygonal Map Generation](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/) |
+| Terraces | Rounds elevation to a fixed number of levels | Stepped hills and plateaus | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), [Geiss, GPU Gems 3](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) |
+| Island shaping | Mixes elevation with a shape that falls off with the distance from the centre | Bounded maps surrounded by water | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) |
+| Density terrain | Thresholds a vertical gradient that noise has perturbed | Overhangs, arches, caves and floating islands | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [Geiss, GPU Gems 3](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) |
+| Heightmap inside a density function | Scales the vertical input of the shaping noise to 0 | Side-view and voxel terrain without floating islands | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [Minecraft Wiki, Noise router](https://minecraft.wiki/w/Noise_router) |
+| Terrain types chosen by a selector | A low-frequency noise picks between shapes, with a falloff band between them | Plains, hills and mountains in one world | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [libnoise, Tutorial 5](https://libnoise.sourceforge.net/tutorials/tutorial5.html) |
+| Biomes from elevation and moisture | Looks up the biome in a table indexed by two fields, after Whittaker | Biomes that do not form bands along contour lines | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), [Patel, Polygonal Map Generation](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/) |
+| Voronoi polygon map | Builds the map on irregular polygons, with elevation from the coast and moisture from rivers | Islands with rivers and coasts designed around gameplay | [Patel, Polygonal Map Generation](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/) |
+| Particle hydraulic erosion | Droplets run downhill, carrying and depositing sediment | Valleys, ridges and plateaus that look worn by water | [McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/), [Lague, Hydraulic-Erosion](https://github.com/SebLague/Hydraulic-Erosion) |
+| Transition cells | Stitch voxel meshes of different resolutions together | Level of detail without cracks at chunk borders | [Lengyel, Transvoxel](https://transvoxel.org/) |
+
+## Key rules
+
+### Heightmap or density
+
+- `8` **Choose between a heightmap and a density function early: a heightmap when the ground never needs overhangs, arches or caves, and a density function when it does.** A heightmap holds one height per column, so it cannot put ground above air. Minecraft uses 3D density for exactly this reason. ([Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation))
+- `7` **In a density function, let the large-scale shape vary only horizontally, by scaling the vertical input of the shaping noise to 0, and add vertical variation only as small, bounded turbulence.** Full vertical perturbation makes floating islands. A small sideways turbulence or a small vertical scale brings back cliffs and overhangs without them. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [Minecraft Wiki, Noise router](https://minecraft.wiki/w/Noise_router))
+
+### Variety
+
+- `7` **Choose terrain types, such as plains, hills and mountains, with a low-frequency selector noise, and blend them with a falloff band, so that one world holds several kinds of land.** Endless miles of one pattern get boring and look unrealistic. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [libnoise, Tutorial 5](https://libnoise.sourceforge.net/tutorials/tutorial5.html))
+- `7` **Pick biomes from at least two independent fields, such as elevation (or temperature) and moisture, each from its own seed or offset.** With elevation alone, biomes form bands that follow the contour lines. ([Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), [Patel, Polygonal Map Generation](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/))
+- `6` **Reshape elevation with a redistribution curve, such as a power, before you set the water level and the biomes.** A power above 1 pushes middle elevations down into flat valleys, and a lookup curve allows any profile. ([Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), [Patel, Polygonal Map Generation](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/))
+- `4` **For a bounded map such as an island, lower the elevation towards the edges with a shaping function of the distance from the centre.** Mixing the noise with that shape keeps the borders under water and the centre on land. ([Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/))
+
+### Chunks and seams
+
+- `8` **Sample every field in world coordinates, never in chunk-local coordinates, so that neighbouring chunks agree along their borders.** A function of world position returns the same value whichever chunk asks, which is what makes infinite terrain possible. Seeding by coordinates is in [randomness](../../general/randomness.md), and the reach of passes that look at neighbours is in [density functions](../../general/density-functions.md). ([Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+- `4` **When you mesh density terrain at several levels of detail, stitch the borders between resolutions, for example with Transvoxel transition cells.** Meshes of neighbouring blocks at different resolutions leave cracks and holes along their shared boundary. ([Lengyel, Transvoxel](https://transvoxel.org/))
+
+### Erosion
+
+- `5` **Add erosion as an explicit pass over a finished heightmap region, and budget its run time.** Droplets travel across many cells, so the result cannot be computed at a point, and a convincing result can take hundreds of thousands of droplets. ([McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/), [Lague, Hydraulic-Erosion](https://github.com/SebLague/Hydraulic-Erosion))
+
+## Tools and libraries
+
+- `6` [Hydraulic-Erosion](https://github.com/SebLague/Hydraulic-Erosion) (Sebastian Lague): a Unity project that simulates droplet erosion on a heightmap, with a video and an interactive demo.
+
+## Used in
+
+| Example | How it generates this content | Source |
+| --- | --- | --- |
+| [Minecraft](../../examples/minecraft/README.md) | Java Edition: the terrain is a 3D density function evaluated for every block, so it has overhangs, and the world is generated in chunks of 16×16 blocks; climate noises such as continentalness and erosion also place biomes | [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation), [Minecraft Wiki, Noise router](https://minecraft.wiki/w/Noise_router) |
+| [Terraria](../../examples/terraria/README.md) | Side-view 2D terrain built by explicit passes: Terrain shapes the surface of dirt and stone, then Tunnels, Dunes, Small Holes, cave passes and dozens more edit it (described from the 1.4.4.9 source; the current version is 1.4.6.1) | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) |
+| [Realm of the Mad God](../../examples/realm-of-the-mad-god/README.md) | The first map generator (2010) used Perlin noise for altitude and moisture and picked the vegetation from both; after about six months of alpha testing it was replaced by a Voronoi polygon generator | [Patel, Simple map generation](https://simblob.blogspot.com/2010/01/simple-map-generation.html), [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) |
+
+## Tutorials and further reading
+
+- `6` [Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/) (Nick McDonald, 2020): a short, complete droplet erosion algorithm, with timings and results.
+- `6` [Tutorial 5: Creating more complex terrain](https://libnoise.sourceforge.net/tutorials/tutorial5.html) (libnoise): mountains from ridged multifractal noise and plains from billow noise, chosen by a terrain-type noise through a Select module with edge falloff.
+- `6` [The World Generation of Minecraft](https://www.alanzucconi.com/2022/06/05/minecraft-world-generation/) (Alan Zucconi, 2022) (Analysis): how Minecraft's terrain and biomes are built, up to the 1.18 climate parameters.
