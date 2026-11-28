@@ -14,11 +14,17 @@ Scope: caves in 2D and 3D, part of the game space layer of the [Hendrikx pyramid
 
 A noise cave is a place where a second field says "open" inside ground that is otherwise solid. Tippetts uses a ridged multifractal with a single octave: its ridges form thin, winding lines, and a threshold on it gives 2D tunnels. He multiplies this 0-or-1 mask into the ground, so the caves only remove rock. Near the surface such caves cut large holes, so he multiplies the cave shape by the cached terrain function, which grows with depth: entrances stay small and open into large caverns further down.
 
-<div class="demo" data-demo="terrain-pipeline" data-step="7" data-steps="7-8" markdown>
-[Interactive demo: terrain from one function, steps 7 to 8](../../demos/terrain-pipeline.html#step=7&steps=7-8)
+<div class="demo" data-demo="terrain-pipeline" data-step="8" data-steps="8-9" markdown>
+[Interactive demo: a world from one function, steps 8 and 9, caves along ridges that grow with depth](../../demos/terrain-pipeline.html#step=8&steps=8-9)
 </div>
 
-In 3D, the same single ridged noise carves curved shells instead of tunnels. Tippetts' fix is two ridged noises with different seeds, each thresholded, and multiplied together, so that a cave opens only where both are open: along the lines where the two shells cross. Minecraft Java Edition has used noise caves since 1.18 as part of its base terrain: large cheese caves where the noise is high, long spaghetti caves and thin noodle caves along the edges between high and low noise, and stone pillars inside them. Carver caves are added afterwards as features, and aquifers decide what fills each open block ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave)).
+In 3D, the same single ridged noise carves curved shells instead of tunnels. Tippetts' fix is two ridged noises with different seeds, each thresholded, and multiplied together, so that a cave opens only where both are open: along the lines where the two shells cross.
+
+<div class="demo" data-demo="terrain-pipeline" data-step="13" data-steps="13-13" markdown>
+[Interactive demo: a world from one function, step 13, tunnels from two ridged noises](../../demos/terrain-pipeline.html#step=13&steps=13-13)
+</div>
+
+Minecraft Java Edition has used noise caves since 1.18 as part of its base terrain: large cheese caves where the noise is high, long spaghetti caves and thin noodle caves along the edges between high and low noise, and stone pillars inside them. Carver caves are added afterwards as features, and aquifers decide what fills each open block ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave)).
 
 Cellular automata and walkers work on a grid and look at neighbours, so they are explicit methods. A cellular automaton starts from random walls (about 45 percent) and repeatedly makes each cell more like its neighbours, which leaves smooth cave shapes but often isolated pockets. A random walk carves a path cell by cell, so everything it opens is connected. Worm carvers, often called "Perlin worms", move a sphere along a path that noise steers, and carve a long tunnel where it passes. Minecraft's carver caves work this way ([Zucconi, The World Generation of Minecraft](https://www.alanzucconi.com/2022/06/05/minecraft-world-generation/)).
 

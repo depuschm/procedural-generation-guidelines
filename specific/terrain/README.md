@@ -17,8 +17,8 @@ A heightmap stores one number per column. Red Blob Games builds one from noise: 
 
 A density function stores one value per point in space instead (per point of the plane, for side-view 2D terrain), and the ground is wherever the value passes a threshold. That allows overhangs, arches, caves and floating islands, which a heightmap cannot represent. Tippetts shows what goes wrong and how to fix it. If a fractal shifts the vertical coordinate differently at every height, rock floats in the air. Scaling the fractal's vertical input to 0 turns it into a 1D heightmap and removes the islands, and a small sideways turbulence brings back cliffs and overhangs. Varied land then comes from separate shapes for lowlands, highlands and mountains, chosen by one low-frequency fractal through selects with a falloff band.
 
-<div class="demo" data-demo="terrain-pipeline" data-step="4" data-steps="4-6" markdown>
-[Interactive demo: terrain from one function, steps 4 to 6](../../demos/terrain-pipeline.html#step=4&steps=4-6)
+<div class="demo" data-demo="terrain-pipeline" data-step="5" data-steps="4-7" markdown>
+[Interactive demo: a world from one function, steps 4 to 7, from floating islands to a heightmap, overhangs and terrain types](../../demos/terrain-pipeline.html#step=5&steps=4-7)
 </div>
 
 Large or infinite worlds are generated in chunks, such as Minecraft's columns of 16×16 blocks. A function of world position gives the same value on both sides of a chunk border, so seams appear only where something is local to a chunk: noise sampled in chunk coordinates, a pass that reads or writes across the border, or meshes of neighbouring chunks built at different levels of detail ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation), [Lengyel, Transvoxel](https://transvoxel.org/)).
