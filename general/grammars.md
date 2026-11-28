@@ -68,7 +68,7 @@ Text grammars expand symbols into words. In Tracery, a grammar maps each symbol 
 
 ## Tools and libraries
 
-- `6` [Tracery](https://github.com/galaxykate/tracery) (Kate Compton): a JavaScript library and language for text grammars written as JSON objects, with modifiers and saved choices, under the Apache 2.0 licence. [tracery.io](https://tracery.io/) links the editor, a tutorial, a zine, the academic paper and works made with it.
+- `6` [Tracery](https://github.com/galaxykate/tracery) (Kate Compton): a JavaScript library and language for text grammars written as JSON objects, with modifiers and saved choices, under the Apache 2.0 licence. [tracery.io](https://tracery.io/) links the editor, a zine, the academic paper and works made with it.
 - `6` [CGA Shape Grammar Reference](https://doc.arcgis.com/en/cityengine/latest/cga/cityengine-cga-introduction.htm) (Esri ArcGIS CityEngine 2026.1): the operations and functions of CGA, CityEngine's shape grammar language, such as `split`, `comp`, roof shapes, the occlusion functions `inside`, `overlaps` and `touches`, and probability functions driven by a per-shape seed.
 - `5` [tracery-grammar](https://github.com/v21/tracery) (George Buckenham): the Node.js port of Tracery, on npm as `tracery-grammar`, with `setRng` for deterministic output.
 
@@ -79,7 +79,7 @@ Text grammars expand symbols into words. In Tracery, a grammar maps each symbol 
 | Unexplored | Generates its dungeons with Dormans' PhantomGrammar: graph rewriting rules that build cycles, over 5000 rules split into modules run by recipes (Analysis, with help from the developers) | [Boris the Brave, Dungeon Generation in Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/), [Boris the Brave, PhantomGrammar and Ludoscope](https://www.boristhebrave.com/2021/04/02/phantomgrammar-and-ludoscope/), [Dormans, cyclic generation](https://ctrl500.com/tech/handcrafted-feel-dungeon-generation-unexplored-explores-cyclic-dungeon-generation/) |
 | Enter the Gungeon | Varies its dungeons with graph replacement rules, whose patterns are usually a single room (Analysis) | [Boris the Brave, Graph Rewriting](https://www.boristhebrave.com/2021/04/02/graph-rewriting/) |
 | CityEngine | Parish and Müller's 2001 system of that name grew roads, lots and buildings with L-systems; Esri bought Procedural, Pascal Müller's company that sold CityEngine, in 2011, and documents its CGA shape grammar today (Developer and Official data) | [Parish and Müller, 2001](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [Esri, Esri Acquires 3D Software Company Procedural](https://www.esri.com/news/releases/11-3qtr/esri-acquires-3d-software-company-procedural.html), [CityEngine, CGA Shape Grammar Reference](https://doc.arcgis.com/en/cityengine/latest/cga/cityengine-cga-introduction.htm) |
-| Fitzwilliam Darcy's Dance Challenge | Generates insults for a rhythm game with Tracery (Developer) | [tracery.io](https://tracery.io/) |
+| Fitzwilliam Darcy's Dance Challenge | Generates insults for a rhythm game with Tracery (listed on Tracery's home page by its author) | [tracery.io](https://tracery.io/) |
 
 ## Tutorials and further reading
 
