@@ -1,6 +1,6 @@
 ---
 name: expressive-range
-description: Measure the expressive range of a procedural generator, the method of Smith and Whitehead: generate many samples over many seeds, score each on two or three metrics, and plot them as 2D histograms to show what the generator makes, how often, and what it never makes. Compares before and after a change, finds biases, holes and "oatmeal" sameness, and writes a reproducible script and a short report. Use when the user asks how varied a generator's output is, whether a change made it better or worse, or to evaluate or tune a level, map, dungeon, terrain or item generator.
+description: Measure the expressive range of a procedural generator, the method of Smith and Whitehead, which generates many samples over many seeds, scores each on two or three metrics and plots them as 2D histograms to show what the generator makes, how often, and what it never makes. Compares before and after a change, finds biases, holes and "oatmeal" sameness, and writes a reproducible script and a short report. Use when the user asks how varied a generator's output is, whether a change made it better or worse, or to evaluate or tune a level, map, dungeon, terrain or item generator.
 argument-hint: "[generator path or command] [metrics]"
 ---
 
