@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A world from one function: terrain, step by step</title>
+<style>
+  :root {
+    --bg: #faf8f4; --fg: #20242a; --muted: #5d6570; --accent: #b4480f; --accent-fg: #fff;
+    --card: #ffffff; --border: #d8d6d0; --chip: #efede7; --code: #f3f1ea; --new: #fff3e6;
+    --link: #1d5fa8; --probe: #e11d74;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161a; --fg: #e7e9ec; --muted: #a0a8b3; --accent: #f0914d; --accent-fg: #17110c;
+      --card: #1c1f25; --border: #353a44; --chip: #262a32; --code: #22262d; --new: #33281e;
+      --link: #7db4f2; --probe: #ff5ea5;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161a; --fg: #e7e9ec; --muted: #a0a8b3; --accent: #f0914d; --accent-fg: #17110c;
+    --card: #1c1f25; --border: #353a44; --chip: #262a32; --code: #22262d; --new: #33281e;
+    --link: #7db4f2; --probe: #ff5ea5;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 22px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 1.2rem; margin: 40px 0 6px; }
+  h3 { font-size: 1.05rem; margin: 0 0 4px; }
+  p { margin: 0 0 10px; }
+  .lede { color: var(--muted); max-width: 72ch; margin-bottom: 16px; }
+  a { color: var(--link); }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; }
+  code { background: var(--code); padding: 1px 4px; border-radius: 4px; }
+  button, select, input { font: inherit; color: inherit; }
+  .btn, .seg button, .steps button {
+    font-size: .86rem; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer; min-height: 34px;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  .seg { display: inline-flex; }
+  .seg button { border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"], .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+  .bar .grow { flex: 1 1 auto; }
+  .small { font-size: .84rem; color: var(--muted); }
+
+  .stage { position: relative; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #222; line-height: 0; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+  #view { width: 100%; height: auto; aspect-ratio: 2 / 1; display: block; cursor: grab; touch-action: pan-y; }
+  #view.dragging { cursor: grabbing; }
+  #divider { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.55); pointer-events: none; display: none; }
+  #divider::after { content: "◂ ▸"; position: absolute; top: 50%; left: -19px; width: 36px; height: 24px; margin-top: -12px; border-radius: 12px; background: #fff; color: #222; font: 11px/24px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 1px rgba(0,0,0,.55); }
+  .tag { position: absolute; top: 6px; font: 600 11px/1 system-ui, sans-serif; background: rgba(0,0,0,.6); color: #fff; padding: 4px 6px; border-radius: 4px; pointer-events: none; display: none; }
+  #tagL { left: 6px; } #tagR { right: 6px; }
+  #probeMark { position: absolute; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border: 2px solid var(--probe); border-radius: 50%; box-shadow: 0 0 0 1px #fff; pointer-events: none; display: none; }
+  .under { display: flex; justify-content: space-between; gap: 4px 14px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); margin: 6px 2px 0; font-variant-numeric: tabular-nums; }
+  #probeOut { color: var(--fg); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: .8rem; color: var(--muted); margin: 6px 2px 0; min-height: 20px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; border: 1px solid rgba(128,128,128,.5); }
+  .legend .ramp { display: inline-block; width: 120px; height: 12px; border-radius: 2px; border: 1px solid rgba(128,128,128,.5); vertical-align: -1px; margin: 0 6px; }
+  .panowrap { position: relative; margin-top: 8px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; line-height: 0; }
+  #pano { width: 100%; height: auto; aspect-ratio: 18 / 1; display: block; cursor: pointer; }
+  .panobox { position: absolute; top: 0; bottom: 0; left: 44.444%; width: 11.111%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.6); pointer-events: none; }
+
+  .steps { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0 10px; }
+  .steps button { border-radius: 999px; padding: 5px 10px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 1.4rem; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+  .card p:last-child { margin-bottom: 0; }
+  .kicker { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); font-weight: 700; }
+  .try { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--muted); font-size: .92rem; }
+  .meter { margin: 10px 0 0; font-size: .84rem; }
+  .meter div { display: grid; grid-template-columns: 8.5em 1fr 4.5em; gap: 8px; align-items: center; margin: 3px 0; }
+  .meter span.b { height: 10px; background: var(--chip); border-radius: 5px; overflow: hidden; }
+  .meter span.b i { display: block; height: 100%; background: var(--accent); }
+  .casts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .casts figure { margin: 0; }
+  .casts canvas { width: 100%; height: auto; aspect-ratio: 1; display: block; background: var(--code); border-radius: 6px; image-rendering: auto; }
+  .casts figcaption { font-size: .8rem; color: var(--muted); line-height: 1.35; margin-top: 4px; }
+
+  .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+  .controls label, .field { display: flex; flex-direction: column; gap: 2px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .controls label.off { opacity: .5; }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; float: right; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .controls .wide { grid-column: 1 / -1; }
+  input[type="text"], input[type="number"], select { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; min-height: 34px; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  .row input[type="text"], .row input[type="number"] { flex: 1 1 0; width: 0; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+
+  details.chain { margin-top: 12px; }
+  details.chain summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+  .chainbox { max-height: 360px; overflow: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--code); }
+  .chainbox h4 { margin: 0; padding: 6px 8px 2px; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .mod { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 3px 8px; font-size: .78rem; line-height: 1.4; border-left: 3px solid transparent; }
+  .mod.new { background: var(--new); border-left-color: var(--accent); }
+  .mod .n { font-weight: 600; overflow-wrap: anywhere; }
+  .mod .t { color: var(--accent); }
+  .mod .p { grid-column: 1 / -1; color: var(--muted); overflow-wrap: anywhere; }
+  .mod .v { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 18px 0; max-width: 80ch; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: var(--card); cursor: pointer; border-radius: 6px; overflow: hidden; color: var(--muted); }
+  .gallery canvas { width: 100%; height: auto; aspect-ratio: 2 / 1; display: block; }
+  .gallery span { display: block; font-size: .75rem; padding: 2px 6px; text-align: left; }
+  footer { margin-top: 44px; font-size: .86rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; max-width: 86ch; }
+  footer li { margin-bottom: 4px; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .cols { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .embed .controls { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .embed .controls .wide { grid-column: auto; }
+  .embed .steps { margin: 10px 0 8px; }
+  .embed .bar.top { margin-top: 0; }
+  .embed .card { padding: 10px 12px; }
+  .controls label[hidden] { display: none; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 10px 2px 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A world from one function</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A side-on block world, like Terraria or one slice through Minecraft, built from a single question:
+    <em>what is at this position?</em> Until step 12, nothing is stored and nothing is simulated: every block is worked out from its position alone. Thirteen small steps take the answer
+    from a grey ramp to hills, mountains and caves, following Joshua Tippetts'
+    <a href="https://accidentalnoise.sourceforge.net/minecraftworlds.html">3D Cube World Level Generation</a>.
+    Step through it, drag the world sideways, and look inside at the numbers that drive each step.
+  </p>
+
+  <div class="bar top">
+    <div class="seg" role="group" aria-label="What the picture shows">
+      <button type="button" data-view="result" aria-pressed="true">Result</button>
+      <button type="button" data-view="split" aria-pressed="false">Split</button>
+      <button type="button" data-view="field" aria-pressed="false">Field</button>
+    </div>
+    <label class="small" for="fieldSel" data-full-only>Field</label>
+    <select id="fieldSel" data-full-only aria-label="Which field to show in Split and Field views">
+      <option value="auto">This step's own field</option>
+      <option value="ground">Ground field (the bent ramp)</option>
+      <option value="ty">Vertical push</option>
+      <option value="tx">Sideways push</option>
+      <option value="type">Terrain type control</option>
+      <option value="cave">Cave noise</option>
+      <option value="cost">Cost (noise samples per cell)</option>
+    </select>
+    <span class="grow"></span>
+    <button class="btn" type="button" id="copy" data-full-only>Copy link</button>
+    <span id="copyStatus" class="sr" role="status" aria-live="polite"></span>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="view" width="480" height="240" role="img" tabindex="0" aria-label="Generated terrain" aria-describedby="viewHelp"></canvas>
+    <div id="divider"></div>
+    <span class="tag" id="tagL">result</span><span class="tag" id="tagR">field</span>
+    <div id="probeMark"></div>
+  </div>
+  <p id="viewHelp" class="sr">Drag sideways to pan the world. Click or hover to probe a point. With the picture focused, the arrow keys pan and Shift makes bigger jumps.</p>
+  <div class="under">
+    <span id="probeOut">Hover or tap the picture to ask the function about one point.</span>
+    <span id="stats"></span>
+  </div>
+  <div class="legend" id="legend"></div>
+
+  <div class="panowrap" data-full-only title="Nine screens of this world. Click to go there.">
+    <canvas id="pano" width="720" height="40" role="img" aria-label="Panorama of nine screens around the current view. Click to move the view; the Pan buttons do the same."></canvas>
+    <div class="panobox"></div>
+  </div>
+  <div class="bar">
+    <button class="btn" type="button" id="panL" aria-label="Pan left half a screen">◀ Pan</button>
+    <button class="btn" type="button" id="panR" aria-label="Pan right half a screen">Pan ▶</button>
+    <button class="btn" type="button" id="home" data-full-only>x = 0</button>
+    <button class="btn" type="button" id="jump">Jump to x = 1,000,000</button>
+    <label class="row small" data-full-only>Go to x <input type="number" id="gox" step="1" style="flex:0 0 8.5em;width:8.5em" aria-label="Go to x position (in blocks)"></label>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="cols">
+    <section class="card" aria-live="polite" aria-atomic="true" id="explain">
+      <div class="kicker" id="stepKicker"></div>
+      <h3 id="stepTitle"></h3>
+      <p id="stepText"></p>
+      <p class="try" id="stepTry"></p>
+      <div id="stepExtra"></div>
+      <div class="bar" style="margin-bottom:0">
+        <button class="btn" type="button" id="prev">← Previous</button>
+        <button class="btn primary" type="button" id="next">Next step →</button>
+        <span class="small">or use the ← → keys</span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Settings">
+      <div class="controls">
+        <label class="wide">Seed
+          <span class="row"><input type="text" id="seed" spellcheck="false" autocomplete="off" aria-label="Seed"><button class="btn" type="button" id="reroll">New seed</button></span>
+        </label>
+        <label id="lFreq" for="freq"><span>Frequency <output id="freqOut"></output></span>
+          <input type="range" id="freq" min="0.5" max="6" step="0.1"></label>
+        <label id="lOct" for="oct"><span>Octaves <output id="octOut"></output></span>
+          <input type="range" id="oct" min="1" max="8" step="1"></label>
+        <label id="lHill" for="hill"><span>Hill height <output id="hillOut"></output></span>
+          <input type="range" id="hill" min="0" max="1" step="0.01"></label>
+        <label id="lOver" for="over"><span>Overhang <output id="overOut"></output></span>
+          <input type="range" id="over" min="0" max="0.5" step="0.01"></label>
+        <label id="lCave" for="cave"><span>Cave threshold <output id="caveOut"></output></span>
+          <input type="range" id="cave" min="0.7" max="0.99" step="0.005"></label>
+        <label id="lSplit" for="split"><span>Split position <output id="splitOut"></output></span>
+          <input type="range" id="split" min="0" max="1" step="0.01"></label>
+        <label id="lZ" for="z"><span>Slice depth z <output id="zOut"></output></span>
+          <input type="range" id="z" min="0" max="4" step="0.01"></label>
+        <label id="lYaw" for="yaw"><span>Rotate 3D view <output id="yawOut"></output></span>
+          <input type="range" id="yaw" min="0" max="360" step="2"></label>
+        <label class="check" id="lCache"><input type="checkbox" id="cache"> Cache shared sub-graphs</label>
+        <label class="check" id="lThrift"><input type="checkbox" id="thrift"> Thrifty fractals</label>
+        <div class="wide" data-full-only><button class="btn" type="button" id="reset">Reset sliders</button></div>
+      </div>
+    </section>
+  </div>
+
+  <details class="chain" open data-full-only>
+    <summary id="chainSum">Module chain</summary>
+    <p class="small" style="margin:6px 0 0">The same recipe written the way the article writes it: a list of small named modules, each reading from the ones above.
+      Highlighted rows are new in this step. The numbers on the right are the values at the probed point.</p>
+    <div class="chainbox" id="chain"></div>
+  </details>
+
+  <div class="note" data-full-only>
+    <strong>Why insist on one function?</strong> Every position is answered on its own, without looking at any other position.
+    That means there is no "generate the map" step: the far end of the world costs exactly as much as the start
+    (try <em>Jump to x = 1,000,000</em>), chunks can be built in any order or on different machines, and the same seed always
+    gives the same world. The price is in step 12: anything that depends on its surroundings, like water, grass or light,
+    cannot be written this way and needs a second pass that looks around.
+  </div>
+
+  <h2 data-full-only>Same step, twelve seeds</h2>
+  <p class="lede" data-full-only>
+    Kate Compton calls it the <em>10,000 bowls of oatmeal</em> problem: a generator can produce endless results that are all
+    technically different and still feel like the same bowl. A new seed moves every hill, but does it change the <em>character</em>
+    of the place? Step back to 5 or 6 and the twelve below are hard to tell apart; from step 7 on, the slow terrain-type
+    control does most of the work of making places distinct. Click one to open it.
+  </p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: Joshua Tippetts, <a href="https://accidentalnoise.sourceforge.net/minecraftworlds.html" target="_blank" rel="noopener">3D Cube World Level Generation</a>.
+    Drag the picture to pan.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="terrain-pipeline.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p><strong>Sources and notes.</strong> Demo for <em>procedural-generation-guidelines</em>. All text here is a summary in new words; the technique belongs to its author.</p>
+    <ul>
+      <li>Joshua Tippetts, <a href="https://accidentalnoise.sourceforge.net/minecraftworlds.html">3D Cube World Level Generation</a>, Accidental Noise Library, 2011. Module names in the chain view follow the article's so the two can be read side by side. Constants were re-tuned by eye for this view.</li>
+      <li>Amit Patel, Red Blob Games, <a href="https://www.redblobgames.com/maps/terrain-from-noise/">Making maps with noise functions</a>: the best introduction to frequency, octaves and redistribution, and the model for this page.</li>
+      <li>Kate Compton, <a href="https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator">So you want to build a generator…</a> (2016). The oatmeal problem is in its "Aesthetics" section.</li>
+    </ul>
+    <p><strong>Deviations from the article.</strong></p>
+    <ul>
+      <li><strong>Constants are re-tuned by eye.</strong> The noise here is normalised differently from the Accidental Noise Library's, so the numbers do not carry over. The clearest case is the cave threshold: the article cuts at 0.8, and at 0.48 once depth attenuation is added; this demo cuts at 0.93 and rescales the Bias output to 0.93–1.1 so that one slider means the same thing in steps 8 and 9.</li>
+      <li><strong>The sideways push from step 6 stays in the final chain.</strong> The article's final listing drops it and relies on the mountains' y-scale for overhangs. Keeping it means each step only adds to the one before.</li>
+      <li><strong>Cave attenuation reads the ground field at the unperturbed point.</strong> In the article's listing the sideways cave perturbation is applied before the cached ground field is read, so that read asks about a different position than the solid/air cut does. Reading it at the same position is what lets the cache in step 10 be hit.</li>
+      <li><strong>In 3D, "both above the threshold".</strong> The article's text says to cut each ridged noise and multiply the results; its listing multiplies the two noises first and cuts once. This demo follows the text. Only the caves are 3D here: the ground shape does not change with z.</li>
+      <li><strong>Thrifty mode is an interpretation.</strong> Sharing one fractal between the three terrain types and using fewer octaves is this demo's reading of the article's advice on cost. Skipping the cave maths in open air is this demo's own addition, not the article's.</li>
+      <li>Step 3 (one random push per block) is the article's own illustration; step 12 (the neighbour pass) is not in the article, which only says such things are outside what this method can do.</li>
+    </ul>
+    <p>How it is made: gradient noise with a quintic fade; lattice gradients come from an integer hash of (cell, seed), so there is no
+      permutation table and the world does not repeat every 256 cells. Nothing calls <code>Math.random</code>: the seed and every setting are in
+      the page address, so a copied link reproduces the same pixels. "New seed" is the only thing that asks the browser for entropy, and only to pick a name.</p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// =====================================================================================
+// 1. Deterministic building blocks: string hash, PRNG, integer lattice hash, noise.
+// =====================================================================================
+function hashString(s) {                        // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h | 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function ihash2(x, y, s) {                      // stateless hash of an integer lattice point
+  let h = (Math.imul(x, 0x27d4eb2d) + Math.imul(y, 0x165667b1) + s) | 0;
+  h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+  return h ^ (h >>> 16);
+}
+function ihash3(x, y, z, s) {
+  let h = (Math.imul(x, 0x27d4eb2d) + Math.imul(y, 0x165667b1) + Math.imul(z, 0x9e3779b1) + s) | 0;
+  h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+  return h ^ (h >>> 16);
+}
+const hash01 = (x, y, s) => (ihash2(x, y, s) >>> 0) / 4294967296;
+
+const G2X = new Float64Array(16), G2Y = new Float64Array(16);
+for (let k = 0; k < 16; k++) { const a = (k + 0.5) * Math.PI / 8; G2X[k] = Math.cos(a); G2Y[k] = Math.sin(a); }
+const G3X = [1,-1,1,-1,1,-1,1,-1,0,0,0,0,1,-1,0,0], G3Y = [1,1,-1,-1,0,0,0,0,1,-1,1,-1,1,1,-1,-1], G3Z = [0,0,0,0,1,1,-1,-1,1,1,-1,-1,0,0,1,-1];
+
+let NC = 0;                                     // noise samples taken, for the cost meter
+
+function noise2(x, y, s) {                      // gradient noise, about -1..1
+  NC++;
+  const fx = Math.floor(x), fy = Math.floor(y);
+  const xi = fx | 0, yi = fy | 0;
+  const dx = x - fx, dy = y - fy;
+  const u = dx * dx * dx * (dx * (dx * 6 - 15) + 10);
+  const v = dy * dy * dy * (dy * (dy * 6 - 15) + 10);
+  let h = ihash2(xi, yi, s) >>> 28;           const a = G2X[h] * dx + G2Y[h] * dy;
+  h = ihash2(xi + 1, yi, s) >>> 28;           const b = G2X[h] * (dx - 1) + G2Y[h] * dy;
+  h = ihash2(xi, yi + 1, s) >>> 28;           const c = G2X[h] * dx + G2Y[h] * (dy - 1);
+  h = ihash2(xi + 1, yi + 1, s) >>> 28;       const d = G2X[h] * (dx - 1) + G2Y[h] * (dy - 1);
+  const top = a + (b - a) * u, bot = c + (d - c) * u;
+  return 1.4142 * (top + (bot - top) * v);
+}
+function noise3(x, y, z, s) {
+  NC++;
+  const fx = Math.floor(x), fy = Math.floor(y), fz = Math.floor(z);
+  const xi = fx | 0, yi = fy | 0, zi = fz | 0;
+  const dx = x - fx, dy = y - fy, dz = z - fz;
+  const u = dx * dx * dx * (dx * (dx * 6 - 15) + 10);
+  const v = dy * dy * dy * (dy * (dy * 6 - 15) + 10);
+  const w = dz * dz * dz * (dz * (dz * 6 - 15) + 10);
+  const g = (ix, iy, iz, ax, ay, az) => { const h = ihash3(ix, iy, iz, s) >>> 28; return G3X[h] * ax + G3Y[h] * ay + G3Z[h] * az; };
+  const a = g(xi, yi, zi, dx, dy, dz),             b = g(xi + 1, yi, zi, dx - 1, dy, dz);
+  const c = g(xi, yi + 1, zi, dx, dy - 1, dz),     d = g(xi + 1, yi + 1, zi, dx - 1, dy - 1, dz);
+  const e = g(xi, yi, zi + 1, dx, dy, dz - 1),     f = g(xi + 1, yi, zi + 1, dx - 1, dy, dz - 1);
+  const p = g(xi, yi + 1, zi + 1, dx, dy - 1, dz - 1), q = g(xi + 1, yi + 1, zi + 1, dx - 1, dy - 1, dz - 1);
+  const x1 = a + (b - a) * u, x2 = c + (d - c) * u, x3 = e + (f - e) * u, x4 = p + (q - p) * u;
+  const y1 = x1 + (x2 - x1) * v, y2 = x3 + (x4 - x3) * v;
+  return y1 + (y2 - y1) * w;
+}
+// Fractals: each octave doubles the frequency, halves the amplitude and uses its own seed.
+function fbm2(x, y, oct, s) {                   // about -1..1
+  let sum = 0, amp = 1, norm = 0;
+  for (let i = 0; i < oct; i++) { sum += amp * noise2(x, y, s + i * 0x9e3779b1 | 0); norm += amp; amp *= 0.5; x *= 2; y *= 2; }
+  return 2.1 * sum / norm;
+}
+function billow2(x, y, oct, s) {                // 0..1, rounded bumps
+  let sum = 0, amp = 1, norm = 0;
+  for (let i = 0; i < oct; i++) { sum += amp * Math.abs(noise2(x, y, s + i * 0x9e3779b1 | 0)); norm += amp; amp *= 0.5; x *= 2; y *= 2; }
+  return Math.min(1, 2.2 * sum / norm);
+}
+function ridged2(x, y, oct, s) {                // 0..1, sharp crests
+  let sum = 0, amp = 1, norm = 0;
+  for (let i = 0; i < oct; i++) { const r = 1 - Math.abs(noise2(x, y, s + i * 0x9e3779b1 | 0)); sum += amp * r * r; norm += amp; amp *= 0.5; x *= 2; y *= 2; }
+  return sum / norm;
+}
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const BIAS_EXP = Math.log(0.45) / Math.log(0.5);
+// Select with falloff: weight of the "high" input. 0 and 1 outside the blend band, smooth inside it.
+function selw(c, th, fo) {
+  if (c <= th - fo) return 0;
+  if (c >= th + fo) return 1;
+  const t = (c - (th - fo)) / (2 * fo);
+  return t * t * t * (t * (t * 6 - 15) + 10);
+}
+
+const SEED_NAMES = ["shape", "over", "low", "high", "mnt", "type", "cave", "cave2", "caveP", "jit", "ore", "ore2", "tex"];
+const seedCache = new Map();
+function seedsFor(seed) {
+  let S = seedCache.get(seed);
+  if (!S) {
+    S = {};
+    for (const n of SEED_NAMES) S[n] = hashString(seed + "/" + n);
+    if (seedCache.size > 200) seedCache.clear();
+    seedCache.set(seed, S);
+  }
+  return S;
+}
+
+// =====================================================================================
+// 2. The world function. u, v are world coordinates: one unit = 240 blocks,
+//    v = 0 at the top of the band and 1 at the bottom. Returns 0 air, 1 solid, 2 carved by a cave.
+// =====================================================================================
+const BLOCKS = 240;            // blocks per world unit (and rows in the main view)
+const VIEW_W = 480;
+const SEA = 0.565;             // sea level, used only by the neighbour pass
+const TYPE_LO = 0.36, TYPE_LO_F = 0.10, TYPE_HI = 0.60, TYPE_HI_F = 0.12;
+const CAVE_FREQ = 4, CAVE_WARP = 0.057;
+
+function effective(P) {
+  const st = P.step;
+  return {
+    step: st, f: P.freq, oct: P.oct, hill: P.hill, a: P.hill / 0.5, over: P.over, T: P.cave, z: P.z,
+    cacheOn: st >= 10 && P.cache, thrift: st >= 11 && P.thrift, mats: st === 12, is3d: st === 13,
+  };
+}
+
+function ground(E, S, u, v, cx, cy, o) {        // returns the bent ramp g; solid where g > 0.5
+  const st = E.step;
+  let t = 0, tx = 0, uu = u;
+  if (st >= 6) { tx = E.over * fbm2(u * 2, v * 2, E.thrift ? 3 : 6, S.over); uu = u + tx; }
+  if (st === 3) t = E.hill * (hash01(cx, cy, S.jit) - 0.5);
+  else if (st === 4) t = 0.85 * E.hill * fbm2(u * E.f, v * E.f, E.oct, S.shape);
+  else if (st === 5 || st === 6) t = 0.85 * E.hill * fbm2(uu * E.f, 0.5, E.oct, S.shape);
+  else if (st >= 7) {
+    const c = clamp(0.5 + 0.5 * fbm2(uu * 0.3, 0.5, 3, S.type), 0, 1);
+    const wA = selw(c, TYPE_LO, TYPE_LO_F);
+    let low = NaN, high = NaN, mnt = NaN, hm = 0, wB = NaN;
+    if (E.thrift) {                             // one shared fractal, remapped three ways
+      const F = fbm2(uu * E.f * 0.5, 0.5, Math.max(1, E.oct - 1), S.shape);
+      low = -0.115 + E.a * 0.06 * Math.abs(F);
+      wB = selw(c, TYPE_HI, TYPE_HI_F);
+      high = 0.03 + E.a * 0.16 * F;
+      const r = 1 - Math.min(1, Math.abs(F) * 1.05);
+      mnt = 0.13 + E.a * 0.7 * (r * r - 0.3);
+      hm = high + (mnt - high) * wB;
+      o.shared = F;
+    } else {
+      if (wA < 1) low = -0.115 + E.a * 0.075 * billow2(uu * E.f * 0.6, 0.5, Math.max(1, E.oct - 3), S.low);
+      if (wA > 0) {
+        wB = selw(c, TYPE_HI, TYPE_HI_F);
+        if (wB < 1) high = 0.03 + E.a * 0.16 * fbm2(uu * E.f, 0.5, Math.max(1, E.oct - 2), S.high);
+        if (wB > 0) mnt = 0.13 + E.a * 0.7 * (ridged2(uu * E.f * 0.5, 0.5 + v * 0.25 * E.f * 0.5, Math.min(8, E.oct + 2), S.mnt) - 0.42);
+        hm = wB <= 0 ? high : wB >= 1 ? mnt : high + (mnt - high) * wB;
+      }
+    }
+    t = wA <= 0 ? low : wA >= 1 ? hm : low + (hm - low) * wA;
+    o.type = c; o.wA = wA; o.wB = wB; o.low = low; o.high = high; o.mnt = mnt;
+  }
+  o.t = t; o.tx = tx;
+  return v + t;
+}
+
+const SCRATCH = {};
+function sample(E, S, u, v, cx, cy, o) {
+  const st = E.step;
+  o.grad = v; o.r = NaN; o.carve = 0;
+  if (st < 3) { o.g = v; o.t = 0; o.tx = 0; const s = st >= 2 && v > 0.5 ? 1 : 0; o.solid = s; return s; }
+  const g = ground(E, S, u, v, cx, cy, o);
+  o.g = g;
+  const solid = g > 0.5 ? 1 : 0;
+  o.solid = solid;
+  if (st < 8) return solid;
+  if (E.thrift && !solid) return 0;             // thrifty: anything times "air" is air, so skip the cave maths
+  const px = CAVE_WARP * fbm2(u * 3, v * 3, E.thrift ? 3 : 6, S.caveP);
+  const qx = (u + px) * CAVE_FREQ, qy = v * CAVE_FREQ;
+  let r, r1, r2 = NaN;
+  if (E.is3d) {
+    const qz = E.z * CAVE_FREQ;
+    r1 = 1 - Math.abs(noise3(qx, qy, qz, S.cave)) * 1.25;
+    r2 = 1 - Math.abs(noise3(qx + 31.7, qy + 11.3, qz + 5.9, S.cave2)) * 1.25;
+    r = (r1 < r2 ? r1 : r2) + 0.03;             // both must pass, so the weaker one decides
+  } else {
+    r1 = r = 1 - Math.abs(noise2(qx, qy, S.cave));
+  }
+  let att = 1;
+  if (st >= 9) {
+    const gg = E.cacheOn ? g : ground(E, S, u, v, cx, cy, SCRATCH);   // no cache: the whole ground chain runs again
+    const d = clamp((gg - 0.5) * 2.2, 0, 1);
+    att = 0.93 + 0.17 * Math.pow(d, BIAS_EXP);
+    r *= att;
+  }
+  const carve = r > E.T ? 1 : 0;
+  o.px = px; o.r1 = r1; o.r2 = r2; o.att = att; o.r = r; o.carve = carve;
+  return solid ? (carve ? 2 : 1) : 0;
+}
+
+const FIELD_IDS = { grad: 0, ty: 1, tx: 2, type: 3, cave: 4, cost: 5, ground: 6, mask: 7 };
+const AUTO_FIELD = [null, "grad", "grad", "ty", "ty", "ty", "tx", "type", "cave", "cave", "cost", "cost", "mask", "cave"];
+const FIELD_MIN_STEP = { grad: 1, ground: 1, mask: 2, ty: 3, tx: 6, type: 7, cave: 8, cost: 1 };
+function fieldFor(P) {
+  let f = P.field;
+  if (f === "auto" || !(f in FIELD_MIN_STEP) || P.step < FIELD_MIN_STEP[f]) f = AUTO_FIELD[P.step];
+  return f;
+}
+
+// x0 is the world block at the left edge; cell is how many blocks one pixel covers.
+function computeGrid(E, S, x0, w, h, cell, fid) {
+  const kind = new Uint8Array(w * h), f = new Float32Array(w * h);
+  const o = {};
+  let fmax = 0;
+  NC = 0;
+  for (let j = 0, idx = 0; j < h; j++) {
+    const v = (j + 0.5) / h, cy = Math.floor(j * cell);
+    for (let i = 0; i < w; i++, idx++) {
+      const u = (x0 + (i + 0.5) * cell) / BLOCKS;
+      const n0 = NC;
+      const k = sample(E, S, u, v, Math.floor(x0 + i * cell), cy, o);
+      kind[idx] = k;
+      let val;
+      switch (fid) {
+        case 0: val = v; break;
+        case 1: val = o.t; break;
+        case 2: val = o.tx; break;
+        case 3: val = o.type; break;
+        case 4: val = o.r; break;
+        case 5: val = NC - n0; break;
+        case 6: val = o.g; break;
+        default: val = k === 1 ? 1 : 0;
+      }
+      f[idx] = val;
+      if (val > fmax) fmax = val;
+    }
+  }
+  return { kind, f, w, h, samples: NC, fmax };
+}
+
+// =====================================================================================
+// 3. The neighbour pass (step 12). This is the part a point function cannot do:
+//    every rule here reads other cells.
+// =====================================================================================
+const MAT = { SKY: 0, CAVE: 1, WATER: 2, GRASS: 3, DIRT: 4, STONE: 5, SAND: 6, SNOW: 7, COAL: 8, IRON: 9, GOLD: 10 };
+const MAT_NAME = ["sky", "cave air", "water", "grass", "dirt", "stone", "sand", "snow", "coal", "iron ore", "gold ore"];
+function materials(G, S, x0, cell) {
+  const { kind, w, h } = G, n = w * h;
+  const mat = new Uint8Array(n), light = new Float32Array(n);
+  const dist = new Int16Array(n).fill(-1);
+  const queue = new Int32Array(n);
+  const L = Math.max(4, Math.round(64 / cell));
+  const seaRow = Math.ceil(SEA * h - 0.5);
+  let qh = 0, qt = 0;
+  // Sunlight: cells with nothing but air above them are lit; light then creeps into caves and fades.
+  for (let i = 0; i < w; i++) {
+    for (let j = 0; j < h; j++) {
+      const idx = j * w + i;
+      if (kind[idx] === 1) break;
+      dist[idx] = 0; queue[qt++] = idx;
+    }
+  }
+  const open = new Uint8Array(n);                 // 1 = directly under the sky
+  for (let k = 0; k < qt; k++) open[queue[k]] = 1;
+  while (qh < qt) {
+    const idx = queue[qh++], d = dist[idx];
+    if (d >= L) continue;
+    const i = idx % w, j = (idx - i) / w;
+    if (i > 0 && dist[idx - 1] < 0 && kind[idx - 1] !== 1) { dist[idx - 1] = d + 1; queue[qt++] = idx - 1; }
+    if (i < w - 1 && dist[idx + 1] < 0 && kind[idx + 1] !== 1) { dist[idx + 1] = d + 1; queue[qt++] = idx + 1; }
+    if (j > 0 && dist[idx - w] < 0 && kind[idx - w] !== 1) { dist[idx - w] = d + 1; queue[qt++] = idx - w; }
+    if (j < h - 1 && dist[idx + w] < 0 && kind[idx + w] !== 1) { dist[idx + w] = d + 1; queue[qt++] = idx + w; }
+  }
+  for (let idx = 0; idx < n; idx++) light[idx] = dist[idx] < 0 ? 0 : 1 - dist[idx] / L;
+  // Water: starts in open air below sea level, then floods sideways and down into anything it can reach.
+  const wet = new Uint8Array(n);
+  qh = qt = 0;
+  for (let j = seaRow; j < h; j++) for (let i = 0; i < w; i++) {
+    const idx = j * w + i;
+    if (open[idx]) { wet[idx] = 1; queue[qt++] = idx; }
+  }
+  while (qh < qt) {
+    const idx = queue[qh++];
+    const i = idx % w, j = (idx - i) / w;
+    if (i > 0 && !wet[idx - 1] && kind[idx - 1] !== 1) { wet[idx - 1] = 1; queue[qt++] = idx - 1; }
+    if (i < w - 1 && !wet[idx + 1] && kind[idx + 1] !== 1) { wet[idx + 1] = 1; queue[qt++] = idx + 1; }
+    if (j > seaRow && !wet[idx - w] && kind[idx - w] !== 1) { wet[idx - w] = 1; queue[qt++] = idx - w; }
+    if (j < h - 1 && !wet[idx + w] && kind[idx + w] !== 1) { wet[idx + w] = 1; queue[qt++] = idx + w; }
+  }
+  // Soil: walk each column downward and remember what lies above.
+  const snowRow = 0.25 * h, beach = Math.max(1, Math.round(3 / cell));
+  for (let i = 0; i < w; i++) {
+    const wx = Math.floor(x0 + i * cell);
+    const soil = Math.max(1, Math.round((3 + 4 * hash01(wx >> 2, 7, S.tex)) / cell));
+    let depth = 99, top = MAT.STONE;
+    for (let j = 0; j < h; j++) {
+      const idx = j * w + i;
+      if (kind[idx] !== 1) { mat[idx] = wet[idx] ? MAT.WATER : open[idx] ? MAT.SKY : MAT.CAVE; depth = 0; continue; }
+      if (depth === 0) {
+        const above = j > 0 ? idx - w : -1;
+        if (above < 0) top = MAT.STONE;
+        else if (wet[above]) top = MAT.SAND;
+        else if (light[above] > 0.45) top = j < snowRow ? MAT.SNOW : j >= seaRow - beach ? MAT.SAND : MAT.GRASS;
+        else top = MAT.STONE;
+        mat[idx] = top; depth = 1; continue;
+      }
+      if (depth <= soil && top !== MAT.STONE) { mat[idx] = top === MAT.SAND ? MAT.SAND : MAT.DIRT; depth++; continue; }
+      depth = 99;
+      // Ore is a plain noise threshold: this one rule is still a point function.
+      const u = (x0 + (i + 0.5) * cell) / BLOCKS, v = (j + 0.5) / h;
+      let m = MAT.STONE;
+      if (noise2(u * 23, v * 23, S.ore) > 0.6) m = MAT.COAL;
+      else if (v > 0.55) {
+        const q = noise2(u * 31, v * 31, S.ore2);
+        if (q > 0.66) m = MAT.IRON; else if (q < -0.72 && v > 0.72) m = MAT.GOLD;
+      }
+      mat[idx] = m;
+    }
+  }
+  return { mat, light };
+}
+
+// =====================================================================================
+// 4. Painting
+// =====================================================================================
+const C_SKY_T = [112, 178, 232], C_SKY_B = [222, 239, 250], C_SOLID = [70, 62, 58], C_CARVE = [40, 31, 36];
+const C_MAT = [null, null, null, [92, 168, 70], [136, 94, 62], [118, 118, 126], [222, 202, 142], [244, 247, 250], [52, 52, 58], [176, 122, 92], [236, 196, 64]];
+const C_LOW = [116, 190, 104], C_HIGH = [226, 190, 96], C_MNT = [150, 146, 172], C_EDGE = [225, 29, 116];
+const mix = (a, b, t) => a + (b - a) * t;
+
+function paintResult(d, G, M, E, S, off, w, h, x0, cell) {
+  const { kind } = G, gw = G.w;
+  for (let j = 0; j < h; j++) {
+    const v = (j + 0.5) / h;
+    for (let i = 0; i < w; i++) {
+      const gi = j * gw + i + off, p = (j * w + i) * 4;
+      let r, g, b;
+      if (E.step === 1) { r = g = b = Math.round(v * 255); }
+      else if (!M) {
+        const k = kind[gi];
+        if (k === 0) { r = mix(C_SKY_T[0], C_SKY_B[0], v); g = mix(C_SKY_T[1], C_SKY_B[1], v); b = mix(C_SKY_T[2], C_SKY_B[2], v); }
+        else if (k === 1) { const s = 1 - 0.18 * v; r = C_SOLID[0] * s; g = C_SOLID[1] * s; b = C_SOLID[2] * s; }
+        else { r = C_CARVE[0]; g = C_CARVE[1]; b = C_CARVE[2]; }
+      } else {
+        const m = M.mat[gi], li = M.light[gi];
+        const tex = (hash01(Math.floor(x0 + i * cell), Math.floor(j * cell), S.tex) - 0.5) * 14;
+        if (m === MAT.SKY) { r = mix(C_SKY_T[0], C_SKY_B[0], v / SEA); g = mix(C_SKY_T[1], C_SKY_B[1], v / SEA); b = mix(C_SKY_T[2], C_SKY_B[2], v / SEA); }
+        else if (m === MAT.CAVE) { const t = Math.pow(li, 1.5); r = mix(40, 158, t) + tex * 0.3; g = mix(31, 138, t) + tex * 0.3; b = mix(36, 122, t) + tex * 0.3; }
+        else if (m === MAT.WATER) { const dp = clamp((v - SEA) * 5, 0, 1), s = 0.4 + 0.6 * li; r = mix(74, 26, dp) * s; g = mix(156, 78, dp) * s; b = mix(214, 150, dp) * s + tex * 0.3; }
+        else { const c = C_MAT[m], s = m === MAT.STONE ? 1 - 0.22 * v : 1; r = c[0] * s + tex; g = c[1] * s + tex; b = c[2] * s + tex; }
+      }
+      d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = 255;
+    }
+  }
+}
+
+function paintField(d, G, fname, E, off, w, h) {
+  const { kind, f } = G, gw = G.w;
+  const signedScale = fname === "ty" ? 1 / Math.max(0.02, E.step >= 7 ? 0.4 : E.hill * 0.55) : fname === "tx" ? 1 / Math.max(0.01, E.over * 0.7) : 1;
+  const costMax = Math.max(1, G.fmax);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const gi = j * gw + i + off, p = (j * w + i) * 4;
+    const val = f[gi];
+    let r, g, b;
+    if (val !== val) { r = 96; g = 100; b = 108; }                     // NaN: not evaluated here
+    else if (fname === "ty" || fname === "tx") {                        // diverging: blue, white, orange
+      const t = clamp(val * signedScale, -1, 1);
+      if (t < 0) { r = mix(246, 33, -t); g = mix(244, 102, -t); b = mix(240, 172, -t); }
+      else { r = mix(246, 200, t); g = mix(244, 80, t); b = mix(240, 16, t); }
+    } else if (fname === "type") {
+      const wA = selw(val, TYPE_LO, TYPE_LO_F), wB = wA > 0 ? selw(val, TYPE_HI, TYPE_HI_F) : 0;
+      r = mix(mix(C_LOW[0], C_HIGH[0], wA), C_MNT[0], wA * wB);
+      g = mix(mix(C_LOW[1], C_HIGH[1], wA), C_MNT[1], wA * wB);
+      b = mix(mix(C_LOW[2], C_HIGH[2], wA), C_MNT[2], wA * wB);
+    } else if (fname === "cave") {
+      const t = clamp((val - 0.3) / 0.7, 0, 1), c = t * t * 235;
+      if (val > E.T) { r = 255; g = 150; b = 40; } else { r = g = b = c; }
+    } else if (fname === "cost") {                                      // dark blue, teal, yellow
+      const t = val / costMax;
+      if (t < 0.5) { const s = t * 2; r = mix(40, 34, s); g = mix(20, 144, s); b = mix(90, 140, s); }
+      else { const s = t * 2 - 2 + 1; r = mix(34, 250, s); g = mix(144, 228, s); b = mix(140, 40, s); }
+    } else if (fname === "mask") { r = g = b = val > 0.5 ? 40 : 235; }
+    else { r = g = b = clamp(val, 0, 1) * 255; }
+    // Outline of the final solid shape, so field and result line up.
+    if (E.step >= 2 && E.step !== 3 && fname !== "mask" && ((i > 0 && (kind[gi] === 1) !== (kind[gi - 1] === 1)) || (j > 0 && (kind[gi] === 1) !== (kind[gi - gw] === 1)))) {
+      r = C_EDGE[0]; g = C_EDGE[1]; b = C_EDGE[2];
+    }
+    d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = 255;
+  }
+}
+
+// Draw one picture of the world. view: "result" | "field" | "split".
+function renderInto(canvas, P, x0, w, h, view, split) {
+  const t0 = performance.now();
+  const cell = BLOCKS / h, E = effective(P), S = seedsFor(P.seed);
+  const fname = fieldFor(P);
+  const margin = E.mats ? Math.ceil(72 / cell) : 0;        // the neighbour pass must see past the edges
+  const gx0 = x0 - margin * cell;
+  const G = computeGrid(E, S, gx0, w + 2 * margin, h, cell, FIELD_IDS[fname]);
+  const samples = G.samples;
+  const M = E.mats ? materials(G, S, gx0, cell) : null;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(w, h), d = img.data;
+  if (view !== "field") paintResult(d, G, M, E, S, margin, w, h, x0, cell);
+  if (view !== "result") {
+    let fd = d;
+    if (view === "split") fd = new Uint8ClampedArray(d.length);
+    paintField(fd, G, fname, E, margin, w, h);
+    if (view === "split") {
+      const sx = Math.round(clamp(split, 0, 1) * w);
+      for (let j = 0; j < h; j++) { const a = (j * w + sx) * 4, b = (j * w + w) * 4; d.set(fd.subarray(a, b), a); }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return { ms: performance.now() - t0, perCell: samples / (G.w * G.h), cells: w * h, G, M, margin, fname };
+}
+
+function averageCost(P) {                         // cheap estimate on a coarse grid of the current view
+  const E = effective(P), S = seedsFor(P.seed), o = {};
+  NC = 0;
+  let n = 0;
+  for (let j = 0; j < 24; j++) for (let i = 0; i < 48; i++, n++) {
+    sample(E, S, (P.x + (i + 0.5) * 10) / BLOCKS, (j + 0.5) / 24, Math.floor(P.x + i * 10), j * 10, o);
+  }
+  return NC / n;
+}
+
+// =====================================================================================
+// 5. The 3D taste: a cast of the cave space inside a 1x1x1 block of rock.
+// =====================================================================================
+const VOL_N = 64;
+function buildVolumes(P) {
+  const N = VOL_N, S = seedsFor(P.seed), A = new Float32Array(N * N * N), B = new Float32Array(N * N * N);
+  const u0 = (P.x + VIEW_W / 2) / BLOCKS - 0.5, z0 = P.z - 0.5;
+  for (let iy = 0; iy < N; iy++) {
+    const v = (iy + 0.5) / N;
+    for (let ix = 0; ix < N; ix++) {
+      const u = u0 + (ix + 0.5) / N;
+      const px = CAVE_WARP * fbm2(u * 3, v * 3, 3, S.caveP);
+      const qx = (u + px) * CAVE_FREQ, qy = v * CAVE_FREQ;
+      for (let iz = 0; iz < N; iz++) {
+        const qz = (z0 + (iz + 0.5) / N) * CAVE_FREQ;
+        const r1 = 1 - Math.abs(noise3(qx, qy, qz, S.cave)) * 1.25;
+        const r2 = 1 - Math.abs(noise3(qx + 31.7, qy + 11.3, qz + 5.9, S.cave2)) * 1.25;
+        const idx = ix + N * (iy + N * iz);
+        A[idx] = r1 + 0.03 - P.cave;
+        B[idx] = Math.min(r1, r2) + 0.03 - P.cave;
+      }
+    }
+  }
+  return { A, B };
+}
+function renderCast(canvas, vol, yawDeg, tint) {
+  const N = VOL_N, W = canvas.width, H = canvas.height;
+  const th = yawDeg * Math.PI / 180, ph = 0.5;
+  const dx = Math.sin(th) * Math.cos(ph), dy = Math.sin(ph), dz = Math.cos(th) * Math.cos(ph);   // view direction (y is down)
+  const rx = Math.cos(th), ry = 0, rz = -Math.sin(th);
+  const sx = dy * rz - dz * ry, sy = dz * rx - dx * rz, sz = dx * ry - dy * rx;                   // screen-down
+  const sgn = sy < 0 ? -1 : 1, qx = sx * sgn, qy = sy * sgn, qz = sz * sgn;
+  let lx = -dx * 0.55 - qx * 0.7 - rx * 0.45, ly = -dy * 0.55 - qy * 0.7 - ry * 0.45, lz = -dz * 0.55 - qz * 0.7 - rz * 0.45;
+  const ll = Math.hypot(lx, ly, lz); lx /= ll; ly /= ll; lz /= ll;
+  const SPAN = 1.8, dt = 0.8 / N;
+  const off = document.createElement("canvas"); off.width = W; off.height = H;
+  const octx = off.getContext("2d"), img = octx.createImageData(W, H), d = img.data;
+  const at = (x, y, z) => vol[clamp(x, 0, N - 1) + N * (clamp(y, 0, N - 1) + N * clamp(z, 0, N - 1))];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const a = ((i + 0.5) / W - 0.5) * SPAN, b = ((j + 0.5) / H - 0.5) * SPAN;
+    const ox = a * rx + b * qx - 2 * dx, oy = a * ry + b * qy - 2 * dy, oz = a * rz + b * qz - 2 * dz;
+    let t0 = -1e9, t1 = 1e9, face = 0;
+    const slab = (o, dd, f) => {
+      if (Math.abs(dd) < 1e-9) { if (o < -0.5 || o > 0.5) t1 = -1e9; return; }
+      let ta = (-0.5 - o) / dd, tb = (0.5 - o) / dd;
+      if (ta > tb) { const t = ta; ta = tb; tb = t; }
+      if (ta > t0) { t0 = ta; face = dd > 0 ? -f : f; }
+      if (tb < t1) t1 = tb;
+    };
+    slab(ox, dx, 1); slab(oy, dy, 2); slab(oz, dz, 3);
+    if (t0 >= t1) continue;
+    let hit = -1, first = true;
+    for (let t = t0 + dt * 0.5; t < t1; t += dt) {
+      const X = Math.floor((ox + dx * t + 0.5) * N), Y = Math.floor((oy + dy * t + 0.5) * N), Z = Math.floor((oz + dz * t + 0.5) * N);
+      if (at(X, Y, Z) > 0) {
+        let nx, ny, nz, cut = first;
+        if (first) { nx = Math.abs(face) === 1 ? Math.sign(face) : 0; ny = Math.abs(face) === 2 ? Math.sign(face) : 0; nz = Math.abs(face) === 3 ? Math.sign(face) : 0; }
+        else {
+          nx = at(X - 1, Y, Z) - at(X + 1, Y, Z); ny = at(X, Y - 1, Z) - at(X, Y + 1, Z); nz = at(X, Y, Z - 1) - at(X, Y, Z + 1);
+          const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+        }
+        const lam = Math.max(0, nx * lx + ny * ly + nz * lz);
+        const fog = 1 - 0.45 * clamp((t - 1.2) / 1.6, 0, 1);
+        const s = (cut ? 0.62 + 0.3 * lam : 0.3 + 0.8 * lam) * fog;
+        const p = (j * W + i) * 4;
+        d[p] = clamp(tint[0] * s + (cut ? 30 : 0), 0, 255); d[p + 1] = clamp(tint[1] * s + (cut ? 30 : 0), 0, 255); d[p + 2] = clamp(tint[2] * s + (cut ? 30 : 0), 0, 255); d[p + 3] = 255;
+        hit = t; break;
+      }
+      first = false;
+    }
+  }
+  octx.putImageData(img, 0, 0);
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, W, H);
+  const proj = (x, y, z) => [((x * rx + y * ry + z * rz) / SPAN + 0.5) * W, ((x * qx + y * qy + z * qz) / SPAN + 0.5) * H];
+  const C = []; for (let k = 0; k < 8; k++) C.push([(k & 1) - 0.5, ((k >> 1) & 1) - 0.5, ((k >> 2) & 1) - 0.5]);
+  const edges = (color, width, dash, pts, pairs) => {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath();
+    for (const [a, b] of pairs) { const p = proj(...pts[a]), q = proj(...pts[b]); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
+    ctx.stroke();
+  };
+  const cubePairs = []; for (let a = 0; a < 8; a++) for (const bit of [1, 2, 4]) if (!(a & bit)) cubePairs.push([a, a | bit]);
+  edges("rgba(128,128,128,.7)", 1, [], C, cubePairs);
+  ctx.drawImage(off, 0, 0);
+  // The slice shown in the main picture is the plane through the middle of the block.
+  const Q = [[-0.5, -0.5, 0], [0.5, -0.5, 0], [0.5, 0.5, 0], [-0.5, 0.5, 0]];
+  edges("rgba(40,130,255,.95)", 1.5, [5, 4], Q, [[0, 1], [1, 2], [2, 3], [3, 0]]);
+  ctx.setLineDash([]);
+}
+
+// =====================================================================================
+// 6. Steps: titles, explanations, and the module chain shown for each one.
+// =====================================================================================
+const STEPS = [null,
+  { chip: "Gradient", title: "Start with a ramp",
+    text: "The whole world begins as one dull function: <em>how far down am I?</em> It answers 0 at the top of the world band and 1 at the bottom, the same in every column. There is no noise yet, so the seed does nothing.",
+    tryIt: "Hover the picture. The number you get back is just the height." },
+  { chip: "Select", title: "Cut the ramp in two",
+    text: "A block world needs a yes or no, not a shade of grey. A <code>Select</code> module compares the ramp with a threshold of 0.5 and returns <em>solid</em> below the line and <em>air</em> above it. The function now answers the real question, but the answer is a flat line that goes on forever.",
+    tryIt: "Switch to Split to see the ramp and the cut side by side. The pink line marks the edge of the solid shape in every field view." },
+  { chip: "Jitter", title: "Look somewhere else",
+    text: "Here is the trick everything else is built on. Before reading the ramp, move the point being asked about up or down a little. A point in the sky that gets pushed far enough down reads as solid. With an unrelated random push for every block, the result is static: it proves that moving the lookup moves the ground, but neighbours need to agree with each other.",
+    tryIt: "Hill height sets how far points are pushed. At 0 the flat line comes back." },
+  { chip: "Turbulence", title: "Push with smooth noise",
+    text: "Replace the static with fractal noise (fBm: several layers of smooth noise, each finer and fainter than the last). Nearby points now get nearly the same push, so the flat edge bends into hills. But the push still changes with height, so a point can be shoved further than the one above it, and chunks of ground tear loose and float.",
+    tryIt: "Field view shows the push itself: orange lifts the ground, blue lowers it. Try 1 octave, then 8. Frequency changes the size of the features." },
+  { chip: "Heightmap", title: "Make the noise forget height",
+    text: "To get rid of the floating islands, multiply the noise's <em>y</em> input by 0. The noise can no longer tell how high a point is, so every point in a column gets the same push and the column moves as one. That is a heightmap. Islands are now impossible, and so are overhangs.",
+    tryIt: "In Field view the push has become vertical stripes. Compare with step 4." },
+  { chip: "Overhangs", title: "A small sideways push",
+    text: "Bring back a little of the strangeness on purpose. A second fractal moves each lookup left or right by a small amount, and this one <em>does</em> change with height, so slopes lean, steepen into cliffs and sometimes curl over. Kept small, it bends the surface without tearing pieces off.",
+    tryIt: "Raise Overhang until islands reappear. The field shows which way each point is pulled." },
+  { chip: "Terrain types", title: "Three recipes and a slow dial",
+    text: "One recipe everywhere gets dull fast. So build three: low, smooth <em>lowlands</em>; rolling <em>highlands</em>; and tall ridged <em>mountains</em>, which keep a little <em>y</em> in their noise so they can overhang. A very slow noise acts as a dial. Two <code>Select</code> modules read it: below the first threshold you get lowland, above the second mountain, highland between. Their <em>falloff</em> blends neighbours over a band so there is no seam.",
+    tryIt: "Field view colours the dial: green lowland, gold highland, violet mountain. Pan, or click the panorama strip, to find all three." },
+  { chip: "Caves", title: "Carve along the ridges",
+    text: "Ridged noise is 1 − |noise|. It peaks along the thin wandering lines where smooth noise crosses zero. Keep only the part above a threshold and you have a web of tunnels; wobble it with a little sideways turbulence so the walls are not too smooth; then multiply it into the ground so cave means air. The flaw is obvious: caves slice the surface wide open.",
+    tryIt: "Cave threshold is the cut. Lower it for fat caverns, raise it for hairline cracks. In Field view everything above the cut is orange." },
+  { chip: "Depth", title: "Thin near the surface, wide below",
+    text: "The bent ramp from step 7 is still there, and it is still a number that grows as you go down from the surface. Reshape it with a <code>Bias</code> curve and multiply it into the cave noise before the cut. Near the surface the noise is scaled down and only the very crest of a ridge passes; deep down it is scaled up and whole caverns pass. Small entrances, big caves.",
+    tryIt: "Flip between steps 8 and 9 with the arrow keys and watch the surface heal." },
+  { chip: "Cache", title: "Don't compute it twice",
+    text: "The ground field now has two readers: the solid/air cut and the cave attenuation. Built naively, the whole terrain sub-graph runs twice for every point. A <code>Cache</code> module remembers the answer for the last position it was asked about, so the second reader gets it for free. Not one pixel changes. Only the bill does.",
+    tryIt: "Untick <em>Cache shared sub-graphs</em> and watch the samples-per-cell figure under the picture." },
+  { chip: "Budget", title: "Noise is the bill",
+    text: "Every octave of every fractal is one more noise sample for every block, and in 3D for every block of a whole volume. The field for this step is a cost map: lowlands are cheap, eight-octave mountains are not, and the blend bands between two terrain types cost most because both sides have to be worked out. <em>Thrifty fractals</em> applies the article's advice: derive all three terrain shapes from one shared fractal, halve the octaves of the two warps, and skip the cave maths wherever the ground is already air.",
+    tryIt: "Tick <em>Thrifty fractals</em>. The world changes a little and costs a lot less. Whether that trade is worth it is a design decision. The Octaves slider is the other big lever." },
+  { chip: "Neighbours", title: "What a point function cannot do",
+    text: "Grass needs open sky above it. Water finds its level and pours into any cave it can reach. Light fades as it travels down a tunnel. None of these can be answered from a position alone, because the answer depends on what is nearby. So this step is a different kind of code: a second pass that walks over the finished grid and looks around. Only the ore pockets are still plain noise thresholds.",
+    tryIt: "Find a cave that opens under the sea: it floods. One that opens on a hillside stays dry and is lit near its mouth. Real generators use both kinds of code: a function for the shape, passes for everything that depends on context." },
+  { chip: "Into 3D", title: "Tunnels need two noises",
+    text: "The same chain works in 3D with one change. One ridged noise cut by a threshold makes thin curved <em>sheets</em> in 3D, not tunnels. The fix is a second ridged noise with a different seed: carve only where both pass. Two sheets cross along a curve, and a thick curve is a tube. The picture above is now a slice at depth <em>z</em> through that 3D function, so tunnels show up as separate pockets.",
+    tryIt: "Slide <em>Slice depth z</em>: pockets drift and join because you are moving through tubes. Below is the cave space of a block of rock, cast as a solid. In this demo only the caves are 3D; the ground shape does not change with z." },
+];
+const NSTEPS = STEPS.length - 1;
+
+const f2 = x => (+x).toFixed(2), f3 = x => (+x).toFixed(3);
+// [group, name, type, params(E), trace key, first step, last step, condition]
+const CHAIN = [
+  ["Ground", "ground_gradient", "gradient", () => "0 at the top of the band, 1 at the bottom", "grad", 1, 99],
+  ["Ground", "ground_jitter", "white noise", E => `one random number per block, scale=${f2(E.hill)}`, "t", 3, 3],
+  ["Ground", "ground_shape_fractal", "fractal", E => `fBm, octaves=${E.oct}, frequency=${E.f}`, null, 4, 6],
+  ["Ground", "ground_scale", "scaleoffset", E => `source=ground_shape_fractal, scale=${f3(E.hill * 0.85)}`, "t", 4, 6],
+  ["Ground", "ground_scale_y", "scaledomain", () => "source=ground_scale, scaley=0", "t", 5, 6],
+  ["Ground", "ground_perturb", "translatedomain", E => `source=ground_gradient, ty=${E.step === 3 ? "ground_jitter" : E.step === 4 ? "ground_scale" : "ground_scale_y"}`, "g", 3, 6],
+  ["Ground", "ground_overhang_fractal", "fractal", E => `fBm, octaves=${E.thrift ? 3 : 6}, frequency=2`, null, 6, 99],
+  ["Ground", "ground_overhang_scale", "scaleoffset", E => `source=ground_overhang_fractal, scale=${f2(E.over)}`, "tx", 6, 99],
+  ["Ground", "ground_overhang_perturb", "translatedomain", E => `source=${E.step >= 7 ? "highland_lowland_select" : "ground_perturb"}, tx=ground_overhang_scale`, "g", 6, 99],
+  ["Shared shape (thrifty)", "shared_shape_fractal", "fractal", E => `fBm, octaves=${Math.max(1, E.oct - 1)}, frequency=${f2(E.f * 0.5)}; the three terrains below are remaps of it`, "shared", 11, 99, E => E.thrift],
+  ["Lowland", "lowland_shape_fractal", "fractal", E => `billow, octaves=${Math.max(1, E.oct - 3)}, frequency=${f2(E.f * 0.6)}`, null, 7, 99, E => !E.thrift],
+  ["Lowland", "lowland_scale", "scaleoffset", E => `scale=${f3(E.a * 0.075)}, offset=-0.115, scaley=0`, "low", 7, 99],
+  ["Lowland", "lowland_terrain", "translatedomain", () => "source=ground_gradient, ty=lowland_scale", null, 7, 99],
+  ["Highland", "highland_shape_fractal", "fractal", E => `fBm, octaves=${Math.max(1, E.oct - 2)}, frequency=${f2(E.f)}`, null, 7, 99, E => !E.thrift],
+  ["Highland", "highland_scale", "scaleoffset", E => `scale=${f3(E.a * 0.16)}, offset=0.03, scaley=0`, "high", 7, 99],
+  ["Highland", "highland_terrain", "translatedomain", () => "source=ground_gradient, ty=highland_scale", null, 7, 99],
+  ["Mountain", "mountain_shape_fractal", "fractal", E => `ridged, octaves=${Math.min(8, E.oct + 2)}, frequency=${f2(E.f * 0.5)}`, null, 7, 99, E => !E.thrift],
+  ["Mountain", "mountain_scale", "scaleoffset", E => `scale=${f3(E.a * 0.7)}, offset=0.13, scaley=${E.thrift ? 0 : 0.25}`, "mnt", 7, 99],
+  ["Mountain", "mountain_terrain", "translatedomain", () => "source=ground_gradient, ty=mountain_scale", null, 7, 99],
+  ["Terrain type", "terrain_type_fractal", "fractal", () => "fBm, octaves=3, frequency=0.3, scaley=0, remapped to 0..1", "type", 7, 99],
+  ["Terrain type", "terrain_type_cache", "cache", () => "source=terrain_type_fractal (read by both selects)", "type", 7, 99],
+  ["Terrain type", "highland_mountain_select", "select", () => `low=highland_terrain, high=mountain_terrain, control=terrain_type_cache, threshold=${TYPE_HI}, falloff=${TYPE_HI_F}`, "wB", 7, 99],
+  ["Terrain type", "highland_lowland_select", "select", () => `low=lowland_terrain, high=highland_mountain_select, control=terrain_type_cache, threshold=${TYPE_LO}, falloff=${TYPE_LO_F}`, "g", 7, 99],
+  ["Terrain type", "highland_lowland_select_cache", "cache", () => "source=highland_lowland_select (read by ground_select and cave_attenuate_bias)", "g", 10, 99, E => E.cacheOn],
+  ["Solid or air", "ground_select", "select", E => `low=0 (air), high=1 (solid), threshold=0.5, control=${E.step < 3 ? "ground_gradient" : E.step < 6 ? "ground_perturb" : "ground_overhang_perturb"}`, "solid", 2, 99],
+  ["Caves", "cave_shape", "fractal", E => `ridged, octaves=1, frequency=${CAVE_FREQ}${E.is3d ? ", 3D" : ""}`, "r1", 8, 99],
+  ["Caves", "cave_shape2", "fractal", () => `ridged, octaves=1, frequency=${CAVE_FREQ}, 3D, a different seed`, "r2", 13, 99],
+  ["Caves", "cave_attenuate_bias", "bias", E => `source=${E.cacheOn ? "highland_lowland_select_cache" : "highland_lowland_select"}, bias=0.45, rescaled to 0.93..1.1`, "att", 9, 99],
+  ["Caves", "cave_shape_attenuate", "combiner", E => `MULT: cave_shape × cave_attenuate_bias${E.is3d ? " (weaker of the two shapes)" : ""}`, "r", 9, 99],
+  ["Caves", "cave_perturb_fractal", "fractal", E => `fBm, octaves=${E.thrift ? 3 : 6}, frequency=3`, null, 8, 99],
+  ["Caves", "cave_perturb_scale", "scaleoffset", () => `source=cave_perturb_fractal, scale=${CAVE_WARP}`, "px", 8, 99],
+  ["Caves", "cave_perturb", "translatedomain", () => "source=cave_shape, tx=cave_perturb_scale", null, 8, 99],
+  ["Caves", "cave_select", "select", E => `low=1 (keep), high=0 (carve), threshold=${f3(E.T)}`, "keep", 8, 99],
+  ["Caves", "ground_cave_multiply", "combiner", () => "MULT: cave_select × ground_select", "out", 8, 99],
+  ["Not a module", "neighbour_pass", "explicit pass", () => "reads the finished grid: sunlight spreading through air, water flooding from the sea, soil by what lies above", "matName", 12, 12],
+];
+
+// =====================================================================================
+// 7. State, URL hash, UI
+// =====================================================================================
+const DEFAULTS = { seed: "cedar", step: 12, x: 0, freq: 2, oct: 6, hill: 0.5, over: 0.09, cave: 0.93, view: "result", split: 0.5, field: "auto", z: 0, yaw: 34, cache: true, thrift: false, theme: "auto", probe: "" };
+const P = { ...DEFAULTS, lo: 1, hi: 13, embed: false };
+let renderCount = 0;
+const $ = id => document.getElementById(id);
+const view = $("view");
+const X_LIMIT = 1e9;
+
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const pick = (k, opts) => opts.includes(q.get(k)) ? q.get(k) : DEFAULTS[k];
+  const bool = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  P.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 60);
+  // Optional range of steps, such as steps=4-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  P.lo = 1; P.hi = NSTEPS;
+  if (m) { const a = clamp(parseInt(m[1], 10), 1, NSTEPS), b = clamp(parseInt(m[2], 10), 1, NSTEPS); P.lo = Math.min(a, b); P.hi = Math.max(a, b); }
+  P.step = clamp(Math.round(num("step", 1, NSTEPS)), P.lo, P.hi);
+  P.embed = q.get("embed") === "1";
+  document.body.classList.toggle("embed", P.embed);
+  P.x = Math.round(num("x", -X_LIMIT, X_LIMIT));
+  P.freq = num("freq", 0.5, 6); P.oct = Math.round(num("oct", 1, 8)); P.hill = num("hill", 0, 1);
+  P.over = num("over", 0, 0.5); P.cave = num("cave", 0.7, 0.99);
+  P.view = pick("view", ["result", "split", "field"]); P.split = num("split", 0, 1);
+  P.field = pick("field", ["auto", "ground", "ty", "tx", "type", "cave", "cost"]);
+  P.z = num("z", 0, 4); P.yaw = num("yaw", 0, 360);
+  P.cache = bool("cache"); P.thrift = bool("thrift");
+  P.theme = pick("theme", ["auto", "light", "dark"]);
+  P.probe = /^-?\d+,\d+$/.test(q.get("probe") || "") ? q.get("probe") : "";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: P.seed, step: P.step, x: P.x, freq: P.freq, oct: P.oct, hill: P.hill, over: P.over, cave: P.cave,
+    view: P.view, split: P.split, field: P.field, z: P.z, yaw: P.yaw, cache: P.cache ? 1 : 0, thrift: P.thrift ? 1 : 0,
+  });
+  if (P.theme !== "auto") q.set("theme", P.theme);
+  if (P.probe) q.set("probe", P.probe);
+  if (!full) {
+    if (P.lo > 1 || P.hi < NSTEPS) q.set("steps", P.lo + "-" + P.hi);
+    if (P.embed) q.set("embed", 1);
+  }
+  return q.toString();
+}
+const hashString_ = () => "#" + stateParams(false);
+let hashTimer = 0, lastHash = "";
+function writeHashNow() {
+  clearTimeout(hashTimer); hashTimer = 0;
+  const hsh = hashString_();
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed and steps
+  if (hsh === lastHash) return;
+  lastHash = hsh;
+  try { history.replaceState(null, "", hsh); } catch (e) { /* some browsers rate-limit this */ }
+}
+function writeHashSoon() { clearTimeout(hashTimer); hashTimer = setTimeout(writeHashNow, 200); }
+
+// ---- deferred work (panorama, gallery, 3D casts) runs in small jobs so the page stays responsive
+let jobToken = 0, pending = 0;
+function setBusy() { document.documentElement.dataset.busy = pending > 0 || fullTimer ? "1" : "0"; }
+function runJobs(jobs) {
+  const token = ++jobToken;
+  pending = jobs.length; setBusy();
+  const next = () => {
+    if (token !== jobToken) return;
+    const job = jobs.shift();
+    if (!job) { pending = 0; setBusy(); return; }
+    job(); pending = jobs.length;
+    setTimeout(next, 0);
+  };
+  setTimeout(next, 60);
+}
+
+function gallerySeeds() {
+  const words = ["amber", "basalt", "cedar", "delta", "ember", "fjord", "gneiss", "heath", "isle", "jade", "karst", "loam", "mesa", "nimbus", "obsidian", "peat", "quartz", "ridge", "shale", "tundra", "umber", "vale", "wold", "yarrow"];
+  const rand = mulberry32(hashString(P.seed + "/gallery")), out = [];
+  while (out.length < 12) {
+    const s = words[Math.floor(rand() * words.length)] + "-" + Math.floor(rand() * 900 + 100);
+    if (!out.includes(s) && s !== P.seed) out.push(s);
+  }
+  return out;
+}
+let galleryKey = "";
+function buildGallery() {
+  const seeds = gallerySeeds(), box = $("gallery");
+  if (galleryKey !== seeds.join()) {
+    galleryKey = seeds.join();
+    box.textContent = "";
+    for (const seed of seeds) {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.seed = seed;
+      b.setAttribute("aria-label", "Open seed " + seed);
+      const cv = document.createElement("canvas"); cv.width = 180; cv.height = 90;
+      const label = document.createElement("span"); label.textContent = seed;
+      b.append(cv, label);
+      b.addEventListener("click", () => {
+        P.seed = seed; update();
+        const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        $("stage").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+        view.focus({ preventScroll: true });
+      });
+      box.appendChild(b);
+    }
+  }
+  return [...box.children].map(b => () => renderInto(b.firstChild, { ...P, seed: b.dataset.seed }, P.x, 180, 90, "result", 0));
+}
+
+const PANO_CELL = 6, PANO_W = 720, PANO_SCREENS_LEFT = 4;
+function panoX0() { return P.x - PANO_SCREENS_LEFT * VIEW_W; }
+
+let lastRender = null, fullTimer = 0;
+function drawMain(fast) {
+  const s = fast ? 2 : 1;
+  lastRender = renderInto(view, P, P.x, VIEW_W / s, BLOCKS / s, P.view, P.split);
+  lastRender.fast = fast;
+  const r = lastRender;
+  $("stats").textContent = `x ${P.x.toLocaleString("en-US")} … ${(P.x + VIEW_W).toLocaleString("en-US")} · ${r.cells.toLocaleString("en-US")} cells in ${r.ms.toFixed(0)} ms · ${r.perCell.toFixed(1)} noise samples per cell`;
+}
+
+function legendHTML() {
+  const sw = (c, t) => `<span><i style="background:rgb(${c.join(",")})"></i>${t}</span>`;
+  const out = [];
+  if (P.view !== "field") {
+    if (P.step === 1) out.push(`<span>Result: 0 <span class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></span> 1</span>`);
+    else if (P.step === 12) out.push(sw(C_MAT[3], "grass"), sw(C_MAT[4], "dirt"), sw(C_MAT[5], "stone"), sw(C_MAT[6], "sand"), sw(C_MAT[7], "snow"), sw([50, 116, 182], "water"), sw(C_MAT[8], "coal"), sw(C_MAT[9], "iron"), sw(C_MAT[10], "gold"));
+    else { out.push(sw([160, 205, 240], "air"), sw(C_SOLID, "solid")); if (P.step >= 8) out.push(sw(C_CARVE, "carved by a cave")); }
+  }
+  if (P.view !== "result") {
+    const f = fieldFor(P), ramp = (css, a, b, name) => `<span>${name}: ${a} <span class="ramp" style="background:linear-gradient(90deg,${css})"></span> ${b}</span>`;
+    if (f === "grad") out.push(ramp("#000,#fff", "0", "1", "Field: the ramp"));
+    if (f === "ground") out.push(ramp("#000,#fff", "0", "1", "Field: the bent ramp (solid above 0.5)"));
+    if (f === "ty") out.push(ramp("rgb(33,102,172),#f6f4f0,rgb(200,80,16)", "lowers ground", "raises ground", "Field: vertical push"));
+    if (f === "tx") out.push(ramp("rgb(33,102,172),#f6f4f0,rgb(200,80,16)", "reads from the left", "from the right", "Field: sideways push"));
+    if (f === "type") out.push("<span>Field: terrain dial</span>", sw(C_LOW, "lowland"), sw(C_HIGH, "highland"), sw(C_MNT, "mountain"));
+    if (f === "cave") out.push(ramp("#000,#ebebeb", "low", "high", "Field: cave noise"), sw([255, 150, 40], "above the threshold"));
+    if (f === "cost") out.push(ramp("rgb(40,20,90),rgb(34,144,140),rgb(250,228,40)", "0", Math.round(lastRender ? lastRender.G.fmax : 0) + " samples", "Field: cost per cell"));
+    if (f === "mask") out.push("<span>Field: the solid/air grid the pass reads</span>", sw([40, 40, 40], "solid"), sw([235, 235, 235], "open"));
+    if (P.step >= 2 && P.step !== 3 && f !== "mask") out.push(sw(C_EDGE, "edge of the solid shape"));
+  }
+  return out.join("");
+}
+
+function probeTrace() {
+  if (!P.probe) return null;
+  const [ax, ay] = P.probe.split(",").map(Number);
+  const E = effective(P), S = seedsFor(P.seed), o = {};
+  const k = sample(E, S, (ax + 0.5) / BLOCKS, (ay + 0.5) / BLOCKS, ax, ay, o);
+  o.keep = E.step >= 8 && (o.r === o.r) ? (o.carve ? 0 : 1) : NaN;
+  o.out = k === 1 ? 1 : 0;
+  o.kind = k; o.ax = ax; o.ay = ay;
+  const r = lastRender;
+  if (r && r.M && !r.fast) {
+    const i = ax - P.x, j = ay;
+    if (i >= 0 && i < VIEW_W && j >= 0 && j < BLOCKS) o.matName = MAT_NAME[r.M.mat[j * r.G.w + i + r.margin]];
+  }
+  return o;
+}
+
+function drawChain(tr) {
+  const E = effective(P), box = $("chain");
+  let html = "", group = "", count = 0, fresh = 0;
+  for (const [grp, name, type, params, key, from, to, cond] of CHAIN) {
+    if (E.step < from || E.step > to || (cond && !cond(E))) continue;
+    if (grp !== group) { group = grp; html += `<h4>${grp}</h4>`; }
+    const isNew = from === E.step || (name === "shared_shape_fractal" && E.step === 11);
+    count++; if (isNew) fresh++;
+    let val = "";
+    if (tr && key) {
+      const x = tr[key];
+      val = typeof x === "string" ? x : x === undefined || x !== x ? "skipped" : Number.isInteger(x) ? String(x) : x.toFixed(3);
+    }
+    html += `<div class="mod mono${isNew ? " new" : ""}"><span><span class="n">${name}</span> <span class="t">${type}</span></span><span class="v">${val}</span><span class="p">${params(E)}</span></div>`;
+  }
+  box.innerHTML = html;
+  $("chainSum").textContent = `Module chain at this step: ${count} module${count === 1 ? "" : "s"}, ${fresh} new`;
+}
+
+function drawProbe() {
+  const tr = probeTrace(), mark = $("probeMark");
+  if (!tr) { mark.style.display = "none"; $("probeOut").textContent = "Hover or tap the picture to ask the function about one point."; drawChain(null); return; }
+  const i = tr.ax - P.x;
+  if (i >= 0 && i < VIEW_W) { mark.style.display = "block"; mark.style.left = ((i + 0.5) / VIEW_W * 100) + "%"; mark.style.top = ((tr.ay + 0.5) / BLOCKS * 100) + "%"; }
+  else mark.style.display = "none";
+  let ans;
+  if (P.step === 1) ans = tr.g.toFixed(3);
+  else if (tr.matName) ans = tr.matName;
+  else ans = tr.kind === 1 ? "solid" : tr.kind === 2 ? "air (carved by a cave)" : "air";
+  $("probeOut").innerHTML = `f(x = ${tr.ax.toLocaleString("en-US")}, y = ${tr.ay}) → <strong>${ans}</strong>` + (P.step >= 3 ? ` <span class="small">· ground field ${tr.g.toFixed(3)}</span>` : "");
+  drawChain(tr);
+}
+
+function stepExtra() {
+  const box = $("stepExtra");
+  if (P.step === 10 || P.step === 11) {
+    const key = P.step === 10 ? "cache" : "thrift";
+    const off = averageCost({ ...P, [key]: false }), on = averageCost({ ...P, [key]: true }), mx = Math.max(off, on, 1);
+    const names = P.step === 10 ? ["Without cache", "With cache"] : ["Full recipe", "Thrifty"];
+    box.innerHTML = `<div class="meter" role="group" aria-label="Noise samples per cell in this view">
+      <div><span>${names[0]}</span><span class="b"><i style="width:${off / mx * 100}%"></i></span><span>${off.toFixed(1)}</span></div>
+      <div><span>${names[1]}</span><span class="b"><i style="width:${on / mx * 100}%"></i></span><span>${on.toFixed(1)}</span></div>
+      <div class="small" style="display:block">Average noise samples per cell in this view.</div></div>`;
+  } else if (P.step === 13) {
+    if (!$("castA")) box.innerHTML = `<div class="casts">
+      <figure><canvas id="castA" width="240" height="240" role="img" aria-label="3D view: one ridged noise above the threshold forms curved sheets"></canvas><figcaption><strong>One ridged noise.</strong> The carved space is a set of curved sheets.</figcaption></figure>
+      <figure><canvas id="castB" width="240" height="240" role="img" aria-label="3D view: where two ridged noises are both above the threshold, the carved space forms tubes"></canvas><figcaption><strong>Two, both required.</strong> Only the crossings remain: tunnels. The dashed square is the slice shown above.</figcaption></figure></div>`;
+  } else box.textContent = "";
+}
+
+const SLIDERS = [["freq", "freqOut", 4, v => v.toFixed(1)], ["oct", "octOut", 4, v => String(v)], ["hill", "hillOut", 3, v => v.toFixed(2)],
+  ["over", "overOut", 6, v => v.toFixed(2)], ["cave", "caveOut", 8, v => v.toFixed(3)], ["z", "zOut", 13, v => v.toFixed(2)], ["yaw", "yawOut", 13, v => v + "°"]];
+
+function syncUI() {
+  const st = STEPS[P.step];
+  $("stepKicker").textContent = `Step ${P.step} of ${NSTEPS}`;
+  $("stepTitle").textContent = st.title;
+  $("stepText").innerHTML = st.text;
+  $("stepTry").innerHTML = "<strong>Try it.</strong> " + st.tryIt;
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i + 1 === P.step)); b.hidden = i + 1 < P.lo || i + 1 > P.hi; });
+  $("prev").disabled = P.step === P.lo; $("next").disabled = P.step === P.hi;
+  const inRange = minStep => !P.embed || (minStep === 13 ? P.hi === 13 : P.hi >= minStep);   // embedded: only the controls these steps use
+  if (document.activeElement !== $("seed")) $("seed").value = P.seed;
+  if (document.activeElement !== $("gox")) $("gox").value = P.x;
+  for (const [id, out, minStep, fmt] of SLIDERS) {
+    const el = $(id), on = P.step >= minStep && !(id === "z" && P.step !== 13) && !(id === "yaw" && P.step !== 13);
+    el.value = P[id]; $(out).textContent = fmt(P[id]);
+    el.disabled = !on; el.parentElement.classList.toggle("off", !on);
+    el.parentElement.title = on ? "" : (minStep === 13 ? "Used in step 13" : "Used from step " + minStep);
+    el.parentElement.hidden = !inRange(minStep);
+  }
+  $("split").value = P.split; $("splitOut").textContent = Math.round(P.split * 100) + "%";
+  $("split").disabled = P.view !== "split"; $("lSplit").classList.toggle("off", P.view !== "split");
+  $("lSplit").hidden = P.embed;   // embedded: drag the divider instead
+  $("lCache").hidden = !inRange(10); $("lThrift").hidden = !inRange(11);
+  $("cache").checked = P.cache; $("cache").disabled = P.step < 10; $("lCache").classList.toggle("off", P.step < 10);
+  $("thrift").checked = P.thrift; $("thrift").disabled = P.step < 11; $("lThrift").classList.toggle("off", P.step < 11);
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === P.view)));
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === P.theme)));
+  if (P.theme === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.dataset.theme = P.theme;
+  const fs = $("fieldSel"); fs.value = P.field;
+  [...fs.options].forEach(o => { o.disabled = o.value !== "auto" && P.step < FIELD_MIN_STEP[o.value]; });
+  const split = P.view === "split";
+  $("divider").style.display = split ? "block" : "none"; $("divider").style.left = (P.split * 100) + "%";
+  $("tagL").style.display = split && P.split > 0.12 ? "block" : "none"; $("tagR").style.display = split && P.split < 0.88 ? "block" : "none";
+  const fname = fieldFor(P);
+  view.setAttribute("aria-label", `Generated terrain, step ${P.step} of ${NSTEPS}: ${st.title}. Seed ${P.seed}, blocks ${P.x} to ${P.x + VIEW_W}. Showing ${P.view === "result" ? "the result" : P.view === "field" ? "the " + fname + " field" : "result and " + fname + " field side by side"}.`);
+}
+
+// fast = true: draw a half-resolution preview now and the full picture when input pauses.
+function update(fast) {
+  syncUI();
+  drawMain(!!fast);
+  $("legend").innerHTML = legendHTML();
+  stepExtra();
+  drawProbe();
+  writeHashSoon();
+  jobToken++;
+  clearTimeout(fullTimer); fullTimer = 0;
+  window.pggDemo = { steps: NSTEPS, step: P.step, rendered: ++renderCount };
+  if (fast) { fullTimer = setTimeout(() => { fullTimer = 0; update(false); }, 140); setBusy(); return; }
+  const jobs = P.embed ? [] : [() => renderInto($("pano"), P, panoX0(), PANO_W, BLOCKS / PANO_CELL, "result", 0)];
+  if (P.step === 13) jobs.push(() => {
+    const vol = buildVolumes(P);
+    renderCast($("castA"), vol.A, P.yaw, [214, 130, 60]);
+    renderCast($("castB"), vol.B, P.yaw, [214, 130, 60]);
+  });
+  if (!P.embed) jobs.push(...buildGallery());
+  runJobs(jobs);
+}
+
+function setStep(n) { n = clamp(n, P.lo, P.hi); if (n !== P.step) { P.step = n; update(); } }
+function panTo(x, fast) { P.x = Math.round(clamp(x, -X_LIMIT, X_LIMIT)); update(fast); }
+
+function bind() {
+  STEPS.forEach((s, i) => {
+    if (!s) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = i + ". " + s.chip;
+    b.addEventListener("click", () => setStep(i));
+    $("steps").appendChild(b);
+  });
+  $("prev").addEventListener("click", () => setStep(P.step - 1));
+  $("next").addEventListener("click", () => setStep(P.step + 1));
+  $("panL").addEventListener("click", () => panTo(P.x - VIEW_W / 2));
+  $("panR").addEventListener("click", () => panTo(P.x + VIEW_W / 2));
+  $("home").addEventListener("click", () => panTo(0));
+  $("jump").addEventListener("click", () => panTo(1000000));
+  $("gox").addEventListener("change", e => { const n = parseFloat(e.target.value); if (Number.isFinite(n)) panTo(n); });
+  $("seed").addEventListener("change", e => { P.seed = e.target.value.trim().slice(0, 60) || DEFAULTS.seed; update(); });
+  $("reroll").addEventListener("click", () => {
+    // The only use of outside entropy on the page: choosing a new seed name. Generation never sees it.
+    const r = crypto.getRandomValues(new Uint32Array(1))[0];
+    const rand = mulberry32(r), list = ["alder", "birch", "cairn", "dune", "esker", "fen", "grove", "holm", "inlet", "jetty", "knoll", "ledge", "moor", "ness", "oxbow", "pass", "quarry", "reef", "scree", "tarn"];
+    P.seed = list[Math.floor(rand() * list.length)] + "-" + Math.floor(rand() * 9000 + 1000);
+    update();
+  });
+  for (const [id] of SLIDERS) $(id).addEventListener("input", e => { P[id] = parseFloat(e.target.value); update(id !== "yaw"); });
+  $("split").addEventListener("input", e => { P.split = parseFloat(e.target.value); update(true); });
+  $("cache").addEventListener("change", e => { P.cache = e.target.checked; update(); });
+  $("thrift").addEventListener("change", e => { P.thrift = e.target.checked; update(); });
+  $("reset").addEventListener("click", () => { for (const k of ["freq", "oct", "hill", "over", "cave", "z", "yaw", "cache", "thrift"]) P[k] = DEFAULTS[k]; update(); });
+  $("fieldSel").addEventListener("change", e => { P.field = e.target.value; if (P.view === "result") P.view = "split"; update(); });
+  document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { P.view = b.dataset.view; update(); }));
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { P.theme = b.dataset.themeBtn; syncUI(); writeHashSoon(); }));
+  $("copy").addEventListener("click", async () => {
+    writeHashNow();
+    let ok = false;
+    try { await navigator.clipboard.writeText(location.href); ok = true; }
+    catch (e) {
+      const ta = document.createElement("textarea"); ta.value = location.href; ta.setAttribute("aria-hidden", "true");
+      ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+      ta.remove();
+    }
+    $("copy").textContent = ok ? "Link copied" : "Copy the address bar";
+    $("copyStatus").textContent = ok ? "Link copied to the clipboard" : "Could not copy. Copy the address bar instead.";
+    setTimeout(() => { $("copy").textContent = "Copy link"; }, 1600);
+  });
+
+  // Pointer: drag to pan, drag the divider to move the split, hover or tap to probe.
+  let drag = null;
+  const cellAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r.width]; };
+  const probeAt = e => {
+    const [fx, fy] = cellAt(e);
+    if (fx < 0 || fx >= 1 || fy < 0 || fy >= 1) return;
+    const p = (P.x + Math.floor(fx * VIEW_W)) + "," + Math.floor(fy * BLOCKS);
+    if (p !== P.probe) { P.probe = p; drawProbe(); writeHashSoon(); }
+  };
+  view.addEventListener("pointerdown", e => {
+    if (e.button) return;
+    const [fx, , wpx] = cellAt(e);
+    const onDivider = P.view === "split" && Math.abs(fx - P.split) * wpx < 16;
+    drag = { mode: onDivider ? "split" : "pan", sx: e.clientX, x0: P.x, moved: false };
+    view.setPointerCapture(e.pointerId); view.classList.add("dragging");
+  });
+  view.addEventListener("pointermove", e => {
+    const [fx, , wpx] = cellAt(e);
+    if (!drag) { if (e.pointerType === "mouse") probeAt(e); view.style.cursor = P.view === "split" && Math.abs(fx - P.split) * wpx < 16 ? "ew-resize" : ""; return; }
+    if (Math.abs(e.clientX - drag.sx) > 4) drag.moved = true;
+    if (!drag.moved) return;
+    if (drag.mode === "split") { P.split = Math.round(clamp(fx, 0, 1) * 100) / 100; update(true); }
+    else panTo(drag.x0 - (e.clientX - drag.sx) * VIEW_W / wpx, true);
+  });
+  const end = e => { if (!drag) return; if (!drag.moved && e.type === "pointerup") probeAt(e); drag = null; view.classList.remove("dragging"); };
+  view.addEventListener("pointerup", end); view.addEventListener("pointercancel", end);
+  $("pano").addEventListener("click", e => {
+    const r = e.target.getBoundingClientRect();
+    panTo(panoX0() + (e.clientX - r.left) / r.width * PANO_W * PANO_CELL - VIEW_W / 2);
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (t === view) {
+      const stepSize = e.shiftKey ? VIEW_W : 24;
+      if (e.key === "ArrowLeft") { panTo(P.x - stepSize, true); e.preventDefault(); }
+      else if (e.key === "ArrowRight") { panTo(P.x + stepSize, true); e.preventDefault(); }
+      return;
+    }
+    if (t.closest && t.closest("input, select, textarea")) return;
+    if (e.key === "ArrowRight") { setStep(P.step + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { setStep(P.step - 1); e.preventDefault(); }
+    else if (e.key === "Home") { setStep(P.lo); e.preventDefault(); }
+    else if (e.key === "End") { setStep(P.hi); e.preventDefault(); }
+  });
+  window.addEventListener("hashchange", () => { if (location.hash !== lastHash) { readHash(); update(); } });
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!P.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+bind();
+update();
+</script>
+</body>
+</html>
