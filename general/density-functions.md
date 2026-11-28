@@ -1,0 +1,92 @@
+<!-- rule-prefix: DENS -->
+# Density functions
+
+Scope: implicit generators, where a function of position returns a value (a density, or solid versus air) and is built as a graph of small modules. This page covers when such a function is enough, how to build and speed up the graph, and which parts of a world need explicit passes that look at neighbours instead. Terrain and caves built this way are in [terrain](../specific/terrain/README.md) and [caves](../specific/caves/README.md). The noise functions inside the graph are in [noise](noise.md), and seeds in [randomness](randomness.md).
+
+## Adopted references
+
+- `9` [3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) (Joshua Tippetts, Accidental Noise Library, 2011): **start here.** Builds side-view and 3D block terrain from one module graph: gradient, select, domain translation and scaling, terrain types, caves and caching. It also says plainly what an implicit method cannot do.
+- `8` [Generating Complex Procedural Terrains Using the GPU](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) (Ryan Geiss, GPU Gems 3, NVIDIA): the same idea for smooth terrain. A density function that is positive inside rock starts as a ground plane, then gains noise octaves, domain warping, floors and terraces, and is meshed with marching cubes on the GPU.
+- `8` [Distance functions](https://iquilezles.org/articles/distfunctions/) (Inigo Quilez): signed distance functions for primitives, and the operations that combine them (union, subtraction, intersection, smooth union, repetition). It is a related implicit idea from rendering: a function of position that measures the distance to a surface.
+- `7` [Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html) (Accidental Noise Library documentation): what each module of the article does, including Select with threshold and falloff, TranslateDomain, ScaleDomain, Bias, Combiner, AutoCorrect and Cache. Any parameter can be a constant or another module.
+- `7` [Density function](https://minecraft.wiki/w/Density_function) (Minecraft Wiki): the module types of Minecraft Java Edition's data-driven terrain, with the history of each type since 1.18.2.
+- `7` [Noise router](https://minecraft.wiki/w/Noise_router) (Minecraft Wiki): how Minecraft wires its density functions together. `final_density` decides solid or air for each block, and separate functions feed biome placement.
+
+## How it works
+
+An implicit generator answers one question for any point: what is here? It takes coordinates, returns a value, and never looks at neighbouring points. Tippetts' article builds a whole block world this way. A gradient along the vertical axis gives "solid below, open above". A select module turns it into a sharp step at a threshold. Adding a fractal to the input coordinates before the gradient sees them (turbulence, or translating the domain) makes hills, and because the shift differs at every height, also overhangs and floating islands.
+
+<div class="demo" data-demo="terrain-pipeline" data-step="2" data-steps="1-3" markdown>
+[Interactive demo: terrain from one function, steps 1 to 3](../demos/terrain-pipeline.html#step=2&steps=1-3)
+</div>
+
+Each step is a module, and modules take other modules as inputs, so the generator is a graph. The modules fall into a few kinds: generators (gradient, noise fractals, spheres), modules that change the output (scale and offset, bias, clamp), modules that change the input coordinates (translate, scale or rotate the domain), combiners (add, multiply, minimum, maximum) and selectors (select, blend). [libnoise](https://libnoise.sourceforge.net/docs/group__modules.html) groups its modules the same way, [FastNoise2](https://github.com/Auburn/FastNoise2) builds them as a node graph, and Minecraft Java Edition stores its world shape as a tree of [density functions](https://minecraft.wiki/w/Density_function) in data packs.
+
+Minecraft's set of functions changes between versions. Java Edition 26.3 (September 2026) replaced `y_clamped_gradient` with `gradient`, renamed `cache_once` to `cache`, removed `cache_2d`, `flat_cache` and `shifted_noise` (the `noise` function gained shift fields instead), and switched evaluation to single precision. Java Edition 26.4, in pre-release now, replaces `interpolated` with `upscale` and adds `domain_warp`. `range_choice` and `spline` remain ([Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function)).
+
+Evaluating one point at a time has a price: the function cannot ask about its surroundings. Tippetts writes that grass and other living things, snow, ice and water need explicit methods, which analyse or simulate the environment: how much sunlight does a block get, is there water nearby, where does water flow? So the usual design is a pure function for the shape, followed by passes that look at neighbours. Minecraft works this way too: `final_density` places stone or air, then surface rules replace the top blocks, carvers cut caves, and features such as trees come in a later step ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation)).
+
+<div class="demo" data-demo="terrain-pipeline" data-step="9" data-steps="8-9" markdown>
+[Interactive demo: terrain from one function, steps 8 to 9](../demos/terrain-pipeline.html#step=9&steps=8-9)
+</div>
+
+## Techniques
+
+| Technique | What it does | Good for | Source |
+| --- | --- | --- | --- |
+| Gradient | Returns a value that changes linearly along a line segment, and stays at the end values beyond it | The base "solid below, air above" field | [ANL, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html), [Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function) |
+| Select (threshold) | Takes one of two inputs depending on whether a control value is above a threshold; a falloff blends them across a band | Turning a field into solid and air; switching between terrain types | [ANL, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html), [libnoise, Select](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Select.html) |
+| Translate domain (turbulence, domain warping) | Adds another function's output to the input coordinates before evaluating the source | Hills, overhangs, floating islands, organic shapes | [ANL, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html), [libnoise, Turbulence](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Turbulence.html), [Quilez, Domain warping](https://iquilezles.org/articles/warp/) |
+| Scale domain | Multiplies the input coordinates, one factor per axis | Changing frequency; a factor of 0 removes an axis, which turns a 2D noise into a 1D heightmap | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
+| Scale and offset, bias, gain, clamp | Remap a module's output range, or push its values towards one end | Fitting ranges before a threshold; tuning how fast caves grow with depth | [ANL, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html) |
+| Combiner | Adds or multiplies its inputs, or takes their minimum, maximum or average | Multiplying a cave mask into the ground; layering shapes | [ANL, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html) |
+| Cache | Stores the result for a position and returns it when asked again for the same position | Sub-graphs that several modules read | [libnoise, Cache](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Cache.html), [Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function) |
+| Spline | Maps an input through a cubic curve given as points with values and slopes; values can be nested splines | Shaping noise into terrain height | [Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function) |
+| Range choice, interval select | Choose between functions by the range an input value falls in | "If, then, else" inside the graph | [Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function) |
+| Interpolate or upscale | Sample the input on a coarser grid and interpolate inside each cell | Cheaper evaluation of smooth fields | [Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function) |
+| Signed distance function | Returns the distance to a shape's surface, negative inside | Exact geometric shapes, combined with noise | [Quilez, Distance functions](https://iquilezles.org/articles/distfunctions/) |
+| Smooth minimum | A union of two fields that blends them where they come close | Melting shapes together without a sharp crease | [Quilez, Smooth minimum](https://iquilezles.org/articles/smin/) |
+| Marching cubes | Builds a triangle mesh where a 3D field crosses its threshold | Rendering smooth density terrain | [Bourke, Polygonising a scalar field](https://paulbourke.net/geometry/polygonise/), [Geiss, GPU Gems 3](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) |
+
+## Key rules
+
+### Purity
+
+- `8` **Keep the generator a pure function of the seed and the position, and store player changes separately, as edits applied on top of it.** The function describes only the untouched world, so changes made in play must be tracked another way. A pure function can be evaluated in any order, in parallel and for an infinite world. Seeding by coordinates is in [randomness](randomness.md). ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/))
+
+### Implicit shape, explicit passes
+
+- `8` **Generate the shape implicitly, then add explicit passes for anything that depends on neighbours, flow or simulation: surface materials, water, vegetation, snow and erosion.** A point function has no notion of flow, gravity or what lies next to the point. Minecraft orders its generation this way: density first, then surface rules, carvers and features. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation))
+- `6` **Limit how far an explicit pass may read and write, for example to the chunks next to the one it works on, so that chunks can still be generated one at a time.** Minecraft lets features place blocks only within the 3×3 chunks around the chunk being decorated, and places only the part of a structure that lies inside the current chunk. ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation))
+
+### Graph structure
+
+- `7` **Cache every sub-graph that more than one module reads, so that it runs once per position.** Without a cache, the whole chain under it is recomputed for every module that reads it. Tippetts caches the combined terrain function because both the ground and the caves read it. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [libnoise, Cache](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Cache.html), [Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function))
+- `6` **Know the output range of every module, and remap it (with scale and offset, or an auto-correct module) before a threshold or selector reads it.** Fractals, especially multifractals, return values in odd ranges, and noise libraries disagree on their ranges, so a fixed threshold changes meaning when its source changes. ([ANL, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html), [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/))
+- `6` **Blend where two shapes meet, with a select falloff, a blend or a smooth minimum, and keep the hard threshold for the final solid-or-air decision.** A hard switch between two terrain types leaves a visible step, while a falloff band or a smooth union melts them together. ([ANL, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html), [libnoise, Select](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Select.html), [Quilez, Smooth minimum](https://iquilezles.org/articles/smin/))
+
+### Cost
+
+- `7` **Set a budget for the noise evaluations per sample, and keep the number of fractals and their octaves low.** A fractal adds one noise layer per octave, at every sample, and in 3D the time adds up quickly; Tippetts names this the method's main drawback. Minecraft's documentation warns that `domain_warp` (26.4) with fast-changing offsets can slow generation down a lot. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [ANL, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html), [Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function))
+- `5` **Derive related fields from one fractal, remapped with scale and offset, instead of giving each its own fractal.** Tippetts gives each of his three terrain types a separate fractal and notes that basing them all on one remapped fractal would have saved a lot of processing time. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+- `5` **Evaluate each field in as few dimensions as it needs, such as 2D for a field that does not change with height.** The cost of a noise function grows with the number of coordinates it takes. Minecraft's `slice` function removes an axis from its input. ([ANL, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html), [Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function))
+- `5` **Evaluate slowly changing parts of the graph on a coarser grid and interpolate between the samples.** Minecraft provides `interpolated` for this, which samples its input per cell and interpolates at each block, and `upscale` in 26.4, whose modes cost more the more samples they need. ([Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function))
+
+## Tools and libraries
+
+- `6` [FastNoise2](https://github.com/Auburn/FastNoise2): a node-graph noise library in C++17 with SIMD (SSE2 to AVX-512, NEON, WASM). Graphs are built in code or in its visual node editor, and can be saved as compact encoded strings. Bindings for C#, Rust, Java and Unreal Engine. Version 1.1.1.
+- `5` [libnoise: Noise modules](https://libnoise.sourceforge.net/docs/group__modules.html): a C++ library of generator, modifier, combiner, selector and transformer modules, with a Cache module for shared inputs.
+- `5` [Density Function Generator](https://misode.github.io/worldgen/density-function/) (misode): a browser editor for Minecraft density functions, for Java Edition 26.2 to 26.4.
+
+## Used in
+
+| Example | How it uses this | Source |
+| --- | --- | --- |
+| [Minecraft](../examples/minecraft/README.md) | Java Edition's overworld shape is a tree of data-driven density functions; `final_density` decides solid or air for each block, and surface rules, carvers and features follow as later steps | [Minecraft Wiki, Noise router](https://minecraft.wiki/w/Noise_router), [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation) |
+| [Terraria](../examples/terraria/README.md) | The contrast: the world is built by a fixed sequence of named explicit passes (Terrain, Tunnels, Small Holes, cave passes and many more), described from the 1.4.4.9 source code | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) |
+
+## Tutorials and further reading
+
+- `7` [Polygonising a scalar field](https://paulbourke.net/geometry/polygonise/) (Paul Bourke, 1994): marching cubes, the standard way to turn a density field into a triangle mesh, with lookup tables and example code.
+- `7` [Domain warping](https://iquilezles.org/articles/warp/) (Inigo Quilez): distorting a function's input with another function, the general form of turbulence.
+- `7` [Smooth minimum](https://iquilezles.org/articles/smin/) (Inigo Quilez): smooth unions that blend implicit shapes together.
