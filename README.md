@@ -47,6 +47,11 @@ zensical.toml       Website configuration, built by scripts/build_site.py
 | [Randomness and seeds](general/randomness.md) | Seeded generators, hashing by coordinates, determinism across platforms and versions, seeds as a feature |
 | [Noise](general/noise.md) | Value, Perlin, simplex and cellular noise, octaves, ridged noise, domain warping |
 | [Density functions](general/density-functions.md) | Generators that are a function of position, built as a graph of modules, and the passes that must look at neighbours |
+| [Cellular automata](general/cellular-automata.md) | Cave generation with the 4-5 rule, birth and survival rules, smoothing, falling sand, chunked worlds |
+| [Sampling and Voronoi](general/sampling.md) | Jittered grids, Poisson-disc sampling, blue noise, Voronoi cells, Delaunay triangles, Lloyd relaxation |
+| [Constraint solving](general/constraint-solving.md) | Wave Function Collapse, model synthesis, Wang tiles, answer set programming |
+| [Grammars](general/grammars.md) | L-systems, shape grammars for buildings, graph grammars for levels, Tracery |
+| [Showcase](general/showcase.md) | The most beautiful explainers, generators, videos, games and generative art on the web |
 | [Reading list](general/reading-list.md) | Books, interactive explainers, talks, papers and communities |
 
 ## Content types
@@ -69,6 +74,10 @@ How real games generate their content, step by step. Every claim names its evide
 | [Terraria](examples/terraria/README.md) | A finite side-view world built by a long, ordered list of generation passes |
 | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
 | [The Binding of Isaac](examples/the-binding-of-isaac/README.md) | Floors grown room by room on a small grid, with hand-made rooms placed afterwards |
+| [Spelunky](examples/spelunky/README.md) | A solution path through a 4×4 grid of rooms, hand-made templates with random chunks, and daily seeds |
+| [No Man's Sky](examples/no-mans-sky/README.md) | A universe from one seed, planets generated on demand, and how updates regenerated it |
+| [Dwarf Fortress](examples/dwarf-fortress/README.md) | A world from fields, erosion and rivers, then centuries of simulated history |
+| [Cube World](examples/cube-world/README.md) | Voxel worlds of regions and zones, from the developer's posts and reverse engineering |
 
 To add an example, copy [`examples/_template`](examples/_template/README.md).
 

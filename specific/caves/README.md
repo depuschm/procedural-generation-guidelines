@@ -34,6 +34,12 @@ Minecraft Java Edition has used noise caves since 1.18 as part of its base terra
 
 Cellular automata and walkers work on a grid and look at neighbours, so they are explicit methods. A cellular automaton starts from random walls (about 45 percent) and repeatedly makes each cell more like its neighbours, which leaves smooth cave shapes but often isolated pockets. A random walk carves a path cell by cell, so everything it opens is connected. Worm carvers, often called "Perlin worms", move a sphere along a path that noise steers, and carve a long tunnel where it passes. Minecraft's carver caves work this way ([Zucconi, The World Generation of Minecraft](https://www.alanzucconi.com/2022/06/05/minecraft-world-generation/)).
 
+<div class="demo" data-demo="cellular-automata" data-step="4" data-steps="1-7" markdown>
+
+[Interactive demo: caves from cellular automata, steps 1 to 7](../../demos/cellular-automata.html#step=4&steps=1-7)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

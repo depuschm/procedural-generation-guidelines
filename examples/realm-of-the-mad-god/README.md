@@ -47,6 +47,12 @@ Mapgen2 works backwards from what the game needed. Players had to be able to wal
 
 In short, the game kept the parts that encode gameplay, the island, the elevation that rises to the centre, the rivers and the moisture, and replaced the rest with its own biomes, vegetation and monsters. Amit says the game "doesn't use most of the features of this map generator" ([Polygonal Map Generation for Games](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/)).
 
+<div class="demo" data-demo="sampling-and-voronoi" data-step="8" data-steps="6-8" markdown>
+
+[Interactive demo: relaxed points, the dual graph and a small island in the style of mapgen2, steps 6 to 8](../../demos/sampling-and-voronoi.html#step=8&steps=6-8)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

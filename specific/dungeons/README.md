@@ -40,6 +40,14 @@ Growth is random, so the generator checks the result: the right number of rooms,
 
 Other generators build more of the guarantees into the layout itself. [Spelunky](https://tinysubversions.com/spelunkyGen/) first draws a solution path through a 4×4 grid and gives every room on it the exits the path needs. [Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/) and [Enter the Gungeon](https://www.boristhebrave.com/2019/07/28/dungeon-generation-in-enter-the-gungeon/) start from a graph of the level and then lay it out in space. [Dead Cells](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) fixes the world layout by hand and fills a graph for each level with hand-made rooms.
 
+Rooms and mazes grows the corridors instead of choosing them: it scatters rooms that don't overlap, fills every gap between them with a maze, joins all regions through a spanning tree of doors with a few extra doors for loops, and fills the dead ends back in ([Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/)).
+
+<div class="demo" data-demo="rooms-and-mazes" data-step="6" data-steps="2-7" markdown>
+
+[Interactive demo: rooms and mazes, steps 2 to 7](../../demos/rooms-and-mazes.html#step=6&steps=2-7)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
@@ -95,7 +103,7 @@ Other generators build more of the guarantees into the layout itself. [Spelunky]
 | Example | How it generates this content | Source |
 | --- | --- | --- |
 | [The Binding of Isaac](../../examples/the-binding-of-isaac/README.md) | Grows a floor breadth-first on a 9×8 grid, retries until it passes its checks, puts the boss in the last dead end and fills rooms from hand-made pools | [Boris the Brave, Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) |
-| Spelunky | Draws a solution path through a 4×4 grid of rooms, then picks a hand-made template for each room by its exits and adds random tiles and obstacle blocks | [Kazemi, Spelunky Generator Lessons](https://tinysubversions.com/spelunkyGen/) |
+| [Spelunky](../../examples/spelunky/README.md) | Draws a solution path through a 4×4 grid of rooms, then picks a hand-made template for each room by its exits and adds random tiles and obstacle blocks | [Kazemi, Spelunky Generator Lessons](https://tinysubversions.com/spelunkyGen/) |
 | Dead Cells | Fixes the world layout by hand, then fills a concept graph for each level with hand-made rooms that match it, trying another room when one doesn't fit | [Bénard, Dead Cells](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) |
 | Enter the Gungeon | Picks a hand-made flow (a graph of rooms), lays it out with hand-made rooms, and backtracks up to 3 times when a layout fails | [Boris the Brave, Enter the Gungeon](https://www.boristhebrave.com/2019/07/28/dungeon-generation-in-enter-the-gungeon/) |
 | Unexplored | Builds cycles with graph rewriting rules on a 5×5 grid of nodes, then expands the grid into a tile map | [Boris the Brave, Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/) |

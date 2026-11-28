@@ -8,3 +8,7 @@ How real games generate their content. Each page describes one game's generator 
 - [Terraria](terraria/README.md): a finite side-view world built by a long, ordered list of generation passes.
 - [Realm of the Mad God](realm-of-the-mad-god/README.md): island maps from Voronoi polygons, and the line of map generators that followed them.
 - [The Binding of Isaac](the-binding-of-isaac/README.md): floors grown room by room on a small grid, with hand-made rooms placed afterwards.
+- [Spelunky](spelunky/README.md): a solution path through a 4×4 grid of rooms, hand-made room templates with random chunks, and daily seeds.
+- [No Man's Sky](no-mans-sky/README.md): a universe from one seed, with planets generated on demand from noise and voxels, and how updates regenerated it.
+- [Dwarf Fortress](dwarf-fortress/README.md): a world built from fields, erosion and rivers, then centuries of simulated history and legends.
+- [Cube World](cube-world/README.md): voxel worlds of regions and zones, pieced together from the developer's posts and reverse engineering, with what isn't documented.
