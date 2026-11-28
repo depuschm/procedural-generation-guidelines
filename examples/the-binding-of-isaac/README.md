@@ -46,7 +46,9 @@ These steps describe the floor generator of the original game (2011), as Boris t
 | 11 | Some floors, chosen at random and in some challenge modes, are double size ("Curse of the Labyrinth"): 80% more normal rooms (at most 45), two boss rooms side by side, special rooms only on the 6 dead ends farthest away, rooms from all three difficulty pools, and extra rooms added in the way secret rooms are | Variant | Analysis | [Boris the Brave](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) |
 
 <div class="demo" data-demo="room-floors" data-step="9" markdown>
+
 [Interactive demo: a floor of rooms on a grid, step by step](../../demos/room-floors.html#step=9)
+
 </div>
 
 ## Versions

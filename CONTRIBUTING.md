@@ -140,14 +140,16 @@ To embed a demo in a page, put this where the reader needs it, usually right aft
 
 ```html
 <div class="demo" data-demo="terrain-pipeline" data-step="3" data-steps="2-4" markdown>
-[Interactive demo: terrain from one function, steps 2 to 4](../demos/terrain-pipeline.html#step=3&steps=2-4)
+
+[Interactive demo: a world from one function, steps 2 to 4](../demos/terrain-pipeline.html#step=3&steps=2-4)
+
 </div>
 ```
 
 - `data-demo` is the file name in `demos/` without `.html`.
 - `data-step` is the step it opens at, and `data-steps` limits the step buttons to a range. Both are optional. One demo can be embedded at different steps on different pages.
 - `data-seed` sets the seed, and `data-hash` adds any other settings, in the demo's own address format.
-- The link inside is what readers see without JavaScript, and what GitHub shows. Keep it pointing at the same demo and steps.
+- The link inside is what readers see without JavaScript, and what GitHub shows. Keep it pointing at the same demo and steps, and keep the blank lines around it: without them, GitHub shows the raw Markdown.
 
 The website turns the block into the live demo when the reader scrolls to it. A demo illustrates its sources and doesn't replace them: the page that embeds it still cites them.
 

@@ -25,13 +25,17 @@ Most room-based generators work in layers. First they decide the layout: which r
 The simplest layout is a small grid of same-sized rooms. In The Binding of Isaac, a floor grows outward from the start room, breadth-first. Each room looks at its four neighbours, and a neighbour becomes a room unless it is taken, it would touch more than one room, the room budget is spent, or a coin flip says no. Rooms that add no neighbour become dead ends. The demo below shows this growth with generic shapes.
 
 <div class="demo" data-demo="room-floors" data-step="2" data-steps="2-4" markdown>
+
 [Interactive demo: a floor of rooms grown on a grid, steps 2 to 4](../../demos/room-floors.html#step=2&steps=2-4)
+
 </div>
 
 Growth is random, so the generator checks the result: the right number of rooms, and a boss room that doesn't touch the start. A floor that fails is thrown away and grown again from an empty grid. Because the floor grew outward ring by ring, the last dead end found is one of the rooms farthest from the start, so it gets the boss without any path-finding.
 
 <div class="demo" data-demo="room-floors" data-step="5" data-steps="5-6" markdown>
+
 [Interactive demo: checking the floor and placing the boss room, steps 5 and 6](../../demos/room-floors.html#step=5&steps=5-6)
+
 </div>
 
 Other generators build more of the guarantees into the layout itself. [Spelunky](https://tinysubversions.com/spelunkyGen/) first draws a solution path through a 4×4 grid and gives every room on it the exits the path needs. [Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/) and [Enter the Gungeon](https://www.boristhebrave.com/2019/07/28/dungeon-generation-in-enter-the-gungeon/) start from a graph of the level and then lay it out in space. [Dead Cells](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) fixes the world layout by hand and fills a graph for each level with hand-made rooms.

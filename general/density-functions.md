@@ -17,7 +17,9 @@ Scope: implicit generators, where a function of position returns a value (a dens
 An implicit generator answers one question for any point: what is here? It takes coordinates, returns a value, and never looks at neighbouring points. Tippetts' article builds a whole block world this way. A gradient along the vertical axis gives "solid below, open above". A select module turns it into a sharp step at a threshold. Adding a fractal to the input coordinates before the gradient sees them (turbulence, or translating the domain) makes hills, and because the shift differs at every height, also overhangs and floating islands.
 
 <div class="demo" data-demo="terrain-pipeline" data-step="2" data-steps="1-4" markdown>
+
 [Interactive demo: a world from one function, steps 1 to 4, from a gradient to turbulence](../demos/terrain-pipeline.html#step=2&steps=1-4)
+
 </div>
 
 Each step is a module, and modules take other modules as inputs, so the generator is a graph. The modules fall into a few kinds: generators (gradient, noise fractals, spheres), modules that change the output (scale and offset, bias, clamp), modules that change the input coordinates (translate, scale or rotate the domain), combiners (add, multiply, minimum, maximum) and selectors (select, blend). [libnoise](https://libnoise.sourceforge.net/docs/group__modules.html) groups its modules the same way, [FastNoise2](https://github.com/Auburn/FastNoise2) builds them as a node graph, and Minecraft Java Edition stores its world shape as a tree of [density functions](https://minecraft.wiki/w/Density_function) in data packs.
@@ -25,7 +27,9 @@ Each step is a module, and modules take other modules as inputs, so the generato
 Noise is slow, and the cost grows with every module. Each octave of each fractal is one more noise sample at every point, in 3D for every block of a volume. A sub-graph that two modules read, such as the terrain function that both the ground and the caves use, runs twice unless it is cached. Slow noise is the first drawback Tippetts lists ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html)).
 
 <div class="demo" data-demo="terrain-pipeline" data-step="10" data-steps="10-11" markdown>
+
 [Interactive demo: a world from one function, steps 10 and 11, caching and the cost of noise](../demos/terrain-pipeline.html#step=10&steps=10-11)
+
 </div>
 
 Minecraft's set of functions changes between versions. Java Edition 26.3 (September 2026) replaced `y_clamped_gradient` with `gradient`, renamed `cache_once` to `cache`, removed `cache_2d`, `flat_cache` and `shifted_noise` (the `noise` function gained shift fields instead), and switched evaluation to single precision. Java Edition 26.4, in pre-release now, replaces `interpolated` with `upscale` and adds `domain_warp`. `range_choice` and `spline` remain ([Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function)).
@@ -33,7 +37,9 @@ Minecraft's set of functions changes between versions. Java Edition 26.3 (Septem
 Evaluating one point at a time has a price: the function cannot ask about its surroundings. Tippetts writes that grass and other living things, snow, ice and water need explicit methods, which analyse or simulate the environment: how much sunlight does a block get, is there water nearby, where does water flow? So the usual design is a pure function for the shape, followed by passes that look at neighbours. Minecraft works this way too: `final_density` places stone or air, then surface rules replace the top blocks, carvers cut caves, and features such as trees come in a later step ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation)).
 
 <div class="demo" data-demo="terrain-pipeline" data-step="12" data-steps="12-12" markdown>
+
 [Interactive demo: a world from one function, step 12, a pass that looks at neighbours](../demos/terrain-pipeline.html#step=12&steps=12-12)
+
 </div>
 
 ## Techniques

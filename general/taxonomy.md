@@ -49,13 +49,17 @@ Togelius et al. proposed five distinctions in 2011 ([taxonomy and survey](https:
 A layer and a position on each axis describe a generator well. Take the floors of The Binding of Isaac, as Boris the Brave reconstructs them from a decompilation and from answers by the developers: game space, generated during play, necessary, because the player must reach the boss, and generate-and-test. The floor is grown room by room at random, then checked: it must have the right number of rooms, and the boss room must not touch the start room. If it fails, the generator starts again ([Boris the Brave](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/)).
 
 <div class="demo" data-demo="room-floors" data-step="5" data-steps="1-5" markdown>
+
 [Interactive demo: rooms on a grid, steps 1 to 5, ending with the check and retry](../demos/room-floors.html#step=5&steps=1-5)
+
 </div>
 
 The terrain in Joshua Tippetts' cube-world article is constructive and implicit: one function that can be evaluated at any point, with a value that doesn't depend on the points around it. Turbulence shifts a simple gradient, and floating islands appear ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html)). Because no point waits for another, any part of the world can be generated in any order. The [density functions](density-functions.md) page explains the approach.
 
 <div class="demo" data-demo="terrain-pipeline" data-step="4" data-steps="1-4" markdown>
-[Interactive demo: terrain from one function, steps 1 to 4, ending with turbulence](../demos/terrain-pipeline.html#step=4&steps=1-4)
+
+[Interactive demo: a world from one function, steps 1 to 4, ending with turbulence](../demos/terrain-pipeline.html#step=4&steps=1-4)
+
 </div>
 
 ### How good it is: properties and measures

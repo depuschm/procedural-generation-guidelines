@@ -1,0 +1,108 @@
+<!-- rule-prefix: NOISE -->
+# Noise
+
+Scope: coherent noise, meaning smooth pseudo-random functions of position, and the usual ways of combining it: octaves (fBm), billow and ridged variants, and domain warping. The hashes that noise is built on are covered in [randomness](randomness.md). Turning noise into solid terrain and caves is covered in [density functions](density-functions.md), [terrain](../specific/terrain/README.md) and [caves](../specific/caves/README.md).
+
+## Adopted references
+
+- `9` [Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) (Amit Patel, Red Blob Games, 2015, last updated 2022): an interactive guide from one noise sample to a full map: frequency, octaves, redistribution, biomes from a second noise, ridged noise, terraces, wraparound and infinite maps. **Start here.**
+- `9` [Improving Noise](https://mrl.cs.nyu.edu/~perlin/paper445.pdf) (Ken Perlin, SIGGRAPH 2002) and its [Java reference implementation](https://mrl.cs.nyu.edu/~perlin/noise/): fixes the two defects of the original 1985 noise, second-order discontinuities across cell faces and clumping of gradients near the axes, with a new fade curve and a fixed set of 12 gradient directions.
+- `8` [Noise Hardware](https://userpages.cs.umbc.edu/olano/s2002c36/ch02.pdf) (Ken Perlin, SIGGRAPH 2002 course notes): Perlin's own description of simplex noise, which uses a grid of simplices (triangles in 2D, tetrahedra in 3D) instead of cubes.
+- `8` [Simplex noise demystified](https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf) (Stefan Gustavson, 2005): explains classic Perlin noise and then simplex noise step by step, and lists simplex noise's advantages: lower cost in higher dimensions, no noticeable directional artifacts, and a continuous gradient that is cheap to compute.
+- `8` [OpenSimplex2](https://github.com/KdotJPG/OpenSimplex2) (KdotJPG): reference implementations of OpenSimplex2 (also called OpenSimplex2F), which looks most like simplex noise and is about as fast, and OpenSimplex2S, which looks most like the 2014 OpenSimplex and which the author recommends for ridged noise. 2D to 4D, in C#, Java, GLSL, HLSL and Rust, mostly under CC0.
+- `8` [The Book of Shaders: Noise](https://thebookofshaders.com/11/), [Cellular noise](https://thebookofshaders.com/12/) and [Fractal Brownian Motion](https://thebookofshaders.com/13/) (Patricio Gonzalez Vivo and Jen Lowe): editable shader examples of value and gradient noise, Worley's cellular noise, and fBm with lacunarity and gain, turbulence and ridges.
+- `8` [fBM](https://iquilezles.org/articles/fbm/) (Inigo Quilez): what the octave count, lacunarity and gain mean, how the gain relates to the Hurst exponent (G = 2^−H), why G = 0.5 is the usual choice, and how fBm makes level of detail easy.
+- `8` [Domain warping](https://iquilezles.org/articles/warp/) (Inigo Quilez): distorting the input of a noise with other noises, as in f(p) = fbm(p + fbm(p + fbm(p))), for swirling, organic patterns.
+- `8` [3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) (Joshua Tippetts, Accidental Noise Library, 2011): builds a Minecraft-like world from one chain of noise modules: a gradient, a threshold, fBm turbulence, terrain types chosen by low-frequency noise, and caves from thresholded ridged noise. The terrain-pipeline demo on this page follows it.
+- `6` [libnoise glossary](https://libnoise.sourceforge.net/glossary/index.html) (Jason Bevins): short definitions of coherent noise, octave, frequency, lacunarity and persistence. Note that libnoise calls the sum of octaves "Perlin noise".
+
+## How it works
+
+Coherent noise returns similar values for nearby positions and unrelated values for distant ones. Most kinds hash the corners of a lattice and interpolate between them. Value noise interpolates random values and tends to look blocky. Gradient noise, of which Perlin noise is the best-known kind, gives each lattice point a random gradient instead, so its value is zero at every lattice point. Simplex noise and OpenSimplex2 place the gradients on a simplex grid, which costs less in higher dimensions and has fewer axis-aligned artifacts. Cellular (Worley) noise measures the distance to the nearest random feature points, which gives cell-like patterns.
+
+One noise layer has one feature size, set by its frequency. Fractal Brownian motion (fBm) adds several layers, called octaves: each octave multiplies the frequency by the lacunarity (usually 2) and the amplitude by the gain or persistence (usually 0.5). Taking the absolute value of each octave gives "billow" noise with rounded bumps and sharp creases; inverting those creases gives ridged noise, with sharp crests.
+
+Domain warping changes where a noise is sampled instead of what it returns: it offsets the input coordinates by another noise. The word "turbulence" means two different things in the sources. Perlin and *The Book of Shaders* use it for an fBm of absolute values, which is billow noise. Tippetts and the Accidental Noise Library use it for domain warping. In the demo, step 3 moves every point by a different random amount, and step 4 warps the height coordinate of a simple gradient with fBm instead, which bends the ground surface into hills, overhangs and floating islands.
+
+<div class="demo" data-demo="terrain-pipeline" data-step="4" data-steps="2-6" markdown>
+
+[Interactive demo: a world from one function, steps 2 to 6](../demos/terrain-pipeline.html#step=4&steps=2-6)
+
+</div>
+
+Ridged noise has its crests where the underlying noise crosses zero, so it forms thin lines in 2D and thin sheets or tubes in 3D. Thresholding it keeps only the region near the crests, which makes narrow, connected, winding tunnels. Step 8 of the demo carves caves this way, and step 9 makes them grow with depth.
+
+<div class="demo" data-demo="terrain-pipeline" data-step="8" data-steps="8-9" markdown>
+
+[Interactive demo: a world from one function, steps 8 and 9](../demos/terrain-pipeline.html#step=8&steps=8-9)
+
+</div>
+
+## Techniques
+
+| Technique | What it does | Good for | Source |
+| --- | --- | --- | --- |
+| Value noise | Interpolates random values stored at lattice points | Simple, soft variation where some blockiness is acceptable | [The Book of Shaders: Noise](https://thebookofshaders.com/11/) |
+| Gradient (Perlin) noise | Interpolates random gradients at lattice points; the 2002 version uses a smoother fade curve and 12 fixed gradients | The classic general-purpose noise, in 1D to 3D | [Perlin, Improving Noise](https://mrl.cs.nyu.edu/~perlin/paper445.pdf) |
+| Simplex noise | Sums the contributions of the N + 1 corners of the simplex that contains the point | Higher dimensions, fewer directional artifacts, cheap analytic gradient | [Gustavson, Simplex noise demystified](https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf) |
+| OpenSimplex2 (F and S) | Simplex-type gradient noise with revised lattices and gradient tables, free of patent claims as far as the author knows | A modern default for 2D to 4D noise; the S variant for ridged noise | [KdotJPG, OpenSimplex2](https://github.com/KdotJPG/OpenSimplex2) |
+| Cellular (Worley) noise | Returns the distance to the nearest (or second-nearest) random feature point, checking the neighbouring cells | Cell-like patterns, and regions of equal value (Voronoi diagrams) | [The Book of Shaders: Cellular noise](https://thebookofshaders.com/12/) |
+| Fractal Brownian motion (fBm) | Sums octaves of noise with frequency times lacunarity and amplitude times gain | Terrain, clouds and any natural-looking detail at several scales | [Quilez, fBM](https://iquilezles.org/articles/fbm/) |
+| Billow | Takes the absolute value of each octave before summing | Clouds and rocks | [libnoise, Billow](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Billow.html) |
+| Ridged multifractal | Takes the absolute value of each octave and inverts it, so creases become crests | Craggy mountains and marble; caves when thresholded | [libnoise, RidgedMulti](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1RidgedMulti.html), [Tippetts](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
+| Domain warping | Offsets the input coordinates by another noise before sampling | Swirls and organic shapes; overhangs when the vertical axis of a 3D density is warped | [Quilez, Domain warping](https://iquilezles.org/articles/warp/), [Tippetts](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
+| Analytic noise derivatives | Computes the gradient of the noise together with its value | Normals for lighting without extra samples, and modified fBm for terrain | [Quilez, Gradient noise derivatives](https://iquilezles.org/articles/gradientnoise/), [Quilez, Value noise derivatives](https://iquilezles.org/articles/morenoise/) |
+
+## Key rules
+
+### Choosing a noise
+
+- `7` **Prefer simplex-type noise, such as OpenSimplex2, over classic Perlin noise when axis-aligned artifacts would show.** Perlin noise's cubic grid is biased along the axes, which shows in octaves that line up, while simplex-type noise has no noticeable directional artifacts. ([Perlin, Improving Noise](https://mrl.cs.nyu.edu/~perlin/paper445.pdf), [Gustavson, Simplex noise demystified](https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf), [Red Blob Games, Octaves](https://www.redblobgames.com/maps/terrain-from-noise/#octaves), [Godot 4.7, FastNoiseLite](https://docs.godotengine.org/en/stable/classes/class_fastnoiselite.html))
+- `6` **If you use Perlin noise, use the 2002 improved version.** The original fade curve 3t² − 2t³ has a second derivative that isn't zero at cell faces, which shows on displaced surfaces; the improved version uses 6t⁵ − 15t⁴ + 10t³. ([Perlin, Improving Noise](https://mrl.cs.nyu.edu/~perlin/paper445.pdf), [Perlin, reference implementation](https://mrl.cs.nyu.edu/~perlin/noise/))
+- `6` **Place objects with Poisson-disc sampling or a jittered grid, not with high-frequency noise.** Red Blob Games recommends these over picking the peaks of high-frequency simplex or Perlin noise, for example to place trees. ([Red Blob Games, Trees](https://www.redblobgames.com/maps/terrain-from-noise/#trees))
+- `4` **Check the licence and patent status of the noise code you ship.** US patent 6,867,776 covered some 3D and higher uses of simplex noise until it expired on 2022-01-08, OpenSimplex was created in 2014 to avoid it, and OpenSimplex2 is mostly CC0. ([Google Patents, US6867776B2](https://patents.google.com/patent/US6867776B2/en), [Wikipedia, OpenSimplex noise](https://en.wikipedia.org/wiki/OpenSimplex_noise), [KdotJPG, OpenSimplex2](https://github.com/KdotJPG/OpenSimplex2))
+
+### Sampling
+
+- `9` **Sample noise at world coordinates multiplied by a frequency, never at raw pixel, cell or chunk-local indices.** Gradient noise is zero at every integer lattice point, the frequency (one over the wavelength) sets the feature size, and world coordinates make neighbouring chunks meet without seams. ([Gustavson, Simplex noise demystified](https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf), [Red Blob Games, Frequency](https://www.redblobgames.com/maps/terrain-from-noise/#frequency), [Red Blob Games, To infinity and beyond](https://www.redblobgames.com/maps/terrain-from-noise/#infinite))
+- `8` **Seed or offset each noise layer separately.** Elevation, moisture, caves and even the octaves of one fBm are correlated when they share a seed and an origin, so give each its own seed, or offset its coordinates by a large constant. ([Red Blob Games, Octaves](https://www.redblobgames.com/maps/terrain-from-noise/#octaves), [Red Blob Games, Demo](https://www.redblobgames.com/maps/terrain-from-noise/#demo), [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+- `7` **Choose the octave count for cost as well as for detail.** Every octave is one more noise evaluation per sample, and octaves whose wavelength is smaller than the sample spacing (a pixel, block or vertex) add cost but no visible detail, so reduce octaves with distance or level of detail. ([libnoise, Perlin module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Perlin.html), [Quilez, fBM](https://iquilezles.org/articles/fbm/))
+- `6` **Test the noise at the largest coordinates the game allows.** Far from the origin, lattice indices can overflow, as in Minecraft's Far Lands, and some hashes start to repeat, which SquirrelNoise version 5 fixed. ([Minecraft Wiki, Far Lands](https://minecraft.wiki/w/Far_Lands), [SquirrelNoise5](http://eiserloh.net/noise/SquirrelNoise5.hpp))
+
+### Combining and shaping
+
+- `6` **Normalise the result of combining octaves to the range you need.** The sum of octaves has a different range from one octave, and even one octave isn't guaranteed to stay within −1 to +1, so divide by the sum of amplitudes and clamp. ([Red Blob Games, Demo](https://www.redblobgames.com/maps/terrain-from-noise/#demo), [libnoise, Perlin module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Perlin.html))
+- `5` **Keep octaves from lining up.** Use a lacunarity slightly off 2, such as 1.99 or 2.01, or rotate each octave, so the peaks and zeros of the octaves don't coincide into regular patterns. ([Quilez, fBM](https://iquilezles.org/articles/fbm/), [Red Blob Games, Octaves](https://www.redblobgames.com/maps/terrain-from-noise/#octaves))
+- `5` **Use ridged noise for sharp crests and thin tunnels, and billow noise for rounded shapes.** Ridged noise is the usual base for craggy mountains and, thresholded, for caves; billow suits clouds and rocks. ([libnoise, RidgedMulti](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1RidgedMulti.html), [libnoise, Billow](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Billow.html), [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [Red Blob Games, Ridged noise](https://www.redblobgames.com/maps/terrain-from-noise/#ridged))
+- `5` **Warp the domain to break up the regular look of plain fBm.** Offsetting the input by another fBm gives organic, swirling shapes, and warping the vertical coordinate of a 3D density gives overhangs. ([Quilez, Domain warping](https://iquilezles.org/articles/warp/), [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html))
+- `4` **Compute noise derivatives analytically when you need gradients.** It is faster and more accurate than taking extra samples for finite differences. ([Quilez, Gradient noise derivatives](https://iquilezles.org/articles/gradientnoise/), [Quilez, Value noise derivatives](https://iquilezles.org/articles/morenoise/))
+
+## How to check
+
+- `7` [Jest snapshot testing](https://jestjs.io/docs/snapshot-testing): golden-seed snapshots of each noise layer catch an accidental change of noise type, seed or library version; see the golden-seed test in [randomness](randomness.md). Checks "Seed or offset each noise layer separately".
+- `5` [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) (Python) or [fast-check](https://fast-check.dev/) (JavaScript and TypeScript): property-based tests that sample each noise layer at generated positions, including very large ones, and assert that the output is finite and inside the normalised range, that sampling at integer indices isn't constant, and that two layers aren't identical. Checks "Normalise the result of combining octaves to the range you need", "Test the noise at the largest coordinates the game allows", "Sample noise at world coordinates multiplied by a frequency, never at raw pixel, cell or chunk-local indices" and "Seed or offset each noise layer separately".
+- `5` [Google Benchmark](https://github.com/google/benchmark) (C++): measures the cost per sample as octaves are added, to set an octave budget. Checks "Choose the octave count for cost as well as for detail".
+
+## Tools and libraries
+
+- `6` [FastNoiseLite](https://github.com/Auburn/FastNoiseLite) (Auburn): a portable, single-file library for C, C++, C#, Java, JavaScript and TypeScript, Rust, Go, GLSL, HLSL and other languages, with OpenSimplex2, OpenSimplex2S, cellular, Perlin and value noise, fractal modes and domain warp, under the MIT licence. Its [documentation](https://github.com/Auburn/FastNoiseLite/wiki/Documentation) lists the defaults: seed 1337, frequency 0.01, 3 octaves, lacunarity 2 and gain 0.5.
+- `6` [Godot FastNoiseLite](https://docs.godotengine.org/en/stable/classes/class_fastnoiselite.html) (Godot 4.7): FastNoiseLite built into the engine as a resource.
+- `6` [webgl-noise](https://github.com/stegu/webgl-noise) (Stefan Gustavson): GLSL simplex, classic Perlin and cellular noise in 2D to 4D, plus the tiling psrdnoise functions with derivatives, with no textures or lookup tables, under the MIT licence.
+- `5` [FastNoise2](https://github.com/Auburn/FastNoise2) (Auburn): a node-based C++ library that uses SIMD instructions, with a visual node editor and bindings for C#, Unreal Engine, Rust and Java, under the MIT licence.
+- `5` [Unity.Mathematics noise](https://docs.unity3d.com/Packages/com.unity.mathematics@1.3/api/Unity.Mathematics.noise.html) (Unity Mathematics 1.3.2): classic and periodic Perlin, simplex and cellular noise for C#.
+- `5` [libnoise](https://libnoise.sourceforge.net/) (Jason Bevins, 2003–2007): a C++ library of chainable noise modules, such as Perlin, RidgedMulti and Billow, with eight tutorials.
+- `5` [Accidental Noise Library](https://accidentalnoise.sourceforge.net/) (Joshua Tippetts): chainable implicit noise modules in 2D to 6D; its [source repository](https://github.com/JTippetts/accidental-noise-library) holds a header-only C++11 version.
+
+## Used in
+
+| Example | How it uses this | Source |
+| --- | --- | --- |
+| [Minecraft](../examples/minecraft/README.md) | Java Edition data-pack noises are sums of octaves with a first octave, an octave count and an amplitude per octave; according to the wiki, the 26.3 snapshots added normalisation fields and moved noise from double to single precision | [Minecraft Wiki, Noise](https://minecraft.wiki/w/Noise) |
+| [Minecraft](../examples/minecraft/README.md) | The Far Lands of Java Edition before Beta 1.8 came from integer overflow in the terrain noise far from the origin (Wiki) | [Minecraft Wiki, Far Lands](https://minecraft.wiki/w/Far_Lands) |
+
+## Tutorials and further reading
+
+- `8` [A cellular texture basis function](https://doi.org/10.1145/237170.237267) (Steven Worley, SIGGRAPH 1996): the original paper on cellular noise.
+- `6` [Gradient noise derivatives](https://iquilezles.org/articles/gradientnoise/) and [value noise derivatives](https://iquilezles.org/articles/morenoise/) (Inigo Quilez): computing the gradient together with the value, and using it to shape fBm terrain.
+- `5` [Noise and Turbulence](https://mrl.cs.nyu.edu/~perlin/doc/oscar.html) (Ken Perlin): Perlin's page on his 1997 Academy Award for procedural texture, with links to his noise tutorial and improved noise.
+- `5` [libnoise, RidgedMulti](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1RidgedMulti.html): how ridged-multifractal noise modifies each octave, after F. Kenton Musgrave.

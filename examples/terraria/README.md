@@ -46,10 +46,12 @@ The table groups the passes into phases, in the order they run in the 1.4.4.9 li
 
 Mods change the generator by editing the list itself. tModLoader passes the list of passes to each mod before generation starts. A mod finds a vanilla pass by its name, inserts its own pass before or after it, or disables a pass: disabling "Planting Trees", for example, gives a world without trees ([tModLoader, ModSystem](https://docs.tmodloader.net/docs/stable/class_mod_system.html)). Inside a pass, code can read any tile, for example to place ore only next to snow ([tModLoader wiki](https://github.com/tModLoader/tModLoader/wiki/World-Generation)).
 
-Many passes depend on the tiles around a position, not only on the position itself. Jungle grass is added to the caves that earlier passes dug, floating sand is allowed to fall, liquids are settled, and dirt walls are removed from the openings of surface caves ([Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation)). Each of these needs to know which tiles are next to which. The demo below ends with this kind of pass: step 8 computes the terrain one point at a time, and step 9 adds a second pass that looks at each tile's neighbours to place grass, dirt and water.
+Many passes depend on the tiles around a position, not only on the position itself. Jungle grass is added to the caves that earlier passes dug, floating sand is allowed to fall, liquids are settled, and dirt walls are removed from the openings of surface caves ([Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation)). Each of these needs to know which tiles are next to which. The demo below ends with this kind of pass: step 11 computes the terrain one point at a time, and step 12 adds a second pass that looks at each tile's neighbours to let light in, flood caves with water and place grass, dirt and sand.
 
-<div class="demo" data-demo="terrain-pipeline" data-step="9" data-steps="8-9" markdown>
-[Interactive demo: terrain from one function, steps 8 and 9, with a second pass that looks at neighbours](../../demos/terrain-pipeline.html#step=9&steps=8-9)
+<div class="demo" data-demo="terrain-pipeline" data-step="12" data-steps="11-12" markdown>
+
+[Interactive demo: a world from one function, steps 11 and 12, with a second pass that looks at neighbours](../../demos/terrain-pipeline.html#step=12&steps=11-12)
+
 </div>
 
 ## Pass-based and implicit generation
