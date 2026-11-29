@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mazes from random walks, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 600px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); align-items: flex-start; }
+  .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .controls .row input[type="range"] { flex: 1 1 auto; min-width: 60px; }
+  select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .side p.fine { color: var(--muted); font-size: .8rem; margin-top: 6px; }
+  table.stats { border-collapse: collapse; width: 100%; font-size: .8rem; font-variant-numeric: tabular-nums; }
+  table.stats th { text-align: right; font-weight: 600; color: var(--muted); padding: 2px 0 2px 6px; border-bottom: 1px solid var(--border); }
+  table.stats td { text-align: right; padding: 2px 0 2px 6px; border-bottom: 1px solid var(--border); }
+  table.stats th:first-child, table.stats td:first-child { text-align: left; padding-left: 0; }
+  .ckey .ctl { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: .84rem; color: var(--muted); flex: 0 1 auto; min-width: 0; }
+  .ckey .seg button { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .ckey select { font: inherit; font-size: .84rem; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); flex: 1 1 auto; min-width: 0; }
+  .ckey label > span:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Mazes from random walks, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Every maze on this page is the same kind of thing: a grid of cells with just enough walls knocked down that every cell can be reached, and no more.
+    What changes is the order in which the walls come down, and that order leaves a texture you can learn to recognise.
+    This page carves the same grid eight ways, a step at a time. Click through the steps, drag “Replay” to watch each one work, and change the seed.
+    The algorithms follow Jamis Buck's series of articles, summed up in
+    <a href="https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap">Maze Generation: Algorithm Recap</a>.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="600" height="456" role="img" aria-label="Generated maze"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this maze</button>
+  </div>
+
+  <div class="controls">
+    <label data-ctl><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label data-ctl id="playLabel"><span><span class="lx">Replay (steps 2 to 7)</span><span class="ls">Replay</span> <output id="playOut"></output></span>
+      <span class="row"><input type="range" id="play" min="0" max="100" step="1" aria-label="Replay"><button class="btn" id="run" type="button">▶ Play</button></span>
+    </label>
+    <label data-ctl><span><span class="lx">Grid size, in cells</span><span class="ls">Grid</span> <output id="sizeOut"></output></span>
+      <input type="range" id="size" min="0" max="5" step="1">
+    </label>
+    <div class="ctl" data-ctl id="variantCtl"><span><span class="lx">Algorithm of step 7</span><span class="ls">Algorithm</span></span>
+      <div class="seg" role="group" aria-label="Algorithm of step 7">
+        <button type="button" data-variant="binary" aria-pressed="true">Binary tree</button>
+        <button type="button" data-variant="sidewinder" aria-pressed="false">Sidewinder</button>
+      </div>
+    </div>
+    <label data-ctl><span><span class="lx">Bias of the binary tree: it carves towards the</span><span class="ls">Bias</span></span>
+      <select id="bias">
+        <option value="nw">north or west</option>
+        <option value="ne">north or east</option>
+        <option value="sw">south or west</option>
+        <option value="se">south or east</option>
+      </select>
+    </label>
+    <label data-ctl><span><span class="lx">Growing tree (step 8): picks the newest cell</span><span class="ls">Picks the newest</span> <output id="newestOut"></output></span>
+      <input type="range" id="newest" min="0" max="100" step="5">
+    </label>
+    <label data-ctl class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (visited cells, the walk, sets, the frontier)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Things to try.</strong> At step 2, press Play and watch the walk find the last few cells: on the default grid it usually spends more than half of its steps on the last tenth of them.
+    At step 3, tick “Show the inside” to see the arrows that remember which way each cell was last left, and how a walk that bites its own tail loses the loop.
+    At step 7, switch between the two algorithms and look along the top row and the left column. Then compare everything at step 8 with “Show the inside” ticked:
+    each maze is shaded by how far a cell is from the top left corner, which makes the long rivers of the backtracker and the diagonal grain of the binary tree easy to see.
+  </div>
+
+  <h2 data-full-only>Same algorithm, twelve seeds</h2>
+  <p class="lede" data-full-only>One maze can be a fluke, and twelve show the texture. Each algorithm leaves the same fingerprints whatever the seed. Click a maze to open it.</p>
+  <div class="controls" data-full-only style="margin-top:0">
+    <label><span>Algorithm in the gallery</span>
+      <select id="gallerySel"></select>
+    </label>
+  </div>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: Jamis Buck, <a href="https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap" target="_blank" rel="noopener">Maze Generation: Algorithm Recap</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="mazes.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. The algorithms are the ones Jamis Buck describes in his series on maze generation (2010 and 2011):
+      <a href="https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap">Algorithm Recap</a>,
+      <a href="https://weblog.jamisbuck.org/2011/1/17/maze-generation-aldous-broder-algorithm">Aldous-Broder</a>,
+      <a href="https://weblog.jamisbuck.org/2011/1/20/maze-generation-wilson-s-algorithm">Wilson's</a>,
+      <a href="https://weblog.jamisbuck.org/2010/12/27/maze-generation-recursive-backtracking">recursive backtracking</a>,
+      <a href="https://weblog.jamisbuck.org/2011/1/10/maze-generation-prim-s-algorithm">Prim's</a>,
+      <a href="https://weblog.jamisbuck.org/2011/1/3/maze-generation-kruskal-s-algorithm">Kruskal's</a>,
+      <a href="https://weblog.jamisbuck.org/2011/2/1/maze-generation-binary-tree-algorithm">binary tree</a>,
+      <a href="https://weblog.jamisbuck.org/2011/2/3/maze-generation-sidewinder-algorithm">sidewinder</a> and
+      <a href="https://weblog.jamisbuck.org/2011/1/27/maze-generation-growing-tree-algorithm">growing tree</a>.
+      Nothing is copied from them: this page is a new implementation with plain shapes.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified: the series covers eleven algorithms, and Eller's, recursive division and hunt-and-kill are left out here.
+      The recursive backtracker starts in the top left corner, as his program does, and keeps its own stack instead of calling itself; the other growing algorithms start on a random cell.
+      Prim's is the version from his article, which picks a random frontier cell and then a random neighbour inside the maze. The growing tree with random picks is close to it but not the same,
+      so both are shown at step 8; of his nine ways to pick a cell, only “newest”, “random”, a mix of the two and “oldest” are here.
+      Kruskal's merges sets with a union-find structure, where his program links trees, and draws every edge from the bag, including the ones after the last merge.
+      The sidewinder ends a run on a fair coin, as in his program, and the binary tree always visits the rows from the top, whatever its bias.
+      That Aldous-Broder and Wilson's pick every maze with equal probability is taken from the articles, and is not tested here.
+      The numbers at step 8 (dead ends, corridor length, longest route, steps) are this page's own measurements: the articles describe the textures in words.
+      “Replay” moves in hundredths of a run, so on large grids it skips events; choose a small grid to follow every move. The mazes have no entrance or exit.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact maze.
+      See also the sibling demos, <a href="rooms-and-mazes.html">Rooms and mazes</a>, which fills the gaps between rooms with a growing-tree maze,
+      <a href="cellular-automata.html">Caves from cellular automata</a> and <a href="room-floors.html">Rooms on a grid</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => fmt(n) + " " + word + (n === 1 ? "" : "s");
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const pct = (a, b) => (b ? Math.round(a / b * 100) : 0) + "%";
+
+// Every algorithm has its own stream of random numbers, so they don't disturb each other.
+function stream(seed, name) {
+  const rand = mulberry32(hashString(seed + "/" + name));
+  rand.int = n => Math.floor(rand() * n);
+  return rand;
+}
+
+// ---------------------------------------------------------------------------
+// The grid. Cells are numbered row by row. Each cell keeps four bits, one for each
+// side on which the wall has been knocked down: north, east, south, west.
+// ---------------------------------------------------------------------------
+const N_ = 0, E_ = 1, S_ = 2, W_ = 3;
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+const DIRNAME = ["north", "east", "south", "west"];
+const SIZES = [8, 12, 16, 24, 32, 48];                      // columns; there are three rows for every four columns
+const nbCache = new Map();
+function neighbours(cols, rows) {                           // NB[cell * 4 + direction] = the cell on that side, or -1
+  let NB = nbCache.get(cols);
+  if (NB) return NB;
+  NB = new Int16Array(cols * rows * 4);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) for (let d = 0; d < 4; d++) {
+    const nx = x + DX[d], ny = y + DY[d];
+    NB[(y * cols + x) * 4 + d] = nx < 0 || ny < 0 || nx >= cols || ny >= rows ? -1 : ny * cols + nx;
+  }
+  nbCache.set(cols, NB);
+  return NB;
+}
+
+const ALGOS = {
+  ab: { name: "Aldous-Broder", unit: "move" },
+  wilson: { name: "Wilson's", unit: "walk step" },
+  backtrack: { name: "Recursive backtracker", unit: "move" },
+  prim: { name: "Prim's", unit: "pick" },
+  kruskal: { name: "Kruskal's", unit: "edge" },
+  binary: { name: "Binary tree", unit: "cell" },
+  sidewinder: { name: "Sidewinder", unit: "cell" },
+  grow: { name: "Growing tree, mixed", unit: "pick" },
+  oldest: { name: "Growing tree, oldest", unit: "pick" },
+};
+const ORDER = ["ab", "wilson", "backtrack", "prim", "kruskal", "binary", "sidewinder", "grow", "oldest"];
+
+// Events are packed into one number each: two cells, a direction and a small flag.
+// Replaying the first k events gives the state after k of them, which is what "Replay" shows.
+const pack = (a, b, d, f) => a | (b << 12) | (d << 24) | (f << 26);
+const evA = e => e & 4095, evB = e => (e >> 12) & 4095, evD = e => (e >> 24) & 3, evF = e => (e >> 26) & 7;
+
+const genCache = new Map();
+function generate(algo, P) {
+  const cols = P.size, rows = cols * 3 / 4, n = cols * rows;
+  const key = [algo, P.seed, cols, algo === "binary" ? P.bias : "", algo === "grow" ? P.newest : ""].join("|");
+  let M = genCache.get(key);
+  if (M) return M;
+  const t0 = performance.now();
+  const NB = neighbours(cols, rows), rand = stream(P.seed, algo);
+  const open = new Uint8Array(n), ev = [];
+  const carve = (a, d) => { open[a] |= 1 << d; open[NB[a * 4 + d]] |= 1 << ((d + 2) & 3); };
+  const dirs = [0, 1, 2, 3];
+  const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = rand.int(i + 1), t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
+  const extra = {};
+
+  if (algo === "ab") {
+    // Aldous-Broder: walk to a random neighbour; carve only when the neighbour is new.
+    const seen = new Uint8Array(n);
+    let c = rand.int(n), left = n - 1;
+    seen[c] = 1; ev.push(pack(c, 0, 0, 2));
+    const ninety = Math.ceil((n - 1) * 0.9);
+    while (left > 0) {
+      shuffle(dirs);
+      let d = 0, b = -1;
+      for (d of dirs) { b = NB[c * 4 + d]; if (b >= 0) break; }
+      const fresh = !seen[b];
+      if (fresh) { carve(c, d); seen[b] = 1; left--; if (n - 1 - left === ninety) extra.ninetyAt = ev.length; }
+      ev.push(pack(c, b, d, fresh ? 1 : 0));
+      c = b;
+    }
+  } else if (algo === "wilson") {
+    // Wilson's: walk from a cell outside the maze until the maze is hit, remembering only the way each
+    // cell was last left. Following those exits from the start gives the walk without its loops.
+    const inn = new Uint8Array(n), exit = new Int8Array(n);
+    let c = rand.int(n), left = n - 1, walks = 0;
+    inn[c] = 1; ev.push(pack(c, 0, 0, 2));
+    while (left > 0) {
+      let s;
+      do { s = rand.int(n); } while (inn[s]);
+      ev.push(pack(s, 0, 0, 3));
+      c = s;
+      const from = ev.length;
+      for (;;) {
+        shuffle(dirs);
+        let d = 0, b = -1;
+        for (d of dirs) { b = NB[c * 4 + d]; if (b >= 0) break; }
+        exit[c] = d;
+        ev.push(pack(c, b, d, 0));
+        if (inn[b]) break;
+        c = b;
+      }
+      if (walks++ === 0) extra.firstWalk = ev.length - from;
+      for (c = s; !inn[c]; c = NB[c * 4 + exit[c]]) { inn[c] = 1; left--; carve(c, exit[c]); }
+      ev.push(pack(s, 0, 0, 1));
+    }
+    extra.walks = walks;
+  } else if (algo === "backtrack") {
+    // Recursive backtracker, with the recursion written out as a stack. Each cell shuffles its
+    // four directions once and works through them, also after the walk has come back to it.
+    const seen = new Uint8Array(n), stack = [{ c: 0, ds: shuffle([0, 1, 2, 3]), i: 0 }];
+    seen[0] = 1; ev.push(pack(0, 0, 0, 2));
+    let deepest = 1;
+    while (stack.length) {
+      const top = stack[stack.length - 1];
+      let moved = false;
+      while (top.i < 4) {
+        const d = top.ds[top.i++], b = NB[top.c * 4 + d];
+        if (b < 0 || seen[b]) continue;
+        carve(top.c, d); seen[b] = 1;
+        ev.push(pack(top.c, b, d, 0));
+        stack.push({ c: b, ds: shuffle([0, 1, 2, 3]), i: 0 });
+        deepest = Math.max(deepest, stack.length);
+        moved = true;
+        break;
+      }
+      if (!moved) { ev.push(pack(top.c, 0, 0, 1)); stack.pop(); }
+    }
+    extra.deepest = deepest;
+  } else if (algo === "prim") {
+    // Prim's, randomized: a random frontier cell joins a random neighbour that is already in the maze.
+    const inn = new Uint8Array(n), frontier = [];           // 0 outside, 1 in the maze, 2 on the frontier
+    const mark = c => {
+      inn[c] = 1;
+      for (let d = 0; d < 4; d++) { const b = NB[c * 4 + d]; if (b >= 0 && inn[b] === 0) { inn[b] = 2; frontier.push(b); } }
+    };
+    const s = rand.int(n);
+    mark(s); ev.push(pack(s, 0, 0, 2));
+    let widest = frontier.length;
+    while (frontier.length) {
+      const i = rand.int(frontier.length), c = frontier[i];
+      frontier[i] = frontier[frontier.length - 1]; frontier.pop();
+      const ins = [];
+      for (let d = 0; d < 4; d++) { const b = NB[c * 4 + d]; if (b >= 0 && inn[b] === 1) ins.push(d); }
+      const d = ins[rand.int(ins.length)];
+      carve(c, d);
+      ev.push(pack(c, NB[c * 4 + d], d, 0));
+      mark(c);
+      widest = Math.max(widest, frontier.length);
+    }
+    extra.widest = widest;
+  } else if (algo === "kruskal") {
+    // Kruskal's, randomized: every wall between two cells goes in a bag; they come out in random order.
+    const edges = [];
+    for (let c = 0; c < n; c++) {
+      if (NB[c * 4 + N_] >= 0) edges.push(c * 4 + N_);
+      if (NB[c * 4 + W_] >= 0) edges.push(c * 4 + W_);
+    }
+    shuffle(edges);
+    const parent = new Int32Array(n).map((_, i) => i), size = new Int32Array(n).fill(1);
+    const find = c => { while (parent[c] !== c) { parent[c] = parent[parent[c]]; c = parent[c]; } return c; };
+    let joins = 0;
+    while (edges.length) {
+      const e = edges.pop(), a = e >> 2, d = e & 3, b = NB[e];
+      let ra = find(a), rb = find(b);
+      if (ra !== rb) {
+        if (size[ra] < size[rb]) { const t = ra; ra = rb; rb = t; }
+        parent[rb] = ra; size[ra] += size[rb];
+        carve(a, d);
+        if (++joins === n - 1) extra.lastJoin = ev.length + 1;
+      }
+      ev.push(pack(a, b, d, ra !== rb ? 1 : 0));
+    }
+  } else if (algo === "binary") {
+    // Binary tree: every cell carves towards one of two fixed sides, where the grid allows it.
+    const vd = P.bias[0] === "n" ? N_ : S_, hd = P.bias[1] === "w" ? W_ : E_;
+    for (let c = 0; c < n; c++) {
+      const opts = [];
+      if (NB[c * 4 + vd] >= 0) opts.push(vd);
+      if (NB[c * 4 + hd] >= 0) opts.push(hd);
+      if (!opts.length) { ev.push(pack(c, 0, 0, 1)); continue; }
+      const d = opts[rand.int(opts.length)];
+      carve(c, d);
+      ev.push(pack(c, NB[c * 4 + d], d, opts.length === 1 ? 2 : 0));
+    }
+  } else if (algo === "sidewinder") {
+    // Sidewinder: carve east along the row; when a run ends, one random cell of the run carves north.
+    for (let y = 0; y < rows; y++) {
+      let runStart = 0;
+      for (let x = 0; x < cols; x++) {
+        const c = y * cols + x;
+        if (y > 0 && (x + 1 === cols || rand.int(2) === 0)) {
+          const up = y * cols + runStart + rand.int(x - runStart + 1);
+          carve(up, N_);
+          ev.push(pack(c, up, N_, 1));
+          runStart = x + 1;
+        } else if (x + 1 < cols) {
+          carve(c, E_);
+          ev.push(pack(c, c + 1, E_, 0));
+        } else ev.push(pack(c, 0, 0, 2));
+      }
+    }
+  } else {
+    // Growing tree: pick a cell from the list of active cells; carve to an unvisited neighbour if it
+    // has one, otherwise take it off the list. How the cell is picked decides the texture.
+    const seen = new Uint8Array(n), list = [rand.int(n)];
+    seen[list[0]] = 1; ev.push(pack(list[0], 0, 0, 2));
+    while (list.length) {
+      const i = algo === "oldest" ? 0 : rand() * 100 < P.newest ? list.length - 1 : rand.int(list.length);
+      const c = list[i];
+      shuffle(dirs);
+      let found = false;
+      for (const d of dirs) {
+        const b = NB[c * 4 + d];
+        if (b < 0 || seen[b]) continue;
+        carve(c, d); seen[b] = 1; list.push(b);
+        ev.push(pack(c, b, d, 0));
+        found = true;
+        break;
+      }
+      if (!found) { list.splice(i, 1); ev.push(pack(c, 0, 0, 1)); }
+    }
+  }
+
+  M = { algo, cols, rows, n, NB, open, events: Int32Array.from(ev), extra, views: new Map() };
+  M.work = algo === "ab" ? ev.length - 1 : algo === "wilson" ? ev.length - 1 - 2 * extra.walks : algo === "backtrack" || algo === "prim" || algo === "grow" || algo === "oldest" ? ev.length - 1 : ev.length;
+  M.stats = measure(M);
+  M.ms = performance.now() - t0;
+  if (genCache.size > 150) genCache.clear();
+  genCache.set(key, M);
+  return M;
+}
+
+// Numbers that describe a finished maze.
+function measure(M) {
+  const { n, NB, open } = M;
+  let dead = 0, junctions = 0, passages = 0;
+  const exits = [0, 0, 0, 0];                               // dead ends, by the side their one opening is on
+  for (let c = 0; c < n; c++) {
+    const o = open[c], deg = (o & 1) + ((o >> 1) & 1) + ((o >> 2) & 1) + ((o >> 3) & 1);
+    passages += deg;
+    if (deg === 1) { dead++; exits[Math.log2(o)]++; }
+    else if (deg > 2) junctions++;
+  }
+  passages /= 2;
+  // Distances by flood fill: from the top left corner (for shading), and twice more for the longest route.
+  const flood = from => {
+    const dist = new Int32Array(n).fill(-1), queue = new Int32Array(n);
+    let head = 0, tail = 0, last = from;
+    dist[from] = 0; queue[tail++] = from;
+    while (head < tail) {
+      const c = queue[head++]; last = c;
+      for (let d = 0; d < 4; d++) if (open[c] & (1 << d)) { const b = NB[c * 4 + d]; if (dist[b] < 0) { dist[b] = dist[c] + 1; queue[tail++] = b; } }
+    }
+    return { dist, last, reached: tail };
+  };
+  const a = flood(0), b = flood(a.last), far = flood(b.last);
+  return {
+    dead, junctions, passages, exits, dist: a.dist, far: a.dist[a.last],
+    tree: passages === n - 1 && a.reached === n,            // a spanning tree: n - 1 passages and every cell reached
+    corridor: (n - 1) / Math.max(1, dead + junctions - 1),  // passages per stretch between dead ends and junctions
+    longest: far.dist[far.last] + 1,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Grid", "A grid of cells with every wall up",
+   "Start with a grid of cells and put a wall on every side of every cell. Making a maze means knocking walls down until every cell can be reached, without ever closing a loop. That set of passages is a spanning tree of the grid: there is exactly one route between any two cells, and a grid of n cells needs exactly n − 1 passages. Every algorithm on this page builds a spanning tree. They differ in which one they end up with."],
+  ["Random walk", "Aldous-Broder: carve along a random walk",
+   "Stand on any cell and step to a random neighbour, again and again. Whenever the step lands on a cell that has not been visited before, knock down the wall that was just crossed. Stop when every cell has been visited. The walk picks every possible maze with the same probability, but it has no sense of direction, so most of its steps land on cells it has already seen. Press Play and watch how long the last few cells take."],
+  ["Wilson's", "Wilson's: random walks with their loops cut out",
+   "Put one random cell in the maze. Start from a random cell outside it and walk at random until the walk touches the maze, remembering for each cell only the direction it was last left by. Following those directions from the start gives the walk without its loops: that path joins the maze, and the rest is forgotten. Repeat until no cell is left outside. This is uniform too, and only the first walks are slow, because every new branch makes the maze easier to hit."],
+  ["Backtracker", "Recursive backtracker: long, winding corridors",
+   "Start in a corner, carve into a random neighbour that has not been visited, and continue from there. When every neighbour has been visited, back up along the path until a cell with an unvisited neighbour turns up, and carry on from it. The maze is finished when the walk has backed up all the way to the start. Because it always runs as far as it can before turning back, it makes long, winding corridors and few dead ends."],
+  ["Prim's", "Randomized Prim's: grow from a frontier",
+   "Put one random cell in the maze. The frontier is every cell outside the maze that touches it. Pick a frontier cell at random, join it to a random neighbour that is already in the maze, and its own outside neighbours join the frontier. Stop when the frontier is empty. The maze spreads outward from one point, and because any frontier cell may be next, it is full of short dead ends."],
+  ["Kruskal's", "Randomized Kruskal's: merge sets",
+   "Give every cell a set of its own, and put every wall between two cells in a bag. Draw the walls from the bag in random order. If the cells on the two sides are in different sets, knock the wall down and merge the sets. If they are in the same set, a passage there would close a loop, so the wall stays. The maze grows in many places at once, and like Prim's it ends up with many short dead ends."],
+  ["Bias", "Binary tree and sidewinder: fast, with a visible bias",
+   "The binary tree algorithm visits each cell once and carves north or west, at random. It needs no memory at all, but two sides of the maze become one unbroken corridor, and the passages lean along a diagonal. The sidewinder works through each row: it carves east on the flip of a coin, and when it stops, one random cell of the run it has just made carves north. Only the top row is a single corridor, yet the way north is still never blocked for long."],
+  ["Compare", "Compare the textures",
+   "The same seed and the same grid, under nine generators. All nine mazes are spanning trees with the same number of passages, yet they look different, and two numbers say how: the share of cells that are dead ends, and the mean length of a corridor, counted from one dead end or junction to the next. The last two are the growing tree, which keeps a list of active cells: always picking the newest gives the backtracker, picking at random comes close to Prim's, and the slider mixes the two."],
+];
+const S = { GRID: 0, AB: 1, WILSON: 2, BACKTRACK: 3, PRIM: 4, KRUSKAL: 5, BIAS: 6, COMPARE: 7 };
+const STEP_ALGO = [null, "ab", "wilson", "backtrack", "prim", "kruskal", null, null];
+const algoOfStep = (s, P) => s === S.BIAS ? P.variant : STEP_ALGO[s];
+const isReplay = s => s >= S.AB && s <= S.BIAS;
+
+const DEFAULTS = { seed: "hedge", step: 8, size: 24, play: 100, variant: "binary", bias: "nw", newest: 50, inside: false, gallery: "auto" };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// The view after k events: which walls are down, and what each cell means to the algorithm right now.
+// kind: 0 not visited, 1 in the maze, 2 frontier, 3 walked over and forgotten, 4 on the current walk, 5 in the current run
+// ---------------------------------------------------------------------------
+function viewAt(M, k) {
+  const total = M.events.length;
+  k = clamp(k, 0, total);
+  if (k === total && M.views.has("end")) return M.views.get("end");
+  const { n, NB, cols, algo, events } = M;
+  const V = {
+    k, n: total, done: k === total, open: new Uint8Array(n), kind: new Uint8Array(n), tint: new Float32Array(n).fill(-1), region: new Int32Array(n).fill(-1),
+    arrow: new Int8Array(n).fill(-1), head: -1, line: null, edge: null, last: null, carved: 0, visited: 0, I: {},
+  };
+  const carve = (a, d) => { V.open[a] |= 1 << d; V.open[NB[a * 4 + d]] |= 1 << ((d + 2) & 3); V.carved++; };
+  const I = V.I;
+
+  if (algo === "ab") {
+    const visits = new Int32Array(n), trail = [];
+    let wasted = 0, most = 0;
+    for (let i = 0; i < k; i++) {
+      const e = events[i], f = evF(e), c = f === 2 ? evA(e) : evB(e);
+      if (f === 1) carve(evA(e), evD(e)); else if (f === 0) wasted++;
+      V.kind[c] = 1; V.head = c; visits[c]++;
+      trail.push(c); if (trail.length > 24) trail.shift();
+    }
+    for (let c = 0; c < n; c++) most = Math.max(most, visits[c]);
+    for (let c = 0; c < n; c++) if (visits[c]) V.tint[c] = most > 1 ? Math.sqrt((visits[c] - 1) / (most - 1)) : 0;
+    V.hue = "heat"; V.line = trail; I.wasted = wasted; I.most = most; I.moves = Math.max(0, k - 1);
+  } else if (algo === "wilson") {
+    const exit = new Int8Array(n).fill(-1), walkOf = new Int32Array(n).fill(-1);
+    let touched = [], start = -1, walks = 0, steps = 0, all = 0, added = 0;
+    for (let i = 0; i < k; i++) {
+      const e = events[i], f = evF(e), a = evA(e);
+      if (f === 2) { V.kind[a] = 1; walkOf[a] = 0; }
+      else if (f === 3) { start = a; V.head = a; touched = [a]; steps = 0; }
+      else if (f === 0) { const b = evB(e); if (exit[a] < 0 && a !== start) touched.push(a); exit[a] = evD(e); V.head = b; steps++; all++; }
+      else {
+        walks++; added = 0;
+        for (let c = start; !V.kind[c]; c = NB[c * 4 + exit[c]]) { V.kind[c] = 1; walkOf[c] = walks; carve(c, exit[c]); added++; }
+        for (const c of touched) exit[c] = -1;
+        I.lastSteps = steps; I.lastAdded = added; I.lastTouched = touched.length;
+        touched = []; start = -1; V.head = -1;
+      }
+    }
+    for (let c = 0; c < n; c++) if (walkOf[c] >= 0) V.region[c] = walkOf[c];
+    if (start >= 0) {                                       // in the middle of a walk
+      const path = [start];
+      for (let c = start; c !== V.head;) { c = NB[c * 4 + exit[c]]; path.push(c); }
+      if (exit[V.head] >= 0 && !V.kind[V.head] && !touched.includes(V.head)) touched.push(V.head);
+      for (const c of touched) { V.kind[c] = 3; V.arrow[c] = exit[c]; }
+      if (!V.kind[V.head]) { V.kind[V.head] = 3; V.arrow[V.head] = -1; }
+      for (const c of path) if (V.kind[c] !== 1) V.kind[c] = 4;
+      V.line = path; I.path = path.length; I.steps = steps;
+      I.forgotten = touched.filter(c => V.kind[c] === 3).length;
+    }
+    I.walks = walks; I.all = all; I.walking = start >= 0;
+  } else if (algo === "backtrack" || algo === "grow" || algo === "oldest") {
+    const list = [];
+    let order = 0, backs = 0;
+    for (let i = 0; i < k; i++) {
+      const e = events[i], f = evF(e), a = evA(e);
+      if (f === 2) { V.kind[a] = 1; list.push(a); V.tint[a] = order++; V.head = a; }
+      else if (f === 0) { const b = evB(e); carve(a, evD(e)); V.kind[b] = 1; list.push(b); V.tint[b] = order++; V.head = b; }
+      else { backs++; if (algo === "backtrack") { list.pop(); V.head = list.length ? list[list.length - 1] : -1; } else list.splice(list.indexOf(a), 1); }
+    }
+    for (let c = 0; c < n; c++) if (V.tint[c] >= 0) V.tint[c] /= Math.max(1, n - 1);
+    if (algo === "backtrack") V.line = list;
+    I.stack = list.length; I.backs = backs;
+  } else if (algo === "prim") {
+    let order = 0;
+    for (let i = 0; i < k; i++) {
+      const e = events[i], a = evA(e);
+      if (evF(e) === 0) carve(a, evD(e));
+      V.kind[a] = 1; V.tint[a] = order++ / Math.max(1, n - 1); V.head = a;
+    }
+    let frontier = 0;
+    for (let c = 0; c < n; c++) {
+      if (V.kind[c]) continue;
+      for (let d = 0; d < 4; d++) { const b = NB[c * 4 + d]; if (b >= 0 && V.kind[b] === 1) { V.kind[c] = 2; frontier++; break; } }
+    }
+    I.frontier = frontier;
+  } else if (algo === "kruskal") {
+    const parent = new Int32Array(n).map((_, i) => i), size = new Int32Array(n).fill(1);
+    const find = c => { while (parent[c] !== c) c = parent[c]; return c; };
+    let joined = 0, largest = 1;
+    for (let i = 0; i < k; i++) {
+      const e = events[i], a = evA(e), b = evB(e);
+      if (evF(e)) {
+        let ra = find(a), rb = find(b);
+        if (size[ra] < size[rb] || (size[ra] === size[rb] && rb < ra)) { const t = ra; ra = rb; rb = t; }
+        parent[rb] = ra; size[ra] += size[rb]; largest = Math.max(largest, size[ra]);
+        carve(a, evD(e)); joined++;
+      }
+      V.edge = { a, b, ok: !!evF(e) };
+    }
+    let singles = 0;
+    for (let c = 0; c < n; c++) { const r = find(c); if (size[r] > 1) { V.kind[c] = 1; V.region[c] = r; } else singles++; }
+    I.joined = joined; I.thrown = k - joined; I.sets = n - joined; I.singles = singles; I.largest = largest;
+  } else if (algo === "binary") {
+    let forced = 0, free = 0;
+    for (let i = 0; i < k; i++) {
+      const e = events[i], f = evF(e), a = evA(e);
+      V.kind[a] = 1; V.head = a;
+      if (f === 1) continue;
+      carve(a, evD(e)); V.arrow[a] = evD(e);
+      if (f === 2) forced++; else free++;
+    }
+    I.forced = forced; I.free = free;
+  } else if (algo === "sidewinder") {
+    let runStart = 0, runs = 0, longest = 0;
+    for (let i = 0; i < k; i++) {
+      const e = events[i], f = evF(e), a = evA(e);
+      if (a % cols === 0) runStart = a;
+      V.kind[a] = 1; V.head = a;
+      if (f === 0) carve(a, E_);
+      else if (f === 1) {
+        carve(evB(e), N_); V.arrow[evB(e)] = N_;
+        for (let c = runStart; c <= a; c++) V.region[c] = runs;
+        runs++; longest = Math.max(longest, a - runStart + 1); runStart = a + 1;
+      } else runStart = a + 1;
+    }
+    if (k > 0 && k < total && evF(events[k - 1]) === 0) for (let c = runStart; c <= V.head; c++) V.kind[c] = 5;
+    I.runs = runs; I.longest = longest; I.run = k > 0 && evF(events[k - 1]) === 0 ? V.head - runStart + 1 : 0;
+  }
+  if (k > 0) V.last = events[k - 1];
+  for (let c = 0; c < n; c++) if (V.kind[c] === 1) V.visited++;
+  if (V.done) { V.head = -1; V.edge = null; if (algo !== "ab") V.line = null; M.views.set("end", V); }
+  return V;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: plain squares and lines.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", out: "#b9b09d", outWall: "#a59c88", floor: "#fbf8f1", wall: "#2f2a22", text: "#4f555e", ink: "#1f2328",
+    current: "#d9480f", line: "#2b6cb0", walk: "#bcd6f2", forgot: "#d6cfc0", frontier: "#f0a59c", run: "#f7cf9a", stack: "#e8590c",
+    reject: "#c4473d", arrow: "rgba(31,35,40,.62)", dot: "#6b6457", regionS: 62, regionL: 74, heat: [28, 88], order: [205, 62],
+  },
+  dark: {
+    bg: "#1a1c22", out: "#31353f", outWall: "#434956", floor: "#cbbfa7", wall: "#0d0e11", text: "#b4bbc5", ink: "#14161a",
+    current: "#ff7a2f", line: "#1d5fa8", walk: "#8fb4dc", forgot: "#857d6f", frontier: "#d9827a", run: "#e6b36f", stack: "#c2410c",
+    reject: "#f0766c", arrow: "rgba(13,14,17,.7)", dot: "#8b93a1", regionS: 46, regionL: 62, heat: [26, 80], order: [205, 52],
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+// Set and branch colours: step round the colour wheel by the golden angle, so neighbours in the numbering differ clearly.
+const regionColour = (r, pal) => "hsl(" + Math.round((r * 137.508 + 95) % 360) + " " + pal.regionS + "% " + (pal.regionL + (r % 3 - 1) * 5) + "%)";
+// A shade between the floor colour (t = 0) and a strong tint (t = 1).
+const shade = (t, pal, which) => { const [h, s] = pal[which], dark = pal === PALETTES.dark; return "hsl(" + h + " " + s + "% " + Math.round((dark ? 78 : 93) - t * (dark ? 44 : 45)) + "%)"; };
+
+const QUIET = [true, false, true, true, true, false];                           // kinds of cell that are not part of the maze yet
+// One maze, with its top left corner at (ox, oy) and cells of `cell` pixels.
+function drawMaze(ctx, ox, oy, cell, M, V, pal, opt) {
+  const { cols, rows, n } = M, mini = opt.mini, inside = opt.inside;
+  const w = mini || cell < 10 ? 1 : cell >= 36 ? 4 : cell >= 18 ? 3 : 2, h = w >> 1;
+  const px = c => ox + (c % cols) * cell, py = c => oy + Math.floor(c / cols) * cell;
+  const mx = c => px(c) + cell / 2, my = c => py(c) + cell / 2;
+
+  for (let c = 0; c < n; c++) {
+    const k = V.kind[c];
+    let colour = pal.floor;
+    if (k === 0) colour = pal.out;
+    else if (k === 2) colour = pal.frontier;
+    else if (k === 3) colour = inside ? pal.forgot : pal.out;
+    else if (k === 4) colour = pal.walk;
+    else if (k === 5) colour = pal.run;
+    else if (opt.dist) colour = shade(opt.dist[c] / Math.max(1, opt.far), pal, "order");
+    else if (inside && V.region[c] >= 0) colour = regionColour(V.region[c], pal);
+    else if (inside && V.tint[c] >= 0) colour = shade(V.tint[c], pal, V.hue === "heat" ? "heat" : "order");
+    ctx.fillStyle = colour;
+    ctx.fillRect(px(c), py(c), cell, cell);
+  }
+
+  // Walls: the east and south side of every cell, then the outer edge. A wall between two cells that
+  // nothing has touched yet is drawn faintly, so the part that has been carved stands out.
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.fillStyle = pass ? pal.wall : pal.outWall;
+    for (let c = 0; c < n; c++) {
+      const x = c % cols, y = Math.floor(c / cols), o = V.open[c], quiet = QUIET[V.kind[c]];
+      if (!(o & 2) && x + 1 < cols) {
+        if ((quiet && QUIET[V.kind[c + 1]]) === !pass) ctx.fillRect(px(c) + cell - h, py(c) - h, w, cell + w);
+      }
+      if (!(o & 4) && y + 1 < rows) {
+        if ((quiet && QUIET[V.kind[c + cols]]) === !pass) ctx.fillRect(px(c) - h, py(c) + cell - h, cell + w, w);
+      }
+    }
+  }
+  ctx.fillStyle = pal.wall;
+  ctx.fillRect(ox - h, oy - h, cols * cell + w, w); ctx.fillRect(ox - h, oy + rows * cell - h, cols * cell + w, w);
+  ctx.fillRect(ox - h, oy - h, w, rows * cell + w); ctx.fillRect(ox + cols * cell - h, oy - h, w, rows * cell + w);
+  if (mini) return;
+
+  // Step 1, inside: the grid as a graph. A dot for every cell, a line for every wall that could become a passage.
+  if (opt.graph) {
+    ctx.strokeStyle = pal.dot; ctx.lineWidth = Math.max(1, cell * 0.05); ctx.globalAlpha = 0.55; ctx.beginPath();
+    for (let c = 0; c < n; c++) {
+      if (c % cols + 1 < cols) { ctx.moveTo(mx(c), my(c)); ctx.lineTo(mx(c + 1), my(c)); }
+      if (c + cols < n) { ctx.moveTo(mx(c), my(c)); ctx.lineTo(mx(c), my(c + cols)); }
+    }
+    ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = pal.dot;
+    for (let c = 0; c < n; c++) { ctx.beginPath(); ctx.arc(mx(c), my(c), Math.max(1.5, cell * 0.13), 0, Math.PI * 2); ctx.fill(); }
+  }
+
+  // The walk, the way back or the trail, as a line through the cell centres.
+  const showLine = V.line && V.line.length > 1 && (M.algo === "wilson" || inside);
+  if (showLine) {
+    ctx.strokeStyle = M.algo === "wilson" ? pal.line : pal.stack; ctx.lineWidth = Math.max(1.5, cell * (M.algo === "wilson" ? 0.2 : 0.14));
+    ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.globalAlpha = M.algo === "wilson" ? 1 : 0.75;
+    ctx.beginPath();
+    V.line.forEach((c, i) => { if (i) ctx.lineTo(mx(c), my(c)); else ctx.moveTo(mx(c), my(c)); });
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  if (M.algo === "wilson" && V.line) {                      // where the walk started
+    ctx.fillStyle = pal.line; ctx.beginPath(); ctx.arc(mx(V.line[0]), my(V.line[0]), Math.max(2, cell * 0.2), 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Arrows: the way a cell was last left (Wilson's), or the way it carved (binary tree, sidewinder).
+  if (inside && cell >= 10) {
+    const r = cell * 0.2;
+    for (let c = 0; c < n; c++) {
+      const d = V.arrow[c];
+      if (d < 0 || c === V.head) continue;
+      if (M.algo === "wilson" && V.kind[c] === 4 && showLine) {       // on the line: a small arrow head in white
+        ctx.fillStyle = "#fff";
+      } else ctx.fillStyle = pal.arrow;
+      const cx = mx(c) + DX[d] * r * 0.25, cy = my(c) + DY[d] * r * 0.25;
+      ctx.beginPath();
+      ctx.moveTo(cx + DX[d] * r, cy + DY[d] * r);
+      ctx.lineTo(cx - DX[d] * r * 0.7 + DY[d] * r * 0.85, cy - DY[d] * r * 0.7 + DX[d] * r * 0.85);
+      ctx.lineTo(cx - DX[d] * r * 0.7 - DY[d] * r * 0.85, cy - DY[d] * r * 0.7 - DX[d] * r * 0.85);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+
+  // Kruskal's: the wall that was drawn from the bag last.
+  if (V.edge) {
+    const { a, b, ok } = V.edge;
+    ctx.strokeStyle = ok ? pal.current : pal.reject; ctx.lineWidth = Math.max(2, cell * 0.2); ctx.lineCap = "round";
+    if (!ok) ctx.setLineDash([Math.max(2, cell * 0.16), Math.max(3, cell * 0.3)]);
+    ctx.beginPath(); ctx.moveTo(mx(a), my(a)); ctx.lineTo(mx(b), my(b)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = ok ? pal.current : pal.reject;
+    for (const c of [a, b]) { ctx.beginPath(); ctx.arc(mx(c), my(c), Math.max(2, cell * 0.17), 0, Math.PI * 2); ctx.fill(); }
+  }
+
+  // The cell the algorithm is on.
+  if (V.head >= 0) {
+    ctx.fillStyle = pal.current; ctx.beginPath(); ctx.arc(mx(V.head), my(V.head), Math.max(2.5, cell * 0.3), 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+const VIEW_W = 600, VIEW_H = 456, PAD = 12;
+function eventCount(M, P) { return Math.round(P.play / 100 * M.events.length); }
+
+function draw(canvas, P) {
+  const pal = palette(), s = P.step, inside = P.inside;
+  canvas.width = VIEW_W; canvas.height = VIEW_H;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+  if (s === S.COMPARE) {                                    // nine small mazes
+    const list = ORDER.map(id => generate(id, P));
+    const pw = VIEW_W / 3, ph = VIEW_H / 3, M0 = list[0];
+    const cell = Math.max(2, Math.floor(Math.min((pw - 16) / M0.cols, (ph - 26) / M0.rows)));
+    list.forEach((M, i) => {
+      const x0 = (i % 3) * pw, y0 = Math.floor(i / 3) * ph, ox = Math.round(x0 + (pw - M.cols * cell) / 2), oy = Math.round(y0 + 6);
+      drawMaze(ctx, ox, oy, cell, M, viewAt(M, M.events.length), pal, { mini: cell < 6, inside: false, dist: inside ? M.stats.dist : null, far: M.stats.far });
+      ctx.font = "600 11px system-ui, sans-serif"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = pal.text;
+      const ty = Math.round(y0 + 6 + M.rows * cell + 14);
+      ctx.textAlign = "left"; ctx.fillText(panelName(M.algo, P), ox, ty);
+      ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(pct(M.stats.dead, M.n) + " · " + M.stats.corridor.toFixed(1), ox + M.cols * cell, ty);
+    });
+    return { list };
+  }
+
+  const algo = algoOfStep(s, P) || "backtrack", M = generate(algo, P);
+  const V = viewAt(M, s === S.GRID ? 0 : eventCount(M, P));
+  drawMaze(ctx, PAD, PAD, (VIEW_W - 2 * PAD) / M.cols, M, V, pal, { mini: false, inside, graph: s === S.GRID && inside });
+  return { M, V };
+}
+const panelName = (id, P) => id === "grow" ? "Growing tree " + P.newest + "/" + (100 - P.newest) : id === "oldest" ? "Growing tree, oldest" : ALGOS[id].name;
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the algorithm's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(kind, text) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  const base = c => { ctx.fillStyle = c; ctx.fillRect(0, 0, 44, 44); };
+  const dot = (c, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(22, 22, r, 0, Math.PI * 2); ctx.fill(); };
+  const bar = (c, dashed) => { ctx.strokeStyle = c; ctx.lineWidth = 8; ctx.lineCap = "round"; if (dashed) ctx.setLineDash([3, 11]); ctx.beginPath(); ctx.moveTo(8, 22); ctx.lineTo(36, 22); ctx.stroke(); };
+  if (kind === "out") { base(pal.out); ctx.strokeStyle = pal.outWall; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 40, 40); }
+  else if (kind === "in") { base(pal.floor); ctx.strokeStyle = pal.wall; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(44, 3); ctx.moveTo(3, 0); ctx.lineTo(3, 44); ctx.stroke(); }
+  else if (kind === "head") { base(pal.floor); dot(pal.current, 13); }
+  else if (kind === "frontier" || kind === "run" || kind === "forgot" || kind === "walk") base(pal[kind]);
+  else if (kind === "path") { base(pal.walk); bar(pal.line); }
+  else if (kind === "stack") { base(pal.floor); bar(pal.stack); }
+  else if (kind === "join") { base(pal.floor); bar(pal.current); }
+  else if (kind === "reject") { base(pal.floor); bar(pal.reject, true); }
+  else if (kind === "sets") { base(regionColour(1, pal)); ctx.fillStyle = regionColour(2, pal); ctx.fillRect(22, 0, 22, 22); ctx.fillStyle = regionColour(3, pal); ctx.fillRect(0, 22, 22, 22); ctx.fillStyle = regionColour(5, pal); ctx.fillRect(22, 22, 22, 22); }
+  else if (kind === "heat" || kind === "order") { for (let i = 0; i < 44; i++) { ctx.fillStyle = shade(i / 43, pal, kind); ctx.fillRect(i, 0, 1, 44); } }
+  else if (kind === "arrow") { base(pal.floor); ctx.fillStyle = pal.arrow; ctx.beginPath(); ctx.moveTo(22, 8); ctx.lineTo(35, 32); ctx.lineTo(9, 32); ctx.closePath(); ctx.fill(); }
+  else if (kind === "graph") { base(pal.out); ctx.strokeStyle = pal.dot; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(44, 22); ctx.stroke(); dot(pal.dot, 8); }
+  li.append(cv, el("span", text));
+  return li;
+}
+
+function statsTable(list, P) {
+  const table = el("table", null, "stats"), head = el("tr");
+  for (const t of ["Algorithm", "Dead ends", "Corridor", "Longest", "Steps"]) head.append(el("th", t));
+  table.append(head);
+  for (const M of list) {
+    const tr = el("tr");
+    tr.append(el("td", panelName(M.algo, P)), el("td", pct(M.stats.dead, M.n)), el("td", M.stats.corridor.toFixed(1)), el("td", fmt(M.stats.longest)), el("td", fmt(M.work)));
+    table.append(tr);
+  }
+  return table;
+}
+
+function renderSide(R) {
+  const box = $("side"), s = state.step, inside = state.inside, { M, V } = R;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const add = (...items) => { for (let i = 0; i < items.length; i += 2) lg.append(legendItem(items[i], items[i + 1])); };
+  if (s === S.GRID) { add("out", "Cell, walled in"); if (inside) add("graph", "Possible passage"); }
+  else if (s === S.COMPARE) { add("in", "Wall and floor"); if (inside) add("order", "Near → far from top left"); }
+  else {
+    add("out", s === S.KRUSKAL ? "A set of one" : s === S.BIAS ? "Not reached yet" : "Not visited", "in", s === S.KRUSKAL ? "Joined" : "In the maze");
+    if (s !== S.KRUSKAL) add("head", s === S.PRIM ? "Added last" : "Current cell");
+    if (s === S.AB && inside) add("heat", "Visited once → often", "stack", "Last 24 moves");
+    if (s === S.WILSON) { add("path", "Current walk"); if (inside) add("forgot", "Loop, forgotten", "arrow", "Last exit", "sets", "One per walk"); }
+    if (s === S.BACKTRACK && inside) add("stack", "Way back", "order", "Carved early → late");
+    if (s === S.PRIM) { add("frontier", "Frontier"); if (inside) add("order", "Added early → late"); }
+    if (s === S.KRUSKAL) { add("join", "Wall removed", "reject", "Wall kept"); if (inside) add("sets", "One per set"); }
+    if (s === S.BIAS && state.variant === "sidewinder") { add("run", "Current run"); if (inside) add("sets", "One per run", "arrow", "Carved north"); }
+    if (s === S.BIAS && state.variant === "binary" && inside) add("arrow", "Carved this way");
+  }
+  box.append(lg);
+
+  if (s === S.COMPARE) {
+    box.append(el("h3", "Numbers"));
+    box.append(statsTable(R.list, state));
+    box.append(el("p", "Dead ends: the share of cells with one opening. Corridor: the mean number of passages from one dead end or junction to the next. Longest: the cells on the longest route in the maze. Steps: the moves, picks or draws the algorithm made.", "fine"));
+    if (inside) box.append(el("p", "Inside: every maze is shaded by the number of steps from its top left cell.", "fine"));
+    else box.append(el("p", "Tick “Show the inside” to shade each maze by the distance from its top left cell.", "fine"));
+    return;
+  }
+
+  const n = M.n, I = V.I, cellName = c => "(" + (c % M.cols) + ", " + Math.floor(c / M.cols) + ")";
+  box.append(el("h3", "Inside"));
+  const p = text => box.append(el("p", text, "num"));
+  if (s === S.GRID) {
+    const walls = M.cols * (M.rows - 1) + M.rows * (M.cols - 1);
+    p(M.cols + " × " + M.rows + " = " + fmt(n) + " cells, with " + fmt(walls) + " walls between two cells.");
+    p("A maze knocks down exactly " + fmt(n - 1) + " of them and leaves " + fmt(walls - n + 1) + " standing. One fewer, and some cell is cut off; one more, and there is a loop.");
+    if (inside) p("The dots are the cells and the lines the walls that could become passages. That is a graph, and a maze is a tree in it that reaches every dot.");
+    else p("Tick “Show the inside” to see the grid as a graph of cells and possible passages.");
+    return;
+  }
+  const ev = V.last, done = V.done;
+  p((done ? "Finished: " : "") + "event " + fmt(V.k) + " of " + fmt(V.n) + ". Passages carved: " + fmt(V.carved) + " of " + fmt(n - 1) + ".");
+  if (s === S.AB) {
+    p("Moves: " + fmt(I.moves) + ". Onto a new cell: " + fmt(V.carved) + ". Onto a cell already visited, so wasted: " + fmt(I.wasted) + " (" + pct(I.wasted, I.moves) + ").");
+    if (ev && evF(ev) !== 2 && !done) p("Last move: " + DIRNAME[evD(ev)] + " to " + cellName(evB(ev)) + (evF(ev) ? ", a new cell: wall removed." : ", visited before: nothing carved."));
+    p("The most visited cell was stepped on " + plural(I.most, "time") + ".");
+    p("On this grid the first nine tenths of the passages took " + fmt(M.extra.ninetyAt) + " moves and the last tenth " + fmt(M.work - M.extra.ninetyAt) + " (" + pct(M.work - M.extra.ninetyAt, M.work) + " of all moves).");
+  } else if (s === S.WILSON) {
+    p("Walks finished: " + fmt(I.walks) + " of " + fmt(M.extra.walks) + ". Cells in the maze: " + fmt(V.visited) + " of " + fmt(n) + ". Walk steps so far: " + fmt(I.all) + ".");
+    if (I.walking) p("This walk: " + plural(I.steps, "step") + ". With the loops cut out it is " + plural(I.path, "cell") + " long; " + plural(I.forgotten, "cell") + " walked over and forgotten.");
+    else if (I.walks) p("The last walk took " + plural(I.lastSteps, "step") + ", touched " + plural(I.lastTouched, "cell") + " and added " + plural(I.lastAdded, "cell") + " to the maze.");
+    p("On this grid the first walk took " + fmt(M.extra.firstWalk) + " of all " + fmt(M.work) + " steps (" + pct(M.extra.firstWalk, M.work) + ").");
+  } else if (s === S.BACKTRACK) {
+    p("Way back (the stack): " + plural(I.stack, "cell") + ". Times it backed up one cell: " + fmt(I.backs) + ".");
+    if (ev && !done) p(evF(ev) === 0 ? "Carved " + DIRNAME[evD(ev)] + " into " + cellName(evB(ev)) + "." : evF(ev) === 1 ? "No unvisited neighbour at " + cellName(evA(ev)) + ": backed up." : "Starts in the top left corner.");
+    p("On this grid the stack was at most " + fmt(M.extra.deepest) + " cells deep, which is " + pct(M.extra.deepest, n) + " of the maze.");
+  } else if (s === S.PRIM) {
+    p("In the maze: " + fmt(V.visited) + " of " + fmt(n) + ". On the frontier: " + fmt(I.frontier) + ". Out of reach for now: " + fmt(n - V.visited - I.frontier) + ".");
+    if (ev && !done) p(evF(ev) === 2 ? "Started at " + cellName(evA(ev)) + "." : "Added " + cellName(evA(ev)) + ", joined to its neighbour to the " + DIRNAME[evD(ev)] + ".");
+    p("On this grid the frontier was at most " + fmt(M.extra.widest) + " cells.");
+  } else if (s === S.KRUSKAL) {
+    p("Walls drawn from the bag: " + fmt(V.k) + ". Removed: " + fmt(I.joined) + ". Kept, because both sides were already in one set: " + fmt(I.thrown) + ".");
+    p("Sets left: " + fmt(I.sets) + ", of which " + fmt(I.singles) + " are single cells. Largest set: " + plural(I.largest, "cell") + ".");
+    if (ev && !done) p("Last wall: between " + cellName(evA(ev)) + " and " + cellName(evB(ev)) + (evF(ev) ? ", two sets: removed and merged." : ", same set: kept."));
+    p("On this grid the last merge came with wall " + fmt(M.extra.lastJoin) + " of " + fmt(V.n) + ". Every wall after it was kept.");
+  } else if (state.variant === "binary") {
+    p("Cells done: " + fmt(V.k) + " of " + fmt(n) + ". Free choices: " + fmt(I.free) + ". Forced, on an edge with one way to go: " + fmt(I.forced) + ". The corner has nowhere to carve.");
+    const x = M.stats.exits;
+    p("In the finished maze, dead ends open to the north: " + x[0] + ", east: " + x[1] + ", south: " + x[2] + ", west: " + x[3] + ". They can only open towards the bias, because every cell carves that way.");
+    p("Nothing is remembered between cells, so any part of an endless maze could be built on its own.");
+  } else {
+    p("Cells done: " + fmt(V.k) + " of " + fmt(n) + ". Runs closed: " + fmt(I.runs) + " (the top row is one run that never closes). Longest: " + plural(I.longest, "cell") + "." + (I.run ? " The open run is " + plural(I.run, "cell") + " long." : ""));
+    if (ev && !done) p(evF(ev) === 0 ? "Carved east from " + cellName(evA(ev)) + "." : evF(ev) === 1 ? "Run ended at " + cellName(evA(ev)) + "; " + cellName(evB(ev)) + " carved north." : "End of the top row.");
+    const x = M.stats.exits;
+    p("In the finished maze, dead ends open to the north: " + x[0] + ", east: " + x[1] + ", south: " + x[2] + ", west: " + x[3] + ". Each run has exactly one way north, so none opens only to the south.");
+  }
+  if (!inside) box.append(el("p", "Tick “Show the inside” to see the state the algorithm keeps.", "fine"));
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce mazes)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const pick = (k, list) => list.includes(q.get(k)) ? q.get(k) : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  const size = num("size", SIZES[0], SIZES[SIZES.length - 1]);
+  state.size = SIZES.reduce((best, v) => Math.abs(v - size) < Math.abs(best - size) ? v : best, SIZES[0]);
+  state.play = Math.round(num("play", 0, 100));
+  state.variant = pick("variant", ["binary", "sidewinder"]);
+  state.bias = pick("bias", ["nw", "ne", "sw", "se"]);
+  state.newest = Math.round(num("newest", 0, 100) / 5) * 5;
+  state.gallery = pick("gallery", ["auto"].concat(ORDER));
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, size: state.size, play: state.play, variant: state.variant, bias: state.bias,
+    newest: state.newest, inside: state.inside ? 1 : 0,
+  });
+  if (state.gallery !== "auto") q.set("gallery", state.gallery);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  try { history.replaceState(null, "", "#" + stateParams(false)); } catch (e) { /* some browsers limit how often the address may change */ }
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+  const sel = $("gallerySel");
+  sel.append(new Option("The algorithm of the current step", "auto"));
+  for (const id of ORDER) sel.append(new Option(ALGOS[id].name, id));
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "A maze knocks down just enough walls to reach every cell, and never closes a loop.",
+  "A random walk that removes a wall only when it steps onto a cell it has not seen before.",
+  "Each walk runs until it touches the maze, and joins it without its loops.",
+  "Carve as far as possible, then back up to the last cell that still has an unvisited neighbour.",
+  "A random cell of the frontier joins the maze, and its neighbours become frontier.",
+  "Walls are drawn in random order, and one comes down only if it joins two different sets.",
+  P => P.variant === "binary" ? "Every cell carves north or west, which leaves two long corridors and a diagonal grain."
+    : "Each row is cut into runs, and one cell of every run carves north.",
+  "One seed, nine generators: each maze shows its share of dead ends and its mean corridor length.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["inside", "size"], ["play", "inside"], ["play", "inside"], ["play", "inside"], ["play", "inside"], ["play", "inside"], ["variantCtl", "play"], ["newest", "inside"]];
+const CREDIT = ["Jamis Buck", "Maze Generation: Algorithm Recap"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const short = SHORT[state.step], cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + (typeof short === "function" ? short(state) : short));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("[data-ctl]"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, galleryKey = "", renderCount = 0, anim = 0;
+const galleryAlgo = () => state.gallery !== "auto" ? state.gallery : algoOfStep(state.step, state) || "backtrack";
+function drawGallery() {
+  const box = $("gallery"), algo = galleryAlgo(), pal = palette();
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed + ", " + ALGOS[algo].name);
+    const cv = document.createElement("canvas");
+    const M = generate(algo, { ...state, seed }), cell = Math.max(2, Math.floor(144 / M.cols));
+    cv.width = M.cols * cell + 8; cv.height = M.rows * cell + 8;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, cv.width, cv.height);
+    drawMaze(ctx, 4, 4, cell, M, viewAt(M, M.events.length), pal, { mini: true, inside: false, dist: state.inside ? M.stats.dist : null, far: M.stats.far });
+    const label = document.createElement("span");
+    label.textContent = seed + " · " + pct(M.stats.dead, M.n) + " dead";
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function stopAnim() { if (anim) { clearInterval(anim); anim = 0; } }
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const replay = isReplay(state.step);
+  if (!replay) stopAnim();
+  const R = draw(view, state), s = state.step;
+  renderSide(R);
+  const [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const rows = state.size * 3 / 4, cells = state.size * rows;
+  let shown, ms;
+  if (s === S.COMPARE) { shown = "nine finished mazes"; ms = R.list.reduce((t, M) => t + M.ms, 0); }
+  else { shown = s === S.GRID ? "no passages yet" : fmt(R.V.carved) + " of " + fmt(cells - 1) + " passages carved"; ms = R.M.ms; }
+  view.setAttribute("aria-label", "Maze on a grid of " + state.size + " by " + rows + " cells, step " + (s + 1) + ": " + title + ", seed " + state.seed + ", " + shown);
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const inRange = test => { for (let i = state.lo; i <= state.hi; i++) if (test(i)) return true; return false; };
+  $("playLabel").hidden = state.embed && !inRange(isReplay);
+  $("variantCtl").hidden = state.embed && !inRange(i => i === S.BIAS);
+  $("bias").closest("[data-ctl]").hidden = state.embed && !inRange(i => i >= S.BIAS);
+  $("newest").closest("[data-ctl]").hidden = state.embed && !inRange(i => i === S.COMPARE);
+  $("seed").value = state.seed;
+  $("size").value = SIZES.indexOf(state.size); $("sizeOut").textContent = state.size + " × " + rows;
+  $("play").value = state.play; $("playOut").textContent = state.play + "%";
+  $("play").disabled = !replay; $("run").disabled = !replay;
+  $("run").textContent = anim ? "❚❚ Pause" : "▶ Play";
+  $("run").setAttribute("aria-label", anim ? "Pause the replay" : "Play the replay from " + (state.play >= 100 ? "the start" : "here"));
+  document.querySelectorAll("[data-variant]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.variant === state.variant)));
+  $("bias").value = state.bias;
+  $("newest").value = state.newest; $("newestOut").textContent = state.newest + "%";
+  $("inside").checked = state.inside;
+  $("gallerySel").value = state.gallery;
+  $("budget").textContent = state.size + " × " + rows + " cells · " + fmt(cells - 1) + " passages make a maze";
+  $("summary").textContent = (s === S.COMPARE ? "nine mazes" : s === S.GRID ? "all walls up" : fmt(R.M.work) + " " + ALGOS[R.M.algo].unit + "s") + " · generated in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  if (!anim) writeHash();
+  if (!state.embed) {
+    const key = [state.seed, state.size, galleryAlgo(), state.bias, state.newest, state.inside, themeName()].join("|");
+    if (key !== galleryKey) { galleryKey = key; clearTimeout(galleryTimer); galleryTimer = setTimeout(drawGallery, 120); }
+  }
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["arbour", "bramble", "cloister", "ditch", "espalier", "fence", "garden", "hawthorn", "ivy", "juniper", "knot", "laurel", "minotaur", "nettle", "orchard", "privet", "quince", "rose", "spiral", "thread", "yew"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("size").addEventListener("input", e => { state.size = SIZES[parseInt(e.target.value, 10)]; update(); });
+  $("play").addEventListener("input", e => { stopAnim(); state.play = parseInt(e.target.value, 10); update(); });
+  $("newest").addEventListener("input", e => { state.newest = parseInt(e.target.value, 10); update(); });
+  $("bias").addEventListener("change", e => { state.bias = e.target.value; update(); });
+  $("gallerySel").addEventListener("change", e => { state.gallery = e.target.value; update(); });
+  document.querySelectorAll("[data-variant]").forEach(b => b.addEventListener("click", () => { state.variant = b.dataset.variant; update(); }));
+  // Play: the replay slider moves by itself. Every frame is an ordinary state, so pausing leaves a link that reproduces it.
+  $("run").addEventListener("click", e => {
+    e.preventDefault();
+    if (anim) { stopAnim(); update(); return; }
+    if (state.play >= 100) state.play = 0;
+    anim = setInterval(() => { state.play = Math.min(100, state.play + 1); if (state.play >= 100) stopAnim(); update(); }, 80);
+    update();
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this maze"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; stopAnim(); readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
