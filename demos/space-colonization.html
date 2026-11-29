@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trees that grow into empty space: the space colonization algorithm, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 666px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .controls .row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+  .ckey .row input[type="range"] { min-width: 60px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Trees that grow into empty space: the space colonization algorithm, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Most tree generators start at the trunk and decide how it branches. This one starts from the space the crown should fill:
+    points are scattered in an outline, branches grow towards the points near them, and each point is removed once a branch reaches it.
+    Branches end up competing for what is left, and the tree fills the outline without being told where to branch.
+    This page builds such a tree in two dimensions, a step at a time. Click through the steps, move the sliders and change the seed.
+    The method is from Adam Runions, Brendan Lane and Przemysław Prusinkiewicz,
+    <a href="https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf">Modeling Trees with a Space Colonization Algorithm</a> (2007), and the names used here are the paper's.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="666" height="450" role="img" aria-label="A tree grown by space colonization"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this tree</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="iterLabel"><span><span class="lx">Iteration (steps 2 to 5)</span><span class="ls">Iteration</span> <output id="iterOut"></output></span>
+      <span class="row"><input type="range" id="iter" min="0" max="300" step="1" aria-label="Iteration"><button class="btn" id="play" type="button">Play</button></span>
+    </label>
+    <label id="pointsLabel"><span class="lx">Attraction points, N</span><span class="ls">Points N</span> <output id="pointsOut"></output>
+      <input type="range" id="points" min="50" max="1500" step="50">
+    </label>
+    <label id="diLabel"><span class="lx">Radius of influence, d<sub>i</sub></span><span class="ls">Influence d<sub>i</sub></span> <output id="diOut"></output>
+      <input type="range" id="di" min="5" max="31" step="1">
+    </label>
+    <label id="dkLabel"><span class="lx">Kill distance, d<sub>k</sub></span><span class="ls">Kill d<sub>k</sub></span> <output id="dkOut"></output>
+      <input type="range" id="dk" min="1" max="20" step="1">
+    </label>
+    <label id="segLabel"><span class="lx">Segment length, D</span><span class="ls">Segment D</span> <output id="segOut"></output>
+      <input type="range" id="seg" min="3" max="12" step="1">
+    </label>
+    <label id="envLabel"><span class="lx">Envelope (steps 1 to 9)</span><span class="ls">Envelope</span>
+      <select id="env">
+        <option value="round">Round</option>
+        <option value="columnar">Columnar</option>
+        <option value="conical">Conical</option>
+        <option value="fan">Fan</option>
+        <option value="spreading">Spreading</option>
+        <option value="wall">Round, cut by a wall</option>
+      </select>
+    </label>
+    <label id="pipeLabel"><span class="lx">Pipe model exponent, n (steps 6 to 10)</span><span class="ls">Exponent n</span> <output id="pipeOut"></output>
+      <input type="range" id="pipe" min="2" max="3" step="0.1">
+    </label>
+    <label id="treesLabel"><span class="lx">Trees in the hedge (step 10)</span><span class="ls">Trees</span> <output id="treesOut"></output>
+      <input type="range" id="trees" min="1" max="5" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (what each tree can reach, the sets of points, the removed points, the age of the branches)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What do the numbers control?</strong> Each parameter is something you can see in the finished tree.
+    The envelope is the outline of the crown. The number of points and the kill distance set how dense the branches are, and the radius of influence sets how straight or gnarled they grow.
+    The segment length D is the unit: the two distances are given as multiples of it, so they keep their meaning when D changes, and a smaller D costs more time.
+    Nothing here says where a branch forks or at what angle; that comes out of the competition for the points.
+  </div>
+
+  <h2 data-full-only>Same rules, twelve seeds</h2>
+  <p class="lede" data-full-only>The seed only decides where the attraction points fall. Each picture is the finished tree of one seed, with the settings above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf" target="_blank" rel="noopener">Runions, Lane and Prusinkiewicz, Modeling Trees with a Space Colonization Algorithm</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="space-colonization.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: Adam Runions, Brendan Lane and Przemysław Prusinkiewicz,
+      <a href="https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf">Modeling Trees with a Space Colonization Algorithm</a>
+      (Eurographics Workshop on Natural Phenomena, 2007). The names are the paper's: attraction points, N, the radius of influence d<sub>i</sub>, the kill distance d<sub>k</sub>,
+      the segment length D, the set S(v), the envelope, and the pipe model with r<sub>0</sub> and n. Each iteration follows the paper's order: every point is associated with its closest node
+      if that node is within d<sub>i</sub>; every node with points grows a new node at distance D along the normalised sum of the normalised directions to them;
+      then every point with a node closer than d<sub>k</sub> is removed. Nothing is copied from the paper: this page is a new implementation with its own pictures.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      The paper works in three dimensions, with an envelope that is a surface around a volume; this page is flat, and its envelopes are outlines, and most of them reach down to the first node in a narrow strip, so that a trunk can start. With few points and a small radius of influence, the first node can still have no point within reach, and then nothing grows; the slider for d<sub>i</sub> starts at 5D for that reason.
+      A flat crown needs far fewer points, so N is in the hundreds here where the paper's figures use between 375 and 12,000; the paper's d<sub>k</sub> of 2D to 20D and d<sub>i</sub> of 8D, 17D and infinity are all within the sliders.
+      The paper finds the closest nodes with a three-dimensional Voronoi diagram; this page compares distances directly, and when two nodes are equally close, the older one wins.
+      The paper stops when all points are removed, when no node is within the radius of influence of a remaining point, or after a number of iterations chosen by the user; here that number is fixed at 300, with a limit of 9,000 nodes.
+      This page adds one guard the paper does not describe: a node is not given a second child in the same place, and growth stops when an iteration adds no node. Without it, a node pulled by the same points for ever would add the same segment for ever.
+      The pipe model is the paper's formula, summed over all the branches that meet when there are more than two, with r<sub>0</sub> fixed at 0.7 pixels; the widths are drawn as thick lines, where the paper builds generalised cylinders.
+      Left out: the optional bias of the growth direction for tropisms and the weight of branches, decimating the nodes, moving them to reduce the branching angles, subdividing the skeleton into smooth curves, and adding leaves and flowers.
+      Also left out are the paper's other ways of placing the points: more of them near the envelope, evenly spaced by dart throwing, added while the tree grows, and envelopes without an end.
+      The paper removes the points beyond an obstacle; the envelope “Round, cut by a wall” does that with one wall. For the hedge of step 10 the paper starts each shrub with a node of its own;
+      the shape of the hedge, the number of trees and their even spacing are this page's.
+      The zoom on steps 2 to 4, the colours, the “Play” button, and everything that “Show the inside” draws are this page's own aids.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact tree.
+      See also the sibling demos, <a href="l-systems.html">Plants from rewriting rules</a>, <a href="sampling-and-voronoi.html">Points, cells and a map graph</a>
+      and <a href="mazes.html">Mazes from random walks</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: the seed text decides where the attraction points fall, and nothing else is random.
+// Nothing here uses Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+const plural = (n, word) => fmt(n) + " " + word + (n === 1 ? "" : "s");
+const fix1 = x => (Math.round(x * 10) / 10).toFixed(1);
+
+// ---------------------------------------------------------------------------
+// Envelopes: the outline of the crown. Each is a half-width for every height v, from 0 at the base to 1 at the top,
+// so a point is inside when it is no further from the middle than the half-width at its height.
+// ---------------------------------------------------------------------------
+const W = 666, H = 450, GROUND = 432, CX = 333;
+// A crown is an ellipse from the height v0 to the top, standing on a narrow strip that reaches down to the first node.
+const STALK = 12;
+const onStalk = (v0, crown) => v => Math.max(v < v0 + 0.05 ? STALK : 0, v > v0 ? crown((v - v0) / (1 - v0)) : 0);
+const ellipse = half => u => half * Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2));
+const ENVELOPES = {
+  round: { name: "Round", h: 408, half: onStalk(0.11, ellipse(200)) },
+  columnar: { name: "Columnar", h: 410, half: onStalk(0.1, u => 74 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * u - 1), 4)), 0.5)) },
+  conical: { name: "Conical", h: 410, half: onStalk(0.1, u => u < 0.1 ? 180 * Math.sqrt(1 - (1 - u / 0.1) ** 2) : 180 * (1 - u) / 0.9) },
+  fan: { name: "Fan", h: 385, half: v => Math.min(v * 385 * Math.tan(52 * Math.PI / 180), 385 * Math.sqrt(Math.max(0, 1 - v * v))) },
+  spreading: { name: "Spreading", h: 300, half: onStalk(0.14, ellipse(312)) },
+  wall: { name: "Round, cut by a wall", h: 408, half: onStalk(0.11, ellipse(200)), wall: CX + 62 },
+};
+const HEDGE = { name: "Hedge", h: 255, half: v => 318 * Math.pow(Math.max(0, 1 - Math.pow(v, 5)), 0.5) };
+const ENV_KEYS = Object.keys(ENVELOPES);
+for (const e of [...Object.values(ENVELOPES), HEDGE]) { e.max = 0; for (let i = 0; i <= 200; i++) e.max = Math.max(e.max, e.half(i / 200)); }
+function inEnvelope(env, x, y) {
+  const v = (GROUND - y) / env.h;
+  if (v < 0 || v > 1) return false;
+  if (env.wall && x >= env.wall) return false;        // points beyond an obstacle are eliminated
+  return Math.abs(x - CX) <= env.half(v);
+}
+
+// ---------------------------------------------------------------------------
+// The space colonization algorithm. One call grows the whole tree and keeps enough history to show any iteration:
+// when each node was added, when each point was removed, and which node was closest to each point over time.
+// ---------------------------------------------------------------------------
+const MAX_ITER = 300, MAX_NODES = 9000, DI_INF = 31, R0 = 0.7;
+const cache = new Map();
+function buildModel(P, multi) {
+  const key = [P.seed, P.points, P.di, P.dk, P.seg, multi ? "hedge" + P.trees : P.env].join("|");
+  let M = cache.get(key);
+  if (M) return M;
+  const t0 = performance.now();
+  const env = multi ? HEDGE : ENVELOPES[P.env];
+  const rand = mulberry32(hashString(P.seed + "/attraction points"));
+  const N = P.points, D = P.seg;
+  const di = P.di >= DI_INF ? Infinity : P.di * D, dk = P.dk * D, di2 = di * di, dk2 = dk * dk;
+
+  // N attraction points, uniformly distributed in the envelope.
+  const px = new Float64Array(N), py = new Float64Array(N);
+  for (let i = 0, tries = 0; i < N && tries < N * 400; tries++) {
+    const x = CX + (rand() * 2 - 1) * env.max, y = GROUND - rand() * env.h;
+    if (inEnvelope(env, x, y)) { px[i] = x; py[i] = y; i++; }
+  }
+
+  // The initial tree nodes: one for a single tree, one per tree for the hedge.
+  const nx = [], ny = [], parent = [], born = [], tree = [], kids = [];
+  const K = multi ? P.trees : 1;
+  for (let k = 0; k < K; k++) {
+    nx.push(multi ? CX + ((k + 0.5) / K - 0.5) * 2 * 318 * 0.9 : CX); ny.push(GROUND);
+    parent.push(-1); born.push(0); tree.push(k); kids.push([]);
+  }
+
+  // For every point: its closest node and the squared distance to it. Nodes never move, so after each iteration
+  // only the new nodes need to be compared. An older node wins a tie.
+  const near = new Int32Array(N), d2 = new Float64Array(N), killedAt = new Int32Array(N), killer = new Int32Array(N).fill(-1);
+  const hist = [];
+  for (let i = 0; i < N; i++) {
+    let best = 0, bd = Infinity;
+    for (let j = 0; j < K; j++) { const d = (px[i] - nx[j]) ** 2 + (py[i] - ny[j]) ** 2; if (d < bd) { bd = d; best = j; } }
+    near[i] = best; d2[i] = bd; hist.push([0, best]);
+  }
+
+  const iters = [];
+  let alive = N, stop = "";
+  for (let k = 1; k <= MAX_ITER; k++) {
+    if (alive === 0) { stop = "all"; break; }
+    // 1. Each point may influence the node closest to it, if that node is within the radius of influence.
+    const S = new Map();
+    for (let i = 0; i < N; i++) {
+      if (killedAt[i] || d2[i] >= di2) continue;
+      const set = S.get(near[i]);
+      if (set) set.push(i); else S.set(near[i], [i]);
+    }
+    if (S.size === 0) { stop = "reach"; break; }
+    // 2. Every node v with a set S(v) grows a new node at distance D along the normalised sum of the normalised directions.
+    const first = nx.length;
+    for (const v of [...S.keys()].sort((a, b) => a - b)) {
+      let sx = 0, sy = 0;
+      for (const i of S.get(v)) { const d = Math.sqrt(d2[i]); if (d > 1e-9) { sx += (px[i] - nx[v]) / d; sy += (py[i] - ny[v]) / d; } }
+      const len = Math.hypot(sx, sy);
+      if (len < 1e-9) continue;                        // the pulls cancel out
+      const x = nx[v] + D * sx / len, y = ny[v] + D * sy / len;
+      if (kids[v].some(c => Math.abs(nx[c] - x) + Math.abs(ny[c] - y) < 1e-6)) continue;   // this page's guard: not the same child twice
+      kids[v].push(nx.length);
+      nx.push(x); ny.push(y); parent.push(v); born.push(k); tree.push(tree[v]); kids.push([]);
+    }
+    const added = nx.length - first;
+    if (!added) { stop = "stuck"; break; }
+    // 3. Once the new nodes are in, remove every point that has a node closer than the kill distance.
+    let killed = 0;
+    for (let i = 0; i < N; i++) {
+      if (killedAt[i]) continue;
+      let best = near[i], bd = d2[i];
+      for (let j = first; j < nx.length; j++) { const d = (px[i] - nx[j]) ** 2 + (py[i] - ny[j]) ** 2; if (d < bd) { bd = d; best = j; } }
+      if (best !== near[i]) { near[i] = best; d2[i] = bd; hist[i].push(k, best); }
+      if (bd < dk2) { killedAt[i] = k; killer[i] = best; killed++; }
+    }
+    alive -= killed;
+    iters.push({ first, added, killed, alive, influenced: S.size });
+    if (nx.length >= MAX_NODES) { stop = "nodes"; break; }
+  }
+  if (!stop) stop = alive === 0 ? "all" : "limit";
+  M = { env, multi, K, N, D, di, dk, px, py, nx, ny, parent, born, tree, kids, killedAt, killer, hist, iters, T: iters.length, stop, alive, ms: performance.now() - t0 };
+  if (cache.size > 60) cache.clear();
+  cache.set(key, M);
+  return M;
+}
+const STOP = {
+  all: "every attraction point has been removed",
+  reach: "no remaining point has a node within its radius of influence",
+  stuck: "the remaining points pull on nodes that have already grown that way, so no new node could be added (this page's guard)",
+  limit: "the limit of " + MAX_ITER + " iterations was reached",
+  nodes: "the limit of " + fmt(MAX_NODES) + " nodes was reached",
+};
+// How many nodes the tree has after t iterations (nodes are stored in the order they were added).
+const nodesAt = (M, t) => t <= 0 ? M.K : t >= M.T ? M.nx.length : M.iters[t].first;
+const pointAlive = (M, i, t) => !M.killedAt[i] || M.killedAt[i] > t;
+// The node closest to point i after t iterations.
+function closestAt(M, i, t) {
+  const h = M.hist[i];
+  let j = h.length - 2;
+  while (j > 0 && h[j] > t) j -= 2;
+  return h[j + 1];
+}
+// The sets S(v) at the start of iteration t + 1: node -> the points that influence it.
+function influenceAt(M, t) {
+  const S = new Map(), di2 = M.di * M.di;
+  let alive = 0, far = 0;
+  for (let i = 0; i < M.N; i++) {
+    if (!pointAlive(M, i, t)) continue;
+    alive++;
+    const v = closestAt(M, i, t);
+    if ((M.px[i] - M.nx[v]) ** 2 + (M.py[i] - M.ny[v]) ** 2 >= di2) { far++; continue; }
+    const set = S.get(v);
+    if (set) set.push(i); else S.set(v, [i]);
+  }
+  return { S, alive, far };
+}
+// The pipe model: every tip has radius r0, and below a branching point r^n is the sum of the r^n above it.
+// Children always come after their parents in the list, so one pass from the end goes from the tips to the base.
+function pipeRadii(M, count, n) {
+  const sum = new Float64Array(count), r = new Float64Array(count);
+  let tips = 0;
+  for (let j = count - 1; j >= 0; j--) {
+    if (sum[j] > 0) r[j] = Math.pow(sum[j], 1 / n); else { r[j] = R0; tips++; }
+    if (M.parent[j] >= 0) sum[M.parent[j]] += Math.pow(r[j], n);
+  }
+  return { r, tips };
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Envelope", "Scatter attraction points in an envelope",
+   "The algorithm starts from the space the crown should fill, not from the trunk. An envelope gives the outline of the crown, and N attraction points are scattered evenly inside it: each one marks a bit of empty space that a branch could grow into. The tree itself starts as a single node at the base."],
+  ["Influence", "Each point picks its closest node",
+   "An iteration starts with every attraction point looking for the tree node closest to it. If that node is nearer than the radius of influence dᵢ, the point influences it, and no other node. One node can be influenced by many points and most nodes by none; the paper calls the set of points that influence a node v S(v). Drag “Iteration” to see the sets change as the tree grows."],
+  ["Grow", "Grow one segment towards the average direction",
+   "Every node that has points pulling on it grows one new node. The directions from the node to each of its points are all given the same length and added up, and the sum is brought back to length one: near and far points count the same, only their direction matters. The new node is placed at the distance D, the segment length, in that direction. A tip that grows extends its branch, and an older node that grows starts a side branch."],
+  ["Remove", "Remove the points that were reached",
+   "When the new nodes are in place, every attraction point is tested: if any node is nearer than the kill distance dₖ, the point is removed, because the space it marked is now taken. That ends the iteration. The points that remain pick their closest node again, and some of them now pick a node that did not exist a moment ago."],
+  ["Repeat", "Repeat until there is nothing left to reach",
+   "The same three operations repeat: pick the closest node, grow, remove. Branches fork where points on both sides pull on the same stretch, and stop where no points are left. Growth ends when every point has been removed, when no remaining point has a node within its radius of influence, or after a set number of iterations. Press “Play” or drag “Iteration”."],
+  ["Thickness", "Give the branches a thickness with the pipe model",
+   "The algorithm makes a skeleton of nodes and segments, and the widths are worked out afterwards, from the tips to the base. Every tip gets the same radius r₀. Where branches of radius r₁ and r₂ meet, the branch below them gets the radius r with rⁿ = r₁ⁿ + r₂ⁿ. With n = 2 the branch below has the same cross-section area as the two above together, like a bundle of pipes, and a larger n gives a thinner trunk. The paper says n is usually between 2 and 3."],
+  ["Density", "Fewer points or a larger kill distance thin the crown",
+   "The number of points N and the kill distance dₖ set how dense the branches are: fewer points, or points that are removed from further away, leave a sparser crown. They differ in the kind of branch they give. With few points, one point more or less among those pulling on a tip changes its direction a lot, so the branches are irregular. With a large kill distance, the paper notes, more points act on each tip, single points matter less, and the branches curve smoothly."],
+  ["Reach", "A small radius of influence makes the branches wiggle",
+   "The radius of influence dᵢ is how far a branch can sense empty space. With a large radius, a tip is pulled by many points at once and grows steadily towards the middle of them. With a small one, tips wander from point to point, coming into reach of one and then leaving it, and the branches look gnarled. The distances dᵢ and dₖ are multiples of the segment length D, so changing D rescales the tree's detail, and a smaller D takes more iterations and more time."],
+  ["Shape", "The envelope decides the shape of the crown",
+   "The envelope is the control an artist reaches for first: the tree fills whatever outline it is given. The paper notes something that nobody put in: narrow envelopes give a tree with a clear main stem, while in wide ones even the main limbs fork again and again. An obstacle works the same way, since removing the points behind a wall is enough to make the tree grow around it."],
+  ["Neighbours", "Several trees compete for the same space",
+   "Start more than one tree in the same envelope, and they share it out. Each point still influences only its closest node, whichever tree that belongs to, and it is gone once any branch reaches it. A tree therefore cannot grow where a neighbour got to first, and each one leans into the room it is left with. The paper grows the shrubs of a hedge this way, each from a node of its own."],
+];
+const S_ = { ENV: 0, INFL: 1, GROW: 2, KILL: 3, REPEAT: 4, PIPE: 5, DENSITY: 6, REACH: 7, SHAPE: 8, MULTI: 9 };
+
+const DEFAULTS = { seed: "willow", step: 5, iter: 12, points: 900, di: 12, dk: 2, seg: 5, env: "round", pipe: 2.4, trees: 3, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+let playing = 0;
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", ground: "#e2dccd", groundLine: "#b9b09c", envFill: "rgba(47,158,68,.07)", envLine: "rgba(40,120,60,.6)", wall: "#8d929b",
+    branch: "#5a4332", node: "#3b2f25", nodeIn: "#fffdf8", pt: "#1c7ed6", ptDim: "rgba(28,126,214,.38)", link: "rgba(28,126,214,.5)", reach: "rgba(28,126,214,.11)",
+    grow: "#e03131", kill: "#e8590c", gone: "rgba(95,102,112,.5)", ink: "#1f2328", muted: "#5f6670", label: "rgba(244,241,234,.86)",
+    trees: ["#5a4332", "#1864ab", "#2b8a3e", "#a61e4d", "#5f3dc4"], age: [[90, 67, 50], [214, 120, 20], [47, 158, 68]],
+  },
+  dark: {
+    bg: "#1a1c22", ground: "#24272e", groundLine: "#4a4f5a", envFill: "rgba(81,207,102,.07)", envLine: "rgba(120,200,135,.55)", wall: "#737a86",
+    branch: "#d6c3a5", node: "#eadfcb", nodeIn: "#1a1c22", pt: "#4dabf7", ptDim: "rgba(77,171,247,.38)", link: "rgba(77,171,247,.5)", reach: "rgba(77,171,247,.12)",
+    grow: "#ff6b6b", kill: "#ffa94d", gone: "rgba(162,169,179,.45)", ink: "#e6e8eb", muted: "#a2a9b3", label: "rgba(26,28,34,.86)",
+    trees: ["#d6c3a5", "#74c0fc", "#8ce99a", "#faa2c1", "#b197fc"], age: [[214, 195, 165], [255, 169, 77], [105, 219, 124]],
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+function ageColour(pal, t) {
+  const u = clamp(t, 0, 1) * 2, i = Math.min(1, Math.floor(u)), a = pal.age[i], b = pal.age[i + 1], v = u - i;
+  return "rgb(" + [0, 1, 2].map(k => Math.round(a[k] + (b[k] - a[k]) * v)).join(",") + ")";
+}
+const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+
+function envelopePath(ctx, env) {
+  const n = 240, right = x => env.wall ? Math.min(x, env.wall) : x;
+  ctx.beginPath();
+  for (let i = 0; i <= n; i++) { const v = i / n, x = right(CX + env.half(v)), y = GROUND - v * env.h; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+  for (let i = n; i >= 0; i--) { const v = i / n; ctx.lineTo(CX - env.half(v), GROUND - v * env.h); }
+  ctx.closePath();
+}
+function drawBackdrop(ctx, pal, env, z) {
+  ctx.fillStyle = pal.ground; ctx.fillRect(-W, GROUND, 3 * W, H);
+  ctx.strokeStyle = pal.groundLine; ctx.lineWidth = 1.5 / z;
+  ctx.beginPath(); ctx.moveTo(-W, GROUND); ctx.lineTo(2 * W, GROUND); ctx.stroke();
+  envelopePath(ctx, env);
+  ctx.fillStyle = pal.envFill; ctx.fill();
+  ctx.strokeStyle = pal.envLine; ctx.lineWidth = 1.5 / z; ctx.setLineDash([6 / z, 5 / z]); ctx.stroke(); ctx.setLineDash([]);
+  if (env.wall) {
+    ctx.fillStyle = pal.wall; ctx.fillRect(env.wall, GROUND - env.h - 6, 9, env.h + 6);
+    ctx.strokeStyle = pal.bg; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let y = GROUND - env.h + 18; y < GROUND; y += 24) { ctx.moveTo(env.wall, y); ctx.lineTo(env.wall + 9, y); }
+    ctx.stroke();
+  }
+}
+function dots(ctx, M, list, r, colour) {
+  ctx.fillStyle = colour;
+  ctx.beginPath();
+  for (const i of list) { ctx.moveTo(M.px[i] + r, M.py[i]); ctx.arc(M.px[i], M.py[i], r, 0, 6.2832); }
+  ctx.fill();
+}
+function rings(ctx, M, list, r, colour, lw) {
+  ctx.strokeStyle = colour; ctx.lineWidth = lw;
+  ctx.beginPath();
+  for (const i of list) { ctx.moveTo(M.px[i] + r, M.py[i]); ctx.arc(M.px[i], M.py[i], r, 0, 6.2832); }
+  ctx.stroke();
+}
+// The skeleton: every segment the same width. colour is a string, or a function of the node.
+function drawSkeleton(ctx, M, count, lw, colour, from) {
+  ctx.lineWidth = lw; ctx.lineCap = "round";
+  if (typeof colour === "string") {
+    ctx.strokeStyle = colour; ctx.beginPath();
+    for (let j = from || 0; j < count; j++) if (M.parent[j] >= 0) { ctx.moveTo(M.nx[M.parent[j]], M.ny[M.parent[j]]); ctx.lineTo(M.nx[j], M.ny[j]); }
+    ctx.stroke();
+  } else {
+    for (let j = from || 0; j < count; j++) if (M.parent[j] >= 0) {
+      ctx.strokeStyle = colour(j); ctx.beginPath(); ctx.moveTo(M.nx[M.parent[j]], M.ny[M.parent[j]]); ctx.lineTo(M.nx[j], M.ny[j]); ctx.stroke();
+    }
+  }
+}
+// The tree with the widths of the pipe model.
+function drawThick(ctx, M, count, r, colour, alpha) {
+  ctx.lineCap = "round"; ctx.globalAlpha = alpha || 1;
+  for (let j = 0; j < count; j++) if (M.parent[j] >= 0) {
+    ctx.strokeStyle = typeof colour === "string" ? colour : colour(j);
+    ctx.lineWidth = Math.max(1, 2 * r[j]);
+    ctx.beginPath(); ctx.moveTo(M.nx[M.parent[j]], M.ny[M.parent[j]]); ctx.lineTo(M.nx[j], M.ny[j]); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawNodes(ctx, pal, M, from, to, z, colour) {
+  const r = 3.2 / z;
+  ctx.lineWidth = 1.6 / z; ctx.strokeStyle = colour || pal.node; ctx.fillStyle = pal.nodeIn;
+  ctx.beginPath();
+  for (let j = from; j < to; j++) { ctx.moveTo(M.nx[j] + r, M.ny[j]); ctx.arc(M.nx[j], M.ny[j], r, 0, 6.2832); }
+  ctx.fill(); ctx.stroke();
+}
+function arrow(ctx, x0, y0, x1, y1, colour, lw, head) {
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  ctx.strokeStyle = colour; ctx.fillStyle = colour; ctx.lineWidth = lw; ctx.lineCap = "butt";
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - Math.cos(a) * head * 0.7, y1 - Math.sin(a) * head * 0.7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - Math.cos(a - 0.42) * head, y1 - Math.sin(a - 0.42) * head);
+  ctx.lineTo(x1 - Math.cos(a + 0.42) * head, y1 - Math.sin(a + 0.42) * head);
+  ctx.closePath(); ctx.fill();
+}
+function tag(ctx, pal, s, x, y, align) {
+  ctx.font = "600 13px " + SANS; ctx.textAlign = align || "left"; ctx.textBaseline = "middle";
+  const w = ctx.measureText(s).width, x0 = align === "right" ? x - w : x;
+  ctx.fillStyle = pal.label; ctx.fillRect(x0 - 5, y - 10, w + 10, 20);
+  ctx.fillStyle = pal.ink; ctx.fillText(s, x, y + 0.5);
+}
+const diText = P => P.di >= DI_INF ? "∞" : P.di + "D";
+
+// Steps 2 to 4 zoom in on the tree while it is small. The zoom depends only on the nodes of the iteration shown,
+// so the three steps of one iteration share one view.
+function zoomFor(M, count) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let j = 0; j < count; j++) { x0 = Math.min(x0, M.nx[j]); x1 = Math.max(x1, M.nx[j]); y0 = Math.min(y0, M.ny[j]); y1 = Math.max(y1, M.ny[j]); }
+  const m = Math.max(34, 7 * M.D);
+  x0 -= m; x1 += m; y0 -= m; y1 = GROUND + (H - GROUND) / 4;
+  const raw = Math.min(W / (x1 - x0), H / (y1 - y0), 4);
+  const z = raw >= 4 ? 4 : raw >= 3 ? 3 : raw >= 2.5 ? 2.5 : raw >= 2 ? 2 : raw >= 1.5 ? 1.5 : 1;
+  const w = W / z, h = H / z;
+  const ox = clamp((x0 + x1) / 2 - w / 2, 0, W - w), oy = clamp(y1 - h, 0, H - h);
+  return { z, ox, oy };
+}
+
+function draw(canvas, P, mini) {
+  const t0 = performance.now(), pal = palette(), s = P.step, multi = s === S_.MULTI;
+  const M = buildModel(P, multi), ctx = canvas.getContext("2d");
+  const info = { M, ms: 0 };
+  if (mini) {                             // the gallery: the finished tree
+    canvas.width = 222; canvas.height = 150;
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 222, 150);
+    ctx.setTransform(1 / 3, 0, 0, 1 / 3, 0, 0);
+    drawBackdrop(ctx, pal, M.env, 1 / 2);
+    const R = pipeRadii(M, M.nx.length, P.pipe);
+    drawThick(ctx, M, M.nx.length, R.r.map(x => Math.max(x, 1.4)), multi ? j => pal.trees[M.tree[j]] : pal.branch);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    return info;
+  }
+  canvas.width = W; canvas.height = H;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  ctx.lineJoin = "round";
+  const T = M.T, inside = P.inside;
+  const all = [];
+  for (let i = 0; i < M.N; i++) all.push(i);
+
+  if (s === S_.ENV) {
+    drawBackdrop(ctx, pal, M.env, 1);
+    const reach = all.filter(i => (M.px[i] - CX) ** 2 + (M.py[i] - GROUND) ** 2 < M.di * M.di);
+    if (inside) {
+      ctx.save(); envelopePath(ctx, M.env); ctx.clip();
+      ctx.fillStyle = pal.reach; ctx.beginPath(); ctx.arc(CX, GROUND, Math.min(M.di, 2000), 0, 6.2832); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = pal.link; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(CX, GROUND, Math.min(M.di, 2000), Math.PI, 2 * Math.PI); ctx.stroke();
+      dots(ctx, M, all.filter(i => !reach.includes(i)), 2.4, pal.ptDim);
+      dots(ctx, M, reach, 2.6, pal.pt);
+    } else dots(ctx, M, all, 2.5, pal.pt);
+    drawNodes(ctx, pal, M, 0, 1, 0.62);
+    tag(ctx, pal, "N = " + fmt(M.N) + " attraction points", 10, 18);
+    info.reach = reach.length;
+  } else if (s >= S_.INFL && s <= S_.KILL) {
+    // One iteration, k: the tree after k - 1 iterations, the new nodes of iteration k, and the points it removes.
+    const k = clamp(P.iter, 1, Math.max(1, T)), before = nodesAt(M, k - 1), after = T ? nodesAt(M, k) : before;
+    const V = zoomFor(M, after), z = V.z;
+    const I = influenceAt(M, k - 1);
+    info.k = k; info.I = I; info.before = before; info.after = after; info.z = z;
+    ctx.setTransform(z, 0, 0, z, -V.ox * z, -V.oy * z);
+    drawBackdrop(ctx, pal, M.env, z);
+    const alive = all.filter(i => pointAlive(M, i, k - 1));
+    const pulling = new Set(); for (const set of I.S.values()) for (const i of set) pulling.add(i);
+    const dying = alive.filter(i => M.killedAt[i] === k);
+    if (inside && s === S_.INFL) {        // everything the tree can sense: the discs of radius di around its nodes
+      ctx.save(); envelopePath(ctx, M.env); ctx.clip();
+      ctx.fillStyle = pal.reach; ctx.beginPath();
+      const rr = Math.min(M.di, 2000);
+      for (let j = 0; j < before; j++) { ctx.moveTo(M.nx[j] + rr, M.ny[j]); ctx.arc(M.nx[j], M.ny[j], rr, 0, 6.2832); }
+      ctx.fill(); ctx.restore();
+    }
+    if (inside && s === S_.KILL) {        // the points removed in earlier iterations
+      const gone = all.filter(i => M.killedAt[i] && M.killedAt[i] < k);
+      rings(ctx, M, gone, 2.2 / Math.sqrt(z), pal.gone, 1 / z);
+    }
+    if (s !== S_.KILL) {                  // each point that influences a node, joined to that node
+      ctx.strokeStyle = pal.link; ctx.lineWidth = (s === S_.INFL ? 1.1 : 0.7) / z; ctx.globalAlpha = s === S_.INFL ? 1 : 0.6;
+      ctx.beginPath();
+      for (const [v, set] of I.S) for (const i of set) { ctx.moveTo(M.px[i], M.py[i]); ctx.lineTo(M.nx[v], M.ny[v]); }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    const pr = 2.6 / Math.sqrt(z);
+    if (s === S_.KILL) {
+      // the neighbourhood of radius dk around every remaining point; bold where a node has entered it
+      ctx.strokeStyle = pal.ptDim; ctx.lineWidth = 0.8 / z; ctx.beginPath();
+      for (const i of alive) if (M.killedAt[i] !== k) { ctx.moveTo(M.px[i] + M.dk, M.py[i]); ctx.arc(M.px[i], M.py[i], M.dk, 0, 6.2832); }
+      ctx.stroke();
+      ctx.fillStyle = pal.kill; ctx.globalAlpha = 0.14; ctx.beginPath();
+      for (const i of dying) { ctx.moveTo(M.px[i] + M.dk, M.py[i]); ctx.arc(M.px[i], M.py[i], M.dk, 0, 6.2832); }
+      ctx.fill(); ctx.globalAlpha = 1;
+      rings(ctx, M, dying, M.dk, pal.kill, 1.8 / z);
+      if (inside) {                       // which node reached each removed point
+        ctx.strokeStyle = pal.kill; ctx.lineWidth = 1 / z; ctx.setLineDash([3 / z, 3 / z]); ctx.beginPath();
+        for (const i of dying) { ctx.moveTo(M.px[i], M.py[i]); ctx.lineTo(M.nx[M.killer[i]], M.ny[M.killer[i]]); }
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+      dots(ctx, M, alive.filter(i => M.killedAt[i] !== k), pr, pal.pt);
+      // removed points: a cross
+      ctx.strokeStyle = pal.kill; ctx.lineWidth = 2 / z; ctx.lineCap = "round"; ctx.beginPath();
+      const c = 3.4 / Math.sqrt(z);
+      for (const i of dying) { ctx.moveTo(M.px[i] - c, M.py[i] - c); ctx.lineTo(M.px[i] + c, M.py[i] + c); ctx.moveTo(M.px[i] + c, M.py[i] - c); ctx.lineTo(M.px[i] - c, M.py[i] + c); }
+      ctx.stroke();
+    } else {
+      dots(ctx, M, alive.filter(i => !pulling.has(i)), pr * 0.9, pal.ptDim);
+      dots(ctx, M, alive.filter(i => pulling.has(i)), pr, pal.pt);
+    }
+    drawSkeleton(ctx, M, s === S_.KILL ? after : before, 2.2 / z, pal.branch);
+    if (s === S_.KILL) drawSkeleton(ctx, M, after, 2.2 / z, pal.grow, before);
+    drawNodes(ctx, pal, M, 0, before, z);
+    if (s === S_.INFL) {                  // the nodes that have a set S(v)
+      ctx.strokeStyle = pal.pt; ctx.lineWidth = 2 / z; ctx.beginPath();
+      for (const v of I.S.keys()) { ctx.moveTo(M.nx[v] + 5.5 / z, M.ny[v]); ctx.arc(M.nx[v], M.ny[v], 5.5 / z, 0, 6.2832); }
+      ctx.stroke();
+    }
+    if (s === S_.GROW) {
+      // the normalised vectors towards each point of S(v), then the new node at distance D along their normalised sum
+      const u = M.D * 0.92;
+      for (const [v, set] of I.S) for (const i of set) {
+        const d = Math.hypot(M.px[i] - M.nx[v], M.py[i] - M.ny[v]);
+        if (d > 1e-9) arrow(ctx, M.nx[v], M.ny[v], M.nx[v] + (M.px[i] - M.nx[v]) / d * u, M.ny[v] + (M.py[i] - M.ny[v]) / d * u, pal.ink, 0.8 / z, Math.min(5 / z, u * 0.4));
+      }
+      for (let j = before; j < after; j++) { const v = M.parent[j]; arrow(ctx, M.nx[v], M.ny[v], M.nx[j], M.ny[j], pal.grow, 2.2 / z, Math.min(7 / z, M.D * 0.5)); }
+      ctx.strokeStyle = pal.grow; ctx.lineWidth = 1.8 / z; ctx.beginPath();
+      for (let j = before; j < after; j++) { ctx.moveTo(M.nx[j] + 4.2 / z, M.ny[j]); ctx.arc(M.nx[j], M.ny[j], 4.2 / z, 0, 6.2832); }
+      ctx.stroke();
+      if (inside) {                       // how many points pull on each growing node
+        ctx.font = "600 " + (11 / z) + "px " + SANS; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        for (const [v, set] of I.S) {
+          const x = M.nx[v] - 11 / z, y = M.ny[v] + 9 / z;
+          ctx.fillStyle = pal.label; ctx.fillRect(x - 8 / z, y - 7 / z, 16 / z, 14 / z);
+          ctx.fillStyle = pal.pt; ctx.fillText(String(set.length), x, y);
+        }
+      }
+    }
+    if (s === S_.KILL) drawNodes(ctx, pal, M, before, after, z, pal.grow);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    tag(ctx, pal, T ? "Iteration " + k + " of " + T : "Nothing grows", 10, 18);
+    if (z > 1) tag(ctx, pal, "zoom ×" + z, W - 10, 18, "right");
+  } else if (s === S_.REPEAT) {
+    const t = clamp(P.iter, 0, T), count = nodesAt(M, t);
+    info.t = t; info.count = count;
+    drawBackdrop(ctx, pal, M.env, 1);
+    if (inside) rings(ctx, M, all.filter(i => !pointAlive(M, i, t)), 2, pal.gone, 1);
+    dots(ctx, M, all.filter(i => pointAlive(M, i, t)), 2.4, pal.pt);
+    drawSkeleton(ctx, M, count, 1.8, inside ? j => ageColour(pal, M.born[j] / Math.max(1, T)) : pal.branch);
+    tag(ctx, pal, t >= T ? "Stopped after " + plural(T, "iteration") : "After " + plural(t, "iteration") + " of " + T, 10, 18);
+  } else {
+    // The finished tree, with the widths of the pipe model.
+    const count = M.nx.length, R = pipeRadii(M, count, P.pipe);
+    info.R = R; info.count = count;
+    drawBackdrop(ctx, pal, M.env, 1);
+    const left = all.filter(i => !M.killedAt[i]);
+    if (inside && s !== S_.PIPE) {
+      if (multi) for (let k = 0; k < M.K; k++) { ctx.globalAlpha = 0.5; dots(ctx, M, all.filter(i => M.killedAt[i] && M.tree[M.killer[i]] === k), 2, pal.trees[k]); ctx.globalAlpha = 1; }
+      else rings(ctx, M, all.filter(i => M.killedAt[i]), 2, pal.gone, 1);
+    }
+    dots(ctx, M, left, 2.2, inside ? pal.pt : pal.ptDim);
+    const colour = multi ? j => pal.trees[M.tree[j]] : inside && s !== S_.PIPE ? j => ageColour(pal, M.born[j] / Math.max(1, T)) : pal.branch;
+    if (multi && inside) ctx.globalAlpha = 1;
+    drawThick(ctx, M, count, R.r, colour, s === S_.PIPE && inside ? 0.42 : 1);
+    if (s === S_.PIPE && inside) {        // the skeleton inside the limbs, the tips, and the main fork
+      drawSkeleton(ctx, M, count, 1, pal.ink);
+      ctx.fillStyle = pal.grow; ctx.beginPath();
+      for (let j = 0; j < count; j++) if (!M.kids[j].length) { ctx.moveTo(M.nx[j] + 1.7, M.ny[j]); ctx.arc(M.nx[j], M.ny[j], 1.7, 0, 6.2832); }
+      ctx.fill();
+    }
+    let fork = -1, forkR = 0;               // the main fork: the one whose thinnest branch is the thickest
+    for (let j = 0; j < count; j++) if (M.kids[j].length > 1) { const m = Math.min(...M.kids[j].map(c => R.r[c])); if (m > forkR) { forkR = m; fork = j; } }
+    info.fork = fork;
+    if (s === S_.PIPE && fork >= 0) {
+      ctx.strokeStyle = pal.grow; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(M.nx[fork], M.ny[fork], R.r[fork] + 7, 0, 6.2832); ctx.stroke();
+    }
+    const head = s === S_.PIPE ? "n = " + fix1(P.pipe) + " · " + plural(R.tips, "tip")
+      : s === S_.DENSITY ? "N = " + fmt(M.N) + " · dₖ = " + P.dk + "D"
+      : s === S_.REACH ? "dᵢ = " + diText(P) + " · D = " + P.seg + " px"
+      : s === S_.SHAPE ? "Envelope: " + M.env.name.toLowerCase()
+      : plural(M.K, "tree") + " in one envelope";
+    tag(ctx, pal, head + (M.stop === "reach" && M.alive > M.N / 5 ? " · stopped early: no point within dᵢ" : ""), 10, 18);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  info.ms = performance.now() - t0;
+  return info;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(kind, label, colour) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 44, 44);
+  ctx.lineCap = "round";
+  if (kind === "dot") { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(22, 22, 7, 0, 7); ctx.fill(); }
+  else if (kind === "hollow") { ctx.strokeStyle = colour; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(22, 22, 7, 0, 7); ctx.stroke(); }
+  else if (kind === "node") { ctx.fillStyle = pal.nodeIn; ctx.strokeStyle = colour; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(22, 22, 8, 0, 7); ctx.fill(); ctx.stroke(); }
+  else if (kind === "line") { ctx.strokeStyle = colour; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(6, 34); ctx.lineTo(38, 10); ctx.stroke(); }
+  else if (kind === "branch") { ctx.strokeStyle = colour; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(14, 40); ctx.lineTo(20, 22); ctx.lineTo(34, 6); ctx.moveTo(20, 22); ctx.lineTo(8, 10); ctx.stroke(); }
+  else if (kind === "arrow") { arrow(ctx, 6, 34, 38, 10, colour, 5, 14); }
+  else if (kind === "disc") { ctx.fillStyle = colour; ctx.fillRect(0, 0, 44, 44); ctx.fillRect(0, 0, 44, 44); }
+  else if (kind === "circle") { ctx.strokeStyle = colour; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(22, 22, 15, 0, 7); ctx.stroke(); ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(22, 22, 4, 0, 7); ctx.fill(); }
+  else if (kind === "cross") { ctx.strokeStyle = colour; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(12, 12); ctx.lineTo(32, 32); ctx.moveTo(32, 12); ctx.lineTo(12, 32); ctx.stroke(); }
+  else if (kind === "dashed") { ctx.fillStyle = pal.envFill; ctx.fillRect(0, 0, 44, 44); ctx.strokeStyle = colour; ctx.lineWidth = 4; ctx.setLineDash([9, 7]); ctx.strokeRect(6, 6, 32, 32); }
+  else if (kind === "ramp") { for (let i = 0; i < 44; i++) { ctx.fillStyle = ageColour(pal, i / 43); ctx.fillRect(i, 14, 1, 16); } }
+  li.append(cv, el("span", label));
+  return li;
+}
+
+function renderSide(info) {
+  const box = $("side"), s = state.step, inside = state.inside, M = info.M, pal = palette();
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  lg.append(legendItem("dashed", "Envelope", pal.envLine));
+  if (s === S_.ENV) {
+    lg.append(legendItem("dot", "Attraction point", pal.pt), legendItem("node", "First node", pal.node));
+    if (inside) lg.append(legendItem("disc", "Within dᵢ of the node", pal.reach));
+  } else if (s === S_.INFL) {
+    lg.append(legendItem("dot", "Point with a node in reach", pal.pt), legendItem("dot", "Point out of reach", pal.ptDim), legendItem("line", "Influences this node", pal.link), legendItem("node", "Tree node", pal.node), legendItem("hollow", "Node with a set S(v)", pal.pt));
+    if (inside) lg.append(legendItem("disc", "Within dᵢ of a node", pal.reach));
+  } else if (s === S_.GROW) {
+    lg.append(legendItem("dot", "Attraction point", pal.pt), legendItem("arrow", "Direction to a point", pal.ink), legendItem("arrow", "Sum, at length D", pal.grow), legendItem("hollow", "New node", pal.grow), legendItem("node", "Tree node", pal.node));
+  } else if (s === S_.KILL) {
+    lg.append(legendItem("circle", "Point and its dₖ", pal.pt), legendItem("cross", "Removed now", pal.kill), legendItem("node", "New node", pal.grow), legendItem("node", "Tree node", pal.node));
+    if (inside) lg.append(legendItem("hollow", "Removed earlier", pal.gone));
+  } else {
+    lg.append(legendItem("dot", "Point not reached", s === S_.REPEAT || inside ? pal.pt : pal.ptDim));
+    if (s === S_.MULTI) { for (let k = 0; k < M.K; k++) lg.append(legendItem("branch", "Tree " + (k + 1), pal.trees[k])); if (inside) lg.append(legendItem("dot", "Point a tree removed", pal.trees[0])); }
+    else if (s === S_.PIPE) { lg.append(legendItem("branch", "Branch", pal.branch), legendItem("hollow", "Main fork", pal.grow)); if (inside) lg.append(legendItem("line", "Skeleton", pal.ink), legendItem("dot", "Tip, radius r₀", pal.grow)); }
+    else if (inside) lg.append(legendItem("ramp", "Old to young"), legendItem("hollow", "Removed point", pal.gone));
+    else lg.append(legendItem("branch", "Branch", pal.branch));
+  }
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  const p = t => box.append(el("p", t, "num"));
+  const dist = "D = " + M.D + " px, dᵢ = " + (M.di === Infinity ? "∞" : state.di + "D = " + M.di + " px") + ", dₖ = " + state.dk + "D = " + M.dk + " px.";
+  const end = "Growth stops after " + plural(M.T, "iteration") + ": " + STOP[M.stop] + ".";
+  if (s === S_.ENV) {
+    p(fmt(M.N) + " points in the envelope “" + M.env.name + "”. " + dist);
+    p(plural(info.reach, "point") + (info.reach === 1 ? " is" : " are") + " within dᵢ of the first node" + (info.reach ? ": they are the ones that pull on it in the first iteration." : ", so nothing can grow."));
+    p("The points come from the seed: the same seed gives the same points, and so the same tree.");
+  } else if (s <= S_.KILL) {
+    if (!M.T) { p("No point is within dᵢ of the first node, so the tree cannot start. Raise dᵢ or the number of points."); return; }
+    const I = info.I, sizes = [...I.S.values()].map(a => a.length), pulling = sizes.reduce((a, b) => a + b, 0), it = M.iters[info.k - 1];
+    if (s === S_.INFL) {
+      p("Iteration " + info.k + " of " + M.T + ": " + fmt(I.alive) + " points remain, and " + fmt(pulling) + " of them have their closest node within dᵢ.");
+      p("They influence " + plural(I.S.size, "node") + " of " + fmt(info.before) + ". The largest set S(v) has " + plural(Math.max(0, ...sizes), "point") + ".");
+      p(dist);
+    } else if (s === S_.GROW) {
+      let tips = 0;
+      for (const v of I.S.keys()) if (!M.kids[v].some(c => M.born[c] < info.k)) tips++;
+      p("Iteration " + info.k + " of " + M.T + ": " + plural(it.added, "new node") + ". Tips that extend a branch: " + tips + ". Older nodes that start a side branch: " + (I.S.size - tips) + ".");
+      if (it.added < I.S.size) p(plural(I.S.size - it.added, "node") + " could not grow: the same child was already there, or the pulls cancelled out.");
+      p("Each black arrow has the same length whatever the distance to its point. The red arrow is their sum, cut to the length D = " + M.D + " px.");
+    } else {
+      p("Iteration " + info.k + " of " + M.T + ": " + plural(it.killed, "point") + " removed, " + fmt(it.alive) + " of " + fmt(M.N) + " remain.");
+      p("A point is removed when a node is nearer than dₖ = " + state.dk + "D = " + M.dk + " px. The tree now has " + plural(info.after, "node") + ".");
+    }
+  } else if (s === S_.REPEAT) {
+    const left = info.t ? M.iters[info.t - 1].alive : M.N;
+    p("After " + plural(info.t, "iteration") + " of " + M.T + ": " + plural(info.count, "node") + ", " + fmt(left) + " of " + fmt(M.N) + " points remain.");
+    p(end);
+    p("Grown in " + fix1(M.ms) + " ms: " + fmt(M.nx.length) + " nodes for " + fmt(M.N) + " points.");
+  } else {
+    const R = info.R;
+    if (s === S_.MULTI) {
+      const nodes = new Array(M.K).fill(0), got = new Array(M.K).fill(0);
+      for (let j = 0; j < info.count; j++) nodes[M.tree[j]]++;
+      for (let i = 0; i < M.N; i++) if (M.killedAt[i]) got[M.tree[M.killer[i]]]++;
+      p(nodes.map((n, k) => "Tree " + (k + 1) + ": " + fmt(n) + " nodes, " + fmt(got[k]) + " points").join(". ") + ".");
+      p(fmt(M.alive) + " of " + fmt(M.N) + " points were not reached. " + end);
+    } else {
+      p(plural(info.count, "node") + " and " + plural(R.tips, "tip") + "; " + fmt(M.alive) + " of " + fmt(M.N) + " points were not reached. " + end);
+    }
+    if (s === S_.PIPE) {
+      p("r₀ = " + R0 + " px and n = " + fix1(state.pipe) + ": the radius at the base is " + fix1(R.r[0]) + " px.");
+      if (info.fork >= 0) {
+        const rs = M.kids[info.fork].map(c => fix1(R.r[c]));
+        p("At the main fork, branches of radius " + rs.join(" and ") + " px meet, and the branch below gets " + fix1(R.r[info.fork]) + " px.");
+      }
+    } else if (s === S_.REACH || s === S_.DENSITY) {
+      p(dist);
+      p("Grown in " + fix1(M.ms) + " ms.");
+    } else if (s === S_.SHAPE) p(dist);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce trees)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.iter = Math.round(num("iter", 0, MAX_ITER));
+  state.points = Math.round(num("points", 50, 1500) / 50) * 50;
+  state.di = q.get("di") === "inf" ? DI_INF : Math.round(num("di", 5, DI_INF));
+  state.dk = Math.round(num("dk", 1, 20));
+  state.seg = Math.round(num("seg", 3, 12));
+  state.env = ENV_KEYS.includes(q.get("env")) ? q.get("env") : DEFAULTS.env;
+  state.pipe = Math.round(num("pipe", 2, 3) * 10) / 10;
+  state.trees = Math.round(num("trees", 1, 5));
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, iter: state.iter, points: state.points, di: state.di >= DI_INF ? "inf" : state.di, dk: state.dk, seg: state.seg,
+    env: state.env, pipe: state.pipe, trees: state.trees, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Each point marks empty space a branch could grow into.",
+  "A point influences its closest node, if that node is within the radius dᵢ.",
+  "A new node goes a distance D along the sum of the directions.",
+  "A point is removed once a node is within the kill distance dₖ.",
+  "Press Play: growth ends when no point is left within reach.",
+  "Tips get r₀; where branches meet, rⁿ = r₁ⁿ + r₂ⁿ.",
+  "N and dₖ set how dense the branches are.",
+  "A small dᵢ gives gnarled branches, a large one steady ones.",
+  "The tree fills whatever outline it is given.",
+  "Each point goes to the closest node of any tree.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["points", "inside"], ["iter", "di"], ["iter", "inside"], ["iter", "dk"], ["iter", "inside"], ["pipe", "inside"], ["points", "dk"], ["di", "seg"], ["env", "inside"], ["trees", "inside"]];
+const CREDIT = ["Runions, Lane and Prusinkiewicz", "2007"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const multi = state.step === S_.MULTI;
+  const key = [state.seed, state.points, state.di, state.dk, state.seg, multi ? "hedge" + state.trees : state.env, state.pipe, themeName()].join("|");
+  if (key === galleryKey) return;             // the gallery shows finished trees, so the step and the iteration don't change it
+  galleryKey = key;
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed }, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function stopPlay() { if (playing) { clearInterval(playing); playing = 0; } }
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  if (state.step !== S_.REPEAT) stopPlay();
+  const info = draw(view, state, false), M = info.M;
+  renderSide(info);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const settings = fmt(M.N) + " attraction points, radius of influence " + (M.di === Infinity ? "infinite" : state.di + " D") + ", kill distance " + state.dk + " D, segment length " + M.D + " pixels";
+  const what = s === S_.ENV ? "An envelope with the outline “" + M.env.name + "”, " + fmt(M.N) + " attraction points scattered in it, and one tree node at its base"
+    : !M.T && s <= S_.KILL ? "An envelope of attraction points and one tree node that no point is close enough to influence"
+    : s === S_.INFL ? "A small tree at iteration " + info.k + " of " + M.T + ", with lines from attraction points to the closest tree node, for " + plural(info.I.S.size, "node")
+    : s === S_.GROW ? "A small tree at iteration " + info.k + " of " + M.T + ", with arrows from " + plural(info.I.S.size, "node") + " towards the points that pull on them, and " + plural(info.after - info.before, "new node")
+    : s === S_.KILL ? "A small tree at iteration " + info.k + " of " + M.T + ", with a circle of the kill distance around every point, and " + plural(M.iters[info.k - 1].killed, "point") + " removed"
+    : s === S_.REPEAT ? "The skeleton of a tree after " + plural(info.t, "iteration") + " of " + M.T + ", with " + plural(info.count, "node") + ", in an envelope of attraction points"
+    : s === S_.MULTI ? plural(M.K, "tree") + " grown in one wide envelope, sharing its space, with " + plural(info.count, "node") + " in all"
+    : "A finished tree with thick limbs and thin twigs, " + plural(info.count, "node") + " and " + plural(info.R.tips, "tip") + ", in the envelope “" + M.env.name + "”";
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ", " + settings
+    + (s >= S_.PIPE ? ", pipe model exponent " + fix1(state.pipe) : "") + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => a <= state.hi && b >= state.lo;
+  $("iterLabel").hidden = state.embed && !any(S_.INFL, S_.REPEAT);
+  $("envLabel").hidden = state.embed && !any(S_.ENV, S_.SHAPE);
+  $("pipeLabel").hidden = state.embed && !any(S_.PIPE, S_.MULTI);
+  $("treesLabel").hidden = state.embed && !any(S_.MULTI, S_.MULTI);
+  $("seed").value = state.seed;
+  const iterOn = s >= S_.INFL && s <= S_.REPEAT, lowest = s === S_.REPEAT ? 0 : 1, shown = clamp(state.iter, lowest, Math.max(lowest, M.T));
+  $("iter").min = lowest; $("iter").max = Math.max(lowest, M.T); $("iter").value = shown;
+  $("iterOut").textContent = iterOn ? shown + " of " + M.T : "";
+  $("iter").disabled = !iterOn || !M.T;
+  $("play").hidden = s !== S_.REPEAT;
+  $("play").textContent = playing ? "Pause" : "Play";
+  $("points").value = state.points; $("pointsOut").textContent = fmt(state.points);
+  $("di").value = state.di; $("diOut").textContent = diText(state);
+  $("dk").value = state.dk; $("dkOut").textContent = state.dk + "D";
+  $("seg").value = state.seg; $("segOut").textContent = state.seg + " px";
+  $("env").value = state.env; $("env").disabled = s === S_.MULTI;
+  $("pipe").value = state.pipe; $("pipeOut").textContent = fix1(state.pipe); $("pipe").disabled = s < S_.PIPE;
+  $("trees").value = state.trees; $("treesOut").textContent = state.trees; $("trees").disabled = s !== S_.MULTI;
+  $("inside").checked = state.inside;
+  const count = info.count != null ? info.count : s === S_.ENV ? M.K : s === S_.KILL ? info.after : info.before;
+  const t = s === S_.REPEAT ? info.t : s >= S_.PIPE ? M.T : s === S_.ENV ? 0 : s === S_.KILL ? info.k : info.k - 1;
+  const left = t <= 0 || !M.T ? M.N : M.iters[Math.min(t, M.T) - 1].alive;
+  $("budget").textContent = plural(count, "node") + " · " + fmt(left) + " of " + fmt(M.N) + " points left" + (s >= S_.PIPE ? " · stopped after " + plural(M.T, "iteration") : "");
+  $("summary").textContent = "grown in " + fix1(M.ms) + " ms · drawn in " + (info.ms < 10 ? info.ms.toFixed(1) : Math.round(info.ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["alder", "aspen", "birch", "cedar", "elm", "hazel", "juniper", "larch", "linden", "maple", "oak", "pine", "poplar", "rowan", "spruce", "willow", "yew"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["points", "di", "dk", "seg", "trees"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  $("iter").addEventListener("input", e => { stopPlay(); state.iter = parseInt(e.target.value, 10); update(); });
+  $("pipe").addEventListener("input", e => { state.pipe = Math.round(parseFloat(e.target.value) * 10) / 10; update(); });
+  $("env").addEventListener("change", e => { state.env = ENV_KEYS.includes(e.target.value) ? e.target.value : DEFAULTS.env; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  // Step 5: "Play" runs the iterations one after another, from the start if the tree is already finished.
+  $("play").addEventListener("click", e => {
+    e.preventDefault();
+    if (playing) { stopPlay(); update(); return; }
+    const T = buildModel(state, false).T;
+    if (state.iter >= T) state.iter = 0;
+    playing = setInterval(() => {
+      const end = buildModel(state, false).T;
+      if (state.step !== S_.REPEAT || state.iter >= end) { stopPlay(); update(); return; }
+      state.iter++;
+      update();
+    }, 70);
+    update();
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this tree"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
