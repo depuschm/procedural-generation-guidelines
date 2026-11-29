@@ -101,6 +101,11 @@ NAV_ICONS = {
     "diablo": "lucide/skull",
     "spore": "lucide/dna",
     "elite": "lucide/rocket",
+    "rogue": "lucide/swords",
+    "nethack": "lucide/terminal",
+    "unexplored": "lucide/key-round",
+    "enter-the-gungeon": "lucide/crosshair",
+    "slay-the-spire": "lucide/layers-3",
 }
 DEFAULT_TOPIC_ICON = "lucide/file-text"
 DEFAULT_CONTENT_ICON = "lucide/shapes"

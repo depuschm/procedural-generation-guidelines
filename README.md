@@ -92,9 +92,14 @@ How real games generate their content, step by step. Grouped by genre, as in the
 
 | Genre | Game | What it shows |
 | --- | --- | --- |
-| Roguelikes and roguelites | [The Binding of Isaac](examples/the-binding-of-isaac/README.md) | Floors grown room by room on a small grid, with hand-made rooms placed afterwards |
+| Roguelikes and roguelites | [Rogue](examples/rogue/README.md) | The 1980 game the genre is named after: a 3 × 3 grid of rooms joined by a spanning tree of corridors |
+|  | [NetHack](examples/nethack/README.md) | Branches and special levels, rooms in free rectangles, the Gnomish Mines from a cellular automaton, and bones files |
+|  | [The Binding of Isaac](examples/the-binding-of-isaac/README.md) | Floors grown room by room on a small grid, with hand-made rooms placed afterwards |
 |  | [Spelunky](examples/spelunky/README.md) | A solution path through a 4×4 grid of rooms, hand-made templates with random chunks, and daily seeds |
 |  | [Caves of Qud](examples/caves-of-qud/README.md) | A world made in two phases, simulated histories of sultans, villages from abstract to concrete, and quests from templates |
+|  | [Unexplored](examples/unexplored/README.md) | Cyclic dungeon generation: loops of locks, keys and shortcuts built by thousands of graph rules |
+|  | [Enter the Gungeon](examples/enter-the-gungeon/README.md) | Hand-made flows of rooms, varied by rules and laid out loops first |
+|  | [Slay the Spire](examples/slay-the-spire/README.md) | Act maps from six walks up a grid, room types from a shuffled list, and shared seeds |
 |  | [Noita](examples/noita/README.md) | Biomes filled with herringbone Wang tiles, then every pixel simulated as falling sand |
 | Action RPGs and dungeon crawlers | [Diablo](examples/diablo/README.md) | Sixteen levels from four stage generators, rebuilt from their seeds, and loot from item levels and affixes |
 |  | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
@@ -139,6 +144,7 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [Quests that grow from a reason](demos/quest-generator.html) | Start from what a character needs, expand it into actions and sub-quests by rules, and read the quest out |
 | [Levels by search: one winner, or the best of every kind](demos/map-elites.html) | Evolve a small level, watch the search settle on one kind, then fill a map of different good levels with MAP-Elites |
 | [New names from old ones](demos/markov-names.html) | Count which letter follows which in a list of place names, then make new names letter by letter |
+| [New board games, judged by playing themselves](demos/board-games.html) | Write a game as a tree of rules, let it play itself many times, score it, and evolve better games, then play the best one |
 
 [demos/README.md](demos/README.md) describes the demo contract that every demo follows.
 

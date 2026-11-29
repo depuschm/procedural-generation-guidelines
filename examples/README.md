@@ -8,9 +8,14 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 
 ### Roguelikes and roguelites
 
+- [Rogue](rogue/README.md) (roguelike): the game the genre is named after, from 1980: a 3 × 3 grid of rooms, some missing, joined by a spanning tree of corridors, and a new level on every visit.
+- [NetHack](nethack/README.md) (roguelike): a dungeon of branches and special levels, rooms in free rectangles, the Gnomish Mines from a cellular automaton, mazes, levels written in Lua, and bones files from dead players' games.
 - [The Binding of Isaac](the-binding-of-isaac/README.md) (roguelike, action-adventure): floors grown room by room on a small grid, with hand-made rooms placed afterwards.
 - [Spelunky](spelunky/README.md) (platformer, roguelike): a solution path through a 4×4 grid of rooms, hand-made room templates with random chunks, and daily seeds.
 - [Caves of Qud](caves-of-qud/README.md) (roguelike, role-playing): a world made in two phases, the simulated histories of its sultans, villages built from abstract to concrete, ruins filled with Wave Function Collapse, and quests from templates.
+- [Unexplored](unexplored/README.md) (roguelike, action role-playing): cyclic dungeon generation: a plan for the whole run, then each floor built around loops of locks, keys and shortcuts by thousands of graph rules.
+- [Enter the Gungeon](enter-the-gungeon/README.md) (bullet hell, roguelite): hand-made flows of rooms varied by rules, filled with hand-made rooms and laid out loops first.
+- [Slay the Spire](slay-the-spire/README.md) (roguelike deck-building): act maps from six walks up a grid, room types dealt from a shuffled list, card rarity that catches up after bad luck, and seeds that players share.
 - [Noita](noita/README.md) (platformer, roguelike): a hand-made map of biomes, filled with hand-drawn herringbone Wang tiles whose pixel colours set materials and spawns, then simulated pixel by pixel as falling sand.
 
 ### Action RPGs and dungeon crawlers

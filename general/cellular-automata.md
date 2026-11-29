@@ -98,9 +98,10 @@ A cell's next state depends on its neighbours, so a cellular automaton is not a 
 
 | Example | How it uses this | Source |
 | --- | --- | --- |
-| NetHack, Gnomish Mines | Starts from 40 percent floor and runs four passes over the 8 neighbours with different rules; the first, a clustering pass, is updated in place and the others are buffered | [Boris the Brave, Gnomish Mines](https://www.boristhebrave.com/2026/10/18/dungeon-generation-in-the-gnomish-mines-of-nethack/) |
+| [NetHack](../examples/nethack/README.md), Gnomish Mines | Starts from 40 percent floor and runs four passes over the 8 neighbours with different rules; the first, a clustering pass, is updated in place and the others are buffered | [Boris the Brave, Gnomish Mines](https://www.boristhebrave.com/2026/10/18/dungeon-generation-in-the-gnomish-mines-of-nethack/) |
 | [Noita](../examples/noita/README.md) | The whole world is a falling-sand simulation of materials, updated bottom-up in 64 × 64 chunks; the world itself is laid out from Sean Barrett's herringbone Wang tiles (Developer, 2019) | [80 Level, Noita](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation) |
 | Cave Crawler (research game) | Generates each 50 × 50 screen of an endless cave with a cellular automaton, together with its neighbours, in the few hundred milliseconds it has each time the player leaves a screen | [Johnson et al.](https://julian.togelius.com/Johnson2010Cellular.pdf), [PCG book, chapter 3](https://www.pcgbook.com/chapter03.pdf) |
+| [Unexplored](../examples/unexplored/README.md) | Gives caves, tunnels and barriers a rough shape with small cellular automata when the coarse plan becomes a tile map (Analysis) | [Boris the Brave, Dungeon Generation in Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/) |
 
 ## Tutorials and further reading
 

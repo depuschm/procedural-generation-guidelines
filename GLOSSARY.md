@@ -13,6 +13,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | ASP | Answer set programming: a way of solving problems by declaring rules and constraints and letting a solver find every answer that satisfies them | [Constraint solving](general/constraint-solving.md) |
 | BBC | British Broadcasting Corporation, whose BBC Micro home computer ran the first version of Elite in 1984 | [Elite](examples/elite/README.md) |
 | BFS | Breadth-first search: visiting a graph or grid ring by ring outward from a start, used for flood fills and distances | [Dungeons and levels](specific/dungeons/README.md) |
+| BSD | Berkeley Software Distribution: the version of Unix from the University of California, Berkeley, which spread Rogue to many universities | [Rogue](examples/rogue/README.md) |
 | BSP | Binary space partitioning: splitting an area in two again and again, for example to place dungeon rooms | [Dungeons and levels](specific/dungeons/README.md) |
 | CC0 | Creative Commons Zero: a dedication that places a work in the public domain as far as the law allows | [Sound and music](specific/sound-and-music/README.md) |
 | CCD | Cyclic coordinate descent: an inverse kinematics method that turns one joint at a time, from the end of the chain back, to point the end at the target | [Procedural animation](specific/animation/README.md) |
