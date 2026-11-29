@@ -32,6 +32,14 @@ In 3D, the same single ridged noise carves curved shells instead of tunnels. Tip
 
 Minecraft Java Edition has used noise caves since 1.18 as part of its base terrain: large cheese caves where the noise is high, long spaghetti caves and thin noodle caves along the edges between high and low noise, and stone pillars inside them. Carver caves are added afterwards as features, and aquifers decide what fills each open block ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave)).
 
+[Starbound](../../examples/starbound/README.md) builds side-view caves from several noises, each with one job: where along a layer a cave runs, how high its ceiling is, how low its floor is, and how much it tilts. Tall chambers come from the same method with other settings, and worm caves add the vertical links. Each noise is sampled around a circle as long as the world is wide, so the caves wrap around the planet without a seam.
+
+<div class="demo" data-demo="karst-caves" data-step="8" data-steps="1-9" markdown>
+
+[Interactive demo: caves from noises with one job each, steps 1 to 9](../../demos/karst-caves.html#step=8&steps=1-9)
+
+</div>
+
 Cellular automata and walkers work on a grid and look at neighbours, so they are explicit methods. A cellular automaton starts from random walls (about 45 percent) and repeatedly makes each cell more like its neighbours, which leaves smooth cave shapes but often isolated pockets. A random walk carves a path cell by cell, so everything it opens is connected. Worm carvers, often called "Perlin worms", move a sphere along a path that noise steers, and carve a long tunnel where it passes. Minecraft's carver caves work this way ([Zucconi, The World Generation of Minecraft](https://www.alanzucconi.com/2022/06/05/minecraft-world-generation/)).
 
 <div class="demo" data-demo="cellular-automata" data-step="4" data-steps="1-7" markdown>

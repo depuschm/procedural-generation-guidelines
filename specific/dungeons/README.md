@@ -38,6 +38,14 @@ Growth is random, so the generator checks the result: the right number of rooms,
 
 </div>
 
+[Rogue](../../examples/rogue/README.md) used a grid of cells, not rooms, in 1980: nine cells, three by three, each with one room of random size and place, except up to three cells that are left empty. Corridors join neighbouring cells along a spanning tree, and a few extra links make loops, so the level is connected by construction.
+
+<div class="demo" data-demo="rogue-levels" data-step="5" data-steps="1-6" markdown>
+
+[Interactive demo: Rogue's nine rooms, steps 1 to 6](../../demos/rogue-levels.html#step=5&steps=1-6)
+
+</div>
+
 Other generators build more of the guarantees into the layout itself. [Spelunky](https://tinysubversions.com/spelunkyGen/) first draws a solution path through a 4×4 grid and gives every room on it the exits the path needs. [Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/) and [Enter the Gungeon](https://www.boristhebrave.com/2019/07/28/dungeon-generation-in-enter-the-gungeon/) start from a graph of the level and then lay it out in space. [Dead Cells](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) fixes the world layout by hand and fills a graph for each level with hand-made rooms.
 
 <div class="demo" data-demo="spelunky-rooms" data-step="2" data-steps="2-5" markdown>
@@ -51,6 +59,14 @@ Rooms and mazes grows the corridors instead of choosing them: it scatters rooms 
 <div class="demo" data-demo="rooms-and-mazes" data-step="6" data-steps="2-7" markdown>
 
 [Interactive demo: rooms and mazes, steps 2 to 7](../../demos/rooms-and-mazes.html#step=6&steps=2-7)
+
+</div>
+
+[Brogue](../../examples/brogue/README.md) attaches every new room through a door to a wall of what is already there, so the level is connected by construction. Then it looks at each wall with floor on both sides and opens a doorway where the walk between the two sides is long, so the loops appear where they save the most walking.
+
+<div class="demo" data-demo="brogue-levels" data-step="5" data-steps="3-6" markdown>
+
+[Interactive demo: Brogue's rooms and loops, steps 3 to 6](../../demos/brogue-levels.html#step=5&steps=3-6)
 
 </div>
 

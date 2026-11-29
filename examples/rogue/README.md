@@ -56,6 +56,14 @@ These steps describe Rogue 5.4.4 in the order the game runs them: first the seed
 
 So, in Rogue 5.4.4, the grid of nine cells, the 26 monsters and their order, the lists of items and their weights, the syllables, colours, stones and woods, and the depth of the Amulet are hand-made. Every level's rooms, corridors, darkness, mazes, hidden doors, gold, items, monsters, traps and stairs, and each game's names for magic items, come from one stream of random numbers, and only the current level exists at any time.
 
+The demo below plays the layout steps 4 to 10 with its own seeds, on the same 80 × 24 map and with the game's ranges and chances, without the gold and monsters of step 7. The level control changes what depth affects: dark rooms, mazes and hidden doors.
+
+<div class="demo" data-demo="rogue-levels" data-step="9" data-steps="1-9" markdown>
+
+[Interactive demo: Rogue's nine rooms, steps 1 to 9](../../demos/rogue-levels.html#step=9&steps=1-9)
+
+</div>
+
 ### How the generator shaped the genre
 
 | Question | Answer | Evidence | Source |
