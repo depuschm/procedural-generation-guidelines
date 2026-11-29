@@ -72,7 +72,7 @@ Constructive, search-based and solver-based generators run rules, parameters and
 
 ## How to check
 
-- `9` [Expressive range analysis](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260) (Smith and Whitehead, 2010): score a large batch of generated content and the training content on the same metrics, such as linearity and leniency, and compare the plots, as Summerville and Mateas did for their LSTM levels. Checks `TAX-7`.
+- `9` [Expressive range analysis](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260) (Smith and Whitehead, 2010): score a large batch of generated content and the training content on the same metrics, such as linearity and leniency, and compare the plots, as [Summerville and Mateas](https://arxiv.org/abs/1603.00930) did for their LSTM levels, with linearity, leniency and other metrics. Checks `TAX-7`.
 - `8` [Simulation-based evaluation](https://www.pcgbook.com/chapter02.pdf) (textbook, chapter 2, section 2.4.2): an agent plays every generated level, as the A* agents in the LSTM, GAN and MarioGPT studies did; run it over many seeds and prompts. Checks `TAX-1` and "Check every learned output as you would any generator's, …".
 - `7` [Jest snapshot testing](https://jestjs.io/docs/snapshot-testing): golden snapshots of a model's output for fixed seeds, prompts and settings, kept per platform, catch a changed model, library or sampling setting. Checks `ML-8`.
 - `6` [Nearest training example](https://arxiv.org/abs/2302.05981) (as in MarioGPT): find the closest training level to each output, for example by the number of tiles that differ, the distance [Zhang et al.](https://arxiv.org/abs/2010.06627) use to measure diversity, and flag outputs that are too close. Checks `ML-2`.

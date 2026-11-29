@@ -23,7 +23,7 @@ Six parameters decide the biome at each position. Three of them also shape the t
 | How biomes are chosen | Evidence | Source |
 | --- | --- | --- |
 | Each biome covers intervals of the six parameters. A position takes the biome whose intervals are closest in this six-dimensional space | Wiki | [Minecraft Wiki, World generation: Overworld](https://minecraft.wiki/w/World_generation#Overworld) |
-| The developers describe the surface biome table as a five-dimensional lookup, configured so that biomes that look wrong together, such as desert and snowy peaks, rarely meet. Depth adds the sixth dimension, for cave biomes | Developer | [Kniberg, Reinventing Minecraft world generation](https://www.youtube.com/watch?v=ob3VwY4JyzE) |
+| The developers describe the surface biome table as a five-dimensional lookup, configured so that biomes that look wrong together, such as desert and snowy peaks, rarely meet. Cave biomes are added on top of them in three dimensions | Developer | [Kniberg, Reinventing Minecraft world generation](https://www.youtube.com/watch?v=ob3VwY4JyzE) |
 | Terrain and biomes read the same noises but are configured separately, a "soft coupling": mountain biomes usually land on mountainous terrain, but nothing forces it | Developer | [Kniberg, Reinventing Minecraft world generation](https://www.youtube.com/watch?v=ob3VwY4JyzE) |
 | The Overworld and Nether tables are presets in the game's code. A data pack can replace them with its own list of parameter points, in a `multi_noise_biome_source_parameter_list` file (since 1.19.4) | Wiki | [Minecraft Wiki, Dimension definition](https://minecraft.wiki/w/Dimension_definition) |
 
@@ -50,7 +50,7 @@ The stages inside the `terrain` step, in order. Until 26.2 the first stages were
 | Peaks above about Y 260 are cut off into plateaus, to leave players room to build on top | Developer | [Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing) |
 | Biome placement was smoothed over several snapshots to reduce "microbiomes" and temperature clashes, such as snow in the middle of a desert | Developer | [Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing) |
 | Aquifers were tuned so that coastlines and rivers use sea level, and so that caves under oceans connect to the underground more often | Developer | [Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing) |
-| Aquifers were the hardest part to get right | Developer | [Kniberg, Reinventing Minecraft world generation](https://www.youtube.com/watch?v=ob3VwY4JyzE) |
+| Aquifers were especially difficult to get right, "a whole separate chapter" | Developer | [Kniberg, Reinventing Minecraft world generation](https://www.youtube.com/watch?v=ob3VwY4JyzE) |
 
 ### The noise router
 
