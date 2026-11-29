@@ -64,11 +64,16 @@ zensical.toml       Website configuration, built by scripts/build_site.py
 | --- | --- | --- |
 | Game bits | [Items and loot](specific/items/README.md) | [The Arreat Summit, Magic Items](https://classic.battle.net/diablo2exp/items/magic.shtml) and [Wilson, Dev Diary: Balancing Path of Exile](https://www.pathofexile.com/forum/view-thread/55099) |
 | Game bits | [Vegetation](specific/vegetation/README.md) | [Weber and Penn, Creation and Rendering of Realistic Trees](https://courses.cs.duke.edu/fall02/cps124/resources/p119-weber.pdf) and [ABOP, chapter 2](https://algorithmicbotany.org/papers/abop/abop-ch2.pdf) |
+| Game bits | [Animation](specific/animation/README.md) | [Aristidou et al., Inverse Kinematics Techniques in Computer Graphics: A Survey](https://www.andreasaristidou.com/publications/papers/IK_survey.pdf) and [Aristidou and Lasenby, FABRIK](https://www.andreasaristidou.com/publications/papers/FABRIK.pdf) |
+| Game bits | [Textures and sprites](specific/textures/README.md) | [Perlin, An Image Synthesizer](https://doi.org/10.1145/325165.325247) and [Efros and Leung, Texture Synthesis by Non-parametric Sampling](https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html) |
+| Game bits | [Sound and music](specific/sound-and-music/README.md) | [A Sound Effect, Q&A with Paul Weir on No Man's Sky](https://www.asoundeffect.com/no-mans-sky-sound-procedural-audio/) and [Luo and Reiss, Procedural Music Generation Systems in Games](https://arxiv.org/abs/2512.12834) |
 | Game space | [Terrain](specific/terrain/README.md) | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) and [Patel, Polygonal Map Generation for Games](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/) |
 | Game space | [Caves](specific/caves/README.md) | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) and [RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) |
 | Game space | [Dungeons and levels](specific/dungeons/README.md) | [PCG book, chapter 3](https://www.pcgbook.com/chapter03.pdf) and [Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) |
 | Game systems | [Cities, roads and buildings](specific/cities/README.md) | [Müller et al., Procedural Modeling of Buildings](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf) and [Parish and Müller, Procedural Modeling of Cities](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf) |
 | Game scenarios | [Quests, stories and histories](specific/quests/README.md) | [Doran and Parberry, A Prototype Quest Generator](https://ianparberry.com/pubs/pcg2011.pdf) and [Ryan, Curating Simulated Storyworlds](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) |
+| Game scenarios | [Puzzles](specific/puzzles/README.md) | [Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation) and [Taylor and Parberry, Procedural Generation of Sokoban Levels](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) |
+| Game design | [Game rules and whole games](specific/game-design/README.md) | [PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf) and [Browne, Evolutionary Game Design](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) |
 
 To add a content type, copy [`specific/_template`](specific/_template/README.md) and follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -89,6 +94,8 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Terraria](examples/terraria/README.md) | A finite side-view world built by a long, ordered list of generation passes |
 |  | [No Man's Sky](examples/no-mans-sky/README.md) | A universe from one seed, planets generated on demand, and how updates regenerated it |
 | Simulation | [Dwarf Fortress](examples/dwarf-fortress/README.md) | A world from fields, erosion and rivers, then centuries of simulated history |
+|  | [Spore](examples/spore/README.md) | Creatures that walk with any body players build, planets and a galaxy, and procedural music |
+|  | [Elite](examples/elite/README.md) | Eight galaxies of 256 systems from three seed numbers, and galaxies chosen by eye |
 
 To add an example, copy [`examples/_template`](examples/_template/README.md).
 
@@ -113,6 +120,9 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [A world where every pixel falls](demos/falling-sand.html) | Give every pixel a material and a rule, update from the bottom up, add liquids, density and fire, and let only the busy chunks wake up |
 | [An organic grid of quads](demos/townscaper-grid.html) | Merge random triangles, split them into quads and relax them into Townscaper's irregular grid, then build a little town on it |
 | [Rain and rivers from one wind](demos/rainfall-and-rivers.html) | Blow one wind across a map, let the mountains wring out the rain and cast a rain shadow, then collect the rain into rivers |
+| [Loot, one roll at a time](demos/loot-tables.html) | Roll drop tables, set the item level, roll the rarity, pick affixes one per group, roll their values and name the item, then kill a monster a thousand times |
+| [Legs that find their own steps](demos/procedural-walk.html) | Reach a target with FABRIK, plant feet that step when they're too far from home, let legs take turns, and walk a creature made from the seed over rough ground |
+| [A galaxy from three numbers](demos/galaxy-from-seed.html) | Twist three numbers into a galaxy of 256 named star systems, read each one's properties from its bits, and rotate the bits for the next galaxy |
 
 [demos/README.md](demos/README.md) describes the demo contract that every demo follows.
 

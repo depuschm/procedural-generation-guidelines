@@ -6,6 +6,9 @@ One folder per kind of content, grouped by the layers of the [Hendrikx pyramid](
 
 - [Items and loot](items/README.md): base types with affixes and rarity, item levels and budgets, drop tables, guns from parts and wands from a budget, and keeping loot balanced and readable.
 - [Vegetation](vegetation/README.md): trees and plants from parametric models, L-systems and space colonization, placing many plants over terrain, and drawing them at every distance.
+- [Animation](animation/README.md): motion made while the game runs: inverse kinematics, foot placement and stepping, active ragdolls, secondary motion, and animating bodies that players build.
+- [Textures and sprites](textures/README.md): textures from noise and functions, tiling, synthesis from an example, node-based material tools, tiny textures in the demoscene, and generated pixel sprites.
+- [Sound and music](sound-and-music/README.md): sound effects from synthesis parameters, variation each time a sound plays, and generative and adaptive music, kept pleasant and reproducible.
 
 ### Game space
 
@@ -20,3 +23,8 @@ One folder per kind of content, grouped by the layers of the [Hendrikx pyramid](
 ### Game scenarios
 
 - [Quests, stories and histories](quests/README.md): quests from structures and templates, simulated histories and story sifting, directors and drama managers, and keeping generated stories coherent.
+- [Puzzles](puzzles/README.md): puzzles with a guaranteed, often unique solution and the intended difficulty: solvers, reverse play, answer set programming and measuring difficulty.
+
+### Game design
+
+- [Game rules and whole games](game-design/README.md): generating the rules and goals of a game: game description languages, playing generated games to judge them, Ludi, ANGELINA and what designers learned.

@@ -20,6 +20,12 @@ Scope: items, weapons and equipment that a generator makes or picks: base types 
 
 Most loot generators make the same decisions in order: whether anything drops, its rarity, its base type, its affixes or parts, their values, and its name. In Ruud Schouten's reading of Path of Exile, the rarity is rolled first, the base item is chosen by the item level, and the modifiers by the rarity, the item level and the base; Borderlands first picks a gun's type, manufacturer and grade, then its material and parts ([Schouten, Procedural Item Generation](https://ruudschouten.github.io/post/procedural-item-generation/)). Each decision narrows the next one.
 
+<div class="demo" data-demo="loot-tables" data-step="6" data-steps="1-9" markdown>
+
+[Interactive demo: loot from drop tables and affixes, steps 1 to 9](../../demos/loot-tables.html#step=6&steps=1-9)
+
+</div>
+
 Affix systems put the randomness in the modifiers. In *Diablo II*, the base item limits which prefixes and suffixes can appear on it, and the level of the monster that drops the item limits how strong they can be. A rare item draws several affixes, but only one from each group of affixes that change the same stat, so it can't get both of the two mana prefixes "Wyrm" and "Dragon's" ([Arreat Summit, Magic Items](https://classic.battle.net/diablo2exp/items/magic.shtml)). The general order of rarity runs from low quality and normal items up to magic, rare, set and unique items, and low-quality items get rarer as the monster level rises ([Arreat Summit, Item Basics](https://classic.battle.net/diablo2exp/items/basics.shtml)).
 
 Budget systems put a price on every stat and give each item an amount to spend. Path of Exile assigns every stat an "effectiveness" cost and lets each level of item modifier spend a set amount, so that making fire damage cheaper or dearer changes every fire item in the game at once ([Wilson, Dev Diary: Balancing](https://www.pathofexile.com/forum/view-thread/55099)). Noita gives a wand a budget from its tier, from 30 or 35 points at tier 1 to 120 at tier 6, and spends it on stats drawn from weighted distributions ([Noita Wiki, Wand Generation](https://noita.wiki.gg/wiki/Wand_Generation), [Noita](../../examples/noita/README.md#how-it-works)).

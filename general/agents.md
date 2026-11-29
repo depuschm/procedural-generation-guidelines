@@ -97,6 +97,7 @@ Agents can shape terrain too. In Doran and Parberry's generator, coastline agent
 | [Minecraft](../examples/minecraft/README.md) | Carves caves and ravines with "Perlin worms", a sphere moved in gently changing directions, alongside the noise caves added in 1.18 (Analysis, 2022) | [Zucconi, The World Generation of Minecraft](https://www.alanzucconi.com/2022/06/05/minecraft-world-generation/) |
 | Tyrant (roguelike by Mike Anderson) | Builds each dungeon by adding rooms and corridors through the walls of what it has already dug, trying about 300 features and keeping about 40 (Developer) | [Anderson, Dungeon-Building Algorithm](https://www.roguebasin.com/index.php/Dungeon-Building_Algorithm) |
 | Infinite Mario Bros., Probabilistic Multi-pass Generator (Ben Weber, Mario AI Championship) | An agent-based generator that makes six passes from left to right over a base level, each adding one kind of element by weighted chances, such as gaps, hills or enemies (Analysis) | [PCG book, chapter 3](https://www.pcgbook.com/chapter03.pdf) |
+| [Spore](../examples/spore/README.md) | Particle systems act as agents that carry terrain brushes across a planet, with random walks and other motions (Developer, 2007) | [Compton et al., Creating Spherical Worlds](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds.pdf) |
 
 ## Tutorials and further reading
 

@@ -28,3 +28,5 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 ### Simulation
 
 - [Dwarf Fortress](dwarf-fortress/README.md) (construction and management simulation, roguelike, survival): a world built from fields, erosion and rivers, then centuries of simulated history and legends.
+- [Spore](spore/README.md) (god game, life simulation, real-time strategy): creatures that players build and that walk with any body, planets and a galaxy, painting and baking, and procedural music.
+- [Elite](elite/README.md) (space trading and combat simulator): eight galaxies of 256 systems from three seed numbers, names from letter pairs, and how the authors chose their galaxies by eye.

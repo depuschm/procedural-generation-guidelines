@@ -83,6 +83,11 @@ NAV_ICONS = {
     "vegetation": "lucide/tree-pine",
     "cities": "lucide/building-2",
     "quests": "lucide/scroll-text",
+    "animation": "lucide/person-standing",
+    "textures": "lucide/palette",
+    "sound-and-music": "lucide/music",
+    "puzzles": "lucide/puzzle",
+    "game-design": "lucide/dices",
     "minecraft": "lucide/cuboid",
     "terraria": "lucide/trees",
     "realm-of-the-mad-god": "lucide/map",
@@ -94,6 +99,8 @@ NAV_ICONS = {
     "noita": "lucide/flame",
     "caves-of-qud": "lucide/landmark",
     "diablo": "lucide/skull",
+    "spore": "lucide/dna",
+    "elite": "lucide/rocket",
 }
 DEFAULT_TOPIC_ICON = "lucide/file-text"
 DEFAULT_CONTENT_ICON = "lucide/shapes"

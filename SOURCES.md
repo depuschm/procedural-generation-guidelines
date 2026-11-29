@@ -7,19 +7,25 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Start here (9–10)
 
-17 sources.
+23 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
 | 10 | [Shaker, Togelius and Nelson, Procedural Content Generation in Games (free textbook)](https://www.pcgbook.com/) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 9 | [Amit Patel, Polygonal Map Generation for Games (archived copy, 2026-01-01)](https://web.archive.org/web/20260101103942/http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/sampling](general/sampling.md) | 2026-11-28 |
+| 9 | [Aristidou and Lasenby, FABRIK: A fast, iterative solver for the Inverse Kinematics problem (Graphical Models 2011, authors' copy)](https://www.andreasaristidou.com/publications/papers/FABRIK.pdf) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 9 | [Aristidou, Lasenby, Chrysanthou and Shamir, Inverse Kinematics Techniques in Computer Graphics: A Survey (Computer Graphics Forum 2018, authors' copy)](https://www.andreasaristidou.com/publications/papers/IK_survey.pdf) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 9 | [Bridson, Fast Poisson Disk Sampling in Arbitrary Dimensions (SIGGRAPH 2007 sketch)](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 9 | [Compton, So you want to build a generator...](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator) | [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
-| 9 | [Hendrikx et al., Procedural Content Generation for Games: A Survey (authors' copy)](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) | [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
+| 9 | [Efros and Freeman, Image Quilting for Texture Synthesis and Transfer (SIGGRAPH 2001)](https://people.eecs.berkeley.edu/~efros/research/quilting.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 9 | [Efros and Leung, Texture Synthesis by Non-parametric Sampling (ICCV 1999)](https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 9 | [Hecker, Raabe, Enslow, DeWeese, Maynard and van Prooijen, Real-time Motion Retargeting to Highly Varied User-Created Morphologies (SIGGRAPH 2008)](https://doi.org/10.1145/1360612.1360626) | [examples/spore](examples/spore/README.md), [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 9 | [Hendrikx et al., Procedural Content Generation for Games: A Survey (authors' copy)](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) | [examples/elite](examples/elite/README.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md), [specific/animation](specific/animation/README.md), [specific/game-design](specific/game-design/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/sound-and-music](specific/sound-and-music/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
+| 9 | [Ken Perlin, An Image Synthesizer (SIGGRAPH 1985)](https://doi.org/10.1145/325165.325247) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 9 | [Ken Perlin, Improved Noise reference implementation](https://mrl.cs.nyu.edu/~perlin/noise/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 9 | [Ken Perlin, Improving Noise (SIGGRAPH 2002)](https://mrl.cs.nyu.edu/~perlin/paper445.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 9 | [Kniberg, Reinventing Minecraft world generation (Jfokus 2022, video)](https://www.youtube.com/watch?v=ob3VwY4JyzE) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/showcase](general/showcase.md) | 2026-11-28 |
-| 9 | [Maxim Gumin, WaveFunctionCollapse (GitHub)](https://github.com/mxgmn/WaveFunctionCollapse) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-11-28 |
+| 9 | [Maxim Gumin, WaveFunctionCollapse (GitHub)](https://github.com/mxgmn/WaveFunctionCollapse) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 9 | [Mouret and Clune, Illuminating search spaces by mapping elites (MAP-Elites, arXiv 2015)](https://arxiv.org/abs/1504.04909) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 9 | [Müller, Wonka, Haegler, Ulmer and Van Gool, Procedural Modeling of Buildings (SIGGRAPH 2006)](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf) | [general/grammars](general/grammars.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 9 | [Patel, Polygonal Map Generation for Games](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
@@ -31,26 +37,32 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-437 sources.
+555 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
 | 8 | [Adams, Interview: The Making of Dwarf Fortress (Gamasutra, 2008)](https://www.gamedeveloper.com/design/interview-the-making-of-dwarf-fortress) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 8 | [Adams, Q&A: Dissecting the development of Dwarf Fortress (Gamasutra, 2019)](https://www.gamedeveloper.com/design/q-a-dissecting-the-development-of-i-dwarf-fortress-i-with-creator-tarn-adams) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 8 | [Adams, Simulation Principles from Dwarf Fortress (Game AI Pro 2, 2015)](https://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter41_Simulation_Principles_from_Dwarf_Fortress.pdf) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
+| 8 | [Andreas Aristidou, FABRIK project page](https://www.andreasaristidou.com/FABRIK.php) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 8 | [Bell, Text Elite (version 1.5, with C source)](http://www.iancgbell.clara.net/elite/text/index.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 8 | [Beyer, Implementation of a method for hydraulic erosion (bachelor's thesis, TU Munich, 2015, author's copy)](https://ardordeosis.github.io/implementation-of-a-method-for-hydraulic-erosion/thesis-beyer.pdf) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 8 | [Blackman and Vigna, xoshiro / xoroshiro generators and the PRNG shootout](https://prng.di.unimi.it/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Bob Nystrom, Rooms and Mazes: A Procedural Dungeon Generator](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) | [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 8 | [Browne, Evolutionary Game Design: Automated Game Design Comes of Age (SIGEVOlution 6(2), 2012)](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Bruce Dawson, Floating-Point Determinism](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Chen, Esch, Wonka, Müller and Zhang, Interactive Procedural Street Modeling (SIGGRAPH 2008)](https://web.engr.oregonstate.edu/~zhange/images/street_sig08.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 8 | [Cohen, Shade, Hiller and Deussen, Wang Tiles for Image and Texture Generation (SIGGRAPH 2003)](https://graphics.uni-konstanz.de/publikationen/Cohen2003WangTilesImage/index.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 8 | [Compton, Practical Procedural Generation for Everyone (GDC 2017)](https://www.youtube.com/watch?v=WumyfLEa6bU) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
+| 8 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part I (authors' manuscript)](https://research.gold.ac.uk/17349/1/COM-Cook2016a.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Doran and Parberry, A Prototype Quest Generator Based on a Structural Analysis of Quests from Four MMORPGs (PCG 2011)](https://ianparberry.com/pubs/pcg2011.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 8 | [Doran and Parberry, Controlled Procedural Terrain Generation Using Software Agents (authors' manuscript, 2010)](https://ianparberry.com/pubs/terrain.pdf) | [general/agents](general/agents.md) | 2026-11-28 |
 | 8 | [Geiss, Generating Complex Procedural Terrains Using the GPU (GPU Gems 3, chapter 1)](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) | [general/density-functions](general/density-functions.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 8 | [Gravina, Khalifa, Liapis, Togelius and Yannakakis, Procedural Content Generation through Quality Diversity (IEEE CoG 2019)](https://arxiv.org/abs/1907.04053) | [general/search-based](general/search-based.md) | 2026-11-28 |
+| 8 | [Hecker et al., Real-time Motion Retargeting (free copy, Chalmers course page)](https://www.cse.chalmers.se/edu/year/2011/course/TDA361/Advanced%20Computer%20Graphics/027-hecker%20copy.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 8 | [Inigo Quilez, articles](https://iquilezles.org/articles/) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md) | 2026-11-28 |
-| 8 | [Inigo Quilez, Domain warping](https://iquilezles.org/articles/warp/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md) | 2026-11-28 |
+| 8 | [Inigo Quilez, Domain warping](https://iquilezles.org/articles/warp/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 8 | [Inigo Quilez, fBM](https://iquilezles.org/articles/fbm/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Jaap van Muijden, GPU-Based Procedural Placement in Horizon Zero Dawn (GDC 2017, slides with notes)](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 8 | [James Ryan, Curating Simulated Storyworlds (PhD dissertation, UC Santa Cruz, 2018)](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
@@ -58,6 +70,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Johnson, Yannakakis and Togelius, Cellular automata for real-time generation of infinite cave levels (PCG Workshop 2010)](https://julian.togelius.com/Johnson2010Cellular.pdf) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 8 | [Joris Dormans, A Handcrafted Feel: 'Unexplored' Explores Cyclic Dungeon Generation](https://ctrl500.com/tech/handcrafted-feel-dungeon-generation-unexplored-explores-cyclic-dungeon-generation/) | [general/grammars](general/grammars.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Joris Dormans, Adventures in level design: generating missions and spaces for action adventure games](https://dl.acm.org/doi/10.1145/1814256.1814257) | [general/grammars](general/grammars.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 8 | [Karl Sims, Artificial Evolution for Computer Graphics (SIGGRAPH 1991)](https://www.karlsims.com/papers/SimsSiggraph91.pdf) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 8 | [Karl Sims, Evolving Virtual Creatures (SIGGRAPH 1994)](https://www.karlsims.com/papers/siggraph94.pdf) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 8 | [Karth and Smith, WaveFunctionCollapse is Constraint Solving in the Wild](https://dl.acm.org/doi/pdf/10.1145/3102071.3110566) | [general/constraint-solving](general/constraint-solving.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [Karth and Smith, WaveFunctionCollapse is Constraint Solving in the Wild (FDG 2017, authors' copy)](https://adamsmith.as/papers/wfc_is_constraint_solving_in_the_wild.pdf) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 8 | [KdotJPG, OpenSimplex2](https://github.com/KdotJPG/OpenSimplex2) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -73,7 +87,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [PCG book, chapter 12: Evaluating content generators](https://www.pcgbook.com/chapter12.pdf) | [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [PCG book, chapter 2: The search-based approach](https://www.pcgbook.com/chapter02.pdf) | [general/machine-learning](general/machine-learning.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [PCG book, chapter 5: Grammars and L-systems](https://www.pcgbook.com/chapter05.pdf) | [general/grammars](general/grammars.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
-| 8 | [PCG book, chapter 8: ASP with applications to mazes and levels](https://www.pcgbook.com/chapter08.pdf) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 8 | [PCG book, chapter 6: Rules and mechanics (Nelson, Togelius, Browne and Cook)](https://www.pcgbook.com/chapter06.pdf) | [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 8 | [PCG book, chapter 8: ASP with applications to mazes and levels](https://www.pcgbook.com/chapter08.pdf) | [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 1: Graphical modeling using L-systems](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 2: Modeling of trees](https://algorithmicbotany.org/papers/abop/abop-ch2.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 8 | [Quilez, Distance functions](https://iquilezles.org/articles/distfunctions/) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
@@ -85,20 +100,27 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Runions, Lane and Prusinkiewicz, Modeling Trees with a Space Colonization Algorithm (2007)](https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf) | [general/simulation](general/simulation.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 8 | [Sean Barrett, Herringbone Tiles (2011)](https://nothings.org/gamedev/herringbone/herringbone_tiles.html) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 8 | [Shaker, Liapis, Togelius, Lopes and Bidarra, Constructive generation methods for dungeons and levels (PCG book, chapter 3)](https://www.pcgbook.com/chapter03.pdf) | [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
-| 8 | [Smith and Mateas, Answer Set Programming for Procedural Content Generation: A Design Space Approach (2011)](https://adamsmith.as/papers/tciaig-asp4pcg.pdf) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 8 | [Simon Tatham, How to write a new puzzle: Puzzle generation (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 8 | [Smith and Mateas, Answer Set Programming for Procedural Content Generation: A Design Space Approach (2011)](https://adamsmith.as/papers/tciaig-asp4pcg.pdf) | [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
+| 8 | [Smith and Mateas, Variations Forever: Flexibly Generating Rulesets from a Sculptable Design Space of Mini-Games (2010)](https://expressiveintelligence.github.io/papers/ieeecig20_vf.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Squirrel Eiserloh, Math for Game Programmers: Noise-Based RNG (GDC 2017)](https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Stefan Gustavson, Simplex noise demystified](https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Steven Worley, A cellular texture basis function (SIGGRAPH 1996)](https://doi.org/10.1145/237170.237267) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Summerville et al., Procedural Content Generation via Machine Learning (PCGML)](https://arxiv.org/abs/1702.00539) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [Sébastien Bénard, Building the Level Design of a procedurally generated Metroidvania: a hybrid approach](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 8 | [Taylor and Parberry, Procedural Generation of Sokoban Levels (GAMEON-NA 2011)](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 8 | [Tippetts, 3D Cube World Level Generation (Accidental Noise Library)](https://accidentalnoise.sourceforge.net/minecraftworlds.html) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 8 | [Walter Pullen, Think Labyrinth: Maze Algorithms](https://www.astrolog.org/labyrnth/algrithm.htm) | [general/agents](general/agents.md) | 2026-11-28 |
 | 8 | [Weber and Penn, Creation and Rendering of Realistic Trees (SIGGRAPH 1995, course copy)](https://courses.cs.duke.edu/fall02/cps124/resources/p119-weber.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 8 | [Wei, Lefebvre, Kwatra and Turk, State of the Art in Example-based Texture Synthesis (Eurographics 2009 STAR)](https://diglib.eg.org/items/95f4e964-c6cb-4fd0-9b72-ca150a0b249c) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 8 | [Willmott, Content Creation in Spore (Stanford CS448, 2007)](https://www.andrewwillmott.com/talks/content-creation-in-spore) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 8 | [Yannakakis and Togelius, Artificial Intelligence and Games (2nd edition)](https://gameaibook.org/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 8 | [Yin, Loken and van de Panne, SIMBICON: Simple Biped Locomotion Control (SIGGRAPH 2007)](https://www.cs.ubc.ca/~van/papers/Simbicon.htm) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [.NET API reference, Random class](https://learn.microsoft.com/en-us/dotnet/api/system.random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [80 Level, Noita: a Game Based on Falling Sand Simulation (interview with Petri Purho, 2019)](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation) | [examples/noita](examples/noita/README.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [Abseil, The Abseil Random Library](https://abseil.io/docs/cpp/guides/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Accidental Noise Library, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html) | [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
+| 7 | [Adobe Substance 3D Designer, Graph parameters](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/graph-parameters) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Amit Patel, Mapgen4: elevation](https://simblob.blogspot.com/2018/08/mapgen4-elevation.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 7 | [Amit Patel, Polygon map generation FAQ](https://simblob.blogspot.com/2012/02/polygon-map-generation-faq.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Anders Hoff (inconvergent), On Generative Algorithms](https://inconvergent.net/generative/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -115,49 +137,70 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Bourke, Polygonising a scalar field (Marching Cubes)](https://paulbourke.net/geometry/polygonise/) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 7 | [Brian Bucklew, Math for Game Developers: Tile-Based Map Generation using Wave Function Collapse in 'Caves of Qud' (GDC 2019)](https://www.gdcvault.com/play/1026263/Math-for-Game-Developers-Tile) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Bucklew and Grinblat, End-to-End Procedural Generation in Caves of Qud (GDC 2019, video)](https://www.youtube.com/watch?v=jV-DZqdKlnE) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
-| 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [general/search-based](general/search-based.md) | 2026-11-28 |
+| 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
 | 7 | [Caves of Qud Wiki, Modding: Zone Procedural Generation](https://wiki.cavesofqud.com/wiki/Modding:Zone_Procedural_Generation) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/noise](general/noise.md) | 2026-11-29 |
 | 7 | [Caves of Qud Wiki, Sultan histories](https://wiki.cavesofqud.com/wiki/Sultan_histories) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 7 | [Choy et al., Rigblocks: Player-Deformable Objects (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 7 | [Chris Wilson, Dev Diary: Balancing Path of Exile (Grinding Gear Games, 2011)](https://www.pathofexile.com/forum/view-thread/55099) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [Cole Jefferies, Shadows of Doubt DevBlog 13: Creating Procedural Interiors (2019)](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 7 | [Compton, Grieve, Goldman, Quigley, Stratton, Todd and Willmott, Creating Spherical Worlds (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds.pdf) | [examples/spore](examples/spore/README.md), [general/agents](general/agents.md), [specific/terrain](specific/terrain/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Cordonnier et al., Large Scale Terrain Generation from Tectonic Uplift and Fluvial Erosion (Eurographics 2016)](https://www.cs.purdue.edu/homes/bbenes/papers/Cordonier16CGF.pdf) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [cppreference, Pseudo-random number generation](https://en.cppreference.com/cpp/numeric/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Cubiomes (C library mimicking Minecraft biome and structure generation)](https://github.com/Cubitect/cubiomes) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
+| 7 | [Daniel Holden, Learned Motion Matching (2020)](https://theorangeduck.com/page/learned-motion-matching) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 7 | [Daniel Holden, Spring-It-On: The Game Developer's Spring-Roll-Call (2021)](https://theorangeduck.com/page/spring-roll-call) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Darius Kazemi, Spelunky Generator Lessons, part 1](https://tinysubversions.com/spelunkyGen/) | [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [David Brevik, 'Diablo': A Classic Game Postmortem (GDC 2016, video)](https://www.youtube.com/watch?v=VscdPA6sUkc) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 7 | [David Rosen, An Indie Approach to Procedural Animation (GDC 2014, video)](https://www.youtube.com/watch?v=LNidsMesxSE) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 7 | [David Rosen, Animation Bootcamp: An Indie Approach to Procedural Animation (GDC 2014)](https://www.gdcvault.com/play/1020583/Animation-Bootcamp-An-Indie-Approach) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 7 | [DeBry, Goffin, Hecker, Quigley, Shodhan and Willmott, Player-Driven Procedural Texturing (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0311-PaintingModels.pdf) | [examples/spore](examples/spore/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Delaunator guide](https://mapbox.github.io/delaunator/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 7 | [Derek Yu, The Full Spelunky on Spelunky (Make Games, 2011)](https://makegames.tumblr.com/post/4061040007/the-full-spelunky-on-spelunky) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 7 | [Designing Sound, The Programmed Music of Mini Metro: Interview with Rich Vreeland (2016)](https://designingsound.org/2016/02/18/the-programmed-music-of-mini-metro-interview-with-rich-vreeland-disasterpeace/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Deussen et al., Realistic modeling and rendering of plant ecosystems (SIGGRAPH 1998)](https://algorithmicbotany.org/papers/ecosys.sig98.pdf) | [general/simulation](general/simulation.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
+| 7 | [DrPetter, sfxr (2007)](https://www.drpetter.se/project_sfxr.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Dwarf Fortress Wiki, Advanced world generation](https://dwarffortresswiki.org/index.php/Advanced_world_generation) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [Dwarf Fortress Wiki, World generation](https://dwarffortresswiki.org/index.php/World_generation) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [Emily Short, Beyond Branching: Quality-Based, Salience-Based, and Waypoint Narrative Structures (2016)](https://emshort.blog/2016/04/12/beyond-branching-quality-based-and-salience-based-narrative-structures/) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [Epic Games, Procedural Content Generation Overview (Unreal Engine 5.9)](https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-overview-for-unreal-engine) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Esri, Blocks (ArcGIS CityEngine documentation)](https://doc.arcgis.com/en/cityengine/latest/help/help-layers-block-parameters.htm) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 7 | [Fabian Giesen, Debris: Opening the box (2012)](https://fgiesen.wordpress.com/2012/02/13/debris-opening-the-box/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 7 | [Farbrausch, fr_public (GitHub)](https://github.com/farbrausch/fr_public) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Florian Himsl, Binding of Isaac: Room Generation Explained! (video)](https://www.youtube.com/watch?v=1-HIA6-LBJc) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 7 | [FMOD Studio documentation 2.03, Authoring events](https://www.fmod.com/docs/2.03/studio/authoring-events.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Galin, Peytavie, Guérin and Beneš, Authoring Hierarchical Road Networks (Pacific Graphics 2011)](https://www.cs.purdue.edu/homes/bbenes/papers/Galin11CGF.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Gallotta et al., Large Language Models and Games: A Survey and Roadmap (2024)](https://arxiv.org/abs/2402.18659) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 7 | [Gatys, Ecker and Bethge, Texture Synthesis Using Convolutional Neural Networks (2015)](https://arxiv.org/abs/1505.07376) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 7 | [Geijtenbeek, van de Panne and van der Stappen, Flexible Muscle-Based Locomotion for Bipedal Creatures (SIGGRAPH Asia 2013)](https://www.goatstream.com/research/papers/SA2013/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Gonzalez Vivo and Lowe, The Book of Shaders](https://thebookofshaders.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Grinblat and Bucklew, Subverting Historical Cause & Effect: Generation of Mythic Biographies in Caves of Qud (FDG 2017)](https://pcgworkshop.com/archive/grinblat2017subverting.pdf) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/grammars](general/grammars.md), [general/simulation](general/simulation.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 7 | [Grinblat and Bucklew, Warm Rocks for Cold Lizards: Generating Meaningful Quests in Caves of Qud (EXAG workshop, AIIDE 2020)](https://ceur-ws.org/Vol-2862/paper5.pdf) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
+| 7 | [Gustavson and McEwan, Tiling Simplex Noise and Flow Noise in Two and Three Dimensions (JCGT 2022)](https://jcgt.org/published/0011/01/02/paper.pdf) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 7 | [Heitz and Neyret, High-Performance By-Example Noise using a Histogram-Preserving Blending Operator (HPG 2018)](https://eheitzresearch.wordpress.com/722-2/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Hello Games, Worlds Part II Update (5.50)](https://www.nomanssky.com/worlds-part-ii-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 7 | [Hořeňovský, P2059R0, Make Pseudo-random Numbers Portable (WG21)](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2020/p2059r0.pdf) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Ian Parberry, Agent Based Procedural Terrain Generation (project page)](https://ianparberry.com/research/terrain/) | [general/agents](general/agents.md) | 2026-11-28 |
+| 7 | [Inigo Quilez, Bandlimiting](https://iquilezles.org/articles/bandlimiting/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Inigo Quilez, home page](https://iquilezles.org/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 7 | [Inigo Quilez, Texture repetition](https://iquilezles.org/articles/texturerepetition/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 7 | [Jakobsson and Therrien, The Rain World Animation Process (GDC 2016, video)](https://www.youtube.com/watch?v=sVntwsrjNe4) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Jamis Buck, Maze Generation: Algorithm Recap](https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap) | [general/agents](general/agents.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Jarulf's Guide to Diablo and Hellfire (v1.63, web edition for freeablo)](https://wheybags.gitlab.io/jarulfs-guide/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 7 | [Jarulf's Guide to Diablo and Hellfire: Item creation in dungeon](https://wheybags.gitlab.io/jarulfs-guide/#item-creation-in-dungeon) | [examples/diablo](examples/diablo/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [Jason Grinblat, Procedurally Generating History in Caves of Qud (GDC 2018, video)](https://www.youtube.com/watch?v=H0sLa1y3BW4) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Jest, Snapshot Testing](https://jestjs.io/docs/snapshot-testing) | [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/machine-learning](general/machine-learning.md), [general/noise](general/noise.md), [general/randomness](general/randomness.md), [general/simulation](general/simulation.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 7 | [Johansen, Fast and Gorgeous Erosion Filter (runevision, 2026)](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html) | [general/simulation](general/simulation.md) | 2026-11-28 |
+| 7 | [Jolly and McLeran, Procedural Music in SPORE (GDC 2008)](https://gdcvault.com/play/323/Procedural-Music-in) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Joris Dormans, EPC2016: Cyclic Dungeon Generation (talk)](https://www.youtube.com/watch?v=mA6PacEZX9M) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [Keith Schwarz, Darts, Dice, and Coins: Sampling from a Discrete Distribution (2011)](https://www.keithschwarz.com/darts-dice-coins/) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [Khalifa, Lee, Nealen and Togelius, Talakat: Bullet Hell Generation through Constrained Map-Elites (GECCO 2018)](https://arxiv.org/abs/1806.04718) | [general/search-based](general/search-based.md) | 2026-11-28 |
-| 7 | [Khatchadourian, World Without End (The New Yorker, 2015)](https://www.newyorker.com/magazine/2015/05/18/world-without-end-raffi-khatchadourian) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 7 | [Khatchadourian, World Without End (The New Yorker, 2015)](https://www.newyorker.com/magazine/2015/05/18/world-without-end-raffi-khatchadourian) | [examples/elite](examples/elite/README.md), [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 7 | [Kopf, Cohen-Or, Deussen and Lischinski, Recursive Wang Tiles for Real-Time Blue Noise (SIGGRAPH 2006)](https://johanneskopf.de/publications/blue_noise/) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 7 | [Kreminski, Dickinson and Wardrip-Fruin, Felt: A Simple Story Sifter (ICIDS 2019)](https://mkremins.github.io/publications/Felt_SimpleStorySifter.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [Lane and Prusinkiewicz, Generating Spatial Distributions for Multilevel Models of Plant Communities (Graphics Interface 2002)](https://algorithmicbotany.org/papers/eco.gi2002.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Lengyel, The Transvoxel Algorithm for Voxel Terrain](https://transvoxel.org/) | [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Liu et al., Deep Learning for Procedural Content Generation (2020)](https://arxiv.org/abs/2010.04548) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 7 | [Luo and Reiss, Procedural Music Generation Systems in Games (AES AIMLA 2025, arXiv)](https://arxiv.org/abs/2512.12834) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Maxim Gumin, MarkovJunior (GitHub)](https://github.com/mxgmn/MarkovJunior) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [MDN, Math.random()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/random) | [general/grammars](general/grammars.md), [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Merrell, Schkufza and Koltun, Computer-Generated Residential Building Layouts (2010)](https://paulmerrell.org/floorplan-final.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
@@ -170,16 +213,27 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Mojang, Minecraft Java Edition 1.18.2](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-18-2) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 7 | [Mojang, Minecraft Snapshot 21w41a](https://www.minecraft.net/en-us/article/minecraft-snapshot-21w41a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
+| 7 | [Mongeau, Behind the Sound of No Man's Sky: A Q&A with Paul Weir on Procedural Audio (A Sound Effect, 2017)](https://www.asoundeffect.com/no-mans-sky-sound-procedural-audio/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 7 | [Moxon, Elite on the 6502: fully documented source code](https://elite.bbcelite.com/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 7 | [Moxon, Galaxy and system seeds (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/galaxy_and_system_seeds.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 7 | [Moxon, Generating system data (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_system_data.html) | [examples/elite](examples/elite/README.md), [general/sampling](general/sampling.md) | 2026-11-29 |
+| 7 | [Moxon, Generating system names (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_system_names.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 7 | [Moxon, Twisting the system seeds (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/twisting_the_system_seeds.html) | [examples/elite](examples/elite/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
+| 7 | [Nelson and Mateas, Towards Automated Game Design (2007)](https://www.kmjn.org/publications/Automated_AIIA07.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 7 | [Nielsen, Barros, Togelius and Nelson, Towards Generating Arcade Game Rules with VGDL (2015)](https://www.kmjn.org/publications/GeneratingVGDL_CIG15.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Noita Wiki, Modding: Making a custom environment](https://noita.wiki.gg/wiki/Modding:_Making_a_custom_environment) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 7 | [NumPy, Parallel random number generation](https://numpy.org/doc/stable/reference/random/parallel.html) | [general/agents](general/agents.md), [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Oskar Stalberg, Wave Function Collapse in Bad North (EPC2018, video)](https://www.youtube.com/watch?v=0bcZb-SsnrA) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Palubicki et al., Self-organizing tree models for image synthesis (SIGGRAPH 2009)](https://algorithmicbotany.org/papers/selforg.sig2009.small.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Paul Merrell, Model Synthesis (project page)](https://paulmerrell.org/model-synthesis/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 7 | [PCG book, chapter 11: Mixed-initiative content creation](https://www.pcgbook.com/chapter11.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [PCG book, chapter 4: Fractals, noise and agents](https://www.pcgbook.com/chapter04.pdf) | [general/agents](general/agents.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 7 | [PCG Workshop](https://www.pcgworkshop.com/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 7 | [Pelanek, Difficulty Rating of Sudoku Puzzles by a Computational Model (FLAIRS 2011)](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [Persson, Terrain generation, Part 1 (The Word of Notch, 2011, archived)](https://web.archive.org/web/20120129194417/http://notch.tumblr.com/post/3746989361/terrain-generation-part-1) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 7 | [Petri Purho, Exploring the Tech and Design of Noita (GDC 2019, video)](https://www.youtube.com/watch?v=prXuyMCgbTc) | [examples/noita](examples/noita/README.md), [general/cellular-automata](general/cellular-automata.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Pharr, Jakob and Humphreys, Physically Based Rendering 4th edition, 8.5 Stratified Sampler](https://pbr-book.org/4ed/Sampling_and_Reconstruction/Stratified_Sampler) | [general/sampling](general/sampling.md) | 2026-11-28 |
+| 7 | [Piette et al., Ludii - The Ludemic General Game System (ECAI 2020)](https://arxiv.org/abs/1905.05013) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Python documentation, random: Notes on reproducibility](https://docs.python.org/3/library/random.html#notes-on-reproducibility) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [PyTorch documentation, Reproducibility](https://docs.pytorch.org/docs/stable/notes/randomness.html) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Quilez, Smooth minimum](https://iquilezles.org/articles/smin/) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
@@ -196,6 +250,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Red Blob Games, Voronoi maps tutorial](https://www.redblobgames.com/x/2022-voronoi-maps-tutorial/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/reading-list](general/reading-list.md), [general/sampling](general/sampling.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 7 | [Riedl and Bulitko, Interactive Narrative: An Intelligent Systems Approach (AI Magazine 2013, copy on cs.uky.edu)](https://cs.uky.edu/~sgware/reading/papers/riedl2013interactive.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 7 | [Ross, Generating the Universe in Elite: Dangerous (80 Level, 2018)](https://80.lv/articles/generating-the-universe-in-elite-dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 7 | [Rune Skovbo Johansen, Locomotion System and thesis Automated Semi-Procedural Animation for Character Locomotion (2009)](https://runevision.com/tech/locomotion/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Scott Turner, Here Dragons Abound (blog)](https://heredragonsabound.blogspot.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Sean Barrett, Herringbone Wang Tiles (collection page)](https://nothings.org/gamedev/herringbone/) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Sebastian Lague, Coding Adventure: Hydraulic Erosion (video)](https://www.youtube.com/watch?v=eaXk97ujbPQ) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-28 |
@@ -203,26 +259,41 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Shiffman, The Nature of Code](https://natureofcode.com/) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Shiffman, The Nature of Code, chapter 7: Cellular Automata](https://natureofcode.com/cellular-automata/) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 7 | [Short and Adams (eds.), Procedural Generation in Game Design (CRC Press)](https://www.routledge.com/Procedural-Generation-in-Game-Design/Short-Adams/p/book/9781498799195) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 7 | [Silc Renew, Inverse Kinematics Returns to Godot 4.6 (Godot Engine, 2025)](https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 7 | [Simon Clavet, Motion Matching and The Road to Next-Gen Animation (GDC 2016)](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 7 | [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 7 | [Smith, Butler and Popovic, Quantifying over Play: Constraining Undesirable Solutions in Puzzle Design (FDG 2013)](https://adamsmith.as/papers/fdg2013_shortcuts.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [Snodgrass and Ontañón, Controllable Procedural Content Generation via Constrained Multi-Dimensional Markov Chain Sampling (IJCAI 2016)](https://www.ijcai.org/Proceedings/16/Papers/116.pdf) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Software Engineering Daily, Caves of Qud with Brian Bucklew (podcast transcript, February 2025)](https://softwareengineeringdaily.com/wp-content/uploads/2025/01/SED1801-Caves-of-Qud.txt) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/sampling](general/sampling.md) | 2026-11-29 |
 | 7 | [SpeedTree SDK documentation, Level of detail overview](https://docs.speedtree.com/doku.php?id=overview_level-ofdetail) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 7 | [Spufford, Masters of their universe (The Guardian, 2003)](https://www.theguardian.com/books/2003/oct/18/features.weekend) | [examples/elite](examples/elite/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 7 | [Squirrel Eiserloh, SquirrelNoise5.hpp](http://eiserloh.net/noise/SquirrelNoise5.hpp) | [general/noise](general/noise.md), [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Steele, Lea and Flood, Fast splittable pseudorandom number generators (OOPSLA 2014)](https://doi.org/10.1145/2714064.2660195) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Summerville and Mateas, Super Mario as a String: Platformer Level Generation Via LSTMs (2016)](https://arxiv.org/abs/1603.00930) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) | [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 7 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Magic Items](https://classic.battle.net/diablo2exp/items/magic.shtml) | [examples/diablo](examples/diablo/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [The Binding of Isaac: Rebirth Wiki, Level Generation](https://bindingofisaacrebirth.wiki.gg/wiki/Level_Generation) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
-| 7 | [The Book of Shaders, Cellular noise](https://thebookofshaders.com/12/) | [general/noise](general/noise.md), [general/sampling](general/sampling.md) | 2026-11-28 |
+| 7 | [The Book of Shaders, Cellular noise](https://thebookofshaders.com/12/) | [general/noise](general/noise.md), [general/sampling](general/sampling.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 7 | [The Book of Shaders, Fractal Brownian Motion](https://thebookofshaders.com/13/) | [general/noise](general/noise.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 7 | [The Book of Shaders, Noise](https://thebookofshaders.com/11/) | [general/noise](general/noise.md), [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [The Rust Rand Book, Reproducibility](https://rust-random.github.io/book/crate-reprod.html) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 7 | [Todd et al., GAVEL: Generating Games Via Evolution and Language Models (2024)](https://arxiv.org/abs/2407.09388) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 7 | [Togelius and Schmidhuber, An Experiment in Automatic Game Design (2008)](https://julian.togelius.com/Togelius2008An.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 7 | [Togelius, Nelson and Liapis, Characteristics of Generatable Games (2014)](https://www.kmjn.org/publications/Generatable_PCG14.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 7 | [Treanor, Blackford, Mateas and Bogost, Game-O-Matic: Generating Videogames that Represent Ideas (2012)](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Tyler Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Unity 6.6 Scripting API, Random](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Valve, AI Content on Steam (Steamworks Development, January 2024)](https://store.steampowered.com/news/group/4145017/view/3862463747997849618) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Vanegas, Aliaga, Wonka, Müller, Waddell and Watson, Modelling the Appearance and Behaviour of Urban Spaces (CGF 2010)](https://www.cs.purdue.edu/cgvlab/www/resources/papers/Vanegas-CGF-2010-Modelling_the_Appearance_and_Behaviour_of_Urban_Spaces.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Vanegas, Kelly, Weber, Halatsch, Aliaga and Müller, Procedural Generation of Parcels in Urban Modeling (Eurographics 2012)](https://www.cs.purdue.edu/cgvlab/papers/aliaga/eg2012.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Volz et al., Evolving Mario Levels in the Latent Space of a Deep Convolutional GAN (GECCO 2018)](https://arxiv.org/abs/1805.00728) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 7 | [Weir, The Sound of No Man's Sky (GDC 2017)](https://gdcvault.com/play/1024067/The-Sound-of-No-Man) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 7 | [Willmott, Fast Object Distribution (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0312-ObjectDistribution.pdf) | [examples/spore](examples/spore/README.md), [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 7 | [Willmott, Maxis Sketches (SIGGRAPH 2007)](https://www.andrewwillmott.com/maxis-sketches) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 7 | [Wollay, New World Generation (Cube World Omega blog, 2023)](https://wollay.com/blog/new-world-generation/) | [examples/cube-world](examples/cube-world/README.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
+| 6 | [Adobe Substance 3D Designer, Output size](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/output-size) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 6 | [Adobe Substance 3D Designer, Substance graphs](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/substance-compositing-graphs) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 6 | [Alex Wiltshire, How Grow Home Uses Maths To Generate A Personality (Rock Paper Shotgun, 2016)](https://www.rockpapershotgun.com/how-grow-home-uses-maths-to-generate-a-personality) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Alvarez, Dahlskog, Font and Togelius, Empowering Quality Diversity in Dungeon Design with Interactive Constrained MAP-Elites (IEEE CoG 2019)](https://arxiv.org/abs/1906.05175) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 6 | [Amit Patel, Mapgen4: goals](https://simblob.blogspot.com/2018/08/mapgen4-goals.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [Amit Patel, Mapgen4: rainfall](https://simblob.blogspot.com/2018/09/mapgen4-rainfall.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-28 |
@@ -230,6 +301,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Amit Patel, Polygonal Map Generation, HTML5 version](https://simblob.blogspot.com/2017/09/mapgen2-html5.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 6 | [Azgaar's Fantasy Map Generator](https://azgaar.github.io/Fantasy-Map-Generator/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Bay 12 Games, Dwarf Fortress Development](https://www.bay12games.com/dwarves/dev.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 6 | [Bell, BBC Elite (original BBC Micro sources)](http://www.iancgbell.clara.net/elite/bbc/index.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 6 | [bfxr2 (GitHub)](https://github.com/increpare/bfxr2) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Blizzard Support, Hearthstone Shop (card pack drop rates)](https://us.support.blizzard.com/en/help/article/32545) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 6 | [BoI Lua API Docs (Repentance), Seeds](https://wofsauge.github.io/IsaacDocs/rep/Seeds.html) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 6 | [Boris the Brave, Dungeon Generation in the Gnomish Mines of NetHack](https://www.boristhebrave.com/2026/10/18/dungeon-generation-in-the-gnomish-mines-of-nethack/) | [general/cellular-automata](general/cellular-automata.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
@@ -242,10 +315,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Boris the Brave, PhantomGrammar and Ludoscope](https://www.boristhebrave.com/2021/04/02/phantomgrammar-and-ludoscope/) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 6 | [Boris the Brave, Sylves tutorial: Townscaper Grid](https://boristhebrave.com/docs/sylves/1/articles/tutorials/townscaper.html) | [general/showcase](general/showcase.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 6 | [Bostock, Bridson's Algorithm (Observable notebook)](https://observablehq.com/@mbostock/poisson-disc-distribution) | [general/sampling](general/sampling.md) | 2026-11-28 |
+| 6 | [Braben, Classic Game Postmortem: Elite (GDC 2011, GDC Vault)](https://gdcvault.com/play/1014628/Classic-Game-Postmortem) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 6 | [Brian Bucklew, Dungeon Generation via Wave Function Collapse (Roguelike Celebration 2019, video)](https://www.youtube.com/watch?v=fnFj3dOKcIQ) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 6 | [Brian Eno, Generative Music (talk, Imagination Conference, 1996; In Motion Magazine)](https://inmotionmagazine.com/eno1.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Bruce et al., Genie: Generative Interactive Environments (2024)](https://arxiv.org/abs/2402.15391) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Bruins, Procedural patterns to use with Tilemaps, part 2 (Unity, 2018)](https://unity.com/blog/engine-platform/procedural-patterns-to-use-with-tilemaps-part-2) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 6 | [Butler et al., Automatic Game Progression Design through Analysis of Solution Features (CHI 2015)](https://adamsmith.as/papers/pn1061-butlerA.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Carlini et al., Extracting Training Data from Diffusion Models (2023)](https://arxiv.org/abs/2301.13188) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Catlike Coding, Pseudorandom Noise tutorials](https://catlikecoding.com/unity/tutorials/pseudorandom-noise/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [Caves of Qud Wiki, Historic site](https://wiki.cavesofqud.com/wiki/Historic_site) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
@@ -257,7 +333,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Caves of Qud Wiki, World generation](https://wiki.cavesofqud.com/wiki/World_generation) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Caves of Qud Wiki, World map](https://wiki.cavesofqud.com/wiki/World_map) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Caves of Qud Wiki, Zone tier](https://wiki.cavesofqud.com/wiki/Zone_tier) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 6 | [Choy et al., Rigblocks (slides)](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 6 | [Compton et al., Creating Spherical Worlds (slides)](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [Condor, original Diablo pitch document (1994, published by David Brevik 2016)](https://www.graybeardgames.com/download/diablo_pitch.pdf) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 6 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part II (authors' manuscript)](https://research.gold.ac.uk/18949/1/COM-Cook2016b.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [cppreference, std::philox_engine](https://en.cppreference.com/cpp/numeric/random/philox_engine) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 6 | [Cubiomes Viewer](https://github.com/Cubitect/cubiomes-viewer) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 6 | [cuwo, open server implementation for Cube World (GitHub)](https://github.com/matpow2/cuwo) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -266,12 +345,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Darius Kazemi, Spelunky's Procedural Space (2009)](https://tinysubversions.com/2009/09/spelunkys-procedural-space/index.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [DeBroglie documentation](https://boristhebrave.github.io/DeBroglie/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [DeBroglie, Features](https://boristhebrave.github.io/DeBroglie/articles/features.html) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 6 | [DeBry et al., Player-Driven Procedural Texturing (slides)](https://www.cs.cmu.edu/~ajw/s2007/0311-PaintingModels-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [DECA Games, Public Testing: Realm Rework!](https://remaster.realmofthemadgod.com/?p=3688) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 6 | [Derek Yu and Andy Hull, The Spelunky HD Postmortem (GDC 2011, video)](https://www.youtube.com/watch?v=RiDy6CgBKqs) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Derek Yu, EXPLORER.GMK: An excerpt from the Spelunky book (Game Developer, 2016)](https://www.gamedeveloper.com/design/explorer-gmk-an-excerpt-from-the-spelunky-book) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Derek Yu, Spelunky (Boss Fight Books, 2016)](https://bossfightbooks.com/products/spelunky-by-derek-yu) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Devilution (diasurgical), reconstructed source code of Diablo 1.09b](https://github.com/diasurgical/devilution) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [DevilutionX (diasurgical), port of Diablo and Hellfire](https://github.com/diasurgical/devilutionX) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 6 | [DrPetter, Basic sound theory and synthesis (2010)](https://www.drpetter.se/article_sound.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Dwarf Fortress Wiki, Advanced world generation: Seed notes](https://dwarffortresswiki.org/index.php/Advanced_world_generation#Seed_notes) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [Dwarf Fortress Wiki, Advanced world generation: Seed values](https://dwarffortresswiki.org/index.php/Advanced_world_generation#Seed_values) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 6 | [Dwarf Fortress Wiki, Biome](https://dwarffortresswiki.org/index.php/Biome) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
@@ -279,6 +360,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Dwarf Fortress Wiki, World rejection](https://dwarffortresswiki.org/index.php/World_rejection) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 6 | [Ebert et al., Texturing and Modeling: A Procedural Approach, 3rd edition (Elsevier)](https://shop.elsevier.com/books/texturing-and-modeling/ebert/978-1-55860-848-1) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [Edmund McMillen, Postmortem: McMillen and Himsl's The Binding of Isaac](https://www.gamedeveloper.com/business/postmortem-mcmillen-and-himsl-s-i-the-binding-of-isaac-i-) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [specific/items](specific/items/README.md) | 2026-11-28 |
+| 6 | [Embark Studios, texture-synthesis (GitHub)](https://github.com/EmbarkStudios/texture-synthesis) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Emily Short, Bowls of Oatmeal and Text Generation](https://emshort.blog/2016/09/21/bowls-of-oatmeal-and-text-generation/) | [general/showcase](general/showcase.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 6 | [Emily Short, Storylets: You Want Them (2019)](https://emshort.blog/2019/11/29/storylets-you-want-them/) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Epic Games, Procedural Foliage Tool in Unreal Engine (5.9)](https://dev.epicgames.com/documentation/en-us/unreal-engine/procedural-foliage-tool-in-unreal-engine) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
@@ -287,15 +369,26 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Esri, CGA Shape Grammar Reference (ArcGIS CityEngine 2026.1)](https://doc.arcgis.com/en/cityengine/latest/cga/cityengine-cga-introduction.htm) | [general/grammars](general/grammars.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 6 | [Esri, Generate street networks (ArcGIS CityEngine documentation)](https://doc.arcgis.com/en/cityengine/latest/help/help-grow-a-street.htm) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 6 | [Etienne Carrier, The Procedural World Generation of Far Cry 5 (PlayStation Blog, 2018)](https://blog.playstation.com/2018/03/22/the-procedural-world-generation-of-far-cry-5/) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 6 | [Fabian Giesen, GenThree overview (2012)](https://fgiesen.wordpress.com/2012/04/15/genthree-overview/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 6 | [Fabian Giesen, How to generate cellular textures (2010)](https://fgiesen.wordpress.com/2010/03/28/how-to-generate-cellular-textures/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 6 | [Fabian Giesen, Metaprogramming for madmen (2012)](https://fgiesen.wordpress.com/2012/04/08/metaprogramming-for-madmen/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [FastNoiseLite](https://github.com/Auburn/FastNoiseLite) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [FastNoiseLite, Documentation (wiki)](https://github.com/Auburn/FastNoiseLite/wiki/Documentation) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Florian Himsl, Binding of Isaac Explained! Doors and Room Transitions. (video)](https://www.youtube.com/watch?v=C_a_aOPlsRs) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 6 | [Game Informer, The Technology Behind The Elder Scrolls V: Skyrim (January 2011)](https://gameinformer.com/games/the_elder_scrolls_v_skyrim/b/xbox360/archive/2011/01/17/the-technology-behind-elder-scrolls-v-skyrim) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [GamesBeat, Bethesda's Nesmith reflects on the difficult birth of Skyrim's Radiant Story system (2012)](https://gamesbeat.com/bethesdas-nesmith-reflects-on-the-difficult-birth-of-skyrims-radiant-story-system/) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
+| 6 | [Garst, Developing Spore: An oral history 10 years on (Game Developer, 2018)](https://www.gamedeveloper.com/audio/developing-i-spore-i-an-oral-sporal-history-10-years-on) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 6 | [GDC 2008: Kent Jolly, Procedural Music in SPORE (Internet Archive)](https://archive.org/details/GDC2008Jolly) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [GDC Vault, Exploring the Tech and Design of 'Noita' (session page)](https://gdcvault.com/play/1025695/Exploring-the-Tech-and-Design) | [examples/noita](examples/noita/README.md), [general/cellular-automata](general/cellular-automata.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [GDC Vault, Math for Game Developers: End-to-End Procedural Generation in 'Caves of Qud' (session page, GDC 2019)](https://gdcvault.com/play/1026313/Math-for-Game-Developers-End) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [GDC Vault, Procedurally Generating History in 'Caves of Qud' (session page, GDC 2018)](https://gdcvault.com/play/1025379/Procedurally-Generating-History-in-Caves) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Gebru et al., Datasheets for Datasets (2018, revised 2021)](https://arxiv.org/abs/1803.09010) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 6 | [Godot (stable) class reference, CCDIK3D](https://docs.godotengine.org/en/stable/classes/class_ccdik3d.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 6 | [Godot (stable) class reference, FABRIK3D](https://docs.godotengine.org/en/stable/classes/class_fabrik3d.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 6 | [Godot (stable) class reference, IterateIK3D](https://docs.godotengine.org/en/stable/classes/class_iterateik3d.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 6 | [Godot (stable) class reference, JacobianIK3D](https://docs.godotengine.org/en/stable/classes/class_jacobianik3d.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 6 | [Godot (stable) class reference, SpringBoneSimulator3D](https://docs.godotengine.org/en/stable/classes/class_springbonesimulator3d.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 6 | [Godot (stable) class reference, TwoBoneIK3D](https://docs.godotengine.org/en/stable/classes/class_twoboneik3d.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Godot 4.7 class reference, FastNoiseLite](https://docs.godotengine.org/en/stable/classes/class_fastnoiselite.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Google DeepMind, Genie 3: A new frontier for world models (August 2025)](https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Google Patents, US6867776B2, Standard for perlin noise](https://patents.google.com/patent/US6867776B2/en) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -306,8 +399,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hello Games, Origins Update (3.0)](https://www.nomanssky.com/origins-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Update 1.03 (2016)](https://www.nomanssky.com/2016/08/update-1-03/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Worlds Part I Update (5.0)](https://www.nomanssky.com/worlds-part-i-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 6 | [Ian Parberry, Procedural Sokoban Level Generation (project page)](https://ianparberry.com/research/sokoban/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Inigo Quilez, Gradient noise derivatives](https://iquilezles.org/articles/gradientnoise/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Inigo Quilez, I painted a Landscape with Mathematics (video)](https://www.youtube.com/watch?v=BFld4EBO2RE) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 6 | [Inigo Quilez, Palettes](https://iquilezles.org/articles/palettes/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 6 | [Inigo Quilez, Simple two joint IK](https://iquilezles.org/articles/simpleik/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Inigo Quilez, Value noise derivatives](https://iquilezles.org/articles/morenoise/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [insta, Snapshot testing for Rust](https://insta.rs/docs/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 6 | [Jamis Buck, Maze Generation: Aldous-Broder algorithm](https://weblog.jamisbuck.org/2011/1/17/maze-generation-aldous-broder-algorithm) | [general/agents](general/agents.md) | 2026-11-28 |
@@ -319,13 +415,19 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Jarulf's Guide to Diablo and Hellfire: How quests are chosen](https://wheybags.gitlab.io/jarulfs-guide/#how-quests-are-chosen) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [Jarulf's Guide to Diablo and Hellfire: Item creation in town](https://wheybags.gitlab.io/jarulfs-guide/#item-creation-in-town) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [Jarulf's Guide to Diablo and Hellfire: Monster size](https://wheybags.gitlab.io/jarulfs-guide/#monster-size) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 6 | [Jarusek and Pelanek, Difficulty Rating of Sokoban Puzzle (STAIRS 2010)](https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Jason Grinblat, Procedural History in Caves of Qud (Roguelike Celebration 2017, video)](https://www.youtube.com/watch?v=ClGAApZYIvI) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Jason Webb, Morphogenesis Resources (GitHub)](https://github.com/jasonwebb/morphogenesis-resources) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Joel Couture, Road to the IGF: Nolla Games' Noita (Game Developer, 2019)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-nolla-games-i-noita-i-) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 6 | [John Harris, Tapping into the potential of procedural generation in Caves of Qud (Game Developer, March 2022)](https://www.gamedeveloper.com/design/tapping-into-the-potential-of-procedural-generation-in-caves-of-qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 6 | [jsfxr (GitHub)](https://github.com/chr15m/jsfxr) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 6 | [Kartal, Sohre and Guy, Data Driven Sokoban Puzzle Generation with Monte Carlo Tree Search (AIIDE 2016)](https://ojs.aaai.org/index.php/AIIDE/article/view/12859) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Kate Compton, Tracery](https://tracery.io/) | [general/grammars](general/grammars.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Kate Compton, Tracery (GitHub)](https://github.com/galaxykate/tracery) | [general/grammars](general/grammars.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 6 | [Khalifa et al., PCGRL: Procedural Content Generation via Reinforcement Learning (2020)](https://arxiv.org/abs/2001.09212) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 6 | [Khalifa, Green, Perez-Liebana and Togelius, General Video Game Rule Generation (2019)](https://arxiv.org/abs/1906.05160) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 6 | [Khronos Vulkan Tutorial, FABRIK: Forward And Backward Reaching IK](https://github.khronos.org/Vulkan-Site/tutorial/latest/Advanced_glTF/Procedural_Animation_IK/03_fabrik.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 6 | [Khronos Vulkan Tutorial, Foot Placement on Uneven Terrain](https://github.khronos.org/Vulkan-Site/tutorial/latest/Advanced_glTF/Procedural_Animation_IK/04_foot_placement.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Kniberg, Minecraft terrain generation in a nutshell (video)](https://www.youtube.com/watch?v=CSa5O6knuwI) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 6 | [Kreminski and Wardrip-Fruin, Sketching a Map of the Storylets Design Space (ICIDS 2018)](https://mkremins.github.io/publications/Storylets_SketchingAMap.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Kun, The Cellular Automaton Method for Cave Generation (2012)](https://www.jeremykun.com/2012/07/29/the-cellular-automaton-method-for-cave-generation/) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
@@ -336,13 +438,19 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [libnoise, Perlin module reference](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Perlin.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [libnoise, Tutorial 5: Creating more complex terrain](https://libnoise.sourceforge.net/tutorials/tutorial5.html) | [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [Locbones, D2R Data Guide (Corrected)](https://locbones.github.io/D2R_DataGuide/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 6 | [Love et al., General Game Playing: Game Description Language Specification (Stanford, 2008)](http://ggp.stanford.edu/readings/gdl_spec.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 6 | [Ludii Portal (Digital Ludeme Project)](https://ludii.games/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [mapbox/delaunator (GitHub)](https://github.com/mapbox/delaunator) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Marian Kleineberg, Infinite procedurally generated city with the Wave Function Collapse algorithm](https://marian42.de/article/wfc/) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 6 | [Max Bittker, Making Sandspiel](https://maxbittker.com/making-sandspiel/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 6 | [Maxim Gumin, TextureSynthesis (GitHub)](https://github.com/mxgmn/TextureSynthesis) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Maxim Gumin, WaveFunctionCollapse, Model.cs](https://github.com/mxgmn/WaveFunctionCollapse/blob/master/Model.cs) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [Maxim Gumin, WaveFunctionCollapse, Program.cs](https://github.com/mxgmn/WaveFunctionCollapse/blob/master/Program.cs) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 6 | [Maxis, Spore API documentation](https://www.spore.com/comm/samples) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [Mega Crit, Slay the Spire Weekly Patch 14: Bullet Time](https://steamcommunity.com/games/646570/announcements/detail/1667893138240704350) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 6 | [Menexopoulos, Pestana and Reiss, The State of the Art in Procedural Audio (JAES 2023, project page)](https://dmenex.github.io/proceduralaudioreview/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 6 | [Michael Fogleman, Solving Rush Hour, the Puzzle (2018)](https://www.michaelfogleman.com/rush/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [microsoft/STL issue 3541, uniform_int_distribution output changed from VS 17.4 to 17.5](https://github.com/microsoft/STL/issues/3541) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 6 | [Minecraft Wiki, Custom world generation](https://minecraft.wiki/w/Custom_world_generation) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/structures](examples/minecraft/structures.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 6 | [Minecraft Wiki, Density function: beardifier](https://minecraft.wiki/w/Density_function#beardifier) | [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
@@ -393,8 +501,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [misode, Data Pack Generators for Minecraft (source repository)](https://github.com/misode/misode.github.io) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 6 | [misode, mcmeta (vanilla Minecraft data per version)](https://github.com/misode/mcmeta) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 6 | [Mojang, Minecraft Snapshot 20w28a](https://www.minecraft.net/en-us/article/minecraft-snapshot-20w28a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
+| 6 | [Moxon, elite-source-code-bbc-micro-cassette (GitHub)](https://github.com/markmoxon/elite-source-code-bbc-micro-cassette) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 6 | [Moxon, Extended system descriptions (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/extended_system_descriptions.html) | [examples/elite](examples/elite/README.md), [general/grammars](general/grammars.md) | 2026-11-29 |
+| 6 | [Moxon, Ghy routine (BBC Micro cassette Elite, annotated source)](https://elite.bbcelite.com/cassette/main/subroutine/ghy.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 6 | [Moxon, Market item prices and availability (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/market_item_prices_and_availability.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 6 | [Muratori, The Color of Noise (2014)](https://caseymuratori.com/blog_0010) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 6 | [Muratori, The Nebraska Problem (2014)](https://caseymuratori.com/blog_0011) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
+| 6 | [Nelson and Mateas, Recombinable Game Mechanics for Automated Design Support (2008)](https://www.kmjn.org/publications/Mechanics_AIIDE08.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [Nervous System, Floraform: an exploration of differential growth](https://n-e-r-v-o-u-s.com/blog/?p=6721) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [No Man's Sky Wiki, Galaxy](https://nomanssky.fandom.com/wiki/Galaxy) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Noita Wiki, Game Seed](https://noita.wiki.gg/wiki/Game_Seed) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
@@ -410,9 +523,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Paul Merrell, model-synthesis (code)](https://github.com/merrell42/model-synthesis) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [Peters, Free blue noise textures (2016)](https://momentsingraphics.de/BlueNoise.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Polygon, Dwarf Fortress will crush your CPU because creating history is hard (2014)](https://www.polygon.com/2014/7/23/5926447/dwarf-fortress-will-crush-your-cpu-because-creating-history-is-hard/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
-| 6 | [Potassco, clingo](https://potassco.org/clingo/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 6 | [Potassco, clingo](https://potassco.org/clingo/) | [general/constraint-solving](general/constraint-solving.md), [specific/game-design](specific/game-design/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
 | 6 | [PROCJAM](https://www.procjam.com/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [PROCJAM, Procedural Generation Tutorials](https://www.procjam.com/tutorials/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 6 | [Pure Data (Pd Community Site)](https://puredata.info/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 6 | [Quillfeldt, Interview: Hello Games' audio director on the sound and music of No Man's Sky (Laced Records, 2016)](https://www.lacedrecords.com/blogs/blog/interview-hello-games-audio-director-on-the-sound-and-music-of-no-man-s-sky) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Re-Logic, Terraria 1.4.5: Bigger & Boulder - Available Now!](https://forums.terraria.org/index.php?threads/terraria-1-4-5-bigger-boulder-available-now.145773/) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [Red Blob Games, 2D Point Sets: Evaluation](https://www.redblobgames.com/x/1830-jittered-grid/#evaluation) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Red Blob Games, 2D Point Sets: Jittered Grid](https://www.redblobgames.com/x/1830-jittered-grid/#jittered-grid) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -437,6 +552,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Sebastian Lague, Procedural Terrain Generation (YouTube playlist)](https://www.youtube.com/playlist?list=PLFt_AvWsXl0eBW2EiBtl_sxmDtSgZBxB3) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Short and Adams (eds.), Procedural Storytelling in Game Design (CRC Press)](https://www.routledge.com/Procedural-Storytelling-in-Game-Design/Short-Adams/p/book/9781138595309) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/reading-list](general/reading-list.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 6 | [Short and Adams, Practices in Procedural Generation (GDC 2016)](https://gdcvault.com/play/1023372/Practices-in-Procedural) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 6 | [Simon Tatham's Portable Puzzle Collection, developer documentation (contents)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Simon Tatham, Portable Puzzle Collection manual: Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Simon Tatham, Portable Puzzle Collection manual: Specifying games with the game ID](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/common.html#common-id) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Smith, Andersen, Mateas and Popovic, A Case Study of Expressively Constrainable Level Design Automation Tools for a Puzzle Game (FDG 2012)](https://adamsmith.as/papers/fdg2012generation.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [SpeedTree Modeler documentation, Generators](https://docs.speedtree.com/doku.php?id=generators) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 6 | [SpeedTree Modeler documentation, Real-time modeling tips](https://docs.speedtree.com/doku.php?id=real-time_modeling_tips) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 6 | [spelunky.fyi, Overlunky documentation (Spelunky 2 scripting API)](https://spelunky-fyi.github.io/overlunky/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -459,7 +578,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Tommy Thompson, How Townscaper Works: A Story Four Games in the Making](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 6 | [Townscaper (official site)](https://www.townscapergame.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Tyler Hobbs, Probability Distributions for Algorithmic Artists](https://www.tylerxhobbs.com/words/probability-distributions-for-algorithmic-artists) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 6 | [Unity 6.6 manual, Configurable Joint component reference](https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/joints-section/create-configurable-joint/class-configurable-joint) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 6 | [Unity 6.6 manual, Physics articulations](https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/articulations-section/physics-articulations) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 6 | [Unity Animation Rigging 1.2, Chain IK](https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.2/manual/constraints/ChainIKConstraint.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 6 | [Unity Animation Rigging 1.2, Two Bone IK](https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.2/manual/constraints/TwoBoneIKConstraint.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Unity Mathematics 1.3, Random struct](https://docs.unity3d.com/Packages/com.unity.mathematics@1.3/api/Unity.Mathematics.Random.html) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 6 | [Unity, Exploring procedural design in Rain World: The Watcher (2025)](https://unity.com/blog/exploring-procedural-design-rain-world) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Unity, Systems-driven design in Caves of Qud (interview transcript, June 2025)](https://unity.com/resources/systems-driven-design-in-caves-of-qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Valevski et al., Diffusion Models Are Real-Time Game Engines (GameNGen, 2024)](https://arxiv.org/abs/2408.14837) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Watabou, Medieval Fantasy City Generator](https://watabou.github.io/city-generator/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -475,12 +599,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-284 sources.
+349 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
 | 5 | [Accidental Noise Library](https://accidentalnoise.sourceforge.net/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Adams, Villains in Dwarf Fortress (Roguelike Celebration 2018)](https://www.youtube.com/watch?v=4-7TtPX5uhg) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 5 | [Alan Zucconi, An Introduction to Procedural Animations (2017)](https://www.alanzucconi.com/2017/04/17/procedural-animations/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [alter_ukko, noita-world-maker (GitLab, 2021)](https://gitlab.com/alter_ukko/noita-world-maker) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Amit Patel, Mapgen4: threads](https://simblob.blogspot.com/2018/09/mapgen4-threads.html) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [amitp/mapgen2 (GitHub)](https://github.com/amitp/mapgen2) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
@@ -489,10 +614,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Bay 12 Games, Development log 2007](https://www.bay12games.com/dwarves/dev_2007.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Bay 12 Games, Development log 2014](https://www.bay12games.com/dwarves/dev_2014.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Bay 12 Games, Dwarf Fortress older versions](https://www.bay12games.com/dwarves/older_versions.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 5 | [Bell, Elite FAQ](http://www.iancgbell.clara.net/elite/faq.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 5 | [Bell, Ian Bell's Elite pages](http://www.iancgbell.clara.net/elite/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 5 | [bfxr2, library README](https://github.com/increpare/bfxr2/blob/main/lib/README.md) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Blender Extensions, Sapling Tree Gen](https://extensions.blender.org/add-ons/sapling-tree-gen/) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [Bob Nystrom, rooms-and-mazes (demo code)](https://github.com/munificent/rooms-and-mazes) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [Boris the Brave, Fractal Jittered Voronoi Partitions (2026)](https://www.boristhebrave.com/2026/08/29/fractal-jittered-voronoi-partitions/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Boris the Brave, gen.js (Isaac generator demo code)](https://www.boristhebrave.com/permanent/20/09/isaac_gen/gen.js) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
+| 5 | [Caliko (FABRIK in Java, GitHub)](https://github.com/FedUni/caliko) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Item mods](https://wiki.cavesofqud.com/wiki/Item_mods) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Legendary creature](https://wiki.cavesofqud.com/wiki/Legendary_creature) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Modding: Intro - Zones and Worlds](https://wiki.cavesofqud.com/wiki/Modding:Intro_-_Zones_and_Worlds) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -506,8 +635,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Caves of Qud Wiki, Version history/2018](https://wiki.cavesofqud.com/wiki/Version_history/2018) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Version history/2022](https://wiki.cavesofqud.com/wiki/Version_history/2022) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Version history/2024](https://wiki.cavesofqud.com/wiki/Version_history/2024) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 5 | [ChipTone (SFB Games, itch.io)](https://sfbgames.itch.io/chiptone) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [ChrisMiuchiz, CWSDK, modding SDK for the Cube World release (GitHub)](https://github.com/coremaze/CWSDK) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Chunkbase, Seed Map](https://www.chunkbase.com/apps/seed-map) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
+| 5 | [Cook, A Vision for Continuous Automated Game Design (2017)](https://cdn.aaai.org/ojs/12967/12967-52-16484-1-2-20201228.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 5 | [Cook, Puck: A Slow and Personal Automated Game Designer (AIIDE 2022, abstract page)](https://ojs.aaai.org/index.php/AIIDE/article/view/21968) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [cuwo, constants.py (world scale constants)](https://github.com/matpow2/cuwo/blob/master/cuwo/constants.py) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, convert.cpp (loads the alpha's Server.exe)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/convert.cpp) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, tgen.h (terrain generator interface)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/tgen.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -515,6 +647,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [DEAP (GitHub repository and README)](https://github.com/DEAP/deap) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [DEAP documentation (1.4)](https://deap.readthedocs.io/en/master/) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [DECA Games, Update: 4.2.1.1 - Realm Rework](https://remaster.realmofthemadgod.com/?p=4117) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
+| 5 | [Designing Sound, Procedural Audio: Interview with Andy Farnell (2012)](https://designingsound.org/2012/01/18/procedural-audio-interview-with-andy-farnell/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Devilution, Debug features (from the 12-21-96 debug build)](https://github.com/diasurgical/devilution/blob/master/docs/debug.md) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Devilution, diablo.cpp (level loading)](https://github.com/diasurgical/devilution/blob/master/Source/diablo.cpp) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Devilution, drlg_l1.cpp (Cathedral generator)](https://github.com/diasurgical/devilution/blob/master/Source/drlg_l1.cpp) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
@@ -533,15 +666,20 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [dgreenheck/ez-tree (GitHub)](https://github.com/dgreenheck/ez-tree) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [Dwarf Fortress Wiki, Advanced world generation: World painter](https://dwarffortresswiki.org/index.php/Advanced_world_generation#World_painter) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Eppstein, Lifelike Rules and Pattern Notation](https://ics.uci.edu/~eppstein/ca/lifelike.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
-| 5 | [fast-check documentation](https://fast-check.dev/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/cities](specific/cities/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
+| 5 | [fast-check documentation](https://fast-check.dev/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/cities](specific/cities/README.md), [specific/game-design](specific/game-design/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 5 | [FastNoise2](https://github.com/Auburn/FastNoise2) | [general/density-functions](general/density-functions.md), [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Fehr and Courant, fast-wfc](https://github.com/math-fehr/fast-wfc) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 5 | [FFmpeg filters documentation, ebur128](https://ffmpeg.org/ffmpeg-filters.html#ebur128) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Freehold Games, Caves of Qud press kit](https://cavesofqud.com/press-kit/) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Freehold Games, Feature Friday - May 7, 2021 (patch notes)](https://freeholdgames.itch.io/cavesofqud/devlog/251161/feature-friday-may-7-2021) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 5 | [Freehold Games, Feature Friday - November 27, 2020 (patch notes)](https://freeholdgames.itch.io/cavesofqud/devlog/199703/feature-friday-november-27-2020) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Freehold Games, The Deep Jungle feature arc is here (patch notes, February 2022)](https://freeholdgames.itch.io/cavesofqud/devlog/348340/the-deep-jungle-feature-arc-is-here) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Freehold Games, The Palladium Reef feature arc is complete (patch notes, October 2021)](https://freeholdgames.itch.io/cavesofqud/devlog/307634/the-palladium-reef-feature-arc-is-complete-and-now-live-patch-notes-here) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Freehold Games, The Tomb of the Eaters is here (patch notes, July 2020)](https://freeholdgames.itch.io/cavesofqud/devlog/162886/the-tomb-of-the-eaters-is-here) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
+| 5 | [Frontier Developments, Elite Dangerous (Elite Academy page)](https://www.elitedangerous.com/elite-academy) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 5 | [Game Developer, Video: Animating Rain World and its many squishy, stretchy creatures (2017)](https://www.gamedeveloper.com/art/video-animating-i-rain-world-i-and-its-many-squishy-stretchy-creatures) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 5 | [Game Developer, Video: How abstraction gave Proteus its voice (Ed Key, GDC Europe 2012)](https://www.gamedeveloper.com/design/video-how-abstraction-gave-i-proteus-i-its-voice) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [GameSpy (Kosak), The Beat Goes On: Dynamic Music in Spore (2008, copy)](https://moredarkthanshark.org/eno_int_gspy-feb08.html) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [GDC Vault, Classic Game Postmortem: Diablo (session summary)](https://gdcvault.com/play/1023469/Classic-Game-Postmortem) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [GDC Vault, Procedural Grass in 'Ghost of Tsushima' (session page, GDC 2021)](https://gdcvault.com/play/1027214/Advanced-Graphics-Summit-Procedural-Grass) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [Generative Artistry, tutorials](https://generativeartistry.com/tutorials/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -552,12 +690,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Google Benchmark](https://github.com/google/benchmark) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Google, Project Genie: Experimenting with infinite, interactive worlds (January 2026)](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/project-genie/) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [Grinding Gear Games, Path of Exile Item Filter Guide](https://www.pathofexile.com/item-filter/about) | [specific/items](specific/items/README.md) | 2026-11-29 |
+| 5 | [GVGAI framework (GitHub)](https://github.com/GAIGResearch/GVGAI) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Hello Games, Cosmos Update (7.0)](https://www.nomanssky.com/cosmos-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Hello Games, No Man's Sky release log](https://www.nomanssky.com/release-log/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Henrik Glass, erodr (GitHub)](https://github.com/henrikglass/erodr) | [general/simulation](general/simulation.md) | 2026-11-28 |
-| 5 | [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/cities](specific/cities/README.md), [specific/items](specific/items/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
+| 5 | [hvcc, Heavy Compiler Collection (GitHub)](https://github.com/Wasted-Audio/hvcc) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/cities](specific/cities/README.md), [specific/game-design](specific/game-design/README.md), [specific/items](specific/items/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 5 | [Jason Grinblat, Markov by Candlelight (Roguelike Celebration 2016, video)](https://www.youtube.com/watch?v=3AjlsTtrfVY) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Java SE 21 API, SplittableRandom](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SplittableRandom.html) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 5 | [jsfxr, sfxr.js source](https://github.com/chr15m/jsfxr/blob/master/sfxr.js) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [JTippetts, accidental-noise-library (GitHub)](https://github.com/JTippetts/accidental-noise-library) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Kate Compton, tracery.js (getRandomIndex uses Math.random)](https://github.com/galaxykate/tracery/blob/master/tracery.js) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 5 | [kchapelier/poisson-disk-sampling (GitHub)](https://github.com/kchapelier/poisson-disk-sampling) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -572,18 +713,24 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [libnoise, RidgedMulti module reference](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1RidgedMulti.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [libnoise, Select module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Select.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 5 | [libnoise, Turbulence module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Turbulence.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
+| 5 | [libpd (GitHub)](https://github.com/libpd/libpd) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: ItemRatio.txt](https://locbones.github.io/D2R_DataGuide/#ItemRatio) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: Levels.txt](https://locbones.github.io/D2R_DataGuide/#Levels) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: LvlMaze.txt](https://locbones.github.io/D2R_DataGuide/#LvlMaze) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: LvlPrest.txt](https://locbones.github.io/D2R_DataGuide/#LvlPrest) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: MagicPrefix.txt and MagicSuffix.txt](https://locbones.github.io/D2R_DataGuide/#MagicAffix) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: TreasureClassEx.txt](https://locbones.github.io/D2R_DataGuide/#TreasureClassEx) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 5 | [Ludii tutorials](https://ludiitutorials.readthedocs.io/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 5 | [Maher, Elite (or, The Universe on 32 K Per Day) (The Digital Antiquarian, 2013)](https://www.filfre.net/2013/12/elite/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Maleki and Zhao, PCG in Games: A Survey with Insights on Emerging LLM Integration](https://arxiv.org/abs/2410.15644) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 5 | [Mao et al., Procedural Content Generation via Generative Artificial Intelligence (2024, journal 2026)](https://arxiv.org/abs/2407.09013) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [Mark Brown, How (and Why) Spelunky Makes its Own Levels (Game Maker's Toolkit, video)](https://www.youtube.com/watch?v=Uqk5Zf0tw3o) | [examples/spelunky](examples/spelunky/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [marukrap, Roguelike Development Resources (GitHub)](https://github.com/marukrap/RoguelikeDevResources) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Max Bittker, Sandspiel](https://sandspiel.club/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Max Kreminski, Felt (GitHub)](https://github.com/mkremins/felt) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
+| 5 | [Maxis, Interview with Cyril Saint Girons (Spore.com, October 2008)](https://www.spore.com/comm/updates/update101508) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [Michael Fogleman, rush (GitHub)](https://github.com/fogleman/rush) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 5 | [Michael Keller, FreeCell Frequently Asked Questions (Solitaire Laboratory)](http://solitairelaboratory.com/fcfaq.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [Mike Anderson, Dungeon-Building Algorithm (RogueBasin)](https://www.roguebasin.com/index.php/Dungeon-Building_Algorithm) | [general/agents](general/agents.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [Minecraft Wiki, Biome](https://minecraft.wiki/w/Biome) | [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
 | 5 | [Minecraft Wiki, Biome definition (Java Edition)](https://minecraft.wiki/w/Biome_definition_%28Java_Edition%29) | [examples/minecraft/structures](examples/minecraft/structures.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
@@ -612,7 +759,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mossmouth, Spelunky 2 Patch notes 1.20.1d (2021)](https://steamcommunity.com/games/418530/announcements/detail/3032580220549698549) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Mossmouth, Spelunky 2: One Year on Steam - Arena Mode Online! (2021)](https://steamcommunity.com/games/418530/announcements/detail/2877228228735869942) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Mossmouth, Spelunky User License v1.1b](https://www.spelunkyworld.com/files/COPYING.txt) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 5 | [Moxon, Generating random numbers (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_random_numbers.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 5 | [Moxon, The Elite source code family tree (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/the_elite_source_code_family_tree.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [NaNoGenMo](https://nanogenmo.github.io/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 5 | [Nikoli, Why hand made (Sudoku)](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [No Man's Sky Wiki, Portal address](https://nomanssky.fandom.com/wiki/Portal_address) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [No Man's Sky Wiki, Region](https://nomanssky.fandom.com/wiki/Region) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [No Man's Sky Wiki, Universe](https://nomanssky.fandom.com/wiki/Universe) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -629,6 +779,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Nolla Games, Noita release notes](https://noitagame.com/release_notes/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Notes on McKendrick's GDC 2017 talk (Jianshu, in Chinese)](https://www.jianshu.com/p/ea0fbd7abd6d) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 5 | [Notes on Murray's GDC 2017 talk (Jianshu, in Chinese)](https://www.jianshu.com/p/91649b05d90d) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 5 | [NumPy, numpy.roll](https://numpy.org/doc/stable/reference/generated/numpy.roll.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 5 | [Oolite (GitHub)](https://github.com/OoliteProject/oolite) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Oskar Stalberg, Townscaper web demo](https://oskarstalberg.com/Townscaper/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [PC Gamer, Dwarf Fortress creator on how he's 42% towards simulating existence (2016)](https://www.pcgamer.com/dwarf-fortress-creator-on-how-hes-42-towards-simulating-existence/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [PCG Workshop, past workshops](https://www.pcgworkshop.com/archive.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
@@ -656,6 +808,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Sean Barrett, stb_herringbone_wang_tile.h](https://github.com/nothings/stb/blob/master/stb_herringbone_wang_tile.h) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 5 | [Sebastian Lague, Hydraulic Erosion (interactive demo, itch.io)](https://sebastian.itch.io/hydraulic-erosion) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [SeedcrackerX (Minecraft seed cracking mod)](https://github.com/19MisterX98/SeedcrackerX) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
+| 5 | [Simon Tatham, Portable Puzzle Collection developer documentation: Interface to the back end](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/backend.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 5 | [Simon Tatham, Portable Puzzle Collection manual: Mines](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/mines.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [SpaceEngine (official site)](https://spaceengine.org/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [SpeedTree Modeler documentation, Level of Detail](https://docs.speedtree.com/doku.php?id=lod) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [spelunky.fyi, Overlunky game data: room templates (Spelunky 2)](https://spelunky-fyi.github.io/overlunky/game_data/room_templates.txt) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -669,10 +823,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Basics](https://classic.battle.net/diablo2exp/basics/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [The Coding Train, Coding Challenge 11: 3D Terrain Generation with Perlin Noise](https://thecodingtrain.com/challenges/11-3d-terrain-generation-with-perlin-noise) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [The Phrozen Keep, Levels.txt File Guide (2003, Diablo II 1.09x)](https://www.d2mods.info/forum/kb/viewarticle?a=232) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 5 | [TheOnlyZac, StarMap (Spore galaxy map)](https://github.com/TheOnlyZac/starmap) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 5 | [TheVGLC/TheVGLC (GitHub)](https://github.com/TheVGLC/TheVGLC) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [Tommy Thompson, Unexplored's Secret: 'Cyclic Dungeon Generation'](https://www.gamedeveloper.com/design/unexplored-s-secret-cyclic-dungeon-generation-) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [Tulleken, Poisson Disk Sampling (Dev.Mag, 2008)](http://devmag.org.za/2009/05/03/poisson-disk-sampling/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Unity 6.6 Manual, Add trees to the terrain](https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/script-terrain/terrain-trees/terrain-trees) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 5 | [Unity Animation Rigging 1.2, Damped Transform](https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.2/manual/constraints/DampedTransform.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Unity Mathematics 1.3, noise class](https://docs.unity3d.com/Packages/com.unity.mathematics@1.3/api/Unity.Mathematics.noise.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Watabou, Medieval Fantasy City Generator (itch.io)](https://watabou.itch.io/medieval-fantasy-city-generator) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watabou, TownGeneratorOS: MerchantWard.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/MerchantWard.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
@@ -685,6 +841,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Development of No Man's Sky](https://en.wikipedia.org/wiki/Development_of_No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Diablo (video game)](https://en.wikipedia.org/wiki/Diablo_%28video_game%29) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Dwarf Fortress](https://en.wikipedia.org/wiki/Dwarf_Fortress) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 5 | [Wikipedia, Elite (video game)](https://en.wikipedia.org/wiki/Elite_%28video_game%29) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Life-like cellular automaton](https://en.wikipedia.org/wiki/Life-like_cellular_automaton) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Lloyd's algorithm](https://en.wikipedia.org/wiki/Lloyd%27s_algorithm) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Wikipedia, No Man's Sky](https://en.wikipedia.org/wiki/No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -692,16 +849,25 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Realm of the Mad God](https://en.wikipedia.org/wiki/Realm_of_the_Mad_God) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Spelunky](https://en.wikipedia.org/wiki/Spelunky) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Spelunky 2](https://en.wikipedia.org/wiki/Spelunky_2) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 5 | [Wikipedia, Spore (2008 video game)](https://en.wikipedia.org/wiki/Spore_%282008_video_game%29) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, The Binding of Isaac (video game)](https://en.wikipedia.org/wiki/The_Binding_of_Isaac_%28video_game%29) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, The Binding of Isaac: Rebirth](https://en.wikipedia.org/wiki/The_Binding_of_Isaac:_Rebirth) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
+| 5 | [Will Wright, Spore, birth of a game (TED 2007)](https://www.ted.com/talks/will_wright_spore_birth_of_a_game) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 5 | [Willmott, Swarm and Procedural Content (EA procedural content workshop, 2005)](https://www.andrewwillmott.com/talks/swarm-procedural-content) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 5 | [Wollay, About Cube World (2013; copy on the Cube World Central fan site)](https://sites.google.com/site/cubeworldcentral/about) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Wollay, New blog and new project: Cube World Omega (2023)](https://wollay.com/blog/new-blog-and-new-project-cube-world-omega/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Wollay, New Cube World Screenshots (2013; copy of a deleted blog post on devtrackers.gg)](https://devtrackers.gg/cube-world/p/0e67ecc1-new-cube-world-screenshots) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Wolverson, Roguelike Tutorial in Rust: Voronoi Hive Maps](https://bfnightly.bracketproductions.com/chapter_32.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
+| 5 | [zfedoran, pixel-sprite-generator (GitHub)](https://github.com/zfedoran/pixel-sprite-generator) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 5 | [zfedoran, pixel-sprite-generator.js (source)](https://github.com/zfedoran/pixel-sprite-generator/blob/master/pixel-sprite-generator.js) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 5 | [ZzFX (GitHub)](https://github.com/KilledByAPixel/ZzFX) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [ZzFX, ZzFX.js source](https://github.com/KilledByAPixel/ZzFX/blob/master/ZzFX.js) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 4 | [Amidst (Minecraft seed map)](https://github.com/toolbox4minecraft/amidst) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 4 | [amitp/mapgen (GitHub)](https://github.com/amitp/mapgen) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 4 | [Attendee's notes, GDC 2017 Part II: Main Conference Notes (blog)](https://blather-rinse-repeat.blogspot.com/2018/11/gdc-2017-part-ii-main-conference-notes.html) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [Bay 12 Games, Development log 2006](https://www.bay12games.com/dwarves/dev_2006.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 4 | [Bell and Braben, Elite Interview Part One (Channel 4 Bits, 2000, Bell's archive)](http://www.elitehomepage.org/archive/c0122000.txt) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 4 | [bit-tech, Procedural Textures: Gaming's Future (interview with Allegorithmic, 2006)](https://www.bit-tech.net/reviews/gaming/Procedural_Textures_Future_Gam/2/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Book](https://wiki.cavesofqud.com/wiki/Book) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Faction relationship reasons](https://wiki.cavesofqud.com/wiki/Faction_relationship_reasons) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Goatfolk village](https://wiki.cavesofqud.com/wiki/Goatfolk_village) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -716,14 +882,22 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [CWSDK, World.h](https://github.com/coremaze/CWSDK/blob/master/cube/World.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [CWSDK, Zone.h](https://github.com/coremaze/CWSDK/blob/master/cube/Zone.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Dwarf Fortress Wiki, Legends](https://dwarffortresswiki.org/index.php/Legends) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 4 | [Elite Wiki, Galactic Hyperdrive](https://wiki.alioth.net/index.php/Galactic_Hyperdrive) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 4 | [Elite Wiki, Galaxy Seeds](https://wiki.alioth.net/index.php/Galaxy_Seeds) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 4 | [Elite Wiki, Geography](https://wiki.alioth.net/index.php/Geography) | [examples/elite](examples/elite/README.md), [general/sampling](general/sampling.md) | 2026-11-29 |
 | 4 | [Esri, Esri Acquires 3D Software Company Procedural (2011)](https://www.esri.com/news/releases/11-3qtr/esri-acquires-3d-software-company-procedural.html) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 4 | [Esri, seedian shape attribute (CityEngine)](https://doc.arcgis.com/en/cityengine/latest/cga/cga-seedian-attribute.htm) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 4 | [Game Developer, 7 design lessons from the history of Diablo (Holly Green, 2023)](https://www.gamedeveloper.com/design/7-design-lessons-from-the-history-of-diablo) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 4 | [Game Developer, Video: A postmortem look at the making of Spelunky HD (2017)](https://www.gamedeveloper.com/design/video-a-postmortem-look-at-the-making-of-i-spelunky-i-hd) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 4 | [Games by ANGELINA on itch.io](https://gamesbyangelina.itch.io/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [Guinness World Records, First use of procedural generation in a videogame](https://www.guinnessworldrecords.com/world-records/first-use-of-procedural-generation-in-a-video-game/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Hello Games, Holiday Expeditions 2026](https://www.nomanssky.com/news/holiday-expeditions-2026/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [Horscht, Noita Wang Tiler](https://thehorscht.github.io/NoitaWangTiler/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 4 | [Long Now, Will Wright and Brian Eno: Playing with Time (2006)](https://longnow.org/talks/02006-eno-wright/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Maxis, Spore API sample creation file (model XML)](https://www.spore.com/static/model/500/226/147/500226147573.xml) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Maxis, Spore API stats](https://www.spore.com/rest/stats) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Minecraft Wiki, Carver definition](https://minecraft.wiki/w/Carver_definition) | [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Java Edition 1.7.2](https://minecraft.wiki/w/Java_Edition_1.7.2) | [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Java Edition 26.1](https://minecraft.wiki/w/Java_Edition_26.1) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
@@ -741,25 +915,40 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, Diablo 3: Reaper of Souls loot system designed to 'cut the legs out from the auction house' (2013)](https://www.pcgamer.com/diablo-3-reaper-of-souls-loot-system-designed-to-cut-the-legs-out-from-the-auction-house/) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [PC Gamer, Spelunky custom seed utility lets you generate and repeat your own set of levels (2014)](https://www.pcgamer.com/spelunky-custom-seed-utility-lets-you-generate-and-repeat-your-own-set-of-levels/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [PCG Workshop, call for papers (held with FDG)](https://www.pcgworkshop.com/cfp.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 4 | [Puck on itch.io](https://gamesbypuck.itch.io/puck) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [RootMotion, Final IK](https://www.root-motion.com/final-ik.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 4 | [Rouli, Spore's .png format (illustrated) (2008)](http://www.rouli.net/2008/08/spores-png-format-illustrated.html) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [RPGFan, David Brevik Interview (Dave Yeager, 2014)](https://www.rpgfan.com/feature/david-brevik-interview/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 4 | [Ruud Schouten, Procedural Item Generation (analysis of Borderlands and Path of Exile)](https://ruudschouten.github.io/post/procedural-item-generation/) | [specific/items](specific/items/README.md) | 2026-11-29 |
+| 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [Shacknews, A Post-release Spore Interview (2008)](https://www.shacknews.com/article/54609/a-post-release-spore-interview) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Spore Community, Spore Creation PNG Decoder (Python)](https://github.com/Spore-Community/PNG-Decoder-Python) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Steam, Spelunky 2 (store page)](https://store.steampowered.com/app/418530/Spelunky_2/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Terraria Wiki, 1.4.0.1 (Journey's End)](https://terraria.wiki.gg/wiki/1.4.0.1) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [Terraria Wiki, 1.4.4](https://terraria.wiki.gg/wiki/1.4.4) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [Terraria Wiki, 1.4.6](https://terraria.wiki.gg/wiki/1.4.6) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [tModLoader, 1.4.5 Update Information (issue 5070)](https://github.com/tModLoader/tModLoader/issues/5070) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
+| 4 | [Wikipedia, Development of Spore](https://en.wikipedia.org/wiki/Development_of_Spore) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, FreeCell](https://en.wikipedia.org/wiki/FreeCell) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Frontier: Elite II](https://en.wikipedia.org/wiki/Frontier:_Elite_II) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, OpenSimplex noise](https://en.wikipedia.org/wiki/OpenSimplex_noise) | [general/noise](general/noise.md) | 2026-11-28 |
+| 4 | [Wikipedia, Proteus (video game)](https://en.wikipedia.org/wiki/Proteus_%28video_game%29) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Spaceship (cellular automaton)](https://en.wikipedia.org/wiki/Spaceship_%28cellular_automaton%29) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
+| 4 | [Wikipedia, Spore Creature Creator](https://en.wikipedia.org/wiki/Spore_Creature_Creator) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Townscaper](https://en.wikipedia.org/wiki/Townscaper) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 4 | [Wired, Spore Universe Tops 100 Million Creations (2009)](https://www.wired.com/2009/05/spore-universe-tops-100-million-creations/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Wollay, A Little Development Update (2026)](https://wollay.com/blog/a-little-development-update/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Wollay, Cube World Landscape Screenshots (2012; copy of a deleted blog post on devtrackers.gg)](https://devtrackers.gg/cube-world/p/94587a85-cube-world-landscape-screenshots) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Wollay, Frogmen, Lizardmen, Playable Races, Procedural Weapons & Armor (2023)](https://wollay.com/blog/frogmen-lizardmen-playable-races-procedural-weapons-armor/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Wollay, Gnoll settlements and a clearer HUD (2026)](https://wollay.com/blog/gnoll-settlements-and-a-clearer-hud/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Wollay, Mage towers and furnished interiors (2026)](https://wollay.com/blog/mage-towers-and-furnished-interiors/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Wollay, Zombies, Code Snippets and Signature Abilities (2023)](https://wollay.com/blog/zombies-code-snippets-and-signature-abilities/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 4 | [yurkth, Sprator (GitHub)](https://github.com/yurkth/sprator) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 4 | [Zach and Tarn Adams, Dwarf Fortress Design Inspirations (Roguelike Celebration 2016)](https://www.youtube.com/watch?v=ZMRsScwdPcE) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 3 | [Cube World Wiki, Realm](https://cubeworld.fandom.com/wiki/Realm) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [devtrackers.gg, Cube World dev tracker (copies of Wollay's posts)](https://devtrackers.gg/cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Shaun Prescott, Cube World video offers glimpse of how questing will work (PC Gamer, 2014)](https://www.pcgamer.com/cube-world-video-offers-glimpse-of-how-questing-will-work/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Wollay, Xbox controller menus (2026)](https://wollay.com/blog/xbox-controller-menus/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
