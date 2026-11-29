@@ -1,0 +1,26 @@
+# Roadmap
+
+Plans that the maintainer has decided on but not scheduled. Read this before adding a new kind of content or a new section to the website.
+
+## Now: more demos
+
+Keep adding demos for the techniques and content types, one idea per step, each following its sources ([demos/README.md](../demos/README.md)). The "Demo ideas" in the [showcase](../general/showcase.md#demo-ideas) list candidates.
+
+## Later: experiments
+
+Once there are many more demos, the project will add **experiments**: new work that combines the demos and what the guidelines describe into something new, and larger, more complete demos, such as a whole world made of terrain, caves, rivers, vegetation and towns together. There's no date yet.
+
+Experiments are a different kind of thing from demos:
+
+| | Demos | Experiments |
+| --- | --- | --- |
+| Purpose | Show one technique from its sources, step by step | Try something new by combining techniques and results |
+| Faithfulness | Follow their sources and list every difference in the footer | Original work; say which demos, rules and sources they build on |
+| Where | `demos/`, embedded in guideline pages | Their own folder and **their own section of the website** |
+
+To decide when the work starts, and record in a decision record ([docs/decisions](decisions/README.md)):
+
+- **The section.** Probably a folder such as `experiments/` with an index page, and its own area on the website next to Demos, with a card on the home page (`AREA_ICONS` and the navigation in [scripts/build_site.py](../scripts/build_site.py)).
+- **The contract.** Which demo rules experiments keep. Likely all of determinism, the state in the address, light and dark mode and the tests, but not "follow the source" or "one idea per step".
+- **Shared code.** Every demo is one self-contained file with its own random number generator, noise and drawing code. Combining them is easier with shared modules, so decide whether experiments may import shared code or stay self-contained.
+- **No new rules from experiments.** What an experiment teaches goes into `general/` or `specific/` only with a source, as everything else does.

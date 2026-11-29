@@ -22,3 +22,4 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md). The rules that matter most:
 6. **Demos follow the contract in [demos/README.md](demos/README.md)**: deterministic, seed and settings in the address, steps numbered from 1. Run `npm test` after changing one.
 7. Run `python3 scripts/check_citations.py` and `python3 scripts/rank.py check` after editing guideline files.
 8. When adding a content type or an example, update the indexes in `README.md` and in `specific/README.md` or `examples/README.md`.
+9. Planned but unscheduled work, such as a future section of experiments built from the demos, is in [docs/roadmap.md](docs/roadmap.md). Read it before adding a new kind of content or a new section to the website.
