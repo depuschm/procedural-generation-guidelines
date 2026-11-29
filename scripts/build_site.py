@@ -91,6 +91,7 @@ NAV_ICONS = {
     "minecraft": "lucide/cuboid",
     "terraria": "lucide/trees",
     "starbound": "lucide/earth",
+    "dead-cells": "lucide/flask-round",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",

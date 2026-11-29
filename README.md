@@ -107,6 +107,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Noita](examples/noita/README.md) | Biomes filled with herringbone Wang tiles, then every pixel simulated as falling sand |
 |  | [Unexplored](examples/unexplored/README.md) | Cyclic dungeon generation: loops of locks, keys and shortcuts built by thousands of graph rules |
 |  | [Enter the Gungeon](examples/enter-the-gungeon/README.md) | Hand-made flows of rooms, varied by rules and laid out loops first |
+|  | [Dead Cells](examples/dead-cells/README.md) | A hand-made island and a hand-made graph for each biome, filled with hand-made rooms that fit, then enemies from a budget |
 |  | [Slay the Spire](examples/slay-the-spire/README.md) | Act maps from six walks up a grid, room types from a shuffled list, and shared seeds |
 | Action RPGs and dungeon crawlers | [Diablo](examples/diablo/README.md) | Sixteen levels from four stage generators, rebuilt from their seeds, and loot from item levels and affixes |
 |  | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |

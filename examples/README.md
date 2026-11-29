@@ -23,6 +23,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Noita](noita/README.md) (platformer, roguelike): a hand-made map of biomes, filled with hand-drawn herringbone Wang tiles whose pixel colours set materials and spawns, then simulated pixel by pixel as falling sand.
 - [Unexplored](unexplored/README.md) (roguelike, action role-playing): cyclic dungeon generation: a plan for the whole run, then each floor built around loops of locks, keys and shortcuts by thousands of graph rules.
 - [Enter the Gungeon](enter-the-gungeon/README.md) (bullet hell, roguelite): hand-made flows of rooms varied by rules, filled with hand-made rooms and laid out loops first.
+- [Dead Cells](dead-cells/README.md) (roguelike, Metroidvania): a hand-made island of biomes, each with a hand-made graph of its rooms that the generator fills with hand-made rooms whose exits match, then enemies from a budget.
 - [Slay the Spire](slay-the-spire/README.md) (roguelike deck-building): act maps from six walks up a grid, room types dealt from a shuffled list, card rarity that catches up after bad luck, and seeds that players share.
 
 ### Action RPGs and dungeon crawlers

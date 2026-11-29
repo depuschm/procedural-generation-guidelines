@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-712 sources.
+736 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -114,7 +114,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Steven Worley, A cellular texture basis function (SIGGRAPH 1996)](https://doi.org/10.1145/237170.237267) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Stone Soup team, syntax.txt (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/syntax.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 8 | [Summerville et al., Procedural Content Generation via Machine Learning (PCGML)](https://arxiv.org/abs/1702.00539) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
-| 8 | [Sébastien Bénard, Building the Level Design of a procedurally generated Metroidvania: a hybrid approach](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 8 | [Sébastien Bénard, Building the Level Design of a procedurally generated Metroidvania: a hybrid approach](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) | [examples/dead-cells](examples/dead-cells/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Taylor and Parberry, Procedural Generation of Sokoban Levels (GAMEON-NA 2011)](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 8 | [Tippetts, 3D Cube World Level Generation (Accidental Noise Library)](https://accidentalnoise.sourceforge.net/minecraftworlds.html) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 8 | [Walter Pullen, Think Labyrinth: Maze Algorithms](https://www.astrolog.org/labyrnth/algrithm.htm) | [general/agents](general/agents.md) | 2026-11-28 |
@@ -246,6 +246,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Mojang, Minecraft Snapshot 21w41a](https://www.minecraft.net/en-us/article/minecraft-snapshot-21w41a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Mongeau, Behind the Sound of No Man's Sky: A Q&A with Paul Weir on Procedural Audio (A Sound Effect, 2017)](https://www.asoundeffect.com/no-mans-sky-sound-procedural-audio/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 7 | [Motion Twin and Evil Empire, Dead Cells patch notes](https://deadcells.com/patchnotes) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 7 | [Moxon, Elite on the 6502: fully documented source code](https://elite.bbcelite.com/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Moxon, Galaxy and system seeds (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/galaxy_and_system_seeds.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Moxon, Generating system data (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_system_data.html) | [examples/elite](examples/elite/README.md), [general/sampling](general/sampling.md) | 2026-11-29 |
@@ -324,6 +325,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Stone Soup team, changelog.txt (0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/changelog.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Stone Soup team, introduction.txt (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/introduction.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 7 | [Summerville and Mateas, Super Mario as a String: Platformer Level Generation Via LSTMs (2016)](https://arxiv.org/abs/1603.00930) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 7 | [Sébastien Bénard, The Level Design of Dead Cells (deepnight.net, 2020 repost with comments)](https://deepnight.net/tutorial/the-level-design-of-dead-cells-a-hybrid-approach/) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 7 | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) | [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 7 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Magic Items](https://classic.battle.net/diablo2exp/items/magic.shtml) | [examples/diablo](examples/diablo/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [The Binding of Isaac: Rebirth Wiki, Level Generation](https://bindingofisaacrebirth.wiki.gg/wiki/Level_Generation) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
@@ -347,6 +349,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Willmott, Fast Object Distribution (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0312-ObjectDistribution.pdf) | [examples/spore](examples/spore/README.md), [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Willmott, Maxis Sketches (SIGGRAPH 2007)](https://www.andrewwillmott.com/maxis-sketches) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 7 | [Wollay, New World Generation (Cube World Omega blog, 2023)](https://wollay.com/blog/new-world-generation/) | [examples/cube-world](examples/cube-world/README.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
+| 6 | [80 Level, Interview With the Developers of Dead Cells (Steve Filby, 2017)](https://80.lv/articles/interview-with-the-developers-of-dead-cells) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 6 | [Adobe Substance 3D Designer, Output size](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/output-size) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Adobe Substance 3D Designer, Substance graphs](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/substance-compositing-graphs) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Alex Wiltshire, How Grow Home Uses Maths To Generate A Personality (Rock Paper Shotgun, 2016)](https://www.rockpapershotgun.com/how-grow-home-uses-maths-to-generate-a-personality) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
@@ -427,6 +430,25 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Darius Kazemi, Spelunky Generator Lessons, part 2](https://tinysubversions.com/spelunkyGen2/) | [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 6 | [Darius Kazemi, Spelunky's Procedural Space (2009)](https://tinysubversions.com/2009/09/spelunkys-procedural-space/index.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Dave Crooks, Q&A: The guns and dungeons of Enter the Gungeon (Game Developer, April 2016)](https://www.gamedeveloper.com/design/q-a-the-guns-and-dungeons-of-i-enter-the-gungeon-i-) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 10: Release (2018)](https://deadcells.com/patchnotes/10) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 11: Custom mode & Balancing (2018)](https://deadcells.com/patchnotes/11) | [examples/dead-cells](examples/dead-cells/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 12: Rise of the Giant (2019)](https://deadcells.com/patchnotes/12) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 13: Update the 13th (2019)](https://deadcells.com/patchnotes/13) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 15: The Corrupted Update (2019)](https://deadcells.com/patchnotes/15) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 18: The Bestiary Update (2020)](https://deadcells.com/patchnotes/18) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 19: Update of Plenty (2020)](https://deadcells.com/patchnotes/19) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 1: Elemental (2017)](https://deadcells.com/patchnotes/1) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 24: Balancing Update (2021)](https://deadcells.com/patchnotes/24) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 25: Practice Makes Perfect (2021)](https://deadcells.com/patchnotes/25) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 27: The Queen and the Sea (2022)](https://deadcells.com/patchnotes/27) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 28: Break the Bank (2022)](https://deadcells.com/patchnotes/28) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 2: Hello Darkness my old friend (2017)](https://deadcells.com/patchnotes/2) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 33: Return to Castlevania (2023)](https://deadcells.com/patchnotes/33) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 35: The End is Near (2023-2024)](https://deadcells.com/patchnotes/35) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 3: Who's your daily? (2017)](https://deadcells.com/patchnotes/3) | [examples/dead-cells](examples/dead-cells/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 4: Brutal Update (2017)](https://deadcells.com/patchnotes/4) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 6: The Hand of the King update (2018)](https://deadcells.com/patchnotes/6) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 7: Back to the roots / Baguette (2018)](https://deadcells.com/patchnotes/7) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 6 | [DeBroglie documentation](https://boristhebrave.github.io/DeBroglie/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [DeBroglie, Features](https://boristhebrave.github.io/DeBroglie/articles/features.html) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [DeBry et al., Player-Driven Procedural Texturing (slides)](https://www.cs.cmu.edu/~ajw/s2007/0311-PaintingModels-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -633,6 +655,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Noita Wiki, Parallel Worlds](https://noita.wiki.gg/wiki/Parallel_Worlds) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 6 | [Noita Wiki, Wand Generation](https://noita.wiki.gg/wiki/Wand_Generation) | [examples/noita](examples/noita/README.md), [specific/items](specific/items/README.md) | 2026-11-28 |
 | 6 | [NumPy, NEP 19, Random number generator policy](https://numpy.org/neps/nep-0019-rng-policy.html) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 6 | [Official Dead Cells Wiki, Biomes](https://deadcells.wiki.gg/wiki/Biomes) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Official Dead Cells Wiki, Objects](https://deadcells.wiki.gg/wiki/Objects) | [examples/dead-cells](examples/dead-cells/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 6 | [Official Enter the Gungeon Wiki, Chests](https://enterthegungeon.wiki.gg/wiki/Chests) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 6 | [Official Enter the Gungeon Wiki, Secret Rooms](https://enterthegungeon.wiki.gg/wiki/Secret_Rooms) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 6 | [Olsen, Realtime Procedural Terrain Generation (2004)](https://web.mit.edu/cesium/Public/terrain.pdf) | [general/cellular-automata](general/cellular-automata.md), [general/simulation](general/simulation.md) | 2026-11-28 |
@@ -756,7 +780,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-614 sources.
+625 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -974,6 +998,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mossmouth, Spelunky 2 Patch notes 1.20.1d (2021)](https://steamcommunity.com/games/418530/announcements/detail/3032580220549698549) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Mossmouth, Spelunky 2: One Year on Steam - Arena Mode Online! (2021)](https://steamcommunity.com/games/418530/announcements/detail/2877228228735869942) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Mossmouth, Spelunky User License v1.1b](https://www.spelunkyworld.com/files/COPYING.txt) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 5 | [Motion Twin, Let's talk about procedural generation, VLOG 2 (2017, video)](https://www.youtube.com/watch?v=tyMrRW-Li_I) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Moxon, Generating random numbers (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_random_numbers.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Moxon, The Elite source code family tree (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/the_elite_source_code_family_tree.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [NaNoGenMo](https://nanogenmo.github.io/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -993,6 +1018,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [NetHack DevTeam, Information (FAQ)](https://www.nethack.org/common/info.html) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack Learning Environment, nle/nethack/nethack.py (GitHub)](https://github.com/NetHack-LE/nle/blob/main/nle/nethack/nethack.py) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack Wiki forum, Motivation for move to LUA?](https://nethackwiki.com/wiki/Forum:Motivation_for_move_to_LUA%3F) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 5 | [Nicolas Cannasse, CastleDB (GitHub)](https://github.com/ncannasse/castle) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Nikoli, Why hand made (Sudoku)](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [No Man's Sky Wiki, Portal address](https://nomanssky.fandom.com/wiki/Portal_address) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [No Man's Sky Wiki, Region](https://nomanssky.fandom.com/wiki/Region) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -1011,6 +1037,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Notes on McKendrick's GDC 2017 talk (Jianshu, in Chinese)](https://www.jianshu.com/p/ea0fbd7abd6d) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 5 | [Notes on Murray's GDC 2017 talk (Jianshu, in Chinese)](https://www.jianshu.com/p/91649b05d90d) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [NumPy, numpy.roll](https://numpy.org/doc/stable/reference/generated/numpy.roll.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 5 | [Official Dead Cells Wiki, Affixes](https://deadcells.wiki.gg/wiki/Affixes) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 5 | [Official Dead Cells Wiki, Blueprints](https://deadcells.wiki.gg/wiki/Blueprints) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 5 | [Official Dead Cells Wiki, Custom Mode](https://deadcells.wiki.gg/wiki/Custom_Mode) | [examples/dead-cells](examples/dead-cells/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
+| 5 | [Official Dead Cells Wiki, Daily Challenge](https://deadcells.wiki.gg/wiki/Daily_Challenge) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 5 | [Official Dead Cells Wiki, Gear](https://deadcells.wiki.gg/wiki/Gear) | [examples/dead-cells](examples/dead-cells/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Official Enter the Gungeon Wiki, Advanced Gungeons & Draguns Update](https://enterthegungeon.wiki.gg/wiki/Advanced_Gungeons_%26_Draguns_Update) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Official Enter the Gungeon Wiki, Bosses](https://enterthegungeon.wiki.gg/wiki/Bosses) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Official Enter the Gungeon Wiki, Merchants](https://enterthegungeon.wiki.gg/wiki/Merchants) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
@@ -1019,6 +1050,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Official Enter the Gungeon Wiki, Resourceful Rat's Lair](https://enterthegungeon.wiki.gg/wiki/Resourceful_Rat%27s_Lair) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Official Enter the Gungeon Wiki, Save Button](https://enterthegungeon.wiki.gg/wiki/Save_Button) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Official Enter the Gungeon Wiki, The Gungeon](https://enterthegungeon.wiki.gg/wiki/The_Gungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
+| 5 | [Ondřej Nepožitek, Edgar for Unity: (PRO) Dead Cells](https://ondrejnepozitek.github.io/Edgar-Unity/docs/examples/dead-cells/) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Ondřej Nepožitek, Edgar for Unity: (PRO) Enter the Gungeon](https://ondrejnepozitek.github.io/Edgar-Unity/docs/examples/enter-the-gungeon/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Oolite (GitHub)](https://github.com/OoliteProject/oolite) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Oskar Stalberg, Townscaper web demo](https://oskarstalberg.com/Townscaper/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -1136,6 +1168,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Cogmind](https://en.wikipedia.org/wiki/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Cube World](https://en.wikipedia.org/wiki/Cube_World) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 5 | [Wikipedia, Dead Cells](https://en.wikipedia.org/wiki/Dead_Cells) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Development of No Man's Sky](https://en.wikipedia.org/wiki/Development_of_No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Diablo (video game)](https://en.wikipedia.org/wiki/Diablo_%28video_game%29) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Dungeon Crawl Stone Soup](https://en.wikipedia.org/wiki/Dungeon_Crawl_Stone_Soup) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
@@ -1324,6 +1357,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Starbounder, Tiy](https://starbounder.org/Tiy) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Steam, Spelunky 2 (store page)](https://store.steampowered.com/app/418530/Spelunky_2/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 4 | [Sébastien Bénard, 'Dead Cells': What the F*n!? (GDC 2019, talk page)](https://www.gdcvault.com/play/1025788/-Dead-Cells-What-the) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 4 | [Tangaria, Angband variants table](https://tangaria.com/variants/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Terraria Wiki, 1.4.0.1 (Journey's End)](https://terraria.wiki.gg/wiki/1.4.0.1) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [Terraria Wiki, 1.4.4](https://terraria.wiki.gg/wiki/1.4.4) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
@@ -1352,6 +1386,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wollay, Gnoll settlements and a clearer HUD (2026)](https://wollay.com/blog/gnoll-settlements-and-a-clearer-hud/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Wollay, Mage towers and furnished interiors (2026)](https://wollay.com/blog/mage-towers-and-furnished-interiors/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Wollay, Zombies, Code Snippets and Signature Abilities (2023)](https://wollay.com/blog/zombies-code-snippets-and-signature-abilities/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 4 | [Worthplaying, 'Dead Cells' Explains Its Procedural Generation (2017)](https://worthplaying.com/article/2017/3/29/news/103006-dead-cells-explains-its-procedural-generation-trailer/) | [examples/dead-cells](examples/dead-cells/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-11-29 |
 | 4 | [yurkth, Sprator (GitHub)](https://github.com/yurkth/sprator) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 4 | [Zach and Tarn Adams, Dwarf Fortress Design Inspirations (Roguelike Celebration 2016)](https://www.youtube.com/watch?v=ZMRsScwdPcE) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 3 | [Brogue Wiki, History of Brogue](https://brogue.fandom.com/wiki/History_of_Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |

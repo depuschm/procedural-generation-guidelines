@@ -35,6 +35,10 @@ flowchart LR
     g_oolite["Oolite<br/>2004"]
     g_elite_dangerous["Elite Dangerous<br/>2014"]
   end
+  subgraph f_spelunky ["Spelunky's family"]
+    g_spelunky["Spelunky<br/>2008"]
+    g_dead_cells["Dead Cells<br/>2017"]
+  end
   g_rogue -->|based on| g_hack
   g_rogue -->|based on| g_moria
   g_hack -->|fork| g_nethack
@@ -49,10 +53,11 @@ flowchart LR
   g_angband -->|version| g_angband_3_3
   g_frontier_first_encounters -->|sequel| g_elite_dangerous
   g_dungeonmaker -->|influence| g_cogmind
+  g_spelunky -->|influence| g_dead_cells
   g_angband_3_3 -->|version| g_angband_4_2
   g_brogue -->|continuation| g_brogue_ce
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells page
 ```
 
 <!-- /lineage-tree -->
@@ -65,5 +70,6 @@ flowchart LR
 | --- | --- | --- | --- |
 | Rogue's family | 14 | 1980 to 2020 | [Rogue's descendants](rogue/README.md#rogues-descendants) |
 | Elite's family | 5 | 1984 to 2014 | [Elite's family](elite/README.md#elites-family) |
+| Spelunky's family | 2 | 2008 to 2017 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
 
 <!-- /lineage-families -->

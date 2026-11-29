@@ -53,6 +53,19 @@ These steps describe the original, version 1.1 (2009), as Kazemi describes it fr
 
 </div>
 
+## Spelunky's family
+
+Spelunky's mix of a generated layout and hand-made rooms was taken up by later games. The table lists those whose developers say so, with what each changed in generation; it is generated from [lineage.csv](../lineage.csv), and [Families of games](../families.md) shows it with the other families as one tree.
+
+<!-- lineage:spelunky -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Spelunky | 2008 | — | The first of the family: a solution path from the top to the bottom row of a 4 × 4 grid of rooms, each room filled from a hand-made template that keeps the exits the path needs, with random chunks swapped in | Developer; Analysis | [Yu, The Full Spelunky on Spelunky](https://makegames.tumblr.com/post/4061040007/the-full-spelunky-on-spelunky), [Kazemi, part 1](https://tinysubversions.com/spelunkyGen/) |
+| [Dead Cells](../dead-cells/README.md) | 2017 | Spelunky (influence) | Motion Twin says it adopted Spelunky's middle ground between hand-made and generated levels. In place of a path through a grid: a hand-made island map, and for each biome a hand-made concept graph filled with hand-made rooms that match it by exits, purpose and biome; enemies come from a budget set by the length of the combat rooms | Developer | [Worthplaying, 2017](https://worthplaying.com/article/2017/3/29/news/103006-dead-cells-explains-its-procedural-generation-trailer/), [Bénard, 2017](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) |
+
+<!-- /lineage:spelunky -->
+
 ## Versions
 
 | Version | What changed in generation | Source |
