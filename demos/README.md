@@ -43,7 +43,7 @@ The address hash holds the whole state, as URL-encoded `key=value` pairs, so a c
 | `theme` | Optional: `light` or `dark`, overriding the system preference, so an embedded demo matches the website's theme toggle |
 | *other keys* | The demo's own settings, such as `freq` or `level`. Missing or invalid values fall back to the defaults, clamped to their range |
 
-The demo updates the hash with `history.replaceState` as the reader changes things, and listens for `hashchange`.
+The demo updates the hash with `history.replaceState` as the reader changes things, and listens for `hashchange`. It never changes the query string (the part before `#`): on the website, an embedded demo gets `?from=` and `fromtitle=` there, the page and embed it sits in. *(tested)*
 
 ### Embedded layout (`embed=1`)
 
@@ -75,3 +75,5 @@ After every render, set `window.pggDemo = { steps: <number of steps>, step: <cur
 ## Embedding
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md#5-demos) for the Markdown that embeds a demo in a page. On the website, a small script ([`scripts/build_site.py`](../scripts/build_site.py) writes it to `assets/demos.js`) loads the demo when the reader scrolls to it, passes the website's theme, and sizes the frame.
+
+On the website, every embed has a stable anchor (`#demo-1`, `#demo-2`, … in page order), and the build adds a small script to every demo it publishes. "Open full demo" then opens the full demo in the same tab with the address of the page and embed it came from, and the full demo shows **"← Back to *page*"**, which returns to that embed. The link appears only when the demo was opened from a page of the website, and only for addresses on the website itself. The demo files in this folder don't contain the script; it is `DEMO_BACK_JS` in [`scripts/build_site.py`](../scripts/build_site.py).

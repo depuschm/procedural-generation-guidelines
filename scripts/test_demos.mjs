@@ -112,6 +112,14 @@ for (const demo of demos) {
     }
     await embedded.close();
 
+    // The query string is the website's (?from=...): changing the demo's state must keep it.
+    await page.goto(pathToFileURL(join(DEMOS, `${demo}.html`)).href + "?from=%2Fpage%2F%23demo-1#seed=test&step=1");
+    await page.waitForFunction(() => window.pggDemo && window.pggDemo.rendered > 0, null, { timeout: 15000 });
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(150);
+    const search = await page.evaluate(() => location.search);
+    if (search !== "?from=%2Fpage%2F%23demo-1") fail(demo, `changing the state dropped the query string (now "${search}")`);
+
     // Phone width: no sideways scrolling.
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page, demo, "seed=test");

@@ -132,7 +132,17 @@ DEMOS_JS = """// Turn every <div class="demo" data-demo="name"> block into the l
     if (block.dataset.steps) params.set("steps", block.dataset.steps);
     params.set("embed", "1");
     params.set("theme", theme());
-    return new URL("demos/" + block.dataset.demo + ".html#" + params.toString(), siteBase()).href;
+    // Where the reader is: the full demo offers a way back to exactly this embed (DEMO_BACK_JS).
+    var from = new URLSearchParams();
+    from.set("from", location.pathname + "#" + block.id);
+    var heading = document.querySelector(".md-content h1"), title = document.title;
+    if (heading) {  // the heading's text without its permalink anchor
+      var copy = heading.cloneNode(true);
+      Array.prototype.forEach.call(copy.querySelectorAll(".headerlink"), function (a) { a.remove(); });
+      title = copy.textContent;
+    }
+    from.set("fromtitle", title.trim());
+    return new URL("demos/" + block.dataset.demo + ".html?" + from.toString() + "#" + params.toString(), siteBase()).href;
   }
   function load(block) {
     if (block.querySelector("iframe")) return;
@@ -173,6 +183,49 @@ DEMOS_JS = """// Turn every <div class="demo" data-demo="name"> block into the l
   else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan);
   else scan();
 })();
+"""
+DEMO_BACK_JS = """<script>
+// Added by scripts/build_site.py to the demos on the website (the files in demos/ don't have it).
+// An embedded demo knows which page and embed it sits in (?from=...&fromtitle=..., set by
+// assets/demos.js). "Open full demo" then opens the full demo in the same tab and carries that
+// address along, and the full demo shows a "Back to <page>" link that returns to the same embed.
+// The address is only used when it points into this website, so it can't send readers elsewhere.
+(function () {
+  var query = new URLSearchParams(location.search);
+  var from = query.get("from"), title = query.get("fromtitle") || "the page";
+  var back = null;
+  try {
+    var url = new URL(from, location.href);
+    if (from && url.origin === location.origin && /^https?:$/.test(url.protocol)) back = url.href;
+  } catch (error) { back = null; }
+  if (!back) return;
+  function carry(link) {
+    var target = new URL(link.getAttribute("href"), location.href);
+    target.search = "?" + new URLSearchParams({ from: from, fromtitle: title }).toString();
+    link.href = target.href;
+    link.target = "_top";
+  }
+  ["pointerdown", "focusin", "mouseover"].forEach(function (type) {
+    document.addEventListener(type, function (event) {
+      var link = event.target.closest && event.target.closest("[data-open-full]");
+      if (link) carry(link);
+    }, true);
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    if (new URLSearchParams(location.hash.slice(1)).get("embed") === "1") return;
+    var link = document.createElement("a");
+    link.href = back;
+    link.className = "pgg-back";
+    link.textContent = "\u2190 Back to " + title;
+    var style = document.createElement("style");
+    style.textContent = ".pgg-back{display:inline-block;margin:12px 0 0 16px;padding:4px 12px;border:1px solid currentColor;" +
+      "border-radius:999px;font:14px/1.5 system-ui,sans-serif;color:inherit;opacity:.8;text-decoration:none}" +
+      ".pgg-back:hover,.pgg-back:focus-visible{opacity:1;text-decoration:underline}";
+    document.head.appendChild(style);
+    document.body.insertBefore(link, document.body.firstChild);
+  });
+})();
+</script>
 """
 RULE_LINKS_JS = """// Keep old links to a rule working after the rule moves to another page: if the address ends
 // in a rule ID (#GODOT-16) that isn't on this page, look up the rule's current page and go there.
@@ -343,6 +396,9 @@ def stage():
             text = home_page(text)
         text = rewrite_links(text, source, staged, pages)
         if source.parts[0] in ("general", "specific", "examples"):
+            # A stable anchor for every embed, so the full demo's "Back" link returns to it.
+            counter = iter(range(1, 1000))
+            text = re.sub(r'<div class="demo"(?![^>]*\bid=)', lambda m: f'<div class="demo" id="demo-{next(counter)}"', text)
             for match in RULE_LINE.finditer(text):
                 rule_pages[match.group(2)] = staged
             text = RULE_LINE.sub(lambda m: f'{m.group(1)}<span id="{m.group(2)}"></span>`{m.group(2)}`', text)
@@ -379,7 +435,11 @@ def stage():
     (assets / "demos.js").write_text(DEMOS_JS, encoding="utf-8")
     for demo in demo_files():
         (STAGE / "demos").mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(demo, STAGE / "demos" / demo.name)
+        html = demo.read_text(encoding="utf-8")
+        head = re.search(r"<head[^>]*>", html, re.I)
+        if head:
+            html = html[: head.end()] + "\n" + DEMO_BACK_JS + html[head.end():]
+        (STAGE / "demos" / demo.name).write_text(html, encoding="utf-8")
     index = {rule_id: page_url(staged) for rule_id, staged in sorted({**retired_pages, **rule_pages}.items())}
     (assets / "rule-index.json").write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     write_abbreviations()
