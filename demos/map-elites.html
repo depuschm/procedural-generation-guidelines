@@ -200,7 +200,7 @@
       <input type="range" id="ind" min="1" max="100" step="1">
     </label>
     <label id="tryLabel"><span class="lx">Mutation shown (step 4)</span><span class="ls">Mutation</span> <output id="tryOut"></output>
-      <input type="range" id="try" min="1" max="12" step="1">
+      <input type="range" id="try" min="1" max="24" step="1">
     </label>
     <label id="genLabel"><span class="lx">Generation (step 5)</span><span class="ls">Generation</span> <output id="genOut"></output>
       <input type="range" id="gen" min="0" max="1" step="1">
@@ -505,13 +505,13 @@ const STEPS = [
   ["Fill the map", "Repeat, and watch the map fill",
     "Thousands of iterations later most cells hold a level, and each has been improved many times. Every elite is a parent as often as any other, so the search works on all kinds of level at once, and a child from one cell often lands in a neighbouring cell. Some cells stay empty: no level of that kind exists, or the search never found one."],
   ["Elites", "Click a cell to see its elite",
-    "The result is the whole map: for each kind of level, the best one found. Click a cell to see its elite. The colours show how good each kind of level can be. The longest paths need about two thirds of the grid open, and levels that are nearly empty or nearly full can only be short."],
+    "The result is the whole map: for each kind of level, the best one found. Click a cell to see its elite. The colours show how good each kind of level can be. The longest paths need about half of the grid open, or a little more, and levels that are nearly empty or nearly full can only be short."],
   ["Compare", "One winner, or the best of every kind",
     "Both searches evaluated the same number of levels. The plain loop spent all of them on one design and usually has the longer path to show for it. MAP-Elites spread them over the map and returns many playable levels that differ in ways the designer chose. When a game needs many different levels, one run of the second search gives the whole set."],
 ];
 const S = { GENOME: 0, LEVEL: 1, SCORE: 2, MUTATE: 3, EVOLVE: 4, ONE: 5, MEASURES: 6, INIT: 7, ITER: 8, FILL: 9, ELITES: 10, COMPARE: 11 };
-const TRIES = 12;
-const DEFAULTS = { seed: "cave", step: 11, budget: 2, rate: 2, res: 10, levels: true, inside: false, ind: 0, try: 1, gen: 5, init: 100, iter: 0, evals: 0, col: 0, row: 0 };
+const TRIES = 24;
+const DEFAULTS = { seed: "cave", step: 11, budget: 2, rate: 2, res: 10, levels: true, inside: false, ind: 0, try: 0, gen: 5, init: 100, iter: 0, evals: 0, col: 0, row: 0 };
 const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
 
 // ---------------------------------------------------------------------------
@@ -641,9 +641,10 @@ function drawLevel(ctx, pal, e, x, y, cs, o) {
     ctx.stroke(); ctx.setLineDash([]);
   }
   if (o.path && o.path.length) {
+    if (o.numbers) ctx.globalAlpha = 0.35;
     ctx.strokeStyle = pal.path; ctx.lineWidth = Math.max(1.5, cs * 0.16); ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.beginPath();
     o.path.forEach((i, k) => { const [mx, my] = mid(i); if (k) ctx.lineTo(mx, my); else ctx.moveTo(mx, my); });
-    ctx.stroke(); ctx.lineJoin = "miter"; ctx.lineCap = "butt";
+    ctx.stroke(); ctx.lineJoin = "miter"; ctx.lineCap = "butt"; ctx.globalAlpha = 1;
   }
   if (!o.bits && !o.plain) {
     drawEntrance(ctx, pal, x + (ENTR % GW) * cs, y + MID * cs, cs);
@@ -705,6 +706,7 @@ function drawMap(ctx, pal, M, mp, o) {
 function outlineCell(ctx, M, c, colour, width, G) {
   G = G || MAPG;
   const cs = G.size / M.res, [px, py] = mapCell(G, M.res, c), w = width || 3;
+  ctx.strokeStyle = palette().card; ctx.lineWidth = 1.5; ctx.strokeRect(px + w + 0.75, py + w + 0.75, cs - 2 * w - 1.5, cs - 2 * w - 1.5);   // a thin inner line, so the outline shows on any colour
   ctx.strokeStyle = colour; ctx.lineWidth = w; ctx.strokeRect(px + w / 2, py + w / 2, cs - w, cs - w);
 }
 const cellMid = (M, c) => { const [px, py] = mapCell(MAPG, M.res, c), cs = MAPG.size / M.res; return [px + cs / 2, py + cs / 2]; };
@@ -734,7 +736,9 @@ function effective(P, R) {
   if (!(ind >= 1 && ind <= G)) {                             // usual place: the first random level that shows every rule at work
     if (!M.pick) {
       const lostBits = e => { levelInfo(e); let n = 0; for (let i = 0; i < N; i++) if (e.g[i] && !e.open[i] && i !== EXIT) n++; return n; };
-      const tests = [e => e.play && e.len > GW + 1 && e.dead >= 2 && e.floor <= 0.65 * N && lostBits(e) >= 3, e => e.play && e.dead >= 2, e => e.play, () => true];
+      const nice = e => e.play && e.len > GW + 1 && e.dead >= 2 && e.floor <= 0.65 * N && lostBits(e) >= 3;
+      const improves = (e, i) => { for (let k = 1; k <= TRIES; k++) if (childOf(R, i + 1, k).fit > e.fit) return true; return false; };
+      const tests = [(e, i) => nice(e) && improves(e, i), nice, e => e.play && e.dead >= 2, e => e.play, () => true];
       for (const ok of tests) { M.pick = M.ind.slice(0, G).findIndex(ok) + 1; if (M.pick) break; }
     }
     ind = M.pick;
@@ -747,11 +751,21 @@ function effective(P, R) {
   const best = R.bestCell < 0 ? 0 : R.bestCell;
   return {
     ind, iter, level: M.ind[ind - 1],
-    try: clamp(P.try, 1, TRIES), init: clamp(P.init, 0, G),
+    try: P.try >= 1 && P.try <= TRIES ? P.try : pickTry(R, ind), init: clamp(P.init, 0, G),
     evals: P.evals >= G && P.evals <= B ? P.evals : B,
     col: P.col >= 1 && P.col <= res ? P.col - 1 : best % res,
     row: P.row >= 1 && P.row <= res ? P.row - 1 : Math.floor(best / res),
   };
+}
+// The mutation shown at its usual place: the first one that makes the level better, or else the first that changes the score.
+function pickTry(R, ind) {
+  const key = "try" + ind, base = R.M.ind[ind - 1].fit;
+  if (!R[key]) {
+    let first = 0, up = 0;
+    for (let k = 1; k <= TRIES && !up; k++) { const d = childOf(R, ind, k).fit - base; if (d > 0) up = k; else if (d && !first) first = k; }
+    R[key] = up || first || 1;
+  }
+  return R[key];
 }
 const childOf = (R, ind, k) => evaluate(mutate(R.M.ind[ind - 1].g, rng(R.seed + "/try/" + ind + "/" + k), R.rate));
 const flipsOf = (a, b) => { const out = []; for (let i = 0; i < N; i++) if (a.g[i] !== b.g[i]) out.push(i); return out; };
@@ -826,12 +840,12 @@ function drawScore(ctx, pal, R, E, P) {
 
 function drawMutate(ctx, pal, R, E, P) {
   const p = levelInfo(E.level), c = levelInfo(childOf(R, E.ind, E.try)), flips = flipsOf(p, c);
-  drawLevel(ctx, pal, c, BIG.x, BIG.y, BIG.cs, { path: pathOf(c), ghost: P.inside ? pathOf(p) : null, flips, raw: P.inside });
+  drawLevel(ctx, pal, c, BIG.x, BIG.y, BIG.cs, { path: pathOf(c), ghost: P.inside ? pathOf(p) : null, flips, raw: true });
   // all the mutations of this level, as the change in score each one gives
-  text(ctx, TRIES + " mutations of the same level, and what each does to the score", BIG.x, 346, "12px " + SANS, pal.muted);
+  text(ctx, TRIES + " mutations of the same level, and what each does to the score", BIG.x, 344, "12px " + SANS, pal.muted);
   const tally = { up: 0, same: 0, down: 0 };
   for (let k = 1; k <= TRIES; k++) {
-    const q = k === E.try ? c : childOf(R, E.ind, k), d = q.fit - p.fit, x = BIG.x + (k - 1) * 34, y = 358;
+    const q = k === E.try ? c : childOf(R, E.ind, k), d = q.fit - p.fit, x = BIG.x + ((k - 1) % 12) * 34, y = 356 + Math.floor((k - 1) / 12) * 34;
     tally[d > 0 ? "up" : d < 0 ? "down" : "same"]++;
     ctx.fillStyle = d > 0 ? pal.ok : d < 0 ? pal.bad : pal.bar; ctx.globalAlpha = d ? 0.9 : 0.5; ctx.fillRect(x, y, 31, 26); ctx.globalAlpha = 1;
     text(ctx, d > 0 ? "+" + d : d < 0 ? "−" + (-d) : "0", x + 15.5, y + 17, "700 12px " + SANS, d ? "#ffffff" : pal.ink, "center");
@@ -895,7 +909,7 @@ function drawOne(ctx, pal, R, E, P) {
   for (let n = 0; n < pts; n++) { const i = pts === 1 ? 0 : Math.round(n * last / (pts - 1)), px = cx + (last ? i / last * cw : 0), py = cy + ch - diversity(ES, i) / dmax * ch; if (n) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
   ctx.stroke();
   text(ctx, "Best score", cx, cy - 8, "11.5px " + SANS, pal.ink);
-  text(ctx, "Difference between kept levels", cx + cw, cy - 8, "11.5px " + SANS, pal.sel, "right");
+  text(ctx, "Spread of the kept levels", cx + cw, cy - 8, "11.5px " + SANS, pal.sel, "right");
   let yy = body(ctx, pal, "The best level has a path of " + best.len + ".", 176);
   yy = body(ctx, pal, "Two kept levels differ in " + d1.toFixed(1) + " of " + N + " cells on average. At the start they differed in " + d0.toFixed(1) + ".", yy + 8);
   soft(ctx, pal, P.inside ? "The blue tint shows how many of the kept levels are open in each cell: full blue where all " + MU + " agree." : "The search returns the best level. The other nine are slight variations of it.", yy + 8);
@@ -1103,7 +1117,7 @@ function renderSide(info) {
   if (s <= S.MEASURES) {
     lg.append(legendItem("floor", s === S.GENOME ? "Bit 1: open" : "Open floor"), legendItem("rock", s === S.GENOME ? "Bit 0: rock" : "Rock"));
     if (s !== S.GENOME) lg.append(legendItem("entr", "Entrance"), legendItem("exit", "Exit"));
-    if (s === S.LEVEL || (s === S.MUTATE && inside)) lg.append(legendItem("fillin", "Open bit, filled in"));
+    if (s === S.LEVEL || s === S.MUTATE) lg.append(legendItem("fillin", "Open bit, filled in"));
     if (s === S.SCORE || s === S.MUTATE || s === S.ONE || (s === S.EVOLVE && inside)) lg.append(legendItem("path", "Shortest path"));
     if (s === S.MUTATE) lg.append(legendItem("flip", "Flipped bit"));
     if (s === S.MEASURES) lg.append(legendItem("tint", "Counted as open"), legendItem(inside ? "flip" : "dead", "Dead end"));
@@ -1194,7 +1208,7 @@ function readHash() {
   state.levels = q.has("levels") ? q.get("levels") === "1" : DEFAULTS.levels;
   state.inside = q.get("inside") === "1";
   state.ind = int("ind", 0, INIT);
-  state.try = int("try", 1, TRIES);
+  state.try = int("try", 0, TRIES);
   state.gen = int("gen", 0, 99999);
   state.init = int("init", 0, INIT);
   state.iter = int("iter", 0, 99999);
@@ -1345,7 +1359,7 @@ function drawGallery() {
 
 // A change to the seed or to a setting of the search gives another run, so the picks that follow a run go back to their usual places.
 function setGen(key, value) {
-  if (state[key] !== value) { state[key] = value; state.iter = 0; state.col = 0; state.row = 0; state.evals = 0; if (key === "seed") state.ind = 0; }
+  if (state[key] !== value) { state[key] = value; state.iter = 0; state.col = 0; state.row = 0; state.evals = 0; state.try = 0; if (key === "seed") state.ind = 0; }
   update();
 }
 function slider(id, min, max, value, textOut, enabled) {
@@ -1429,7 +1443,8 @@ function bind() {
   $("seed").addEventListener("change", e => setGen("seed", e.target.value.trim() || DEFAULTS.seed));
   $("res").addEventListener("change", e => setGen("res", e.target.value === "5" ? 5 : 10));
   for (const id of ["budget", "rate"]) $(id).addEventListener("input", e => setGen(id, parseInt(e.target.value, 10)));
-  for (const id of ["ind", "try", "gen", "init", "iter"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id of ["try", "gen", "init", "iter"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  $("ind").addEventListener("input", e => { state.ind = parseInt(e.target.value, 10); state.try = 0; update(); });
   // At its end, this one follows the budget.
   $("evals").addEventListener("input", e => { const n = parseInt(e.target.value, 10); state.evals = n >= parseInt(e.target.max, 10) ? 0 : n; update(); });
   $("col").addEventListener("input", e => { const E = effective(state, currentRun()); selectCell(parseInt(e.target.value, 10) - 1, E.row); });
