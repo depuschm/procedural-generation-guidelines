@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-This repository is a curated, source-linked collection of procedural generation guidelines: techniques, content types, examples of how real games generate their worlds, interactive demos, and AI skills that apply them.
+This repository is a curated, source-linked collection of procedural generation guidelines: techniques, content types, examples of how real games generate their content, interactive demos, and AI skills that apply them.
 
 ## Using the guidelines (in other projects)
 

@@ -29,6 +29,7 @@ Usage: python3 scripts/build_site.py [--serve]    (needs `pip install zensical`)
 """
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -300,6 +301,19 @@ def sections(text):
     return found
 
 
+def example_groups(text):
+    """[(group, list lines)] under "## Examples" in examples/README.md: one per "###" genre heading,
+    or a single unnamed group when the index has no headings."""
+    part = text.split("\n## Examples\n", 1)[1].split("\n## ", 1)[0]
+    groups = [("", [])]
+    for line in part.split("\n"):
+        if line.startswith("### "):
+            groups.append((line[4:].strip(), []))
+        elif LIST_LINK.match(line):
+            groups[-1][1].append(line)
+    return [group for group in groups if group[1]]
+
+
 def areas():
     """(title, link, body) for each card of the home page, with repository-relative links."""
     def links(lines, folder):
@@ -311,8 +325,9 @@ def areas():
     for heading in re.findall(r"^### (.+)$", specific, re.M):
         lines = sections(specific)[heading]
         found.append((heading, f"specific/README.md#{heading_slug(heading)}", links(lines, "specific/")))
-    examples = sections((ROOT / "examples" / "README.md").read_text(encoding="utf-8"))
-    found.append(("Examples", "examples/README.md", links(examples["Examples"], "examples/")))
+    examples = [line for _, members in example_groups((ROOT / "examples" / "README.md").read_text(encoding="utf-8"))
+                for line in members]
+    found.append(("Examples", "examples/README.md", links(examples, "examples/")))
     demos = (ROOT / "demos" / "README.md").read_text(encoding="utf-8")
     demo_links = SEPARATOR.join(f"[{m.group(1)}](demos/{m.group(2)})" for m in re.finditer(r"^\| \[([^\]]+)\]\(([^)\s]+\.html)\)", demos, re.M))
     found.append(("Demos", "demos/README.md", demo_links))
@@ -538,13 +553,18 @@ def nav_entry(label, pages):
 def navigation():
     entries = [f'{{ "Home" = "index.md" }}']
     entries.append(nav_entry("General", section(Path("general/README.md"))))
-    for label, folder_name in (("Content types", "specific"), ("Examples", "examples")):
-        index = Path(folder_name) / "README.md"
-        folders = []
-        for folder in ordered_links(index):
-            if folder.name == "README.md" and folder.parent.parts[:1] == (folder_name,) and folder != index:
-                folders.append(nav_entry(title(folder), section(folder)))
-        entries.append(f'{{ {toml_string(label)} = [{", ".join([toml_string(index.as_posix())] + folders)}] }}')
+    index = Path("specific/README.md")
+    folders = [nav_entry(title(folder), section(folder)) for folder in ordered_links(index)
+               if folder.name == "README.md" and folder.parent.parts[:1] == ("specific",) and folder != index]
+    entries.append(f'{{ "Content types" = [{", ".join([toml_string(index.as_posix())] + folders)}] }}')
+    # Examples: one sub-group per genre heading of examples/README.md.
+    index = Path("examples/README.md")
+    groups = []
+    for group, members in example_groups((STAGE / index).read_text(encoding="utf-8")):
+        games = [Path(os.path.normpath(Path("examples") / LIST_LINK.match(line).group(2))) for line in members]
+        games = [nav_entry(title(game), section(game)) for game in games if (STAGE / game).exists()]
+        groups.append(f'{{ {toml_string(group)} = [{", ".join(games)}] }}' if group else ", ".join(games))
+    entries.append(f'{{ "Examples" = [{", ".join([toml_string(index.as_posix())] + groups)}] }}')
     entries.append(f'{{ "Demos" = "demos/README.md" }}')
     checklists = sorted(p.relative_to(STAGE) for p in (STAGE / "checklists").glob("*.md"))
     checklists.sort(key=lambda p: (p.stem != "general", p.stem))

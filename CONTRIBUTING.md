@@ -166,7 +166,7 @@ The website turns the block into the live demo when the reader scrolls to it. A 
 
 1. Copy [`examples/_template/`](examples/_template/README.md) to `examples/<game>/`.
 2. Fill it in, and split big games into more files, such as `terrain.md` and `history.md`.
-3. Add it to [examples/README.md](examples/README.md) and to the table in the root [README.md](README.md), and to the "Used in" tables of the techniques it uses.
+3. Add it to [examples/README.md](examples/README.md) under its genre, using the genres its Wikipedia article lists (add a genre heading only when no existing one fits; something that isn't a game, such as a tool, goes under "Tools and other media"), and to the table in the root [README.md](README.md), and to the "Used in" tables of the techniques it uses.
 
 ## 7. Checks
 

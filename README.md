@@ -1,6 +1,6 @@
 # Procedural Generation Guidelines
 
-Everything worth knowing about procedural generation, in one place: techniques, kinds of content, how real games build their worlds, and interactive demos to learn from while you read. Plus AI skills that apply it.
+Everything worth knowing about procedural generation, in one place: techniques, kinds of content, how real games generate their content, and interactive demos to learn from while you read. Plus AI skills that apply it.
 
 **Read it as a website:** [depuschm.github.io/procedural-generation-guidelines](https://depuschm.github.io/procedural-generation-guidelines/), with search, dark mode, live demos and a link to every rule.
 
@@ -70,19 +70,19 @@ To add a content type, copy [`specific/_template`](specific/_template/README.md)
 
 ## Examples
 
-How real games generate their content, step by step. Every claim names its evidence: the developers' own words, official data, a wiki, an analysis, or only observation.
+How real games generate their content, step by step. Grouped by genre, as in the [examples index](examples/README.md). Every claim names its evidence: the developers' own words, official data, a wiki, an analysis, or only observation.
 
-| Game | What it shows |
-| --- | --- |
-| [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |
-| [Terraria](examples/terraria/README.md) | A finite side-view world built by a long, ordered list of generation passes |
-| [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
-| [The Binding of Isaac](examples/the-binding-of-isaac/README.md) | Floors grown room by room on a small grid, with hand-made rooms placed afterwards |
-| [Spelunky](examples/spelunky/README.md) | A solution path through a 4×4 grid of rooms, hand-made templates with random chunks, and daily seeds |
-| [No Man's Sky](examples/no-mans-sky/README.md) | A universe from one seed, planets generated on demand, and how updates regenerated it |
-| [Dwarf Fortress](examples/dwarf-fortress/README.md) | A world from fields, erosion and rivers, then centuries of simulated history |
-| [Noita](examples/noita/README.md) | Biomes filled with herringbone Wang tiles, then every pixel simulated as falling sand |
-| [Cube World](examples/cube-world/README.md) | Voxel worlds of regions and zones, from the developer's posts and reverse engineering |
+| Genre | Game | What it shows |
+| --- | --- | --- |
+| Roguelikes and roguelites | [The Binding of Isaac](examples/the-binding-of-isaac/README.md) | Floors grown room by room on a small grid, with hand-made rooms placed afterwards |
+|  | [Spelunky](examples/spelunky/README.md) | A solution path through a 4×4 grid of rooms, hand-made templates with random chunks, and daily seeds |
+|  | [Noita](examples/noita/README.md) | Biomes filled with herringbone Wang tiles, then every pixel simulated as falling sand |
+| Action RPGs and dungeon crawlers | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
+|  | [Cube World](examples/cube-world/README.md) | Voxel worlds of regions and zones, from the developer's posts and reverse engineering |
+| Sandbox and survival | [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |
+|  | [Terraria](examples/terraria/README.md) | A finite side-view world built by a long, ordered list of generation passes |
+|  | [No Man's Sky](examples/no-mans-sky/README.md) | A universe from one seed, planets generated on demand, and how updates regenerated it |
+| Simulation | [Dwarf Fortress](examples/dwarf-fortress/README.md) | A world from fields, erosion and rivers, then centuries of simulated history |
 
 To add an example, copy [`examples/_template`](examples/_template/README.md).
 

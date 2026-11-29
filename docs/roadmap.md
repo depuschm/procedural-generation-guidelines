@@ -6,6 +6,13 @@ Plans that the maintainer has decided on but not scheduled. Read this before add
 
 Keep adding demos for the techniques and content types, one idea per step, each following its sources ([demos/README.md](../demos/README.md)). The "Demo ideas" in the [showcase](../general/showcase.md#demo-ideas) list candidates.
 
+## Next: content beyond worlds
+
+The content types cover the game space layer of the [Hendrikx pyramid](../general/taxonomy.md) best. More will follow from every layer, not only world generation: for example procedural animation, textures, sound and music, behaviour, puzzles, and content derived from play.
+
+- **Content types** stay grouped by the layer of the pyramid they belong to ([specific/README.md](../specific/README.md)). Check the layer against the Hendrikx survey when you add one. Procedural animation, for example, probably belongs with game bits, next to behaviour.
+- **Examples** stay grouped by genre ([examples/README.md](../examples/README.md)), whatever they generate. Their one-line description says what that is, such as animation or music. Something that isn't a game, such as a tool or a film's pipeline, goes in a "Tools and other media" group, which doesn't exist yet.
+
 ## Later: experiments
 
 Once there are many more demos, the project will add **experiments**: new work that combines the demos and what the guidelines describe into something new, and larger, more complete demos, such as a whole world made of terrain, caves, rivers, vegetation and towns together. There's no date yet.

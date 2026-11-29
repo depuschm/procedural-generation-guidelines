@@ -4,12 +4,25 @@ How real games generate their content. Each page describes one game's generator 
 
 ## Examples
 
-- [Minecraft](minecraft/README.md): infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed from 2009 to today.
-- [Terraria](terraria/README.md): a finite side-view world built by a long, ordered list of generation passes.
-- [Realm of the Mad God](realm-of-the-mad-god/README.md): island maps from Voronoi polygons, and the line of map generators that followed them.
-- [The Binding of Isaac](the-binding-of-isaac/README.md): floors grown room by room on a small grid, with hand-made rooms placed afterwards.
-- [Spelunky](spelunky/README.md): a solution path through a 4×4 grid of rooms, hand-made room templates with random chunks, and daily seeds.
-- [No Man's Sky](no-mans-sky/README.md): a universe from one seed, with planets generated on demand from noise and voxels, and how updates regenerated it.
-- [Dwarf Fortress](dwarf-fortress/README.md): a world built from fields, erosion and rivers, then centuries of simulated history and legends.
-- [Noita](noita/README.md): a hand-made map of biomes, filled with hand-drawn herringbone Wang tiles whose pixel colours set materials and spawns, then simulated pixel by pixel as falling sand.
-- [Cube World](cube-world/README.md): voxel worlds of regions and zones, pieced together from the developer's posts and reverse engineering, with what isn't documented.
+Grouped by genre, using the genres that each game's Wikipedia article lists. A game that fits several groups is in the one closest to how it generates its content, and all its genres are named after it. To find the games that use a technique, see the "Used in" table of its page.
+
+### Roguelikes and roguelites
+
+- [The Binding of Isaac](the-binding-of-isaac/README.md) (roguelike, action-adventure): floors grown room by room on a small grid, with hand-made rooms placed afterwards.
+- [Spelunky](spelunky/README.md) (platformer, roguelike): a solution path through a 4×4 grid of rooms, hand-made room templates with random chunks, and daily seeds.
+- [Noita](noita/README.md) (platformer, roguelike): a hand-made map of biomes, filled with hand-drawn herringbone Wang tiles whose pixel colours set materials and spawns, then simulated pixel by pixel as falling sand.
+
+### Action RPGs and dungeon crawlers
+
+- [Realm of the Mad God](realm-of-the-mad-god/README.md) (MMORPG, bullet hell, roguelike): island maps from Voronoi polygons, and the line of map generators that followed them.
+- [Cube World](cube-world/README.md) (action RPG): voxel worlds of regions and zones, pieced together from the developer's posts and reverse engineering, with what isn't documented.
+
+### Sandbox and survival
+
+- [Minecraft](minecraft/README.md) (sandbox, survival): infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed from 2009 to today.
+- [Terraria](terraria/README.md) (action-adventure, sandbox): a finite side-view world built by a long, ordered list of generation passes.
+- [No Man's Sky](no-mans-sky/README.md) (action-adventure, survival): a universe from one seed, with planets generated on demand from noise and voxels, and how updates regenerated it.
+
+### Simulation
+
+- [Dwarf Fortress](dwarf-fortress/README.md) (construction and management simulation, roguelike, survival): a world built from fields, erosion and rivers, then centuries of simulated history and legends.

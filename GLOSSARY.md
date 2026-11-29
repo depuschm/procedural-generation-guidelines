@@ -28,6 +28,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | LLM | Large language model: a neural network trained on large amounts of text to predict and generate text | [Taxonomy](general/taxonomy.md) |
 | LSTM | Long short-term memory: a kind of recurrent neural network that can remember information over long sequences | [Machine learning](general/machine-learning.md) |
 | MDN | MDN Web Docs: Mozilla's documentation of web technologies | [Randomness and seeds](general/randomness.md) |
+| MMORPG | Massively multiplayer online role-playing game: a role-playing game that many players play together in one persistent online world | [Examples](examples/README.md) |
 | NEAT | NeuroEvolution of Augmenting Topologies: an evolutionary algorithm that evolves neural networks, starting small and adding nodes and connections | [Search-based and evolutionary](general/search-based.md) |
 | NEP | NumPy Enhancement Proposal: a design document for a change to the NumPy library | [Randomness and seeds](general/randomness.md) |
 | NPC | Non-player character: a character in a game that the game controls | [Terraria](examples/terraria/README.md) |
@@ -37,6 +38,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | PCGRL | Procedural content generation via reinforcement learning: training a generator by rewarding it for the levels it edits | [Machine learning](general/machine-learning.md) |
 | PRNG | Pseudo-random number generator: an algorithm that produces a repeatable sequence of random-looking numbers from a seed | [Randomness and seeds](general/randomness.md) |
 | RNG | Random number generator | [Randomness and seeds](general/randomness.md) |
+| RPG | Role-playing game: a game in which the player develops a character or party, often through levels, skills and equipment | [Examples](examples/README.md) |
 | SIGGRAPH | The yearly ACM conference on computer graphics and interactive techniques | [Noise](general/noise.md) |
 | SIMD | Single instruction, multiple data: processor instructions that apply one operation to several values at once | [Noise](general/noise.md) |
 | SSE | Streaming SIMD Extensions: x86 processor instructions for floating-point maths, which round differently from the older x87 unit | [Randomness and seeds](general/randomness.md) |
