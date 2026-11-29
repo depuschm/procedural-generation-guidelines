@@ -152,8 +152,12 @@ DEMOS_JS = """// Turn every <div class="demo" data-demo="name"> block into the l
     params.set("embed", "1");
     params.set("theme", theme());
     // Where the reader is: the full demo offers a way back to exactly this embed (DEMO_BACK_JS).
+    return new URL("demos/" + block.dataset.demo + ".html?" + origin(block.id) + "#" + params.toString(), siteBase()).href;
+  }
+  // "?from=<this page>#<anchor>&fromtitle=<its title>", which a demo turns into a "Back to" link.
+  function origin(anchor) {
     var from = new URLSearchParams();
-    from.set("from", location.pathname + "#" + block.id);
+    from.set("from", location.pathname + (anchor ? "#" + anchor : ""));
     var heading = document.querySelector(".md-content h1"), title = document.title;
     if (heading) {  // the heading's text without its permalink anchor
       var copy = heading.cloneNode(true);
@@ -161,8 +165,35 @@ DEMOS_JS = """// Turn every <div class="demo" data-demo="name"> block into the l
       title = copy.textContent;
     }
     from.set("fromtitle", title.trim());
-    return new URL("demos/" + block.dataset.demo + ".html?" + from.toString() + "#" + params.toString(), siteBase()).href;
+    return from.toString();
   }
+  // Plain links to a demo, such as those in "Start here" and in the demo tables, carry the same
+  // address, so the full demo can return to the link it was opened from. Each such link gets a
+  // stable anchor (#demo-link-1, ... in page order); coming back, the page scrolls to it.
+  function demoLink(link) {
+    if (link.closest(".demo")) return false;  // an embed's own link: the embed handles it
+    var url;
+    try { url = new URL(link.getAttribute("href"), location.href); } catch (error) { return false; }
+    var demos = new URL("demos/", siteBase()).pathname;
+    return url.origin === location.origin && url.pathname.indexOf(demos) === 0 && /\.html$/.test(url.pathname);
+  }
+  function markDemoLinks() {
+    var count = 0;
+    document.querySelectorAll(".md-content a[href]").forEach(function (link) {
+      if (demoLink(link) && !link.id) link.id = "demo-link-" + (++count);
+    });
+    var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target && /^demo-link-/.test(target.id)) target.scrollIntoView({ block: "center" });
+  }
+  ["pointerdown", "focusin", "mouseover"].forEach(function (type) {
+    document.addEventListener(type, function (event) {
+      var link = event.target.closest && event.target.closest("a[href]");
+      if (!link || !demoLink(link)) return;
+      var url = new URL(link.getAttribute("href"), location.href);
+      url.search = "?" + origin(link.id);
+      link.href = url.href;
+    }, true);
+  });
   function load(block) {
     if (block.querySelector("iframe")) return;
     var frame = document.createElement("iframe");
@@ -183,6 +214,7 @@ DEMOS_JS = """// Turn every <div class="demo" data-demo="name"> block into the l
     });
   }, { rootMargin: "600px 0px" }) : null;
   function scan() {
+    markDemoLinks();
     document.querySelectorAll(".demo[data-demo]:not(.demo-live)").forEach(function (block) {
       if (observer) observer.observe(block); else load(block);
     });
@@ -226,8 +258,14 @@ DEMO_BACK_JS = """<script>
   }
   ["pointerdown", "focusin", "mouseover"].forEach(function (type) {
     document.addEventListener(type, function (event) {
-      var link = event.target.closest && event.target.closest("[data-open-full]");
-      if (link) carry(link);
+      var link = event.target.closest && event.target.closest("a[href]");
+      if (!link) return;
+      // "Open full demo", and links to the other demos, keep the way back to the page.
+      var target;
+      try { target = new URL(link.getAttribute("href"), location.href); } catch (error) { return; }
+      var sibling = target.origin === location.origin && /\.html$/.test(target.pathname) &&
+        target.pathname.replace(/[^/]*$/, "") === location.pathname.replace(/[^/]*$/, "");
+      if (link.hasAttribute("data-open-full") || sibling) carry(link);
     }, true);
   });
   document.addEventListener("DOMContentLoaded", function () {
