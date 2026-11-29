@@ -56,6 +56,18 @@ def excluded_patterns():
         return [re.compile(pattern) for pattern in tomllib.load(handle).get("exclude", [])]
 
 
+# github.com throttles requests for file pages from CI runners (HTTP 503), so a file link is
+# checked through raw.githubusercontent.com, which serves the same file. lychee.toml does the same
+# with "remap".
+GITHUB_FILE = re.compile(r"^https://github\.com/([^/]+)/([^/]+)/blob/(.+)$")
+
+
+def check_address(url):
+    """The address to request for a source: a GitHub file page is checked through its raw file."""
+    match = GITHUB_FILE.match(url)
+    return f"https://raw.githubusercontent.com/{match[1]}/{match[2]}/{match[3]}" if match else url
+
+
 def normalise(url):
     parts = urllib.parse.urlsplit(url)
     return parts.netloc.lower().removeprefix("www."), parts.path.rstrip("/") or "/"
@@ -123,6 +135,7 @@ def fetch_now(url, attempts):
 
 def classify(url):
     """Return (verdict, detail). Verdicts: ok, moved, broken, retired, blocked, suspect, unreachable."""
+    url = check_address(url)
     status, final, body, permanent = fetch(url)
     if status == 0:
         return "unreachable", body[:120]
