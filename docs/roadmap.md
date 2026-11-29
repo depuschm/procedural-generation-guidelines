@@ -17,6 +17,12 @@ The content types cover the game space layer of the [Hendrikx pyramid](../genera
 
 A game often has many descendants, and each one changes something in how content is generated: it adds a step, drops one, or uses a different algorithm altogether. That isn't always an improvement, so describe the change, not its worth. Show these lines of descent as tables: each game, the year, what it descends from, what it changed in generation, and a source for that claim. Start with Rogue's descendants on the [Rogue](../examples/rogue/README.md) page, then other families where sources say what was borrowed, for example Elite to Frontier, Elite Dangerous and No Man's Sky. Only claim that one game took something from another when a source says so.
 
+The goal is one family tree of procedural generation across many games. It is really a web, since a game can borrow from several ancestors. To get there without rewriting tables later:
+
+- **Keep the links as data**, one file with a row per link: the game, its year, the ancestor, what it changed in generation, the evidence and the source.
+- **Generate the views from it:** the family table on each game's page, and the whole tree as a diagram on the website, perhaps an interactive one.
+- **Check it** like the rules: every link has a source, and every ancestor exists.
+
 ## Later: experiments
 
 Once there are many more demos, the project will add **experiments**: new work that combines the demos and what the guidelines describe into something new, and larger, more complete demos, such as a whole world made of terrain, caves, rivers, vegetation and towns together. There's no date yet.
