@@ -917,7 +917,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Rogue Collection (mikeyk730, GitHub)](https://github.com/mikeyk730/Rogue-Collection) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Rogue Collection, versions (mikeyk730)](https://github.com/mikeyk730/Rogue-Collection/blob/master/docs/versions.md) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Rogue panel - Glenn Wichman, Michael Toy & Ken Arnold (Roguelike Celebration 2016, video)](https://www.youtube.com/watch?v=4IkrZkUV01I) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
-| 5 | [RogueBasin, Berlin Interpretation (2008)](https://www.roguebasin.com/index.php/Berlin_Interpretation) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 5 | [RogueBasin, Berlin Interpretation (2008)](https://www.roguebasin.com/index.php/Berlin_Interpretation) | [examples](examples/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [RogueBasin, Names from a high order Markov Process and a simplified Katz back-off scheme](https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme) | [general/grammars](general/grammars.md), [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [RogueBasin, Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation) | [general/agents](general/agents.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [rot.js manual, Cellular automata generator](https://ondras.github.io/rot.js/manual/#map/cellular) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
