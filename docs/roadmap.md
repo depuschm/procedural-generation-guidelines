@@ -15,7 +15,7 @@ The content types cover the game space layer of the [Hendrikx pyramid](../genera
 
 ## Next: families of games
 
-A game often has many descendants, and each one improves or adds something to how content is generated. Show these lines of descent as tables: each game, the year, what it descends from, what it added to generation, and a source for that claim. Start with Rogue's descendants on the [Rogue](../examples/rogue/README.md) page, then other families where sources say what was borrowed, for example Elite to Frontier, Elite Dangerous and No Man's Sky. Only claim that one game took something from another when a source says so.
+A game often has many descendants, and each one changes something in how content is generated: it adds a step, drops one, or uses a different algorithm altogether. That isn't always an improvement, so describe the change, not its worth. Show these lines of descent as tables: each game, the year, what it descends from, what it changed in generation, and a source for that claim. Start with Rogue's descendants on the [Rogue](../examples/rogue/README.md) page, then other families where sources say what was borrowed, for example Elite to Frontier, Elite Dangerous and No Man's Sky. Only claim that one game took something from another when a source says so.
 
 ## Later: experiments
 
