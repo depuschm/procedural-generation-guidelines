@@ -79,6 +79,10 @@ NAV_ICONS = {
     "terrain": "lucide/mountain",
     "caves": "lucide/pickaxe",
     "dungeons": "lucide/castle",
+    "items": "lucide/sword",
+    "vegetation": "lucide/tree-pine",
+    "cities": "lucide/building-2",
+    "quests": "lucide/scroll-text",
     "minecraft": "lucide/cuboid",
     "terraria": "lucide/trees",
     "realm-of-the-mad-god": "lucide/map",
@@ -88,6 +92,8 @@ NAV_ICONS = {
     "no-mans-sky": "lucide/orbit",
     "dwarf-fortress": "lucide/shovel",
     "noita": "lucide/flame",
+    "caves-of-qud": "lucide/landmark",
+    "diablo": "lucide/skull",
 }
 DEFAULT_TOPIC_ICON = "lucide/file-text"
 DEFAULT_CONTENT_ICON = "lucide/shapes"

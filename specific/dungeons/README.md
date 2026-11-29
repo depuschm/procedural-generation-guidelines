@@ -114,8 +114,9 @@ Rooms and mazes grows the corridors instead of choosing them: it scatters rooms 
 | Dead Cells | Fixes the world layout by hand, then fills a concept graph for each level with hand-made rooms that match it, trying another room when one doesn't fit | [Bénard, Dead Cells](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) |
 | Enter the Gungeon | Picks a hand-made flow (a graph of rooms), lays it out with hand-made rooms, and backtracks up to 3 times when a layout fails | [Boris the Brave, Enter the Gungeon](https://www.boristhebrave.com/2019/07/28/dungeon-generation-in-enter-the-gungeon/) |
 | Unexplored | Builds cycles with graph rewriting rules on a 5×5 grid of nodes, then expands the grid into a tile map | [Boris the Brave, Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/) |
-| Diablo (1996) | Generates a floorplan of walkable tiles first, scraps and retries dungeons that are too small, and pastes in hand-made set pieces for quests | [Boris the Brave, Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/) |
+| [Diablo](../../examples/diablo/README.md) | Gives each of its four stages its own generator on a 40 × 40 grid. Each generates a floorplan of walkable tiles first, scraps and retries dungeons that are too small, and pastes in hand-made set pieces for quests | [Boris the Brave, Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/) |
 | NetHack, Gnomish Mines | Smooths random floor with four cellular automaton passes, then joins the separate cave areas with random lines | [Boris the Brave, Gnomish Mines](https://www.boristhebrave.com/2026/10/18/dungeon-generation-in-the-gnomish-mines-of-nethack/) |
+| [Caves of Qud](../../examples/caves-of-qud/README.md) | Places historic sites, dungeons of several floors tied to a sultan's history, each with a guaranteed relic chest on its bottom floor (Wiki) | [Caves of Qud wiki, Historic site](https://wiki.cavesofqud.com/wiki/Historic_site) |
 
 ## Tutorials and further reading
 

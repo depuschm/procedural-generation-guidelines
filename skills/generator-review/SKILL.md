@@ -1,6 +1,6 @@
 ---
 name: generator-review
-description: Review the code or design of a procedural generator against the Procedural Generation Guidelines, such as a terrain, cave, dungeon, map, level, item, name or quest generator, or any code that uses seeds, random numbers, noise, density functions, cellular automata, Wave Function Collapse, grammars or generate-and-test loops. Checks determinism and seeding, guarantees and validation, retry limits, chunking and seams, performance budgets and expressive range, and produces a findings report where every finding cites a rule ID and its source. Use when asked to review, audit or improve a generator, to find why seeds don't reproduce worlds, or before shipping generated content.
+description: Review the code or design of a procedural generator against the Procedural Generation Guidelines, such as a terrain, cave, dungeon, map, level, item, loot, plant, city, name or quest generator, or any code that uses seeds, random numbers, noise, density functions, cellular automata, Wave Function Collapse, grammars or generate-and-test loops. Checks determinism and seeding, guarantees and validation, retry limits, chunking and seams, performance budgets and expressive range, and produces a findings report where every finding cites a rule ID and its source. Use when asked to review, audit or improve a generator, to find why seeds don't reproduce worlds, or before shipping generated content.
 argument-hint: "[path | PR/branch | design doc]"
 ---
 
@@ -43,6 +43,10 @@ Load the guideline files that match:
 | Heightmaps, voxel or side-view terrain, biomes, erosion | `specific/terrain/` |
 | Caves, tunnels, carvers | `specific/caves/` |
 | Rooms, corridors, dungeon floors, level layouts, hand-made room templates | `specific/dungeons/` |
+| Loot, drop tables, affixes, rarity, item levels, weapons built from parts | `specific/items/` |
+| Trees and plants, foliage scattering, forests | `specific/vegetation/` |
+| Roads, city blocks and lots, buildings, towns and villages | `specific/cities/` |
+| Quests, missions, generated stories and histories, directors and drama managers | `specific/quests/` |
 
 Rules and sources are sorted by score (1–10, see `<root>/RANKING.md`): check the highest-scored rules first.
 

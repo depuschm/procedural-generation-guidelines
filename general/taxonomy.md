@@ -25,10 +25,10 @@ Hendrikx et al. sort game content into six layers, ordered by complexity, where 
 
 | Layer, from the bottom | What it is | Examples in the survey | Pages here | Source |
 | --- | --- | --- | --- | --- |
-| 1. Game bits | Elementary units of content, which usually don't engage the player on their own | Textures, sound, vegetation, buildings, behaviour; fire, water, stone and clouds | None yet | [Hendrikx et al., section 2.1](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
+| 1. Game bits | Elementary units of content, which usually don't engage the player on their own | Textures, sound, vegetation, buildings, behaviour; fire, water, stone and clouds | [Items and loot](../specific/items/README.md), [vegetation](../specific/vegetation/README.md) | [Hendrikx et al., section 2.1](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
 | 2. Game space | The environment the game takes place in, partly filled with game bits that players move among | Indoor maps, outdoor maps, bodies of water | [Terrain](../specific/terrain/README.md), [caves](../specific/caves/README.md), [dungeons and levels](../specific/dungeons/README.md) | [Hendrikx et al., section 2.2](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
-| 3. Game systems | Systems modelled on real complex systems, which make the game more believable | Ecosystems, road networks, urban environments, entity behaviour | None yet | [Hendrikx et al., section 2.3](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
-| 4. Game scenarios | The way and order in which game events unfold, often hidden from the player | Puzzles, storyboards, story, levels | None yet | [Hendrikx et al., section 2.4](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
+| 3. Game systems | Systems modelled on real complex systems, which make the game more believable | Ecosystems, road networks, urban environments, entity behaviour | [Cities, roads and buildings](../specific/cities/README.md) | [Hendrikx et al., section 2.3](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
+| 4. Game scenarios | The way and order in which game events unfold, often hidden from the player | Puzzles, storyboards, story, levels | [Quests, stories and histories](../specific/quests/README.md) | [Hendrikx et al., section 2.4](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
 | 5. Game design | The rules and goals of the game, and its aesthetic parts, such as a dramatic arc or a graphical theme | System design, world design | None yet | [Hendrikx et al., section 2.5](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
 | 6. Derived content | Content created as a side product of the game world, such as records of what players did | News and broadcasts, leaderboards | None yet | [Hendrikx et al., section 2.6](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) |
 
@@ -127,6 +127,8 @@ Compton's essay groups methods by how they work: distribution, parametric method
 | Example | Where it sits on the map | Source |
 | --- | --- | --- |
 | [The Binding of Isaac](../examples/the-binding-of-isaac/README.md) | Game space generated during play: necessary floors made by generate-and-test, retried until they have the right number of rooms and a boss room away from the start | [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) |
+| [Caves of Qud](../examples/caves-of-qud/README.md) | Game space and game scenarios, created in two phases: world generation at the start of a game describes the zones, and each zone is fully built during play only when the player enters it (Developer, 2020) | [Grinblat and Bucklew, Warm Rocks for Cold Lizards](https://ceur-ws.org/Vol-2862/paper5.pdf) |
+| [Diablo](../examples/diablo/README.md) | Game space generated online when the player enters a level, by constructive generators inside a generate-and-test loop that retries a whole level until it passes its checks (Analysis, 1.09) | [Boris the Brave, Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/) |
 
 ## Tutorials and further reading
 

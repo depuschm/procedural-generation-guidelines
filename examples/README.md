@@ -10,10 +10,12 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 
 - [The Binding of Isaac](the-binding-of-isaac/README.md) (roguelike, action-adventure): floors grown room by room on a small grid, with hand-made rooms placed afterwards.
 - [Spelunky](spelunky/README.md) (platformer, roguelike): a solution path through a 4×4 grid of rooms, hand-made room templates with random chunks, and daily seeds.
+- [Caves of Qud](caves-of-qud/README.md) (roguelike, role-playing): a world made in two phases, the simulated histories of its sultans, villages built from abstract to concrete, ruins filled with Wave Function Collapse, and quests from templates.
 - [Noita](noita/README.md) (platformer, roguelike): a hand-made map of biomes, filled with hand-drawn herringbone Wang tiles whose pixel colours set materials and spawns, then simulated pixel by pixel as falling sand.
 
 ### Action RPGs and dungeon crawlers
 
+- [Diablo](diablo/README.md) (action RPG): sixteen dungeon levels from four stage generators, each level rebuilt from its seed on every visit, and loot from item levels, affixes and item seeds.
 - [Realm of the Mad God](realm-of-the-mad-god/README.md) (MMORPG, bullet hell, roguelike): island maps from Voronoi polygons, and the line of map generators that followed them.
 - [Cube World](cube-world/README.md) (action RPG): voxel worlds of regions and zones, pieced together from the developer's posts and reverse engineering, with what isn't documented.
 

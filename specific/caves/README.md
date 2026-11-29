@@ -86,6 +86,7 @@ Cellular automata and walkers work on a grid and look at neighbours, so they are
 | --- | --- | --- |
 | [Minecraft](../../examples/minecraft/README.md) | Java Edition 1.18 and later: cheese, spaghetti and noodle noise caves are part of the base terrain, carver caves and canyons are added afterwards, and aquifers fill caves with water, lava or air | [Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave) |
 | [Terraria](../../examples/terraria/README.md) | Cave passes in a fixed order: Small Holes (some filled with water or lava by depth), Dirt Layer Caves, Rock Layer Caves (larger) and Surface Caves (straight or zigzag tunnels); described from the 1.4.4.9 source | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) |
+| [Diablo](../../examples/diablo/README.md) | The Caves stage glues rough-edged blocks together and erodes the walls, then starts again unless the level has at least 600 floor cells and a flood fill reaches the stairs (Analysis, 1.09) | [Boris the Brave, Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/), [Devilution, drlg_l3.cpp](https://github.com/diasurgical/devilution/blob/master/Source/drlg_l3.cpp) |
 
 ## Tutorials and further reading
 

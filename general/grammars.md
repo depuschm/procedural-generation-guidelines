@@ -98,6 +98,7 @@ Text grammars expand symbols into words. In Tracery, a grammar maps each symbol 
 | Enter the Gungeon | Varies its dungeons with graph replacement rules, whose patterns are usually a single room (Analysis) | [Boris the Brave, Graph Rewriting](https://www.boristhebrave.com/2021/04/02/graph-rewriting/) |
 | CityEngine | Parish and Müller's 2001 system of that name grew roads, lots and buildings with L-systems; Esri bought Procedural, Pascal Müller's company that sold CityEngine, in 2011, and documents its CGA shape grammar today (Developer and Official data) | [Parish and Müller, 2001](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [Esri, Esri Acquires 3D Software Company Procedural](https://www.esri.com/news/releases/11-3qtr/esri-acquires-3d-software-company-procedural.html), [CityEngine, CGA Shape Grammar Reference](https://doc.arcgis.com/en/cityengine/latest/cga/cityengine-cga-introduction.htm) |
 | Fitzwilliam Darcy's Dance Challenge | Generates insults for a rhythm game with Tracery (listed on Tracery's home page by its author) | [tracery.io](https://tracery.io/) |
+| [Caves of Qud](../examples/caves-of-qud/README.md) | Writes the histories of its sultans with a state machine and a replacement grammar, and makes the text of books from an order-2 Markov chain of words (Developer, Wiki) | [Grinblat and Bucklew, 2017](https://pcgworkshop.com/archive/grinblat2017subverting.pdf), [Caves of Qud wiki, Markov chain](https://wiki.cavesofqud.com/wiki/Markov_chain) |
 
 ## Tutorials and further reading
 

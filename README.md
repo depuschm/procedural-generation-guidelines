@@ -62,9 +62,13 @@ zensical.toml       Website configuration, built by scripts/build_site.py
 
 | Layer | Content | Main adopted source |
 | --- | --- | --- |
+| Game bits | [Items and loot](specific/items/README.md) | [The Arreat Summit, Magic Items](https://classic.battle.net/diablo2exp/items/magic.shtml) and [Wilson, Dev Diary: Balancing Path of Exile](https://www.pathofexile.com/forum/view-thread/55099) |
+| Game bits | [Vegetation](specific/vegetation/README.md) | [Weber and Penn, Creation and Rendering of Realistic Trees](https://courses.cs.duke.edu/fall02/cps124/resources/p119-weber.pdf) and [ABOP, chapter 2](https://algorithmicbotany.org/papers/abop/abop-ch2.pdf) |
 | Game space | [Terrain](specific/terrain/README.md) | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) and [Patel, Polygonal Map Generation for Games](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/) |
 | Game space | [Caves](specific/caves/README.md) | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) and [RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) |
 | Game space | [Dungeons and levels](specific/dungeons/README.md) | [PCG book, chapter 3](https://www.pcgbook.com/chapter03.pdf) and [Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) |
+| Game systems | [Cities, roads and buildings](specific/cities/README.md) | [Müller et al., Procedural Modeling of Buildings](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf) and [Parish and Müller, Procedural Modeling of Cities](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf) |
+| Game scenarios | [Quests, stories and histories](specific/quests/README.md) | [Doran and Parberry, A Prototype Quest Generator](https://ianparberry.com/pubs/pcg2011.pdf) and [Ryan, Curating Simulated Storyworlds](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) |
 
 To add a content type, copy [`specific/_template`](specific/_template/README.md) and follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -76,8 +80,10 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | --- | --- | --- |
 | Roguelikes and roguelites | [The Binding of Isaac](examples/the-binding-of-isaac/README.md) | Floors grown room by room on a small grid, with hand-made rooms placed afterwards |
 |  | [Spelunky](examples/spelunky/README.md) | A solution path through a 4×4 grid of rooms, hand-made templates with random chunks, and daily seeds |
+|  | [Caves of Qud](examples/caves-of-qud/README.md) | A world made in two phases, simulated histories of sultans, villages from abstract to concrete, and quests from templates |
 |  | [Noita](examples/noita/README.md) | Biomes filled with herringbone Wang tiles, then every pixel simulated as falling sand |
-| Action RPGs and dungeon crawlers | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
+| Action RPGs and dungeon crawlers | [Diablo](examples/diablo/README.md) | Sixteen levels from four stage generators, rebuilt from their seeds, and loot from item levels and affixes |
+|  | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
 |  | [Cube World](examples/cube-world/README.md) | Voxel worlds of regions and zones, from the developer's posts and reverse engineering |
 | Sandbox and survival | [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |
 |  | [Terraria](examples/terraria/README.md) | A finite side-view world built by a long, ordered list of generation passes |
@@ -105,6 +111,8 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [Sentences from a grammar](demos/text-grammars.html) | Expand Tracery-style rules with recursion, modifiers and saved choices, and see how weights, repeats and depth limits change the output |
 | [A seamless world from hand-made tiles](demos/herringbone-wang-tiles.html) | Lay 2:1 tiles in a herringbone pattern so that each matches its neighbours' edges, and fill a world without a visible grid |
 | [A world where every pixel falls](demos/falling-sand.html) | Give every pixel a material and a rule, update from the bottom up, add liquids, density and fire, and let only the busy chunks wake up |
+| [An organic grid of quads](demos/townscaper-grid.html) | Merge random triangles, split them into quads and relax them into Townscaper's irregular grid, then build a little town on it |
+| [Rain and rivers from one wind](demos/rainfall-and-rivers.html) | Blow one wind across a map, let the mountains wring out the rain and cast a rain shadow, then collect the rain into rivers |
 
 [demos/README.md](demos/README.md) describes the demo contract that every demo follows.
 

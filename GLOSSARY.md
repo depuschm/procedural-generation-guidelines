@@ -13,6 +13,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | BFS | Breadth-first search: visiting a graph or grid ring by ring outward from a start, used for flood fills and distances | [Dungeons and levels](specific/dungeons/README.md) |
 | BSP | Binary space partitioning: splitting an area in two again and again, for example to place dungeon rooms | [Dungeons and levels](specific/dungeons/README.md) |
 | CGA | Computer Generated Architecture: the shape grammar of Müller and others for generating buildings from rules that split boxes into floors and façade elements | [Grammars](general/grammars.md) |
+| D2R | Diablo II: Resurrected: the 2021 remaster of Diablo II, whose data files describe its levels and loot | [Diablo](examples/diablo/README.md) |
 | FDG | Foundations of Digital Games: the yearly academic games conference that hosts the PCG Workshop | [Reading list](general/reading-list.md) |
 | FMA | Fused multiply-add: a processor instruction that computes a × b + c with one rounding, which can change floating-point results between platforms | [Randomness and seeds](general/randomness.md) |
 | GAN | Generative adversarial network: two neural networks trained against each other, one making samples and one telling them apart from real ones | [Machine learning](general/machine-learning.md) |
@@ -21,6 +22,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | GLSL | OpenGL Shading Language: the language of shaders for OpenGL and WebGL | [Noise](general/noise.md) |
 | GPT | Generative pre-trained transformer: a kind of large language model trained to predict the next piece of text | [Machine learning](general/machine-learning.md) |
 | HLSL | High-Level Shading Language: the language of shaders for Direct3D | [Noise](general/noise.md) |
+| ICIDS | International Conference on Interactive Digital Storytelling: a yearly academic conference on interactive narrative | [Quests, stories and histories](specific/quests/README.md) |
 | ICLR | International Conference on Learning Representations: a yearly machine learning conference | [Machine learning](general/machine-learning.md) |
 | IGF | Independent Games Festival: the yearly awards for independent games held at GDC | [Noita](examples/noita/README.md) |
 | IJCAI | International Joint Conference on Artificial Intelligence: a yearly AI conference | [Machine learning](general/machine-learning.md) |
@@ -32,6 +34,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | NEAT | NeuroEvolution of Augmenting Topologies: an evolutionary algorithm that evolves neural networks, starting small and adding nodes and connections | [Search-based and evolutionary](general/search-based.md) |
 | NEP | NumPy Enhancement Proposal: a design document for a change to the NumPy library | [Randomness and seeds](general/randomness.md) |
 | NPC | Non-player character: a character in a game that the game controls | [Terraria](examples/terraria/README.md) |
+| OBB | Oriented bounding box: the smallest rectangle around a shape, turned to fit it, often used to split lots and place buildings | [Cities, roads and buildings](specific/cities/README.md) |
 | OOPSLA | An ACM conference on programming languages, systems and software engineering | [Randomness and seeds](general/randomness.md) |
 | PCG | Procedural content generation: creating game content with algorithms instead of by hand | [Taxonomy](general/taxonomy.md) |
 | PCGML | Procedural content generation via machine learning: generating game content with models trained on existing content | [Taxonomy](general/taxonomy.md) |
