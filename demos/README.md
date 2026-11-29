@@ -54,7 +54,7 @@ Embedded demos are **compact**: the page's own paragraph does the explaining, so
 - **Under the picture**, in this order:
   1. One row with the step buttons of the `steps` range and Previous/Next.
   2. **A caption**: the step's number and title in bold, and at most one short sentence. The full step text moves behind "More".
-  3. **At most two key controls** for the current step, inline. Which ones depends on the step: the control that changes what the step is about.
+  3. **At most two key controls** for the current step, inline. Which ones depends on the step: the control that changes what the step is about. That can be "show the inside" or a view switch where they make the step's idea visible, or a legend where the picture needs one to be read.
   4. **A "More" toggle**, a button with `data-more-toggle` and `aria-expanded`, that opens everything else inside the frame: the full step text, the legend, the seed, the other controls, "show the inside" and any view switches. `more=1` in the address opens it, and the address follows the toggle. *(tested)*
   5. **One credit line** with the source and an **"Open full demo"** link (`target="_blank"`) to the same file with the current state, without `embed`, `steps` and `more`. *(tested: the link has `data-open-full`)*
 - **Height**: collapsed, at most **660 pixels tall at 700 pixels wide**, and the same height for every step of the range where possible, so the page doesn't jump while the reader steps through. *(tested)*
