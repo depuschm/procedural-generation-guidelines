@@ -56,8 +56,13 @@ Real landscapes are shaped by water. Particle-based hydraulic erosion drops many
 
 - `7` `TERR-3` **Choose terrain types, such as plains, hills and mountains, with a low-frequency selector noise, and blend them with a falloff band, so that one world holds several kinds of land.** Endless miles of one pattern get boring and look unrealistic. ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [libnoise, Tutorial 5](https://libnoise.sourceforge.net/tutorials/tutorial5.html))
 - `7` `TERR-4` **Pick biomes from at least two independent fields, such as elevation (or temperature) and moisture, each from its own seed or offset.** With elevation alone, biomes form bands that follow the contour lines. ([Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), [Patel, Polygonal Map Generation](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/))
+- `6` `TERR-11` **Shape the terrain independently of the biomes, so that any biome can lie on any landform.** Since 1.18, Minecraft varies the terrain's shape and height independently from biomes, so a forest or a desert can sit on a hill without a special hill biome; from Beta 1.8 to 1.17, each biome set the height of its ground. ([Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing))
 - `6` `TERR-5` **Reshape elevation with a redistribution curve, such as a power, before you set the water level and the biomes.** A power above 1 pushes middle elevations down into flat valleys, and a lookup curve allows any profile. ([Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), [Patel, Polygonal Map Generation](http://www-cs-students.stanford.edu/~amitp/game-programming/polygon-map-generation/))
 - `4` `TERR-6` **For a bounded map such as an island, lower the elevation towards the edges with a shaping function of the distance from the centre.** Mixing the noise with that shape keeps the borders under water and the centre on land. ([Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/))
+
+### Handing over to the game
+
+- `5` `TERR-12` **Hand the game the intermediate fields, such as elevation and moisture, not only the finished map.** The game can then derive its own layers from them: Realm of the Mad God's developers took mapgen2's elevation and moisture as arrays and generated their own biomes, monster zones and vegetation. ([Amit Patel, Polygon map generation FAQ](https://simblob.blogspot.com/2012/02/polygon-map-generation-faq.html))
 
 ### Chunks and seams
 

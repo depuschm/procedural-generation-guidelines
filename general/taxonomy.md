@@ -113,6 +113,10 @@ Compton's essay groups methods by how they work: distribution, parametric method
 - `8` `TAX-6` **Aim for perceptual differentiation, not only mathematical uniqueness.** Players must see that each result differs from the last: millions of mathematically unique outputs can still look like the same bowl of oatmeal. ([Compton, So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator), [Textbook, chapter 1, section 1.5](https://www.pcgbook.com/chapter01.pdf))
 - `7` `TAX-7` **Measure the expressive range before you ship, and again after you change the generator.** Generate a large batch, score each result on a few metrics and plot them, to find biases and gaps that single samples hide. ([Smith and Whitehead, 2010](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260), [Textbook, chapter 12](https://www.pcgbook.com/chapter12.pdf))
 
+### Pipelines of passes
+
+- `5` `TAX-8` **When other code can change your list of passes, give every pass a stable name, and find passes by name, not by position.** Mods or later systems may already have added, removed or moved passes, so a counted index can point at the wrong one; tModLoader lists Terraria's passes by name for this reason. ([tModLoader wiki, Vanilla World Generation Steps](https://github.com/tModLoader/tModLoader/wiki/Vanilla-World-Generation-Steps))
+
 ## How to check
 
 - `9` [Expressive range analysis](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260) (Smith and Whitehead, 2010): generate thousands of samples (the paper uses 10,000 levels), score each on two metrics, such as linearity and leniency, and plot a 2D histogram; repeat for each parameter setting and compare the plots. Checks `TAX-7`, and gives evidence for "Aim for perceptual differentiation, not only mathematical uniqueness".
