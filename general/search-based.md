@@ -73,7 +73,7 @@ A standard search returns one best solution. MAP-Elites instead returns a map of
 
 - `9` [Expressive range analysis](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260) (Smith and Whitehead, 2010): score a large set of results on two metrics and plot them; for a quality-diversity search, plot the final map and compare it between settings and versions. Checks `TAX-7` and "Pick the dimensions of a quality-diversity map from differences players will notice, …".
 - `8` [Simulation-based evaluation](https://www.pcgbook.com/chapter02.pdf) (textbook, chapter 2, section 2.4.2): an AI agent plays every result the search returns, for example to find a path from the start to the end, separately from the fitness the search optimised. Checks `TAX-1` and "Treat playability as a constraint that every result must pass, …".
-- `5` [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) (Python) or [fast-check](https://fast-check.dev/) (JavaScript and TypeScript): property-based tests that run small searches over random seeds and assert that each stops within its evaluation budget and that the same seed gives the same result in two runs. Checks "Budget a search in evaluations, …".
+- `5` [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) (Python) or [fast-check](https://fast-check.dev/) (JavaScript and TypeScript): property-based tests that run small searches over random seeds and assert that each stops within its evaluation budget and that the same seed gives the same result in two runs. Checks `TAX-4`, `SEED-1` and "Budget a search in evaluations, …".
 
 ## Tools and libraries
 
