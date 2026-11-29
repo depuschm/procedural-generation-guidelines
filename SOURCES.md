@@ -20,7 +20,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 9 | [Efros and Freeman, Image Quilting for Texture Synthesis and Transfer (SIGGRAPH 2001)](https://people.eecs.berkeley.edu/~efros/research/quilting.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 9 | [Efros and Leung, Texture Synthesis by Non-parametric Sampling (ICCV 1999)](https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 9 | [Hecker, Raabe, Enslow, DeWeese, Maynard and van Prooijen, Real-time Motion Retargeting to Highly Varied User-Created Morphologies (SIGGRAPH 2008)](https://doi.org/10.1145/1360612.1360626) | [examples/spore](examples/spore/README.md), [specific/animation](specific/animation/README.md) | 2026-11-29 |
-| 9 | [Hendrikx et al., Procedural Content Generation for Games: A Survey (authors' copy)](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) | [examples/elite](examples/elite/README.md), [examples/rogue](examples/rogue/README.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md), [specific/animation](specific/animation/README.md), [specific/game-design](specific/game-design/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/sound-and-music](specific/sound-and-music/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
+| 9 | [Hendrikx et al., Procedural Content Generation for Games: A Survey (authors' copy)](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) | [examples/angband](examples/angband/README.md), [examples/elite](examples/elite/README.md), [examples/rogue](examples/rogue/README.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md), [specific/animation](specific/animation/README.md), [specific/game-design](specific/game-design/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/sound-and-music](specific/sound-and-music/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 9 | [Ken Perlin, An Image Synthesizer (SIGGRAPH 1985)](https://doi.org/10.1145/325165.325247) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 9 | [Ken Perlin, Improved Noise reference implementation](https://mrl.cs.nyu.edu/~perlin/noise/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 9 | [Ken Perlin, Improving Noise (SIGGRAPH 2002)](https://mrl.cs.nyu.edu/~perlin/paper445.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -37,14 +37,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-610 sources.
+697 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
 | 8 | [Adams, Interview: The Making of Dwarf Fortress (Gamasutra, 2008)](https://www.gamedeveloper.com/design/interview-the-making-of-dwarf-fortress) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 8 | [Adams, Q&A: Dissecting the development of Dwarf Fortress (Gamasutra, 2019)](https://www.gamedeveloper.com/design/q-a-dissecting-the-development-of-i-dwarf-fortress-i-with-creator-tarn-adams) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 8 | [Adams, Simulation Principles from Dwarf Fortress (Game AI Pro 2, 2015)](https://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter41_Simulation_Principles_from_Dwarf_Fortress.pdf) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
+| 8 | [advil, Behind the scenes on retrofitting DCSS' seeding (Stone Soup blog, 2019)](https://crawl.develz.org/wordpress/behind-the-scenes-on-retrofitting-dcss-seeding) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 8 | [Andreas Aristidou, FABRIK project page](https://www.andreasaristidou.com/FABRIK.php) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 8 | [Angband Dev Team, Angband source code at release 4.2.6 (GitHub)](https://github.com/angband/angband/tree/4.2.6) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 8 | [Bell, Text Elite (version 1.5, with C source)](http://www.iancgbell.clara.net/elite/text/index.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 8 | [Beyer, Implementation of a method for hydraulic erosion (bachelor's thesis, TU Munich, 2015, author's copy)](https://ardordeosis.github.io/implementation-of-a-method-for-hydraulic-erosion/thesis-beyer.pdf) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 8 | [Blackman and Vigna, xoshiro / xoroshiro generators and the PRNG shootout](https://prng.di.unimi.it/) | [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -58,6 +60,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part I (authors' manuscript)](https://research.gold.ac.uk/17349/1/COM-Cook2016a.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Doran and Parberry, A Prototype Quest Generator Based on a Structural Analysis of Quests from Four MMORPGs (PCG 2011)](https://ianparberry.com/pubs/pcg2011.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 8 | [Doran and Parberry, Controlled Procedural Terrain Generation Using Software Agents (authors' manuscript, 2010)](https://ianparberry.com/pubs/terrain.pdf) | [general/agents](general/agents.md) | 2026-11-28 |
+| 8 | [Dungeon Crawl Stone Soup source code at release 0.34.1 (GitHub)](https://github.com/crawl/crawl/tree/0.34.1) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 8 | [Geiss, Generating Complex Procedural Terrains Using the GPU (GPU Gems 3, chapter 1)](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) | [general/density-functions](general/density-functions.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 8 | [Gravina, Khalifa, Liapis, Togelius and Yannakakis, Procedural Content Generation through Quality Diversity (IEEE CoG 2019)](https://arxiv.org/abs/1907.04053) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 8 | [Hecker et al., Real-time Motion Retargeting (free copy, Chalmers course page)](https://www.cse.chalmers.se/edu/year/2011/course/TDA361/Advanced%20Computer%20Graphics/027-hecker%20copy.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -105,9 +108,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Simon Tatham, How to write a new puzzle: Puzzle generation (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 8 | [Smith and Mateas, Answer Set Programming for Procedural Content Generation: A Design Space Approach (2011)](https://adamsmith.as/papers/tciaig-asp4pcg.pdf) | [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
 | 8 | [Smith and Mateas, Variations Forever: Flexibly Generating Rulesets from a Sculptable Design Space of Mini-Games (2010)](https://expressiveintelligence.github.io/papers/ieeecig20_vf.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 8 | [Smith, Interview: How Does Level Generation Work In Brogue? (Rock Paper Shotgun, 2015)](https://www.rockpapershotgun.com/how-do-roguelikes-generate-levels) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 8 | [Squirrel Eiserloh, Math for Game Programmers: Noise-Based RNG (GDC 2017)](https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Stefan Gustavson, Simplex noise demystified](https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Steven Worley, A cellular texture basis function (SIGGRAPH 1996)](https://doi.org/10.1145/237170.237267) | [general/noise](general/noise.md) | 2026-11-28 |
+| 8 | [Stone Soup team, syntax.txt (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/syntax.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 8 | [Summerville et al., Procedural Content Generation via Machine Learning (PCGML)](https://arxiv.org/abs/1702.00539) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [Sébastien Bénard, Building the Level Design of a procedurally generated Metroidvania: a hybrid approach](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Taylor and Parberry, Procedural Generation of Sokoban Levels (GAMEON-NA 2011)](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -127,6 +132,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Amit Patel, Mapgen4: elevation](https://simblob.blogspot.com/2018/08/mapgen4-elevation.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 7 | [Amit Patel, Polygon map generation FAQ](https://simblob.blogspot.com/2012/02/polygon-map-generation-faq.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Anders Hoff (inconvergent), On Generative Algorithms](https://inconvergent.net/generative/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 7 | [Angband 4.2.6, lib/gamedata/dungeon_profile.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/dungeon_profile.txt) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
+| 7 | [Angband 4.2.6, lib/gamedata/room_template.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/room_template.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 7 | [Angband 4.2.6, lib/gamedata/vault.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/vault.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 7 | [Angband 4.2.6, src/gen-cave.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/gen-cave.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 7 | [Angband 4.2.6, src/gen-room.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/gen-room.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 7 | [Angband 4.2.6, src/generate.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 7 | [Angband developer documentation, How It Works (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/hacking/how-it-works.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 7 | [Boris the Brave, all posts](https://www.boristhebrave.com/all-posts/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Constraint-Based Tile Generators](https://www.boristhebrave.com/2021/10/31/constraint-based-tile-generators/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Dungeon Generation in Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/) | [examples/diablo](examples/diablo/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
@@ -139,6 +151,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Bostock, Visualizing Algorithms: Sampling (2014)](https://bost.ocks.org/mike/algorithms/#sampling) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 7 | [Bourke, Polygonising a scalar field (Marching Cubes)](https://paulbourke.net/geometry/polygonise/) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 7 | [Brian Bucklew, Math for Game Developers: Tile-Based Map Generation using Wave Function Collapse in 'Caves of Qud' (GDC 2019)](https://www.gdcvault.com/play/1026263/Math-for-Game-Developers-Tile) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 7 | [Brian Walker, Procedural level design in Brogue and beyond (Roguelike Celebration, video)](https://www.youtube.com/watch?v=Uo9-IcHhq_w) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 7 | [Brogue CE 1.15.1, Architect.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Architect.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
+| 7 | [Brogue: Community Edition source code (GitHub)](https://github.com/tmewett/BrogueCE) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 7 | [Bucklew and Grinblat, End-to-End Procedural Generation in Caves of Qud (GDC 2019, video)](https://www.youtube.com/watch?v=jV-DZqdKlnE) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
 | 7 | [Caves of Qud Wiki, Modding: Zone Procedural Generation](https://wiki.cavesofqud.com/wiki/Modding:Zone_Procedural_Generation) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/noise](general/noise.md) | 2026-11-29 |
@@ -200,6 +215,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Joris Dormans, EPC2016: Cyclic Dungeon Generation (talk)](https://www.youtube.com/watch?v=mA6PacEZX9M) | [examples/unexplored](examples/unexplored/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [Joris Dormans, Level Generation in Unexplored 2 (Ludomotion, 2019)](https://www.ludomotion.com/blogs/level-generation/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 7 | [Joris Dormans, The Theory of the Place (Ludomotion, 2021)](https://www.ludomotion.com/blogs/the-place/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 7 | [Josh Ge, Dungeon Metrics (2014)](https://www.gridsagegames.com/blog/2014/07/dungeon-metrics/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 7 | [Josh Ge, Generating and Populating Caves (2016)](https://www.gridsagegames.com/blog/2016/03/generating-populating-caves/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 7 | [Josh Ge, Map Composition (2015)](https://www.gridsagegames.com/blog/2015/05/map-composition/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 7 | [Josh Ge, Map Prefabs, in Depth (2017)](https://www.gridsagegames.com/blog/2017/01/map-prefabs-in-depth/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 7 | [Josh Ge, Mapgen: Cellular Automata (2014)](https://www.gridsagegames.com/blog/2014/06/mapgen-cellular-automata/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 7 | [Josh Ge, Mapgen: Tunneling Algorithm (2014)](https://www.gridsagegames.com/blog/2014/06/mapgen-tunneling-algorithm/) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md), [general/agents](general/agents.md) | 2026-11-29 |
+| 7 | [Josh Ge, Roguelike Level Design Addendum: Procedural Layouts (2019)](https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-procedural-layouts/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 7 | [Josh Ge, Working with Seeds (2017)](https://www.gridsagegames.com/blog/2017/05/working-seeds/) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 7 | [Keith Schwarz, Darts, Dice, and Coins: Sampling from a Discrete Distribution (2011)](https://www.keithschwarz.com/darts-dice-coins/) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [Khalifa, Lee, Nealen and Togelius, Talakat: Bullet Hell Generation through Constrained Map-Elites (GECCO 2018)](https://arxiv.org/abs/1806.04718) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 7 | [Khatchadourian, World Without End (The New Yorker, 2015)](https://www.newyorker.com/magazine/2015/05/18/world-without-end-raffi-khatchadourian) | [examples/elite](examples/elite/README.md), [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -234,7 +257,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [NetHack 5.0.0, src/bones.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/bones.c) | [examples/nethack](examples/nethack/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/dungeon.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/dungeon.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/mklev.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mklev.c) | [examples/nethack](examples/nethack/README.md), [general/randomness](general/randomness.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
-| 7 | [NetHack 5.0.0, src/mkmap.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mkmap.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 7 | [NetHack 5.0.0, src/mkmap.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mkmap.c) | [examples/nethack](examples/nethack/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/mkmaze.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mkmaze.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/rnd.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/rnd.c) | [examples/nethack](examples/nethack/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/sp_lev.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/sp_lev.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
@@ -271,7 +294,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [Ross, Generating the Universe in Elite: Dangerous (80 Level, 2018)](https://80.lv/articles/generating-the-universe-in-elite-dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Rune Skovbo Johansen, Locomotion System and thesis Automated Semi-Procedural Animation for Character Locomotion (2009)](https://runevision.com/tech/locomotion/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
-| 7 | [Schuller, How did Rogue Generate its Random Dungeons? (How to Make an RPG)](https://howtomakeanrpg.com/r/a/rogue-dungeon-generation.html) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 7 | [Schuller, How did Rogue Generate its Random Dungeons? (How to Make an RPG)](https://howtomakeanrpg.com/r/a/rogue-dungeon-generation.html) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Scott Turner, Here Dragons Abound (blog)](https://heredragonsabound.blogspot.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Sean Barrett, Herringbone Wang Tiles (collection page)](https://nothings.org/gamedev/herringbone/) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Sebastian Lague, Coding Adventure: Hydraulic Erosion (video)](https://www.youtube.com/watch?v=eaXk97ujbPQ) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-28 |
@@ -289,6 +312,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Spufford, Masters of their universe (The Guardian, 2003)](https://www.theguardian.com/books/2003/oct/18/features.weekend) | [examples/elite](examples/elite/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 7 | [Squirrel Eiserloh, SquirrelNoise5.hpp](http://eiserloh.net/noise/SquirrelNoise5.hpp) | [general/noise](general/noise.md), [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Steele, Lea and Flood, Fast splittable pseudorandom number generators (OOPSLA 2014)](https://doi.org/10.1145/2714064.2660195) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 7 | [Stone Soup 0.34.1, branch-data.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/branch-data.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 7 | [Stone Soup 0.34.1, dat/des/builder/layout.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 7 | [Stone Soup 0.34.1, dgn-layouts.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dgn-layouts.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 7 | [Stone Soup 0.34.1, dungeon.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dungeon.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
+| 7 | [Stone Soup 0.34.1, maps.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/maps.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 7 | [Stone Soup 0.34.1, random.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/random.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 7 | [Stone Soup team, advanced.txt (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/advanced.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 7 | [Stone Soup team, changelog.txt (0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/changelog.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 7 | [Stone Soup team, introduction.txt (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/introduction.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 7 | [Summerville and Mateas, Super Mario as a String: Platformer Level Generation Via LSTMs (2016)](https://arxiv.org/abs/1603.00930) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) | [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 7 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Magic Items](https://classic.battle.net/diablo2exp/items/magic.shtml) | [examples/diablo](examples/diablo/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
@@ -302,6 +334,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Togelius, Nelson and Liapis, Characteristics of Generatable Games (2014)](https://www.kmjn.org/publications/Generatable_PCG14.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Treanor, Blackford, Mateas and Bogost, Game-O-Matic: Generating Videogames that Represent Ideas (2012)](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Tyler Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 7 | [Umoria 5.7.15, src/dungeon_generate.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/dungeon_generate.cpp) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Unity 6.6 Scripting API, Random](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Valve, AI Content on Steam (Steamworks Development, January 2024)](https://store.steampowered.com/news/group/4145017/view/3862463747997849618) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Vanegas, Aliaga, Wonka, Müller, Waddell and Watson, Modelling the Appearance and Behaviour of Urban Spaces (CGF 2010)](https://www.cs.purdue.edu/cgvlab/www/resources/papers/Vanegas-CGF-2010-Modelling_the_Appearance_and_Behaviour_of_Urban_Spaces.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
@@ -319,9 +352,25 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Amit Patel, Mapgen4: rainfall](https://simblob.blogspot.com/2018/09/mapgen4-rainfall.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [Amit Patel, Mapgen4: river representation](https://simblob.blogspot.com/2018/10/mapgen4-river-representation.html) | [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
 | 6 | [Amit Patel, Polygonal Map Generation, HTML5 version](https://simblob.blogspot.com/2017/09/mapgen2-html5.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
+| 6 | [Andrew Doull, Unangband Dungeon Generation - Part Two (Vanilla Angband) (Ascii Dreams, 2007)](https://roguelikedeveloper.blogspot.com/2007/11/unangband-dungeon-generation-part-two.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband 4.2.6, changes.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/changes.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband 4.2.6, lib/gamedata/constants.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/constants.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband 4.2.6, lib/gamedata/pit.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/pit.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband 4.2.6, src/gen-monster.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/gen-monster.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband 4.2.6, src/gen-util.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/gen-util.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband 4.2.6, src/mon-make.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/mon-make.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband 4.2.6, src/obj-make.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/obj-make.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband developer documentation, Debug Commands (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/hacking/debug.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband manual, Exploring the Dungeon (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/dungeon.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband manual, Options (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/option.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband manual, Version Information (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/version.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband Releases: 2.4.frog-knows (official site)](https://rephial.org/release/2.4.fk) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 6 | [Angband Releases: 3.3.0 (official site)](https://rephial.org/release/3.3.0) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 6 | [Angband Releases: 4.1.0 (official site)](https://rephial.org/release/4.1.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 6 | [Anthony Giovannetti, 'Slay the Spire': Metrics Driven Design and Balance (GDC 2019, video)](https://www.youtube.com/watch?v=7rqfbvnO_H0) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 6 | [Azgaar's Fantasy Map Generator](https://azgaar.github.io/Fantasy-Map-Generator/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Bay 12 Games, Dwarf Fortress Development](https://www.bay12games.com/dwarves/dev.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 6 | [Bayer, Broguelike Dungeon Creation, Part 1 (2020)](https://anderoonies.github.io/2020/03/17/brogue-generation.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 6 | [Bell, BBC Elite (original BBC Micro sources)](http://www.iancgbell.clara.net/elite/bbc/index.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 6 | [bfxr2 (GitHub)](https://github.com/increpare/bfxr2) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Blizzard Support, Hearthstone Shop (card pack drop rates)](https://us.support.blizzard.com/en/help/article/32545) | [specific/items](specific/items/README.md) | 2026-11-29 |
@@ -340,6 +389,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Braben, Classic Game Postmortem: Elite (GDC 2011, GDC Vault)](https://gdcvault.com/play/1014628/Classic-Game-Postmortem) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 6 | [Brian Bucklew, Dungeon Generation via Wave Function Collapse (Roguelike Celebration 2019, video)](https://www.youtube.com/watch?v=fnFj3dOKcIQ) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Brian Eno, Generative Music (talk, Imagination Conference, 1996; In Motion Magazine)](https://inmotionmagazine.com/eno1.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 6 | [Brogue CE 1.15.1, GlobalsBrogue.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/variants/GlobalsBrogue.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 6 | [Brogue CE 1.15.1, Items.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Items.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 6 | [Brogue CE 1.15.1, RogueMain.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/RogueMain.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 6 | [Brogue CE, CHANGELOG (1.15.1)](https://github.com/tmewett/BrogueCE/blob/v1.15.1/CHANGELOG.md) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Bruce et al., Genie: Generative Interactive Environments (2024)](https://arxiv.org/abs/2402.15391) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Bruins, Procedural patterns to use with Tilemaps, part 2 (Unity, 2018)](https://unity.com/blog/engine-platform/procedural-patterns-to-use-with-tilemaps-part-2) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
@@ -421,6 +474,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Godot 4.7 class reference, FastNoiseLite](https://docs.godotengine.org/en/stable/classes/class_fastnoiselite.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Google DeepMind, Genie 3: A new frontier for world models (August 2025)](https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Google Patents, US6867776B2, Standard for perlin noise](https://patents.google.com/patent/US6867776B2/en) | [general/noise](general/noise.md) | 2026-11-28 |
+| 6 | [Grid Sage Games, Cogmind FAQ](https://www.gridsagegames.com/cogmind/faq.html) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 6 | [Hastings, Guha and Stanley, Demonstrating Automatic Content Generation in the Galactic Arms Race Video Game (AIIDE 2009)](https://ojs.aaai.org/index.php/AIIDE/article/view/12345) | [general/search-based](general/search-based.md), [specific/items](specific/items/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Atlas Rises Update (1.3)](https://www.nomanssky.com/atlas-rises-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Foundation Update (1.1)](https://www.nomanssky.com/foundation-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -452,6 +506,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Joris Dormans, Engineering Emergence: Applied Theory for Game Design (PhD thesis, University of Amsterdam, 2012)](https://eprints.illc.uva.nl/id/eprint/2118/1/DS-2012-12.text.pdf) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 6 | [Joris Dormans, Generating World Maps for Unexplored 2 (Ludomotion, 2019)](https://www.ludomotion.com/blogs/generating-world-maps/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 6 | [Joris Dormans, How Unexplored: Unlocked Edition Generates a Startling Amount of Surprising Dungeons (Xbox Wire, 2019)](https://news.xbox.com/en-us/2019/02/22/unexplored-unlocked-edition-dungeons/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, A World of Robots (2015)](https://www.gridsagegames.com/blog/2015/04/world-robots/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, Debugging Mapgen Seed Divergence (2018)](https://www.gridsagegames.com/blog/2018/11/debugging-mapgen-seed-divergence/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, Designing Cogmind's World Map (2016)](https://www.gridsagegames.com/blog/2016/02/designing-cogminds-world-map/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, Dungeon Prefabs (2014)](https://www.gridsagegames.com/blog/2014/07/dungeon-prefabs/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, Furnishing a/the Dungeon (2014)](https://www.gridsagegames.com/blog/2014/07/furnishing-athe-dungeon/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, Garrisons (2015)](https://www.gridsagegames.com/blog/2015/11/garrisons/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, Garrisons 2.0 (2022)](https://www.gridsagegames.com/blog/2022/07/garrisons-2-0/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, Maps Between Maps, and DSFs (2021)](https://www.gridsagegames.com/blog/2021/12/maps-between-maps-and-dsfs/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, Procedural Map Generation (2014)](https://www.gridsagegames.com/blog/2014/06/procedural-map-generation/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, The Scrap Engine (2022)](https://www.gridsagegames.com/blog/2022/10/the-scrap-engine/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 6 | [jsfxr (GitHub)](https://github.com/chr15m/jsfxr) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Kartal, Sohre and Guy, Data Driven Sokoban Puzzle Generation with Monte Carlo Tree Search (AIIDE 2016)](https://ojs.aaai.org/index.php/AIIDE/article/view/12859) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Kate Compton, Tracery](https://tracery.io/) | [general/grammars](general/grammars.md), [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -550,7 +614,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [NetHack 5.0.0, src/rect.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/rect.c) | [examples/nethack](examples/nethack/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [NetHack DevTeam, NetHack 5.0.0 release notes](https://www.nethack.org/v500/release.html) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack Learning Environment (GitHub)](https://github.com/NetHack-LE/nle) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
-| 6 | [NetHack Wiki, Bones](https://nethackwiki.com/wiki/Bones) | [examples/nethack](examples/nethack/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
+| 6 | [NetHack Wiki, Bones](https://nethackwiki.com/wiki/Bones) | [examples/nethack](examples/nethack/README.md), [examples/rogue](examples/rogue/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 6 | [NetHack Wiki, Des-file format](https://nethackwiki.com/wiki/Des-file_format) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack Wiki, Mazes of Menace](https://nethackwiki.com/wiki/Mazes_of_Menace) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack Wiki, NetHack 5.0.0](https://nethackwiki.com/wiki/NetHack_5.0.0) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
@@ -613,6 +677,28 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [SpeedTree Modeler documentation, Real-time modeling tips](https://docs.speedtree.com/doku.php?id=real-time_modeling_tips) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 6 | [spelunky.fyi, Overlunky documentation (Spelunky 2 scripting API)](https://spelunky-fyi.github.io/overlunky/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Stefan Gustavson, webgl-noise](https://github.com/stegu/webgl-noise) | [general/noise](general/noise.md) | 2026-11-28 |
+| 6 | [Stone Soup 0.1.1, dungeon.cc (Linley Henzell and others, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/dungeon.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.1.1, maps.cc (Linley Henzell and others, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/maps.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, abyss.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, branch.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/branch.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, dat/des/builder/dummy.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/dummy.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, dat/des/builder/layout_caves.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout_caves.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, dat/des/builder/layout_cc.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout_cc.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, dat/des/builder/layout_vaults.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout_vaults.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, dat/dlua/layout/procedural.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/dlua/layout/procedural.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, defines.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/defines.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, dgn-delve.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dgn-delve.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, dgn-proclayouts.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dgn-proclayouts.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, dgn-shoals.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dgn-shoals.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, dgn-swamp.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dgn-swamp.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, files.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/files.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, mon-pick-data.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/mon-pick-data.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, ng-init-branches.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/ng-init-branches.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, ng-init.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/ng-init.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, random-pick.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/random-pick.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, rng-type.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/rng-type.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup manual, Seeded play (crawl_manual.rst, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/crawl_manual.rst) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup options guide (options_guide.txt, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/options_guide.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 6 | [Sudhakaran et al., MarioGPT: Open-Ended Text2Level Generation through Large Language Models (NeurIPS 2023)](https://arxiv.org/abs/2302.05981) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Summerville, Snodgrass, Mateas and Ontañón, The VGLC: The Video Game Level Corpus (2016)](https://arxiv.org/abs/1606.07487) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Terraria Wiki, Special world seeds](https://terraria.wiki.gg/wiki/Special_world_seeds) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
@@ -640,11 +726,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Unity, Exploring procedural design in Rain World: The Watcher (2025)](https://unity.com/blog/exploring-procedural-design-rain-world) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Unity, Systems-driven design in Caves of Qud (interview transcript, June 2025)](https://unity.com/resources/systems-driven-design-in-caves-of-qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Valevski et al., Diffusion Models Are Real-Time Game Engines (GameNGen, 2024)](https://arxiv.org/abs/2408.14837) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 6 | [Walker, Lessons from the original Rogue (rec.games.roguelike.development, 2009)](https://groups.google.com/g/rec.games.roguelike.development/c/xEICB75s6iE) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Watabou, Medieval Fantasy City Generator](https://watabou.github.io/city-generator/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Watabou, One Page Dungeon Generator](https://watabou.github.io/one-page-dungeon/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Watabou, Procgen Arcana](https://watabou.github.io/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Watabou, TownGeneratorOS (source of the Medieval Fantasy City Generator, GPL-3.0)](https://github.com/watabou/TownGeneratorOS) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
-| 6 | [Wichman, A Brief History of Rogue (1997)](https://wichman.org/roguehistory.html) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 6 | [Wichman, A Brief History of Rogue (1997)](https://wichman.org/roguehistory.html) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Wollay, Cube World City Screenshots (2012; copy of a deleted blog post on devtrackers.gg)](https://devtrackers.gg/cube-world/p/c2ca6a4a-cube-world-city-screenshots) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 6 | [Wolverson, Procedural Map Generation Techniques (Roguelike Celebration)](https://www.youtube.com/watch?v=TlLIOgWYVpI) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [Wolverson, Roguelike Tutorial in Rust: Cellular Automata Maps](https://bfnightly.bracketproductions.com/chapter_27.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
@@ -654,7 +741,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-466 sources.
+575 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -664,11 +751,27 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [alter_ukko, noita-world-maker (GitLab, 2021)](https://gitlab.com/alter_ukko/noita-world-maker) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Amit Patel, Mapgen4: threads](https://simblob.blogspot.com/2018/09/mapgen4-threads.html) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [amitp/mapgen2 (GitHub)](https://github.com/amitp/mapgen2) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
+| 5 | [Andrew Doull, Unangband Dungeon Generation - Part One (History & Manifesto) (Ascii Dreams, 2007)](https://roguelikedeveloper.blogspot.com/2007/11/unangband-dungeon-generation-part-one.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband 3.0.9, src/generate.c (GitHub)](https://github.com/angband/angband/blob/v3.0.9/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband 3.3.0, src/generate.c (GitHub)](https://github.com/angband/angband/blob/v3.3.0/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband 4.0.0, lib/gamedata/dungeon_profile.txt (GitHub)](https://github.com/angband/angband/blob/4.0.0/lib/gamedata/dungeon_profile.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband 4.2.6, lib/gamedata/quest.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/quest.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband 4.2.6, src/game-world.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/game-world.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband 4.2.6, src/list-options.h (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/list-options.h) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband 4.2.6, src/player-birth.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/player-birth.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband 4.2.6, src/z-rand.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/z-rand.c) | [examples/angband](examples/angband/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
+| 5 | [Angband Forums, Level gen questions (chunks & gens)? (2019)](https://angband.live/forums/forum/angband/development/9044-level-gen-questions-chunks-gens) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband Releases (official site, 4.2.6 page)](https://rephial.org/release) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband Releases: 3.5.0 (official site)](https://rephial.org/release/3.5.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband Releases: 4.0.0 (official site)](https://rephial.org/release/4.0.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Angband Releases: 4.1.1 (official site)](https://rephial.org/release/4.1.1) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Bad North (official site)](https://www.badnorth.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Basement Renovator (room editor for The Binding of Isaac)](https://github.com/Basement-Renovator/basement-renovator) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Bay 12 Games, Development log 2007](https://www.bay12games.com/dwarves/dev_2007.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Bay 12 Games, Development log 2014](https://www.bay12games.com/dwarves/dev_2014.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Bay 12 Games, Dwarf Fortress older versions](https://www.bay12games.com/dwarves/older_versions.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 5 | [Bayer, Broguelike Dungeon Creation (live re-creation)](https://anderoonies.github.io/projects/brogue/) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Bayer, Broguelike Dungeon Creation, Part 2 (2020)](https://anderoonies.github.io/2020/04/07/brogue-generation-2.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [Bell, Elite FAQ](http://www.iancgbell.clara.net/elite/faq.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Bell, Ian Bell's Elite pages](http://www.iancgbell.clara.net/elite/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [bfxr2, library README](https://github.com/increpare/bfxr2/blob/main/lib/README.md) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
@@ -676,6 +779,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Bob Nystrom, rooms-and-mazes (demo code)](https://github.com/munificent/rooms-and-mazes) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [Boris the Brave, Fractal Jittered Voronoi Partitions (2026)](https://www.boristhebrave.com/2026/08/29/fractal-jittered-voronoi-partitions/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Boris the Brave, gen.js (Isaac generator demo code)](https://www.boristhebrave.com/permanent/20/09/isaac_gen/gen.js) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
+| 5 | [Brian Walker, Brogue website (with 1.7.5 source download)](https://sites.google.com/site/broguegame/) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Brogue CE 1.15.1, Globals.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Globals.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Brogue CE 1.15.1, Grid.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Grid.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-11-29 |
+| 5 | [Brogue CE 1.15.1, Monsters.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Monsters.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Brogue CE 1.15.1, Recordings.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Recordings.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Brogue CE 1.15.1, SeedCatalog.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/SeedCatalog.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Brogue CE, releases](https://github.com/tmewett/BrogueCE/releases) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [Caliko (FABRIK in Java, GitHub)](https://github.com/FedUni/caliko) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Carnevale, Rogue Creator Says We Need A Better Word For Permadeath (Kotaku, 2016)](https://kotaku.com/rogue-creator-says-we-need-a-better-word-for-permadeath-1786822855) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Item mods](https://wiki.cavesofqud.com/wiki/Item_mods) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
@@ -696,6 +806,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Chunkbase, Seed Map](https://www.chunkbase.com/apps/seed-map) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 5 | [Cook, A Vision for Continuous Automated Game Design (2017)](https://cdn.aaai.org/ojs/12967/12967-52-16484-1-2-20201228.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Cook, Puck: A Slow and Personal Automated Game Designer (AIIDE 2022, abstract page)](https://ojs.aaai.org/index.php/AIIDE/article/view/21968) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 5 | [Crawl wiki, Dungeon (written for 0.31)](https://crawl.chaosforge.org/Dungeon) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Crawl wiki, Portal (written for 0.33)](https://crawl.chaosforge.org/Portal) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Crawl wiki, Seed (written for 0.28)](https://crawl.chaosforge.org/Seed) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 5 | [cuwo, constants.py (world scale constants)](https://github.com/matpow2/cuwo/blob/master/cuwo/constants.py) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, convert.cpp (loads the alpha's Server.exe)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/convert.cpp) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, tgen.h (terrain generator interface)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/tgen.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -720,6 +833,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [DevilutionX, test/random_test.cpp (Diablo's random number generator)](https://github.com/diasurgical/devilutionX/blob/master/test/random_test.cpp) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [DFHack, export-worldgen](https://docs.dfhack.org/en/stable/docs/tools/export-worldgen.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [dgreenheck/ez-tree (GitHub)](https://github.com/dgreenheck/ez-tree) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 5 | [DungeonMaker 2.0 manual, Tunneler demos (Peter Henningsen)](https://dungeonmaker.sourceforge.net/DM2_Manual/manual3.html) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Dwarf Fortress Wiki, Advanced world generation: World painter](https://dwarffortresswiki.org/index.php/Advanced_world_generation#World_painter) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Eppstein, Lifelike Rules and Pattern Notation](https://ics.uci.edu/~eppstein/ca/lifelike.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [fast-check documentation](https://fast-check.dev/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/cities](specific/cities/README.md), [specific/game-design](specific/game-design/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
@@ -748,6 +862,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Golly Help, QuickLife (rule notation)](https://golly.sourceforge.io/Help/Algorithms/QuickLife.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Google Benchmark](https://github.com/google/benchmark) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Google, Project Genie: Experimenting with infinite, interactive worlds (January 2026)](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/project-genie/) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 5 | [Grid Sage Games, REXPaint](https://www.gridsagegames.com/rexpaint/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 5 | [Grinding Gear Games, Path of Exile Item Filter Guide](https://www.pathofexile.com/item-filter/about) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [GVGAI framework (GitHub)](https://github.com/GAIGResearch/GVGAI) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Hello Games, Cosmos Update (7.0)](https://www.nomanssky.com/cosmos-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -759,6 +874,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Java SE 21 API, SplittableRandom](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SplittableRandom.html) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 5 | [Joel Couture, Road to the IGF: Mega Crit Games' Slay the Spire (Game Developer, 2020)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-mega-crit-games-i-slay-the-spire-i-) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Joris Dormans, thread on top-down level generation in Unexplored 2 (2022, via Thread Reader)](https://threadreaderapp.com/thread/1482396947814223878.html) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 5 | [Josh Ge, 2018 7DRL Postmortem, Part 3 (POLYBOT-7)](https://www.gridsagegames.com/blog/2018/03/7drl-postmortem-part-3-spending-long-map-generation-content/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 5 | [Josh Ge, Cogmind Returns (2013)](https://www.gridsagegames.com/blog/2013/09/cogmind-returns/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 5 | [Josh Ge, Cogmind the Roguelike (2015)](https://www.gridsagegames.com/blog/2015/04/cogmind-roguelike/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 5 | [Josh Ge, Level Design and Shaping a Cogmind Experience (2019)](https://www.gridsagegames.com/blog/2019/02/level-design-shaping-cogmind-experience/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 5 | [Josh Ge, Roguelike Level Design Addendum: Static or Procedural? (2019)](https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-static-procedural/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 5 | [Josh Ge, The Living Dungeon (2015)](https://www.gridsagegames.com/blog/2015/04/living-dungeon/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 5 | [jsfxr, sfxr.js source](https://github.com/chr15m/jsfxr/blob/master/sfxr.js) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [JTippetts, accidental-noise-library (GitHub)](https://github.com/JTippetts/accidental-noise-library) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Kate Compton, tracery.js (getRandomIndex uses Math.random)](https://github.com/galaxykate/tracery/blob/master/tracery.js) | [general/grammars](general/grammars.md) | 2026-11-28 |
@@ -881,6 +1002,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Oolite (GitHub)](https://github.com/OoliteProject/oolite) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Oskar Stalberg, Townscaper web demo](https://oskarstalberg.com/Townscaper/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [PC Gamer, Dwarf Fortress creator on how he's 42% towards simulating existence (2016)](https://www.pcgamer.com/dwarf-fortress-creator-on-how-hes-42-towards-simulating-existence/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 5 | [PCG book, Appendix A: Game-designer interviews](https://www.pcgbook.com/interviews.pdf) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [PCG Workshop, past workshops](https://www.pcgworkshop.com/archive.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 5 | [Picroma, Cube World official website (features and about)](https://picroma.com/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [PlayStation Blog, First look at Spelunky 2 gameplay, plus new Derek Yu interview (2018)](https://blog.playstation.com/archive/2018/08/29/first-look-at-spelunky-2-gameplay-plus-new-derek-yu-interview) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -942,6 +1064,19 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Steam, Cube World (store page)](https://store.steampowered.com/app/1128000/Cube_World/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Steam, Noita (store page)](https://store.steampowered.com/app/881100/Noita/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Steam, Spelunky (store page)](https://store.steampowered.com/app/239350/Spelunky/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 5 | [Stone Soup 0.1.1, abyss.cc (Linley Henzell, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.1.1, stuff.cc (GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/stuff.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.34.1, dat/des/branches (folder listing, GitHub)](https://github.com/crawl/crawl/tree/0.34.1/crawl-ref/source/dat/des/branches) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.34.1, dat/des/branches/snake.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/branches/snake.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.34.1, dat/des/variable (folder listing, GitHub)](https://github.com/crawl/crawl/tree/0.34.1/crawl-ref/source/dat/des/variable) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.34.1, dat/dlua/layout/minimum_map_area.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/dlua/layout/minimum_map_area.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.34.1, dat/dlua/layout/zonify.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/dlua/layout/zonify.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.34.1, README.md (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/README.md) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.34.1, scripts/seed_explorer.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/scripts/seed_explorer.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.34.1, test/vault_catalog.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/test/vault_catalog.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup development version, changelog.txt (0.35 beta, GitHub master)](https://github.com/crawl/crawl/blob/master/crawl-ref/docs/changelog.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup team, 0.35 Trunk Update and Tournament Announcement (2026)](https://crawl.develz.org/wordpress/0-35-trunk-update-and-tournament-announcement) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup team, guidelines.md (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/guidelines.md) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 5 | [sts_lightspeed, Game.cpp (seed strings, relic tiers, potions, chests, upgrades)](https://github.com/gamerpuppy/sts_lightspeed/blob/master/src/game/Game.cpp) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [sts_lightspeed, GameContext.cpp (run generation)](https://github.com/gamerpuppy/sts_lightspeed/blob/master/src/game/GameContext.cpp) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [sts_lightspeed, Map.cpp (act maps)](https://github.com/gamerpuppy/sts_lightspeed/blob/master/src/game/Map.cpp) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -956,6 +1091,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [TheVGLC/TheVGLC (GitHub)](https://github.com/TheVGLC/TheVGLC) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [Tommy Thompson, Unexplored's Secret: 'Cyclic Dungeon Generation'](https://www.gamedeveloper.com/design/unexplored-s-secret-cyclic-dungeon-generation-) | [examples/unexplored](examples/unexplored/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [Tulleken, Poisson Disk Sampling (Dev.Mag, 2008)](http://devmag.org.za/2009/05/03/poisson-disk-sampling/) | [general/sampling](general/sampling.md) | 2026-11-28 |
+| 5 | [Umoria (dungeons-of-moria, GitHub)](https://github.com/dungeons-of-moria/umoria) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Umoria 5.7.15, src/config.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/config.cpp) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 5 | [Umoria 5.7.15, src/game_objects.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/game_objects.cpp) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Umoria 5.7.15, src/monster_manager.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/monster_manager.cpp) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Unity 6.6 Manual, Add trees to the terrain](https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/script-terrain/terrain-trees/terrain-trees) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [Unity Animation Rigging 1.2, Damped Transform](https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.2/manual/constraints/DampedTransform.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Unity Mathematics 1.3, noise class](https://docs.unity3d.com/Packages/com.unity.mathematics@1.3/api/Unity.Mathematics.noise.html) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -964,16 +1103,20 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Watabou, TownGeneratorOS: Model.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/building/Model.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watabou, TownGeneratorOS: Slum.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Slum.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watabou, TownGeneratorOS: Ward.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Ward.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Caves of Qud](https://en.wikipedia.org/wiki/Caves_of_Qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Cogmind](https://en.wikipedia.org/wiki/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Cube World](https://en.wikipedia.org/wiki/Cube_World) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Development of No Man's Sky](https://en.wikipedia.org/wiki/Development_of_No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Diablo (video game)](https://en.wikipedia.org/wiki/Diablo_%28video_game%29) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Dungeon Crawl Stone Soup](https://en.wikipedia.org/wiki/Dungeon_Crawl_Stone_Soup) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Dwarf Fortress](https://en.wikipedia.org/wiki/Dwarf_Fortress) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Elite (video game)](https://en.wikipedia.org/wiki/Elite_%28video_game%29) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Enter the Gungeon](https://en.wikipedia.org/wiki/Enter_the_Gungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Life-like cellular automaton](https://en.wikipedia.org/wiki/Life-like_cellular_automaton) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Lloyd's algorithm](https://en.wikipedia.org/wiki/Lloyd%27s_algorithm) | [general/sampling](general/sampling.md) | 2026-11-28 |
+| 5 | [Wikipedia, Moria (1983 video game)](https://en.wikipedia.org/wiki/Moria_%281983_video_game%29) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, NetHack](https://en.wikipedia.org/wiki/NetHack) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, No Man's Sky](https://en.wikipedia.org/wiki/No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Noita (video game)](https://en.wikipedia.org/wiki/Noita_%28video_game%29) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
@@ -998,12 +1141,35 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ZzFX, ZzFX.js source](https://github.com/KilledByAPixel/ZzFX/blob/master/ZzFX.js) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 4 | [Amidst (Minecraft seed map)](https://github.com/toolbox4minecraft/amidst) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 4 | [amitp/mapgen (GitHub)](https://github.com/amitp/mapgen) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
+| 4 | [Angband 3.5.0, lib/edit/room_template.txt (GitHub)](https://github.com/angband/angband/blob/v3.5.0/lib/edit/room_template.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Angband 4.2.1, lib/gamedata/dungeon_profile.txt (GitHub)](https://github.com/angband/angband/blob/4.2.1/lib/gamedata/dungeon_profile.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Angband 4.2.1, src/generate.c (GitHub)](https://github.com/angband/angband/blob/4.2.1/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Angband 4.2.2, src/generate.c (GitHub)](https://github.com/angband/angband/blob/4.2.2/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Angband 4.2.6, src/list-room-flags.h (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/list-room-flags.h) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Angband 4.2.6, src/save.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/save.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Angband Forums, Questions regarding vanilla dungeon design (2010)](https://angband.live/forums/forum/angband/vanilla/3362-questions-regarding-vanilla-dungeon-design) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Angband Releases: 2.9.1 (official site)](https://rephial.org/release/2.9.1) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Angband Releases: 3.0.9 (official site)](https://rephial.org/release/3.0.9) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Angband Releases: 4.0.3 (official site)](https://rephial.org/release/4.0.3) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Angband Releases: 4.2.1 (official site)](https://rephial.org/release/4.2.1) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Angband Releases: 4.2.3 (official site)](https://rephial.org/release/4.2.3) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [AngbandPlus, the Angband Variant Repository (Nick McConnell)](https://nickmcconnell.github.io/AngbandPlus/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [ApacheThunder, ExpandTheGungeon (mod source code)](https://github.com/ApacheThunder/ExpandTheGungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Attendee's notes, GDC 2017 Part II: Main Conference Notes (blog)](https://blather-rinse-repeat.blogspot.com/2018/11/gdc-2017-part-ii-main-conference-notes.html) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [Bay 12 Games, Development log 2006](https://www.bay12games.com/dwarves/dev_2006.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 4 | [Bayer, Broguelike Dungeon Creation, Part 3 (2020)](https://anderoonies.github.io/2020/11/14/brogue-generation-3.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Bayer, rogue-monster (GitHub)](https://github.com/anderoonies/rogue-monster) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Bell and Braben, Elite Interview Part One (Channel 4 Bits, 2000, Bell's archive)](http://www.elitehomepage.org/archive/c0122000.txt) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [bit-tech, Procedural Textures: Gaming's Future (interview with Allegorithmic, 2006)](https://www.bit-tech.net/reviews/gaming/Procedural_Textures_Future_Gam/2/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 4 | [Brent Sodman, tweet about deterministic generation for daily runs (July 2017)](https://x.com/DodgeRollBrent/status/883421656496189441) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, GlobalsBulletBrogue.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/variants/GlobalsBulletBrogue.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, GlobalsRapidBrogue.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/variants/GlobalsRapidBrogue.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, IO.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/IO.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, Math.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Math.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, platform/main.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/platform/main.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, Rogue.h](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Rogue.h) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brogue Wiki, Level Generation (2012)](https://brogue.fandom.com/wiki/Level_Generation) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brogue Wiki, Seeding Games](https://brogue.fandom.com/wiki/Seeding_Games) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Book](https://wiki.cavesofqud.com/wiki/Book) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Faction relationship reasons](https://wiki.cavesofqud.com/wiki/Faction_relationship_reasons) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Goatfolk village](https://wiki.cavesofqud.com/wiki/Goatfolk_village) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -1030,10 +1196,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Game Developer, Video: A postmortem look at the making of Spelunky HD (2017)](https://www.gamedeveloper.com/design/video-a-postmortem-look-at-the-making-of-i-spelunky-i-hd) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Gameranx, Enter the Gungeon Interview With Dodge Roll's Dave Crooks (April 2016)](https://gameranx.com/features/id/48447/article/enter-the-gungeon-interview-with-dodge-rolls-dave-crooks-the-past-present-and-future/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Games by ANGELINA on itch.io](https://gamesbyangelina.itch.io/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [Grid Sage Games development blog (home)](https://www.gridsagegames.com/blog/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Guinness World Records, First use of procedural generation in a videogame](https://www.guinnessworldrecords.com/world-records/first-use-of-procedural-generation-in-a-video-game/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Hello Games, Holiday Expeditions 2026](https://www.nomanssky.com/news/holiday-expeditions-2026/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [Horscht, Noita Wang Tiler](https://thehorscht.github.io/NoitaWangTiler/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 4 | [Ian Boudreau, Streamers helped balance Slay the Spire (PCGamesN, 2019)](https://www.pcgamesn.com/slay-the-spire/slay-the-spire-balance) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 4 | [Josh Ge, Cogmind Alpha Access LAUNCHED! (2015)](https://www.gridsagegames.com/blog/2015/05/cogmind-alpha-access-launched/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 4 | [Josh Ge, Year 10 of the Cogmind (2023)](https://www.gridsagegames.com/blog/2023/12/year-10-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 4 | [Josh Ge, Year 9 of the Cogmind (2022)](https://www.gridsagegames.com/blog/2022/12/year-9-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Long Now, Will Wright and Brian Eno: Playing with Time (2006)](https://longnow.org/talks/02006-eno-wright/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -1050,6 +1220,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ludomotion, Unexplored The Dark Ritual on Steam](https://store.steampowered.com/app/913920/Unexplored_The_Dark_Ritual/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Maxis, Spore API sample creation file (model XML)](https://www.spore.com/static/model/500/226/147/500226147573.xml) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Maxis, Spore API stats](https://www.spore.com/rest/stats) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [mebusy, notes of Procedural level design in Brogue and beyond](https://github.com/mebusy/notes/blob/master/dev_notes/pcg_brogue.md) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Mega Crit, Slay the Spire is Now Available! (Steam, 15 November 2017)](https://steamcommunity.com/games/646570/announcements/detail/1449458952762944629) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Mega Crit, Slay the Spire Weekly Patch 13: Thinking Ahead (Steam, 23 February 2018)](https://steamcommunity.com/games/646570/announcements/detail/1665640704357569254) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Mega Crit, Slay the Spire Weekly Patch 16: Back to Work (Steam, 15 March 2018)](https://steamcommunity.com/games/646570/announcements/detail/2505564096546152317) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -1066,6 +1237,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Minecraft Wiki, Java Edition Beta 1.8](https://minecraft.wiki/w/Java_Edition_Beta_1.8) | [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Placed feature](https://minecraft.wiki/w/Placed_feature) | [examples/minecraft/structures](examples/minecraft/structures.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Template pool](https://minecraft.wiki/w/Template_pool) | [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
+| 4 | [Moria / Umoria Release Highlights since 1981 (umoria.org)](https://umoria.org/highlights/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Nathan Grayson, Worth The Wait? Cube World Getting New Quests (Rock Paper Shotgun, 2014)](https://www.rockpapershotgun.com/cube-world-quests) | [examples/cube-world](examples/cube-world/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 4 | [Neff, NARG: Noita Alchemy Recipes](https://neffc.github.io/narg/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 4 | [NetBSD, games/rogue/level.c (Stoehr rewrite of Rogue)](https://github.com/NetBSD/src/blob/trunk/games/rogue/level.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -1084,11 +1256,22 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, Spelunky custom seed utility lets you generate and repeat your own set of levels (2014)](https://www.pcgamer.com/spelunky-custom-seed-utility-lets-you-generate-and-repeat-your-own-set-of-levels/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [PCG Workshop, call for papers (held with FDG)](https://www.pcgworkshop.com/cfp.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 4 | [Puck on itch.io](https://gamesbypuck.itch.io/puck) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, Angband](https://www.roguebasin.com/index.php/Angband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, Brogue](https://www.roguebasin.com/index.php/Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, Cogmind](https://www.roguebasin.com/index.php/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, FAangband](https://www.roguebasin.com/index.php/FAangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, Level feelings (2009)](https://www.roguebasin.com/index.php/Level_feelings) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, Linley's Dungeon Crawl](https://www.roguebasin.com/index.php/Linley%27s_Dungeon_Crawl) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, Moria](https://www.roguebasin.com/index.php/Moria) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Rogue](https://www.roguebasin.com/index.php/Rogue) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, UnAngband](https://www.roguebasin.com/index.php/UnAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, X@COM](https://www.roguebasin.com/index.php/X@COM) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, Zangband](https://www.roguebasin.com/index.php/Zangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Roguelike Radio, Episode 139: Unexplored (2017)](http://www.roguelikeradio.com/2017/09/episode-139-unexplored.html) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 4 | [Roguelike Radio, Interview with Brian Walker aka Pender (2011)](https://www.roguelikeradio.com/2011/10/interview-brian-walker-aka-pender.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [RootMotion, Final IK](https://www.root-motion.com/final-ik.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 4 | [Rouli, Spore's .png format (illustrated) (2008)](http://www.rouli.net/2008/08/spores-png-format-illustrated.html) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
-| 4 | [RPGFan, David Brevik Interview (Dave Yeager, 2014)](https://www.rpgfan.com/feature/david-brevik-interview/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 4 | [RPGFan, David Brevik Interview (Dave Yeager, 2014)](https://www.rpgfan.com/feature/david-brevik-interview/) | [examples/angband](examples/angband/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 4 | [Ruud Schouten, Procedural Item Generation (analysis of Borderlands and Path of Exile)](https://ruudschouten.github.io/post/procedural-item-generation/) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Shacknews, A Post-release Spore Interview (2008)](https://www.shacknews.com/article/54609/a-post-release-spore-interview) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -1096,14 +1279,19 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Spore Community, Spore Creation PNG Decoder (Python)](https://github.com/Spore-Community/PNG-Decoder-Python) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Steam, Spelunky 2 (store page)](https://store.steampowered.com/app/418530/Spelunky_2/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 4 | [Tangaria, Angband variants table](https://tangaria.com/variants/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Terraria Wiki, 1.4.0.1 (Journey's End)](https://terraria.wiki.gg/wiki/1.4.0.1) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [Terraria Wiki, 1.4.4](https://terraria.wiki.gg/wiki/1.4.4) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [Terraria Wiki, 1.4.6](https://terraria.wiki.gg/wiki/1.4.6) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
+| 4 | [The Spelunky Showlike, 18: Exploring Brogue with Brian Walker (2019)](https://thespelunkyshowlike.libsyn.com/18-exploring-brogue-with-brian-walker) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [tModLoader, 1.4.5 Update Information (issue 5070)](https://github.com/tModLoader/tModLoader/issues/5070) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
+| 4 | [Umoria 5.7.15, src/dungeon.h (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/dungeon.h) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Wes Fenlon, Unexplored weaves personal roguelike stories with clever random generation (PC Gamer, 2017)](https://www.pcgamer.com/unexplored-weaves-personal-roguelike-stories-with-clever-random-generation/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Brogue](https://en.wikipedia.org/wiki/Brogue_%28video_game%29) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Development of Spore](https://en.wikipedia.org/wiki/Development_of_Spore) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, FreeCell](https://en.wikipedia.org/wiki/FreeCell) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Frontier: Elite II](https://en.wikipedia.org/wiki/Frontier:_Elite_II) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Hack (video game)](https://en.wikipedia.org/wiki/Hack_%28video_game%29) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, OpenSimplex noise](https://en.wikipedia.org/wiki/OpenSimplex_noise) | [general/noise](general/noise.md) | 2026-11-28 |
 | 4 | [Wikipedia, Proteus (video game)](https://en.wikipedia.org/wiki/Proteus_%28video_game%29) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Spaceship (cellular automaton)](https://en.wikipedia.org/wiki/Spaceship_%28cellular_automaton%29) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
@@ -1118,9 +1306,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wollay, Zombies, Code Snippets and Signature Abilities (2023)](https://wollay.com/blog/zombies-code-snippets-and-signature-abilities/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [yurkth, Sprator (GitHub)](https://github.com/yurkth/sprator) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 4 | [Zach and Tarn Adams, Dwarf Fortress Design Inspirations (Roguelike Celebration 2016)](https://www.youtube.com/watch?v=ZMRsScwdPcE) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 3 | [Brogue Wiki, History of Brogue](https://brogue.fandom.com/wiki/History_of_Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 3 | [Brogue Wiki, Sunday Seed Contest](https://brogue.fandom.com/wiki/Sunday_Seed_Contest) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Cube World Wiki, Realm](https://cubeworld.fandom.com/wiki/Realm) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [devtrackers.gg, Cube World dev tracker (copies of Wollay's posts)](https://devtrackers.gg/cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 3 | [RogueBasin, Brogue CE](https://www.roguebasin.com/index.php/Brogue_Community_Edition) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 3 | [RogueBasin, FAngband](https://www.roguebasin.com/index.php/FAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 3 | [RogueBasin, NPPAngband](https://www.roguebasin.com/index.php/NPPAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 3 | [RogueBasin, Oangband](https://www.roguebasin.com/index.php/Oangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 3 | [RogueBasin, Sangband](https://www.roguebasin.com/index.php/Sangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 3 | [RogueBasin, UnBrogue](https://www.roguebasin.com/index.php/UnBrogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Shaun Prescott, Cube World video offers glimpse of how questing will work (PC Gamer, 2014)](https://www.pcgamer.com/cube-world-video-offers-glimpse-of-how-questing-will-work/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Wollay, Xbox controller menus (2026)](https://wollay.com/blog/xbox-controller-menus/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |

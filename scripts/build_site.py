@@ -106,6 +106,10 @@ NAV_ICONS = {
     "unexplored": "lucide/key-round",
     "enter-the-gungeon": "lucide/crosshair",
     "slay-the-spire": "lucide/layers-3",
+    "angband": "lucide/mountain-snow",
+    "dungeon-crawl-stone-soup": "lucide/soup",
+    "brogue": "lucide/droplets",
+    "cogmind": "lucide/cpu",
 }
 DEFAULT_TOPIC_ICON = "lucide/file-text"
 DEFAULT_CONTENT_ICON = "lucide/shapes"

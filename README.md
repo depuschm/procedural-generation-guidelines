@@ -94,6 +94,10 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | --- | --- | --- |
 | Traditional roguelikes | [Rogue](examples/rogue/README.md) | The 1980 game the genre is named after: a 3 × 3 grid of rooms joined by a spanning tree of corridors |
 |  | [NetHack](examples/nethack/README.md) | Branches and special levels, rooms in free rectangles, the Gnomish Mines from a cellular automaton, and bones files |
+|  | [Angband](examples/angband/README.md) | Moria's descendant: a generator picked for each level from weighted profiles, with room templates and vaults in data files |
+|  | [Dungeon Crawl Stone Soup](examples/dungeon-crawl-stone-soup/README.md) | A hand-made vault first, a weighted layout built around it, and a seed for every branch |
+|  | [Brogue](examples/brogue/README.md) | Rooms added one at a time, loops where they save walking, lakes that never cut the level, and machines |
+|  | [Cogmind](examples/cogmind/README.md) | Tunnelers from planned exits, cellular-automaton caves, prefabs and a seed for every map |
 |  | [Caves of Qud](examples/caves-of-qud/README.md) | A world made in two phases, simulated histories of sultans, villages from abstract to concrete, and quests from templates |
 | Action roguelikes and roguelites | [The Binding of Isaac](examples/the-binding-of-isaac/README.md) | Floors grown room by room on a small grid, with hand-made rooms placed afterwards |
 |  | [Spelunky](examples/spelunky/README.md) | A solution path through a 4×4 grid of rooms, hand-made templates with random chunks, and daily seeds |

@@ -98,6 +98,8 @@ Determinism also has to survive new compilers, new platforms and new versions of
 | [Rogue](../examples/rogue/README.md) | Seeds one generator from the clock plus the process ID and uses it for both generation and play; only wizard mode can set the seed (Developer, source code of 5.4.4) | [Rogue 5.4.4, main.c](https://github.com/Davidslv/rogue/blob/master/main.c) |
 | [NetHack](../examples/nethack/README.md) | Uses ISAAC64 seeded from the operating system, and reseeds both its main and its display generator before and after making each level, when the seed source can't be guessed, so that players can't predict levels (Developer, 5.0.0) | [NetHack 5.0.0, rnd.c](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/rnd.c), [mklev.c](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mklev.c) |
 | [Slay the Spire](../examples/slay-the-spire/README.md) | Starts several of its random generators in the same state from the run's seed, so their results are linked and can be predicted from one another (Analysis) | [ForgottenArbiter, Correlated Randomness](https://forgottenarbiter.github.io/Correlated-Randomness/) |
+| [Cogmind](../examples/cogmind/README.md) | Derives a seed for every map from one world seed when the world is created, because maps are generated only when the player arrives and players visit them in different orders (Developer, 2017) | [Ge, Working with Seeds](https://www.gridsagegames.com/blog/2017/05/working-seeds/) |
+| [Angband](../examples/angband/README.md) | Uses the WELL1024a generator for most of the game's randomness (Developer, source code of 4.2.6) | [Angband 4.2.6, z-rand.c](https://github.com/angband/angband/blob/4.2.6/src/z-rand.c) |
 
 ## Tutorials and further reading
 

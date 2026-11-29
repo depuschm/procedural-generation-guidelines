@@ -20,6 +20,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | CGA | Computer Generated Architecture: the shape grammar of Müller and others for generating buildings from rules that split boxes into floors and façade elements | [Grammars](general/grammars.md) |
 | CHI | The ACM Conference on Human Factors in Computing Systems | [Puzzles](specific/puzzles/README.md) |
 | D2R | Diablo II: Resurrected: the 2021 remaster of Diablo II, whose data files describe its levels and loot | [Diablo](examples/diablo/README.md) |
+| DCSS | Dungeon Crawl Stone Soup: the community continuation of Linley's Dungeon Crawl | [Dungeon Crawl Stone Soup](examples/dungeon-crawl-stone-soup/README.md) |
 | EBU | European Broadcasting Union, whose R 128 recommendation sets how loud broadcast audio should be | [Sound and music](specific/sound-and-music/README.md) |
 | ECAI | European Conference on Artificial Intelligence | [Game rules and whole games](specific/game-design/README.md) |
 | FABRIK | Forward And Backward Reaching Inverse Kinematics: an iterative method that moves each joint along a line towards the target, then back towards the base | [Procedural animation](specific/animation/README.md) |
@@ -31,6 +32,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | GDL | Game Description Language: a logic language for writing the rules of games, used in general game playing | [Game rules and whole games](specific/game-design/README.md) |
 | GECCO | Genetic and Evolutionary Computation Conference: the yearly conference on evolutionary algorithms | [Search-based and evolutionary](general/search-based.md) |
 | GLSL | OpenGL Shading Language: the language of shaders for OpenGL and WebGL | [Noise](general/noise.md) |
+| GPL | GNU General Public License: a free software licence that requires changed versions to stay under the same licence | [Dungeon Crawl Stone Soup](examples/dungeon-crawl-stone-soup/README.md) |
 | GPT | Generative pre-trained transformer: a kind of large language model trained to predict the next piece of text | [Machine learning](general/machine-learning.md) |
 | GVGAI | General Video Game AI: a framework and competition in which agents play, and generators make, games written in VGDL | [Game rules and whole games](specific/game-design/README.md) |
 | HLSL | High-Level Shading Language: the language of shaders for Direct3D | [Noise](general/noise.md) |
@@ -45,13 +47,14 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | LSTM | Long short-term memory: a kind of recurrent neural network that can remember information over long sequences | [Machine learning](general/machine-learning.md) |
 | MDN | MDN Web Docs: Mozilla's documentation of web technologies | [Randomness and seeds](general/randomness.md) |
 | MMORPG | Massively multiplayer online role-playing game: a role-playing game that many players play together in one persistent online world | [Examples](examples/README.md) |
+| MUD | Multi-user dungeon: an online text game that many players share | [Angband](examples/angband/README.md) |
 | NEAT | NeuroEvolution of Augmenting Topologies: an evolutionary algorithm that evolves neural networks, starting small and adding nodes and connections | [Search-based and evolutionary](general/search-based.md) |
 | NEP | NumPy Enhancement Proposal: a design document for a change to the NumPy library | [Randomness and seeds](general/randomness.md) |
 | NES | Nintendo Entertainment System: Nintendo's 8-bit home console of the 1980s | [Elite](examples/elite/README.md) |
 | NPC | Non-player character: a character in a game that the game controls | [Terraria](examples/terraria/README.md) |
 | OBB | Oriented bounding box: the smallest rectangle around a shape, turned to fit it, often used to split lots and place buildings | [Cities, roads and buildings](specific/cities/README.md) |
 | OOPSLA | An ACM conference on programming languages, systems and software engineering | [Randomness and seeds](general/randomness.md) |
-| PCG | Procedural content generation: creating game content with algorithms instead of by hand | [Taxonomy](general/taxonomy.md) |
+| PCG | Procedural content generation: creating game content with algorithms instead of by hand. Also the name of a family of random number generators, the permuted congruential generators | [Taxonomy](general/taxonomy.md) |
 | PCGML | Procedural content generation via machine learning: generating game content with models trained on existing content | [Taxonomy](general/taxonomy.md) |
 | PCGRL | Procedural content generation via reinforcement learning: training a generator by rewarding it for the levels it edits | [Machine learning](general/machine-learning.md) |
 | PD | Proportional-derivative: a controller that pushes a joint towards a target angle in proportion to the error, and slows it in proportion to its speed | [Procedural animation](specific/animation/README.md) |
@@ -69,5 +72,6 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | USGS | United States Geological Survey | [Spore](examples/spore/README.md) |
 | VGDL | Video Game Description Language: a language for writing simple 2D arcade games, used by GVGAI | [Game rules and whole games](specific/game-design/README.md) |
 | VGLC | Video Game Level Corpus: a public collection of levels from classic games, written as text for machine learning | [Machine learning](general/machine-learning.md) |
+| VMS | The operating system of DEC's VAX computers, on which Moria was first written | [Angband](examples/angband/README.md) |
 | WFC | Wave Function Collapse: a constraint-solving algorithm that fills a grid so that every neighbourhood matches an example | [Taxonomy](general/taxonomy.md) |
 | WG21 | The ISO working group that standardises C++ | [Randomness and seeds](general/randomness.md) |

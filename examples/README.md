@@ -10,6 +10,10 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 
 - [Rogue](rogue/README.md) (roguelike): the game the genre is named after, from 1980: a 3 × 3 grid of rooms, some missing, joined by a spanning tree of corridors, and a new level on every visit.
 - [NetHack](nethack/README.md) (roguelike): a dungeon of branches and special levels, rooms in free rectangles, the Gnomish Mines from a cellular automaton, mazes, levels written in Lua, and bones files from dead players' games.
+- [Angband](angband/README.md) (roguelike): Moria's descendant, which picks a generator for each level from weighted profiles (classic rooms, caverns, labyrinths, lairs), with room templates and vaults in data files.
+- [Dungeon Crawl Stone Soup](dungeon-crawl-stone-soup/README.md) (roguelike): a hand-made vault placed first and a weighted layout built around it, from thousands of maps in a level description language, with a seed for every branch.
+- [Brogue](brogue/README.md) (roguelike): rooms of many shapes added one at a time, loops where they save the most walking, lakes that never cut the level, and machines with nested locks and keys.
+- [Cogmind](cogmind/README.md) (role-playing, roguelike): tunnelers that dig from planned exits, caves from a cellular automaton, hand-drawn prefabs and a seed for every map, as its developer documented them.
 - [Caves of Qud](caves-of-qud/README.md) (roguelike, role-playing): a world made in two phases, the simulated histories of its sultans, villages built from abstract to concrete, ruins filled with Wave Function Collapse, and quests from templates.
 
 ### Action roguelikes and roguelites

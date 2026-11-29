@@ -131,6 +131,7 @@ Compton's essay groups methods by how they work: distribution, parametric method
 | [Diablo](../examples/diablo/README.md) | Game space generated online when the player enters a level, by constructive generators inside a generate-and-test loop that retries a whole level until it passes its checks (Analysis, 1.09) | [Boris the Brave, Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/) |
 | [Elite](../examples/elite/README.md) | Game space generated on demand by a constructive, deterministic generator. With no test in code, the authors tried seeds by eye and threw away a galaxy that held a rude name (Developer, 1984) | [Spufford, Masters of their universe](https://www.theguardian.com/books/2003/oct/18/features.weekend) |
 | [NetHack](../examples/nethack/README.md) | Game space generated during play, plus derived content: when a hero dies, the level can be saved as a bones file, which a later game loads in place of a new level a third of the time (Wiki, Developer, 5.0.0) | [NetHack Wiki, Bones](https://nethackwiki.com/wiki/Bones), [NetHack 5.0.0, bones.c](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/bones.c) |
+| [Dungeon Crawl Stone Soup](../examples/dungeon-crawl-stone-soup/README.md) | Game space made by generate and test: a level is built up to 50 times, and the last tries leave out random vaults (Developer, source code of 0.34.1) | [Stone Soup 0.34.1, dungeon.cc](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dungeon.cc) |
 
 ## Tutorials and further reading
 
