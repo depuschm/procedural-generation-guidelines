@@ -39,6 +39,7 @@ The address hash holds the whole state, as URL-encoded `key=value` pairs, so a c
 | `step` | The current step, **numbered from 1** |
 | `steps` | Optional: a range such as `3-5`. Only these steps get buttons, and Previous/Next stay inside the range |
 | `embed` | `1` for the compact embedded layout (below) |
+| `more` | `1` to open "More" in the compact embedded layout |
 | `theme` | Optional: `light` or `dark`, overriding the system preference, so an embedded demo matches the website's theme toggle |
 | *other keys* | The demo's own settings, such as `freq` or `level`. Missing or invalid values fall back to the defaults, clamped to their range |
 
@@ -46,9 +47,19 @@ The demo updates the hash with `history.replaceState` as the reader changes thin
 
 ### Embedded layout (`embed=1`)
 
-- Hide everything marked `data-full-only`: at least the title, introduction, notes, gallery and footer. Keep the canvas, the step buttons (limited by `steps`), the explanation of the current step and the most important controls. *(tested)*
-- Show one compact line with the source credit and an **"Open full demo"** link (`target="_blank"`) to the same file with the current state, without `embed` and `steps`. *(tested: the link has `data-open-full`)*
-- Post the page's height to the parent whenever it changes, so the website can size the frame without scroll bars: `parent.postMessage({ type: "pgg-demo:height", height }, "*")`, using a `ResizeObserver`. *(tested)*
+Embedded demos are **compact**: the page's own paragraph does the explaining, so the frame shows the picture and the few things a reader needs to try the step, and keeps the rest one click away. A compact embed keeps the paragraph it illustrates on screen.
+
+- Hide everything marked `data-full-only`: at least the title, introduction, notes, gallery and footer. *(tested)*
+- **The picture** spans the frame's width, with its height capped at 450 pixels: wide pictures scale down, and square ones are centred.
+- **Under the picture**, in this order:
+  1. One row with the step buttons of the `steps` range and Previous/Next.
+  2. **A caption**: the step's number and title in bold, and at most one short sentence. The full step text moves behind "More".
+  3. **At most two key controls** for the current step, inline. Which ones depends on the step: the control that changes what the step is about.
+  4. **A "More" toggle**, a button with `data-more-toggle` and `aria-expanded`, that opens everything else inside the frame: the full step text, the legend, the seed, the other controls, "show the inside" and any view switches. `more=1` in the address opens it, and the address follows the toggle. *(tested)*
+  5. **One credit line** with the source and an **"Open full demo"** link (`target="_blank"`) to the same file with the current state, without `embed`, `steps` and `more`. *(tested: the link has `data-open-full`)*
+- **Height**: collapsed, at most **660 pixels tall at 700 pixels wide**, and the same height for every step of the range where possible, so the page doesn't jump while the reader steps through. *(tested)*
+- Post the page's height to the parent whenever it changes, including when "More" opens and closes, so the website can size the frame without scroll bars: `parent.postMessage({ type: "pgg-demo:height", height }, "*")`, using a `ResizeObserver`. *(tested)*
+- Keep the compact layout usable at 390 pixels wide and with a keyboard: the steps, the key controls and "More" must all be reachable.
 
 ### Test hook
 

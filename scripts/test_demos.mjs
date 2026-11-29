@@ -21,6 +21,7 @@ const demos = readdirSync(DEMOS).filter((f) => f.endsWith(".html")).map((f) => f
   .filter((name) => !only.length || only.includes(name));
 
 const problems = [];
+const COMPACT_MAX = 660; // px, collapsed embed at 700 px wide (demos/README.md)
 const fail = (demo, message) => problems.push(`${demo}: ${message}`);
 
 const browser = await chromium.launch(process.env.PGG_CHROMIUM ? { executablePath: process.env.PGG_CHROMIUM } : {});
@@ -85,6 +86,27 @@ for (const demo of demos) {
       if (!result.fullOnly) fail(demo, "nothing is marked data-full-only");
       if (result.shown) fail(demo, `embedded, ${result.shown} data-full-only element(s) are still visible`);
       if (!result.openFull) fail(demo, "embedded, there is no [data-open-full] link");
+
+      // Compact: collapsed height limit at 700 px wide, and a working "More" toggle.
+      await embedded.waitForTimeout(300);
+      const collapsed = await embedded.evaluate(() => window.heights[window.heights.length - 1] || 0);
+      if (collapsed > COMPACT_MAX) fail(demo, `embedded at 700 px wide, the collapsed layout is ${Math.round(collapsed)} px tall (at most ${COMPACT_MAX})`);
+      const toggle = frame.locator("[data-more-toggle]");
+      if (await toggle.count() !== 1) {
+        fail(demo, "embedded, there isn't exactly one [data-more-toggle] button");
+      } else {
+        const before = await embedded.evaluate(() => window.heights.length);
+        await toggle.click();
+        await embedded.waitForTimeout(400);
+        const after = await embedded.evaluate(() => ({ n: window.heights.length, h: window.heights[window.heights.length - 1] || 0 }));
+        const state = await frame.evaluate(() => ({
+          expanded: document.querySelector("[data-more-toggle]").getAttribute("aria-expanded"),
+          hash: location.hash,
+        }));
+        if (state.expanded !== "true") fail(demo, "after clicking More, aria-expanded isn't \"true\"");
+        if (!/(^#|&)more=1(&|$)/.test(state.hash)) fail(demo, "after clicking More, the address has no more=1");
+        if (after.n <= before || after.h <= collapsed) fail(demo, "opening More posted no larger height");
+      }
     } else {
       fail(demo, "the embedded frame didn't load");
     }
