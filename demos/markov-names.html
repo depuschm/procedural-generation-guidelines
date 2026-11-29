@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New names from old ones: a Markov chain over letters, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .controls .row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+  .ckey .row input[type="range"] { min-width: 60px; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  .legend .sw { width: 22px; height: 22px; flex: none; border-radius: 3px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .controls label.check { align-self: center; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>New names from old ones: a Markov chain over letters, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Give a program a list of names and it can make more that sound like them, without being told a single rule of spelling.
+    It counts which letter follows which in the list, then writes new names a letter at a time, picking each letter by how often it followed the last few.
+    This page builds such a generator a step at a time, and shows the counts behind every choice. Click through the steps, move the sliders, switch the list and change the seed.
+    The method follows RogueBasin's
+    <a href="https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme">Names from a high order Markov Process and a simplified Katz back-off scheme</a>;
+    the three training lists are real place names, chosen for this page.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="Names generated by a Markov chain"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to these names</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="listLabel"><span class="lx">Training list</span><span class="ls">List</span>
+      <select id="list"></select>
+    </label>
+    <label id="orderLabel"><span class="lx">Order: letters of context (steps 3 to 10)</span><span class="ls">Order</span> <output id="orderOut"></output>
+      <input type="range" id="order" min="0" max="5" step="1">
+    </label>
+    <label id="priorLabel"><span class="lx">Prior, added to every count (steps 5 to 10)</span><span class="ls">Prior</span> <output id="priorOut"></output>
+      <input type="range" id="prior" min="0" max="4" step="1">
+    </label>
+    <label id="letterLabel"><span class="lx">Letter to look at (steps 2 and 3)</span><span class="ls">After the letter</span> <output id="letterOut"></output>
+      <input type="range" id="letter" min="1" max="26" step="1">
+    </label>
+    <label id="nameLabel"><span class="lx">Name to follow (step 5)</span><span class="ls">Name</span> <output id="nameOut"></output>
+      <input type="range" id="name" min="1" max="60" step="1">
+    </label>
+    <label id="posLabel"><span class="lx">Letter being chosen (step 5)</span><span class="ls">Letter</span> <output id="posOut"></output>
+      <input type="range" id="pos" min="1" max="21" step="1">
+    </label>
+    <label id="minLabel"><span class="lx">Shortest name to keep (steps 9 and 10)</span><span class="ls">Shortest</span> <output id="minOut"></output>
+      <input type="range" id="min" min="1" max="8" step="1">
+    </label>
+    <label id="maxLabel"><span class="lx">Longest name to keep (steps 9 and 10)</span><span class="ls">Longest</span> <output id="maxOut"></output>
+      <input type="range" id="max" min="4" max="16" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers in the tables, the shorter contexts, the nearest training name, the test on held-back names)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why does this work at all?</strong> A language allows only some sequences of letters, and a list of its names is a sample of the ones it allows.
+    Three letters of context are enough to carry most of that: which letters may start a name, which pairs make one sound, where a name may stop.
+    The generator knows nothing else. It has no idea what a syllable is, and it cannot tell a good name from a bad one, which is why the last steps filter its output and why its two settings are tuned by reading what it makes.
+  </div>
+
+  <h2 data-full-only>Same list and settings, twelve seeds</h2>
+  <p class="lede" data-full-only>The first names that each seed gives after filtering, with the list, order, prior and lengths above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme" target="_blank" rel="noopener">RogueBasin, Names from a high order Markov Process</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="markov-names.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: RogueBasin (a community wiki),
+      <a href="https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme">Names from a high order Markov Process and a simplified Katz back-off scheme</a>.
+      From the article: a table of counts for every context of as many letters as the order; as many start symbols as the order in front of every training name, and one end symbol after it;
+      a constant, the prior, added to every count of every table; tables for every shorter context trained at the same time, down to no context;
+      backing off, when a context has no table, to the next shorter one, with a threshold of zero and a weight of one; names that are in the training data removed from the results;
+      and two ways to choose the order and the prior, reading a batch of names or measuring the likelihood of held-out names in log space. Its own tests use an order of 3 and a prior of 0.001, which are the defaults here.
+      Nothing is copied from the article: the code is a new implementation and the pictures are this page's own.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      the three training lists, 72 English towns, 72 Italian towns and 72 Japanese cities, were written for this page from real place names; the article trains on the names of a game's characters, on names from Tolkien's books and on 500 baby names, and a list of 72 is small, so high orders copy sooner here than they would with more data.
+      The names are in lower case and without accents, hyphens or spaces, and are shown with a capital; the article's code keeps the capitals of its data as letters of their own.
+      The article's code uses one boundary symbol for the start and the end; this page draws them as two, <span class="mono">^</span> and <span class="mono">$</span>, which changes no count.
+      Steps 2 and 3 count only inside the names, without the markers, so that step 4 can add them; the generator from step 5 on always uses the tables with markers.
+      The article says the prior can be any positive number; the slider also offers 0, to show the raw counts, and with a prior of 0 a symbol that was never seen is never picked.
+      The article's code walks a table in whatever order its dictionary holds; here the order is fixed, the alphabet and then the end symbol, so that a seed always gives the same name.
+      Every name has its own stream of random numbers, made from the seed and the name's number, one number for each letter; that is this page's choice.
+      The article's generator runs until the end symbol comes; here a name is cut off after 20 letters, which the length filter then removes.
+      The article filters only the names that are in the training data; the shortest and longest length, and dropping a name that already came earlier in the same batch, are this page's additions,
+      and so is the distance to the nearest training name that “Show the inside” gives in step 9 (the number of letters to add, remove or change).
+      For the held-out test of step 10 the article suggests about 80% for training, trying every combination, and cross-validation over ten splits; this page makes one split from the seed, 58 names to train and 14 to test,
+      and reports the average number of bits per symbol, which is the article's log likelihood with its sign turned and divided by the number of symbols, so lower is better.
+      A held-out name can contain a letter the 58 training names lack; this page keeps the alphabet of the whole list for that test, where the article's code would stop with an error.
+      Left out: the original Katz back-off, which has a threshold above zero and discounts from Good-Turing smoothing, as the article itself leaves it out.
+      The percentages in steps 6, 7, 8 and 10 are measured on the first 300 or 1,000 names of the seed, so they move a little from seed to seed.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces these exact names.
+      See also the sibling demos, <a href="text-grammars.html">Sentences from a grammar</a>, <a href="galaxy-from-seed.html">A galaxy from three numbers</a>
+      and <a href="textures.html">Two ways to make a texture</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every name has its own stream, made from the seed text and the name's number.
+// Nothing here uses Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+const plural = (n, word) => fmt(n) + " " + word + (n === 1 ? "" : "s");
+const fix1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "(empty)";
+const pct = x => x === 0 ? "0%" : x < 0.001 ? "<0.1%" : x < 0.1 ? (x * 100).toFixed(1) + "%" : Math.round(x * 100) + "%";
+const sig = x => x >= 100 ? String(Math.round(x)) : x >= 10 ? x.toFixed(1) : x.toFixed(x >= 1 ? 2 : 3);
+
+// ---------------------------------------------------------------------------
+// Training lists: real place names, written for this page. Lower case, the letters a to z only.
+// ---------------------------------------------------------------------------
+const LISTS = {
+  english: { name: "English towns", names: "ashford whitby kendal ludlow penrith skipton thirsk malton bakewell buxton matlock ashbourne stamford oakham grantham louth newark southwell worksop retford hexham alnwick morpeth berwick durham darlington ripon harrogate selby beverley hornsea bridlington scarborough pickering helmsley settle clitheroe lancaster kirkham ormskirk chester nantwich whitchurch shrewsbury ledbury hereford tewkesbury evesham stratford warwick banbury bicester witney abingdon wantage newbury marlow henley windsor farnham guildford dorking reigate sevenoaks tonbridge faversham sandwich hastings arundel petersfield winchester andover".split(" ") },
+  italian: { name: "Italian towns", names: "verona ravenna ferrara modena parma piacenza cremona mantova bergamo brescia pavia novara vercelli torino cuneo alessandria genova savona imperia lucca livorno firenze siena arezzo pistoia prato grosseto perugia assisi spoleto orvieto terni ancona pesaro urbino macerata viterbo rieti latina frosinone pescara teramo chieti campobasso isernia napoli salerno caserta benevento avellino sorrento amalfi brindisi lecce taranto foggia matera potenza cosenza catanzaro crotone palermo catania messina siracusa ragusa trapani agrigento cagliari sassari oristano venezia".split(" ") },
+  japanese: { name: "Japanese cities", names: "osaka nagoya kanazawa sapporo sendai niigata nagano matsumoto toyama fukui shizuoka hamamatsu yokohama kawasaki chiba saitama utsunomiya maebashi kofu kyoto nara kobe himeji okayama hiroshima yamaguchi tottori matsue takamatsu tokushima matsuyama kochi fukuoka kitakyushu nagasaki kumamoto oita miyazaki kagoshima naha aomori morioka akita yamagata fukushima hakodate asahikawa kushiro obihiro otaru hirosaki hachinohe takasaki kamakura odawara numazu toyohashi okazaki otsu wakayama sakai amagasaki kurashiki fukuyama shimonoseki kurume sasebo takayama nikko karuizawa hakone atami".split(" ") },
+};
+const LIST_KEYS = Object.keys(LISTS);
+for (const L of Object.values(LISTS)) {
+  L.set = new Set(L.names);
+  L.alpha = [...new Set(L.names.join(""))].sort();
+}
+const START = "^", END = "$", VOWELS = new Set("aeiou");
+const PRIORS = [0, 0.001, 0.01, 0.1, 1];
+const CAP = 20;                          // a name is cut off after this many letters
+const MAX_ORDER = 5;
+
+// ---------------------------------------------------------------------------
+// The model, as the article describes it. train() counts, for every position of every name, the symbol
+// that comes there under the context of `order` symbols before it, and under every shorter context too.
+// A table is { c: counts per symbol, n: their sum }; the last symbol is the end marker.
+// ---------------------------------------------------------------------------
+const modelCache = new Map();
+function train(listKey, order, names, tag) {
+  const key = listKey + "|" + order + "|" + (tag || "");
+  let M = modelCache.get(key);
+  if (M) return M;
+  const L = LISTS[listKey], A = L.alpha, K = A.length + 1, idx = {}, tabs = new Map();
+  A.forEach((c, i) => { idx[c] = i; });
+  for (const name of names || L.names) {
+    const seq = START.repeat(order) + name;
+    for (let i = order; i <= seq.length; i++) {
+      const ev = i === seq.length ? K - 1 : idx[seq[i]], ctx = seq.slice(i - order, i);
+      for (let j = 0; j <= order; j++) {
+        const c = ctx.slice(j);
+        let t = tabs.get(c);
+        if (!t) { t = { c: new Uint16Array(K), n: 0 }; tabs.set(c, t); }
+        t.c[ev]++; t.n++;
+      }
+    }
+  }
+  M = { order, A, K, idx, tabs, L, sym: k => k === K - 1 ? END : A[k] };
+  modelCache.set(key, M);
+  return M;
+}
+// Back-off: when a context has no table, drop its oldest symbol and look again. The empty context always has one.
+function backoff(M, ctx) {
+  while (ctx.length && !M.tabs.has(ctx)) ctx = ctx.slice(1);
+  return ctx;
+}
+// One name: start from `order` start markers, pick a symbol from the table of the current context
+// (every count plus the prior), and stop at the end marker. Every step is kept, for the pictures.
+function generate(M, prior, seed, i) {
+  const rand = mulberry32(hashString(seed + "/name/" + i)), steps = [];
+  let seq = START.repeat(M.order), name = "", capped = false;
+  for (;;) {
+    const full = seq.slice(seq.length - M.order), used = backoff(M, full), t = M.tabs.get(used);
+    const total = t.n + prior * M.K, u = rand(), r = u * total;
+    let acc = 0, pick = -1, last = -1;
+    for (let k = 0; k < M.K; k++) {
+      const w = t.c[k] + prior;
+      if (w <= 0) continue;
+      acc += w; last = k;
+      if (r <= acc) { pick = k; break; }
+    }
+    if (pick < 0) pick = last;
+    steps.push({ full, used, u, r, total, pick, cnt: t.c[pick], n: t.n });
+    if (pick === M.K - 1) break;
+    name += M.A[pick]; seq += M.A[pick];
+    if (name.length >= CAP) { capped = true; break; }
+  }
+  return { i, name, steps, capped, unseen: steps.some(s => s.cnt === 0), back: steps.some(s => s.used.length < s.full.length) };
+}
+const genCache = new Map();
+function nameAt(P, i, order, prior) {
+  order = order == null ? P.order : order; prior = prior == null ? P.prior : prior;
+  const key = P.list + "|" + order + "|" + prior + "|" + P.seed;
+  let arr = genCache.get(key);
+  if (!arr) { if (genCache.size > 400) genCache.clear(); arr = []; genCache.set(key, arr); }
+  if (!arr[i]) arr[i] = generate(train(P.list, order), prior, P.seed, i);
+  return arr[i];
+}
+// The filter of step 9. `seen` holds the names that came earlier in the same batch.
+function statusOf(L, name, P, seen) {
+  if (L.set.has(name)) return "copy";
+  if (name.length < P.min) return "short";
+  if (name.length > P.max) return "long";
+  if (seen.has(name)) return "repeat";
+  return "ok";
+}
+function batch(P, count, order, prior) {
+  const L = LISTS[P.list], seen = new Set(), out = [];
+  for (let i = 1; i <= count; i++) {
+    const g = nameAt(P, i, order, prior), st = statusOf(L, g.name, P, seen);
+    seen.add(g.name);
+    out.push({ g, st });
+  }
+  return out;
+}
+const tally = B => { const c = { ok: 0, copy: 0, short: 0, long: 0, repeat: 0 }; for (const b of B) c[b.st]++; return c; };
+function keptNames(P, want, limit) {
+  const L = LISTS[P.list], seen = new Set(), out = [], c = { ok: 0, copy: 0, short: 0, long: 0, repeat: 0 };
+  let i = 0, lenSum = 0;
+  while (out.length < want && i < limit) {
+    const g = nameAt(P, ++i), st = statusOf(L, g.name, P, seen);
+    seen.add(g.name); c[st]++;
+    if (st === "ok") { out.push(g); lenSum += g.name.length; }
+  }
+  return { names: out, tried: i, c, avgLen: out.length ? lenSum / out.length : 0 };
+}
+function editDistance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function nearest(L, name) {
+  let best = "", d = 99;
+  for (const t of L.names) { const e = editDistance(name, t); if (e < d) { d = e; best = t; } }
+  return { name: best, d };
+}
+// Letters-only statistics for steps 2 and 3: contexts without a start marker, and what follows them
+// inside a name (the end marker is left out). The order-5 model holds every shorter context as well.
+function letterStats(listKey) {
+  const M = train(listKey, MAX_ORDER), rows = [];
+  for (let k = 1; k <= MAX_ORDER; k++) {
+    let seen = 0, events = 0, single = 0;
+    for (const [ctx, t] of M.tabs) {
+      if (ctx.length !== k || ctx.includes(START)) continue;
+      const n = t.n - t.c[M.K - 1];
+      if (!n) continue;
+      seen++; events += n;
+      let kinds = 0;
+      for (let j = 0; j < M.K - 1; j++) if (t.c[j]) kinds++;
+      if (kinds === 1) single++;
+    }
+    rows.push({ k, seen, possible: Math.pow(M.A.length, k), per: seen ? events / seen : 0, single: seen ? single / seen : 0 });
+  }
+  return rows;
+}
+// The article's formal test: train on part of the list, and measure how well each order and prior
+// predicts the names that were held back. In log space; reported as bits per symbol, lower is better.
+const heldCache = new Map();
+function heldOut(P) {
+  const key = P.list + "|" + P.seed;
+  let R = heldCache.get(key);
+  if (R) return R;
+  const L = LISTS[P.list], rand = mulberry32(hashString(P.seed + "/held out")), idx = L.names.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  const nTest = Math.round(L.names.length * 0.2), test = idx.slice(0, nTest).map(i => L.names[i]), trainNames = idx.slice(nTest).map(i => L.names[i]);
+  const grid = [];
+  let best = null;
+  for (let order = 0; order <= MAX_ORDER; order++) {
+    const M = train(P.list, order, trainNames, "held/" + P.seed), row = [];
+    for (const prior of PRIORS) {
+      let bits = 0, symbols = 0;
+      for (const name of test) {
+        const seq = START.repeat(order) + name;
+        for (let i = order; i <= seq.length; i++) {
+          const ev = i === seq.length ? M.K - 1 : M.idx[seq[i]], t = M.tabs.get(backoff(M, seq.slice(i - order, i)));
+          bits -= Math.log2((t.c[ev] + prior) / (t.n + prior * M.K)); symbols++;
+        }
+      }
+      const v = bits / symbols;
+      row.push(v);
+      if (Number.isFinite(v) && (!best || v < best.v)) best = { v, order, prior };
+    }
+    grid.push(row);
+  }
+  R = { grid, best, test, nTrain: trainNames.length };
+  heldCache.set(key, R);
+  return R;
+}
+// Step 8: the first name of the seed that needs to back off, and how often it happens.
+function backoffInfo(P) {
+  let first = null, names = 0;
+  const to = new Array(P.order + 1).fill(0);
+  for (let i = 1; i <= 1000; i++) {
+    const g = nameAt(P, i);
+    if (!g.back) continue;
+    names++;
+    g.steps.forEach((s, k) => { if (s.used.length < s.full.length) { to[s.used.length]++; if (!first) first = { g, k }; } });
+  }
+  return { first, names, to };
+}
+const rateCache = new Map();
+function rates(P, order, prior) {          // over the first 300 names: copies, names with an unseen letter, lengths
+  const key = [P.list, order, prior, P.seed].join("|");
+  let R = rateCache.get(key);
+  if (R) return R;
+  const L = LISTS[P.list];
+  let copy = 0, unseen = 0, len = 0;
+  for (let i = 1; i <= 300; i++) { const g = nameAt(P, i, order, prior); if (L.set.has(g.name)) copy++; if (g.unseen) unseen++; len += g.name.length; }
+  const M = train(P.list, order);
+  let ctxs = 0, kinds = 0;
+  for (const [ctx, t] of M.tabs) { if (ctx.length !== order) continue; ctxs++; for (let k = 0; k < M.K; k++) if (t.c[k]) kinds++; }
+  R = { copy: copy / 300, unseen: unseen / 300, len: len / 300, ctxs, choices: kinds / ctxs };
+  if (rateCache.size > 300) rateCache.clear();
+  rateCache.set(key, R);
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["List", "Start from a list of names",
+   "A Markov name generator has no rules written by hand. It starts from a list of example names, here 72 real place names, and everything it will know about how a name is spelled comes from counting letters in that list. Three lists are provided, in three styles: switch between them in the later steps to see how much of a style is carried by the order of the letters alone."],
+  ["Count", "Count which letter follows each letter",
+   "Go through every name and, for each letter, note the letter that comes next. The grid has a row for the letter before and a column for the letter after, and a darker cell means that the pair was seen more often. A row divided by its total gives the chance of each next letter. That is the simplest model, of order 1: a letter depends only on the one before it."],
+  ["Context", "Count what follows longer contexts",
+   "One letter of context is too little to hold a sound that takes two letters to write, or the shape of a syllable. So count what follows the last two letters, or the last three: the number of letters looked back at is the order of the model. The price is data. There are many more possible contexts, each is seen fewer times, and most are never seen at all."],
+  ["Markers", "Mark where a name starts and ends",
+   "Counting inside the names leaves two things unknown: how a name begins and when it stops. So put as many start markers in front of every name as the order, which gives the first letter a full context made of markers, and put one end marker after the name. The end marker is then counted like a letter, and the tables learn which contexts tend to close a name."],
+  ["Generate", "Generate a name letter by letter",
+   "Begin with a context of start markers. Look up the counts for the current context, lay them side by side as one bar, and let a random number from the seed fall on it: letters seen more often take more room, so they are picked more often. Add the letter, move the context along by one, and repeat until the end marker is picked. Drag “Letter” to walk through the choices."],
+  ["Order", "Choose the order: too low is noise, too high is copying",
+   "The same seed at six orders. Order 0 ignores the context and gives letter soup. At orders 1 and 2 more and more of the names can be said, and at order 3 they sound like the list. Raise it further and nearly every context was seen in one name only, so the generator has a single choice at every letter and repeats its training list."],
+  ["Prior", "Add a prior so that unseen letters can appear",
+   "With raw counts, a letter never seen after a context can never be picked there. Adding the same small number, the prior, to every count of every table changes that. A context that was seen often hardly changes, while one seen once or twice is evened out much more. A small prior lets in a surprise now and then; a large one drowns the counts, and the names lose the sound of the list."],
+  ["Back-off", "Back off to a shorter context when the long one was never seen",
+   "Once an unseen letter has been picked, the next context may be one that never occurred in training, and then there is no table to look up. The article's remedy is to count every shorter context as well while training. When a context is missing, drop its oldest letter and look again, down to no context at all if need be."],
+  ["Filter", "Throw away copies and names of the wrong length",
+   "Not every name that comes out is wanted. Some are exactly a name from the training list, which the article also removes from its results; others stop after two letters or run on for twenty. So generate more than needed and keep the ones that pass: here, names that are not in the list, not a repeat, and within the chosen lengths."],
+  ["Tune", "Tune the order and the prior by reading a batch",
+   "There are two numbers to set, and they pull against each other. Too low an order misses the syllables, too high an order or too small a prior copies the list, and too large a prior loses its sound. The article's advice is to generate a batch of names and read it. “Show the inside” adds its more formal test: how well each setting predicts names that were held back from training."],
+];
+const S_ = { LIST: 0, COUNT: 1, CONTEXT: 2, MARKERS: 3, GENERATE: 4, ORDER: 5, PRIOR: 6, BACKOFF: 7, FILTER: 8, TUNE: 9 };
+
+const DEFAULTS = { seed: "harbour", step: 5, list: "english", order: 3, prior: 0.001, letter: "r", name: 15, pos: 2, min: 4, max: 10, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+// Everything a step's picture and side panel need, worked out once per render.
+function compute(P) {
+  const L = LISTS[P.list], M = train(P.list, P.order), s = P.step, D = { L, M };
+  D.focus = L.alpha.includes(P.letter) ? P.letter : L.alpha.includes("r") ? "r" : L.alpha[0];
+  if (s === S_.COUNT || s === S_.CONTEXT) { D.M5 = train(P.list, MAX_ORDER); D.stats = letterStats(P.list); }
+  if (s === S_.MARKERS) D.example = L.names[Math.floor(mulberry32(hashString(P.seed + "/example"))() * L.names.length)];
+  if (s === S_.GENERATE) { D.g = nameAt(P, P.name); D.pos = clamp(P.pos, 1, D.g.steps.length); }
+  if (s === S_.ORDER) D.rates = [0, 1, 2, 3, 4, 5].map(o => rates(P, o, P.prior));
+  if (s === S_.PRIOR) { D.rates = PRIORS.map(p => rates(P, P.order, p)); D.batch = batch(P, 18); }
+  if (s === S_.BACKOFF) D.bo = backoffInfo(P);
+  if (s === S_.FILTER) { D.batch = batch(P, 48); D.tally = tally(D.batch); }
+  if (s === S_.TUNE) { D.kept = keptNames(P, 90, 900); D.held = heldOut(P); D.rate = rates(P, P.order, P.prior); }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", edge: "#b9b3a4", line: "#dcd6c8", soft: "#ece8de", hi: "#fff3c4",
+    accent: "#2b6cb0", dart: "#c2255c", copy: "#b3541e", unseen: "#e03131", unseenFill: "#ffc9c9", mark: "#5f3dc4", markFill: "#e5dbff",
+    vow: ["#f6cf93", "#fbe2bb"], con: ["#a9c9ee", "#cfe0f6"], end: "#d3c4f3", heat: [43, 108, 176], heat0: [236, 232, 222], segInk: "#1f2328", good: "#2b8a3e",
+  },
+  dark: {
+    bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", edge: "#4a505c", line: "#31353f", soft: "#272b34", hi: "#4a4320",
+    accent: "#6fa8f0", dart: "#ff6b9d", copy: "#ffa94d", unseen: "#ff8787", unseenFill: "#7a2f37", mark: "#b197fc", markFill: "#3b3168",
+    vow: ["#7d5a1e", "#644817"], con: ["#2f5587", "#26456e"], end: "#4b3d85", heat: [116, 176, 245], heat0: [39, 43, 52], segInk: "#f1f3f5", good: "#69db7c",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const mix = (a, b, t) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",") + ")";
+
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function fit(ctx, s, maxW) {            // shorten a text to a width, with the font that is set
+  if (ctx.measureText(s).width <= maxW) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+  return s + "…";
+}
+function wrap(ctx, s, maxW) {
+  const lines = [""];
+  for (const word of s.split(" ")) {
+    const cur = lines[lines.length - 1], next = cur ? cur + " " + word : word;
+    if (cur && ctx.measureText(next).width > maxW) lines.push(word); else lines[lines.length - 1] = next;
+  }
+  return lines;
+}
+// A paragraph of small text; returns the y below it.
+function para(ctx, pal, s, x, y, w, o) {
+  o = o || {};
+  setFont(ctx, o.size || 12, o.bold, false);
+  const lh = Math.round((o.size || 12) * 1.4);
+  for (const line of wrap(ctx, s, w)) { T(ctx, line, x, y + lh / 2, { size: o.size || 12, bold: o.bold, color: o.color || pal.muted }); y += lh; }
+  return y;
+}
+// A bold heading that wraps on a narrow picture; returns how much further down the rest must start.
+function head(ctx, pal, s, W, y) {
+  setFont(ctx, 13, true, false);
+  const lines = wrap(ctx, s, W - 28);
+  lines.forEach((line, i) => T(ctx, line, 14, y + i * 17, { size: 13, bold: true, color: pal.ink }));
+  return (lines.length - 1) * 17;
+}
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+// One symbol in a box. kind: "" letter, "mark" start or end marker, "ctx" part of the context, "pick" the letter chosen, "unseen", "dim".
+function tile(ctx, pal, ch, x, y, s, kind) {
+  const isMark = ch === START || ch === END;
+  rr(ctx, x + 0.5, y + 0.5, s - 1, s - 1, Math.min(4, s / 5));
+  ctx.fillStyle = kind === "pick" ? pal.hi : kind === "unseen" ? pal.unseenFill : isMark ? pal.markFill : pal.card;
+  ctx.fill();
+  ctx.lineWidth = kind === "pick" || kind === "ctx" ? 2 : 1;
+  ctx.strokeStyle = kind === "pick" ? pal.dart : kind === "ctx" ? pal.accent : kind === "unseen" ? pal.unseen : isMark ? pal.mark : pal.edge;
+  if (kind === "dim") ctx.globalAlpha = 0.45;
+  ctx.stroke();
+  T(ctx, ch, x + s / 2, y + s / 2 + 1, { size: Math.round(s * 0.58), bold: true, mono: true, align: "center", color: isMark ? pal.mark : pal.ink });
+  ctx.globalAlpha = 1; ctx.lineWidth = 1;
+}
+function tiles(ctx, pal, str, x, y, s, kind, gap) {
+  for (let i = 0; i < str.length; i++) tile(ctx, pal, str[i], x + i * (s + (gap == null ? 2 : gap)), y, s, typeof kind === "function" ? kind(i) : kind);
+  return x + str.length * (s + (gap == null ? 2 : gap));
+}
+// The segments of a table: one per symbol, in the fixed order of the alphabet and then the end marker.
+function segsOf(M, t, prior, lettersOnly) {
+  const out = [];
+  for (let k = 0; k < (lettersOnly ? M.K - 1 : M.K); k++) {
+    const w = t.c[k] + prior;
+    if (w > 0) out.push({ k, w, c: t.c[k], label: M.sym(k), kind: t.c[k] === 0 ? "u" : k === M.K - 1 ? "e" : VOWELS.has(M.A[k]) ? "v" : "c" });
+  }
+  return out;
+}
+const segFill = (pal, g, i) => g.kind === "u" ? pal.unseenFill : g.kind === "e" ? pal.end : (g.kind === "v" ? pal.vow : pal.con)[i % 2];
+// A bar of segments, as wide as their weights. o.pick outlines one symbol, o.at marks where the random number fell.
+function drawBar(ctx, pal, x, y, w, h, segs, o) {
+  o = o || {};
+  const total = segs.reduce((a, g) => a + g.w, 0);
+  let px = x, pickX = null;
+  segs.forEach((g, i) => {
+    const sw = g.w / total * w;
+    ctx.fillStyle = segFill(pal, g, i); ctx.fillRect(px, y, sw, h);
+    if (sw >= 3) { ctx.fillStyle = pal.bg; ctx.fillRect(px + sw - 0.5, y, 0.5, h); }
+    if (sw >= 11) {
+      const both = o.counts && h >= 32 && sw >= 15;
+      T(ctx, g.label, px + sw / 2, y + (both ? h * 0.36 : h / 2 + 0.5), { size: Math.min(14, h - 6), bold: true, mono: true, align: "center", color: g.label === END ? pal.mark : pal.segInk });
+      if (both) T(ctx, String(g.c), px + sw / 2, y + h * 0.76, { size: 10, align: "center", color: pal.segInk });
+    }
+    if (o.pick === g.k) pickX = [px, sw];
+    px += sw;
+  });
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  if (pickX) { ctx.strokeStyle = pal.dart; ctx.lineWidth = 2.5; ctx.strokeRect(pickX[0], y - 1, Math.max(pickX[1], 2), h + 2); ctx.lineWidth = 1; }
+  if (o.at != null) {
+    const ax = x + clamp(o.at / total, 0, 1) * w;
+    ctx.fillStyle = pal.dart; ctx.beginPath(); ctx.moveTo(ax, y + h + 2); ctx.lineTo(ax - 6, y + h + 12); ctx.lineTo(ax + 6, y + h + 12); ctx.closePath(); ctx.fill();
+    ctx.fillRect(ax - 0.75, y - 4, 1.5, h + 8);
+    return ax;
+  }
+  return 0;
+}
+const ctxLabel = c => c === "" ? "no context" : "“" + c + "”";
+function message(ctx, pal, lines, W, y) {
+  lines.forEach((s, i) => T(ctx, s, W / 2, y + i * 22, { size: i ? 13 : 15, bold: !i, align: "center", color: i ? pal.muted : pal.ink }));
+  return y + lines.length * 22;
+}
+// A grid of names, filled column by column. draw(item, x, y, w) paints one cell.
+function nameGrid(ctx, items, x, y, w, cols, rowH, draw) {
+  const rows = Math.ceil(items.length / cols), colW = w / cols;
+  items.forEach((it, i) => draw(it, x + Math.floor(i / rows) * colW, y + (i % rows) * rowH + rowH / 2, colW - 8, i));
+  return y + rows * rowH;
+}
+
+// Step 1: the list.
+function paintList(ctx, D, P, W, H, pal) {
+  const pad = 14, narrow = H == null, L = D.L, M0 = train(P.list, 0);
+  let y = pad + 8;
+  y += head(ctx, pal, plural(L.names.length, "training name") + ": " + L.name, W, y);
+  y += 16;
+  const cols = narrow ? 3 : 6, rows = Math.ceil(L.names.length / cols);
+  const rowH = narrow ? 21 : clamp(Math.floor(((P.inside ? 292 : H - 8) - y) / rows), 16, 30);
+  y = nameGrid(ctx, L.names, pad, y, W - 2 * pad, cols, rowH, (name, x, cy) => T(ctx, cap(name), x, cy, { size: rowH >= 26 ? 15 : rowH >= 20 ? 13.5 : 12.5, mono: true, color: pal.ink }));
+  if (!P.inside) return y + pad;
+  y += 14;
+  T(ctx, "Inside: the alphabet is the " + L.alpha.length + " letters that occur in the list" + (narrow ? "" : ", and this is how often each one does"), pad, y, { size: 12, bold: true, color: pal.ink });
+  y += 12;
+  const t = M0.tabs.get(""), bw = (W - 2 * pad) / M0.K, bh = narrow ? 70 : 82, max = Math.max(...t.c);
+  for (let k = 0; k < M0.K; k++) {
+    const h = Math.max(1, t.c[k] / max * (bh - 14)), x = pad + k * bw, ch = M0.sym(k);
+    ctx.fillStyle = k === M0.K - 1 ? pal.end : VOWELS.has(ch) ? pal.vow[0] : pal.con[0];
+    ctx.fillRect(x + 1, y + bh - h, bw - 2, h);
+    T(ctx, String(t.c[k]), x + bw / 2, y + bh - h - 7, { size: narrow ? 8 : 10, align: "center", color: pal.muted });
+    T(ctx, ch, x + bw / 2, y + bh + 10, { size: narrow ? 11 : 13, bold: true, mono: true, align: "center", color: ch === END ? pal.mark : pal.ink });
+  }
+  return y + bh + 20 + pad - 6;
+}
+
+// Step 2: what follows one letter (order 1, inside the names).
+function paintCount(ctx, D, P, W, H, pal) {
+  const pad = 14, narrow = H == null, M = D.M5, A = M.A, n = A.length, f = D.focus;
+  let y = pad + 8;
+  y += head(ctx, pal, narrow ? "Row: the letter before. Column: the next." : "Row: the letter before. Column: the letter that follows it, inside the " + D.L.names.length + " names.", W, y);
+  y += 14;
+  const cell = narrow ? Math.floor((W - 2 * pad - 16) / n) : Math.min(19, Math.floor((H - y - 16 - 12) / n));
+  const x0 = pad + 16, y0 = y + 16;
+  let max = 1;
+  for (const a of A) { const t = M.tabs.get(a); for (let k = 0; k < n; k++) max = Math.max(max, t.c[k]); }
+  A.forEach((a, i) => {
+    T(ctx, a, x0 + i * cell + cell / 2, y0 - 8, { size: 11, mono: true, bold: true, align: "center", color: pal.muted });
+    T(ctx, a, x0 - 8, y0 + i * cell + cell / 2 + 0.5, { size: 11, mono: true, bold: true, align: "center", color: a === f ? pal.dart : pal.muted });
+    const t = M.tabs.get(a);
+    for (let k = 0; k < n; k++) {
+      const c = t.c[k], u = Math.sqrt(c / max);
+      ctx.fillStyle = c ? mix(pal.heat0, pal.heat, 0.18 + 0.82 * u) : mix(pal.heat0, pal.heat, 0);
+      ctx.fillRect(x0 + k * cell, y0 + i * cell, cell - 1, cell - 1);
+      if (P.inside && c && cell >= 13) T(ctx, String(c), x0 + k * cell + (cell - 1) / 2, y0 + i * cell + cell / 2, { size: cell >= 17 ? 10 : 8.5, align: "center", color: u > 0.55 ? (themeName() === "dark" ? "#0d1117" : "#fff") : pal.ink });
+    }
+  });
+  const fi = A.indexOf(f);
+  ctx.strokeStyle = pal.dart; ctx.lineWidth = 2; ctx.strokeRect(x0 - 1.5, y0 + fi * cell - 1.5, n * cell + 2, cell + 2); ctx.lineWidth = 1;
+  // the focus row as a list
+  const t = M.tabs.get(f), total = t.n - t.c[M.K - 1];
+  const list = [];
+  for (let k = 0; k < n; k++) if (t.c[k]) list.push({ k, c: t.c[k] });
+  list.sort((a, b) => b.c - a.c || a.k - b.k);
+  let px = narrow ? pad : x0 + n * cell + 20, py = narrow ? y0 + n * cell + 22 : y0 + 2;
+  const pw = W - pad - px;
+  T(ctx, "After “" + f + "”, seen " + total + (total === 1 ? " time" : " times") + ":", px, py, { size: 13, bold: true, color: pal.ink });
+  py += 14;
+  const shown = list.slice(0, narrow ? 8 : Math.min(12, Math.floor((H - py - 34) / 24))), top = shown.length ? shown[0].c : 1, barW = Math.min(90, pw - 150);
+  for (const e of shown) {
+    tile(ctx, pal, f, px, py, 20, "ctx"); tile(ctx, pal, A[e.k], px + 22, py, 20, "");
+    ctx.fillStyle = VOWELS.has(A[e.k]) ? pal.vow[0] : pal.con[0];
+    ctx.fillRect(px + 50, py + 3, Math.max(2, e.c / top * barW), 14);
+    const label = P.inside ? e.c + " ÷ " + total + " = " + (e.c / total).toFixed(2) : e.c + " · " + pct(e.c / total);
+    const tw = T(ctx, label, px + 56 + barW, py + 10.5, { size: 12, color: pal.ink });
+    const ex = D.L.names.find(nm => nm.includes(f + A[e.k]));
+    setFont(ctx, 12, false, true);
+    if (ex && px + 64 + barW + tw + ctx.measureText(cap(ex)).width <= W - pad) T(ctx, cap(ex), W - pad, py + 10.5, { size: 12, mono: true, align: "right", color: pal.muted });
+    py += 24;
+  }
+  if (list.length > shown.length) { T(ctx, "and " + plural(list.length - shown.length, "other letter") + ", " + plural(list.slice(shown.length).reduce((a, e) => a + e.c, 0), "time"), px, py + 8, { size: 12, color: pal.muted }); py += 22; }
+  if (!list.length) { T(ctx, "Nothing: “" + f + "” only ends names.", px, py + 8, { size: 12, color: pal.muted }); py += 22; }
+  return Math.max(y0 + n * cell, py) + pad;
+}
+
+// Step 3: longer contexts, and how thin the data gets.
+function paintContext(ctx, D, P, W, H, pal) {
+  const pad = 14, narrow = H == null, M = D.M5, n = P.order, f = D.focus, K = M.K;
+  let y = pad + 8;
+  const rows = [];
+  if (n === 0) { const t = M.tabs.get(""); rows.push({ ctx: "", t, n: t.n - t.c[K - 1] }); }
+  else for (const [c, t] of M.tabs) { if (c.length === n && c.endsWith(f) && !c.includes(START) && t.n - t.c[K - 1] > 0) rows.push({ ctx: c, t, n: t.n - t.c[K - 1] }); }
+  rows.sort((a, b) => b.n - a.n || (a.ctx < b.ctx ? -1 : 1));
+  y += head(ctx, pal, n === 0 ? "Order 0: no context, one table for every letter" : n === 1 ? "Order 1: the context is the letter “" + f + "”" : "Order " + n + ": the " + plural(rows.length, "context") + " of " + n + " letters that end" + (rows.length === 1 ? "s" : "") + " in “" + f + "”", W, y);
+  y += 18;
+  const maxRows = narrow ? 8 : 9, shown = rows.slice(0, maxRows), top = shown.length ? shown[0].n : 1, ts = 20;
+  const bx = pad + Math.max(1, n) * (ts + 2) + 14, bwMax = W - pad - bx - (narrow ? 34 : 60), unit = Math.min(n <= 1 ? 99 : 34, bwMax / top);
+  for (const r of shown) {
+    if (n === 0) T(ctx, "∅", pad + ts / 2, y + ts / 2, { size: 14, align: "center", color: pal.muted }); else tiles(ctx, pal, r.ctx, pad, y, ts, "ctx");
+    T(ctx, "→", bx - 8, y + ts / 2, { size: 12, align: "center", color: pal.muted });
+    const bw = Math.max(12, r.n * unit);
+    drawBar(ctx, pal, bx, y, bw, ts, segsOf(M, r.t, 0, true));
+    let tx = bx + bw + 8;
+    tx += T(ctx, "×" + r.n, tx, y + ts / 2 + 0.5, { size: 12, color: pal.ink }) + 10;
+    if (P.inside && n > 0) {
+      const ex = D.L.names.filter(nm => { const i = nm.indexOf(r.ctx); return i >= 0 && i + n < nm.length; }).slice(0, 3)
+        .map(nm => { const i = nm.indexOf(r.ctx); return nm.slice(0, i) + nm.slice(i, i + n + 1).toUpperCase() + nm.slice(i + n + 1); }).join(", ");
+      setFont(ctx, 11.5, false, true);
+      if (W - pad - tx > 50) T(ctx, fit(ctx, ex, W - pad - tx), tx, y + ts / 2 + 0.5, { size: 11.5, mono: true, color: pal.muted });
+    }
+    y += ts + 5;
+  }
+  if (!rows.length) { T(ctx, "No context of " + n + " letters ends in “" + f + "” with a letter after it.", pad, y + 10, { size: 12.5, color: pal.muted }); y += 26; }
+  if (rows.length > shown.length) { T(ctx, "and " + plural(rows.length - shown.length, "more context") + ", each seen " + (rows[shown.length].n === 1 ? "once" : rows[shown.length].n + " times or fewer"), pad, y + 8, { size: 12, color: pal.muted }); y += 22; }
+  // the table of sparsity
+  if (!narrow) y = Math.max(y + 8, H - 152); else y += 10;
+  T(ctx, narrow ? "The same list, order by order" : "The same list, counted at every order (contexts of letters only)", pad, y + 8, { size: 13, bold: true, color: pal.ink });
+  y += 22;
+  const cols = narrow ? [pad + 6, 96, 190, 280, W - pad - 6] : [pad + 8, 190, 350, 520, W - pad - 8];
+  const heads = narrow ? ["Order", "seen", "possible", "each seen", "one choice"] : ["Order", "contexts seen", "possible contexts", "times each, on average", "with one next letter"];
+  heads.forEach((h, i) => T(ctx, h, cols[i], y + 8, { size: 11.5, bold: true, align: i ? "right" : "left", color: pal.muted }));
+  y += 18;
+  for (const r of D.stats) {
+    if (r.k === n) { ctx.fillStyle = pal.hi; ctx.fillRect(pad, y, W - 2 * pad, 18); }
+    const cells = [String(r.k), fmt(r.seen), fmt(r.possible), fix1(r.per), pct(r.single)];
+    cells.forEach((c, i) => T(ctx, c, cols[i], y + 9.5, { size: 12.5, bold: r.k === n, align: i ? "right" : "left", color: pal.ink }));
+    y += 18;
+  }
+  return y + pad;
+}
+
+// Step 4: start and end markers.
+function paintMarkers(ctx, D, P, W, H, pal) {
+  const pad = 14, narrow = H == null, M = D.M, n = P.order, name = D.example, K = M.K;
+  let y = pad + 8;
+  y += head(ctx, pal, "The training name “" + cap(name) + "” with " + (n ? plural(n, "start marker") + " and " : "") + "one end marker", W, y);
+  y += 14;
+  const seq = START.repeat(n) + name + END, big = Math.min(28, Math.floor((W - 2 * pad) / seq.length) - 2);
+  tiles(ctx, pal, seq, pad, y, big, "");
+  y += big + 16;
+  const leftW = narrow ? W - 2 * pad : 330, ts = 20, top = y;
+  T(ctx, "What gets counted: a context, and the symbol after it", pad, y + 6, { size: 12, bold: true, color: pal.ink });
+  y += 18;
+  const rh = narrow ? 24 : Math.min(24, Math.floor((H - y - 10) / (name.length + 1)));
+  const s2 = Math.min(ts, rh - 3);
+  for (let i = n; i < seq.length; i++) {
+    const c = seq.slice(i - n, i);
+    let x = pad;
+    if (n === 0) x += T(ctx, "∅", pad + 4, y + s2 / 2, { size: 13, color: pal.muted }) + 10; else x = tiles(ctx, pal, c, pad, y, s2, "ctx");
+    T(ctx, "→", x + 7, y + s2 / 2, { size: 12, align: "center", color: pal.muted });
+    tile(ctx, pal, seq[i], x + 16, y, s2, "pick");
+    if (P.inside && n > 0) {
+      const also = [];
+      for (let j = 1; j <= n; j++) also.push(c.slice(j) || "∅");
+      setFont(ctx, 11, false, true);
+      const tx = x + 16 + s2 + 8;
+      T(ctx, fit(ctx, "also " + also.join(" "), pad + leftW - tx), tx, y + s2 / 2 + 0.5, { size: 11, mono: true, color: pal.muted });
+    }
+    y += rh;
+  }
+  // right: how names start and end
+  let px = narrow ? pad : pad + leftW + 22, py = narrow ? y + 12 : top;
+  const pw = W - pad - px, startCtx = START.repeat(n), ts3 = 18;
+  const list = (title, rows) => {
+    T(ctx, title, px, py + 6, { size: 12, bold: true, color: pal.ink });
+    py += 18;
+    for (const r of rows) {
+      let x = px;
+      if (r.ctx === "") x += T(ctx, "∅", px + 3, py + ts3 / 2, { size: 12, color: pal.muted }) + 8; else x = tiles(ctx, pal, r.ctx, px, py, ts3, "ctx", 1);
+      T(ctx, "→", x + 6, py + ts3 / 2, { size: 11, align: "center", color: pal.muted });
+      tile(ctx, pal, r.sym, x + 13, py, ts3, "");
+      const bx = x + 13 + ts3 + 8, bw = Math.max(2, r.c / rows[0].c * Math.max(20, px + pw - bx - 92));
+      ctx.fillStyle = r.sym === END ? pal.end : VOWELS.has(r.sym) ? pal.vow[0] : pal.con[0];
+      ctx.fillRect(bx, py + 3, bw, ts3 - 6);
+      T(ctx, r.c + " of " + r.n, bx + bw + 6, py + ts3 / 2 + 0.5, { size: 11.5, color: pal.ink });
+      py += ts3 + 4;
+    }
+    py += 10;
+  };
+  const per = narrow ? 5 : Math.max(3, Math.min(6, Math.floor((H - top - 76) / 2 / (ts3 + 4))));
+  if (n === 0) {
+    py = para(ctx, pal, "Order 0 has no context, so the markers change one thing only: the end marker is one more symbol in its single table, picked as often as names end.", px, py, pw) + 10;
+    const t = M.tabs.get("");
+    list("The end marker in the table", [{ ctx: "", sym: END, c: t.c[K - 1], n: t.n }]);
+  } else {
+    const t = M.tabs.get(startCtx), first = [];
+    for (let k = 0; k < K; k++) if (t.c[k]) first.push({ ctx: startCtx, sym: M.sym(k), c: t.c[k], n: t.n });
+    first.sort((a, b) => b.c - a.c);
+    list("How names start: after " + (n > 1 ? n + " start markers" : "the start marker"), first.slice(0, per));
+    const ends = [];
+    for (const [c, tt] of M.tabs) if (c.length === n && tt.c[K - 1]) ends.push({ ctx: c, sym: END, c: tt.c[K - 1], n: tt.n });
+    ends.sort((a, b) => b.c - a.c || b.n - a.n || (a.ctx < b.ctx ? -1 : 1));
+    list("How names end: contexts before the end marker", ends.slice(0, per));
+  }
+  return Math.max(y, py) + pad - 6;
+}
+
+// Step 5: one name, one letter at a time.
+function paintGenerate(ctx, D, P, W, H, pal) {
+  const pad = 14, narrow = H == null, M = D.M, n = P.order, g = D.g, k = D.pos - 1, st = g.steps[k], K = M.K;
+  let y = pad + 8;
+  const done = g.steps.slice(0, k).map(s => M.sym(s.pick)).join("");
+  y += head(ctx, pal, "Name " + g.i + " of the seed, choice " + (k + 1) + " of " + g.steps.length + (narrow ? "" : ": the context is " + ctxLabel(st.full)), W, y);
+  y += 14;
+  const seq = START.repeat(n) + done + M.sym(st.pick), ts = Math.min(32, Math.floor((W - 2 * pad) / Math.max(seq.length, 8)) - 2);
+  const c0 = seq.length - 1 - n;
+  tiles(ctx, pal, seq, pad, y, ts, i => i === seq.length - 1 ? (st.cnt === 0 ? "unseen" : "pick") : i >= c0 ? "ctx" : g.steps[i - n] && g.steps[i - n].cnt === 0 ? "unseen" : "");
+  if (n > 0) T(ctx, "context", pad + c0 * (ts + 2) + (n * (ts + 2) - 2) / 2, y + ts + 9, { size: 10.5, align: "center", color: pal.accent });
+  T(ctx, "chosen", pad + (seq.length - 1) * (ts + 2) + ts / 2, y + ts + 9, { size: 10.5, align: "center", color: pal.dart });
+  y += ts + 24;
+  const t = M.tabs.get(st.used), segs = segsOf(M, t, P.prior, false);
+  const backed = st.used.length < st.full.length;
+  y += head(ctx, pal, (backed ? ctxLabel(st.full) + " was never seen, so back off to " + ctxLabel(st.used) + ": " : "After " + ctxLabel(st.used) + ": ") + plural(t.n, "count") + " in the list" + (P.prior ? ", plus " + P.prior + " for each of " + K + " symbols" : ""), W, y + 6);
+  y += 18;
+  const bh = narrow ? 44 : 54, ax = drawBar(ctx, pal, pad, y, W - 2 * pad, bh, segs, { counts: true, pick: st.pick, at: st.r });
+  y += bh + 22;
+  const roll = "random number " + st.u.toFixed(3) + " × " + sig(st.total) + " = " + sig(st.r) + (narrow ? "" : ", which lands on ") + (narrow ? " → " : "") + (st.pick === K - 1 ? "the end marker" : "“" + M.sym(st.pick) + "”");
+  setFont(ctx, 12, true, false);
+  const rw = ctx.measureText(roll).width;
+  T(ctx, roll, clamp(ax - rw / 2, pad, W - pad - rw), y, { size: 12, bold: true, color: pal.dart });
+  y += 20;
+  if (P.inside) {
+    T(ctx, "Inside: the whole table of " + ctxLabel(st.used) + ", count" + (P.prior ? " + prior" : "") + " and chance", pad, y + 6, { size: 12, bold: true, color: pal.ink });
+    y += 18;
+    const cols = narrow ? 4 : 9, cw = (W - 2 * pad) / cols, ch = 34;
+    for (let j = 0; j < K; j++) {
+      const x = pad + (j % cols) * cw, cy = y + Math.floor(j / cols) * ch, w = t.c[j] + P.prior;
+      if (j === st.pick) { ctx.fillStyle = pal.hi; ctx.fillRect(x, cy, cw - 4, ch - 4); ctx.strokeStyle = pal.dart; ctx.strokeRect(x + 0.5, cy + 0.5, cw - 5, ch - 5); }
+      tile(ctx, pal, M.sym(j), x + 3, cy + 5, 20, t.c[j] === 0 && w > 0 ? "unseen" : "");
+      T(ctx, String(t.c[j]), x + 28, cy + 9, { size: 11.5, bold: true, color: t.c[j] ? pal.ink : pal.muted });
+      T(ctx, w > 0 ? pct(w / st.total) : "never", x + 28, cy + 22, { size: 10.5, color: pal.muted });
+    }
+    y += Math.ceil(K / cols) * ch + 4;
+    T(ctx, fit(ctx, "The numbers come from the stream “" + P.seed + "/name/" + g.i + "”, one for each choice.", W - 2 * pad), pad, y + 6, { size: 11.5, color: pal.muted });
+    return y + 16 + pad;
+  }
+  T(ctx, "The choices so far", pad, y + 6, { size: 12, bold: true, color: pal.ink });
+  y += 18;
+  const cols = narrow ? 1 : 2, per = Math.ceil((k + 1) / cols), cw = (W - 2 * pad) / cols, rh = narrow ? 24 : Math.min(26, Math.floor((H - y - 32) / Math.max(per, 1))), s2 = Math.min(20, rh - 3);
+  for (let j = 0; j <= k; j++) {
+    const s = g.steps[j], x = pad + Math.floor(j / per) * cw, cy = y + (j % per) * rh;
+    T(ctx, String(j + 1), x + 14, cy + s2 / 2 + 0.5, { size: 11, align: "right", color: pal.muted });
+    let tx = x + 22;
+    if (s.used === "") tx += T(ctx, "∅", tx + 2, cy + s2 / 2, { size: 12, color: pal.muted }) + 8; else tx = tiles(ctx, pal, s.used, tx, cy, s2, j === k ? "ctx" : "", 1);
+    T(ctx, "→", tx + 6, cy + s2 / 2, { size: 11, align: "center", color: pal.muted });
+    tile(ctx, pal, M.sym(s.pick), tx + 13, cy, s2, s.cnt === 0 ? "unseen" : j === k ? "pick" : "");
+    const note = (s.cnt === 0 ? "never seen here: the prior" : "seen " + s.cnt + " of " + s.n + " times") + (s.used.length < s.full.length ? ", after backing off" : "");
+    setFont(ctx, 12.5, false, false);
+    T(ctx, fit(ctx, note, x + cw - (tx + 13 + s2 + 8) - 6), tx + 13 + s2 + 8, cy + s2 / 2 + 0.5, { size: 12.5, color: s.cnt === 0 ? pal.unseen : pal.muted });
+  }
+  y += per * rh;
+  if (k === g.steps.length - 1) { T(ctx, "The name is “" + cap(g.name) + "”" + (g.capped ? ", cut off at " + CAP + " letters" : D.L.set.has(g.name) ? ", a copy of a training name" : ", which is not in the list"), pad, y + 14, { size: 12.5, bold: true, color: D.L.set.has(g.name) ? pal.copy : pal.good }); y += 26; }
+  return y + pad;
+}
+
+// Step 6: the same seed at six orders.
+function paintOrder(ctx, D, P, W, H, pal) {
+  const pad = 14, narrow = H == null, L = D.L;
+  let y = pad + 8;
+  y += head(ctx, pal, narrow ? "The same seed at six orders" : "The first names of the same seed, at six orders" + (P.prior ? ", with a prior of " + P.prior : ", without a prior"), W, y);
+  y += 14;
+  const cols = narrow ? 3 : 6, colW = (W - 2 * pad) / cols, rows = narrow ? 9 : 12, rh = 22, extra = P.inside ? 3 : 1, blockH = 24 + rows * rh + 8 + extra * 17 + 8;
+  for (let o = 0; o <= MAX_ORDER; o++) {
+    const x = pad + (o % cols) * colW, by = y + Math.floor(o / cols) * (blockH + 8), R = D.rates[o];
+    rr(ctx, x + 2, by, colW - 4, blockH, 6);
+    ctx.fillStyle = pal.card; ctx.fill();
+    ctx.strokeStyle = o === P.order ? pal.accent : pal.line; ctx.lineWidth = o === P.order ? 2 : 1; ctx.stroke(); ctx.lineWidth = 1;
+    T(ctx, "Order " + o, x + colW / 2, by + 13, { size: 12.5, bold: true, align: "center", color: o === P.order ? pal.accent : pal.ink });
+    for (let i = 1; i <= rows; i++) {
+      const g = nameAt(P, i, o, P.prior), isCopy = L.set.has(g.name), cy = by + 24 + (i - 1) * rh + rh / 2;
+      setFont(ctx, 12.5, false, true);
+      T(ctx, fit(ctx, cap(g.name), colW - 20 - (isCopy ? 10 : 0)), x + 10, cy, { size: 12.5, mono: true, color: isCopy ? pal.copy : pal.ink });
+      if (isCopy) T(ctx, "=", x + colW - 10, cy, { size: 12, bold: true, mono: true, align: "right", color: pal.copy });
+    }
+    let fy = by + 24 + rows * rh + 8;
+    ctx.fillStyle = pal.line; ctx.fillRect(x + 8, fy - 4, colW - 16, 1);
+    T(ctx, pct(R.copy) + " copies", x + colW / 2, fy + 8, { size: 12, bold: true, align: "center", color: R.copy >= 0.3 ? pal.copy : pal.ink });
+    if (P.inside) {
+      T(ctx, fmt(R.ctxs) + (R.ctxs === 1 ? " context" : " contexts"), x + colW / 2, fy + 25, { size: 11, align: "center", color: pal.muted });
+      T(ctx, fix1(R.choices) + " choices each", x + colW / 2, fy + 42, { size: 11, align: "center", color: pal.muted });
+    }
+  }
+  return y + Math.ceil(6 / cols) * (blockH + 8) + pad - 8;
+}
+
+// Step 7: the prior.
+function paintPrior(ctx, D, P, W, H, pal) {
+  const pad = 14, narrow = H == null, M = D.M, n = P.order, K = M.K, L = D.L;
+  let y = pad + 8;
+  y += head(ctx, pal, P.prior ? "A prior of " + P.prior + " is added to every count" + (narrow ? "" : ", seen or not") : "Prior 0: the raw counts, and nothing unseen can be picked", W, y);
+  y += 16;
+  // a context seen often and one seen once
+  let often = null, once = null;
+  for (const [c, t] of M.tabs) { if (c.length !== n) continue; if (!often || t.n > often.t.n) often = { c, t }; if (!once && t.n === 1 && !c.includes(START)) once = { c, t }; }
+  const share = (t, p) => { let z = 0; for (let k = 0; k < K; k++) if (!t.c[k]) z++; return p * z / (t.n + p * K); };
+  const shown = once && once.c !== often.c ? [often, once] : [often], lw = narrow ? 0 : 216;
+  for (const e of shown) {
+    const txt = (e.c === "" ? "No context" : "Context “" + e.c + "”") + ", seen " + (e.t.n === 1 ? "once" : fmt(e.t.n) + " times");
+    if (narrow) { T(ctx, txt, pad, y + 7, { size: 12, color: pal.ink }); y += 16; } else T(ctx, txt, pad, y + 13, { size: 12, color: pal.ink });
+    drawBar(ctx, pal, pad + lw, y, W - 2 * pad - lw - 94, 26, segsOf(M, e.t, P.prior, false));
+    T(ctx, pct(share(e.t, P.prior)), W - pad - 46, y + 13.5, { size: 12.5, bold: true, align: "right", color: pal.unseen });
+    T(ctx, "unseen", W - pad, y + 13.5, { size: 11, align: "right", color: pal.muted });
+    y += 34;
+  }
+  y += 4;
+  // the table of priors
+  const c0 = narrow ? 118 : 250, cw = (W - pad - c0) / PRIORS.length;
+  T(ctx, "Prior", pad + 6, y + 9, { size: 11.5, bold: true, color: pal.muted });
+  PRIORS.forEach((p, i) => {
+    if (p === P.prior) { ctx.fillStyle = pal.hi; ctx.fillRect(c0 + i * cw + 2, y, cw - 4, 18 * (1 + shown.length + (P.inside ? 2 : 1))); }
+    T(ctx, String(p), c0 + (i + 0.5) * cw, y + 9.5, { size: 12, bold: true, align: "center", color: pal.ink });
+  });
+  y += 18;
+  const line = (label, f, colour) => {
+    setFont(ctx, 11.5, false, false);
+    T(ctx, fit(ctx, label, c0 - pad - 8), pad + 6, y + 9.5, { size: 11.5, color: pal.muted });
+    PRIORS.forEach((p, i) => T(ctx, f(p, i), c0 + (i + 0.5) * cw, y + 9.5, { size: 12, bold: p === P.prior, align: "center", color: colour || pal.ink }));
+    y += 18;
+  };
+  for (const e of shown) line(narrow ? "Unseen, " + ctxLabel(e.c) : "Unseen share after " + ctxLabel(e.c), p => pct(share(e.t, p)));
+  line(narrow ? "Names with one" : "Names with an unseen letter", (p, i) => pct(D.rates[i].unseen));
+  if (P.inside) line(narrow ? "Copies of the list" : "Names that copy the list", (p, i) => pct(D.rates[i].copy));
+  y += 12;
+  T(ctx, "The first names of the seed" + (narrow ? "" : ", with every letter that came from the prior in red"), pad, y + 6, { size: 12.5, bold: true, color: pal.ink });
+  y += 18;
+  const items = D.batch.map(b => b.g), cols = narrow ? 2 : 6, rh = narrow ? 22 : clamp(Math.floor((H - y - 8) / 3), 20, 26);
+  y = nameGrid(ctx, items, pad, y, W - 2 * pad, cols, rh, (g, x, cy, w) => {
+    setFont(ctx, 13.5, false, true);
+    const chW = ctx.measureText("m").width, max = Math.max(3, Math.floor(w / chW)), s = cap(g.name), cut = s.length > max;
+    for (let i = 0; i < Math.min(s.length, cut ? max - 1 : max); i++) {
+      const un = g.name ? g.steps[i].cnt === 0 : false;
+      T(ctx, s[i], x + i * chW, cy, { size: 13.5, mono: true, bold: un, color: g.name ? (un ? pal.unseen : pal.ink) : pal.muted });
+    }
+    if (cut) T(ctx, "…", x + (max - 1) * chW, cy, { size: 13.5, mono: true, color: pal.muted });
+  });
+  return y + pad;
+}
+
+// Step 8: back-off.
+function paintBackoff(ctx, D, P, W, H, pal) {
+  const pad = 14, narrow = H == null, M = D.M, n = P.order, K = M.K, bo = D.bo;
+  let y = pad + 8;
+  if (!bo.first) {
+    y = message(ctx, pal, n === 0
+      ? ["Order 0 has no context to shorten", "Every letter comes from the one table without a context. Raise the order."]
+      : P.prior === 0
+        ? ["With a prior of 0, backing off is never needed", "Every letter picked was seen after its context in some training name,", "so the next context was seen as well. Raise the prior."]
+        : ["None of the first 1,000 names needed to back off", "It takes an unseen letter first. Raise the prior, or change the seed."], W, narrow ? 60 : 170);
+    return y + 40;
+  }
+  const g = bo.first.g, k = bo.first.k, st = g.steps[k];
+  y += head(ctx, pal, "Name " + g.i + " is the first of this seed that has to back off, at its choice " + (k + 1), W, y);
+  y += 14;
+  const done = g.steps.slice(0, k).map(s => M.sym(s.pick)).join(""), seq = START.repeat(n) + done, ts = Math.min(26, Math.floor((W - 2 * pad) / Math.max(seq.length + 1, 8)) - 2), c0 = seq.length - n;
+  const ex = tiles(ctx, pal, seq, pad, y, ts, i => i >= n && g.steps[i - n].cnt === 0 ? "unseen" : i >= c0 ? "ctx" : "");
+  T(ctx, "?", ex + ts / 2, y + ts / 2, { size: 15, bold: true, align: "center", color: pal.dart });
+  y += ts + 14;
+  T(ctx, narrow ? "Look for a table, dropping the oldest letter" : "Look for a table, dropping the oldest letter of the context each time", pad, y + 6, { size: 12.5, bold: true, color: pal.ink });
+  y += 20;
+  const ts2 = 20;
+  for (let j = 0; j <= st.full.length - st.used.length; j++) {
+    const c = st.full.slice(j), ok = c === st.used, t = M.tabs.get(c), x0 = pad + j * (ts2 + 2);
+    if (c === "") T(ctx, "∅", pad + n * (ts2 + 2) - 12, y + ts2 / 2, { size: 13, color: pal.muted }); else tiles(ctx, pal, c, x0, y, ts2, ok ? "ctx" : "dim");
+    const tx = pad + Math.max(n, 1) * (ts2 + 2) + 10;
+    T(ctx, ok ? "✓ " + (c === "" ? "the table without a context: " : "seen ") + (t.n === 1 ? "once" : fmt(t.n) + " times") + ", so use this table" : "✗ never seen in the list", tx, y + ts2 / 2 + 0.5, { size: 12.5, bold: ok, color: ok ? pal.good : pal.unseen });
+    y += ts2 + 5;
+  }
+  y += 8;
+  const t = M.tabs.get(st.used);
+  drawBar(ctx, pal, pad, y, W - 2 * pad, 38, segsOf(M, t, P.prior, false), { counts: true, pick: st.pick, at: st.r });
+  y += 38 + 22;
+  T(ctx, "The random number " + st.u.toFixed(3) + (narrow ? " → " : " lands on ") + (st.pick === K - 1 ? "the end marker" : "“" + M.sym(st.pick) + "”") + (narrow ? "" : ", and the name goes on from there") + ".", pad, y, { size: 12, bold: true, color: pal.dart });
+  y += 22;
+  T(ctx, "The finished name:", pad, y + 10, { size: 12.5, color: pal.muted });
+  setFont(ctx, 12.5, false, false);
+  const lx = pad + ctx.measureText("The finished name:").width + 10, ts3 = Math.min(22, Math.floor((W - pad - lx) / Math.max(g.name.length, 1)) - 2);
+  tiles(ctx, pal, g.name, lx, y + 10 - ts3 / 2, ts3, i => g.steps[i].cnt === 0 ? "unseen" : g.steps[i].used.length < g.steps[i].full.length ? "pick" : "");
+  y += 30;
+  if (P.inside) {
+    const parts = bo.to.map((c, len) => c ? plural(c, "time") + " to " + (len ? plural(len, "letter") : "no context") : "").filter(Boolean).reverse();
+    y = para(ctx, pal, "Inside: of the first 1,000 names, " + fmt(bo.names) + " backed off at least once: " + parts.join(", ") + ". The model holds " + fmt([...M.tabs.keys()].filter(c => c.length === n).length) + " tables for contexts of " + plural(n, "symbol") + ", and " + fmt(M.tabs.size) + " with all the shorter ones.", pad, y, W - 2 * pad) + 4;
+  }
+  return y + pad - 6;
+}
+
+const STATUS = { ok: "", copy: "=", short: "short", long: "long", repeat: "again" };
+// Step 9: the filter.
+function paintFilter(ctx, D, P, W, H, pal) {
+  const pad = 14, narrow = H == null, L = D.L, c = D.tally;
+  let y = pad + 8;
+  const parts = [["copy", "copies", "copy"], ["short", "too short", "too short"], ["long", "too long", "too long"], ["repeat", "repeats", "repeat"]].filter(p => c[p[0]]).map(p => c[p[0]] + " " + (c[p[0]] === 1 ? p[2] : p[1]));
+  y += head(ctx, pal, c.ok + " of " + D.batch.length + " kept" + (parts.length ? (narrow ? ": " : "; thrown away: ") + parts.join(", ") : ""), W, y);
+  y += 16;
+  const cols = narrow ? 3 : 6, rh = narrow ? (P.inside ? 40 : 24) : clamp(Math.floor((H - y - 10) / 8), 28, 46), fs = narrow ? 13 : 14;
+  y = nameGrid(ctx, D.batch, pad, y, W - 2 * pad, cols, rh, (b, x, cy, w) => {
+    const ok = b.st === "ok", colour = ok ? pal.ink : b.st === "copy" ? pal.copy : pal.muted, ny = P.inside ? cy - 8 : cy;
+    const tag = P.inside || ok ? "" : STATUS[b.st];
+    setFont(ctx, 10, true, false);
+    const tagW = tag ? ctx.measureText(tag).width + 6 : 0;
+    setFont(ctx, fs, ok, true);
+    const s = fit(ctx, cap(b.g.name), w + 4 - tagW);
+    const tw = T(ctx, s, x, ny, { size: fs, mono: true, bold: ok, color: colour });
+    if (!ok) { ctx.fillStyle = colour; ctx.fillRect(x - 1, ny, tw + 2, 1.2); }
+    if (tag) T(ctx, tag, x + tw + 6, ny + 0.5, { size: tag === "=" ? 12 : 10, bold: true, mono: tag === "=", color: colour });
+    if (P.inside) {
+      let note;
+      if (b.st === "copy") note = "in the training list";
+      else if (b.st === "short") note = plural(b.g.name.length, "letter") + ", under " + P.min;
+      else if (b.st === "long") note = b.g.name.length + " letters, over " + P.max;
+      else if (b.st === "repeat") note = "came earlier in the batch";
+      else { const nr = nearest(L, b.g.name); note = nr.d + " from " + cap(nr.name); }
+      setFont(ctx, 10.5, false, false);
+      T(ctx, fit(ctx, note, w), x, cy + 10, { size: 10.5, color: ok ? pal.muted : colour });
+    }
+  });
+  return y + pad;
+}
+
+// Step 10: a batch to read, and the held-out test.
+function paintTune(ctx, D, P, W, H, pal) {
+  const pad = 14, narrow = H == null, K = D.kept;
+  let y = pad + 8;
+  y += head(ctx, pal, narrow ? "Order " + P.order + ", prior " + P.prior + ": names kept" : "Order " + P.order + ", prior " + P.prior + ", " + P.min + " to " + P.max + " letters: the first names that pass the filter", W, y);
+  y += 16;
+  const cols = narrow ? 3 : 6, rh = 22, rows = narrow ? (P.inside ? 10 : 20) : Math.floor(((P.inside ? 212 : H - 34) - y) / rh);
+  const items = K.names.slice(0, cols * rows);
+  if (!items.length) y = message(ctx, pal, ["No name passes the filter", "Widen the lengths, or lower the order."], W, y + 40) + 30;
+  else y = nameGrid(ctx, items, pad, y, W - 2 * pad, cols, rh, (g, x, cy, w) => { setFont(ctx, 13.5, false, true); T(ctx, fit(ctx, cap(g.name), w), x, cy, { size: 13.5, mono: true, color: pal.ink }); });
+  y += 6;
+  const lost = K.tried - K.c.ok;
+  y = para(ctx, pal, fmt(K.names.length) + " kept out of " + fmt(K.tried) + " generated (" + pct(lost / Math.max(K.tried, 1)) + " thrown away: " + K.c.copy + " copies, " + K.c.short + " too short, " + K.c.long + " too long, " + K.c.repeat + " repeats).", pad, y, W - 2 * pad, { size: 12 });
+  if (!P.inside) return y + pad;
+  y += 8;
+  const Hd = D.held;
+  T(ctx, narrow ? "Inside: bits per symbol on " + Hd.test.length + " held-back names" : "Inside: trained on " + Hd.nTrain + " names, tested on the " + Hd.test.length + " held back. Bits per symbol, lower is better", pad, y + 6, { size: 12, bold: true, color: pal.ink });
+  y += 18;
+  const c0 = pad + (narrow ? 62 : 90), cw = Math.min(88, (W - pad - c0) / PRIORS.length), rh2 = 19;
+  T(ctx, "prior →", c0 - 8, y + 9, { size: 11, align: "right", color: pal.muted });
+  PRIORS.forEach((p, i) => T(ctx, String(p), c0 + (i + 0.5) * cw, y + 9, { size: 11.5, bold: true, align: "center", color: pal.muted }));
+  y += rh2;
+  let lo = Infinity, hi = 0;
+  for (const row of Hd.grid) for (const v of row) if (Number.isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  Hd.grid.forEach((row, o) => {
+    T(ctx, "order " + o, c0 - 8, y + rh2 / 2, { size: 11.5, bold: true, align: "right", color: pal.muted });
+    row.forEach((v, i) => {
+      const x = c0 + i * cw, fin = Number.isFinite(v), u = fin ? 1 - (v - lo) / Math.max(hi - lo, 1e-9) : 0;
+      ctx.fillStyle = fin ? mix(pal.heat0, pal.heat, 0.08 + 0.6 * u * u) : pal.unseenFill;
+      ctx.fillRect(x + 1, y + 1, cw - 2, rh2 - 2);
+      const isBest = Hd.best && Hd.best.order === o && Hd.best.prior === PRIORS[i], isCur = o === P.order && PRIORS[i] === P.prior;
+      T(ctx, (fin ? v.toFixed(2) : "∞") + (isBest ? " ★" : ""), x + cw / 2, y + rh2 / 2 + 0.5, { size: 11.5, bold: isBest || isCur, align: "center", color: pal.ink });
+      if (isCur) { ctx.strokeStyle = pal.dart; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, cw - 2, rh2 - 2); ctx.lineWidth = 1; }
+    });
+    y += rh2;
+  });
+  const nx = c0 + PRIORS.length * cw + 16, note = "★ the best setting for this split. ∞ means a held-back name was given a chance of zero: without a prior, one unseen letter is enough. The box is the current setting.";
+  if (!narrow && W - pad - nx > 120) para(ctx, pal, note, nx, y - 6 * rh2, W - pad - nx, { size: 11.5 });
+  else y = para(ctx, pal, note, pad, y + 6, W - 2 * pad, { size: 11.5 });
+  return y + pad;
+}
+
+const PAINT = [paintList, paintCount, paintContext, paintMarkers, paintGenerate, paintOrder, paintPrior, paintBackoff, paintFilter, paintTune];
+function draw(canvas, P, o) {
+  const t0 = performance.now(), D = compute(P), pal = palette(), narrow = !!o.narrow, W = narrow ? 372 : 700;
+  const paint = (ctx, H) => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return PAINT[P.step](ctx, D, P, W, H, pal);
+  };
+  canvas.width = W; canvas.height = narrow ? 1400 : 450;
+  const height = paint(canvas.getContext("2d"), narrow ? null : 450);
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 200, 1400)); paint(canvas.getContext("2d"), null); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t0 };
+}
+// Gallery: the first names a seed gives after filtering.
+function drawMini(canvas, P) {
+  const pal = palette(), K = keptNames(P, 7, 300);
+  canvas.width = 300; canvas.height = 190;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.card; ctx.fillRect(0, 0, 300, 190);
+  if (!K.names.length) T(ctx, "No name passes the filter", 150, 95, { size: 15, align: "center", color: pal.muted });
+  K.names.forEach((g, i) => { setFont(ctx, 19, false, true); T(ctx, fit(ctx, cap(g.name), 268), 16, 22 + i * 25, { size: 19, mono: true, color: pal.ink }); });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(fill, text, o) {
+  o = o || {};
+  const li = el("li"), sw = el("span", o.ch || "", "sw");
+  sw.style.background = fill;
+  if (o.border) sw.style.border = "2px solid " + o.border;
+  if (o.ink) sw.style.color = o.ink;
+  sw.setAttribute("aria-hidden", "true");
+  li.append(sw, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box = $("side"), s = state.step, pal = palette(), P = state, L = D.L, M = D.M;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const vow = () => legendItem(pal.vow[0], "A vowel"), con = () => legendItem(pal.con[0], "A consonant"), end = () => legendItem(pal.end, "The end marker", { ch: END, ink: pal.mark });
+  const ctxI = () => legendItem(pal.card, "The context", { border: pal.accent }), pick = () => legendItem(pal.hi, "The symbol chosen", { border: pal.dart });
+  const un = () => legendItem(pal.unseenFill, "Never seen here", { border: pal.unseen }), copy = () => legendItem(pal.card, "A copy of the list", { ch: "=", ink: pal.copy });
+  if (s === S_.LIST) { if (P.inside) lg.append(vow(), con(), end()); else lg.append(legendItem(pal.card, "A training name", { ch: "A", ink: pal.ink })); }
+  else if (s === S_.COUNT) lg.append(legendItem(mix(pal.heat0, pal.heat, 1), "Seen often"), legendItem(mix(pal.heat0, pal.heat, 0.3), "Seen once"), legendItem(mix(pal.heat0, pal.heat, 0), "Never seen"), legendItem("none", "The row shown", { border: pal.dart }));
+  else if (s === S_.CONTEXT) lg.append(ctxI(), vow(), con());
+  else if (s === S_.MARKERS) lg.append(legendItem(pal.markFill, "Start marker", { ch: START, ink: pal.mark, border: pal.mark }), legendItem(pal.markFill, "End marker", { ch: END, ink: pal.mark, border: pal.mark }), ctxI(), legendItem(pal.hi, "What follows it", { border: pal.dart }));
+  else if (s === S_.GENERATE || s === S_.BACKOFF) { lg.append(ctxI(), pick(), vow(), con(), end(), legendItem(pal.dart, "The random number")); if (P.prior) lg.append(un()); }
+  else if (s === S_.ORDER) lg.append(copy(), legendItem("none", "The order chosen", { border: pal.accent }));
+  else if (s === S_.PRIOR) lg.append(vow(), con(), end(), un());
+  else if (s === S_.FILTER) lg.append(legendItem(pal.card, "Kept", { ch: "A", ink: pal.ink }), copy(), legendItem(pal.card, "Wrong length, or a repeat", { ch: "A", ink: pal.muted }));
+  else { lg.append(legendItem(pal.card, "A name that was kept", { ch: "A", ink: pal.ink })); if (P.inside) lg.append(legendItem(mix(pal.heat0, pal.heat, 0.68), "Predicts well"), legendItem(pal.unseenFill, "Chance of zero"), legendItem("none", "The current setting", { border: pal.dart })); }
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  const p = (text, cls) => box.append(el("p", text, cls || "num"));
+  const lens = L.names.map(n => n.length), letters = lens.reduce((a, b) => a + b, 0);
+  const model = "Order " + P.order + ", prior " + P.prior + ": " + (P.order ? plural([...M.tabs.keys()].filter(c => c.length === P.order).length, "context") + " of " + plural(P.order, "symbol") + " seen, and " + fmt(M.tabs.size) + " tables with all the shorter ones." : "one table, without a context.");
+  if (s === S_.LIST) {
+    p(L.name + ": " + L.names.length + " names, " + fmt(letters) + " letters, " + Math.min(...lens) + " to " + Math.max(...lens) + " letters each, " + fix1(letters / L.names.length) + " on average.");
+    p("The alphabet is the " + L.alpha.length + " letters that occur: " + L.alpha.join(" ") + ". A letter that is not in the list can never appear in a name.");
+  } else if (s === S_.COUNT) {
+    const t = D.M5.tabs.get(D.focus), total = t.n - t.c[D.M5.K - 1];
+    let pairs = 0;
+    for (const a of L.alpha) { const tt = D.M5.tabs.get(a); for (let k = 0; k < L.alpha.length; k++) if (tt.c[k]) pairs++; }
+    p("“" + D.focus + "” is followed by another letter " + plural(total, "time") + ", and ends a name " + plural(t.c[D.M5.K - 1], "time") + ".");
+    p(fmt(pairs) + " of the " + fmt(L.alpha.length * L.alpha.length) + " possible pairs of letters occur in the list; " + fmt(letters - L.names.length) + " pairs were counted in all.");
+  } else if (s === S_.CONTEXT) {
+    const r = D.stats[P.order - 1];
+    if (r) p("Order " + r.k + ": " + fmt(r.seen) + " of " + fmt(r.possible) + " possible contexts were seen, each " + fix1(r.per) + " times on average. " + pct(r.single) + " of them were followed by the same letter every time, so the generator has no choice there.");
+    else p("Order 0: one table, with the " + fmt(letters) + " letters of the list.");
+    p("Contexts here are letters only; step 4 adds the start and the end of a name.");
+  } else if (s === S_.MARKERS) {
+    p("“" + cap(D.example) + "” adds " + (D.example.length + 1) + " counts: one for each letter and one for the end marker.");
+    p(model);
+    if (P.order) p("Each count is also added to the tables of the shorter contexts, down to no context, for the back-off of step 8.");
+  } else if (s === S_.GENERATE) {
+    const g = D.g, st = g.steps[D.pos - 1];
+    let bits = 0;
+    for (const x of g.steps) bits -= Math.log2((x.cnt + P.prior) / x.total);
+    p("Choice " + D.pos + " of " + g.steps.length + ": after " + ctxLabel(st.used) + ", " + (st.pick === M.K - 1 ? "the end marker" : "“" + M.sym(st.pick) + "”") + " has " + sig(st.cnt + P.prior) + " of " + sig(st.total) + ", a chance of " + pct((st.cnt + P.prior) / st.total) + ".");
+    p("The whole name “" + cap(g.name) + "” has a chance of 1 in " + (bits < 40 ? fmt(Math.round(Math.pow(2, bits))) : "2^" + Math.round(bits)) + " (" + fix1(bits / g.steps.length) + " bits for each choice)." + (L.set.has(g.name) ? " It is a copy of a training name." : ""));
+    p(model);
+  } else if (s === S_.ORDER) {
+    p("Copies among the first 300 names: " + D.rates.map((r, o) => "order " + o + ", " + pct(r.copy)).join("; ") + ".");
+    p("Possible next symbols for each context, on average: " + D.rates.map((r, o) => "order " + o + ", " + fix1(r.choices)).join("; ") + ". Close to 1 means the generator can only follow a training name.");
+  } else if (s === S_.PRIOR) {
+    const i = PRIORS.indexOf(P.prior);
+    p("Prior " + P.prior + ": " + pct(D.rates[i].unseen) + " of the first 300 names contain a letter never seen after its context, and " + pct(D.rates[i].copy) + " are copies of the list.");
+    p("A table has " + M.K + " symbols, so a prior of " + P.prior + " adds " + sig(P.prior * M.K) + " to its total, against " + L.names.length + " counts for the start of a name and 1 for the rarest contexts.");
+  } else if (s === S_.BACKOFF) {
+    const bo = D.bo;
+    p(fmt(bo.names) + " of the first 1,000 names backed off at least once.");
+    if (bo.first) { const st = bo.first.g.steps[bo.first.k]; p("Name " + bo.first.g.i + ", choice " + (bo.first.k + 1) + ": " + ctxLabel(st.full) + " has no table, " + ctxLabel(st.used) + " has one with " + plural(M.tabs.get(st.used).n, "count") + "."); }
+    p(model);
+  } else if (s === S_.FILTER) {
+    const c = D.tally;
+    p(D.batch.length + " names generated: " + c.ok + " kept, " + c.copy + " in the training list, " + c.short + " shorter than " + P.min + " letters, " + c.long + " longer than " + P.max + ", " + c.repeat + " repeats.");
+    p("To get 100 names at this rate, generate about " + (c.ok ? fmt(Math.ceil(100 * D.batch.length / c.ok)) : "many more") + ".");
+  } else {
+    const K = D.kept, Hd = D.held;
+    p(fmt(K.names.length) + " names kept out of " + fmt(K.tried) + ". Average length " + fix1(K.avgLen) + " letters; the training names average " + fix1(letters / L.names.length) + ".");
+    p("Among the first 300 names: " + pct(D.rate.copy) + " copies, and " + pct(D.rate.unseen) + " with a letter that came from the prior.");
+    if (Hd.best) p("Held-back names: order " + Hd.best.order + " with a prior of " + Hd.best.prior + " predicts them best, at " + Hd.best.v.toFixed(2) + " bits per symbol. The current setting gives " + (Number.isFinite(Hd.grid[P.order][PRIORS.indexOf(P.prior)]) ? Hd.grid[P.order][PRIORS.indexOf(P.prior)].toFixed(2) : "a chance of zero") + ".");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce names)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.list = LIST_KEYS.includes(q.get("list")) ? q.get("list") : DEFAULTS.list;
+  state.order = Math.round(num("order", 0, MAX_ORDER));
+  const pr = parseFloat(q.get("prior"));
+  state.prior = PRIORS.includes(pr) ? pr : DEFAULTS.prior;
+  state.letter = /^[a-z]$/.test(q.get("letter") || "") ? q.get("letter") : DEFAULTS.letter;
+  state.name = Math.round(num("name", 1, 60));
+  state.pos = Math.round(num("pos", 1, CAP + 1));
+  state.min = Math.round(num("min", 1, 8));
+  state.max = Math.max(state.min, Math.round(num("max", 4, 16)));
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, list: state.list, order: state.order, prior: state.prior, letter: state.letter,
+    name: state.name, pos: state.pos, min: state.min, max: state.max, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+  for (const k of LIST_KEYS) { const o = el("option", LISTS[k].name); o.value = k; $("list").append(o); }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Everything the generator knows comes from counting letters in this list.",
+  "A darker cell is a pair of letters that was seen more often.",
+  "More letters of context hold more of the sound, and are seen less often.",
+  "Start markers give the first letter a context, and the end marker is counted like a letter.",
+  "A random number from the seed falls on the bar of counts.",
+  "Low orders make noise, and high orders copy the list.",
+  "A small number added to every count lets unseen letters in.",
+  "A context that was never seen loses its oldest letter until a table is found.",
+  "Copies of the list and names of the wrong length are dropped.",
+  "Read a batch, then change the order and the prior.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["list", "inside"], ["letter", "list"], ["order", "letter"], ["order", "inside"], ["pos", "name"], ["order", "list"], ["prior", "order"], ["prior", "order"], ["min", "max"], ["order", "prior"]];
+const CREDIT = ["RogueBasin", "Names from a high order Markov Process"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  if (!nav) return;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const c = $("ccap");
+  c.textContent = "";
+  c.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const key = [state.seed, state.list, state.order, state.prior, state.min, state.max, themeName()].join("|");
+  if (key === galleryKey) return;             // the gallery shows finished names, so the step doesn't change it
+  galleryKey = key;
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title, text] = STEPS[s], L = D.L, M = D.M;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const settings = "the list “" + L.name + "”, order " + state.order + ", prior " + state.prior;
+  let what;
+  if (s === S_.LIST) what = "The " + L.names.length + " training names of the list “" + L.name + "”, from " + cap(L.names[0]) + " to " + cap(L.names[L.names.length - 1]);
+  else if (s === S_.COUNT) what = "A grid of how often each letter follows another in the training names, with the row of the letter “" + D.focus + "” picked out";
+  else if (s === S_.CONTEXT) what = "Bars of the letters that follow each context of " + plural(state.order, "letter") + " ending in “" + D.focus + "”, and a table of how many contexts each order has seen";
+  else if (s === S_.MARKERS) what = "The training name “" + cap(D.example) + "” with start and end markers, cut into " + (D.example.length + 1) + " pairs of a context and the symbol after it";
+  else if (s === S_.GENERATE) { const st = D.g.steps[D.pos - 1]; what = "Choice " + D.pos + " of " + D.g.steps.length + " of the name “" + cap(D.g.name) + "”: the counts after " + ctxLabel(st.used) + " as a bar, and a random number that lands on " + (st.pick === M.K - 1 ? "the end marker" : "the letter “" + M.sym(st.pick) + "”"); }
+  else if (s === S_.ORDER) what = "Six columns of names from the same seed, at orders 0 to 5, with " + D.rates.map((r, o) => pct(r.copy) + " copies at order " + o).join(", ");
+  else if (s === S_.PRIOR) what = "The table of a context seen often and of one seen once, with a prior of " + state.prior + " added, and names such as " + D.batch.slice(0, 4).map(b => cap(b.g.name)).join(", ");
+  else if (s === S_.BACKOFF) what = D.bo.first ? "The name “" + cap(D.bo.first.g.name) + "” reaches the context " + ctxLabel(D.bo.first.g.steps[D.bo.first.k].full) + ", which was never seen, and backs off to " + ctxLabel(D.bo.first.g.steps[D.bo.first.k].used) : "No name of this seed needs to back off with these settings";
+  else if (s === S_.FILTER) what = D.batch.length + " generated names, " + D.tally.ok + " of them kept, such as " + D.batch.filter(b => b.st === "ok").slice(0, 4).map(b => cap(b.g.name)).join(", ");
+  else what = fmt(D.kept.names.length) + " names that passed the filter, such as " + D.kept.names.slice(0, 5).map(g => cap(g.name)).join(", ");
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ", " + settings + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => a <= state.hi && b >= state.lo;
+  $("orderLabel").hidden = state.embed && !any(S_.CONTEXT, S_.TUNE);
+  $("priorLabel").hidden = state.embed && !any(S_.GENERATE, S_.TUNE);
+  $("letterLabel").hidden = state.embed && !any(S_.COUNT, S_.CONTEXT);
+  $("nameLabel").hidden = $("posLabel").hidden = state.embed && !any(S_.GENERATE, S_.GENERATE);
+  $("minLabel").hidden = $("maxLabel").hidden = state.embed && !any(S_.FILTER, S_.TUNE);
+  $("seed").value = state.seed;
+  $("list").value = state.list;
+  $("order").value = state.order; $("orderOut").textContent = state.order; $("order").disabled = s < S_.CONTEXT;
+  $("prior").value = PRIORS.indexOf(state.prior); $("priorOut").textContent = state.prior; $("prior").disabled = s < S_.GENERATE;
+  $("letter").max = L.alpha.length; $("letter").value = L.alpha.indexOf(D.focus) + 1; $("letterOut").textContent = "“" + D.focus + "”"; $("letter").disabled = s !== S_.COUNT && s !== S_.CONTEXT;
+  const g = s === S_.GENERATE ? D.g : null;
+  $("name").value = state.name; $("nameOut").textContent = g ? state.name + ", “" + cap(g.name) + "”" : state.name; $("name").disabled = !g;
+  $("pos").max = g ? g.steps.length : CAP + 1; $("pos").value = g ? D.pos : state.pos; $("posOut").textContent = g ? D.pos + " of " + g.steps.length : ""; $("pos").disabled = !g;
+  $("min").value = state.min; $("minOut").textContent = plural(state.min, "letter"); $("min").disabled = s < S_.FILTER;
+  $("max").value = state.max; $("maxOut").textContent = state.max + " letters"; $("max").disabled = s < S_.FILTER;
+  $("inside").checked = state.inside;
+  $("budget").textContent = L.name + " · " + L.names.length + " names · " + L.alpha.length + " letters · order " + state.order + " · prior " + state.prior;
+  $("summary").textContent = "trained and drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["anchor", "beacon", "bridge", "chapel", "ferry", "ford", "harbour", "heath", "market", "meadow", "mill", "orchard", "quay", "ridge", "tower", "valley", "well"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("list").addEventListener("change", e => { state.list = LIST_KEYS.includes(e.target.value) ? e.target.value : DEFAULTS.list; update(); });
+  for (const id of ["order", "pos"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  $("name").addEventListener("input", e => { state.name = parseInt(e.target.value, 10); state.pos = CAP + 1; update(); });   // a new name is shown finished
+  $("prior").addEventListener("input", e => { state.prior = PRIORS[clamp(parseInt(e.target.value, 10), 0, PRIORS.length - 1)]; update(); });
+  $("letter").addEventListener("input", e => { const A = LISTS[state.list].alpha; state.letter = A[clamp(parseInt(e.target.value, 10) - 1, 0, A.length - 1)]; update(); });
+  $("min").addEventListener("input", e => { state.min = parseInt(e.target.value, 10); state.max = Math.max(state.max, state.min); update(); });
+  $("max").addEventListener("input", e => { state.max = parseInt(e.target.value, 10); state.min = Math.min(state.min, state.max); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to these names"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
