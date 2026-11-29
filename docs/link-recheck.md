@@ -475,7 +475,7 @@ Sources that the first content pass wanted but couldn't read, so they aren't cit
 
 | URL | What happened | Meant for |
 | --- | --- | --- |
-| https://www.reddit.com/r/proceduralgeneration/ | Reported as unsupported by Firecrawl, but that may not have been tested directly. WebFetch blocked, and the JSON endpoint answered 403 | The reading list, under communities |
+| https://www.reddit.com/r/proceduralgeneration/ | **Firecrawl's scrape doesn't support Reddit**, tested on 2026-11-29: www.reddit.com, old.reddit.com and a sorted listing (`/top/?t=all`) all answered "not supported", while a control request to example.com failed only for lack of credits, so the refusal doesn't depend on credits. WebFetch is blocked and the JSON endpoint answered 403. **Still to test once credits are back:** (1) `firecrawl_search` with `site:reddit.com proceduralgeneration`, to see whether search returns the community page and its description; (2) the Alexandria provider `scrapecreators`, capability `reddit/subreddit-posts` (options `subreddit`, `sort`, `timeframe`; 2 credits a call), to read the top posts. Record which one works here | The reading list, under communities |
 | jorisdormans.nl/pdf/dormans2010_AdventuresInLevelDesign.pdf (as reported; check the exact address) | 403, also for its Internet Archive copy. The ACM page of the same paper is cited, but only its abstract was read | Dungeons: the full text of Dormans' missions-and-spaces paper |
 | Danesh, the expressive-range tool | Its site answered 503, and its README doesn't describe the claims needed | Taxonomy: a tool for "How to check" |
 | Sebastian Lague's procedural terrain video playlist | Its content couldn't be checked | Reading list, terrain |
