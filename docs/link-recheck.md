@@ -6,6 +6,8 @@ On 2026-11-28 the Firecrawl credits ran out during the first content pass, and t
 
 **To work through this list:** fetch each link with Firecrawl and read it. Confirm it still supports every place it's cited ([SOURCES.md](../SOURCES.md) lists where), then set its `verified` date in [sources.csv](../sources.csv) and delete its row here. If it doesn't hold, fix or replace the entry, following the [`reverify-sources`](../.claude/skills/reverify-sources/SKILL.md) skill. Remove a host from the exclusions in [lychee.toml](../lychee.toml) only once automated checks of it work again.
 
+**Reddit:** Firecrawl's scrape refuses reddit.com, and curl and WebFetch are blocked too. Read a Reddit post with the Alexandria provider `scrapecreators`, capability `reddit/post-comments` (the post's address; it returns the post and its comments, with a cursor for more), and a subreddit with `reddit/subreddit-posts`. A `firecrawl_search` with `site:reddit.com` shows only titles and short excerpts, which is enough to see that a page exists and when a subreddit was created. Tested on 2026-11-29: r/proceduralgeneration was verified this way (created on 26 August 2011, about 25 new posts in 40 hours).
+
 ## Blocked for automated requests
 
 These sites answer scripted requests with a bot check, so CI's link checks skip them (`exclude` in [lychee.toml](../lychee.toml)).
@@ -1282,7 +1284,6 @@ Sources that the first content pass wanted but couldn't read, so they aren't cit
 
 | URL | What happened | Meant for |
 | --- | --- | --- |
-| https://www.reddit.com/r/proceduralgeneration/ | **Firecrawl's scrape doesn't support Reddit**, tested on 2026-11-29: www.reddit.com, old.reddit.com and a sorted listing (`/top/?t=all`) all answered "not supported", while a control request to example.com failed only for lack of credits, so the refusal doesn't depend on credits. WebFetch is blocked and the JSON endpoint answered 403. **Still to test once credits are back:** (1) `firecrawl_search` with `site:reddit.com proceduralgeneration`, to see whether search returns the community page and its description; (2) the Alexandria provider `scrapecreators`, capability `reddit/subreddit-posts` (options `subreddit`, `sort`, `timeframe`; 2 credits a call), to read the top posts. Record which one works here | The reading list, under communities |
 | jorisdormans.nl/pdf/dormans2010_AdventuresInLevelDesign.pdf (as reported; check the exact address) | 403, also for its Internet Archive copy. The ACM page of the same paper is cited, but only its abstract was read | Dungeons: the full text of Dormans' missions-and-spaces paper |
 | Danesh, the expressive-range tool | Its site answered 503, and its README doesn't describe the claims needed | Taxonomy: a tool for "How to check" |
 | Sebastian Lague's procedural terrain video playlist | Its content couldn't be checked | Reading list, terrain |

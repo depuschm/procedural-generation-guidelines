@@ -1065,7 +1065,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [pyribs documentation (stable, v0.12)](https://docs.pyribs.org/en/stable/) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [pyribs, a Python library for quality diversity optimisation](https://pyribs.org/) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [Python documentation, random.choices](https://docs.python.org/3/library/random.html#random.choices) | [specific/items](specific/items/README.md) | 2026-11-29 |
-| 5 | [r/proceduralgeneration](https://www.reddit.com/r/proceduralgeneration/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 5 | [r/proceduralgeneration](https://www.reddit.com/r/proceduralgeneration/) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 5 | [Re-Logic, Behind the scenes of Journey's End - A Q&A with the Programmers and Artists of Terraria](https://forums.terraria.org/index.php?threads/behind-the-scenes-of-journeys-end-a-q-a-with-the-programmers-and-artists-of-terraria.102130/) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 5 | [RealmEye wiki, Maps of the Realm](https://www.realmeye.com/wiki/maps-of-the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [RealmEye wiki, The Realm](https://www.realmeye.com/wiki/the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
