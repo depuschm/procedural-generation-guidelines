@@ -18,6 +18,15 @@ Every source and every rule has a **score from 1 to 10**, and lists are sorted b
 
 Every rule also has a **stable ID**, such as `SEED-1`, so reviews, design records and pull requests can cite it. [RULES.md](RULES.md) lists all rules by ID.
 
+## Start here
+
+The site has grown large, so here are a few ways in. Each page links to its sources and to the next pages.
+
+- **New to procedural generation:** read the [taxonomy](general/taxonomy.md) for the map of the field, then [randomness and seeds](general/randomness.md) and [noise](general/noise.md). Then pick a technique such as [cellular automata](general/cellular-automata.md), and see it at work in one of the [examples](examples/README.md).
+- **Building a world:** [terrain](specific/terrain/README.md), [caves](specific/caves/README.md), [simulation](general/simulation.md) for erosion, rain and rivers, [vegetation](specific/vegetation/README.md), then [cities, roads and buildings](specific/cities/README.md). [Minecraft](examples/minecraft/README.md) and [Dwarf Fortress](examples/dwarf-fortress/README.md) show two very different worlds.
+- **Building levels:** [dungeons and levels](specific/dungeons/README.md), [constraint solving](general/constraint-solving.md), [items and loot](specific/items/README.md), then [quests](specific/quests/README.md). [Spelunky](examples/spelunky/README.md), [The Binding of Isaac](examples/the-binding-of-isaac/README.md) and [Diablo](examples/diablo/README.md) show how games combine them.
+- **Want to play first:** try [a world from one function](demos/terrain-pipeline.html), [Wave Function Collapse](demos/wave-function-collapse.html), [a world where every pixel falls](demos/falling-sand.html), [an organic grid of quads](demos/townscaper-grid.html) and [a galaxy from three numbers](demos/galaxy-from-seed.html). The [demos](demos/README.md) list has all of them.
+
 ## Structure
 
 ```
