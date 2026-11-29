@@ -23,7 +23,19 @@ Random puzzles are usually bad puzzles. Taylor and Parberry found that completel
 
 **Making a puzzle that can be solved.** There are four broad ways. *Backwards from the solution*: start from a solved state and make moves in reverse; every state you reach can be solved by making those moves forwards. Tatham's Pegs works this way, and Taylor and Parberry's Sokoban generator searches backwards for the state farthest from the solved one ([Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation), [Taylor and Parberry](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf)). *Generate and test with a solver*: make a random puzzle, or a full solution with all its clues, and run a solver on it; then keep the puzzle, throw it away, tweak the part where the solver got stuck, or remove clues for as long as the solver still succeeds ([Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation)). *Declare and solve*: describe the puzzle, its solution and the properties they must have as a logic program, and let an answer set solver find puzzles that satisfy all of them ([Smith and Mateas](https://adamsmith.as/papers/tciaig-asp4pcg.pdf), [Smith, Butler and Popović](https://adamsmith.as/papers/fdg2013_shortcuts.pdf)). *Search the whole space*: enumerate every position, or search with simulated play, and keep the hardest ([Fogleman, Solving Rush Hour](https://www.michaelfogleman.com/rush/), [Kartal, Sohre and Guy](https://ojs.aaai.org/index.php/AIIDE/article/view/12859)).
 
+<div class="demo" data-demo="box-puzzles" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: box puzzles made by pulling the boxes away from the goals, steps 1 to 8](../../demos/box-puzzles.html#step=5&steps=1-8)
+
+</div>
+
 **Making it the right difficulty.** What is hard for a computer and hard for a person differ: some small Sokoban puzzles that a computer solves at once by brute force take people hours ([Jarušek and Pelánek](https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf)). Tatham's Sudoku generator grades a puzzle by the hardest kind of reasoning it needs ([Tatham, Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html)). Pelánek models how people solve, step by step, and finds that difficulty comes both from how hard each step is and from how the steps depend on each other ([Pelánek, Sudoku](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf)). Nikoli, a Japanese puzzle publisher, still makes its Sudoku by hand and argues that a generated puzzle can have one hard step at the start and nothing interesting after it ([Nikoli, Why hand made](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/)).
+
+<div class="demo" data-demo="box-puzzles" data-step="9" data-steps="9-10" markdown>
+
+[Interactive demo: play a generated level, then sort a set by difficulty, steps 9 to 10](../../demos/box-puzzles.html#step=9&steps=9-10)
+
+</div>
 
 ## Techniques
 

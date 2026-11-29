@@ -21,7 +21,19 @@ Generated audio comes in two kinds that are often mixed up. Paul Weir, audio dir
 
 **Sound effects.** sfxr made a sound from about twenty numbers: a waveform (square, sawtooth, sine or noise), an envelope of attack, sustain, punch and decay, a start frequency with a slide, vibrato, a pitch jump, a repeat, a flanger and two filters. Each preset button, such as pickup, laser, explosion or jump, draws these numbers from ranges that suit that kind of sound, and a mutate function nudges them a little ([jsfxr source](https://github.com/chr15m/jsfxr/blob/master/sfxr.js), [sfxr](https://www.drpetter.se/project_sfxr.html)). Its successors keep the idea: jsfxr runs in the browser and exports sounds as data ([jsfxr](https://github.com/chr15m/jsfxr)), and bfxr2 has 23 synthesisers, from footsteps to creature calls, with presets that take a seed ([bfxr2](https://github.com/increpare/bfxr2), [bfxr2, library](https://github.com/increpare/bfxr2/blob/main/lib/README.md)). Middleware such as FMOD adds variation at playback instead: a playlist of recordings, random changes to pitch and volume, and sounds scattered in space and time ([FMOD, Authoring events](https://www.fmod.com/docs/2.03/studio/authoring-events.html)).
 
+<div class="demo" data-demo="sound-effects" data-step="4" data-steps="1-5" markdown>
+
+[Interactive demo: sound effects from a few numbers, steps 1 to 5](../../demos/sound-effects.html#step=4&steps=1-5)
+
+</div>
+
 **Music.** Brian Eno contrasted classical music, which specifies a piece in advance, with generative music, which specifies rules and lets them make the piece ([Eno, Generative Music](https://inmotionmagazine.com/eno1.html)). Games add a second demand: the music has to follow the game. Luo and Reiss call a system that writes notes from scratch generative and one that rearranges composed fragments transformational, and say it can change the music horizontally, in time, or vertically, in layers that play together ([Luo and Reiss](https://arxiv.org/abs/2512.12834)). Spore's music was written as scripts in a customised version of Pure Data that chose samples and notes by chance under musical rules, with different scripts for each stage of the game ([GameSpy report](https://moredarkthanshark.org/eno_int_gspy-feb08.html)). No Man's Sky's Pulse plays "instruments", sets of variations of one recorded sound, with rules for how often, at what pitch and where each can play, and switches them by the soundscape: planet, space, wanted or map ([Weir, A Sound Effect](https://www.asoundeffect.com/no-mans-sky-sound-procedural-audio/)). Mini Metro turns the player's network itself into the score ([Vreeland, Designing Sound](https://designingsound.org/2016/02/18/the-programmed-music-of-mini-metro-interview-with-rich-vreeland-disasterpeace/)).
+
+<div class="demo" data-demo="sound-effects" data-step="6" data-steps="6-8" markdown>
+
+[Interactive demo: notes kept in a scale, and a melody that follows the mood, steps 6 to 8](../../demos/sound-effects.html#step=6&steps=6-8)
+
+</div>
 
 ## Techniques
 

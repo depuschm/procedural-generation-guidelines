@@ -132,6 +132,10 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [Loot, one roll at a time](demos/loot-tables.html) | Roll drop tables, set the item level, roll the rarity, pick affixes one per group, roll their values and name the item, then kill a monster a thousand times |
 | [Legs that find their own steps](demos/procedural-walk.html) | Reach a target with FABRIK, plant feet that step when they're too far from home, let legs take turns, and walk a creature made from the seed over rough ground |
 | [A galaxy from three numbers](demos/galaxy-from-seed.html) | Twist three numbers into a galaxy of 256 named star systems, read each one's properties from its bits, and rotate the bits for the next galaxy |
+| [Trees that grow into empty space](demos/space-colonization.html) | Scatter points in a crown, let the nearest branches grow towards them, give the branches their thickness, and let trees compete for space |
+| [Box puzzles that can always be solved](demos/box-puzzles.html) | Build a room, pull the boxes away from their goals, keep the hardest start, then play it and sort a set by difficulty |
+| [Two ways to make a texture](demos/textures.html) | Compute marble from noise, make it tile without a seam, then grow a texture pixel by pixel from an example |
+| [Sound from a few numbers](demos/sound-effects.html) | Shape a sound with a waveform, an envelope and a slide, draw sound effects from presets, then keep random notes in a scale |
 
 [demos/README.md](demos/README.md) describes the demo contract that every demo follows.
 

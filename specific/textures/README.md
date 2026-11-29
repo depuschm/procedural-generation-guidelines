@@ -23,9 +23,27 @@ Scope: images that a generator makes for surfaces and characters: textures compu
 
 A procedural texture is a function. Perlin's 1985 system ran the same short program at every pixel, and built marble, fire and clouds from noise, turbulence and a few maths functions of the point being shaded ([Perlin, 1985](https://doi.org/10.1145/325165.325247)). Because the function takes a 3D point, an object can be textured as if it were carved from a solid block of material, with no 2D mapping. The same idea drives node-based tools today: a Substance graph chains generators and filters into images that aren't tied to one resolution, with one seed and a tiling mode for the whole graph ([Substance 3D Designer, Substance graphs](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/substance-compositing-graphs), [Graph parameters](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/graph-parameters)). Farbrausch's tools stored such graphs as compact operator data, and in their 96 KB first-person shooter .kkrieger everything is generated from one data file when the program starts ([Giesen, Metaprogramming for madmen](https://fgiesen.wordpress.com/2012/04/08/metaprogramming-for-madmen/)).
 
+<div class="demo" data-demo="textures" data-step="3" data-steps="1-3" markdown>
+
+[Interactive demo: noise, turbulence and marble, steps 1 to 3](../../demos/textures.html#step=3&steps=1-3)
+
+</div>
+
 Synthesis from an example works the other way round: it takes a picture and makes more of it. Efros and Leung grow the output one pixel at a time from matching neighbourhoods in the example ([Efros and Leung, 1999](https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html)); image quilting copies whole patches and cuts the seams between them ([Efros and Freeman, 2001](https://people.eecs.berkeley.edu/~efros/research/quilting.html)); the overlapping model of WFC allows only patterns that occur in the example ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)). The survey by Wei and others sums up the trade-off: a procedural texture is a small function that needs little memory and runs only where the surface is visible, but it's hard to make it match a given look, which is exactly what synthesis from an example does well ([Wei et al., 2009](https://diglib.eg.org/items/95f4e964-c6cb-4fd0-9b72-ca150a0b249c)).
 
+<div class="demo" data-demo="textures" data-step="8" data-steps="6-10" markdown>
+
+[Interactive demo: texture synthesis from an example, steps 6 to 10](../../demos/textures.html#step=8&steps=6-10)
+
+</div>
+
 Textures that cover large areas must tile, and then they must hide that they repeat. Noise tiles when its lattice wraps around at a whole number of cells ([Gustavson and McEwan, 2022](https://jcgt.org/published/0011/01/02/paper.pdf)). A tiling texture can then be shifted and mirrored at random in each tile and blended at the borders ([Quilez, Texture repetition](https://iquilezles.org/articles/texturerepetition/)), or cut into Wang tiles whose edges match in many combinations ([Cohen et al., 2003](https://graphics.uni-konstanz.de/publikationen/Cohen2003WangTilesImage/index.html)); the [herringbone Wang tiles demo](../../demos/herringbone-wang-tiles.html) shows the same idea for level tiles.
+
+<div class="demo" data-demo="textures" data-step="5" data-steps="4-5" markdown>
+
+[Interactive demo: a texture that tiles without a seam, steps 4 to 5](../../demos/textures.html#step=5&steps=4-5)
+
+</div>
 
 Pixel sprites are small enough to generate cell by cell. Dave Bollinger's method, as ported to JavaScript, starts from a hand-made mask that marks each cell as always empty, always outline, or a random choice, fills the random cells, mirrors the result and draws an outline around the body ([zfedoran, pixel-sprite-generator](https://github.com/zfedoran/pixel-sprite-generator)). Sprator instead runs a cellular automaton on 4 × 8 cells of noise, then mirrors and outlines it ([Sprator](https://github.com/yurkth/sprator)).
 
