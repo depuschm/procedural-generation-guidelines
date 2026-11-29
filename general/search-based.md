@@ -19,6 +19,12 @@ A search-based generator has three parts: a search algorithm, a representation o
 
 The representation, or genotype, is what the search changes, and a genotype-to-phenotype mapping turns it into the actual content, the phenotype. A maze can be encoded directly as its grid of cells, more indirectly as a list of walls, as reusable patterns and where they go, as a list of desired properties such as the number of rooms, or most indirectly as a random seed. Direct encodings can reach every possible maze and have high locality: a small change to the genotype makes a small change to the maze and to its score. But a 100 × 100 grid is a vector of 10,000 values, more than many search algorithms handle well. A seed has one dimension and no locality, so any search over seeds does no better than random sampling ([Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf), [PCG book, chapter 2](https://www.pcgbook.com/chapter02.pdf)). An indirect mapping is a content generator in its own right; Togelius et al.'s StarCraft maps, for example, are about 100 real numbers, some read as base and resource positions and others as the parameters of a turtle-graphics procedure that draws walls and rocks ([PCG book, chapter 2](https://www.pcgbook.com/chapter02.pdf)).
 
+<div class="demo" data-demo="map-elites" data-step="5" data-steps="1-6" markdown>
+
+[Interactive demo: a level made by evolutionary search, steps 1 to 6](../demos/map-elites.html#step=5&steps=1-6)
+
+</div>
+
 There are three classes of evaluation function ([Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf), [PCG book, chapter 2](https://www.pcgbook.com/chapter02.pdf)):
 
 | Class | How it scores content | Cost and limits | Source |
@@ -30,6 +36,12 @@ There are three classes of evaluation function ([Togelius et al., 2011](https://
 Search costs time, and how much is hard to predict. No general proof says such algorithms converge, so there is no guaranteed completion time and no guarantee of a good enough result. The time depends mostly on the evaluation function, and examples in the survey range from under a second to days. That makes search better suited to offline generation, although a whole game can be built on online search when the content it generates is optional ([Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf)); see [`TAX-1`](taxonomy.md#TAX-1) and [`TAX-3`](taxonomy.md#TAX-3).
 
 A standard search returns one best solution. MAP-Elites instead returns a map of good solutions across dimensions of variation that the user chooses, such as the size and cost of a design. Each dimension is cut into ranges, which makes a grid of cells. The algorithm starts from random solutions, then repeatedly picks a solution from a random filled cell, mutates it, evaluates it, and puts it in the cell its features belong to if that cell is empty or holds a worse solution. It stops after a set time or amount of computation, or when enough cells are filled ([Mouret and Clune, 2015](https://arxiv.org/abs/1504.04909)). For content, the map shows during the search which kinds of content the generator can make well, the same question that expressive range analysis ([`TAX-7`](taxonomy.md#TAX-7)) answers after it ([Gravina et al., 2019](https://arxiv.org/abs/1907.04053)). Constrained MAP-Elites keeps a feasible and an infeasible population in every cell, so that content that breaks a hard constraint, such as an unplayable level, still helps the search without competing with playable content ([Khalifa et al., 2018](https://arxiv.org/abs/1806.04718), [Gravina et al., 2019](https://arxiv.org/abs/1907.04053)).
+
+<div class="demo" data-demo="map-elites" data-step="11" data-steps="7-12" markdown>
+
+[Interactive demo: MAP-Elites, the best level of every kind, steps 7 to 12](../demos/map-elites.html#step=11&steps=7-12)
+
+</div>
 
 ## Techniques
 
