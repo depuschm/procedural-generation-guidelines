@@ -1,6 +1,6 @@
 # Examples
 
-How real games generate their content. Each page describes one game's generator step by step, names the evidence for every claim (the developers' own words, official data, a wiki, an analysis, or only observation) and the version it applies to, and links the techniques it uses. Example pages describe and don't prescribe: the rules they illustrate are in the [general](../general/README.md) and [content-type](../specific/README.md) guidelines.
+How real games generate their content. Each page describes one game's generator step by step, names the evidence for every claim (the developers' own words, official data, a wiki, an analysis, or only observation) and the version it applies to, and links the techniques it uses. Example pages describe and don't prescribe: the rules they illustrate are in the [general](../general/README.md) and [content-type](../specific/README.md) guidelines. [Families of games](families.md) shows which games descend from which, and what each changed in generation, as one tree.
 
 ## Examples
 

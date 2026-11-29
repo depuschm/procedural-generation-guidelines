@@ -15,7 +15,9 @@ The data is examples/lineage.csv, one row per game (or generator):
   family    the family it belongs to, such as "rogue"
 
 A page shows a family's table between the markers <!-- lineage:FAMILY --> and <!-- /lineage:FAMILY -->.
-The table is generated: edit the CSV, then run this script.
+The page of all families (examples/families.md) shows the whole tree as a Mermaid diagram between
+<!-- lineage-tree --> and <!-- /lineage-tree -->, and a table of the families between <!-- lineage-families -->
+and <!-- /lineage-families -->. All of them are generated: edit the CSV, then run this script.
 
 Usage:
   python3 scripts/lineage.py check   Verify the data and that every table is up to date (used by CI).
@@ -32,6 +34,8 @@ DATA = ROOT / "examples" / "lineage.csv"
 FIELDS = ["id", "game", "year", "parents", "relation", "changed", "evidence", "sources", "page", "family"]
 LINK = re.compile(r"\[[^\]]+\]\((https?://[^)\s]+)\)")
 MARKERS = re.compile(r"(<!-- lineage:([a-z0-9-]+) -->\n)(.*?)(<!-- /lineage:\2 -->)", re.S)
+TREE = re.compile(r"(<!-- lineage-tree -->\n)(.*?)(<!-- /lineage-tree -->)", re.S)
+FAMILIES = re.compile(r"(<!-- lineage-families -->\n)(.*?)(<!-- /lineage-families -->)", re.S)
 
 
 def load():
@@ -86,10 +90,65 @@ def table(rows, family, page):
     return "\n".join(lines) + "\n"
 
 
+def family_names(rows):
+    """The families in order of their first year, each named after its first game."""
+    names = {}
+    for row in sorted(rows, key=lambda r: (r["year"], r["game"])):
+        if row["family"] not in names:
+            names[row["family"]] = row["game"]
+    return names
+
+
+def node(game_id):
+    return "g_" + re.sub(r"[^a-z0-9]", "_", game_id)
+
+
+def tree(rows):
+    """The whole tree as a Mermaid flowchart: one box per family, an arrow from each game to its descendants."""
+    lines = ["```mermaid", "flowchart LR"]
+    for family, first in family_names(rows).items():
+        lines.append(f'  subgraph f_{node(family)[2:]} ["{first}\'s family"]')
+        for row in sorted((r for r in rows if r["family"] == family), key=lambda r: (r["year"], r["game"])):
+            lines.append(f'    {node(row["id"])}["{row["game"].replace(chr(34), "#quot;")}<br/>{row["year"]}"]')
+        lines.append("  end")
+    for row in sorted(rows, key=lambda r: (r["year"], r["game"])):
+        for parent in filter(None, (p.strip() for p in row["parents"].split(";"))):
+            lines.append(f'  {node(parent)} -->|{row["relation"]}| {node(row["id"])}')
+    with_page = [node(r["id"]) for r in rows if r["page"]]
+    if with_page:
+        lines.append("  classDef page stroke-width:3px")
+        lines.append(f"  class {','.join(with_page)} page")
+    lines.append("```")
+    return "\n".join(lines) + "\n"
+
+
+def slug(heading):
+    return re.sub(r"[^\w\s-]", "", heading.lower()).strip().replace(" ", "-")
+
+
+def families_table(rows, page):
+    """A table of the families: how many games, which years, and the page that shows the family's table."""
+    shown = {}
+    for path in pages_with_tables():
+        text = path.read_text(encoding="utf-8")
+        for match in MARKERS.finditer(text):
+            headings = re.findall(r"^## (.+)$", text[:match.start()], re.M)
+            target = Path(os.path.relpath(path, (ROOT / page).parent)).as_posix()
+            shown.setdefault(match.group(2), f"[{headings[-1]}]({target}#{slug(headings[-1])})" if headings
+                             else f"[{target}]({target})")
+    lines = ["| Family | Games | Years | Table |", "| --- | --- | --- | --- |"]
+    for family, first in family_names(rows).items():
+        members = [r for r in rows if r["family"] == family]
+        years = sorted(r["year"] for r in members)
+        where = shown.get(family, "no table yet")
+        lines.append(f"| {first}'s family | {len(members)} | {years[0]} to {years[-1]} | {where} |")
+    return "\n".join(lines) + "\n"
+
+
 def pages_with_tables():
     for folder in ("examples", "general", "specific"):
         for path in sorted((ROOT / folder).rglob("*.md")):
-            if "<!-- lineage:" in path.read_text(encoding="utf-8"):
+            if "<!-- lineage" in path.read_text(encoding="utf-8"):
                 yield path
 
 
@@ -99,6 +158,8 @@ def render(rows, write):
         page = path.relative_to(ROOT).as_posix()
         text = path.read_text(encoding="utf-8")
         new = MARKERS.sub(lambda m: m.group(1) + "\n" + table(rows, m.group(2), page) + "\n" + m.group(4), text)
+        new = TREE.sub(lambda m: m.group(1) + "\n" + tree(rows) + "\n" + m.group(3), new)
+        new = FAMILIES.sub(lambda m: m.group(1) + "\n" + families_table(rows, page) + "\n" + m.group(3), new)
         if new != text:
             stale.append(page)
             if write:

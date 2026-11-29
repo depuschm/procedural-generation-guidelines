@@ -91,6 +91,7 @@ NAV_ICONS = {
     "minecraft": "lucide/cuboid",
     "terraria": "lucide/trees",
     "starbound": "lucide/earth",
+    "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",
     "spelunky": "lucide/gem",
@@ -545,6 +546,8 @@ def write_abbreviations():
 def nav_icon(staged):
     """The sidebar icon of a general topic or a platform's main page; other pages get none."""
     parts = staged.parts
+    if staged.as_posix() == "examples/families.md":
+        return NAV_ICONS.get("examples/families.md")
     if len(parts) == 2 and parts[0] == "general" and staged.name != "README.md":
         return NAV_ICONS.get(staged.as_posix(), DEFAULT_TOPIC_ICON)
     if len(parts) == 3 and parts[0] == "specific" and staged.name == "README.md":
@@ -625,7 +628,8 @@ def navigation():
         games = [Path(os.path.normpath(Path("examples") / LIST_LINK.match(line).group(2))) for line in members]
         games = [nav_entry(title(game), section(game)) for game in games if (STAGE / game).exists()]
         groups.append(f'{{ {toml_string(group)} = [{", ".join(games)}] }}' if group else ", ".join(games))
-    entries.append(f'{{ "Examples" = [{", ".join([toml_string(index.as_posix())] + groups)}] }}')
+    families = [toml_string("examples/families.md")] if (STAGE / "examples" / "families.md").exists() else []
+    entries.append(f'{{ "Examples" = [{", ".join([toml_string(index.as_posix())] + families + groups)}] }}')
     entries.append(f'{{ "Demos" = "demos/README.md" }}')
     checklists = sorted(p.relative_to(STAGE) for p in (STAGE / "checklists").glob("*.md"))
     checklists.sort(key=lambda p: (p.stem != "general", p.stem))

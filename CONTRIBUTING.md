@@ -166,7 +166,7 @@ The website turns the block into the live demo when the reader scrolls to it. A 
 
 1. Copy [`examples/_template/`](examples/_template/README.md) to `examples/<game>/`.
 2. Fill it in, and split big games into more files, such as `terrain.md` and `history.md`.
-3. If sources say what it descends from and what it changed in generation, add a row to [examples/lineage.csv](examples/lineage.csv) (the family tree of games: what each game changed, not whether it improved) and run `python3 scripts/lineage.py fix`, which regenerates the family tables on the pages.
+3. If sources say what it descends from and what it changed in generation, add a row to [examples/lineage.csv](examples/lineage.csv) (the family tree of games: what each game changed, not whether it improved) and run `python3 scripts/lineage.py fix`, which regenerates the family tables on the pages and the tree on [Families of games](examples/families.md).
 4. Add it to [examples/README.md](examples/README.md) under its genre, using the genres its Wikipedia article lists (add a genre heading only when no existing one fits; something that isn't a game, such as a tool, goes under "Tools and other media"), and to the table in the root [README.md](README.md), and to the "Used in" tables of the techniques it uses.
 
 ## 7. Checks

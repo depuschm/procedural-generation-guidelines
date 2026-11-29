@@ -87,7 +87,7 @@ The demo below rebuilds the technique of steps 1 to 5, 7 and 12 with its own see
 
 ## Elite's family
 
-Elite's sequels kept its idea of a universe generated rather than stored, and each changed how it is made. The table follows them, and the clone Oolite, with what each changed in generation and a source for each claim. It is generated from the [families of games data](../lineage.csv).
+Elite's sequels kept its idea of a universe generated rather than stored, and each changed how it is made. The table follows them, and the clone Oolite, with what each changed in generation and a source for each claim. It is generated from the [families of games data](../lineage.csv), and [Families of games](../families.md) shows it with the other families as one tree.
 
 <!-- lineage:elite -->
 

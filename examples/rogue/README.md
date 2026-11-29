@@ -71,7 +71,7 @@ So, in Rogue 5.4.4, the grid of nine cells, the 26 monsters and their order, the
 
 ## Rogue's descendants
 
-Rogue has many descendants, and each changed something in how levels are generated: it added a step, dropped one, or used a different algorithm. This table describes those changes, not whether they were improvements, and every row names its evidence and source. It is generated from [lineage.csv](../lineage.csv); edit that file and run `python3 scripts/lineage.py fix`. Only links that a source supports are listed, so the family is incomplete.
+Rogue has many descendants, and each changed something in how levels are generated: it added a step, dropped one, or used a different algorithm. This table describes those changes, not whether they were improvements, and every row names its evidence and source. It is generated from [lineage.csv](../lineage.csv); edit that file and run `python3 scripts/lineage.py fix`. Only links that a source supports are listed, so the family is incomplete. [Families of games](../families.md) shows this family and the others as one tree.
 
 <!-- lineage:rogue -->
 
