@@ -363,10 +363,8 @@ def sections(text):
     return found
 
 
-def example_groups(text):
-    """[(group, list lines)] under "## Examples" in examples/README.md: one per "###" genre heading,
-    or a single unnamed group when the index has no headings."""
-    part = text.split("\n## Examples\n", 1)[1].split("\n## ", 1)[0]
+def heading_groups(part):
+    """[(group, list lines)]: one per "###" heading of an index, or a single unnamed group when it has none."""
     groups = [("", [])]
     for line in part.split("\n"):
         if line.startswith("### "):
@@ -374,6 +372,11 @@ def example_groups(text):
         elif LIST_LINK.match(line):
             groups[-1][1].append(line)
     return [group for group in groups if group[1]]
+
+
+def example_groups(text):
+    """[(group, list lines)] under "## Examples" in examples/README.md: one per "###" genre heading."""
+    return heading_groups(text.split("\n## Examples\n", 1)[1].split("\n## ", 1)[0])
 
 
 def areas():
@@ -617,10 +620,14 @@ def nav_entry(label, pages):
 def navigation():
     entries = [f'{{ "Home" = "index.md" }}']
     entries.append(nav_entry("General", section(Path("general/README.md"))))
+    # Content types: one sub-group per layer of the Hendrikx pyramid, the "###" headings of specific/README.md.
     index = Path("specific/README.md")
-    folders = [nav_entry(title(folder), section(folder)) for folder in ordered_links(index)
-               if folder.name == "README.md" and folder.parent.parts[:1] == ("specific",) and folder != index]
-    entries.append(f'{{ "Content types" = [{", ".join([toml_string(index.as_posix())] + folders)}] }}')
+    layers = []
+    for group, members in heading_groups((STAGE / index).read_text(encoding="utf-8")):
+        folders = [Path(os.path.normpath(Path("specific") / LIST_LINK.match(line).group(2))) for line in members]
+        folders = [nav_entry(title(folder), section(folder)) for folder in folders if (STAGE / folder).exists()]
+        layers.append(f'{{ {toml_string(group)} = [{", ".join(folders)}] }}' if group else ", ".join(folders))
+    entries.append(f'{{ "Content types" = [{", ".join([toml_string(index.as_posix())] + layers)}] }}')
     # Examples: one sub-group per genre heading of examples/README.md.
     index = Path("examples/README.md")
     groups = []
