@@ -5,7 +5,8 @@
 //   3. a different seed gives a different result,
 //   4. embedded (embed=1) it hides the full-only parts, links to the full demo, posts its height,
 //      and limits the step buttons to the `steps` range,
-//   5. it doesn't scroll sideways on a 390-pixel-wide phone.
+//   5. it doesn't scroll sideways on a 390-pixel-wide phone,
+//   6. on the full page, the Auto / Light / Dark switch stays at the top right, however long the title.
 // Usage: npm test [-- name ...]   (needs `npm ci`; in CI also `npx playwright install chromium`)
 
 import { chromium } from "playwright";
@@ -120,9 +121,24 @@ for (const demo of demos) {
     const search = await page.evaluate(() => location.search);
     if (search !== "?from=%2Fpage%2F%23demo-1") fail(demo, `changing the state dropped the query string (now "${search}")`);
 
+    // The theme switch sits at the top right of the full page: at the header's right edge, and not
+    // below the start of the title, even when a long title needs more than one line.
+    const switchPlace = () => page.evaluate(() => {
+      const button = document.querySelector("[data-theme-btn]"), title = document.querySelector("header h1");
+      if (!button || !title) return null;
+      const group = button.parentElement.getBoundingClientRect(), header = title.closest("header").getBoundingClientRect();
+      return { right: header.right - group.right, below: group.top - title.getBoundingClientRect().top };
+    });
+    for (const width of [1024, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await open(page, demo, "seed=test");
+      const place = await switchPlace();
+      if (!place) fail(demo, "the full page has no theme switch ([data-theme-btn]) or no header title");
+      else if (place.right > 2 || place.below > 2)
+        fail(demo, `at ${width} px wide, the theme switch isn't at the top right (${Math.round(place.right)} px from the right edge, ${Math.round(place.below)} px below the title)`);
+    }
+
     // Phone width: no sideways scrolling.
-    await page.setViewportSize({ width: 390, height: 844 });
-    await open(page, demo, "seed=test");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (overflow > 1) fail(demo, `at 390 px wide, the page scrolls sideways by ${overflow} px`);
   } catch (error) {

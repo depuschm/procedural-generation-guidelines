@@ -84,7 +84,7 @@ After every render, set `window.pggDemo = { steps: <number of steps>, step: <cur
 
 - One idea per step, with a plain-English explanation of one to four sentences.
 - A way to "show the inside": the field, queue or state that drives the current step.
-- Light and dark mode, with a three-way **Auto / Light / Dark** switch at the top right of the full page: Auto follows the system and writes nothing, Light and Dark write `theme` to the address, and the canvas palette follows the switch as well as the page. The switch is full-page only (`data-full-only`), because embedded demos take the theme from the website. Labelled controls, `aria-pressed` on step buttons, arrow keys to change step, and no horizontal scrolling at 390 pixels wide.
+- Light and dark mode, with a three-way **Auto / Light / Dark** switch at the top right of the full page, which stays there however long the title is (a long title wraps beside it, and on a phone the switch sits above the title) *(tested)*: Auto follows the system and writes nothing, Light and Dark write `theme` to the address, and the canvas palette follows the switch as well as the page. The switch is full-page only (`data-full-only`), because embedded demos take the theme from the website. Labelled controls, `aria-pressed` on step buttons, arrow keys to change step, and no horizontal scrolling at 390 pixels wide.
 - Keep a full render fast. Show how long it took where cost is part of the lesson.
 
 ## Embedding
