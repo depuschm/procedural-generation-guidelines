@@ -13,6 +13,10 @@ The content types cover the game space layer of the [Hendrikx pyramid](../genera
 - **Content types** stay grouped by the layer of the pyramid they belong to ([specific/README.md](../specific/README.md)). Check the layer against the Hendrikx survey when you add one. Procedural animation, for example, probably belongs with game bits, next to behaviour.
 - **Examples** stay grouped by genre ([examples/README.md](../examples/README.md)), whatever they generate. Their one-line description says what that is, such as animation or music. Something that isn't a game, such as a tool or a film's pipeline, goes in a "Tools and other media" group, which doesn't exist yet.
 
+## Next: families of games
+
+A game often has many descendants, and each one improves or adds something to how content is generated. Show these lines of descent as tables: each game, the year, what it descends from, what it added to generation, and a source for that claim. Start with Rogue's descendants on the [Rogue](../examples/rogue/README.md) page, then other families where sources say what was borrowed, for example Elite to Frontier, Elite Dangerous and No Man's Sky. Only claim that one game took something from another when a source says so.
+
 ## Later: experiments
 
 Once there are many more demos, the project will add **experiments**: new work that combines the demos and what the guidelines describe into something new, and larger, more complete demos, such as a whole world made of terrain, caves, rivers, vegetation and towns together. There's no date yet.
