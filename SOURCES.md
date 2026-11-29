@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-699 sources.
+712 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -160,6 +160,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Caves of Qud Wiki, Sultan histories](https://wiki.cavesofqud.com/wiki/Sultan_histories) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Choy et al., Rigblocks: Player-Deformable Objects (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 7 | [Chris Wilson, Dev Diary: Balancing Path of Exile (Grinding Gear Games, 2011)](https://www.pathofexile.com/forum/view-thread/55099) | [specific/items](specific/items/README.md) | 2026-11-29 |
+| 7 | [Chucklefish, October 27th – Caves (Starbound dev blog, 2014)](https://playstarbound.com/october-27th-caves/) | [examples/starbound](examples/starbound/README.md), [general/noise](general/noise.md), [specific/caves](specific/caves/README.md) | 2026-11-29 |
 | 7 | [Cole Jefferies, Shadows of Doubt DevBlog 13: Creating Procedural Interiors (2019)](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Compton, Grieve, Goldman, Quigley, Stratton, Todd and Willmott, Creating Spherical Worlds (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds.pdf) | [examples/spore](examples/spore/README.md), [general/agents](general/agents.md), [specific/terrain](specific/terrain/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Cordonnier et al., Large Scale Terrain Generation from Tectonic Uplift and Fluvial Erosion (Eurographics 2016)](https://www.cs.purdue.edu/homes/bbenes/papers/Cordonier16CGF.pdf) | [general/simulation](general/simulation.md) | 2026-11-28 |
@@ -333,6 +334,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Todd et al., GAVEL: Generating Games Via Evolution and Language Models (2024)](https://arxiv.org/abs/2407.09388) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Togelius and Schmidhuber, An Experiment in Automatic Game Design (2008)](https://julian.togelius.com/Togelius2008An.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Togelius, Nelson and Liapis, Characteristics of Generatable Games (2014)](https://www.kmjn.org/publications/Generatable_PCG14.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 7 | [Tom Coxon, Quest Friends Forever (Starbound dev blog, 2016)](https://playstarbound.com/quest-friends-forever/) | [examples/starbound](examples/starbound/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [Treanor, Blackford, Mateas and Bogost, Game-O-Matic: Generating Videogames that Represent Ideas (2012)](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Tyler Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Umoria 5.7.15, src/dungeon_generate.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/dungeon_generate.cpp) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -410,6 +412,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Caves of Qud Wiki, World map](https://wiki.cavesofqud.com/wiki/World_map) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Caves of Qud Wiki, Zone tier](https://wiki.cavesofqud.com/wiki/Zone_tier) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Choy et al., Rigblocks (slides)](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 6 | [Chucklefish, Hark, a Stable Update! v. Upbeat Giraffe (2015)](https://playstarbound.com/hark-a-stable-update-v-upbeat-giraffe/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 6 | [Chucklefish, Stable Pleased Giraffe is here (2015)](https://playstarbound.com/stable-pleased-giraffe-is-here/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 6 | [Chucklefish, Tiled example mission (Starbounder, Modding:Tiled/Example Mission, 2015)](https://starbounder.org/Modding:Tiled/Example_Mission) | [examples/starbound](examples/starbound/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
+| 6 | [Chucklefish, Tiled guide (Starbounder, Modding:Tiled, 2015)](https://starbounder.org/Modding:Tiled) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 6 | [Compton et al., Creating Spherical Worlds (slides)](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [Condor, original Diablo pitch document (1994, published by David Brevik 2016)](https://www.graybeardgames.com/download/diablo_pitch.pdf) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part II (authors' manuscript)](https://research.gold.ac.uk/18949/1/COM-Cook2016b.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
@@ -453,6 +459,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Fabian Giesen, Metaprogramming for madmen (2012)](https://fgiesen.wordpress.com/2012/04/08/metaprogramming-for-madmen/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [FastNoiseLite](https://github.com/Auburn/FastNoiseLite) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [FastNoiseLite, Documentation (wiki)](https://github.com/Auburn/FastNoiseLite/wiki/Documentation) | [general/noise](general/noise.md) | 2026-11-28 |
+| 6 | [Finn Brice, Dungeon Generation (Starbound dev blog, 2012)](https://playstarbound.com/dungeon-generation/) | [examples/starbound](examples/starbound/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
+| 6 | [Finn Brice, Final Approach to 1.0 (Starbound dev blog, 2016)](https://playstarbound.com/final-approach-to-1-0/) | [examples/starbound](examples/starbound/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Florian Himsl, Binding of Isaac Explained! Doors and Room Transitions. (video)](https://www.youtube.com/watch?v=C_a_aOPlsRs) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 6 | [ForgottenArbiter, Correlated Randomness in Slay the Spire (2020)](https://forgottenarbiter.github.io/Correlated-Randomness/) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 6 | [Game Developer, How Slay the Spire's devs use data to balance their roguelike deck-builder (2018)](https://www.gamedeveloper.com/design/how-i-slay-the-spire-i-s-devs-use-data-to-balance-their-roguelike-deck-builder) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -677,7 +685,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [SpeedTree Modeler documentation, Generators](https://docs.speedtree.com/doku.php?id=generators) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 6 | [SpeedTree Modeler documentation, Real-time modeling tips](https://docs.speedtree.com/doku.php?id=real-time_modeling_tips) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 6 | [spelunky.fyi, Overlunky documentation (Spelunky 2 scripting API)](https://spelunky-fyi.github.io/overlunky/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 6 | [Starbounder, Biome](https://starbounder.org/Biome) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 6 | [Starbounder, Layer](https://starbounder.org/Layer) | [examples/starbound](examples/starbound/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
+| 6 | [Starbounder, Planets](https://starbounder.org/Planets) | [examples/starbound](examples/starbound/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
+| 6 | [Starbounder, Stars](https://starbounder.org/Stars) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 6 | [Stefan Gustavson, webgl-noise](https://github.com/stegu/webgl-noise) | [general/noise](general/noise.md) | 2026-11-28 |
+| 6 | [Steve Haske, 'Starbound' Offers a Totally Different Kind of Space Adventure (Inverse, 2016)](https://www.inverse.com/article/19751-starbound-developer-interview-finn-brice) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.1.1, dungeon.cc (Linley Henzell and others, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/dungeon.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.1.1, maps.cc (Linley Henzell and others, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/maps.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.34.1, abyss.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
@@ -743,7 +756,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-577 sources.
+614 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -767,6 +780,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Angband Releases: 3.5.0 (official site)](https://rephial.org/release/3.5.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband Releases: 4.0.0 (official site)](https://rephial.org/release/4.0.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband Releases: 4.1.1 (official site)](https://rephial.org/release/4.1.1) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Armagon, July 17th – The challenges of making a microdungeon (Starbound dev blog, 2014)](https://playstarbound.com/july-17th-the-challenges-of-making-a-microdungeon/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Bad North (official site)](https://www.badnorth.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Basement Renovator (room editor for The Binding of Isaac)](https://github.com/Basement-Renovator/basement-renovator) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Bay 12 Games, Development log 2007](https://www.bay12games.com/dwarves/dev_2007.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
@@ -805,6 +819,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Caves of Qud Wiki, Version history/2024](https://wiki.cavesofqud.com/wiki/Version_history/2024) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [ChipTone (SFB Games, itch.io)](https://sfbgames.itch.io/chiptone) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [ChrisMiuchiz, CWSDK, modding SDK for the Cube World release (GitHub)](https://github.com/coremaze/CWSDK) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 5 | [Chucklefish, [STABLE] Glad Giraffe is here! (2015)](https://playstarbound.com/stable-glad-giraffe-is-here/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Chucklefish, August 26th – Biomic Enhancement (Starbound dev blog, 2014)](https://playstarbound.com/august-26th-biomic-enhancement/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Chucklefish, Starbound 1.2 – Vault Update (2016)](https://playstarbound.com/starbound-vault-update/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Chucklefish, Starbound 1.3 – Spacefarer Update (2017)](https://playstarbound.com/spacefarer-update/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Chunkbase, Seed Map](https://www.chunkbase.com/apps/seed-map) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 5 | [Cook, A Vision for Continuous Automated Game Design (2017)](https://cdn.aaai.org/ojs/12967/12967-52-16484-1-2-20201228.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Cook, Puck: A Slow and Personal Automated Game Designer (AIIDE 2022, abstract page)](https://ojs.aaai.org/index.php/AIIDE/article/view/21968) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
@@ -842,6 +860,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [FastNoise2](https://github.com/Auburn/FastNoise2) | [general/density-functions](general/density-functions.md), [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Fehr and Courant, fast-wfc](https://github.com/math-fehr/fast-wfc) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 5 | [FFmpeg filters documentation, ebur128](https://ffmpeg.org/ffmpeg-filters.html#ebur128) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [Finn Brice, Experimental changes (Starbound dev blog, 2016)](https://playstarbound.com/experimental-changes/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [ForgottenArbiter, Is Every Game of Slay the Spire Winnable? (2020)](https://forgottenarbiter.github.io/Is-Every-Seed-Winnable/) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [ForgottenArbiter, SeedSearch (Slay the Spire seed-search mod)](https://github.com/ForgottenArbiter/SeedSearch) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Freehold Games, Caves of Qud press kit](https://cavesofqud.com/press-kit/) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -1062,6 +1081,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [SpaceEngine (official site)](https://spaceengine.org/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [SpeedTree Modeler documentation, Level of Detail](https://docs.speedtree.com/doku.php?id=lod) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [spelunky.fyi, Overlunky game data: room templates (Spelunky 2)](https://spelunky-fyi.github.io/overlunky/game_data/room_templates.txt) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 5 | [Starbounder, Difficulty](https://starbounder.org/Difficulty) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Starbounder, Dungeons](https://starbounder.org/Dungeons) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Starbounder, Monster](https://starbounder.org/Monster) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Starbounder, Navigation: Coordinates](https://starbounder.org/Navigation#Coordinates) | [examples/starbound](examples/starbound/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
+| 5 | [Starbounder, Navigation: World Generation](https://starbounder.org/Navigation#World_Generation) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Starbounder, Version history](https://starbounder.org/Version_history) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Starbounder, Weapons](https://starbounder.org/Weapons) | [examples/starbound](examples/starbound/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Steam, Caves of Qud (store page)](https://store.steampowered.com/app/333640/Caves_of_Qud/) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Steam, Cube World (store page)](https://store.steampowered.com/app/1128000/Cube_World/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Steam, Noita (store page)](https://store.steampowered.com/app/881100/Noita/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
@@ -1128,6 +1154,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Spelunky](https://en.wikipedia.org/wiki/Spelunky) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Spelunky 2](https://en.wikipedia.org/wiki/Spelunky_2) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Spore (2008 video game)](https://en.wikipedia.org/wiki/Spore_%282008_video_game%29) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Starbound](https://en.wikipedia.org/wiki/Starbound) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, The Binding of Isaac (video game)](https://en.wikipedia.org/wiki/The_Binding_of_Isaac_%28video_game%29) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, The Binding of Isaac: Rebirth](https://en.wikipedia.org/wiki/The_Binding_of_Isaac:_Rebirth) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Unexplored](https://en.wikipedia.org/wiki/Unexplored) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
@@ -1179,6 +1206,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Caves of Qud Wiki, Modding: Histographicnomicon](https://wiki.cavesofqud.com/wiki/Modding:Histographicnomicon) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Module talk: NameGenerator](https://wiki.cavesofqud.com/wiki/Module_talk:NameGenerator) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Random Name (query page)](https://wiki.cavesofqud.com/wiki/Special:RunQuery/Random_Name) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 4 | [Chucklefish (GeorgeV), Navigating the stars (Starbound dev blog, 2013)](https://playstarbound.com/navigating-the-stars/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Chucklefish (mollygos), How to retrieve your home planet! (Starbound dev blog, 2015)](https://playstarbound.com/how-to-retrieve-your-home-planet/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Chucklefish, Starbound 1.0 is out now! (2016)](https://playstarbound.com/starbound-release/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Chucklefish, Starbound 1.1 changelog (2016)](https://playstarbound.com/starbound-1-1-changelog/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Chucklefish, Starbound 1.4 Bounty Hunter Update (2019)](https://playstarbound.com/starbound-1-4-bounty-hunter-update/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Chucklefish, v. Enraged Koala patch notes (2014)](https://playstarbound.com/v-enraged-koala-patch-notes/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Cube World Wiki, Artifacts](https://cubeworld.fandom.com/wiki/Artifacts) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Cube World Wiki, Landscape](https://cubeworld.fandom.com/wiki/Landscape) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [cuwo, tgen.pyx (zone data wrapper)](https://github.com/matpow2/cuwo/blob/master/cuwo/tgen.pyx) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -1193,6 +1226,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Esri, Esri Acquires 3D Software Company Procedural (2011)](https://www.esri.com/news/releases/11-3qtr/esri-acquires-3d-software-company-procedural.html) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 4 | [Esri, seedian shape attribute (CityEngine)](https://doc.arcgis.com/en/cityengine/latest/cga/cga-seedian-attribute.htm) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 4 | [EtG Modding Guide, Making the flow](https://mtgmodders.gitbook.io/etg-modding-guide/making-a-floor/making-the-flow) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
+| 4 | [Finn Brice, Biomes (Starbound dev blog, 2012)](https://playstarbound.com/biomes/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Finn Brice, Part parameters (Starbound dev blog, 2014)](https://playstarbound.com/part-parameters/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Finn Brice, Procedurally generated guns, pewpew (Starbound dev blog, 2012)](https://playstarbound.com/procedurally-generated-guns-pewpew/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Game Developer, 7 design lessons from the history of Diablo (Holly Green, 2023)](https://www.gamedeveloper.com/design/7-design-lessons-from-the-history-of-diablo) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 4 | [Game Developer, Building Enter the Gungeon's dungeon-climbing spin-off Exit the Gungeon (2020)](https://www.gamedeveloper.com/design/building-i-enter-the-gungeon-i-s-dungeon-climbing-spin-off-i-exit-the-gungeon-i-) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Game Developer, Video: A postmortem look at the making of Spelunky HD (2017)](https://www.gamedeveloper.com/design/video-a-postmortem-look-at-the-making-of-i-spelunky-i-hd) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -1256,6 +1292,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Patryk Ferenc, cyclic-dungeon-generation-model](https://github.com/patrykferenc/cyclic-dungeon-generation-model) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [PC Gamer, Diablo 3: Reaper of Souls loot system designed to 'cut the legs out from the auction house' (2013)](https://www.pcgamer.com/diablo-3-reaper-of-souls-loot-system-designed-to-cut-the-legs-out-from-the-auction-house/) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [PC Gamer, Spelunky custom seed utility lets you generate and repeat your own set of levels (2014)](https://www.pcgamer.com/spelunky-custom-seed-utility-lets-you-generate-and-repeat-your-own-set-of-levels/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 4 | [PC Gamer, Starbound: an ambitious 2D sandbox game set in a procedurally generated infinite universe (2013)](https://www.pcgamer.com/starbound-an-ambitious-2d-sandbox-game-set-in-a-procedurallygenerated-infinite-universe/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [PCG Workshop, call for papers (held with FDG)](https://www.pcgworkshop.com/cfp.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 4 | [Puck on itch.io](https://gamesbypuck.itch.io/puck) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Angband](https://www.roguebasin.com/index.php/Angband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -1279,6 +1316,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Shacknews, A Post-release Spore Interview (2008)](https://www.shacknews.com/article/54609/a-post-release-spore-interview) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Slay the Spire Wiki, Patch Notes](https://slaythespire.wiki.gg/wiki/Patch_Notes) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Spore Community, Spore Creation PNG Decoder (Python)](https://github.com/Spore-Community/PNG-Decoder-Python) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Starbounder, Modding: Biomes](https://starbounder.org/Modding:Biomes) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Starbounder, Modding: Lua celestial table](https://starbounder.org/Modding:Lua/Tables/Celestial) | [examples/starbound](examples/starbound/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
+| 4 | [Starbounder, Save](https://starbounder.org/Save) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Starbounder, Sectors](https://starbounder.org/Sectors) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Starbounder, Terraforming](https://starbounder.org/Terraforming) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Starbounder, Tiy](https://starbounder.org/Tiy) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Steam, Spelunky 2 (store page)](https://store.steampowered.com/app/418530/Spelunky_2/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Tangaria, Angband variants table](https://tangaria.com/variants/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -1290,6 +1333,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Umoria 5.7.15, src/dungeon.h (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/dungeon.h) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Wes Fenlon, Unexplored weaves personal roguelike stories with clever random generation (PC Gamer, 2017)](https://www.pcgamer.com/unexplored-weaves-personal-roguelike-stories-with-clever-random-generation/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Brogue](https://en.wikipedia.org/wiki/Brogue_%28video_game%29) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Chucklefish](https://en.wikipedia.org/wiki/Chucklefish) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Development of Spore](https://en.wikipedia.org/wiki/Development_of_Spore) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Elite Dangerous](https://en.wikipedia.org/wiki/Elite_Dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, FreeCell](https://en.wikipedia.org/wiki/FreeCell) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -1312,8 +1356,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Zach and Tarn Adams, Dwarf Fortress Design Inspirations (Roguelike Celebration 2016)](https://www.youtube.com/watch?v=ZMRsScwdPcE) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 3 | [Brogue Wiki, History of Brogue](https://brogue.fandom.com/wiki/History_of_Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Brogue Wiki, Sunday Seed Contest](https://brogue.fandom.com/wiki/Sunday_Seed_Contest) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 3 | [Chucklefish (mollygos), 7th July – Trippy Terrains (Starbound dev blog, 2015)](https://playstarbound.com/7th-july-trippy-terrains/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 3 | [Chucklefish, How the beta is going to work (2013)](https://playstarbound.com/how-the-beta-is-going-to-work/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 3 | [Chucklefish, October 21st – Terrain Generation (Starbound dev blog, 2014)](https://playstarbound.com/october-21st-terrain-generation/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 3 | [Chucklefish, Starbound now available on Xbox Series X\|S and Xbox One (2024)](https://playstarbound.com/starbound-now-available-on-xbox-series-xs-xbox-one/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Cube World Wiki, Realm](https://cubeworld.fandom.com/wiki/Realm) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [devtrackers.gg, Cube World dev tracker (copies of Wollay's posts)](https://devtrackers.gg/cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 3 | [Finn Brice, Forest Biome (Starbound dev blog, 2012)](https://playstarbound.com/forest-biome/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [RogueBasin, Brogue CE](https://www.roguebasin.com/index.php/Brogue_Community_Edition) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -1323,4 +1372,5 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [RogueBasin, Sangband](https://www.roguebasin.com/index.php/Sangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, UnBrogue](https://www.roguebasin.com/index.php/UnBrogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Shaun Prescott, Cube World video offers glimpse of how questing will work (PC Gamer, 2014)](https://www.pcgamer.com/cube-world-video-offers-glimpse-of-how-questing-will-work/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 3 | [Tom Senior, Terraria has received its last update (PC Gamer, 2012)](https://www.pcgamer.com/terraria-has-received-its-last-update-we-have-decided-that-it-is-time-to-move-on-says-dev/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Wollay, Xbox controller menus (2026)](https://wollay.com/blog/xbox-controller-menus/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |

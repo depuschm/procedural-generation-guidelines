@@ -35,6 +35,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 
 - [Minecraft](minecraft/README.md) (sandbox, survival): infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed from 2009 to today.
 - [Terraria](terraria/README.md) (action-adventure, sandbox): a finite side-view world built by a long, ordered list of generation passes.
+- [Starbound](starbound/README.md) (action-adventure, sandbox): a universe of wrapping side-view planets addressed by coordinates, caves from noise with one job each, hand-made dungeon parts and quests planned backwards from a goal.
 - [No Man's Sky](no-mans-sky/README.md) (action-adventure, survival): a universe from one seed, with planets generated on demand from noise and voxels, and how updates regenerated it.
 
 ### Simulation

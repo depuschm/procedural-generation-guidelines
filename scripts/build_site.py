@@ -90,6 +90,7 @@ NAV_ICONS = {
     "game-design": "lucide/dices",
     "minecraft": "lucide/cuboid",
     "terraria": "lucide/trees",
+    "starbound": "lucide/earth",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",
     "spelunky": "lucide/gem",

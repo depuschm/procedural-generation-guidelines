@@ -104,6 +104,7 @@ Determinism also has to survive new compilers, new platforms and new versions of
 | [Slay the Spire](../examples/slay-the-spire/README.md) | Starts several of its random generators in the same state from the run's seed, so their results are linked and can be predicted from one another (Analysis) | [ForgottenArbiter, Correlated Randomness](https://forgottenarbiter.github.io/Correlated-Randomness/) |
 | [Cogmind](../examples/cogmind/README.md) | Derives a seed for every map from one world seed when the world is created, because maps are generated only when the player arrives and players visit them in different orders (Developer, 2017) | [Ge, Working with Seeds](https://www.gridsagegames.com/blog/2017/05/working-seeds/) |
 | [Angband](../examples/angband/README.md) | Uses the WELL1024a generator for most of the game's randomness (Developer, source code of 4.2.6) | [Angband 4.2.6, z-rand.c](https://github.com/angband/angband/blob/4.2.6/src/z-rand.c) |
+| [Starbound](../examples/starbound/README.md) | A star system's X and Y coordinates, with a planet's orbit number, work as the seed, so the same coordinates give the same planet in every game; players share coordinates rather than seeds, and scripts can read a 64-bit seed for each planet (Wiki, 1.4) | [Starbounder, Navigation: Coordinates](https://starbounder.org/Navigation#Coordinates), [Starbounder, Lua celestial table](https://starbounder.org/Modding:Lua/Tables/Celestial) |
 
 ## Tutorials and further reading
 

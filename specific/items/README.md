@@ -100,6 +100,7 @@ Drop tables and item pools decide what appears at all. Minecraft's loot tables a
 | Hearthstone | Publishes the average chance of each rarity per pack, guarantees a card of each rarer kind after a set number of packs without one, and gives no duplicates until a rarity is complete (Official data) | [Blizzard Support, Hearthstone Shop](https://us.support.blizzard.com/en/help/article/32545) |
 | Galactic Arms Race | Evolves particle weapons with cgNEAT from the weapons that players preferred, while they play (Developer, 2009); see [search-based generation](../../general/search-based.md#used-in) | [Hastings, Guha and Stanley, AIIDE 2009](https://ojs.aaai.org/index.php/AIIDE/article/view/12345) |
 | Diablo III, Loot 2.0 | "Smart drop" items are tuned to the player's character, as part of a free update before Reaper of Souls (press interview with the developers, 2013, before release) | [PC Gamer, Reaper of Souls loot system](https://www.pcgamer.com/diablo-3-reaper-of-souls-loot-system-designed-to-cut-the-legs-out-from-the-auction-house/) |
+| [Starbound](../../examples/starbound/README.md) | A generated weapon takes the tier of the planet where it is found; its rarity sets its damage type and the pools its special abilities come from, and legendary weapons are hand-made uniques (Wiki, 1.4) | [Starbounder, Weapons](https://starbounder.org/Weapons) |
 
 ## Tutorials and further reading
 
