@@ -199,7 +199,7 @@
 
   <div class="note" data-full-only>
     <strong>Why is frame N always the same picture?</strong> Nothing here reads a clock. Time is the frame number, and one frame is always one sixtieth of a second,
-    however fast your screen is. The solver starts every frame from the pose of the frame before, and a foot remembers where it stands, so the page can't jump straight to frame N:
+    however fast your screen is. A foot remembers where it stands, a body where it was, and the solver of step 3 the pose of the frame before, so the page can't jump straight to frame N:
     it runs the same rules again from frame 0, which takes about a millisecond. All the randomness, in the terrain, the creature and the path of the target, comes from the seed.
     The same address therefore gives the same pose, on every machine.
   </div>
@@ -226,14 +226,15 @@
       Where the sources differ, and what is simplified. Everything is a side view in two dimensions; the paper and the tutorial work in three.
       The paper calls the stage that starts at the tip "forward reaching" and the one that starts at the base "backward reaching"; this page calls them "from the tip" and "from the base".
       Joint limits: the paper limits a ball-and-socket joint to an irregular cone and also limits its twist. In two dimensions that becomes a range of angles between a bone and the one before it, the first bone being measured against the body, and there is no twist. The limits are applied in both stages, as in the paper.
-      With limits, this page always iterates instead of taking the paper's straight-line shortcut for an unreachable target, and it stops when the tip is within 0.3 pixels of the target, when the tip moved less than that in an iteration, or after 12 iterations. The tolerance and the 12 are this demo's.
+      The paper starts each solve from the previous pose. With limits that gets stuck here: a knee held at its smallest bend that "wants" to fold the other way is turned back by the same amount on every pass. So a chain with limits starts each frame from its resting zigzag, folded more the nearer the target is (each bend is 4 × (1 − distance ÷ length) radians, kept between 0.25 and 2.2) and turned as a whole towards the target. That is this demo's fix, and it makes a leg's pose depend only on where its hip and foot are. Chains without limits start from the previous pose, as in the paper.
+      With limits, a target that is out of reach gets that starting pose at its straightest, where the paper lays the chain out as a straight line. The loop stops when the tip is within 0.3 pixels of the target, when the tip moved less than 0.05 pixels in an iteration, or after 12 iterations; those numbers are this demo's. Every solve begins with one extra pass from the base, because the hip has moved since the last frame.
       The tutorial uses a ready-made two-bone solver with a pole target for the elbow direction; here every leg is solved with FABRIK and its limits do the pole target's job.
     </p>
     <p>
       Stepping: the tutorial raises the middle of the step by half the step's length and says the number is arbitrary; here it is 30%. Its feet don't touch a real floor; here both ends of a step are put on the ground, as in the student project, but the curve between them isn't checked against the ground, so a foot can clip a bump.
       The tutorial's overshoot grows with the distance from home because of how its vectors are multiplied; here the end point is always the same distance past home (1.9 times the step distance, in the direction of travel). The tutorial also turns the foot to its home rotation; here a foot simply lies along the ground.
       The tutorial's gecko has four legs in two diagonal pairs. For other numbers of legs this page puts every other leg in the same group, which is its own generalisation.
-      A swing lasts 22 frames whatever the speed, so at high speed the legs can't keep up and stretch: the tutorial notes the same about one pair hogging the loop.
+      A swing lasts 16 frames whatever the speed, so at high speed the legs can't keep up and stretch: the tutorial notes the same about one pair hogging the loop.
     </p>
     <p>
       Body: the student project fits the body's rotation to the average ground normal. In a side view that is the slope of a line fitted through the feet, and this page also takes the body's height from that line, which is its own choice, because the sources that could be read don't say how they set the height.
@@ -333,18 +334,37 @@ function stretch(p, d, base, t) {
     p[i + 1] = { x: (1 - k) * p[i].x + k * t.x, y: (1 - k) * p[i].y + k * t.y };
   }
 }
-const TOL = 0.3, MAX_ITER = 12;
-function fabrik(p, d, base, t, lim, ref) {
+const TOL = 0.3, STALL = 0.05, MAX_ITER = 12;
+// A starting pose that is already bent the preferred way: the chain's resting zigzag (only the signs of
+// `rest` matter after the first angle), folded more the nearer the target is, and turned as a whole so
+// that its tip points at the target. It is a rough guess; the iterations do the exact work.
+function aimed(base, d, rest, t, total) {
+  const fold = clamp(4 * (1 - dist(base, t) / total), 0.25, 2.2);
+  const r = rest.map((a, i) => (i ? Math.sign(a) * fold : a));
+  const q = forward({ x: 0, y: 0 }, d, r), tip = q[q.length - 1];
+  r[0] += Math.atan2(t.y - base.y, t.x - base.x) - Math.atan2(tip.y, tip.x);
+  return { p: forward(base, d, r), straight: fold === 0.25 && dist(base, t) >= Math.hypot(tip.x, tip.y) };
+}
+// Solve in place. Without `rest` the chain starts from the pose it has, which is the last frame's.
+function fabrik(p, d, base, t, lim, ref, rest) {
   const n = p.length, total = d.reduce((a, b) => a + b, 0);
   if (!lim && dist(base, t) > total) { stretch(p, d, base, t); return { iters: 0, reachable: false, err: dist(p[n - 1], t) }; }
   let iters = 0;
+  if (rest) {
+    const start = aimed(base, d, rest, t, total);
+    start.p.forEach((q, i) => { p[i] = q; });
+    if (start.straight) {                                    // out of reach: as straight as the joints allow, pointing at the target
+      stageFromBase(p, d, base, lim, ref);
+      return { iters: 0, reachable: false, err: dist(p[n - 1], t) };
+    }
+  }
   stageFromBase(p, d, base, lim, ref);                       // the base may have moved since the last frame
   while (dist(p[n - 1], t) > TOL && iters < MAX_ITER) {
     const before = p[n - 1];
     stageFromTip(p, d, t, lim);
     stageFromBase(p, d, base, lim, ref);
     iters++;
-    if (dist(before, p[n - 1]) < TOL) break;                 // no longer getting closer
+    if (dist(before, p[n - 1]) < STALL) break;               // no longer getting closer
   }
   const err = dist(p[n - 1], t);
   return { iters, reachable: err <= TOL * 2, err };
@@ -372,6 +392,21 @@ function bends(p, ref) {                                     // the angle of eve
 const S = { BONES: 0, FABRIK: 1, TRACK: 2, LIMITS: 3, FOOT: 4, TURNS: 5, TERRAIN: 6, CREATURE: 7 };
 const FRAMES = [{ max: 600, def: 45 }, { max: 600, def: 70 }, { max: 600, def: 130 }, { max: 600, def: 150 }, { max: 900, def: 52 }, { max: 900, def: 100 }, { max: 900, def: 200 }, { max: 900, def: 200 }];
 const VW = 720, VH = 420, TRACE = 110;
+function defaultFrame(step, seed) {                         // steps 2 to 4 open on a frame that shows their point
+  if (step === S.LIMITS) {                                  // the leg without limits has been bent the wrong way for a while
+    const sc = chainScene({ seed, step });
+    while (sc.frame < 560) {
+      advance(sc);
+      const a = sc.views[0], b = sc.views[1];
+      if (sc.frame >= 60 && a.wrongRun >= 25 && a.res.err < 1 && b.res.err < 1) return sc.frame;
+    }
+    return FRAMES[step].def;
+  }
+  if (step !== S.FABRIK && step !== S.TRACK) return FRAMES[step].def;
+  const A = armSetup(seed);
+  for (let f = FRAMES[step].def; f < 600; f += 5) { const k = dist(A.base, armTarget(A, f)) / A.total; if (k > 0.5 && k < 0.82) return f; }
+  return FRAMES[step].def;
+}
 
 function armSetup(seed) {
   const r = stream(seed, "arm");
@@ -381,7 +416,7 @@ function armSetup(seed) {
     d, sg, base: { x: 360, y: 374 }, total: d.reduce((a, b) => a + b, 0),
     rest: [-Math.PI / 2 + 0.3 * sg, -0.75 * sg, 0.95 * sg, -0.7 * sg],
     ax: r.range(235, 262), ay: r.range(118, 138), wx: TAU / r.range(380, 520), wy: TAU / r.range(230, 330), px: r.range(0, TAU), py: r.range(0, TAU),
-    fk: [0, 1, 2, 3].map(i => ({ amp: i === 0 ? 0.5 : r.range(0.7, 1.05), w: TAU / r.range(110, 260), ph: r.range(0, TAU) })),
+    fk: [0, 1, 2, 3].map(i => ({ amp: i === 0 ? 0.75 : r.range(0.7, 1.05), w: TAU / r.range(70, 170), ph: r.range(0, TAU) })),
   };
 }
 const armTarget = (A, f) => ({ x: 360 + A.ax * Math.sin(A.wx * f + A.px), y: 212 + A.ay * Math.sin(A.wy * f + A.py) });
@@ -396,7 +431,7 @@ function legSetup(seed) {                                    // step 4: a leg of
     ax: r.range(105, 125), ay: r.range(88, 100), wx: TAU / r.range(250, 330), wy: TAU / r.range(150, 200), px: r.range(0, TAU), py: r.range(0, TAU),
   };
 }
-const legTarget = (L, hip, f) => ({ x: hip.x + L.ax * Math.sin(L.wx * f + L.px), y: hip.y + 152 + L.ay * Math.sin(L.wy * f + L.py) });
+const legTarget = (L, hip, f) => ({ x: hip.x + 0.85 * L.ax * Math.sin(L.wx * f + L.px), y: hip.y + 165 + 0.7 * L.ay * Math.sin(L.wy * f + L.py) });
 
 function chainScene(P) {
   const s = P.step, sc = { kind: "chain", step: s, frame: 0, seed: P.seed };
@@ -421,10 +456,12 @@ function chainSolve(sc, first) {
     const L = sc.L;
     for (const v of sc.views) {
       v.t = legTarget(L, v.hip, f);
-      v.res = fabrik(v.p, L.d, v.hip, v.t, v.limited ? L.lim : null, Math.PI / 2);
+      v.res = fabrik(v.p, L.d, v.hip, v.t, v.limited ? L.lim : null, Math.PI / 2, v.limited ? L.rest : null);
       const b = bends(v.p, Math.PI / 2);
       v.bend = b;
-      if (!first && (b[1] * L.s < 0 || b[2] * L.s > 0)) v.wrong++;
+      const wrong = !first && (b[1] * L.s < 0 || b[2] * L.s > 0);
+      if (wrong) v.wrong++;
+      v.wrongRun = wrong ? (v.wrongRun || 0) + 1 : 0;
       v.trace.push(v.p[3]); if (v.trace.length > TRACE) v.trace.shift();
     }
     return;
@@ -460,7 +497,7 @@ function chainSolve(sc, first) {
 // ---------------------------------------------------------------------------
 // Steps 5 to 8: a creature that walks. The ground is y = ground(x), and up is negative y.
 // ---------------------------------------------------------------------------
-const SWING = 22, OVERSHOOT = 1.9, LIFT = 0.3, FOLLOW = 0.15;   // frames per step; end point past home; height of the step; smoothing of the body
+const SWING = 16, OVERSHOOT = 1.9, LIFT = 0.3, FOLLOW = 0.15;   // frames per step; end point past home; height of the step; smoothing of the body
 function standardCreature(seed) {
   const r = stream(seed, "standard"), L = 104, f = r.range(0.47, 0.55);
   return { pairs: 2, bones: 2, L, d: [L * f, L * (1 - f)], ride: 0.66 * L, hipX: [-50, 50], knee: [1, -1], len: 138, thick: 27, head: 15, tail: 30, hue: 205, far: 7, std: true };
@@ -482,7 +519,7 @@ function seededCreature(seed) {
 }
 function terrain(seed, flat) {
   if (flat) return () => 0;
-  const r = stream(seed, "terrain"), w = [[26, 520], [10, 210], [3, 80]].map(([a, l]) => ({ a: a * r.range(0.75, 1.15), k: TAU / (l * r.range(0.85, 1.2)), ph: r.range(0, TAU) }));
+  const r = stream(seed, "terrain"), w = [[20, 520], [7, 210], [2, 80]].map(([a, l]) => ({ a: a * r.range(0.75, 1.15), k: TAU / (l * r.range(0.85, 1.2)), ph: r.range(0, TAU) }));
   return x => w[0].a * Math.sin(w[0].k * x + w[0].ph) + w[1].a * Math.sin(w[1].k * x + w[1].ph) + w[2].a * Math.sin(w[2].k * x + w[2].ph);
 }
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // cubic, in and out
@@ -509,9 +546,9 @@ function walkScene(P) {
   }
   place(W);
   for (const g of W.legs) {
-    const a0 = Math.PI / 2 + W.pitch - 0.5 * g.kn, rest = [a0];
-    for (let j = 1; j < c.bones; j++) rest.push((j % 2 ? 1.1 : -1.1) * g.kn);
-    g.p = forward(g.hip, g.d, rest);
+    g.rest = [Math.PI / 2 - 0.5 * g.kn];                    // the leg's resting shape: bent the way its knees go
+    for (let j = 1; j < c.bones; j++) g.rest.push((j % 2 ? 1.1 : -1.1) * g.kn);
+    g.p = forward(g.hip, g.d, g.rest);
   }
   solveLegs(W);
   return W;
@@ -535,7 +572,7 @@ function follow(W, k) {
   // Least squares, damped a little so that feet that stand close together don't tip the body.
   const m = (n * sxy - sx * sy) / (n * sxx - sx * sx + n * n * 300), c = (sy - m * sx) / n;
   W.fit = { m, c };
-  const tilt = clamp(Math.atan(m), -0.45, 0.45) * (W.c.pairs === 1 ? 0.4 : 1), height = m * W.bx + c - W.c.ride;
+  const tilt = clamp(Math.atan(m), -0.35, 0.35) * (W.c.pairs === 1 ? 0.4 : 1), height = m * W.bx + c - W.c.ride;
   W.targetBy = height; W.targetPitch = tilt;
   W.by += (height - W.by) * k; W.pitch += (tilt - W.pitch) * k;
 }
@@ -552,7 +589,7 @@ function tryMove(W, g) {
 function solveLegs(W) {
   let worst = 0;
   for (const g of W.legs) {
-    const r = fabrik(g.p, g.d, g.hip, g.foot, g.lim, Math.PI / 2 + W.pitch);
+    const r = fabrik(g.p, g.d, g.hip, g.foot, g.lim, Math.PI / 2 + W.pitch, g.rest);
     g.err = r.err; g.iters = r.iters;
     worst = Math.max(worst, r.err);
   }
@@ -620,7 +657,7 @@ const STEPS = [
   ["Tracking", "Follow a moving target",
    "Now the target moves, and every frame starts from the pose of the frame before. That pose is already almost right, so one or two iterations bring the tip to within a third of a pixel, and the motion stays smooth because nothing is solved from scratch. The loop stops as soon as the tip is close enough."],
   ["Joint limits", "Joints that bend one way",
-   "Nothing has told the solver which way a knee bends. On the left the leg takes whatever shape the last frame left it in, so after it has been stretched straight it may fold the wrong way. On the right every joint has a range of allowed angles: whenever a pass puts a bone outside it, the bone is turned back to the nearest allowed angle and keeps its length. The price is that the foot sometimes stops short of a target it could only reach with a broken knee."],
+   "Nothing has told the solver which way a knee bends. On the left the leg takes whatever shape the last frame left it in, so after it has been stretched straight it may fold the wrong way. On the right every joint has a range of allowed angles: whenever a pass puts a bone outside it, the bone is turned back to the nearest allowed angle and keeps its length. Each frame also starts from the leg's resting zigzag, folded more when the target is near and turned towards it, so every joint starts on its own side. The price is that the foot stops short of a target it could only reach with a broken knee."],
   ["Planted foot", "A foot stays put until it is too far from home",
    "The body is moved from outside, as a player would move it. Every foot has a home: the point on the ground under its hip, which travels with the body. A foot on the ground does not move at all, and the leg's solver keeps it there while the hip passes over it. Only when the foot is further from home than a set distance does it take a step, along a lifted curve, to a point a little past home, because the body will have moved on by the time it lands."],
   ["Taking turns", "Legs take turns",
@@ -641,7 +678,7 @@ const SHORT = [
   "The seed chooses the legs, the bones and the body; the same rules make it walk.",
 ];
 
-const DEFAULTS = { seed: "gecko", step: 8, passes: 1, far: 26, speed: 2, turns: true };
+const DEFAULTS = { seed: "lynx", step: 8, passes: 1, far: 26, speed: 2, turns: true };
 const state = { seed: DEFAULTS.seed, step: DEFAULTS.step - 1, frame: 0, inside: false, passes: 1, far: 26, speed: 2, turns: true, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", playing: false };   // state.step counts from 0, the address from 1
 
 // ---------------------------------------------------------------------------
@@ -799,9 +836,9 @@ function drawChainScene(ctx, sc, inside, mini, pal) {
   }
 }
 
-const ZOOM = 1.3, BODY_X = 330, GROUND_Y = 318;
+const BODY_X = 345, GROUND_Y = 326;
 function drawWalkScene(ctx, W, inside, mini, pal) {
-  const c = W.c, s = W.step, Z = ZOOM, X = x => BODY_X + (x - W.bx) * Z, Y = y => GROUND_Y + y * Z, P = q => ({ x: X(q.x), y: Y(q.y) });
+  const c = W.c, s = W.step, Z = clamp(600 / (c.len + c.tail + 2 * c.head + 60), 1.1, 1.75), X = x => BODY_X + (x - W.bx) * Z, Y = y => GROUND_Y + y * Z, P = q => ({ x: X(q.x), y: Y(q.y) });
   const col = skin(c, pal), seedHash = hashString(W.seed + "/decor");
   // The ground, and a few pebbles and tufts so that you can see it pass.
   const x0 = W.bx - BODY_X / Z, x1 = W.bx + (VW - BODY_X) / Z;
@@ -923,6 +960,7 @@ function legendItem(kind, text) {
   ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 44, 44);
   const dash = (colour, d) => line(ctx, [{ x: 4, y: 22 }, { x: 40, y: 22 }], colour, 3, d);
   if (kind === "bone") { ctx.lineCap = "round"; line(ctx, [{ x: 9, y: 32 }, { x: 35, y: 12 }], pal.bone, 8); ctx.lineCap = "butt"; disc(ctx, { x: 9, y: 32 }, 5, pal.joint, pal.bone, 2); disc(ctx, { x: 35, y: 12 }, 5, pal.joint, pal.bone, 2); }
+  else if (kind === "leg" || kind === "farleg") { const c = skin(sim.scene && sim.scene.c ? sim.scene.c : { hue: 205 }, pal); ctx.lineCap = "round"; line(ctx, [{ x: 12, y: 8 }, { x: 28, y: 22 }, { x: 14, y: 36 }], kind === "leg" ? c.leg : c.far, 7); ctx.lineCap = "butt"; }
   else if (kind === "tip") disc(ctx, { x: 22, y: 22 }, 9, pal.trace, pal.bone, 3);
   else if (kind === "target") targetMark(ctx, { x: 22, y: 22 }, pal, 10);
   else if (kind === "base") { ctx.fillStyle = pal.base; ctx.fillRect(6, 14, 32, 16); }
@@ -954,13 +992,13 @@ function legendFor(s, inside) {
   if (s === S.TURNS || inside) items.push(["A", "Foot of group A"], ["B", "Foot of group B"]);
   if (inside && s >= S.TERRAIN) items.push(["fit", "Line through the feet"], ["ray", "Ray to the ground"]);
   items.push(["warn", "Leg too short to reach"]);
-  return items;
+  return [["leg", "Leg, near side"], ["farleg", "Leg, far side"]].concat(items);
 }
 
 let legendSig = "";
 function renderSide(sc) {
   const box = $("side"), s = state.step, inside = state.inside;
-  const sig = [s, inside, themeName()].join();
+  const sig = [s, inside, themeName(), sc.kind === "walk" ? sc.c.hue : 0].join();
   if (sig !== legendSig) {                                   // the legend only changes with the step, the view and the theme
     legendSig = sig;
     box.textContent = "";
@@ -1124,7 +1162,7 @@ function readHash() {
   state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
   document.body.classList.toggle("embed", state.embed);
   applyTheme();
-  state.frame = num("frame", FRAMES[state.step].def, 0, FRAMES[state.step].max, true);   // without a frame, each step opens on a telling one
+  state.frame = num("frame", defaultFrame(state.step, state.seed), 0, FRAMES[state.step].max, true);   // without a frame, each step opens on a telling one
   state.inside = q.get("inside") === "1";
   state.passes = num("passes", DEFAULTS.passes, 0, 10, true);
   state.far = num("far", DEFAULTS.far, 12, 45, true);
@@ -1147,7 +1185,7 @@ function writeHash() {
 }
 function setStep(i) {                                    // every step has its own scene, so the frame starts again
   i = clamp(i, state.lo, state.hi);
-  if (i !== state.step) { state.step = i; state.frame = FRAMES[i].def; state.playing = false; }
+  if (i !== state.step) { state.step = i; state.frame = defaultFrame(i, state.seed); state.playing = false; }
   update();
 }
 
