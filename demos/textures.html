@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two ways to make a texture: compute it, or grow it from an example</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 666px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Two ways to make a texture: compute it, or grow it from an example</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A texture can be a function: a short program that turns the position of a pixel into a colour, as in Ken Perlin's
+    <a href="https://doi.org/10.1145/325165.325247">An Image Synthesizer</a> (1985). Or it can be grown from a small example picture, one pixel at a time, as in
+    Alexei Efros and Thomas Leung's <a href="https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html">Texture Synthesis by Non-parametric Sampling</a> (1999).
+    Steps 1 to 5 build a marble from noise and make it tile. Steps 6 to 10 grow a texture from an example and look at where that goes wrong.
+    Click through the steps, move the sliders and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="666" height="450" role="img" aria-label="Generated texture"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this texture</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="freqLabel"><span class="lx">Size of the noise: cells across the picture (steps 1 to 5)</span><span class="ls">Cells across</span> <output id="freqOut"></output>
+      <input type="range" id="freq" min="2" max="6" step="1">
+    </label>
+    <label id="octLabel"><span class="lx">Octaves of noise (steps 2 to 5)</span><span class="ls">Octaves</span> <output id="octOut"></output>
+      <input type="range" id="oct" min="1" max="8" step="1">
+    </label>
+    <label id="turbLabel"><span class="lx">Strength of the turbulence (steps 3 to 5)</span><span class="ls">Turbulence</span> <output id="turbOut"></output>
+      <input type="range" id="turb" min="0" max="2" step="0.1">
+    </label>
+    <label class="check" id="wrapnLabel"><input type="checkbox" id="wrapn"> <span class="lx">Wrap the noise lattice (step 5)</span><span class="ls">Wrap the noise</span></label>
+    <label class="check" id="wrapsLabel"><input type="checkbox" id="wraps"> <span class="lx">Whole number of stripes (step 5)</span><span class="ls">Whole stripes</span></label>
+    <label id="exLabel"><span class="lx">Example picture (steps 6 to 9)</span><span class="ls">Example</span>
+      <select id="ex">
+        <option value="rings">Rings</option>
+        <option value="bricks">Bricks</option>
+        <option value="marble">Marble</option>
+        <option value="patchwork">Patchwork</option>
+      </select>
+    </label>
+    <label id="winLabel"><span class="lx">Window size in pixels (steps 7, 8 and 10)</span><span class="ls">Window</span> <output id="winOut"></output>
+      <input type="range" id="win" min="3" max="15" step="2">
+    </label>
+    <label id="atLabel"><span class="lx">How far the texture has grown (steps 7 and 8)</span><span class="ls">Grown</span> <output id="atOut"></output>
+      <input type="range" id="at" min="0" max="100" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the lattice, the octaves, the seam check, the match errors, the queue, where each pixel came from)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Which one should a game use?</strong> The function needs almost no memory and can be evaluated at any point, in any order, so it suits surfaces of any shape and size.
+    But finding the function that gives one particular look is hard. Growing from an example gives that look directly, at the price of a search for every pixel
+    and of failures that have to be checked for. The two also combine: on step 6, choose the example “Marble”, which is the function of step 3.
+  </div>
+
+  <h2 data-full-only>Same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>On the left of each picture, the marble function of the seed; on the right, a texture grown from the seed's example with the current example kind and window size. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html" target="_blank" rel="noopener">Efros and Leung</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="textures.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Steps 1 to 3 follow Ken Perlin, <a href="https://doi.org/10.1145/325165.325247">An Image Synthesizer</a> (SIGGRAPH 1985):
+      the same small program at every pixel, a noise function of position, turbulence as a sum of noise over octaves that stops at the size of a pixel, and marble as a colour function of a sine whose input is pushed around by turbulence.
+      Steps 4 and 5 follow the tiling rule of the repository's textures page and its source for periodic noise, Stefan Gustavson and Ian McEwan,
+      <a href="https://jcgt.org/published/0011/01/02/paper.pdf">Tiling Simplex Noise and Flow Noise in Two and Three Dimensions</a> (JCGT, 2022), which wraps the corners of the noise lattice at a whole-number period.
+      Steps 6 to 10 follow Alexei Efros and Thomas Leung, <a href="https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html">Texture Synthesis by Non-parametric Sampling</a> (ICCV 1999),
+      and the <a href="https://people.eecs.berkeley.edu/~efros/research/NPS/alg.html">algorithm details</a> on the authors' page: a 3 × 3 seed, growth in layers, a Gaussian-weighted sum of squared differences over the known pixels of the window,
+      a random pick among the places within 10% of the best, and an error limit of 0.3 that is raised by a tenth whenever a whole layer is refused.
+      Nothing is copied from these: this page is a new implementation, and every picture on it, the examples included, is computed here from the seed.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified.
+      <strong>The function.</strong> Perlin's textures are functions of a point in space, so that an object looks carved out of the material; this page evaluates them on a flat square only.
+      The 1985 paper says what noise must be like and not how to compute it; the noise here is this page's own: random directions at the corners of a square lattice, blended smoothly.
+      In the paper every octave uses the same noise function; here each octave has its own random directions and is shifted, so that the points where noise is zero don't line up.
+      The paper adds octaves until they are smaller than a pixel; the “Octaves” slider can stop earlier and can't go further. The strength of the turbulence and the number of stripes are this page's settings.
+      The marble colours are this page's own; the paper only says that they come from a spline. The paper also makes fire, water, clouds and wood, which are not shown.
+      <strong>Tiling.</strong> Gustavson and McEwan wrap a simplex lattice; here the same idea is applied to a square lattice, and each octave wraps at its own whole number of cells.
+      The seam numbers and the picture shifted by half its size are this page's version of the check on the textures page, and the “usual step” they are compared with is the mean difference between neighbouring pixels.
+      <strong>The example.</strong> The paper works on photographs and on scanned textures of 8 bits a pixel. The examples here are 40 × 40 pictures drawn by seeded functions, with one number from 0 to 1 a pixel,
+      shown through a fixed colour ramp, and the result is 56 × 56 pixels, far smaller than the paper's. That is why the window stops at 15 pixels, where the paper goes up to 23.
+      Only places where the whole window fits inside the example are compared, and the example is not treated as if it wrapped around.
+      The page of algorithm details sorts the pixels of a layer by how many filled neighbours they have; this page counts the eight pixels around each one, once, at the start of the layer.
+      The paper lets the pick be uniform or weighted by the match; here it is uniform. The paper's limited backtracking, hole filling and bigger examples, its cures for the failures, are not implemented.
+      The paper shows its two failures on photographs. Here step 10 provokes them with an example made of four different kinds of pattern,
+      and measures them in this page's own way: a “piece” is a set of neighbouring pixels that also lie next to each other in the example, and a “poor match” is a pixel whose best match had an error above 0.02.
+      The paper has no such measures and no map of where pixels came from.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces these exact textures. The order in which pixels are grown is fixed by the seed, as
+      the textures page asks of synthesis that must repeat.
+      See also the sibling demos, <a href="terrain-pipeline.html">A world from one function</a>, <a href="wave-function-collapse.html">Wave Function Collapse</a>
+      and <a href="herringbone-wang-tiles.html">A seamless world from hand-made tiles</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness. Nothing in generation uses Math.random: the seed text is hashed, and every
+// random choice comes from that hash, directly or through a small generator started from it.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash2(ix, iy, k) {            // a hash of two whole numbers and a key
+  let h = Math.imul(ix, 0x27d4eb2d) ^ Math.imul(iy, 0x165667b1) ^ k;
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mod = (a, n) => ((a % n) + n) % n;
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+const pct = x => Math.round(x * 100) + "%";
+const TAU = Math.PI * 2;
+
+// ---------------------------------------------------------------------------
+// Part one: a texture as a function of position (after Perlin, 1985).
+// ---------------------------------------------------------------------------
+const DIRS = 32, DX = new Float64Array(DIRS), DY = new Float64Array(DIRS);
+for (let i = 0; i < DIRS; i++) { DX[i] = Math.cos(i / DIRS * TAU); DY[i] = Math.sin(i / DIRS * TAU); }
+const cornerDir = (ix, iy, key, period) => hash2(period > 0 ? mod(ix, period) : ix, period > 0 ? mod(iy, period) : iy, key) & (DIRS - 1);
+
+// Noise: a random direction at every corner of a square lattice, blended smoothly in between. About -1 to 1,
+// and 0 at every corner. With a period, the corners repeat after that many cells, and so does the noise.
+function noise2(x, y, key, period) {
+  const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+  const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+  const a = cornerDir(x0, y0, key, period), b = cornerDir(x0 + 1, y0, key, period), c = cornerDir(x0, y0 + 1, key, period), d = cornerDir(x0 + 1, y0 + 1, key, period);
+  const na = DX[a] * fx + DY[a] * fy, nb = DX[b] * (fx - 1) + DY[b] * fy, nc = DX[c] * fx + DY[c] * (fy - 1), nd = DX[d] * (fx - 1) + DY[d] * (fy - 1);
+  const top = na + (nb - na) * u, bottom = nc + (nd - nc) * u;
+  return (top + (bottom - top) * v) * 1.4142;
+}
+// One octave of turbulence: the size of noise, at 1 / 2^o of the scale and with 1 / 2^o of the strength.
+function octave(x, y, key, o, period) {
+  const f = 1 << o;
+  return Math.abs(noise2(x * f + o * 17.31, y * f + o * 5.17, key + o * 7919, period > 0 ? period * f : 0)) / f;
+}
+function turbulence(x, y, key, octaves, period) {
+  let t = 0;
+  for (let o = 0; o < octaves; o++) t += octave(x, y, key, o, period);
+  return t;
+}
+const STRIPES = 3.4, STRIPES_WHOLE = 3, TURB_GAIN = 5;
+// The marble function. u and v run from 0 to 1 across one tile. Returns the sine, from -1 to 1.
+function marble(u, v, F) {
+  return Math.sin(TAU * F.stripes * u + TURB_GAIN * F.turb * turbulence(u * F.freq, v * F.freq, F.key, F.oct, F.period));
+}
+// Octaves stop where their features would be smaller than a pixel.
+const pixelLimit = (freq, px) => { let n = 0; while (px / freq / (1 << n) > 1) n++; return Math.max(1, n); };
+function fnSettings(P, px, tiled) {
+  const limit = pixelLimit(P.freq, px), wrapN = tiled === 2 && P.wrapn, wrapS = tiled === 2 && P.wraps;
+  return { key: hashString(P.seed + "/noise"), freq: P.freq, oct: Math.min(P.oct, limit), limit, turb: P.turb,
+           period: wrapN ? P.freq : 0, stripes: wrapS ? STRIPES_WHOLE : STRIPES, wrapN, wrapS, px };
+}
+// A square field of size n, one number per pixel.
+function field(n, f) {
+  const a = new Float32Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) a[y * n + x] = f((x + 0.5) / n, (y + 0.5) / n);
+  return a;
+}
+// The seam check: how big is the jump from the last column to the first, and from the last row to the first,
+// compared with the usual step between neighbouring pixels?
+function seamCheck(a, n) {
+  let lr = 0, tb = 0, inner = 0, m = 0;
+  for (let i = 0; i < n; i++) { lr += Math.abs(a[i * n + n - 1] - a[i * n]); tb += Math.abs(a[(n - 1) * n + i] - a[i]); }
+  for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) { inner += Math.abs(a[y * n + x + 1] - a[y * n + x]) + Math.abs(a[(y + 1) * n + x] - a[y * n + x]); m += 2; }
+  return { lr: lr / n, tb: tb / n, usual: inner / m };
+}
+
+// ---------------------------------------------------------------------------
+// Part two: a texture grown from an example (after Efros and Leung, 1999).
+// ---------------------------------------------------------------------------
+const EW = 40, OW = 56, ON = OW * OW;                   // the example is 40 x 40 pixels, the result 56 x 56
+const EXAMPLES = ["rings", "bricks", "marble", "patchwork"];
+const EX_NAME = { rings: "Rings", bricks: "Bricks", marble: "Marble", patchwork: "Patchwork" };
+const exCache = new Map();
+// The example pictures are drawn here, by seeded functions. One number from 0 to 1 per pixel.
+function makeExample(kind, seed) {
+  const id = kind + "|" + seed;
+  if (exCache.has(id)) return exCache.get(id);
+  const rnd = mulberry32(hashString(seed + "/example/" + kind)), E = new Float32Array(EW * EW), ss = 3;
+  const sample = f => {                                   // each pixel is the mean of 3 x 3 samples
+    for (let y = 0; y < EW; y++) for (let x = 0; x < EW; x++) {
+      let s = 0;
+      for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) s += f(x + (i + 0.5) / ss, y + (j + 0.5) / ss);
+      E[y * EW + x] = s / (ss * ss);
+    }
+  };
+  if (kind === "rings") {
+    const pts = [];
+    for (let tries = 0; tries < 4000; tries++) {
+      const p = [rnd() * (EW + 8) - 4, rnd() * (EW + 8) - 4];
+      if (pts.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 8.2)) pts.push(p);
+    }
+    sample((x, y) => { for (const p of pts) if (Math.abs(Math.hypot(x - p[0], y - p[1]) - 2.6) < 0.9) return 0.95; return 0.08; });
+  } else if (kind === "bricks") {
+    const ox = rnd() * 10, oy = rnd() * 5, shade = hashString(seed + "/bricks");
+    sample((x, y) => {
+      const row = Math.floor((y + oy) / 5), xx = x + ox + (row & 1) * 5, col = Math.floor(xx / 10);
+      if ((y + oy) - row * 5 < 1 || xx - col * 10 < 1) return 0.1;
+      return 0.55 + 0.4 * (hash2(col, row, shade) / 4294967296);
+    });
+  } else if (kind === "marble") {                         // the function of part one, as an example for part two
+    const F = { key: hashString(seed + "/noise"), freq: 3, oct: 5, turb: 1, period: 0, stripes: 2 };
+    sample((x, y) => 0.5 + 0.5 * marble(x / EW, y / EW, F));
+  } else {                                                // four kinds of pattern, lit unevenly: too many kinds for 40 x 40 pixels
+    const key = hashString(seed + "/patchwork"), ox = Math.floor(rnd() * 5), oy = Math.floor(rnd() * 5), flip = rnd() < 0.5;
+    sample((x, y) => {
+      const light = 0.75 + 0.25 * (x + y) / (2 * EW), q = (x < 20 ? 0 : 1) + (y < 20 ? 0 : 2), k = flip ? 3 - q : q;
+      let v;
+      if (k === 0) v = Math.hypot(mod(x + ox, 5) - 2.5, mod(y + oy, 5) - 2.5) < 1.5 ? 0.95 : 0.15;
+      else if (k === 1) v = mod(x + y + ox, 6) < 3 ? 0.9 : 0.2;
+      else if (k === 2) v = ((Math.floor((x + ox) / 4) + Math.floor((y + oy) / 4)) & 1) ? 0.85 : 0.1;
+      else v = 0.5 + 0.9 * noise2(x / 5, y / 5, key, 0);
+      return clamp(v * light, 0, 1);
+    });
+  }
+  if (exCache.size > 60) exCache.clear();
+  exCache.set(id, E);
+  return E;
+}
+
+const ERR_THRESHOLD = 0.1, MAX_ERR_THRESHOLD = 0.3, POOR = 0.02;
+function gaussian(win) {                                  // weights that count the pixels near the middle of the window more
+  const h = win >> 1, sigma = win / 6.4, G = new Float64Array(win * win);
+  for (let dy = -h; dy <= h; dy++) for (let dx = -h; dx <= h; dx++) G[(dy + h) * win + dx + h] = Math.exp(-(dx * dx + dy * dy) / (2 * sigma * sigma));
+  return G;
+}
+// The pixels that can be grown next: not filled yet, and next to a filled pixel. In a random order,
+// then those with the most filled neighbours first.
+function frontier(filled, rnd) {
+  let list = [];
+  for (let y = 0; y < OW; y++) for (let x = 0; x < OW; x++) {
+    const o = y * OW + x;
+    if (filled[o]) continue;
+    let n = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const xx = x + i, yy = y + j; if (xx >= 0 && yy >= 0 && xx < OW && yy < OW && filled[yy * OW + xx]) n++; }
+    if (n) list.push([o, n, 0]);
+  }
+  if (rnd) for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = list[i]; list[i] = list[j]; list[j] = t; }
+  list.forEach((a, i) => { a[2] = i; });
+  return list.sort((a, b) => b[1] - a[1] || a[2] - b[2]);
+}
+// The known pixels in the window around pixel o: their offsets in the example, weights and values.
+function template(out, filled, o, win, G, T) {
+  const h = win >> 1, x = o % OW, y = (o / OW) | 0;
+  let n = 0, tot = 0;
+  for (let dy = -h; dy <= h; dy++) for (let dx = -h; dx <= h; dx++) {
+    const xx = x + dx, yy = y + dy;
+    if (xx < 0 || yy < 0 || xx >= OW || yy >= OW) continue;
+    const q = yy * OW + xx;
+    if (!filled[q]) continue;
+    const g = G[(dy + h) * win + dx + h];
+    T.offs[n] = dy * EW + dx; T.wts[n] = g; T.vals[n] = out[q]; tot += g; n++;
+  }
+  T.n = n; T.tot = tot;
+  return T;
+}
+// The whole run. Returns the result, and for every pixel where it came from, how well it matched and when it was filled.
+function grow(E, win, seedText) {
+  const rnd = mulberry32(hashString(seedText));
+  const h = win >> 1, span = EW - 2 * h, G = gaussian(win);
+  const out = new Float32Array(ON), filled = new Uint8Array(ON), src = new Int32Array(ON).fill(-1), err = new Float32Array(ON), cands = new Uint16Array(ON), order = [], layerEnd = [];
+  const sx = 1 + Math.floor(rnd() * (EW - 2)), sy = 1 + Math.floor(rnd() * (EW - 2)), c = OW >> 1;
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {    // the seed: 3 x 3 pixels from a random place in the example
+    const o = (c + j) * OW + c + i, e = (sy + j) * EW + sx + i;
+    out[o] = E[e]; filled[o] = 1; src[o] = e; order.push(o);
+  }
+  layerEnd.push(9);
+  const T = { offs: new Int32Array(win * win), wts: new Float64Array(win * win), vals: new Float64Array(win * win), n: 0, tot: 0 };
+  const ssd = new Float64Array(span * span);
+  let maxErr = MAX_ERR_THRESHOLD, left = ON - 9, raised = 0, ops = 0;
+  while (left > 0) {
+    let progress = false;
+    for (const [o] of frontier(filled, rnd)) {
+      template(out, filled, o, win, G, T);
+      const n = T.n;
+      let best = Infinity;
+      for (let j = 0; j < span; j++) for (let i = 0; i < span; i++) {
+        const e = (j + h) * EW + i + h, bound = best * (1 + ERR_THRESHOLD) + 1e-12;
+        let s = 0, k = 0;
+        for (; k < n; k++) { const d = T.vals[k] - E[e + T.offs[k]]; s += T.wts[k] * d * d; if (s > bound) { s = Infinity; k++; break; } }   // already too far from the best: stop early
+        ops += k;
+        ssd[j * span + i] = s;
+        if (s < best) best = s;
+      }
+      const lim = best * (1 + ERR_THRESHOLD) + 1e-12;
+      let m = 0;
+      for (let k = 0; k < span * span; k++) if (ssd[k] <= lim) m++;
+      let pick = Math.floor(rnd() * m), at = 0;
+      for (let k = 0; k < span * span; k++) if (ssd[k] <= lim && pick-- === 0) { at = k; break; }
+      const e2 = ssd[at] / T.tot;
+      if (e2 < maxErr) {
+        const e = (((at / span) | 0) + h) * EW + (at % span) + h;
+        out[o] = E[e]; filled[o] = 1; src[o] = e; err[o] = e2; cands[o] = m; order.push(o); left--; progress = true;
+      }
+    }
+    if (progress) layerEnd.push(order.length); else { maxErr *= 1.1; raised++; }
+  }
+  // Measures, for step 10. Two neighbouring pixels belong to one piece when they are neighbours in the example too.
+  const piece = new Int32Array(ON).fill(-1), sizes = [];
+  let coherent = 0, poor = 0, errSum = 0;
+  for (let o = 0; o < ON; o++) {
+    const x = o % OW;
+    if ((x && src[o - 1] + 1 === src[o]) || (o >= OW && src[o - OW] + EW === src[o])) coherent++;
+    if (err[o] > POOR) poor++;
+    errSum += err[o];
+    if (piece[o] >= 0) continue;
+    const id = sizes.length, stack = [o];
+    let size = 0;
+    piece[o] = id;
+    while (stack.length) {
+      const p = stack.pop(), px = p % OW;
+      size++;
+      if (px + 1 < OW && piece[p + 1] < 0 && src[p + 1] === src[p] + 1) { piece[p + 1] = id; stack.push(p + 1); }
+      if (px > 0 && piece[p - 1] < 0 && src[p - 1] === src[p] - 1) { piece[p - 1] = id; stack.push(p - 1); }
+      if (p + OW < ON && piece[p + OW] < 0 && src[p + OW] === src[p] + EW) { piece[p + OW] = id; stack.push(p + OW); }
+      if (p >= OW && piece[p - OW] < 0 && src[p - OW] === src[p] - EW) { piece[p - OW] = id; stack.push(p - OW); }
+    }
+    sizes.push(size);
+  }
+  let largest = 0;
+  for (let i = 1; i < sizes.length; i++) if (sizes[i] > sizes[largest]) largest = i;
+  return { E, win, out, src, err, cands, order, layerEnd, seedAt: [sx, sy], raised, ops, piece, sizes, largest, coherent: coherent / ON, poor, meanErr: errSum / ON };
+}
+const growCache = new Map();
+function getGrow(seed, ex, win) {
+  const id = seed + "|" + ex + "|" + win;
+  let R = growCache.get(id);
+  if (!R) {
+    R = grow(makeExample(ex, seed), win, seed + "/grow/" + ex + "/" + win);
+    if (growCache.size > 40) growCache.clear();
+    growCache.set(id, R);
+  }
+  return R;
+}
+// The state of a run after its first n pixels.
+function snapshot(R, n) {
+  const filled = new Uint8Array(ON), out = new Float32Array(ON);
+  for (let i = 0; i < n; i++) { const o = R.order[i]; filled[o] = 1; out[o] = R.out[o]; }
+  return { filled, out, n };
+}
+// Step 7: everything about the choice of pixel number n, worked out again from the snapshot before it.
+function matchAt(R, n) {
+  const S = snapshot(R, n), win = R.win, h = win >> 1, span = EW - 2 * h, G = gaussian(win), o = R.order[n];
+  const T = template(S.out, S.filled, o, win, G, { offs: new Int32Array(win * win), wts: new Float64Array(win * win), vals: new Float64Array(win * win), n: 0, tot: 0 });
+  const ssd = new Float64Array(span * span);
+  let best = Infinity;
+  for (let j = 0; j < span; j++) for (let i = 0; i < span; i++) {
+    const e = (j + h) * EW + i + h;
+    let s = 0;
+    for (let k = 0; k < T.n; k++) { const d = T.vals[k] - R.E[e + T.offs[k]]; s += T.wts[k] * d * d; }
+    ssd[j * span + i] = s / T.tot;
+    if (s / T.tot < best) best = s / T.tot;
+  }
+  const cands = [], lim = best * (1 + ERR_THRESHOLD) + 1e-12 / T.tot;
+  for (let k = 0; k < span * span; k++) if (ssd[k] <= lim) cands.push((((k / span) | 0) + h) * EW + (k % span) + h);
+  return { S, o, known: T.n, ssd, span, h, best, cands, chosen: R.src[o] };
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Noise", "Start from noise, a function of position",
+   "A procedural texture is a function: the same short program runs at every pixel, and all it gets is the pixel's position. The basic ingredient is noise, a function that looks random but changes smoothly, with all its blobs about the same size. Give it the same position twice and it returns the same number. “Cells across” multiplies the position before it goes into the noise, which changes the size of the blobs."],
+  ["Turbulence", "Add smaller copies, down to the size of a pixel",
+   "Turbulence adds up noise at many sizes. Each layer, an octave, has features half as big as the one before and counts half as much, and its sign is dropped, which leaves sharp creases where the noise crosses zero. The loop stops when the features would be smaller than a pixel, because detail that fine can't be drawn and would only flicker. Drag “Octaves” to add the layers one at a time."],
+  ["Marble", "Feed the turbulence into a simple function: marble",
+   "Marble starts as plain stripes: the sine of the position across the picture, turned into a colour. Add the turbulence to the position before taking the sine, and the stripes bend into veins. Noise is rarely the picture itself: it pushes the input of another function around. Drag “Turbulence” down to 0 to see the stripes on their own."],
+  ["Seam", "Repeat the texture, and the seam shows",
+   "A texture that covers a large surface is repeated. Here the marble is drawn on a square tile and the tile is laid four times. Nothing made the left edge agree with the right one, or the top with the bottom, so there is a visible seam wherever two tiles meet. “Show the inside” shifts one tile by half its size, so that its edges meet in the middle, and measures the jump."],
+  ["Periodic", "Make every stage periodic",
+   "A texture tiles only when every stage of it repeats after exactly one tile. The noise repeats if the corners of its lattice wrap around after a whole number of cells, in every octave. The stripes repeat if a whole number of them fits across the tile. Turn the two switches off one at a time: one stage that doesn't repeat is enough to bring a seam back."],
+  ["Example", "The other way round: start from an example",
+   "Texture synthesis from an example takes a small picture and makes more of it, with no function to write. Efros and Leung's method starts by copying 3 × 3 pixels from a random place in the example to the middle of an empty picture. Every other pixel will be chosen one at a time, by looking only at the pixels around it that are already there. Here the examples are 40 × 40 pictures that this page draws from the seed."],
+  ["One pixel", "For one pixel, find where the example looks like this",
+   "To choose one pixel, take the square window around it and look only at the pixels in it that are already known. Slide that pattern over the whole example and measure, at every place, how different the example is, counting the pixels near the middle of the window more. Keep the places that are within a tenth of the best one, pick one of them at random, and copy the pixel at its centre. Drag “Grown” to choose another pixel."],
+  ["Grow", "Grow outwards, a layer at a time",
+   "The texture grows in layers around what is already there. Each layer is the list of empty pixels that touch a filled one, in a random order, with those that have the most filled neighbours first, because they have the most to match against. Each pixel is filled at once, so the next pixel in the list already sees it. Every pixel costs a search of the whole example, which is why this method is slow. Drag “Grown” to watch."],
+  ["Window", "The window size decides how random the result looks",
+   "The method has one setting: the size of the window. A small window only sees fragments, so shapes come out broken and scattered. A window as big as the largest feature of the texture keeps whole shapes, and a bigger one also keeps their spacing. A window much bigger than that finds few places that match and copies large pieces of the example unchanged. “Show the inside” colours every pixel by the place in the example it came from."],
+  ["Failures", "Check the result for copies and for garbage",
+   "The method fails in two ways, and both happen when the example holds too many different kinds of pattern for its size, as this patchwork does. The search locks onto one place in the example and copies a large piece of it unchanged: on the map on the right, a copied piece is a smooth patch of colour. Or no place matches well, the search slips from one kind of pattern into another, and what grows is garbage. The cure in the paper is a bigger example. Drag “Window” to trade one failure for the other."],
+];
+const S = { NOISE: 0, TURB: 1, MARBLE: 2, SEAM: 3, PERIODIC: 4, EXAMPLE: 5, PIXEL: 6, GROW: 7, WINDOW: 8, FAIL: 9 };
+const WINDOWS = [3, 5, 9, 13];                            // the four window sizes compared on step 9
+
+const DEFAULTS = { seed: "granite", step: 8, freq: 3, oct: 8, turb: 1, wrapn: true, wraps: true, ex: "rings", win: 9, at: 40, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+const exampleFor = P => P.step === S.FAIL ? "patchwork" : P.ex;
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f4f1ea", card: "#fffdf8", line: "#4a4f58", soft: "rgba(60,64,72,.32)", faint: "rgba(60,64,72,.14)", ink: "#1f2328", muted: "#5f6670",
+           empty: "#e2ddd2", sel: "#c2255c", accent: "#2b6cb0", good: "#2f9e44", bad: "#c2255c", queue: [43, 108, 176], veil: [244, 241, 234] },
+  dark: { bg: "#1a1c22", card: "#22252d", line: "#c3c8d0", soft: "rgba(225,230,240,.3)", faint: "rgba(225,230,240,.12)", ink: "#e6e8eb", muted: "#a2a9b3",
+          empty: "#2b2f38", sel: "#ff6b9d", accent: "#6fa8f0", good: "#51cf66", bad: "#ff6b9d", queue: [111, 168, 240], veil: [26, 28, 34] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+const W = 666, H = 450;
+
+// Colour ramps. The textures keep their colours in both themes: they are the content.
+function rampOf(stops) {
+  return t => {
+    t = clamp(t, 0, 1);
+    let i = 0;
+    while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
+    const a = stops[i], b = stops[i + 1], u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
+    return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u];
+  };
+}
+const GREY = rampOf([[0, 18, 20, 26], [1, 246, 244, 238]]);
+const MARBLE = rampOf([[0, 38, 48, 70], [0.14, 96, 112, 142], [0.42, 196, 201, 208], [0.75, 238, 235, 227], [1, 251, 249, 243]]);   // from the sine, 0 to 1
+const CLOTH = rampOf([[0, 27, 34, 51], [0.5, 190, 104, 62], [1, 248, 233, 200]]);                                                   // the examples and what grows from them
+const css = c => "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")";
+const srcColour = e => [36 + 210 * (e % EW) / (EW - 1), 150 - 70 * (e % EW) / (EW - 1), 36 + 210 * ((e / EW) | 0) / (EW - 1)];       // a colour for every place in the example
+
+// A square field of numbers as pixels, through a ramp. `tile` repeats it, `roll` shifts it by half its size.
+function paint(ctx, a, n, x0, y0, size, ramp, map, roll) {
+  const img = ctx.createImageData(size, size), d = img.data, half = roll ? n >> 1 : 0;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const c = ramp(map(a[((y + half) % n) * n + (x + half) % n])), i = (y * size + x) * 4;
+    d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, x0, y0);
+}
+// A picture of big pixels. colour(i) returns a CSS colour, or null to leave the pixel empty.
+function pixels(ctx, pal, w, x0, y0, s, colour) {
+  ctx.fillStyle = pal.empty; ctx.fillRect(x0, y0, w * s, w * s);
+  for (let i = 0; i < w * w; i++) {
+    const c = colour(i);
+    if (c) { ctx.fillStyle = c; ctx.fillRect(x0 + (i % w) * s, y0 + ((i / w) | 0) * s, s, s); }
+  }
+}
+function frame(ctx, pal, x, y, w, h) { ctx.strokeStyle = pal.soft; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1); }
+function text(ctx, s, x, y, font, colour, align) {
+  ctx.font = font; ctx.fillStyle = colour; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function line(ctx, x, y, parts) { for (const [s, font, colour] of parts) x += text(ctx, s, x, y, font, colour); return x; }
+function wrap(ctx, s, x, y, maxW, lh, font, colour) {
+  ctx.font = font; ctx.fillStyle = colour; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  let row = "";
+  for (const word of s.split(" ")) {
+    if (row && ctx.measureText(row + " " + word).width > maxW) { ctx.fillText(row, x, y); y += lh; row = word; }
+    else row = row ? row + " " + word : word;
+  }
+  if (row) { ctx.fillText(row, x, y); y += lh; }
+  return y;
+}
+// A wrapped paragraph that starts with a few words in bold.
+function para(ctx, lead, s, x, y, maxW, lh, colour) {
+  const bold = "700 13px " + SANS, plain = "13px " + SANS;
+  let cx = x + text(ctx, lead + " ", x, y, bold, colour);
+  ctx.font = plain;
+  const space = ctx.measureText(" ").width;
+  for (const word of s.split(" ")) {
+    const w = ctx.measureText(word).width;
+    if (cx > x && cx + w > x + maxW) { cx = x; y += lh; }
+    ctx.fillText(word, cx, y); cx += w + space;
+  }
+  return y + lh;
+}
+function arrow(ctx, x0, y0, x1, y1, colour, width) {
+  const a = Math.atan2(y1 - y0, x1 - x0), h = 6 + (width || 1.5);
+  ctx.strokeStyle = ctx.fillStyle = colour; ctx.lineWidth = width || 1.5;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - h * Math.cos(a - 0.45), y1 - h * Math.sin(a - 0.45)); ctx.lineTo(x1 - h * Math.cos(a + 0.45), y1 - h * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+}
+function mark(ctx, x, y, ok, pal) {                      // a tick or a cross, drawn as lines
+  ctx.strokeStyle = ok ? pal.good : pal.bad; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath();
+  if (ok) { ctx.moveTo(x, y + 6); ctx.lineTo(x + 4, y + 10); ctx.lineTo(x + 12, y); }
+  else { ctx.moveTo(x + 1, y); ctx.lineTo(x + 11, y + 10); ctx.moveTo(x + 11, y); ctx.lineTo(x + 1, y + 10); }
+  ctx.stroke(); ctx.lineCap = "butt";
+}
+// A small graph of one row of numbers.
+function plot(ctx, pal, x, y, w, h, rows, lo, hi, zero) {
+  ctx.fillStyle = pal.card; ctx.fillRect(x, y, w, h);
+  frame(ctx, pal, x, y, w, h);
+  const Y = v => y + h - 3 - (clamp(v, lo, hi) - lo) / (hi - lo) * (h - 6);
+  if (zero !== undefined) { ctx.strokeStyle = pal.faint; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, Math.round(Y(zero)) + 0.5); ctx.lineTo(x + w, Math.round(Y(zero)) + 0.5); ctx.stroke(); }
+  for (const [vals, colour, width] of rows) {
+    ctx.strokeStyle = colour; ctx.lineWidth = width || 1.5; ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (let i = 0; i < vals.length; i++) { const px = x + (i + 0.5) / vals.length * w; if (i) ctx.lineTo(px, Y(vals[i])); else ctx.moveTo(px, Y(vals[i])); }
+    ctx.stroke();
+  }
+}
+
+// --- Steps 1 to 5: the texture on the left, in a square of 400 pixels, and a panel on the right ---
+const TX = 12, TY = 25, TS = 400, PX = 428, PW = 226, ROW = 0.5;   // ROW: the row of the picture that the graphs show
+const B13 = "600 13px " + SANS, T13 = "13px " + SANS, T12 = "12px " + SANS, T11 = "11px " + SANS;
+function scanMark(ctx, pal) {
+  const y = TY + Math.floor(ROW * TS) + 0.5;
+  ctx.strokeStyle = pal.sel; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(TX, y); ctx.lineTo(TX + TS, y); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = pal.sel; ctx.beginPath(); ctx.moveTo(TX + TS + 2, y); ctx.lineTo(TX + TS + 10, y - 5); ctx.lineTo(TX + TS + 10, y + 5); ctx.closePath(); ctx.fill();
+}
+const rowOf = (n, f) => { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = f((i + 0.5) / n, ROW); return a; };
+
+function drawNoise(ctx, pal, P, info) {
+  const F = fnSettings(P, TS, 0);
+  const a = field(TS, (u, v) => noise2(u * F.freq, v * F.freq, F.key, 0));
+  paint(ctx, a, TS, TX, TY, TS, GREY, v => 0.5 + v * 0.62);
+  frame(ctx, pal, TX, TY, TS, TS);
+  text(ctx, "grey = Noise(position × " + F.freq + ")", TX, 17, B13, pal.ink);
+  if (P.inside) {                                         // the lattice, and the random direction at every corner
+    const c = TS / F.freq;
+    ctx.strokeStyle = "rgba(111,168,240,.75)"; ctx.lineWidth = 1;
+    for (let i = 1; i < F.freq; i++) { const g = Math.round(i * c) + 0.5; ctx.beginPath(); ctx.moveTo(TX + g, TY); ctx.lineTo(TX + g, TY + TS); ctx.moveTo(TX, TY + g); ctx.lineTo(TX + TS, TY + g); ctx.stroke(); }
+    for (let j = 0; j <= F.freq; j++) for (let i = 0; i <= F.freq; i++) {
+      const d = cornerDir(i, j, F.key, 0), x = clamp(TX + i * c, TX + 3, TX + TS - 3), y = clamp(TY + j * c, TY + 3, TY + TS - 3), len = Math.min(26, c * 0.3);
+      ctx.save(); ctx.beginPath(); ctx.rect(TX, TY, TS, TS); ctx.clip();
+      arrow(ctx, x, y, x + DX[d] * len, y + DY[d] * len, "#ff8fb3", 2);
+      ctx.fillStyle = "#ff8fb3"; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+  }
+  scanMark(ctx, pal);
+  const row = rowOf(TS, (u, v) => noise2(u * F.freq, v * F.freq, F.key, 0));
+  text(ctx, "The values along the dashed row", PX, 42, B13, pal.ink);
+  plot(ctx, pal, PX, 52, PW, 110, [[row, pal.accent, 2]], -1, 1, 0);
+  text(ctx, "+1", PX + 4, 65, T11, pal.muted); text(ctx, "−1", PX + 4, 158, T11, pal.muted); text(ctx, "0", PX + 4, 104, T11, pal.muted);
+  let lo = 1, hi = -1;
+  for (let i = 0; i < a.length; i++) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; }
+  info.lo = lo; info.hi = hi; info.F = F;
+  let y = wrap(ctx, "Smooth, and no feature is much bigger or smaller than one cell: " + Math.round(TS / F.freq) + " pixels here.", PX, 188, PW, 18, T13, pal.ink);
+  y = wrap(ctx, "The same position always gives the same number, so pixels can be computed in any order, or one at a time.", PX, y + 8, PW, 18, T13, pal.muted);
+  if (P.inside) wrap(ctx, "Inside: a random direction sits at each corner of a lattice of " + F.freq + " × " + F.freq + " cells. The noise is 0 at the corners and rises along the arrows.", PX, y + 8, PW, 18, T13, pal.muted);
+}
+
+function drawTurb(ctx, pal, P, info) {
+  const F = fnSettings(P, TS, 0);
+  const a = field(TS, (u, v) => turbulence(u * F.freq, v * F.freq, F.key, F.oct, 0));
+  paint(ctx, a, TS, TX, TY, TS, GREY, v => v * 1.35);
+  frame(ctx, pal, TX, TY, TS, TS);
+  text(ctx, "grey = turbulence(position): " + plural(F.oct, "octave") + " added up", TX, 17, B13, pal.ink);
+  if (P.inside) scanMark(ctx, pal);
+  info.F = F;
+  // one small picture for each octave
+  const th = 68, gap = 11, cols = 3;
+  text(ctx, "The octaves, each on its own", PX, 42, B13, pal.ink);
+  for (let o = 0; o < 8; o++) {
+    const x = PX + (o % cols) * (th + gap), y = 52 + Math.floor(o / cols) * (th + 24), size = TS / F.freq / (1 << o);
+    if (o < F.oct) {
+      const t = field(th, (u, v) => octave(u * F.freq, v * F.freq, F.key, o, 0));
+      paint(ctx, t, th, x, y, th, GREY, v => v * (1 << o) * 1.5);
+    } else {
+      ctx.fillStyle = pal.card; ctx.fillRect(x, y, th, th);
+      text(ctx, o < F.limit ? "off" : "< 1 pixel", x + th / 2, y + th / 2 + 4, T11, pal.muted, "center");
+    }
+    frame(ctx, pal, x, y, th, th);
+    text(ctx, (o + 1) + ": " + (size >= 10 ? Math.round(size) : size.toFixed(1)) + " px", x, y + th + 13, T11, o < F.oct ? pal.ink : pal.muted);
+  }
+  const x8 = PX + 2 * (th + gap), y8 = 52 + 2 * (th + 24);
+  ctx.fillStyle = pal.card; ctx.fillRect(x8, y8, th, th); frame(ctx, pal, x8, y8, th, th);
+  text(ctx, "stop", x8 + th / 2, y8 + th / 2 - 3, B13, pal.sel, "center");
+  text(ctx, "< 1 pixel", x8 + th / 2, y8 + th / 2 + 13, T11, pal.muted, "center");
+  if (P.inside) {
+    const rows = [];
+    for (let o = 0; o < F.oct; o++) rows.push([rowOf(PW, (u, v) => { let t = 0; for (let k = 0; k <= o; k++) t += octave(u * F.freq, v * F.freq, F.key, k, 0); return t; }), o === F.oct - 1 ? pal.accent : pal.soft, o === F.oct - 1 ? 2 : 1]);
+    plot(ctx, pal, PX, 340, PW, 70, rows, 0, 0.8);
+    text(ctx, "The dashed row: the sum after each octave", PX, 426, T11, pal.muted);
+  } else {
+    wrap(ctx, "Shown brighter than they count: octave " + F.oct + " adds 1/" + (1 << (F.oct - 1)) + " of what octave 1 adds.", PX, 350, PW, 17, T12, pal.muted);
+  }
+}
+
+function drawMarble(ctx, pal, P, info) {
+  const F = fnSettings(P, TS, 0);
+  const a = field(TS, (u, v) => marble(u, v, F));
+  paint(ctx, a, TS, TX, TY, TS, MARBLE, v => 0.5 + 0.5 * v);
+  frame(ctx, pal, TX, TY, TS, TS);
+  text(ctx, "colour = marble(sin(stripes + turbulence))", TX, 17, B13, pal.ink);
+  if (P.inside) scanMark(ctx, pal);
+  info.F = F;
+  const th = 68, gap = 11, y0 = 52;
+  const parts = [["stripes", field(th, u => Math.sin(TAU * STRIPES * u)), MARBLE, v => 0.5 + 0.5 * v], ["turbulence", field(th, (u, v) => turbulence(u * F.freq, v * F.freq, F.key, F.oct, 0)), GREY, v => v * 1.35], ["together", field(th, (u, v) => marble(u, v, F)), MARBLE, v => 0.5 + 0.5 * v]];
+  text(ctx, "What goes in", PX, 42, B13, pal.ink);
+  parts.forEach(([name, f, ramp, map], i) => {
+    const x = PX + i * (th + gap);
+    paint(ctx, f, th, x, y0, th, ramp, map); frame(ctx, pal, x, y0, th, th);
+    text(ctx, name, x + th / 2, y0 + th + 14, T11, pal.ink, "center");
+    if (i < 2) text(ctx, i ? "=" : "+", x + th + gap / 2, y0 + th / 2 + 5, "700 14px " + SANS, pal.muted, "center");
+  });
+  // the colour function
+  text(ctx, "The colour function", PX, 168, B13, pal.ink);
+  const img = ctx.createImageData(PW, 16);
+  for (let x = 0; x < PW; x++) { const c = MARBLE(x / (PW - 1)); for (let y = 0; y < 16; y++) { const i = (y * PW + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; } }
+  ctx.putImageData(img, PX, 176); frame(ctx, pal, PX, 176, PW, 16);
+  text(ctx, "sine = −1", PX, 206, T11, pal.muted); text(ctx, "sine = +1", PX + PW, 206, T11, pal.muted, "right");
+  if (P.inside) {
+    const phase = F2 => rowOf(PW, (u, v) => TAU * F2.stripes * u + TURB_GAIN * F2.turb * turbulence(u * F2.freq, v * F2.freq, F2.key, F2.oct, 0));
+    const bent = phase(F), straight = phase({ ...F, turb: 0 }), top = TAU * STRIPES + TURB_GAIN * 2 * 0.7;
+    text(ctx, "The dashed row", PX, 232, B13, pal.ink);
+    plot(ctx, pal, PX, 240, PW, 82, [[straight, pal.soft, 1.5], [bent, pal.accent, 2]], 0, top);
+    text(ctx, "what goes into the sine: straight, then bent", PX, 336, T11, pal.muted);
+    plot(ctx, pal, PX, 346, PW, 62, [[bent.map(Math.sin), pal.sel, 2]], -1, 1, 0);
+    text(ctx, "its sine, which picks the colour", PX, 422, T11, pal.muted);
+  } else {
+    let y = wrap(ctx, "The sine of the position across the picture gives " + STRIPES + " stripes.", PX, 236, PW, 18, T13, pal.ink);
+    y = wrap(ctx, "Adding " + (F.turb === 0 ? "no turbulence" : "turbulence × " + F.turb.toFixed(1)) + " to the position first bends them.", PX, y + 6, PW, 18, T13, pal.ink);
+    wrap(ctx, "Three parts, each a few lines of code: noise, a loop over octaves and a colour function.", PX, y + 6, PW, 18, T13, pal.muted);
+  }
+}
+
+function drawTiling(ctx, pal, P, info, periodic) {
+  const n = TS / 2, F = fnSettings(P, n, periodic ? 2 : 1);
+  const a = field(n, (u, v) => marble(u, v, F)), check = seamCheck(a, n);
+  info.F = F; info.check = check;
+  paint(ctx, a, n, TX, TY, TS, MARBLE, v => 0.5 + 0.5 * v, P.inside);   // the tile repeats; with "inside" it starts half a tile in
+  frame(ctx, pal, TX, TY, TS, TS);
+  // where the tiles meet
+  ctx.fillStyle = pal.sel;
+  for (const c of (P.inside ? [0.25, 0.75] : [0.5])) {
+    const p = Math.round(c * TS);
+    ctx.beginPath(); ctx.moveTo(TX + p, TY - 2); ctx.lineTo(TX + p - 5, TY - 10); ctx.lineTo(TX + p + 5, TY - 10); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(TX + TS + 2, TY + p); ctx.lineTo(TX + TS + 10, TY + p - 5); ctx.lineTo(TX + TS + 10, TY + p + 5); ctx.closePath(); ctx.fill();
+  }
+  text(ctx, P.inside ? "Shifted by half a tile: the edges now meet at the arrows" : "The tile laid 2 × 2: the tiles meet at the arrows", TX, 14, B13, pal.ink);
+  // the stages, and whether each repeats
+  let y = 46;
+  text(ctx, "Does each stage repeat?", PX, y - 4, B13, pal.ink);
+  const stage = (ok, name, detail) => {
+    mark(ctx, PX, y + 6, ok, pal);
+    text(ctx, name, PX + 20, y + 16, B13, pal.ink);
+    y = wrap(ctx, detail, PX + 20, y + 33, PW - 20, 16, T12, pal.muted) + 2;
+  };
+  stage(F.wrapN, "Noise", F.wrapN ? "The lattice wraps after " + F.freq + " cells, and octave n after " + F.freq + " × 2ⁿ⁻¹." : "The lattice never repeats: the corners at the two edges are unrelated.");
+  stage(F.wrapS, "Stripes", F.wrapS ? STRIPES_WHOLE + " whole stripes fit across the tile." : STRIPES + " stripes across the tile: the last one is cut off.");
+  stage(true, "Colour function", "It only looks at the value, so it needs no change.");
+  // the seam check
+  y += 8;
+  text(ctx, "Seam check", PX, y + 4, B13, pal.ink);
+  y += 14;
+  const top = Math.max(check.lr, check.tb, check.usual * 4, 0.05);
+  const bar = (label, v, colour) => {
+    text(ctx, label, PX, y + 11, T12, pal.ink);
+    ctx.fillStyle = pal.card; ctx.fillRect(PX + 92, y + 2, PW - 92 - 38, 11);
+    ctx.fillStyle = colour; ctx.fillRect(PX + 92, y + 2, Math.max(1, (PW - 92 - 38) * v / top), 11);
+    text(ctx, v.toFixed(3), PX + PW, y + 11, "12px " + MONO, pal.ink, "right");
+    y += 19;
+  };
+  const isSeam = v => v > check.usual * 3;
+  bar("left ↔ right", check.lr, isSeam(check.lr) ? pal.bad : pal.good);
+  bar("top ↔ bottom", check.tb, isSeam(check.tb) ? pal.bad : pal.good);
+  bar("usual step", check.usual, pal.muted);
+  info.seamLR = isSeam(check.lr); info.seamTB = isSeam(check.tb);
+  const verdict = info.seamLR || info.seamTB ? "Seam: the jump across " + (info.seamLR && info.seamTB ? "both pairs of edges" : info.seamLR ? "the left and right edges" : "the top and bottom edges") + " is " + Math.round(Math.max(check.lr, check.tb) / check.usual) + " times the usual step between pixels." : "No seam: the step across the edges is as small as between any two neighbouring pixels.";
+  wrap(ctx, verdict, PX, y + 16, PW, 17, B13, info.seamLR || info.seamTB ? pal.bad : pal.good);
+}
+
+// --- Steps 6 to 10: the example on the left, what grows from it on the right ---
+const EX = { x: 16, y: 44, s: 7 }, OUT = { x: 318, y: 44, s: 6 };       // 280 and 336 pixels
+const exXY = (e, B) => [B.x + (e % EW + 0.5) * B.s, B.y + (((e / EW) | 0) + 0.5) * B.s];
+const outXY = (o, B) => [B.x + (o % OW + 0.5) * B.s, B.y + (((o / OW) | 0) + 0.5) * B.s];
+function box(ctx, cx, cy, half, colour, width) { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.strokeRect(cx - half, cy - half, half * 2, half * 2); }
+function halo(ctx, pal, cx, cy, half, colour, width) { box(ctx, cx, cy, half + 1.5, themeName() === "dark" ? "rgba(0,0,0,.7)" : "rgba(255,255,255,.8)", width + 2); box(ctx, cx, cy, half, colour, width); }
+function drawExample(ctx, pal, E, B) { pixels(ctx, pal, EW, B.x, B.y, B.s, i => css(CLOTH(E[i]))); frame(ctx, pal, B.x, B.y, EW * B.s, EW * B.s); }
+function heads(ctx, pal, P, right) {
+  text(ctx, "The example: “" + EX_NAME[exampleFor(P)] + "”, 40 × 40 pixels", EX.x, 30, B13, pal.ink);
+  text(ctx, right, OUT.x, 30, B13, pal.ink);
+}
+
+function drawSeedStep(ctx, pal, P, R) {
+  const E = R.E, [sx, sy] = R.seedAt, c = OW >> 1;
+  heads(ctx, pal, P, "The new texture: 56 × 56 pixels, still empty");
+  drawExample(ctx, pal, E, EX);
+  pixels(ctx, pal, OW, OUT.x, OUT.y, OUT.s, i => { const x = i % OW - c, y = ((i / OW) | 0) - c; return Math.abs(x) <= 1 && Math.abs(y) <= 1 ? css(CLOTH(R.out[i])) : null; });
+  frame(ctx, pal, OUT.x, OUT.y, OW * OUT.s, OW * OUT.s);
+  const [ex, ey] = exXY(sy * EW + sx, EX), [ox, oy] = outXY(c * OW + c, OUT);
+  halo(ctx, pal, ex, ey, 1.5 * EX.s, pal.sel, 2);
+  halo(ctx, pal, ox, oy, 1.5 * OUT.s, pal.sel, 2);
+  arrow(ctx, ex + 1.5 * EX.s + 3, ey, ox - 1.5 * OUT.s - 5, oy, pal.sel, 2);
+  if (P.inside) {                                         // the nine numbers of the seed, large
+    const cs = 34, x0 = OUT.x + 14, y0 = OUT.y + 14;
+    text(ctx, "The seed, as numbers", x0, y0 + 3 * cs + 16, T12, pal.muted);
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const v = E[(sy + j) * EW + sx + i], x = x0 + (i + 1) * cs, y = y0 + (j + 1) * cs;
+      ctx.fillStyle = css(CLOTH(v)); ctx.fillRect(x, y, cs, cs);
+      text(ctx, v.toFixed(2), x + cs / 2, y + cs / 2 + 4, "11px " + MONO, v > 0.55 ? "#1b2233" : "#f8e9c8", "center");
+    }
+    frame(ctx, pal, x0, y0, 3 * cs, 3 * cs);
+  }
+  text(ctx, "A seed of 3 × 3 pixels, copied from a random place in the example, starts the new texture.", EX.x, 408, T13, pal.ink);
+  text(ctx, "This time it comes from column " + (sx + 1) + ", row " + (sy + 1) + ". The other " + fmt(ON - 9) + " pixels are still to be chosen.", EX.x, 428, T13, pal.muted);
+}
+
+function grownCount(P) { return 9 + Math.round(P.at / 100 * (ON - 9)); }
+function drawPixelStep(ctx, pal, P, R, info) {
+  const n = clamp(grownCount(P), 9, ON - 1), M = matchAt(R, n), E = R.E, half = R.win / 2;
+  info.M = M; info.n = n;
+  heads(ctx, pal, P, "Pixel " + fmt(n + 1) + " of " + fmt(ON) + ": which value?");
+  drawExample(ctx, pal, E, EX);
+  if (P.inside) {                                         // the worse a place matches, the more it is veiled
+    const v = pal.veil;
+    for (let j = 0; j < EW; j++) for (let i = 0; i < EW; i++) {
+      const inSpan = i >= M.h && j >= M.h && i < EW - M.h && j < EW - M.h;
+      const e = inSpan ? M.ssd[(j - M.h) * M.span + i - M.h] : Infinity;
+      const a = inSpan ? 0.88 * (1 - Math.exp(-(e - M.best) / 0.03)) : 0.94;
+      ctx.fillStyle = "rgba(" + v[0] + "," + v[1] + "," + v[2] + "," + a.toFixed(3) + ")";
+      ctx.fillRect(EX.x + i * EX.s, EX.y + j * EX.s, EX.s, EX.s);
+    }
+  }
+  pixels(ctx, pal, OW, OUT.x, OUT.y, OUT.s, i => M.S.filled[i] ? css(CLOTH(M.S.out[i])) : null);
+  frame(ctx, pal, OUT.x, OUT.y, OW * OUT.s, OW * OUT.s);
+  // the places in the example that match, and the one that was picked
+  const many = M.cands.length > 24;
+  for (const e of M.cands) {
+    if (e === M.chosen) continue;
+    const [x, y] = exXY(e, EX);
+    if (many) { ctx.fillStyle = pal.accent; ctx.fillRect(x - 2.5, y - 2.5, 5, 5); } else halo(ctx, pal, x, y, half * EX.s, pal.accent, 1.5);
+  }
+  const [cx, cy] = exXY(M.chosen, EX), [ox, oy] = outXY(M.o, OUT);
+  ctx.save(); ctx.beginPath(); ctx.rect(EX.x - 2, EX.y - 2, EW * EX.s + 4, EW * EX.s + 4); ctx.clip();
+  halo(ctx, pal, cx, cy, half * EX.s, pal.sel, 2.5); ctx.restore();
+  halo(ctx, pal, cx, cy, EX.s / 2, pal.sel, 2);
+  ctx.save(); ctx.beginPath(); ctx.rect(OUT.x - 2, OUT.y - 2, OW * OUT.s + 4, OW * OUT.s + 4); ctx.clip();
+  halo(ctx, pal, ox, oy, half * OUT.s, pal.sel, 2.5); ctx.restore();
+  ctx.fillStyle = css(CLOTH(E[M.chosen])); ctx.fillRect(ox - OUT.s / 2, oy - OUT.s / 2, OUT.s, OUT.s);
+  halo(ctx, pal, ox, oy, OUT.s / 2, pal.sel, 2);
+  ctx.setLineDash([6, 4]); ctx.strokeStyle = pal.sel; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ox, oy); ctx.stroke(); ctx.setLineDash([]);
+  const B = "700 13px " + SANS;
+  line(ctx, EX.x, 408, [["Window " + R.win + " × " + R.win + ": ", B, pal.ink], [plural(M.known, "pixel") + " in it " + (M.known === 1 ? "is" : "are") + " known. ", T13, pal.ink],
+    [plural(M.cands.length, "place") + " in the example " + (M.cands.length === 1 ? "matches" : "match") + " within 10% of the best.", T13, pal.ink]]);
+  text(ctx, (M.cands.length === 1 ? "There is no choice: its centre pixel is copied." : "One is picked at random, and its centre pixel is copied.") + " Error of the best match: " + M.best.toFixed(4) + ".", EX.x, 428, T13, pal.muted);
+}
+
+function drawGrowStep(ctx, pal, P, R, info) {
+  const n = grownCount(P), Sn = snapshot(R, n), E = R.E;
+  let layer = 0;
+  while (layer < R.layerEnd.length - 1 && R.layerEnd[layer] < n) layer++;
+  info.n = n; info.layer = layer;
+  heads(ctx, pal, P, fmt(n) + " of " + fmt(ON) + " pixels grown, window " + R.win + " × " + R.win);
+  drawExample(ctx, pal, E, EX);
+  pixels(ctx, pal, OW, OUT.x, OUT.y, OUT.s, i => Sn.filled[i] ? css(CLOTH(Sn.out[i])) : null);
+  if (P.inside && n < ON) {                               // the queue: the empty pixels that touch a filled one
+    const q = frontier(Sn.filled, null), c = pal.queue;
+    info.queue = q.length;
+    for (const [o, k] of q) {
+      ctx.fillStyle = "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (0.25 + 0.75 * Math.min(1, k / 5)).toFixed(2) + ")";
+      ctx.fillRect(OUT.x + (o % OW) * OUT.s, OUT.y + ((o / OW) | 0) * OUT.s, OUT.s, OUT.s);
+    }
+  }
+  frame(ctx, pal, OUT.x, OUT.y, OW * OUT.s, OW * OUT.s);
+  if (n < ON) { const [x, y] = outXY(R.order[n], OUT); halo(ctx, pal, x, y, OUT.s / 2, pal.sel, 2); }
+  text(ctx, n >= ON ? "Done after " + (R.layerEnd.length - 1) + " layers. Every pixel is a copy of some pixel of the example; none is new." : "Layer " + Math.max(1, layer) + " of " + (R.layerEnd.length - 1) + ". The marked pixel is the next to be chosen.", EX.x, 408, T13, pal.ink);
+  text(ctx, "Every new pixel is compared with every place in the example: " + (R.ops / 1e6).toFixed(0) + " million pixel comparisons for this run.", EX.x, 428, T12, pal.muted);
+}
+
+function drawWindowStep(ctx, pal, P, info) {
+  const E = makeExample(P.ex, P.seed), EB = { x: 16, y: 44, s: 5 }, s = 3, size = OW * s;
+  text(ctx, "The example: “" + EX_NAME[P.ex] + "”", EB.x, 30, B13, pal.ink);
+  drawExample(ctx, pal, E, EB);
+  if (P.inside) {
+    text(ctx, "Place in the example", EB.x, 268, T12, pal.muted);
+    pixels(ctx, pal, EW, EB.x, 276, 3, i => css(srcColour(i))); frame(ctx, pal, EB.x, 276, 120, 120);
+    wrap(ctx, "Each pixel on the right has the colour of where it came from.", EB.x + 128, 290, 76, 15, T11, pal.muted);
+  } else {
+    wrap(ctx, "The same example and the same seed, grown four times with a different window.", EB.x, 268, 200, 18, T13, pal.muted);
+  }
+  info.runs = [];
+  WINDOWS.forEach((w, k) => {
+    const R = getGrow(P.seed, P.ex, w), x = 250 + (k % 2) * (size + 28), y = 44 + Math.floor(k / 2) * (size + 38);
+    info.runs.push(R);
+    pixels(ctx, pal, OW, x, y, s, i => P.inside ? css(srcColour(R.src[i])) : css(CLOTH(R.out[i])));
+    frame(ctx, pal, x, y, size, size);
+    text(ctx, "Window " + w + " × " + w, x, y - 7, B13, pal.ink);
+    text(ctx, "largest copied piece: " + pct(R.sizes[R.largest] / ON), x, y + size + 13, T11, pal.muted);
+    box(ctx, x + size - w * s / 2 - 3, y + size - w * s / 2 - 3, w * s / 2, pal.sel, 1.5);   // the window, to scale
+  });
+}
+
+function drawFailStep(ctx, pal, P, R, info) {
+  const E = R.E, A = { x: 12, y: 44, s: 4 }, B = { x: 186, y: 44, s: 4 }, C = { x: 430, y: 44, s: 4 }, size = OW * 4;
+  text(ctx, "Example: “Patchwork”", A.x, 30, B13, pal.ink);
+  text(ctx, "Grown with window " + R.win + " × " + R.win, B.x, 30, B13, pal.ink);
+  text(ctx, "Where each pixel came from", C.x, 30, B13, pal.ink);
+  drawExample(ctx, pal, E, A);
+  text(ctx, "Place in the example", A.x, 226, T12, pal.muted);
+  pixels(ctx, pal, EW, A.x, 234, 3, i => css(srcColour(i))); frame(ctx, pal, A.x, 234, 120, 120);
+  pixels(ctx, pal, OW, B.x, B.y, 4, i => css(CLOTH(R.out[i]))); frame(ctx, pal, B.x, B.y, size, size);
+  pixels(ctx, pal, OW, C.x, C.y, 4, i => css(srcColour(R.src[i]))); frame(ctx, pal, C.x, C.y, size, size);
+  // the largest piece that is one unchanged copy: outlined in both pictures, and in the example
+  let x0 = OW, y0 = OW, x1 = 0, y1 = 0, e0 = -1;
+  const edges = Bx => {
+    ctx.strokeStyle = pal.sel; ctx.lineWidth = 2; ctx.beginPath();
+    for (let o = 0; o < ON; o++) {
+      if (R.piece[o] !== R.largest) continue;
+      const x = o % OW, y = (o / OW) | 0, X = Bx.x + x * 4, Y = Bx.y + y * 4;
+      if (x === 0 || R.piece[o - 1] !== R.largest) { ctx.moveTo(X, Y); ctx.lineTo(X, Y + 4); }
+      if (x === OW - 1 || R.piece[o + 1] !== R.largest) { ctx.moveTo(X + 4, Y); ctx.lineTo(X + 4, Y + 4); }
+      if (y === 0 || R.piece[o - OW] !== R.largest) { ctx.moveTo(X, Y); ctx.lineTo(X + 4, Y); }
+      if (y === OW - 1 || R.piece[o + OW] !== R.largest) { ctx.moveTo(X, Y + 4); ctx.lineTo(X + 4, Y + 4); }
+    }
+    ctx.stroke();
+  };
+  edges(B); edges(C);
+  if (P.inside) {                                         // the pixels whose best match was poor
+    ctx.fillStyle = themeName() === "dark" ? "#ffe066" : "#111";
+    for (let o = 0; o < ON; o++) if (R.err[o] > POOR) { ctx.fillRect(B.x + (o % OW) * 4 + 1, B.y + ((o / OW) | 0) * 4 + 1, 2, 2); ctx.fillRect(C.x + (o % OW) * 4 + 1, C.y + ((o / OW) | 0) * 4 + 1, 2, 2); }
+  }
+  const big = R.sizes[R.largest], pieces = R.sizes.length, tiny = R.sizes.filter(v => v <= 4).reduce((a, v) => a + v, 0);
+  info.big = big; info.tiny = tiny; info.pieces = pieces;
+  let y = para(ctx, "Copies:", "the outlined piece, " + fmt(big) + " pixels or " + pct(big / ON) + " of the result, is one unchanged piece of the example. " + pct(R.coherent) + " of all pixels continue the piece of the pixel to their left or above.", B.x, 292, 466, 17, pal.ink);
+  y = para(ctx, "Garbage:", pct(tiny / ON) + " of the pixels lie in scraps of 4 pixels or fewer, and " + fmt(R.poor) + " had no good match (error above " + POOR + ")" + (P.inside ? ", marked with dots." : "."), B.x, y + 5, 466, 17, pal.ink);
+  wrap(ctx, "On the map, a smooth patch is a copy, one colour over a wide area means the search stayed in one corner of the example, and speckle is a mix of scraps from everywhere. A good result is made of many medium-sized pieces.", B.x, y + 5, 466, 16, T12, pal.muted);
+}
+
+function draw(canvas, P, mini) {
+  const t0 = performance.now(), pal = palette(), s = P.step, ctx = canvas.getContext("2d");
+  if (mini) {                                             // the gallery: the seed's marble, and a texture grown from its example
+    canvas.width = 222; canvas.height = 115;
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 222, 115);
+    const F = { ...fnSettings(P, 106, 2), period: P.freq, stripes: STRIPES_WHOLE };
+    paint(ctx, field(106, (u, v) => marble(u, v, F)), 106, 4, 4, 106, MARBLE, v => 0.5 + 0.5 * v);
+    const R = getGrow(P.seed, P.ex, P.win), img = ctx.createImageData(112, 112);
+    for (let y = 0; y < 112; y++) for (let x = 0; x < 112; x++) { const c = CLOTH(R.out[(y >> 1) * OW + (x >> 1)]), i = (y * 112 + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; }
+    ctx.putImageData(img, 114, 4, 0, 0, 104, 106);
+    return {};
+  }
+  canvas.width = W; canvas.height = H;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  ctx.lineJoin = "round"; ctx.lineCap = "butt";
+  const info = { ms: 0 };
+  if (s === S.NOISE) drawNoise(ctx, pal, P, info);
+  else if (s === S.TURB) drawTurb(ctx, pal, P, info);
+  else if (s === S.MARBLE) drawMarble(ctx, pal, P, info);
+  else if (s === S.SEAM || s === S.PERIODIC) drawTiling(ctx, pal, P, info, s === S.PERIODIC);
+  else if (s === S.WINDOW) drawWindowStep(ctx, pal, P, info);
+  else {
+    const R = info.R = getGrow(P.seed, exampleFor(P), P.win);
+    if (s === S.EXAMPLE) drawSeedStep(ctx, pal, P, R);
+    else if (s === S.PIXEL) drawPixelStep(ctx, pal, P, R, info);
+    else if (s === S.GROW) drawGrowStep(ctx, pal, P, R, info);
+    else drawFailStep(ctx, pal, P, R, info);
+  }
+  info.ms = performance.now() - t0;
+  return info;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(kind, label, colour) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = pal.card; ctx.fillRect(0, 0, 44, 44);
+  if (kind === "ramp") { for (let x = 0; x < 44; x++) { ctx.fillStyle = css(colour(x / 43)); ctx.fillRect(x, 0, 1, 44); } }
+  else if (kind === "fill") { ctx.fillStyle = colour; ctx.fillRect(0, 0, 44, 44); }
+  else if (kind === "frame") { ctx.strokeStyle = colour; ctx.lineWidth = 5; ctx.strokeRect(7, 7, 30, 30); }
+  else if (kind === "dashed") { ctx.strokeStyle = colour; ctx.lineWidth = 4; ctx.setLineDash([9, 7]); ctx.beginPath(); ctx.moveTo(2, 22); ctx.lineTo(42, 22); ctx.stroke(); }
+  else if (kind === "tri") { ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(22, 34); ctx.lineTo(8, 10); ctx.lineTo(36, 10); ctx.closePath(); ctx.fill(); }
+  else if (kind === "arrow") { arrow(ctx, 8, 34, 34, 10, colour, 5); }
+  else if (kind === "map") { for (let y = 0; y < 44; y++) for (let x = 0; x < 44; x++) { ctx.fillStyle = css(srcColour(Math.floor(y / 44 * EW) * EW + Math.floor(x / 44 * EW))); ctx.fillRect(x, y, 1, 1); } }
+  else if (kind === "dot") { ctx.fillStyle = colour; ctx.fillRect(16, 16, 12, 12); }
+  li.append(cv, el("span", label));
+  return li;
+}
+
+function renderSide(info) {
+  const box = $("side"), s = state.step, inside = state.inside, pal = palette(), R = info.R, F = info.F;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  if (s === S.NOISE) { lg.append(legendItem("ramp", "Noise, −1 to +1", GREY), legendItem("dashed", "Row in the graph", pal.sel)); if (inside) lg.append(legendItem("arrow", "Direction at a corner", "#ff8fb3")); }
+  else if (s === S.TURB) { lg.append(legendItem("ramp", "Turbulence, from 0", GREY)); if (inside) lg.append(legendItem("dashed", "Row in the graph", pal.sel)); }
+  else if (s === S.MARBLE) { lg.append(legendItem("ramp", "Marble, sine −1 to +1", MARBLE)); if (inside) lg.append(legendItem("dashed", "Row in the graphs", pal.sel)); }
+  else if (s === S.SEAM || s === S.PERIODIC) lg.append(legendItem("ramp", "Marble", MARBLE), legendItem("tri", "Where edges meet", pal.sel), legendItem("fill", "Jump: a seam", pal.bad), legendItem("fill", "Jump: no seam", pal.good));
+  else {
+    lg.append(legendItem("ramp", "Pixel value, 0 to 1", CLOTH), legendItem("fill", "Not grown yet", pal.empty));
+    if (s === S.EXAMPLE) lg.append(legendItem("frame", "The seed", pal.sel));
+    if (s === S.PIXEL) lg.append(legendItem("frame", "Pixel, window, pick", pal.sel), legendItem("frame", "Other matches", pal.accent));
+    if (s === S.GROW) { lg.append(legendItem("frame", "Next pixel", pal.sel)); if (inside) lg.append(legendItem("fill", "The queue", css(pal.queue))); }
+    if (s === S.WINDOW) { lg.append(legendItem("frame", "Window, to scale", pal.sel)); if (inside) lg.append(legendItem("map", "Place in the example")); }
+    if (s === S.FAIL) { lg.append(legendItem("map", "Place in the example"), legendItem("frame", "Largest copy", pal.sel)); if (inside) lg.append(legendItem("dot", "Poor match", themeName() === "dark" ? "#ffe066" : "#111")); }
+  }
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  const p = (t, num) => box.append(el("p", t, num ? "num" : null));
+  if (s <= S.MARBLE) {
+    p("Picture: 400 × 400 pixels, " + F.freq + " cells of noise across, so one cell is " + Math.round(400 / F.freq) + " pixels wide.", true);
+    if (s === S.NOISE) {
+      p("Values in this picture: " + info.lo.toFixed(2) + " to " + info.hi.toFixed(2) + ".", true);
+      p("Nothing is stored: each of the 160,000 pixels calls the function with its own position.");
+    } else {
+      p(plural(F.oct, "octave") + " in use. Octave " + F.limit + " has features of " + (400 / F.freq / (1 << (F.limit - 1))).toFixed(1) + " pixels, and the next one would be smaller than a pixel, so the sum stops there.", true);
+      if (s === S.TURB) p(state.oct > F.limit ? "The slider asks for " + state.oct + ", and the pixel size allows " + F.limit + "." : "Each octave doubles the detail and adds the cost of one more noise call per pixel.");
+      else p("Stripes: " + STRIPES + " across the picture. Turbulence strength " + F.turb.toFixed(1) + ": the stripes are moved by up to about " + (TURB_GAIN * F.turb * 0.6 / TAU).toFixed(1) + " stripe widths.", true);
+    }
+  } else if (s === S.SEAM || s === S.PERIODIC) {
+    const c = info.check;
+    p("One tile is 200 × 200 pixels, with " + plural(F.oct, "octave") + " of noise.", true);
+    p("Mean jump from the last column to the first: " + c.lr.toFixed(3) + ". From the last row to the first: " + c.tb.toFixed(3) + ". Between neighbouring pixels inside the tile: " + c.usual.toFixed(3) + ".", true);
+    p(s === S.SEAM ? "The stripes run from left to right, so only the noise disturbs the top and bottom edges, and both the stripes and the noise disturb the left and right ones."
+      : !F.wrapN && !F.wrapS ? "With both switches off this is the tile of step 4."
+      : F.wrapN && F.wrapS ? "The same check works on any texture: shift it by half its size and look for a line through the middle."
+      : F.wrapN ? "The noise wraps, so the top and bottom edges agree. The cut-off stripe still breaks the left and right edges." : "The stripes fit, but the noise at one edge has nothing to do with the noise at the other.");
+  } else if (s === S.WINDOW) {
+    p("“" + EX_NAME[state.ex] + "”, grown four times. Share of pixels that continue the piece of the pixel to their left or above:", false);
+    p(info.runs.map((r, i) => "window " + WINDOWS[i] + ": " + pct(r.coherent)).join(" · "), true);
+    p("Pixel comparisons, in millions: " + info.runs.map(r => (r.ops / 1e6).toFixed(0)).join(", ") + ". A bigger window costs more for every pixel.", true);
+  } else {
+    p("Example “" + EX_NAME[exampleFor(state)] + "”, window " + R.win + " × " + R.win + ". The seed comes from column " + (R.seedAt[0] + 1) + ", row " + (R.seedAt[1] + 1) + " of the example.", true);
+    if (s === S.EXAMPLE) p("A window of " + R.win + " × " + R.win + " fits in " + fmt((EW - R.win + 1) ** 2) + " places of the example. Those are all the places a pixel can be copied from.", true);
+    if (s === S.PIXEL) {
+      const M = info.M;
+      p("Pixel " + fmt(info.n + 1) + " is at column " + (M.o % OW + 1) + ", row " + (((M.o / OW) | 0) + 1) + ". " + M.known + " of the " + (R.win * R.win - 1) + " other pixels in its window are known.", true);
+      p("Best error " + M.best.toFixed(4) + "; kept up to " + (M.best * 1.1).toFixed(4) + ": " + plural(M.cands.length, "place") + ". The pick is at column " + (M.chosen % EW + 1) + ", row " + (((M.chosen / EW) | 0) + 1) + " of the example.", true);
+      p(inside ? "The veil over the example is the error at each place: the clearer, the better the match. The margin is where the window doesn't fit." : "The error is the sum of squared differences over the known pixels, weighted by a Gaussian and divided by the total weight.");
+    }
+    if (s === S.GROW) {
+      p(fmt(info.n) + " pixels are filled, in " + plural(info.layer, "layer") + " of " + (R.layerEnd.length - 1) + (info.queue !== undefined ? ". The queue holds " + plural(info.queue, "pixel") + "; the stronger the colour, the more filled neighbours and the sooner its turn." : "."), true);
+      p("The error limit of 0.3 was raised " + (R.raised === 0 ? "never" : plural(R.raised, "time")) + ". Mean error of the picks: " + R.meanErr.toFixed(4) + ".", true);
+      p("The order is fixed by the seed, so the same address always grows the same texture.");
+    }
+    if (s === S.FAIL) {
+      p(fmt(R.sizes.length) + " pieces. The largest has " + fmt(info.big) + " pixels (" + pct(info.big / ON) + "); " + pct(info.tiny / ON) + " of the pixels are in scraps of 4 or fewer.", true);
+      p(fmt(R.poor) + " pixels had a best error above " + POOR + ". Mean error " + R.meanErr.toFixed(4) + ".", true);
+      p("Neither number is a verdict. They say where to look.");
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce textures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.freq = Math.round(num("freq", 2, 6));
+  state.oct = Math.round(num("oct", 1, 8));
+  state.turb = Math.round(num("turb", 0, 2) * 10) / 10;
+  state.wrapn = flag("wrapn"); state.wraps = flag("wraps");
+  state.ex = EXAMPLES.includes(q.get("ex")) ? q.get("ex") : DEFAULTS.ex;
+  state.win = clamp(Math.round((num("win", 3, 15) - 1) / 2) * 2 + 1, 3, 15);
+  state.at = Math.round(num("at", 0, 100));
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, freq: state.freq, oct: state.oct, turb: state.turb, wrapn: state.wrapn ? 1 : 0, wraps: state.wraps ? 1 : 0,
+    ex: state.ex, win: state.win, at: state.at, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The same function runs at every pixel and turns its position into a smooth random value.",
+  "Each octave is half as big and half as strong, and the sum stops at the size of a pixel.",
+  "Turbulence added to the position bends plain stripes into veins.",
+  "Nothing makes opposite edges agree, so a seam shows where the tiles meet.",
+  "The seam goes only when the noise wraps and a whole number of stripes fits.",
+  "A 3 × 3 seed from a random place in the example starts the new texture.",
+  "The known pixels around it are matched against every place in the example.",
+  "Empty pixels next to filled ones are chosen, layer after layer.",
+  "Small windows scatter fragments; big ones copy whole pieces of the example.",
+  "A smooth patch on the map is a verbatim copy, and speckle is garbage.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["freq", "inside"], ["oct", "inside"], ["turb", "inside"], ["freq", "inside"], ["wrapn", "wraps"], ["ex", "inside"], ["at", "win"], ["at", "win"], ["ex", "inside"], ["win", "inside"]];
+const CREDITS = [["Perlin", "An Image Synthesizer", "https://doi.org/10.1145/325165.325247"], ["Efros and Leung", "Texture Synthesis by Non-parametric Sampling", "https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html"]];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.id = "creditLink";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  const c = CREDITS[state.step <= S.PERIODIC ? 0 : 1], link = $("creditLink");   // the source of this half of the demo
+  link.href = c[2]; link.innerHTML = "";
+  link.append(c[0], el("span", ", " + c[1], "nm"));
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// The gallery is drawn one picture at a time, so that twelve runs of the synthesis never block the page.
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const key = [state.seed, state.ex, state.win, state.freq, state.oct, state.turb, themeName()].join("|");
+  if (key === galleryKey) return;
+  galleryKey = key;
+  const box = $("gallery"), P = { ...state };
+  box.textContent = "";
+  const add = i => {
+    if (i > 12 || galleryKey !== key) return;
+    const seed = P.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...P, seed }, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+    galleryTimer = setTimeout(() => add(i + 1), 30);
+  };
+  add(1);
+}
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const info = draw(view, state, false), R = info.R, F = info.F;
+  renderSide(info);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const exName = "the example “" + EX_NAME[exampleFor(state)] + "”";
+  const what = s === S.NOISE ? "A square of smooth grey noise with " + F.freq + " cells across, and a graph of one row of it"
+    : s === S.TURB ? "A square of turbulence made of " + plural(F.oct, "octave") + " of noise, with a small picture of each octave"
+    : s === S.MARBLE ? "A square of marble with veins, made from " + STRIPES + " stripes bent by turbulence of strength " + F.turb.toFixed(1)
+    : s === S.SEAM || s === S.PERIODIC ? "A marble tile " + (state.inside ? "shifted by half its size" : "laid two by two") + ", " + (info.seamLR || info.seamTB ? "with a visible seam" : "with no seam") + ", and a list of the stages that repeat"
+    : s === S.EXAMPLE ? "A picture of " + exName + " and an empty picture with a seed of 3 by 3 pixels in its middle"
+    : s === S.PIXEL ? "A picture of " + exName + " with " + plural(info.M.cands.length, "matching place") + " marked, and a partly grown texture with the window around pixel " + (info.n + 1)
+    : s === S.GROW ? "A picture of " + exName + " and a texture grown from it, " + info.n + " of " + ON + " pixels filled"
+    : s === S.WINDOW ? "A picture of " + exName + " and four textures grown from it with windows of 3, 5, 9 and 13 pixels"
+    : "A patchwork example, the texture grown from it with a window of " + R.win + " pixels, and a map of where each pixel came from, with the largest copied piece of " + info.big + " pixels outlined";
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const fn = state.lo <= S.PERIODIC, grown = state.hi >= S.EXAMPLE, any = (...list) => list.some(k => k >= state.lo && k <= state.hi);
+  $("freqLabel").hidden = state.embed && !fn;
+  $("octLabel").hidden = state.embed && !(fn && state.hi >= S.TURB);
+  $("turbLabel").hidden = state.embed && !(fn && state.hi >= S.MARBLE);
+  $("wrapnLabel").hidden = $("wrapsLabel").hidden = state.embed && !any(S.PERIODIC);
+  $("exLabel").hidden = state.embed && !any(S.EXAMPLE, S.PIXEL, S.GROW, S.WINDOW);
+  $("winLabel").hidden = state.embed && !any(S.PIXEL, S.GROW, S.FAIL);
+  $("atLabel").hidden = state.embed && !any(S.PIXEL, S.GROW);
+  $("seed").value = state.seed;
+  $("freq").value = state.freq; $("freqOut").textContent = state.freq;
+  const limit = F ? F.limit : pixelLimit(state.freq, 400);
+  $("oct").value = state.oct; $("octOut").textContent = F && state.oct > limit ? limit + " (pixel size)" : state.oct;
+  $("turb").value = state.turb; $("turbOut").textContent = state.turb.toFixed(1);
+  $("wrapn").checked = state.wrapn; $("wraps").checked = state.wraps;
+  $("ex").value = s === S.FAIL ? "patchwork" : state.ex;
+  $("win").value = state.win; $("winOut").textContent = state.win + " × " + state.win;
+  $("at").value = state.at; $("atOut").textContent = state.at + "%";
+  $("freq").disabled = s > S.PERIODIC;
+  $("oct").disabled = s < S.TURB || s > S.PERIODIC;
+  $("turb").disabled = s < S.MARBLE || s > S.PERIODIC;
+  $("wrapn").disabled = $("wraps").disabled = s !== S.PERIODIC;
+  $("ex").disabled = s < S.EXAMPLE || s === S.FAIL;
+  $("win").disabled = !(s === S.PIXEL || s === S.GROW || s === S.FAIL || s === S.EXAMPLE);
+  $("at").disabled = !(s === S.PIXEL || s === S.GROW);
+  $("inside").checked = state.inside;
+  $("budget").textContent = s <= S.MARBLE ? "400 × 400 pixels · " + F.freq + " cells across" + (s > S.NOISE ? " · " + plural(F.oct, "octave") : "")
+    : s <= S.PERIODIC ? "tile of 200 × 200 pixels · " + plural(F.oct, "octave") + " · " + (info.seamLR || info.seamTB ? "seam" : "no seam")
+    : s === S.WINDOW ? "“" + EX_NAME[state.ex] + "” · windows 3, 5, 9 and 13 · " + (info.runs.reduce((a, r) => a + r.ops, 0) / 1e6).toFixed(0) + " million comparisons"
+    : "“" + EX_NAME[exampleFor(state)] + "” · window " + R.win + " × " + R.win + " · " + (R.ops / 1e6).toFixed(0) + " million comparisons";
+  $("summary").textContent = "drawn in " + (info.ms < 10 ? info.ms.toFixed(1) : Math.round(info.ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["agate", "basalt", "chalk", "denim", "ebony", "flint", "granite", "hemp", "ivory", "jade", "linen", "moss", "onyx", "pumice", "quartz", "rust", "slate", "tweed", "umber", "walnut"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["freq", "oct", "win", "at"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  $("turb").addEventListener("input", e => { state.turb = Math.round(parseFloat(e.target.value) * 10) / 10; update(); });
+  $("ex").addEventListener("change", e => { state.ex = EXAMPLES.includes(e.target.value) ? e.target.value : DEFAULTS.ex; update(); });
+  for (const id of ["wrapn", "wraps", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this texture"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
