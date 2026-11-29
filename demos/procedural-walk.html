@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legs that find their own steps: procedural walking, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 480px; max-width: 720px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label, .controls .field { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .field .row { flex-wrap: nowrap; }
+  .field input[type="range"] { flex: 1 1 auto; min-width: 60px; }
+  .board .field { display: flex; flex-direction: row; align-items: center; gap: 10px; margin: 8px 2px 0; font-size: .88rem; color: var(--muted); }
+  .board .field .row { flex: 1 1 auto; min-width: 0; order: -1; }
+  .board .field output { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .board .lng { display: none; }
+  .board .sht { display: inline; }
+  #play { min-width: 5.4em; border-radius: 8px; font-weight: 600; white-space: nowrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, and everything else behind "More". ---- */
+  .sht { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; background: var(--stage, var(--chip)); border-bottom: 1px solid var(--border); }
+  .embed .board { max-width: none; }
+  .embed canvas#view { width: min(100%, calc(450px * var(--ar, 1))); margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav .btn { border-radius: 8px; }
+  .cnav.fit1 .steps button[aria-pressed="false"] .nm, .cnav.fit2 .btn .nm, .cnav.fit3 .steps button .nm { display: none; }
+  .cnav.fit1 .steps button, .cnav.fit2 .btn { min-width: 34px; padding: 3px 8px; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label, .ckey .field { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; min-width: 0; font-size: .84rem; color: var(--muted); }
+  .ckey .field { flex: 1 1 300px; max-width: 430px; }
+  .ckey .field .row { flex: 1 1 auto; min-width: 0; order: -1; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .lng { display: none; }
+  .ckey .sht { display: inline; white-space: nowrap; }
+  .ckey output { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 2.3em; text-align: right; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey #play { min-height: 32px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .embed .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible, .embed select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore h4 { margin: 14px 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .embed .explain, .embed .side { border: 0; background: none; padding: 0; }
+  .embed .meta { margin: 10px 0 0; }
+  .embed .controls { margin: 0; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .embed .credit .nm { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Legs that find their own steps: procedural walking, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    The creature on this page walks, and nobody animated it. There is no walk cycle and no keyframe: every leg is a chain of bones that reaches for a point on the ground,
+    every foot stays where it is until the body has left it too far behind, and the body rides on wherever the feet are. This page builds that up one idea at a time, and at the end
+    the creature itself, with its number of legs and the lengths of its bones, comes from the seed. Click through the steps, press Play and drag the frame slider.
+    The solver is FABRIK, from Aristidou and Lasenby's paper
+    <a href="https://www.andreasaristidou.com/publications/papers/FABRIK.pdf">FABRIK: A fast, iterative solver for the Inverse Kinematics problem</a>,
+    and the stepping follows WeaverDev's tutorial <a href="https://weaverdev.io/projects/proc-anim-tutorial">Procedural Animation: Making Bonehead</a>.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="720" height="420" role="img" aria-label="Procedural walk"></canvas>
+      <div class="field" id="frameLabel"><span><span class="lng">Frame (time, in steps of one sixtieth of a second)</span><span class="sht">Frame</span> <output id="frameOut"></output></span>
+        <span class="row"><button class="btn" id="play" type="button">▶ Play</button><input type="range" id="frame" min="0" max="100" step="1" aria-label="Frame"></span>
+      </div>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this frame</button>
+  </div>
+
+  <div class="controls">
+    <label>Seed
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <div class="field" id="passesLabel"><span><span class="lng">Passes of FABRIK done (two passes are one iteration)</span><span class="sht">Passes</span> <output id="passesOut"></output></span>
+      <span class="row"><input type="range" id="passes" min="0" max="10" step="1" aria-label="Passes of FABRIK done"></span>
+    </div>
+    <div class="field" id="farLabel"><span><span class="lng">A foot steps when it is this far from home (% of the leg's length)</span><span class="sht">Step at</span> <output id="farOut"></output></span>
+      <span class="row"><input type="range" id="far" min="12" max="45" step="1" aria-label="Distance from home at which a foot steps, in percent of the leg's length"></span>
+    </div>
+    <div class="field" id="speedLabel"><span><span class="lng">Speed of the body (% of the leg's length per frame)</span><span class="sht">Speed</span> <output id="speedOut"></output></span>
+      <span class="row"><input type="range" id="speed" min="0.5" max="4" step="0.1" aria-label="Speed of the body, in percent of the leg's length per frame"></span>
+    </div>
+    <label class="check" id="turnsLabel"><input type="checkbox" id="turns"> <span>Legs take turns<span class="lng"> (off: every leg decides for itself)</span></span></label>
+    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span>Show the inside<span class="lng"> (targets, home positions, limits, the line through the feet)</span></span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why is frame N always the same picture?</strong> Nothing here reads a clock. Time is the frame number, and one frame is always one sixtieth of a second,
+    however fast your screen is. The solver starts every frame from the pose of the frame before, and a foot remembers where it stands, so the page can't jump straight to frame N:
+    it runs the same rules again from frame 0, which takes about a millisecond. All the randomness, in the terrain, the creature and the path of the target, comes from the seed.
+    The same address therefore gives the same pose, on every machine.
+  </div>
+
+  <h2 data-full-only>Same step and frame, twelve seeds</h2>
+  <p class="lede" data-full-only>The rules are the same in every picture. Only the seed differs. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only><a id="openFull" data-open-full target="_blank" rel="noopener" href="procedural-walk.html">Open full demo</a></p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Inverse kinematics: Andreas Aristidou and Joan Lasenby,
+      <a href="https://www.andreasaristidou.com/publications/papers/FABRIK.pdf">FABRIK: A fast, iterative solver for the Inverse Kinematics problem</a>, Graphical Models 73 (2011), the authors' copy:
+      the two stages of an iteration (Algorithm 1), the tolerance, the straight chain for a target that is out of reach, starting from the previous pose, and the idea of moving a joint back inside its allowed range at every step and then restoring the bone's length (section 4.3).
+      Stepping: WeaverDev's tutorial <a href="https://weaverdev.io/projects/proc-anim-tutorial">Procedural Animation: Making Bonehead</a>: a home position for every foot, a step when the foot is further from home than a set distance,
+      an end point that overshoots home, a path that is a quadratic Bézier curve lifted off the ground, with easing, and a controller that lets one diagonal group of legs try to step at a time.
+      Ground and body: the README of <a href="https://github.com/willymcgeejr/UnityProceduralAnimation">willymcgeejr's UnityProceduralAnimation</a>, a student project built on that tutorial:
+      a ray cast down from above the home position finds the ground, and the body takes its rotation from the average of the ground normals under the feet, with smoothing.
+      Nothing is copied from them: this page is a new implementation in two dimensions.
+      David Rosen's GDC 2014 talk <a href="https://gdcvault.com/play/1020583/Animation-Bootcamp-An-Indie-Approach">An Indie Approach to Procedural Animation</a> was not used, because it is a video and only its title could be checked.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified. Everything is a side view in two dimensions; the paper and the tutorial work in three.
+      The paper calls the stage that starts at the tip "forward reaching" and the one that starts at the base "backward reaching"; this page calls them "from the tip" and "from the base".
+      Joint limits: the paper limits a ball-and-socket joint to an irregular cone and also limits its twist. In two dimensions that becomes a range of angles between a bone and the one before it, the first bone being measured against the body, and there is no twist. The limits are applied in both stages, as in the paper.
+      With limits, this page always iterates instead of taking the paper's straight-line shortcut for an unreachable target, and it stops when the tip is within 0.3 pixels of the target, when the tip moved less than that in an iteration, or after 12 iterations. The tolerance and the 12 are this demo's.
+      The tutorial uses a ready-made two-bone solver with a pole target for the elbow direction; here every leg is solved with FABRIK and its limits do the pole target's job.
+    </p>
+    <p>
+      Stepping: the tutorial raises the middle of the step by half the step's length and says the number is arbitrary; here it is 30%. Its feet don't touch a real floor; here both ends of a step are put on the ground, as in the student project, but the curve between them isn't checked against the ground, so a foot can clip a bump.
+      The tutorial's overshoot grows with the distance from home because of how its vectors are multiplied; here the end point is always the same distance past home (1.9 times the step distance, in the direction of travel). The tutorial also turns the foot to its home rotation; here a foot simply lies along the ground.
+      The tutorial's gecko has four legs in two diagonal pairs. For other numbers of legs this page puts every other leg in the same group, which is its own generalisation.
+      A swing lasts 22 frames whatever the speed, so at high speed the legs can't keep up and stretch: the tutorial notes the same about one pair hogging the loop.
+    </p>
+    <p>
+      Body: the student project fits the body's rotation to the average ground normal. In a side view that is the slope of a line fitted through the feet, and this page also takes the body's height from that line, which is its own choice, because the sources that could be read don't say how they set the height.
+      The body moves to the right at a constant speed and nothing pushes back: there are no forces, no balance and no gravity, so a creature with no foot on the ground just hangs there, and the page only tells you so.
+      Legs on the far side are the same legs drawn darker and a few pixels further on. The creature generator in step 8 (how many pairs of legs, two or three bones, the lengths, which way the knees bend) is made up for this page; no source describes one.
+    </p>
+    <p>
+      Everything is deterministic: the seed, the step, the frame and the settings are stored in the page's address, so a copied link reproduces this exact pose.
+      See also the sibling demos, <a href="falling-sand.html">A world where every pixel falls</a>, which also runs a simulation frame by frame from a seed,
+      <a href="l-systems.html">Plants from rewriting rules</a>, for bodies that grow from rules, and <a href="terrain-pipeline.html">A world from one function</a>, for the ground.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function stream(seed, name) {
+  const rand = mulberry32(hashString(seed + "/" + name));
+  rand.int = n => Math.floor(rand() * n);
+  rand.range = (a, b) => a + (b - a) * rand();
+  rand.sign = () => (rand() < 0.5 ? -1 : 1);
+  return rand;
+}
+function hash2(seed, x) {
+  let h = seed ^ Math.imul(x, 0x27d4eb2d);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const wrap = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const fmt = n => n.toLocaleString("en-US");
+const plural = (n, word) => fmt(n) + " " + word + (n === 1 ? "" : "s");
+const deg = a => Math.round(a / DEG) + "°";
+
+// ---------------------------------------------------------------------------
+// FABRIK (Aristidou and Lasenby 2011, Algorithm 1), in two dimensions.
+// A chain is an array p of joint positions, p[0] the base and p[n-1] the tip, and d[i] the length of
+// the bone from p[i] to p[i+1]. Optional limits: lim[i] = [lo, hi] is the allowed angle of bone i
+// measured from bone i-1, or from the direction `ref` for the first bone.
+// ---------------------------------------------------------------------------
+function clampAngle(b, lim) {
+  if (b >= lim[0] && b <= lim[1]) return b;
+  return Math.abs(wrap(b - lim[0])) < Math.abs(wrap(b - lim[1])) ? lim[0] : lim[1];
+}
+// Stage 1: put the tip on the target, then place every joint, towards the base, on the line from its
+// new neighbour to its old position, at the bone's length.
+function stageFromTip(p, d, t, lim) {
+  const n = p.length;
+  p[n - 1] = { x: t.x, y: t.y };
+  for (let i = n - 2; i >= 0; i--) {
+    let a = Math.atan2(p[i + 1].y - p[i].y, p[i + 1].x - p[i].x);          // the direction of bone i
+    if (lim && i + 2 < n) {                                                // keep joint i+1 inside its range
+      const next = Math.atan2(p[i + 2].y - p[i + 1].y, p[i + 2].x - p[i + 1].x);
+      a = next - clampAngle(wrap(next - a), lim[i + 1]);
+    }
+    p[i] = { x: p[i + 1].x - d[i] * Math.cos(a), y: p[i + 1].y - d[i] * Math.sin(a) };
+  }
+}
+// Stage 2: put the first joint back on the base, then do the same outwards to the tip.
+function stageFromBase(p, d, base, lim, ref) {
+  const n = p.length;
+  p[0] = { x: base.x, y: base.y };
+  for (let i = 0; i < n - 1; i++) {
+    let a = Math.atan2(p[i + 1].y - p[i].y, p[i + 1].x - p[i].x);
+    if (lim) {
+      const prev = i === 0 ? ref : Math.atan2(p[i].y - p[i - 1].y, p[i].x - p[i - 1].x);
+      a = prev + clampAngle(wrap(a - prev), lim[i]);
+    }
+    p[i + 1] = { x: p[i].x + d[i] * Math.cos(a), y: p[i].y + d[i] * Math.sin(a) };
+  }
+}
+// The target is out of reach (and there are no limits): every bone points straight at it.
+function stretch(p, d, base, t) {
+  p[0] = { x: base.x, y: base.y };
+  for (let i = 0; i < p.length - 1; i++) {
+    const r = dist(t, p[i]) || 1, k = d[i] / r;
+    p[i + 1] = { x: (1 - k) * p[i].x + k * t.x, y: (1 - k) * p[i].y + k * t.y };
+  }
+}
+const TOL = 0.3, MAX_ITER = 12;
+function fabrik(p, d, base, t, lim, ref) {
+  const n = p.length, total = d.reduce((a, b) => a + b, 0);
+  if (!lim && dist(base, t) > total) { stretch(p, d, base, t); return { iters: 0, reachable: false, err: dist(p[n - 1], t) }; }
+  let iters = 0;
+  stageFromBase(p, d, base, lim, ref);                       // the base may have moved since the last frame
+  while (dist(p[n - 1], t) > TOL && iters < MAX_ITER) {
+    const before = p[n - 1];
+    stageFromTip(p, d, t, lim);
+    stageFromBase(p, d, base, lim, ref);
+    iters++;
+    if (dist(before, p[n - 1]) < TOL) break;                 // no longer getting closer
+  }
+  const err = dist(p[n - 1], t);
+  return { iters, reachable: err <= TOL * 2, err };
+}
+// Forward kinematics: the joints that follow from a first angle and the bends after it.
+function forward(base, d, angles) {
+  const p = [{ x: base.x, y: base.y }];
+  let a = 0;
+  for (let i = 0; i < d.length; i++) { a += angles[i]; p.push({ x: p[i].x + d[i] * Math.cos(a), y: p[i].y + d[i] * Math.sin(a) }); }
+  return p;
+}
+const copyChain = p => p.map(q => ({ x: q.x, y: q.y }));
+function bends(p, ref) {                                     // the angle of every bone from the one before it
+  const out = [];
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = Math.atan2(p[i + 1].y - p[i].y, p[i + 1].x - p[i].x);
+    out.push(wrap(a - (i === 0 ? ref : Math.atan2(p[i].y - p[i - 1].y, p[i].x - p[i - 1].x))));
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Steps 1 to 4: one chain and a target that moves along a seeded path.
+// ---------------------------------------------------------------------------
+const S = { BONES: 0, FABRIK: 1, TRACK: 2, LIMITS: 3, FOOT: 4, TURNS: 5, TERRAIN: 6, CREATURE: 7 };
+const FRAMES = [{ max: 600, def: 45 }, { max: 600, def: 70 }, { max: 600, def: 130 }, { max: 600, def: 150 }, { max: 900, def: 52 }, { max: 900, def: 100 }, { max: 900, def: 200 }, { max: 900, def: 200 }];
+const VW = 720, VH = 420, TRACE = 110;
+
+function armSetup(seed) {
+  const r = stream(seed, "arm");
+  const d = [0, 1, 2, 3].map(() => Math.round(r.range(62, 84)));
+  const sg = r.sign();
+  return {
+    d, sg, base: { x: 360, y: 374 }, total: d.reduce((a, b) => a + b, 0),
+    rest: [-Math.PI / 2 + 0.3 * sg, -0.75 * sg, 0.95 * sg, -0.7 * sg],
+    ax: r.range(235, 262), ay: r.range(118, 138), wx: TAU / r.range(380, 520), wy: TAU / r.range(230, 330), px: r.range(0, TAU), py: r.range(0, TAU),
+    fk: [0, 1, 2, 3].map(i => ({ amp: i === 0 ? 0.5 : r.range(0.7, 1.05), w: TAU / r.range(110, 260), ph: r.range(0, TAU) })),
+  };
+}
+const armTarget = (A, f) => ({ x: 360 + A.ax * Math.sin(A.wx * f + A.px), y: 212 + A.ay * Math.sin(A.wy * f + A.py) });
+const armAngles = (A, f) => A.fk.map((k, i) => (i === 0 ? -Math.PI / 2 : 0) + k.amp * Math.sin(k.w * f + k.ph));
+
+function legSetup(seed) {                                    // step 4: a leg of three bones under a hip
+  const r = stream(seed, "leg");
+  const d = [Math.round(r.range(80, 94)), Math.round(r.range(74, 88)), Math.round(r.range(62, 74))], s = r.sign();
+  const lim = [[-100 * DEG, 100 * DEG], s > 0 ? [10 * DEG, 150 * DEG] : [-150 * DEG, -10 * DEG], s > 0 ? [-150 * DEG, -10 * DEG] : [10 * DEG, 150 * DEG]];
+  return {
+    d, s, lim, total: d[0] + d[1] + d[2], rest: [Math.PI / 2 - 0.6 * s, 1.2 * s, -1.2 * s],
+    ax: r.range(105, 125), ay: r.range(88, 100), wx: TAU / r.range(250, 330), wy: TAU / r.range(150, 200), px: r.range(0, TAU), py: r.range(0, TAU),
+  };
+}
+const legTarget = (L, hip, f) => ({ x: hip.x + L.ax * Math.sin(L.wx * f + L.px), y: hip.y + 152 + L.ay * Math.sin(L.wy * f + L.py) });
+
+function chainScene(P) {
+  const s = P.step, sc = { kind: "chain", step: s, frame: 0, seed: P.seed };
+  if (s === S.LIMITS) {
+    const L = legSetup(P.seed);
+    sc.L = L;
+    sc.views = [0, 1].map(k => {
+      const hip = { x: 180 + 360 * k, y: 62 };
+      return { hip, limited: k === 1, p: forward(hip, L.d, L.rest), trace: [], wrong: 0, res: null, t: null };
+    });
+  } else {
+    const A = armSetup(P.seed);
+    sc.A = A; sc.p = forward(A.base, A.d, A.rest); sc.trace = []; sc.prev = null; sc.res = null; sc.passes = P.passes;
+  }
+  chainSolve(sc, true);
+  return sc;
+}
+// Bring the scene's pose up to date for its frame. Steps 1 and 2 don't depend on the frame before.
+function chainSolve(sc, first) {
+  const s = sc.step, f = sc.frame;
+  if (s === S.LIMITS) {
+    const L = sc.L;
+    for (const v of sc.views) {
+      v.t = legTarget(L, v.hip, f);
+      v.res = fabrik(v.p, L.d, v.hip, v.t, v.limited ? L.lim : null, Math.PI / 2);
+      const b = bends(v.p, Math.PI / 2);
+      v.bend = b;
+      if (!first && (b[1] * L.s < 0 || b[2] * L.s > 0)) v.wrong++;
+      v.trace.push(v.p[3]); if (v.trace.length > TRACE) v.trace.shift();
+    }
+    return;
+  }
+  const A = sc.A;
+  sc.t = armTarget(A, f);
+  if (s === S.BONES) {
+    sc.angles = armAngles(A, f); sc.p = forward(A.base, A.d, sc.angles);
+    sc.trace = [];
+    for (let g = Math.max(0, f - TRACE); g <= f; g++) sc.trace.push(forward(A.base, A.d, armAngles(A, g))[4]);
+  } else if (s === S.FABRIK) {
+    // From the rest pose, do the first `passes` half iterations and remember the pose before the last one.
+    const p = forward(A.base, A.d, A.rest);
+    sc.start = copyChain(p); sc.before = copyChain(p);
+    sc.reachable = dist(A.base, sc.t) <= A.total;
+    sc.errs = [dist(p[4], sc.t)];
+    for (let k = 1; k <= sc.passes; k++) {
+      sc.before = copyChain(p);
+      if (!sc.reachable) stretch(p, A.d, A.base, sc.t);
+      else if (k % 2) stageFromTip(p, A.d, sc.t, null);
+      else stageFromBase(p, A.d, A.base, null, 0);
+      sc.errs.push(dist(p[4], sc.t));
+    }
+    sc.p = p;
+    sc.gap = dist(p[0], A.base);
+  } else {
+    sc.prev = copyChain(sc.p);
+    sc.res = fabrik(sc.p, A.d, A.base, sc.t, null, 0);
+    sc.trace.push(sc.p[4]); if (sc.trace.length > TRACE) sc.trace.shift();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Steps 5 to 8: a creature that walks. The ground is y = ground(x), and up is negative y.
+// ---------------------------------------------------------------------------
+const SWING = 22, OVERSHOOT = 1.9, LIFT = 0.3, FOLLOW = 0.15;   // frames per step; end point past home; height of the step; smoothing of the body
+function standardCreature(seed) {
+  const r = stream(seed, "standard"), L = 104, f = r.range(0.47, 0.55);
+  return { pairs: 2, bones: 2, L, d: [L * f, L * (1 - f)], ride: 0.66 * L, hipX: [-50, 50], knee: [1, -1], len: 138, thick: 27, head: 15, tail: 30, hue: 205, far: 7, std: true };
+}
+function seededCreature(seed) {
+  const r = stream(seed, "creature");
+  const roll = r(), pairs = roll < 0.2 ? 1 : roll < 0.6 ? 2 : roll < 0.85 ? 3 : 4;
+  const bones = r() < 0.4 ? 3 : 2, L = Math.round(r.range(pairs === 1 ? 96 : 78, pairs > 2 ? 108 : 124));
+  let fr = bones === 2 ? [r.range(0.44, 0.58)] : [r.range(0.34, 0.42), r.range(0.3, 0.36)];
+  fr.push(1 - fr.reduce((a, b) => a + b, 0));
+  const gap = L * r.range(pairs > 2 ? 0.5 : 0.75, pairs > 2 ? 0.7 : 1.05), hipX = [];
+  for (let k = 0; k < pairs; k++) hipX.push((k - (pairs - 1) / 2) * gap);
+  const k0 = r.sign(), same = r() < 0.5, knee = hipX.map((_, k) => (same || k >= pairs / 2 ? k0 : -k0));
+  const thick = Math.round(r.range(18, 34));
+  return {
+    pairs, bones, L, d: fr.map(x => L * x), ride: L * r.range(bones === 3 ? 0.56 : 0.6, 0.7), hipX, knee,
+    len: (pairs - 1) * gap + r.range(34, 64), thick, head: thick * r.range(0.45, 0.7), tail: r.range(0, 60), hue: Math.floor(r.range(0, 360)), far: 7, std: false,
+  };
+}
+function terrain(seed, flat) {
+  if (flat) return () => 0;
+  const r = stream(seed, "terrain"), w = [[26, 520], [10, 210], [3, 80]].map(([a, l]) => ({ a: a * r.range(0.75, 1.15), k: TAU / (l * r.range(0.85, 1.2)), ph: r.range(0, TAU) }));
+  return x => w[0].a * Math.sin(w[0].k * x + w[0].ph) + w[1].a * Math.sin(w[1].k * x + w[1].ph) + w[2].a * Math.sin(w[2].k * x + w[2].ph);
+}
+const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // cubic, in and out
+
+function walkScene(P) {
+  const s = P.step, c = s === S.CREATURE ? seededCreature(P.seed) : standardCreature(P.seed);
+  const W = {
+    kind: "walk", step: s, frame: 0, seed: P.seed, c, ground: terrain(P.seed, s < S.TERRAIN), flat: s < S.TERRAIN,
+    want: P.far / 100 * c.L, v: P.speed / 100 * c.L, turns: s >= S.TURNS && P.turns, turn: 0, legs: [],
+    bx: 0, by: 0, pitch: 0, fit: { m: 0, c: 0 }, steps: 0, airborne: 0, stretched: 0,
+  };
+  for (let k = c.pairs - 1; k >= 0; k--) for (let side = 0; side < 2; side++) {
+    if (s === S.FOOT && (k !== c.pairs - 1 || side)) continue;            // step 5 shows one leg only
+    const kn = c.knee[k], lim = [[-115 * DEG, 115 * DEG]];
+    for (let j = 1; j < c.bones; j++) lim.push((j % 2 ? kn : -kn) > 0 ? [8 * DEG, 155 * DEG] : [-155 * DEG, -8 * DEG]);
+    W.legs.push({ k, side, group: (k + side) % 2, kn, lim, d: c.d, ox: c.hipX[k] + side * c.far, hip: null, home: null, foot: null, p: null, moving: false, t: 0, a: null, b: null, m: null, err: 0, iters: 0 });
+  }
+  // Stand still: body over the ground, every foot on its home position, then let the body settle on the feet.
+  W.by = W.ground(0) - c.ride;
+  for (let n = 0; n < 4; n++) {
+    place(W);
+    for (const g of W.legs) g.foot = { x: g.home.x, y: g.home.y };
+    follow(W, 1);
+  }
+  place(W);
+  for (const g of W.legs) {
+    const a0 = Math.PI / 2 + W.pitch - 0.5 * g.kn, rest = [a0];
+    for (let j = 1; j < c.bones; j++) rest.push((j % 2 ? 1.1 : -1.1) * g.kn);
+    g.p = forward(g.hip, g.d, rest);
+  }
+  solveLegs(W);
+  return W;
+}
+// Where the hips are, and each foot's home: the point on the ground under its hip.
+function place(W) {
+  const cs = Math.cos(W.pitch), sn = Math.sin(W.pitch);
+  for (const g of W.legs) {
+    g.hip = { x: W.bx + g.ox * cs, y: W.by + g.ox * sn };
+    g.home = { x: g.hip.x, y: W.ground(g.hip.x) };           // a ray cast straight down
+  }
+}
+// The body follows the feet: a line fitted through them gives its height and its tilt.
+function follow(W, k) {
+  let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (const g of W.legs) {
+    let x = g.foot.x, y = g.foot.y;
+    if (g.moving) { const e = ease(Math.min(1, g.t)); x = g.a.x + (g.b.x - g.a.x) * e; y = g.a.y + (g.b.y - g.a.y) * e; }   // a foot in the air counts as on its way along the ground
+    n++; sx += x; sy += y; sxx += x * x; sxy += x * y;
+  }
+  // Least squares, damped a little so that feet that stand close together don't tip the body.
+  const m = (n * sxy - sx * sy) / (n * sxx - sx * sx + n * n * 300), c = (sy - m * sx) / n;
+  W.fit = { m, c };
+  const tilt = clamp(Math.atan(m), -0.45, 0.45) * (W.c.pairs === 1 ? 0.4 : 1), height = m * W.bx + c - W.c.ride;
+  W.targetBy = height; W.targetPitch = tilt;
+  W.by += (height - W.by) * k; W.pitch += (tilt - W.pitch) * k;
+}
+function tryMove(W, g) {
+  if (g.moving) return;
+  const dx = g.home.x - g.foot.x, dy = g.home.y - g.foot.y;
+  if (Math.hypot(dx, dy) <= W.want) return;
+  const ex = g.home.x + (dx < 0 ? -1 : 1) * W.want * OVERSHOOT;            // past home, level with the ground
+  g.a = { x: g.foot.x, y: g.foot.y }; g.b = { x: ex, y: W.ground(ex) };
+  const len = dist(g.a, g.b);
+  g.m = { x: (g.a.x + g.b.x) / 2, y: (g.a.y + g.b.y) / 2 - len * LIFT };   // the middle of the step, lifted
+  g.moving = true; g.t = 0; W.steps++;
+}
+function solveLegs(W) {
+  let worst = 0;
+  for (const g of W.legs) {
+    const r = fabrik(g.p, g.d, g.hip, g.foot, g.lim, Math.PI / 2 + W.pitch);
+    g.err = r.err; g.iters = r.iters;
+    worst = Math.max(worst, r.err);
+  }
+  W.worst = worst;
+}
+function walkStep(W) {
+  W.frame++;
+  W.bx += W.v;                                               // the body is moved, as if by a player
+  for (const g of W.legs) {
+    if (!g.moving) continue;
+    g.t += 1 / SWING;
+    if (g.t >= 1 - 1e-9) { g.moving = false; g.foot = { x: g.b.x, y: g.b.y }; continue; }
+    const e = ease(g.t), u = 1 - e;                          // a quadratic Bézier curve, with easing
+    g.foot = { x: u * u * g.a.x + 2 * u * e * g.m.x + e * e * g.b.x, y: u * u * g.a.y + 2 * u * e * g.m.y + e * e * g.b.y };
+  }
+  follow(W, FOLLOW);
+  place(W);
+  if (W.turns) {
+    // One group may try to step. When none of its legs is in the air, the turn passes to the other group.
+    let busy = false;
+    for (const g of W.legs) if (g.group === W.turn) { tryMove(W, g); busy = busy || g.moving; }
+    W.asked = W.turn;
+    if (!busy) W.turn = 1 - W.turn;
+  } else {
+    for (const g of W.legs) tryMove(W, g);
+  }
+  solveLegs(W);
+  const down = W.legs.filter(g => !g.moving).length;
+  if (!down) W.airborne++;
+  if (W.worst > 2) W.stretched++;
+}
+const feetDown = W => W.legs.filter(g => !g.moving).length;
+
+function buildScene(P) { return P.step <= S.LIMITS ? chainScene(P) : walkScene(P); }
+function advance(sc) {
+  if (sc.kind === "walk") walkStep(sc);
+  else { sc.frame++; chainSolve(sc, false); }
+}
+// The scene at any frame: run the rules again from frame 0, or carry on from the frame we have.
+const sim = { key: "", scene: null };
+const keyOf = P => [P.seed, P.step, P.passes, P.far, P.speed, P.turns].join("|");
+function sceneAt(P, frame) {
+  const key = keyOf(P);
+  if (sim.key !== key || !sim.scene || sim.scene.frame > frame) { sim.key = key; sim.scene = buildScene(P); }
+  const sc = sim.scene;
+  if (sc.kind === "chain" && sc.step <= S.FABRIK) { sc.frame = frame; chainSolve(sc, false); return sc; }
+  while (sc.frame < frame) advance(sc);
+  return sc;
+}
+function simulate(P, frame) {                                // a scene of its own, for the gallery
+  const sc = buildScene(P);
+  if (sc.kind === "chain" && sc.step <= S.FABRIK) { sc.frame = frame; chainSolve(sc, false); return sc; }
+  while (sc.frame < frame) advance(sc);
+  return sc;
+}
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Bones", "A chain of bones",
+   "A limb is a chain of bones of fixed length, joined end to end. With forward kinematics you choose the angle at every joint, and the place of the tip follows from them, bone after bone from the base. A recorded animation works this way: it stores the angles. What it can't do is put the tip on a chosen spot, such as a foothold on ground that nobody has seen before."],
+  ["FABRIK", "Reach for the target, then go back to the base",
+   "Inverse kinematics goes the other way: given a target for the tip, find the joints. FABRIK does it with points and lines only. The first pass puts the tip on the target and pulls every joint after it, each one along the line to its old place until the bone has its length again, which drags the first joint off the base. The second pass puts the first joint back and does the same outwards. Drag the slider: every two passes bring the tip closer, and a few are enough. A target that is too far away gets a straight chain that points at it."],
+  ["Tracking", "Follow a moving target",
+   "Now the target moves, and every frame starts from the pose of the frame before. That pose is already almost right, so one or two iterations bring the tip to within a third of a pixel, and the motion stays smooth because nothing is solved from scratch. The loop stops as soon as the tip is close enough."],
+  ["Joint limits", "Joints that bend one way",
+   "Nothing has told the solver which way a knee bends. On the left the leg takes whatever shape the last frame left it in, so after it has been stretched straight it may fold the wrong way. On the right every joint has a range of allowed angles: whenever a pass puts a bone outside it, the bone is turned back to the nearest allowed angle and keeps its length. The price is that the foot sometimes stops short of a target it could only reach with a broken knee."],
+  ["Planted foot", "A foot stays put until it is too far from home",
+   "The body is moved from outside, as a player would move it. Every foot has a home: the point on the ground under its hip, which travels with the body. A foot on the ground does not move at all, and the leg's solver keeps it there while the hip passes over it. Only when the foot is further from home than a set distance does it take a step, along a lifted curve, to a point a little past home, because the body will have moved on by the time it lands."],
+  ["Taking turns", "Legs take turns",
+   "If every leg decides for itself, legs that started together step together, and the body is left with nothing under it. So one controller asks the legs in two groups: the first group may step, and only when all its feet are down again is the other group asked. Diagonal legs share a group, as in a lizard's walk, so at least half the feet are always on the ground. Untick the box to see the difference."],
+  ["Terrain", "The body follows the feet",
+   "On uneven ground a ray cast straight down finds the ground under each hip, and that is where a foot's home and the end of its step are. The body is not placed on the ground at all. A line fitted through the feet gives it a height and a tilt, and it moves towards them a little every frame, so it glides while the feet do the climbing. Feet and body lead each other: the feet step to stay under the body, and the body rides on the feet."],
+  ["Creature", "A creature from the seed",
+   "Nothing in the walk was made for one animal, so the animal can be generated too. The seed chooses how many pairs of legs there are, whether a leg has two bones or three, how long the bones are, which way the knees bend, and the shape of the body. The same rules as before then make it walk across ground it has never seen. Try a few seeds, or click a picture in the gallery below."],
+];
+const SHORT = [
+  "Choose the angles and the tip ends up wherever they put it. Press Play.",
+  "One pass pulls the chain to the target, the next pulls it back to the base. Drag the slider.",
+  "Each frame starts from the last pose, so one or two iterations are enough.",
+  "Left, the leg may fold either way; right, each joint keeps to its range of angles.",
+  "The foot stays on the ground and steps past home only when home is too far away.",
+  "One group of legs may step at a time, so half the feet are always down. Untick to compare.",
+  "Rays find the ground for the feet; a line through the feet sets the body's height and tilt.",
+  "The seed chooses the legs, the bones and the body; the same rules make it walk.",
+];
+
+const DEFAULTS = { seed: "gecko", step: 8, passes: 1, far: 26, speed: 2, turns: true };
+const state = { seed: DEFAULTS.seed, step: DEFAULTS.step - 1, frame: 0, inside: false, passes: 1, far: 26, speed: 2, turns: true, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", playing: false };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Drawing, with plain canvas shapes.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", ground: "#dcd2bb", groundLine: "#8a7d63", decor: "#b3a688", text: "#4d545e", bone: "#39424f", joint: "#fbf8f1", base: "#6b7280",
+    target: "#d9480f", ghost: "rgba(57,66,79,.25)", trace: "#2b6cb0", path: "rgba(217,72,15,.3)", home: "#1c7c54", fit: "#6a33d1", warn: "#c92a2a",
+    limit: "rgba(106,51,209,.2)", A: "#1348c9", B: "#c2127f", line: "rgba(40,35,25,.25)", dark: false,
+  },
+  dark: {
+    bg: "#1a1c22", ground: "#2c2f3a", groundLine: "#7b8296", decor: "#4a5062", text: "#b4bac4", bone: "#d5d9e0", joint: "#1a1c22", base: "#8b93a1",
+    target: "#ff922b", ghost: "rgba(213,217,224,.25)", trace: "#74b0f4", path: "rgba(255,146,43,.33)", home: "#51cf8a", fit: "#b197fc", warn: "#ff6b6b",
+    limit: "rgba(177,151,252,.25)", A: "#8cc8ff", B: "#ff8fc7", line: "rgba(255,255,255,.2)", dark: true,
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+function skin(c, pal) {                                      // the creature's colours, from its hue
+  const h = c.hue;
+  return pal.dark
+    ? { body: `hsl(${h},38%,56%)`, leg: `hsl(${h},44%,74%)`, far: `hsl(${h},22%,36%)`, eye: "#15171c" }
+    : { body: `hsl(${h},42%,52%)`, leg: `hsl(${h},45%,30%)`, far: `hsl(${h},22%,66%)`, eye: "#ffffff" };
+}
+function line(ctx, pts, colour, width, dash) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+  ctx.beginPath();
+  pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function disc(ctx, q, r, fill, stroke, width) {
+  ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, TAU);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 2; ctx.stroke(); }
+}
+function targetMark(ctx, q, pal, r) {
+  r = r || 9;
+  disc(ctx, q, r, null, pal.target, 2.5);
+  ctx.beginPath(); ctx.moveTo(q.x - r - 4, q.y); ctx.lineTo(q.x + r + 4, q.y); ctx.moveTo(q.x, q.y - r - 4); ctx.lineTo(q.x, q.y + r + 4);
+  ctx.lineWidth = 1.5; ctx.stroke();
+}
+function drawChain(ctx, p, pal, o) {
+  o = o || {};
+  const w = o.width || 9;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  if (o.ghost) {
+    line(ctx, p, pal.ghost, w);
+    for (const q of p) disc(ctx, q, w * 0.45, null, pal.ghost, 1.5);
+  } else {
+    line(ctx, p, pal.bone, w);
+    p.forEach((q, i) => disc(ctx, q, w * 0.62, i === p.length - 1 ? pal.trace : pal.joint, pal.bone, 2));
+  }
+  ctx.lineCap = "butt";
+}
+function label(ctx, text, x, y, colour, bold, align) {
+  ctx.font = (bold ? "600 " : "") + "13px system-ui, -apple-system, 'Segoe UI', sans-serif";
+  ctx.textAlign = align || "left"; ctx.textBaseline = "middle"; ctx.fillStyle = colour; ctx.fillText(text, x, y);
+}
+function wedge(ctx, q, a0, a1, r, fill) {
+  ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.arc(q.x, q.y, r, a0, a1); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+}
+
+function drawChainScene(ctx, sc, inside, mini, pal) {
+  const s = sc.step;
+  if (s === S.LIMITS) {
+    const L = sc.L;
+    line(ctx, [{ x: 360, y: 14 }, { x: 360, y: VH - 14 }], pal.line, 1);
+    for (const v of sc.views) {
+      const ox = v.hip.x - 180;
+      if (inside) { ctx.setLineDash([5, 5]); disc(ctx, v.hip, L.total, null, pal.line, 1.2); ctx.setLineDash([]); }
+      ctx.fillStyle = pal.base; ctx.fillRect(v.hip.x - 34, v.hip.y - 24, 68, 24);
+      if (v.trace.length > 1) line(ctx, v.trace, pal.trace, 1.5);
+      if (inside && v.limited) {                              // the allowed directions of every bone
+        let prev = Math.PI / 2;
+        for (let i = 0; i < 3; i++) {
+          wedge(ctx, v.p[i], prev + L.lim[i][0], prev + L.lim[i][1], 30, pal.limit);
+          prev = Math.atan2(v.p[i + 1].y - v.p[i].y, v.p[i + 1].x - v.p[i].x);
+        }
+      }
+      drawChain(ctx, v.p, pal);
+      targetMark(ctx, v.t, pal);
+      if (v.res.err > 1) line(ctx, [v.p[3], v.t], pal.warn, 1.5, [4, 4]);
+      if (!mini) {
+        label(ctx, v.limited ? "With joint limits" : "No limits", ox + 14, 20, pal.text, true);
+        const wrongNow = v.bend[1] * L.s < 0 || v.bend[2] * L.s > 0;
+        label(ctx, wrongNow ? "A joint is bent the wrong way" : v.res.err > 1 ? "Stops " + Math.round(v.res.err) + " px short" : "On the target", ox + 14, VH - 18, wrongNow ? pal.warn : pal.text, wrongNow);
+      }
+    }
+    return;
+  }
+  const A = sc.A, p = sc.p;
+  line(ctx, [{ x: 30, y: A.base.y + 12 }, { x: VW - 30, y: A.base.y + 12 }], pal.line, 1);
+  if (s !== S.BONES) {                                        // the path of the target, as dots
+    ctx.fillStyle = pal.path;
+    for (let f = 0; f <= 600; f += 5) { const q = armTarget(A, f); ctx.fillRect(q.x - 1.5, q.y - 1.5, 3, 3); }
+  }
+  if (inside && s !== S.BONES) { ctx.setLineDash([5, 5]); disc(ctx, A.base, A.total, null, pal.line, 1.2); ctx.setLineDash([]); }
+  ctx.fillStyle = pal.base; ctx.fillRect(A.base.x - 22, A.base.y - 4, 44, 16);
+  if (s === S.BONES) {
+    if (sc.trace.length > 1) line(ctx, sc.trace, pal.trace, 1.5);
+    if (inside) {
+      let prev = 0;
+      ctx.strokeStyle = pal.fit; ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const a = prev + sc.angles[i], q = p[i];
+        line(ctx, [q, { x: q.x + 34 * Math.cos(prev), y: q.y + 34 * Math.sin(prev) }], pal.fit, 1, [3, 3]);
+        ctx.strokeStyle = pal.fit; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(q.x, q.y, 22, prev, a, sc.angles[i] < 0); ctx.stroke();
+        prev = a;
+      }
+    }
+    drawChain(ctx, p, pal);
+    if (inside && !mini) {
+      let prev = 0;
+      for (let i = 0; i < 4; i++) {
+        const mid = prev + sc.angles[i] / 2;
+        label(ctx, deg(sc.angles[i]), p[i].x + 40 * Math.cos(mid), p[i].y + 40 * Math.sin(mid), pal.fit, true, "center");
+        prev += sc.angles[i];
+      }
+    }
+    if (!mini) label(ctx, "The tip is at " + Math.round(p[4].x) + ", " + Math.round(p[4].y), 14, 20, pal.text, true);
+    return;
+  }
+  if (s === S.FABRIK) {
+    drawChain(ctx, sc.start, pal, { ghost: true });
+    if (inside && sc.passes > 0) {
+      // The pose before this pass, and the line along which every joint was placed.
+      for (let i = 0; i < 5; i++) {
+        const nb = !sc.reachable ? sc.t : sc.passes % 2 ? p[Math.min(4, i + 1)] : p[Math.max(0, i - 1)];
+        line(ctx, [nb, sc.before[i]], pal.fit, 1.2, [4, 3]);
+        disc(ctx, sc.before[i], 4.5, null, pal.fit, 1.5);
+      }
+    }
+    if (sc.gap > 0.5) line(ctx, [A.base, p[0]], pal.warn, 2, [5, 4]);
+    drawChain(ctx, p, pal);
+    targetMark(ctx, sc.t, pal);
+    if (!mini) {
+      const k = sc.passes, err = sc.errs[k];
+      const what = k === 0 ? "Before the first pass" : !sc.reachable ? "Out of reach: the chain points at the target" : "Pass " + k + ", from the " + (k % 2 ? "tip" : "base") + " (iteration " + Math.ceil(k / 2) + ")";
+      label(ctx, what, 14, 20, pal.text, true);
+      label(ctx, sc.gap > 0.5 ? "The first joint is " + Math.round(sc.gap) + " px off the base" : "Tip to target: " + (err < 10 ? err.toFixed(1) : Math.round(err)) + " px", 14, 40, sc.gap > 0.5 ? pal.warn : pal.text);
+    }
+    return;
+  }
+  if (sc.trace.length > 1) line(ctx, sc.trace, pal.trace, 1.5);
+  if (inside && sc.prev) drawChain(ctx, sc.prev, pal, { ghost: true });
+  drawChain(ctx, p, pal);
+  targetMark(ctx, sc.t, pal);
+  if (!sc.res.reachable) line(ctx, [p[4], sc.t], pal.warn, 1.5, [4, 4]);
+  if (!mini) {
+    label(ctx, sc.res.reachable ? plural(sc.res.iters, "iteration") + " in this frame" : "Out of reach: the chain points at the target", 14, 20, pal.text, true);
+    label(ctx, "Tip to target: " + (sc.res.err < 10 ? sc.res.err.toFixed(1) : Math.round(sc.res.err)) + " px", 14, 40, sc.res.reachable ? pal.text : pal.warn);
+  }
+}
+
+const ZOOM = 1.3, BODY_X = 330, GROUND_Y = 318;
+function drawWalkScene(ctx, W, inside, mini, pal) {
+  const c = W.c, s = W.step, Z = ZOOM, X = x => BODY_X + (x - W.bx) * Z, Y = y => GROUND_Y + y * Z, P = q => ({ x: X(q.x), y: Y(q.y) });
+  const col = skin(c, pal), seedHash = hashString(W.seed + "/decor");
+  // The ground, and a few pebbles and tufts so that you can see it pass.
+  const x0 = W.bx - BODY_X / Z, x1 = W.bx + (VW - BODY_X) / Z;
+  ctx.beginPath(); ctx.moveTo(0, VH);
+  for (let sx = 0; sx <= VW; sx += 5) ctx.lineTo(sx, Y(W.ground(x0 + sx / Z)));
+  ctx.lineTo(VW, VH); ctx.closePath(); ctx.fillStyle = pal.ground; ctx.fill();
+  ctx.beginPath();
+  for (let sx = 0; sx <= VW; sx += 5) { const y = Y(W.ground(x0 + sx / Z)); if (sx) ctx.lineTo(sx, y); else ctx.moveTo(sx, y); }
+  ctx.strokeStyle = pal.groundLine; ctx.lineWidth = 2; ctx.stroke();
+  for (let i = Math.floor(x0 / 30) - 1; i <= Math.floor(x1 / 30) + 1; i++) {
+    const h = hash2(seedHash, i);
+    if ((h & 3) === 0) continue;
+    const wx = (i + ((h >>> 4) & 255) / 255) * 30, gx = X(wx), gy = Y(W.ground(wx));
+    if (h & 4) {
+      ctx.strokeStyle = pal.groundLine; ctx.lineWidth = 1.5; ctx.beginPath();
+      const hh = 5 + ((h >>> 12) & 3);
+      ctx.moveTo(gx - 3, gy); ctx.lineTo(gx - 5, gy - hh); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy - hh - 2); ctx.moveTo(gx + 3, gy); ctx.lineTo(gx + 5, gy - hh);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = pal.decor; ctx.beginPath();
+      ctx.ellipse(gx, gy + 9 + ((h >>> 12) & 31), 4 + ((h >>> 17) & 7), 2.5 + ((h >>> 20) & 3), 0, 0, TAU); ctx.fill();
+    }
+  }
+  const showHome = inside || s === S.FOOT, showGroups = s === S.TURNS || (inside && s > S.TURNS);
+  const slopeAt = x => Math.atan((W.ground(x + 2) - W.ground(x - 2)) / 4);
+  if (inside && s >= S.TERRAIN) {                            // the line through the feet, and the rays down from the hips
+    const f = W.fit, xa = W.bx - 190, xb = W.bx + 190;
+    line(ctx, [P({ x: xa, y: f.m * xa + f.c }), P({ x: xb, y: f.m * xb + f.c })], pal.fit, 1.5, [7, 5]);
+    for (const g of W.legs) if (!g.side) line(ctx, [P(g.hip), P(g.home)], pal.home, 1.2, [3, 4]);
+  }
+  if (showHome) {
+    for (const g of W.legs) {
+      ctx.globalAlpha = g.side ? 0.4 : 1;
+      const h = P(g.home);
+      ctx.setLineDash([5, 4]); disc(ctx, h, W.want * Z, null, pal.home, 1.3); ctx.setLineDash([]);
+      disc(ctx, h, 4.5, pal.bg, pal.home, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+  const drawLeg = g => {
+    const pts = g.p.map(P), colour = g.side ? col.far : col.leg, n = pts.length;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (let j = 0; j < n - 1; j++) line(ctx, [pts[j], pts[j + 1]], colour, (8.5 - 1.6 * j) * (c.thick > 26 ? 1.1 : 1));
+    ctx.lineCap = "butt";
+    const tip = pts[n - 1], a = slopeAt(g.p[n - 1].x);
+    ctx.save(); ctx.translate(tip.x, tip.y); ctx.rotate(a);
+    ctx.beginPath(); ctx.ellipse(3, -1, 9, 4, 0, 0, TAU);
+    ctx.fillStyle = showGroups ? (g.group ? pal.B : pal.A) : colour; ctx.globalAlpha = showGroups && g.side ? 0.55 : 1; ctx.fill();
+    ctx.restore(); ctx.globalAlpha = 1;
+    if (inside) for (let j = 0; j < n - 1; j++) disc(ctx, pts[j], 3, pal.joint, colour, 1.5);
+    if (g.err > 2) line(ctx, [tip, P(g.foot)], pal.warn, 1.5, [4, 3]);
+  };
+  for (const g of W.legs) if (g.side) drawLeg(g);
+  // The body: a capsule along its tilt, a head and a tail.
+  const cs = Math.cos(W.pitch), sn = Math.sin(W.pitch), rot = (x, y) => ({ x: X(W.bx) + (x * cs - y * sn) * Z, y: Y(W.by) + (x * sn + y * cs) * Z });
+  ctx.globalAlpha = s === S.FOOT ? 0.4 : 1;
+  ctx.lineCap = "round";
+  if (c.tail > 4) {
+    const a = rot(-c.len / 2, 0), b = rot(-c.len / 2 - c.tail * 0.6, c.tail * 0.12), e = rot(-c.len / 2 - c.tail, -c.tail * 0.35);
+    ctx.strokeStyle = col.body; ctx.lineWidth = c.thick * 0.32 * Z; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(b.x, b.y, e.x, e.y); ctx.stroke();
+  }
+  line(ctx, [rot(-c.len / 2, 0), rot(c.len / 2, 0)], col.body, c.thick * Z);
+  ctx.lineCap = "butt";
+  const head = rot(c.len / 2 + c.head * 0.75, -c.thick * 0.32);
+  disc(ctx, head, c.head * Z, col.body);
+  disc(ctx, rot(c.len / 2 + c.head * 1.15, -c.thick * 0.32 - c.head * 0.25), 2.6, col.eye);
+  ctx.globalAlpha = 1;
+  if (inside && s >= S.TERRAIN) {                            // where the body is heading: the height and tilt from the line
+    const tc = Math.cos(W.targetPitch), ts = Math.sin(W.targetPitch), q = (x) => ({ x: X(W.bx + x * tc), y: Y(W.targetBy + x * ts) });
+    line(ctx, [q(-c.len / 2), q(c.len / 2)], pal.fit, 2);
+  }
+  for (const g of W.legs) if (!g.side) drawLeg(g);
+  if (showHome) {
+    for (const g of W.legs) {
+      if (g.side && s !== S.FOOT && !inside) continue;
+      ctx.globalAlpha = g.side ? 0.45 : 1;
+      if (g.moving) {
+        const a = P(g.a), m = P(g.m), b = P(g.b);
+        ctx.strokeStyle = pal.target; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(m.x, m.y, b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+        targetMark(ctx, b, pal, 5);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (mini) return;
+  if (s === S.FOOT) {
+    const g = W.legs[0], dh = dist(g.foot, g.home);
+    label(ctx, g.moving ? "Stepping to a point past home" : "Planted: " + Math.round(dh) + " px from home, steps at " + Math.round(W.want), 14, 20, g.moving ? pal.target : pal.text, true);
+  } else if (s === S.TURNS || inside) {
+    const down = feetDown(W), n = W.legs.length;
+    label(ctx, down ? "Feet on the ground: " + down + " of " + n : "No foot on the ground", 14, 20, down ? pal.text : pal.warn, true);
+    if (W.turns) {
+      const air = W.legs.find(g => g.moving);
+      label(ctx, air ? "Group " + "AB"[air.group] + " is stepping" : "Waiting for a foot to get too far from home", 14, 40, air ? (air.group ? pal.B : pal.A) : pal.text);
+    } else label(ctx, "Every leg decides for itself", 14, 40, pal.text);
+  }
+}
+
+function draw(canvas, sc, inside, mini) {
+  const pal = palette(), k = mini ? 1 / 3 : 1, ctx = canvas.getContext("2d");
+  canvas.width = VW * k; canvas.height = VH * k;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, VW, VH);
+  if (sc.kind === "walk") drawWalkScene(ctx, sc, inside, mini, pal); else drawChainScene(ctx, sc, inside, mini, pal);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(kind, text) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 44, 44);
+  const dash = (colour, d) => line(ctx, [{ x: 4, y: 22 }, { x: 40, y: 22 }], colour, 3, d);
+  if (kind === "bone") { ctx.lineCap = "round"; line(ctx, [{ x: 9, y: 32 }, { x: 35, y: 12 }], pal.bone, 8); ctx.lineCap = "butt"; disc(ctx, { x: 9, y: 32 }, 5, pal.joint, pal.bone, 2); disc(ctx, { x: 35, y: 12 }, 5, pal.joint, pal.bone, 2); }
+  else if (kind === "tip") disc(ctx, { x: 22, y: 22 }, 9, pal.trace, pal.bone, 3);
+  else if (kind === "target") targetMark(ctx, { x: 22, y: 22 }, pal, 10);
+  else if (kind === "base") { ctx.fillStyle = pal.base; ctx.fillRect(6, 14, 32, 16); }
+  else if (kind === "ghost") { ctx.lineCap = "round"; line(ctx, [{ x: 9, y: 32 }, { x: 35, y: 12 }], pal.ghost, 8); ctx.lineCap = "butt"; }
+  else if (kind === "trace") dash(pal.trace);
+  else if (kind === "path") { ctx.fillStyle = pal.target; for (let x = 6; x < 40; x += 9) ctx.fillRect(x, 20, 4, 4); }
+  else if (kind === "fit") dash(pal.fit, [8, 5]);
+  else if (kind === "warn") dash(pal.warn, [7, 5]);
+  else if (kind === "limit") wedge(ctx, { x: 8, y: 36 }, -1.4, -0.1, 32, pal.limit.replace(/[\d.]+\)$/, ".6)"));
+  else if (kind === "home") { ctx.setLineDash([6, 4]); disc(ctx, { x: 22, y: 22 }, 17, null, pal.home, 2.5); ctx.setLineDash([]); disc(ctx, { x: 22, y: 22 }, 5, pal.bg, pal.home, 3); }
+  else if (kind === "ray") line(ctx, [{ x: 22, y: 4 }, { x: 22, y: 40 }], pal.home, 3, [5, 5]);
+  else if (kind === "A" || kind === "B") { ctx.beginPath(); ctx.ellipse(22, 22, 15, 7, 0, 0, TAU); ctx.fillStyle = pal[kind]; ctx.fill(); }
+  else if (kind === "curve") { ctx.strokeStyle = pal.target; ctx.lineWidth = 3; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(5, 36); ctx.quadraticCurveTo(22, -6, 39, 36); ctx.stroke(); ctx.setLineDash([]); }
+  li.append(cv, el("span", text));
+  return li;
+}
+function chips(items) {
+  const q = el("div", null, "queue");
+  items.forEach(t => q.append(el("span", t)));
+  return q;
+}
+function legendFor(s, inside) {
+  if (s === S.BONES) return [["bone", "Bone and joints"], ["tip", "Tip"], ["base", "Base"], ["trace", "Path of the tip"]].concat(inside ? [["fit", "Angle at a joint"]] : []);
+  if (s === S.FABRIK) return [["bone", "Bone and joints"], ["tip", "Tip"], ["target", "Target"], ["base", "Base"], ["ghost", "Starting pose"], ["warn", "Off the base"], ["path", "Target's path"]].concat(inside ? [["fit", "Pose before this pass"]] : []);
+  if (s === S.TRACK) return [["bone", "Bone and joints"], ["target", "Target"], ["trace", "Path of the tip"], ["path", "Target's path"], ["warn", "Out of reach"]].concat(inside ? [["ghost", "Last frame's pose"]] : []);
+  if (s === S.LIMITS) return [["bone", "Bone and joints"], ["target", "Target"], ["trace", "Path of the tip"], ["warn", "Stops short"]].concat(inside ? [["limit", "Allowed angles"]] : []);
+  const items = [];
+  if (s === S.FOOT || inside) items.push(["home", "Home, step distance"], ["curve", "Path of a step"], ["target", "End of the step"]);
+  if (s === S.TURNS || inside) items.push(["A", "Foot of group A"], ["B", "Foot of group B"]);
+  if (inside && s >= S.TERRAIN) items.push(["fit", "Line through the feet"], ["ray", "Ray to the ground"]);
+  items.push(["warn", "Leg too short to reach"]);
+  return items;
+}
+
+let legendSig = "";
+function renderSide(sc) {
+  const box = $("side"), s = state.step, inside = state.inside;
+  const sig = [s, inside, themeName()].join();
+  if (sig !== legendSig) {                                   // the legend only changes with the step, the view and the theme
+    legendSig = sig;
+    box.textContent = "";
+    box.append(el("h3", "Legend"));
+    const lg = el("ul", null, "legend");
+    for (const [k, t] of legendFor(s, inside)) lg.append(legendItem(k, t));
+    box.append(lg, el("h3", "Inside"), el("div", null, "inner"));
+  }
+  const inner = box.querySelector(".inner");
+  inner.textContent = "";
+  const p = text => inner.append(el("p", text, "num"));
+  if (!inside) {
+    p(s <= S.LIMITS ? "Tick “Show the inside” to see the angles, the pose before each pass, the reach of the chain and the allowed range of every joint."
+      : "Tick “Show the inside” to see the home positions, the paths of the steps, the two groups of legs, the line through the feet and the numbers behind them.");
+    return;
+  }
+  if (sc.kind === "chain") {
+    if (s === S.LIMITS) {
+      const L = sc.L, a = sc.views[0], b = sc.views[1];
+      p("Frame " + sc.frame + ". Three bones of " + L.d.join(", ") + " px, " + L.total + " px in all (the dashed circle).");
+      p("Without limits: " + plural(a.res.iters, "iteration") + ", the tip is " + a.res.err.toFixed(1) + " px from the target. A joint was bent the wrong way in " + plural(a.wrong, "frame") + " so far.");
+      p("With limits: " + plural(b.res.iters, "iteration") + ", " + b.res.err.toFixed(1) + " px from the target, and never bent the wrong way.");
+      inner.append(el("h3", "Allowed angles, from the bone before"));
+      inner.append(chips(L.lim.map((r, i) => ["hip", "knee", "ankle"][i] + ": " + deg(r[0]) + " to " + deg(r[1]))));
+      inner.append(el("h3", "Angles now, with limits"));
+      inner.append(chips(b.bend.map(deg)));
+      return;
+    }
+    const A = sc.A;
+    p("Four bones of " + A.d.join(", ") + " px. Together they reach " + A.total + " px from the base" + (s === S.BONES ? "." : " (the dashed circle)."));
+    if (s === S.BONES) {
+      p("Frame " + sc.frame + ". The angle of each bone, measured from the bone before it:");
+      inner.append(chips(sc.angles.map(deg)));
+      p("Each joint is the one before it plus one bone in the summed direction. The tip ends at " + Math.round(sc.p[4].x) + ", " + Math.round(sc.p[4].y) + ".");
+    } else if (s === S.FABRIK) {
+      p("The target is " + Math.round(dist(A.base, sc.t)) + " px from the base: " + (sc.reachable ? "within reach." : "out of reach, so there is nothing to iterate. Each bone is pointed at the target in turn."));
+      inner.append(el("h3", "Tip to target after each pass, in px"));
+      inner.append(chips(sc.errs.map((e, k) => k + ": " + (e < 10 ? e.toFixed(1) : Math.round(e)))));
+      if (sc.reachable) p("After an odd pass the tip is on the target and the first joint is off the base. After an even pass it is the other way round, and the distance left is what the next iteration works on.");
+    } else {
+      p("Frame " + sc.frame + ". The target is " + Math.round(dist(A.base, sc.t)) + " px from the base.");
+      p(sc.res.reachable ? "Started from the last frame's pose (drawn faintly) and needed " + plural(sc.res.iters, "iteration") + " to get within " + TOL + " px."
+        : "Out of reach: no iteration, the chain is laid out straight towards the target and ends " + Math.round(sc.res.err) + " px short.");
+    }
+    return;
+  }
+  const W = sc, c = W.c, n = W.legs.length;
+  if (s === S.CREATURE) {
+    inner.append(el("h3", "This creature, from the seed"));
+    inner.append(chips([plural(c.pairs * 2, "leg"), c.bones + " bones a leg", "bones " + c.d.map(x => Math.round(x)).join(" + ") + " px", "hips " + Math.round(c.ride) + " px up",
+      "knees " + (c.knee.every(k => k === c.knee[0]) ? (c.knee[0] > 0 ? "forwards" : "backwards") : "both ways"), "body " + Math.round(c.len) + " px"]));
+  }
+  p("Frame " + W.frame + ". The body has moved " + Math.round(W.bx) + " px, at " + W.v.toFixed(1) + " px a frame. A foot steps when it is " + Math.round(W.want) + " px from home, and a step takes " + SWING + " frames.");
+  if (s === S.FOOT) {
+    const g = W.legs[0];
+    p(g.moving ? "The foot is in the air, " + Math.round(g.t * 100) + "% of the way along its curve. The end point was fixed when the step began: " + Math.round(W.want * OVERSHOOT) + " px past where home was then."
+      : "The foot is planted, " + Math.round(dist(g.foot, g.home)) + " px from home. The solver bends the leg so that the hip can move on while the foot stays.");
+    p(plural(W.steps, "step") + " so far.");
+    return;
+  }
+  inner.append(chips(W.legs.map(g => (g.side ? "far " : "near ") + (c.pairs > 1 ? (g.k === c.pairs - 1 ? "front" : g.k === 0 ? "back" : "mid") : "leg") + " (" + "AB"[g.group] + "): " + (g.moving ? "in the air" : Math.round(dist(g.foot, g.home)) + " px"))));
+  p(plural(W.steps, "step") + " so far. Frames with no foot on the ground: " + W.airborne + ". Frames in which a leg could not reach its foot: " + W.stretched + ".");
+  if (W.turns) p("Group " + "AB"[W.turn] + " is the one being asked. A leg of the other group waits, even when it is past its step distance.");
+  if (s >= S.TERRAIN) p("The line through the feet slopes " + deg(Math.atan(W.fit.m)) + ". The body is tilted " + deg(W.pitch) + " and is " + Math.abs(W.targetBy - W.by).toFixed(1) + " px from the height the line asks for; it closes " + Math.round(FOLLOW * 100) + "% of the gap every frame.");
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1, see demos/README.md). Under the picture: one row of step buttons,
+// a one-sentence caption, and the one or two controls that matter at this step. Everything else moves
+// behind "More". The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const CL = { on: false, placed: "" };
+function applyCompact() {
+  if (!state.embed || CL.on) return;
+  CL.on = true;
+  const mk = (tag, cls, html) => { const e = el(tag, null, cls); if (html) e.innerHTML = html; return e; };
+  document.querySelector(".controls").children[0].after($("frameLabel"));   // on the full page it sits under the picture
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // Step buttons: number and name in separate spans, so that a narrow row can show the numbers only.
+  [...$("steps").children].forEach((b, i) => {
+    b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="nm"> ' + STEPS[i][0] + "</span>";
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), cap = mk("p", "ccap"), key = mk("div", "ckey"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  cap.id = "ccap"; key.id = "ckey"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit");
+  const open = $("openFull"); credit.innerHTML = CREDIT; credit.append(" · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full step text and the numbers on the left; the legend, the inside and every setting on the right.
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"));
+  right.append($("side"), mk("h4", "", "Settings"), controls);
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  Object.assign(CL, { nav, key, controls, order: [...controls.children] });
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitSteps);
+}
+// Show as much of the step row as fits: all names, then only the current step's name, then no "Previous" and "Next", then numbers only.
+function fitSteps() {
+  if (!CL.on) return;
+  CL.nav.classList.remove("fit1", "fit2", "fit3");
+  for (const c of ["fit1", "fit2", "fit3"]) { if (CL.nav.scrollWidth <= CL.nav.clientWidth) break; CL.nav.classList.add(c); }
+}
+function syncCompact() {
+  if (!CL.on) return;
+  const s = state.step, cap = $("ccap"), b = $("moreBtn");
+  cap.textContent = "";
+  cap.append(el("strong", (s + 1) + ". " + STEPS[s][1] + "."), " " + SHORT[s]);
+  $("more").hidden = !state.more;
+  b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and the other settings";
+  view.style.setProperty("--ar", (view.width / view.height).toFixed(4));
+  document.querySelector(".stage").style.setProperty("--stage", palette().bg);
+  // Move controls only when the step's key controls change, never while one is being dragged.
+  const keys = keyControls(), sig = keys.join();
+  if (sig !== CL.placed) {
+    CL.placed = sig;
+    for (const id of keys) CL.key.append($(id));
+    for (const node of CL.order) if (!keys.includes(node.id)) CL.controls.append(node);
+  }
+  fitSteps();
+}
+// The controls that matter most at each step, most important first.
+const KEYS = [["frameLabel", "insideLabel"], ["passesLabel", "frameLabel"], ["frameLabel", "insideLabel"], ["frameLabel", "insideLabel"], ["frameLabel", "farLabel"], ["frameLabel", "turnsLabel"], ["frameLabel", "insideLabel"], ["frameLabel", "insideLabel"]];
+const keyControls = () => KEYS[state.step];
+const CREDIT = "<a href=\"https://www.andreasaristidou.com/publications/papers/FABRIK.pdf\" target=\"_blank\" rel=\"noopener\">Aristidou and Lasenby<span class=\"nm\">, FABRIK</span></a><span class=\"nm\"> · <a href=\"https://weaverdev.io/projects/proc-anim-tutorial\" target=\"_blank\" rel=\"noopener\">WeaverDev, Procedural Animation</a></span>";
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed, the frame and the settings live in the address, so links reproduce poses)
+// ---------------------------------------------------------------------------
+// The theme switch: "" is Auto, which follows the system and writes no theme to the address.
+function applyTheme() {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+}
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (key, def, lo, hi, round) => { const v = parseFloat(q.get(key)); return Number.isFinite(v) ? clamp(round ? Math.round(v) : Math.round(v * 10) / 10, lo, hi) : def; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(num("step", DEFAULTS.step, 1, STEPS.length, true) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // "More" is open in the compact embedded layout
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  applyTheme();
+  state.frame = num("frame", FRAMES[state.step].def, 0, FRAMES[state.step].max, true);   // without a frame, each step opens on a telling one
+  state.inside = q.get("inside") === "1";
+  state.passes = num("passes", DEFAULTS.passes, 0, 10, true);
+  state.far = num("far", DEFAULTS.far, 12, 45, true);
+  state.speed = num("speed", DEFAULTS.speed, 0.5, 4, false);
+  state.turns = q.get("turns") !== "0";
+  state.playing = false;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, frame: state.frame, inside: state.inside ? 1 : 0, passes: state.passes, far: state.far, speed: state.speed, turns: state.turns ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) { q.set("embed", 1); if (state.more) q.set("more", 1); }
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function setStep(i) {                                    // every step has its own scene, so the frame starts again
+  i = clamp(i, state.lo, state.hi);
+  if (i !== state.step) { state.step = i; state.frame = FRAMES[i].def; state.playing = false; }
+  update();
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => setStep(i));
+    box.appendChild(b);
+  });
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, simulate(Object.assign({}, state, { seed }), state.frame), state.inside, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.playing = false; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+const passWord = n => n + (n === 1 ? " pass" : " passes");
+function describe(sc) {                                  // one sentence about the picture, for the canvas label and the line under it
+  const s = sc.step;
+  if (sc.kind === "chain") {
+    if (s === S.BONES) return "a chain of four bones whose tip is at " + Math.round(sc.p[4].x) + ", " + Math.round(sc.p[4].y);
+    if (s === S.FABRIK) return "a chain of four bones after " + passWord(sc.passes) + " of FABRIK, " + (sc.gap > 0.5 ? "its first joint " + Math.round(sc.gap) + " pixels off the base" : "its tip " + sc.errs[sc.passes].toFixed(1) + " pixels from the target");
+    if (s === S.TRACK) return "a chain of four bones that follows a moving target, " + (sc.res.reachable ? plural(sc.res.iters, "iteration") + " in this frame" : "which is out of reach");
+    return "the same leg twice, without and with joint limits; without, a joint was bent the wrong way in " + plural(sc.views[0].wrong, "frame");
+  }
+  const n = sc.legs.length, down = feetDown(sc);
+  return (s === S.FOOT ? "one leg under a moving body, its foot " + (sc.legs[0].moving ? "in the air" : "planted")
+    : "a creature with " + n + " legs walking to the right over " + (sc.flat ? "flat" : "uneven") + " ground, " + down + " of " + n + " feet on the ground");
+}
+function update() {
+  const s = state.step, max = FRAMES[s].max;
+  state.frame = clamp(state.frame, 0, max);
+  if (state.frame >= max) state.playing = false;
+  const t0 = performance.now();
+  const sc = sceneAt(state, state.frame);
+  const ms = performance.now() - t0;
+  draw(view, sc, state.inside, false);
+  renderSide(sc);
+  const [, title, text] = STEPS[s], playing = state.playing, walk = s >= S.FOOT;
+  if (!playing || renderCount === 0) {
+    $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+    $("stepText").textContent = text;
+    [...$("steps").children].forEach((b, i) => {
+      b.setAttribute("aria-pressed", String(i === s));
+      b.hidden = i < state.lo || i > state.hi;
+    });
+    $("prev").disabled = s <= state.lo;
+    $("next").disabled = s >= state.hi;
+    $("seed").value = state.seed;
+    $("inside").checked = state.inside; $("turns").checked = state.turns;
+    $("frame").max = max;
+    $("passes").value = state.passes; $("far").value = state.far; $("speed").value = state.speed;
+    $("passesLabel").hidden = s !== S.FABRIK; $("farLabel").hidden = $("speedLabel").hidden = !walk; $("turnsLabel").hidden = s < S.TURNS;
+  }
+  $("passesOut").textContent = state.passes + " of 10"; $("farOut").textContent = state.far + "%"; $("speedOut").textContent = state.speed.toFixed(1) + "%";
+  const what = describe(sc);
+  view.setAttribute("aria-label", "Step " + (s + 1) + ": " + title + ". Seed " + state.seed + ", frame " + state.frame + " of " + max + ": " + what + ".");
+  $("frame").value = state.frame; $("frameOut").textContent = state.frame + " / " + max;
+  $("play").textContent = playing ? "❚❚ Pause" : state.frame >= max ? "↺ Replay" : "▶ Play";
+  $("play").setAttribute("aria-pressed", String(playing));
+  $("budget").textContent = "Frame " + state.frame + " of " + max + " · " + (walk ? plural(sc.steps, "step") + " taken" : s === S.FABRIK ? passWord(state.passes) + " done" : "the target is seeded");
+  $("summary").textContent = what.charAt(0).toUpperCase() + what.slice(1) + (playing ? "" : " · computed in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms");
+  if (!playing) {
+    syncCompact();
+    writeHash();                                         // while it plays, the address keeps the frame it started from
+    clearTimeout(galleryTimer);
+    if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  }
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount, frame: state.frame, playing };
+}
+
+// Play: one frame per tick of the screen. The frame number, not the clock, decides the pose.
+function tick() {
+  if (!state.playing) return;
+  state.frame++; update();
+  if (state.playing) requestAnimationFrame(tick); else update();
+}
+function togglePlay() {
+  state.playing = !state.playing;
+  if (state.playing && state.frame >= FRAMES[state.step].max) state.frame = 0;
+  update();
+  if (state.playing) requestAnimationFrame(tick);
+}
+const stopPlay = () => { state.playing = false; };
+
+function bind() {
+  $("prev").addEventListener("click", () => setStep(state.step - 1));
+  $("next").addEventListener("click", () => setStep(state.step + 1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["ant", "beetle", "crab", "crane", "gecko", "heron", "ibex", "lynx", "mantis", "newt", "okapi", "otter", "stork", "tapir", "vole", "wolf"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside the simulation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); stopPlay();
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; stopPlay(); update(); });
+  $("frame").addEventListener("input", e => { state.frame = parseInt(e.target.value, 10); stopPlay(); update(); });
+  $("play").addEventListener("click", togglePlay);
+  $("passes").addEventListener("input", e => { state.passes = parseInt(e.target.value, 10); stopPlay(); update(); });
+  $("far").addEventListener("input", e => { state.far = parseInt(e.target.value, 10); update(); });
+  $("speed").addEventListener("input", e => { state.speed = parseFloat(e.target.value); update(); });
+  $("turns").addEventListener("change", e => { state.turns = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
+    state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; applyTheme(); update();
+  }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this frame"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") setStep(state.step + 1);
+    if (e.key === "ArrowLeft") setStep(state.step - 1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyCompact();
+update();
+</script>
+</body>
+</html>
