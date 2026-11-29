@@ -66,6 +66,10 @@ Determinism also has to survive new compilers, new platforms and new versions of
 - `7` `SEED-10` **Keep the old generator when old seeds must keep producing the same world.** Freeze it behind the stored version instead of fixing it in place, as NumPy keeps its legacy `RandomState` stream unchanged and Python keeps a backward-compatible seeder. ([NumPy, NEP 19](https://numpy.org/neps/nep-0019-rng-policy.html), [Python, Notes on reproducibility](https://docs.python.org/3/library/random.html#notes-on-reproducibility))
 - `7` `SEED-11` **Pin the exact versions of your random and noise libraries, and treat an upgrade as a generator change.** Rand's `StdRng` and `SmallRng` may change values in any release and other items in minor releases, and Abseil's generators promise the same sequence only within one process. ([Rust Rand Book, Reproducibility](https://rust-random.github.io/book/crate-reprod.html), [Abseil, Random library](https://abseil.io/docs/cpp/guides/random))
 
+### Shares
+
+- `6` `SEED-14` **Deal from a shuffled list when every result must stay close to planned shares.** Fill a list with the planned number of each kind, such as room types or pieces, shuffle it with the seeded generator and deal from it; independent rolls drift from the plan and allow long droughts. Slay the Spire fills each act's map this way, from shares for shops, rest sites, events and elites, and the Tetris "7-bag" never lets more than 12 pieces pass between two I pieces. ([sts_map_oracle, lib.rs](https://github.com/Ru5ty0ne/sts_map_oracle/blob/master/src/lib.rs), [Tetris Wiki, Random Generator](https://tetris.wiki/Random_Generator))
+
 ### Seeds as a feature
 
 - `6` `SEED-12` **Show the seed, and let players enter and share it.** A shared seed lets players play the same world, which supports set-seed challenges such as Minecraft's set-seed speedrun categories. ([Mojang, Speedrunning Minecraft](https://www.minecraft.net/en-us/article/speedrunning-minecraft))

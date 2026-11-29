@@ -115,7 +115,9 @@ Compton's essay groups methods by how they work: distribution, parametric method
 
 ### Pipelines of passes
 
+- `6` `TAX-9` **Build debug switches that show the result of every step of generation and every try of a search, and keep them off in normal builds.** Rare cases are where generators break: Brogue's inspection switches draw each stage of a level and wait for a key, and NetHack's debug build prints every depth it tries for each special level. Walker says rare edge cases were the hardest problem and needed a lot of testing. ([Brogue CE 1.15.1, Architect.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Architect.c), [NetHack 5.0.0, dungeon.c](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/dungeon.c), [Smith, Interview with Brian Walker](https://www.rockpapershotgun.com/how-do-roguelikes-generate-levels))
 - `5` `TAX-8` **When other code can change your list of passes, give every pass a stable name, and find passes by name, not by position.** Mods or later systems may already have added, removed or moved passes, so a counted index can point at the wrong one; tModLoader lists Terraria's passes by name for this reason. ([tModLoader wiki, Vanilla World Generation Steps](https://github.com/tModLoader/tModLoader/wiki/Vanilla-World-Generation-Steps))
+- `5` `TAX-10` **Run generation scripts that others can write in a sandbox, with limits on memory and on the number of instructions.** NetHack 5.0 runs its Lua level scripts this way, so a script with an endless loop or a runaway table stops with an error instead of hanging the game or using all its memory. ([NetHack 5.0.0, nhlua.c](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/nhlua.c))
 
 ## How to check
 

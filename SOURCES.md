@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-697 sources.
+699 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Simon Tatham, How to write a new puzzle: Puzzle generation (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 8 | [Smith and Mateas, Answer Set Programming for Procedural Content Generation: A Design Space Approach (2011)](https://adamsmith.as/papers/tciaig-asp4pcg.pdf) | [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
 | 8 | [Smith and Mateas, Variations Forever: Flexibly Generating Rulesets from a Sculptable Design Space of Mini-Games (2010)](https://expressiveintelligence.github.io/papers/ieeecig20_vf.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
-| 8 | [Smith, Interview: How Does Level Generation Work In Brogue? (Rock Paper Shotgun, 2015)](https://www.rockpapershotgun.com/how-do-roguelikes-generate-levels) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 8 | [Smith, Interview: How Does Level Generation Work In Brogue? (Rock Paper Shotgun, 2015)](https://www.rockpapershotgun.com/how-do-roguelikes-generate-levels) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 8 | [Squirrel Eiserloh, Math for Game Programmers: Noise-Based RNG (GDC 2017)](https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Stefan Gustavson, Simplex noise demystified](https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Steven Worley, A cellular texture basis function (SIGGRAPH 1996)](https://doi.org/10.1145/237170.237267) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -152,7 +152,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Bourke, Polygonising a scalar field (Marching Cubes)](https://paulbourke.net/geometry/polygonise/) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 7 | [Brian Bucklew, Math for Game Developers: Tile-Based Map Generation using Wave Function Collapse in 'Caves of Qud' (GDC 2019)](https://www.gdcvault.com/play/1026263/Math-for-Game-Developers-Tile) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Brian Walker, Procedural level design in Brogue and beyond (Roguelike Celebration, video)](https://www.youtube.com/watch?v=Uo9-IcHhq_w) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 7 | [Brogue CE 1.15.1, Architect.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Architect.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
+| 7 | [Brogue CE 1.15.1, Architect.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Architect.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 7 | [Brogue: Community Edition source code (GitHub)](https://github.com/tmewett/BrogueCE) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 7 | [Bucklew and Grinblat, End-to-End Procedural Generation in Caves of Qud (GDC 2019, video)](https://www.youtube.com/watch?v=jV-DZqdKlnE) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
@@ -251,14 +251,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Moxon, Generating system names (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_system_names.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Moxon, Twisting the system seeds (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/twisting_the_system_seeds.html) | [examples/elite](examples/elite/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 7 | [Nelson and Mateas, Towards Automated Game Design (2007)](https://www.kmjn.org/publications/Automated_AIIA07.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
-| 7 | [NetHack 5.0.0, dat/dungeon.lua (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/dat/dungeon.lua) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 7 | [NetHack 5.0.0, dat/dungeon.lua (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/dat/dungeon.lua) | [examples/nethack](examples/nethack/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, dat/themerms.lua (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/dat/themerms.lua) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, doc/lua.adoc (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/doc/lua.adoc) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/bones.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/bones.c) | [examples/nethack](examples/nethack/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
-| 7 | [NetHack 5.0.0, src/dungeon.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/dungeon.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 7 | [NetHack 5.0.0, src/dungeon.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/dungeon.c) | [examples/nethack](examples/nethack/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/mklev.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mklev.c) | [examples/nethack](examples/nethack/README.md), [general/randomness](general/randomness.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/mkmap.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mkmap.c) | [examples/nethack](examples/nethack/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/mkmaze.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mkmaze.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 7 | [NetHack 5.0.0, src/o_init.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/o_init.c) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/rnd.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/rnd.c) | [examples/nethack](examples/nethack/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/sp_lev.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/sp_lev.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 7 | [Nielsen, Barros, Togelius and Nelson, Towards Generating Arcade Game Rules with VGDL (2015)](https://www.kmjn.org/publications/GeneratingVGDL_CIG15.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
@@ -312,7 +313,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Spufford, Masters of their universe (The Guardian, 2003)](https://www.theguardian.com/books/2003/oct/18/features.weekend) | [examples/elite](examples/elite/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 7 | [Squirrel Eiserloh, SquirrelNoise5.hpp](http://eiserloh.net/noise/SquirrelNoise5.hpp) | [general/noise](general/noise.md), [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Steele, Lea and Flood, Fast splittable pseudorandom number generators (OOPSLA 2014)](https://doi.org/10.1145/2714064.2660195) | [general/randomness](general/randomness.md) | 2026-11-28 |
-| 7 | [Stone Soup 0.34.1, branch-data.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/branch-data.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 7 | [Stone Soup 0.34.1, branch-data.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/branch-data.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 7 | [Stone Soup 0.34.1, dat/des/builder/layout.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 7 | [Stone Soup 0.34.1, dgn-layouts.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dgn-layouts.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 7 | [Stone Soup 0.34.1, dungeon.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dungeon.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
@@ -390,7 +391,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brian Bucklew, Dungeon Generation via Wave Function Collapse (Roguelike Celebration 2019, video)](https://www.youtube.com/watch?v=fnFj3dOKcIQ) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Brian Eno, Generative Music (talk, Imagination Conference, 1996; In Motion Magazine)](https://inmotionmagazine.com/eno1.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Brogue CE 1.15.1, GlobalsBrogue.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/variants/GlobalsBrogue.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 6 | [Brogue CE 1.15.1, Items.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Items.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 6 | [Brogue CE 1.15.1, Items.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Items.c) | [examples/brogue](examples/brogue/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 6 | [Brogue CE 1.15.1, RogueMain.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/RogueMain.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 6 | [Brogue CE, CHANGELOG (1.15.1)](https://github.com/tmewett/BrogueCE/blob/v1.15.1/CHANGELOG.md) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Bruce et al., Genie: Generative Interactive Environments (2024)](https://arxiv.org/abs/2402.15391) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
@@ -680,7 +681,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Stone Soup 0.1.1, dungeon.cc (Linley Henzell and others, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/dungeon.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.1.1, maps.cc (Linley Henzell and others, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/maps.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.34.1, abyss.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 6 | [Stone Soup 0.34.1, branch.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/branch.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, branch.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/branch.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.34.1, dat/des/builder/dummy.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/dummy.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.34.1, dat/des/builder/layout_caves.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout_caves.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.34.1, dat/des/builder/layout_cc.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout_cc.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
@@ -704,6 +705,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Terraria Wiki, Special world seeds](https://terraria.wiki.gg/wiki/Special_world_seeds) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [Terraria Wiki, World Seed](https://terraria.wiki.gg/wiki/World_Seed) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [Terraria Wiki, World size](https://terraria.wiki.gg/wiki/World_size) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
+| 6 | [Tetris Wiki, Random Generator](https://tetris.wiki/Random_Generator) | [general/randomness](general/randomness.md) | 2026-11-29 |
 | 6 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Item Basics](https://classic.battle.net/diablo2exp/items/basics.shtml) | [examples/diablo](examples/diablo/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 6 | [The Binding of Isaac: Rebirth Wiki, Item Pool](https://bindingofisaacrebirth.wiki.gg/wiki/Item_Pool) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 6 | [The Binding of Isaac: Rebirth Wiki, Seeds](https://bindingofisaacrebirth.wiki.gg/wiki/Seeds) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
@@ -726,7 +728,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Unity, Exploring procedural design in Rain World: The Watcher (2025)](https://unity.com/blog/exploring-procedural-design-rain-world) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Unity, Systems-driven design in Caves of Qud (interview transcript, June 2025)](https://unity.com/resources/systems-driven-design-in-caves-of-qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Valevski et al., Diffusion Models Are Real-Time Game Engines (GameNGen, 2024)](https://arxiv.org/abs/2408.14837) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
-| 6 | [Walker, Lessons from the original Rogue (rec.games.roguelike.development, 2009)](https://groups.google.com/g/rec.games.roguelike.development/c/xEICB75s6iE) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 6 | [Walker, Lessons from the original Rogue (rec.games.roguelike.development, 2009)](https://groups.google.com/g/rec.games.roguelike.development/c/xEICB75s6iE) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [Watabou, Medieval Fantasy City Generator](https://watabou.github.io/city-generator/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Watabou, One Page Dungeon Generator](https://watabou.github.io/one-page-dungeon/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Watabou, Procgen Arcana](https://watabou.github.io/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -966,7 +968,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [NetHack 5.0.0, src/do.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/do.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack 5.0.0, src/extralev.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/extralev.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack 5.0.0, src/files.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/files.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
-| 5 | [NetHack 5.0.0, src/nhlua.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/nhlua.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 5 | [NetHack 5.0.0, src/nhlua.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/nhlua.c) | [examples/nethack](examples/nethack/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 5 | [NetHack 5.0.0, sys/unix/unixmain.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/sys/unix/unixmain.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack DevTeam, Announcements](https://www.nethack.org/common/news.html) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack DevTeam, Information (FAQ)](https://www.nethack.org/common/info.html) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
@@ -1026,7 +1028,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Rogue 5.4.4, daemons.c (wandering monsters)](https://github.com/Davidslv/rogue/blob/master/daemons.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Rogue 5.4.4, extern.c (item weights, trap names)](https://github.com/Davidslv/rogue/blob/master/extern.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Rogue 5.4.4, extern.h (random number generator)](https://github.com/Davidslv/rogue/blob/master/extern.h) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
-| 5 | [Rogue 5.4.4, init.c (item names and colours)](https://github.com/Davidslv/rogue/blob/master/init.c) | [examples/rogue](examples/rogue/README.md), [general/grammars](general/grammars.md) | 2026-11-29 |
+| 5 | [Rogue 5.4.4, init.c (item names and colours)](https://github.com/Davidslv/rogue/blob/master/init.c) | [examples/rogue](examples/rogue/README.md), [general/grammars](general/grammars.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Rogue 5.4.4, LICENSE.TXT](https://github.com/Davidslv/rogue/blob/master/LICENSE.TXT) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Rogue 5.4.4, main.c (seed)](https://github.com/Davidslv/rogue/blob/master/main.c) | [examples/rogue](examples/rogue/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 5 | [Rogue 5.4.4, monsters.c (monster choice)](https://github.com/Davidslv/rogue/blob/master/monsters.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -1080,7 +1082,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [sts_lightspeed, Game.cpp (seed strings, relic tiers, potions, chests, upgrades)](https://github.com/gamerpuppy/sts_lightspeed/blob/master/src/game/Game.cpp) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [sts_lightspeed, GameContext.cpp (run generation)](https://github.com/gamerpuppy/sts_lightspeed/blob/master/src/game/GameContext.cpp) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [sts_lightspeed, Map.cpp (act maps)](https://github.com/gamerpuppy/sts_lightspeed/blob/master/src/game/Map.cpp) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
-| 5 | [sts_map_oracle, lib.rs (map generator)](https://github.com/Ru5ty0ne/sts_map_oracle/blob/master/src/lib.rs) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
+| 5 | [sts_map_oracle, lib.rs (map generator)](https://github.com/Ru5ty0ne/sts_map_oracle/blob/master/src/lib.rs) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [general/randomness](general/randomness.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 5 | [Terraria Wiki, 1.4.5.0 (Bigger and Boulder)](https://terraria.wiki.gg/wiki/1.4.5.0) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 5 | [Terraria Wiki, Desktop version history](https://terraria.wiki.gg/wiki/Desktop_version_history) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 5 | [Terraria Wiki, Secret world seeds](https://terraria.wiki.gg/wiki/Secret_world_seeds) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
