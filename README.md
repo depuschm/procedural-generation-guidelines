@@ -51,6 +51,10 @@ zensical.toml       Website configuration, built by scripts/build_site.py
 | [Sampling and Voronoi](general/sampling.md) | Jittered grids, Poisson-disc sampling, blue noise, Voronoi cells, Delaunay triangles, Lloyd relaxation |
 | [Constraint solving](general/constraint-solving.md) | Wave Function Collapse, model synthesis, Wang tiles, answer set programming |
 | [Grammars](general/grammars.md) | L-systems, shape grammars for buildings, graph grammars for levels, Tracery |
+| [Agents and random walks](general/agents.md) | Drunkard's walks and diggers, maze algorithms and their textures, rooms and mazes, agents that shape terrain |
+| [Search-based and evolutionary](general/search-based.md) | Evolutionary search with an evaluation function, representations, constraints, costs, MAP-Elites |
+| [Simulation](general/simulation.md) | Hydraulic and thermal erosion, uplift, wind and rain, plant growth, simulated histories |
+| [Machine learning](general/machine-learning.md) | Markov chains, neural networks, GANs, language models and reinforcement learning, and the data they need |
 | [Showcase](general/showcase.md) | The most beautiful explainers, generators, videos, games and generative art on the web |
 | [Reading list](general/reading-list.md) | Books, interactive explainers, talks, papers and communities |
 
@@ -77,6 +81,7 @@ How real games generate their content, step by step. Every claim names its evide
 | [Spelunky](examples/spelunky/README.md) | A solution path through a 4×4 grid of rooms, hand-made templates with random chunks, and daily seeds |
 | [No Man's Sky](examples/no-mans-sky/README.md) | A universe from one seed, planets generated on demand, and how updates regenerated it |
 | [Dwarf Fortress](examples/dwarf-fortress/README.md) | A world from fields, erosion and rivers, then centuries of simulated history |
+| [Noita](examples/noita/README.md) | Biomes filled with herringbone Wang tiles, then every pixel simulated as falling sand |
 | [Cube World](examples/cube-world/README.md) | Voxel worlds of regions and zones, from the developer's posts and reverse engineering |
 
 To add an example, copy [`examples/_template`](examples/_template/README.md).
@@ -94,6 +99,12 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [Points, cells and a map graph](demos/sampling-and-voronoi.html) | Compare random, jittered and Poisson-disc points, then build triangles, Voronoi cells and a graph, relax them, and raise a small island |
 | [Wave Function Collapse](demos/wave-function-collapse.html) | Watch a grid of tiles collapse cell by cell, see the constraints spread, and hit a contradiction |
 | [Plants from rewriting rules](demos/l-systems.html) | Rewrite strings, hand them to a turtle, grow the book's plants, and plant a seeded forest where no two plants are alike |
+| [Mazes from random walks](demos/mazes.html) | Carve perfect mazes with a random walk, Wilson's algorithm, the backtracker, Prim's and Kruskal's, and compare their dead ends and bias |
+| [Raindrops that move the ground](demos/hydraulic-erosion.html) | Let droplets run down a heightmap, picking up and dropping sediment, and see what thousands of them carve and what it costs |
+| [A level from a path and room templates](demos/spelunky-rooms.html) | Walk a solution path through a 4×4 grid, give rooms the exits it needs, then fill them with templates, chunks and chance tiles |
+| [Sentences from a grammar](demos/text-grammars.html) | Expand Tracery-style rules with recursion, modifiers and saved choices, and see how weights, repeats and depth limits change the output |
+| [A seamless world from hand-made tiles](demos/herringbone-wang-tiles.html) | Lay 2:1 tiles in a herringbone pattern so that each matches its neighbours' edges, and fill a world without a visible grid |
+| [A world where every pixel falls](demos/falling-sand.html) | Give every pixel a material and a rule, update from the bottom up, add liquids, density and fire, and let only the busy chunks wake up |
 
 [demos/README.md](demos/README.md) describes the demo contract that every demo follows.
 

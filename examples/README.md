@@ -11,4 +11,5 @@ How real games generate their content. Each page describes one game's generator 
 - [Spelunky](spelunky/README.md): a solution path through a 4×4 grid of rooms, hand-made room templates with random chunks, and daily seeds.
 - [No Man's Sky](no-mans-sky/README.md): a universe from one seed, with planets generated on demand from noise and voxels, and how updates regenerated it.
 - [Dwarf Fortress](dwarf-fortress/README.md): a world built from fields, erosion and rivers, then centuries of simulated history and legends.
+- [Noita](noita/README.md): a hand-made map of biomes, filled with hand-drawn herringbone Wang tiles whose pixel colours set materials and spawns, then simulated pixel by pixel as falling sand.
 - [Cube World](cube-world/README.md): voxel worlds of regions and zones, pieced together from the developer's posts and reverse engineering, with what isn't documented.

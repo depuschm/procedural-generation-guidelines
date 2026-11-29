@@ -39,6 +39,12 @@ Shape grammars rewrite shapes instead of letters. In CGA shape, each shape has a
 
 Text grammars expand symbols into words. In Tracery, a grammar maps each symbol to a list of rules, a rule can refer to other symbols as `#symbol#`, modifiers such as `.capitalize` change the expanded text, and a rule can save a choice, such as the hero's name, for the rest of the story ([Tracery](https://github.com/galaxykate/tracery)). A Markov chain has no authored rules: it learns from a list of names how likely each letter is after the previous few, and generates names letter by letter ([RogueBasin, Names from a high order Markov Process](https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme)).
 
+<div class="demo" data-demo="text-grammars" data-step="2" data-steps="1-5" markdown>
+
+[Interactive demo: stories from a text grammar, steps 1 to 5](../demos/text-grammars.html#step=2&steps=1-5)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

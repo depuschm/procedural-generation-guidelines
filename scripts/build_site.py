@@ -70,6 +70,10 @@ NAV_ICONS = {
     "general/sampling.md": "lucide/hexagon",
     "general/constraint-solving.md": "lucide/puzzle",
     "general/grammars.md": "lucide/sprout",
+    "general/agents.md": "lucide/footprints",
+    "general/search-based.md": "lucide/dna",
+    "general/simulation.md": "lucide/cloud-rain",
+    "general/machine-learning.md": "lucide/brain",
     "general/showcase.md": "lucide/sparkles",
     "terrain": "lucide/mountain",
     "caves": "lucide/pickaxe",
@@ -82,6 +86,7 @@ NAV_ICONS = {
     "cube-world": "lucide/box",
     "no-mans-sky": "lucide/orbit",
     "dwarf-fortress": "lucide/shovel",
+    "noita": "lucide/flame",
 }
 DEFAULT_TOPIC_ICON = "lucide/file-text"
 DEFAULT_CONTENT_ICON = "lucide/shapes"

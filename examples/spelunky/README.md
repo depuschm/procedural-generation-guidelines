@@ -47,6 +47,12 @@ These steps describe the original, version 1.1 (2009), as Kazemi describes it fr
 | 9 | Other characters mark obstacle blocks: 5 × 3 areas that the generator fills with one of a set of small hand-made patterns, one set for the ground and one for the air, which can contain probabilistic tiles themselves. In the first area's script there are 16 patterns for the ground. Kazemi estimates that the room layouts are about 80% hand-made and 20% random | [Templates of hand-made rooms](../../specific/dungeons/README.md#techniques) | Analysis, Developer | [Kazemi, part 2](https://tinysubversions.com/spelunkyGen2/), [Kazemi, 2010](https://www.tinysubversions.com/2010/01/tutorial-modding-spelunkys-level-generator/index.html), [Kazemi, 2009](https://tinysubversions.com/2009/09/spelunkys-procedural-space/index.html), [Yu, The Full Spelunky on Spelunky](https://makegames.tumblr.com/post/4061040007/the-full-spelunky-on-spelunky) |
 | 10 | Last, rules scan the finished tiles and place monsters, traps and treasure. Each rule checks a position and its surroundings, then rolls a chance, within limits per level. Kazemi's example from the code: in the first area, under a brick that is not the level's ceiling, not in a shop or the start room and not in the bottom half of a room, with a 2 × 2 space free below it, a Giant Spider and cobwebs appear with a chance of 1 in 40, at most once per level. The PCG book describes the same rule with a 20% chance | Rule-based placement | Analysis, Developer | [Kazemi, 2009](https://tinysubversions.com/2009/09/spelunkys-procedural-space/index.html), [PCG book, chapter 3](https://www.pcgbook.com/chapter03.pdf), [Yu, The Full Spelunky on Spelunky](https://makegames.tumblr.com/post/4061040007/the-full-spelunky-on-spelunky) |
 
+<div class="demo" data-demo="spelunky-rooms" data-step="8" markdown>
+
+[Interactive demo: a Spelunky-style level, step by step](../../demos/spelunky-rooms.html#step=8)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

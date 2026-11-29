@@ -54,6 +54,20 @@ These steps describe a normal run in the current version, in the order the game 
 
 So, in a normal run, the order and positions of the biomes, the rooms of the Holy Mountains, a few unique structures and the list of spells are hand-made and the same every time. The arrangement of tiles inside each biome, most set pieces, the enemies and items, the wands and the stock of shops, the biome modifiers and the hidden recipes change with the seed. The simulation then changes all of it again during play.
 
+The two demos below rebuild steps 6 and 13 in miniature, with their own tiles and rules rather than the game's: herringbone Wang tiles filling an area, and a falling-sand world updated from the bottom up, chunk by chunk.
+
+<div class="demo" data-demo="herringbone-wang-tiles" data-step="7" data-steps="3-8" markdown>
+
+[Interactive demo: herringbone Wang tiles, steps 3 to 8](../../demos/herringbone-wang-tiles.html#step=7&steps=3-8)
+
+</div>
+
+<div class="demo" data-demo="falling-sand" data-step="8" data-steps="6-8" markdown>
+
+[Interactive demo: falling sand, steps 6 to 8](../../demos/falling-sand.html#step=8&steps=6-8)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

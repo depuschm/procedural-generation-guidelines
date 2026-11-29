@@ -38,6 +38,12 @@ The same idea smooths and erodes other maps. Kun shapes a cave on a coarse grid,
 
 Falling-sand games run a cellular automaton during play. Noita gives every pixel a material with simple movement rules, and updates the world from the bottom up, because otherwise only the bottom row of a falling pile would move in each frame ([80 Level, Noita](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation)). Such simulations update cells in place, in a chosen order, unlike the generation-by-generation rules above.
 
+<div class="demo" data-demo="falling-sand" data-step="3" data-steps="2-6" markdown>
+
+[Interactive demo: falling sand, steps 2 to 6](../demos/falling-sand.html#step=3&steps=2-6)
+
+</div>
+
 A cell's next state depends on its neighbours, so a cellular automaton is not a function of position alone, and a chunked world needs a neighbour-aware pass ([`DENS-2`](density-functions.md#DENS-2), [`CAVE-5`](../specific/caves/README.md#CAVE-5)). In many cellular automata an effect spreads at most one cell per generation, the "speed of light" ([Wikipedia, Spaceship](https://en.wikipedia.org/wiki/Spaceship_%28cellular_automaton%29)). With a neighbourhood of size M that is M cells per generation, so after n generations a cell depends on the first generation within n × M cells of it. Johnson et al. handle borders differently. Whenever they generate a base grid, they also generate its four neighbours to the north, south, east and west. Where two grids don't connect, they dig a tunnel between the floor cells closest to the border, and then run two more iterations over the joined grids ([Johnson et al.](https://julian.togelius.com/Johnson2010Cellular.pdf)). The textbook describes the same step with all nine neighbouring rooms ([PCG book, chapter 3](https://www.pcgbook.com/chapter03.pdf)). Those extra iterations change grids that were already generated, so the cave depends on the order in which the player visits it, unless the changed grids are stored.
 
 <div class="demo" data-demo="cellular-automata" data-step="8" data-steps="8-8" markdown>
@@ -93,7 +99,7 @@ A cell's next state depends on its neighbours, so a cellular automaton is not a 
 | Example | How it uses this | Source |
 | --- | --- | --- |
 | NetHack, Gnomish Mines | Starts from 40 percent floor and runs four passes over the 8 neighbours with different rules; the first, a clustering pass, is updated in place and the others are buffered | [Boris the Brave, Gnomish Mines](https://www.boristhebrave.com/2026/10/18/dungeon-generation-in-the-gnomish-mines-of-nethack/) |
-| Noita | The whole world is a falling-sand simulation of materials, updated bottom-up in 64 × 64 chunks; the world itself is laid out from Sean Barrett's herringbone Wang tiles (Developer, 2019) | [80 Level, Noita](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation) |
+| [Noita](../examples/noita/README.md) | The whole world is a falling-sand simulation of materials, updated bottom-up in 64 × 64 chunks; the world itself is laid out from Sean Barrett's herringbone Wang tiles (Developer, 2019) | [80 Level, Noita](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation) |
 | Cave Crawler (research game) | Generates each 50 × 50 screen of an endless cave with a cellular automaton, together with its neighbours, in the few hundred milliseconds it has each time the player leaves a screen | [Johnson et al.](https://julian.togelius.com/Johnson2010Cellular.pdf), [PCG book, chapter 3](https://www.pcgbook.com/chapter03.pdf) |
 
 ## Tutorials and further reading

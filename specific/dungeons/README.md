@@ -40,6 +40,12 @@ Growth is random, so the generator checks the result: the right number of rooms,
 
 Other generators build more of the guarantees into the layout itself. [Spelunky](https://tinysubversions.com/spelunkyGen/) first draws a solution path through a 4×4 grid and gives every room on it the exits the path needs. [Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/) and [Enter the Gungeon](https://www.boristhebrave.com/2019/07/28/dungeon-generation-in-enter-the-gungeon/) start from a graph of the level and then lay it out in space. [Dead Cells](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) fixes the world layout by hand and fills a graph for each level with hand-made rooms.
 
+<div class="demo" data-demo="spelunky-rooms" data-step="2" data-steps="2-5" markdown>
+
+[Interactive demo: a Spelunky-style room grid, steps 2 to 5](../../demos/spelunky-rooms.html#step=2&steps=2-5)
+
+</div>
+
 Rooms and mazes grows the corridors instead of choosing them: it scatters rooms that don't overlap, fills every gap between them with a maze, joins all regions through a spanning tree of doors with a few extra doors for loops, and fills the dead ends back in ([Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/)).
 
 <div class="demo" data-demo="rooms-and-mazes" data-step="6" data-steps="2-7" markdown>

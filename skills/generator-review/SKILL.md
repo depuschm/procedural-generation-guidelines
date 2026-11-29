@@ -36,6 +36,10 @@ Load the guideline files that match:
 | Placing objects or points, Voronoi cells, Delaunay triangles, Lloyd relaxation | `general/sampling.md` |
 | Wave Function Collapse, tilesets with adjacency rules, constraint solvers, answer set programming | `general/constraint-solving.md` |
 | L-systems, shape or graph grammars, text grammars such as Tracery, Markov chains | `general/grammars.md` |
+| Random walks, drunkard's walks, digger agents, maze algorithms | `general/agents.md` |
+| Evolutionary or other search over candidates, fitness or evaluation functions, MAP-Elites | `general/search-based.md` |
+| Erosion, rainfall, climate, plant growth or history simulated over many steps; falling-sand simulations | `general/simulation.md` and `general/cellular-automata.md` |
+| Models trained on existing content: Markov chains learned from data, neural networks, language models | `general/machine-learning.md` |
 | Heightmaps, voxel or side-view terrain, biomes, erosion | `specific/terrain/` |
 | Caves, tunnels, carvers | `specific/caves/` |
 | Rooms, corridors, dungeon floors, level layouts, hand-made room templates | `specific/dungeons/` |
