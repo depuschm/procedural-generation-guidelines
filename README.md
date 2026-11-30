@@ -133,6 +133,7 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [Rooms and mazes](demos/rooms-and-mazes.html) | Scatter rooms, fill the gaps with mazes, connect everything with a few extra doors for loops, then remove the dead ends |
 | [Rogue's nine rooms](demos/rogue-levels.html) | Cut the map into nine cells, leave some empty, place a room in each other cell, join the cells with a spanning tree and a few extra links, then dig corridors and hide doors by depth |
 | [Brogue's rooms, loops and lakes](demos/brogue-levels.html) | Attach rooms of many shapes one at a time, open doorways where the walk around is long, then place lakes only where they cut nothing off |
+| [Rooms that fit a hand-made graph](demos/dead-cells-rooms.html) | Fill a hand-made graph with hand-made rooms, first by trying random ones, then only those whose exits match, and place monsters from a budget |
 | [Caves from cellular automata](demos/cellular-automata.html) | Fill a grid at random, apply the 4-5 rule, break up open spaces, find the separate caves and join them, then grow a neighbouring chunk |
 | [Caves from noises with one job each](demos/karst-caves.html) | Give one noise each the job of where a cave runs, its ceiling, its floor and its tilt, add chambers and worm caves, then make the world wrap by sampling around a circle |
 | [Points, cells and a map graph](demos/sampling-and-voronoi.html) | Compare random, jittered and Poisson-disc points, then build triangles, Voronoi cells and a graph, relax them, and raise a small island |

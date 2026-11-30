@@ -48,6 +48,14 @@ These steps follow Bénard's article, which describes the generator in March 201
 
 So, in Dead Cells, the island's map, the links between biomes, each biome's graph, the rooms, the rules for each kind of enemy and the bosses are hand-made. Which room fills each node, where the shops, treasures and exits lie, which optional features appear, and the enemies and the loot change with every run. The [Spelunky-style demo](../../demos/spelunky-rooms.html) shows the related idea of filling a planned path with room templates, and the [loot demo](../../demos/loot-tables.html) the idea of item levels and of affixes filtered by item level.
 
+The demo below rebuilds steps 3 to 5 and 8 with its own graphs, rooms and monsters, all made up, since the article gives no real ones: a graph filled by trying random rooms until one fits, then by looking only at rooms whose exits match, and monsters from a budget.
+
+<div class="demo" data-demo="dead-cells-rooms" data-step="8" data-steps="1-8" markdown>
+
+[Interactive demo: rooms that fit a hand-made graph, steps 1 to 8](../../demos/dead-cells-rooms.html#step=8&steps=1-8)
+
+</div>
+
 ## Versions
 
 The dates are those of the first build of each update in the official patch notes; most updates were tested in a beta for a few weeks before their full release.

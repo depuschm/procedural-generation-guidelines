@@ -54,6 +54,14 @@ Other generators build more of the guarantees into the layout itself. [Spelunky]
 
 </div>
 
+[Dead Cells](../../examples/dead-cells/README.md) keeps a hand-made graph for each level and fills each node with a hand-made room whose purpose and exits fit. At first it drew random rooms until one fitted; later it looked only at rooms whose exits match, because porting the first version to the Switch proved tricky.
+
+<div class="demo" data-demo="dead-cells-rooms" data-step="4" data-steps="3-6" markdown>
+
+[Interactive demo: rooms that fit a hand-made graph, steps 3 to 6](../../demos/dead-cells-rooms.html#step=4&steps=3-6)
+
+</div>
+
 Rooms and mazes grows the corridors instead of choosing them: it scatters rooms that don't overlap, fills every gap between them with a maze, joins all regions through a spanning tree of doors with a few extra doors for loops, and fills the dead ends back in ([Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/)).
 
 <div class="demo" data-demo="rooms-and-mazes" data-step="6" data-steps="2-7" markdown>
