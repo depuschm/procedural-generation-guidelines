@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-736 sources.
+763 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Ken Perlin, Noise Hardware (SIGGRAPH 2002 course notes)](https://userpages.cs.umbc.edu/olano/s2002c36/ch02.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [McKendrick, Continuous World Generation in No Man's Sky (GDC 2017)](https://gdcvault.com/play/1024265/Continuous-World-Generation-in-No) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 8 | [Melissa O'Neill, PCG, A Family of Better Random Number Generators](https://www.pcg-random.org/) | [general/randomness](general/randomness.md) | 2026-11-28 |
-| 8 | [Michael Booth, The AI Systems of Left 4 Dead (Valve, 2009, slides)](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
+| 8 | [Michael Booth, The AI Systems of Left 4 Dead (Valve, 2009, slides)](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) | [examples/rimworld](examples/rimworld/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 8 | [Mossmouth, Spelunky Classic (original freeware and source code download)](https://spelunkyworld.com/original.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 8 | [Murray, Building Worlds in No Man's Sky Using Math(s) (GDC 2017, YouTube)](https://www.youtube.com/watch?v=C9RyEiEzMiU) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 8 | [Murray, Building Worlds Using Math(s) (GDC Vault)](https://gdcvault.com/play/1024514/Building-Worlds-Using) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -139,6 +139,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Angband 4.2.6, src/gen-room.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/gen-room.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 7 | [Angband 4.2.6, src/generate.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 7 | [Angband developer documentation, How It Works (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/hacking/how-it-works.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 7 | [BLCMods Wiki, Borderlands 3 Item and Weapon Parts](https://github.com/BLCM/BLCMods/wiki/Borderlands-3-Item-and-Weapon-Parts) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
+| 7 | [BLCMods Wiki, Understanding Item and Weapon Parts Definitions (Borderlands 2 and The Pre-Sequel)](https://github.com/BLCM/BLCMods/wiki/Understanding-Item-and-Weapon-Parts-Definitions) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 7 | [Boris the Brave, all posts](https://www.boristhebrave.com/all-posts/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Constraint-Based Tile Generators](https://www.boristhebrave.com/2021/10/31/constraint-based-tile-generators/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Dungeon Generation in Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/) | [examples/diablo](examples/diablo/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
@@ -190,6 +192,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [FMOD Studio documentation 2.03, Authoring events](https://www.fmod.com/docs/2.03/studio/authoring-events.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Galin, Peytavie, Guérin and Beneš, Authoring Hierarchical Road Networks (Pacific Graphics 2011)](https://www.cs.purdue.edu/homes/bbenes/papers/Galin11CGF.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Gallotta et al., Large Language Models and Games: A Survey and Roadmap (2024)](https://arxiv.org/abs/2402.18659) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 7 | [Gamasutra, How RimWorld fleshes out the Dwarf Fortress formula (2016)](https://www.gamedeveloper.com/design/how-i-rimworld-i-fleshes-out-the-i-dwarf-fortress-i-formula) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 7 | [Gatys, Ecker and Bethge, Texture Synthesis Using Convolutional Neural Networks (2015)](https://arxiv.org/abs/1505.07376) | [specific/textures](specific/textures/README.md) | 2026-11-30 |
 | 7 | [Geijtenbeek, van de Panne and van der Stappen, Flexible Muscle-Based Locomotion for Bipedal Creatures (SIGGRAPH Asia 2013)](https://www.goatstream.com/research/papers/SA2013/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Gonzalez Vivo and Lowe, The Book of Shaders](https://thebookofshaders.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -292,7 +295,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Red Blob Games, Probability and Games: Damage Rolls (2012)](https://www.redblobgames.com/articles/probability/damage-rolls.html) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [Red Blob Games, RotMG map seeds](https://www.redblobgames.com/blog/2025-11-07-rotmg-seeds/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 7 | [Red Blob Games, Voronoi maps tutorial](https://www.redblobgames.com/x/2022-voronoi-maps-tutorial/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/reading-list](general/reading-list.md), [general/sampling](general/sampling.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
+| 7 | [Rick Lane, PC Gamer, The challenges of developing the colony sim (PC Gamer #305, 2017)](https://www.pcgamer.com/games/strategy/the-challenges-of-developing-the-colony-sim-from-dungeon-keeper-to-dwarf-fortress-and-beyond/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 7 | [Riedl and Bulitko, Interactive Narrative: An Intelligent Systems Approach (AI Magazine 2013, copy on cs.uky.edu)](https://cs.uky.edu/~sgware/reading/papers/riedl2013interactive.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
+| 7 | [RimWorld Wiki, Raid points](https://rimworldwiki.com/wiki/Raid_points) | [examples/rimworld](examples/rimworld/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
 | 7 | [Rogue 5.4.4 source code (Toy, Arnold and Wichman; GitHub archive by Davidslv)](https://github.com/Davidslv/rogue) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [Ross, Generating the Universe in Elite: Dangerous (80 Level, 2018)](https://80.lv/articles/generating-the-universe-in-elite-dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
@@ -339,6 +344,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Tom Coxon, Quest Friends Forever (Starbound dev blog, 2016)](https://playstarbound.com/quest-friends-forever/) | [examples/starbound](examples/starbound/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [Treanor, Blackford, Mateas and Bogost, Game-O-Matic: Generating Videogames that Represent Ideas (2012)](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Tyler Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 7 | [Tynan Sylvester, RimWorld: Contrarian, Ridiculous, and Impossible Game Design Methods (GDC 2017, video)](https://www.youtube.com/watch?v=VdqhHKjepiE) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 7 | [Tynan Sylvester, The Simulation Dream (2013)](https://tynansylvester.com/2013/06/the-simulation-dream/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 7 | [Umoria 5.7.15, src/dungeon_generate.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/dungeon_generate.cpp) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Unity 6.6 Scripting API, Random](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Valve, AI Content on Steam (Steamworks Development, January 2024)](https://store.steampowered.com/news/group/4145017/view/3862463747997849618) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
@@ -379,8 +386,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Bayer, Broguelike Dungeon Creation, Part 1 (2020)](https://anderoonies.github.io/2020/03/17/brogue-generation.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 6 | [Bell, BBC Elite (original BBC Micro sources)](http://www.iancgbell.clara.net/elite/bbc/index.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 6 | [bfxr2 (GitHub)](https://github.com/increpare/bfxr2) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 6 | [BLCMods Wiki, Understanding Borderlands Weight and Probability Values](https://github.com/BLCM/BLCMods/wiki/Understanding-Borderlands-Weight-and-Probability-Values) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 6 | [Blizzard Support, Hearthstone Shop (card pack drop rates)](https://us.support.blizzard.com/en/help/article/32545) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 6 | [BoI Lua API Docs (Repentance), Seeds](https://wofsauge.github.io/IsaacDocs/rep/Seeds.html) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
+| 6 | [Borderlands Support, Borderlands 4: Version 1.6 - April 30, 2026](https://support.borderlands.com/hc/en-us/articles/51249593802899-Borderlands-4-Version-1-6-April-30-2026) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 6 | [Borderlands Wiki (Fandom), Borderlands 2 Weapons](https://borderlands.fandom.com/wiki/Borderlands_2_Weapons) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 6 | [Boris the Brave, Dungeon Generation in the Gnomish Mines of NetHack](https://www.boristhebrave.com/2026/10/18/dungeon-generation-in-the-gnomish-mines-of-nethack/) | [examples/nethack](examples/nethack/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 6 | [Boris the Brave, Enter the Gungeon flows (zip of PDF diagrams, 2019)](https://boristhebrave.com/content/2019/07/gungeon_flows.zip) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 6 | [Boris the Brave, Graph Rewriting for Procedural Level Generation](https://www.boristhebrave.com/2021/04/02/graph-rewriting/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md), [examples/unexplored](examples/unexplored/README.md), [general/grammars](general/grammars.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
@@ -486,7 +496,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Florian Himsl, Binding of Isaac Explained! Doors and Room Transitions. (video)](https://www.youtube.com/watch?v=C_a_aOPlsRs) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 6 | [ForgottenArbiter, Correlated Randomness in Slay the Spire (2020)](https://forgottenarbiter.github.io/Correlated-Randomness/) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 6 | [Game Developer, How Slay the Spire's devs use data to balance their roguelike deck-builder (2018)](https://www.gamedeveloper.com/design/how-i-slay-the-spire-i-s-devs-use-data-to-balance-their-roguelike-deck-builder) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 6 | [Game Informer, See How Much Borderlands Changed By Reading Our Original 2007 Cover Story (2017)](https://gameinformer.com/b/features/archive/2017/09/07/see-how-much-borderlands-changed-by-reading-our-original-2007-cover-story) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 6 | [Game Informer, The Technology Behind The Elder Scrolls V: Skyrim (January 2011)](https://gameinformer.com/games/the_elder_scrolls_v_skyrim/b/xbox360/archive/2011/01/17/the-technology-behind-elder-scrolls-v-skyrim) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
+| 6 | [GameBanshee, Borderlands 2 Creative Director on Loot (2013, excerpts of Paul Hellquist's Inside the Box posts)](https://www.gamebanshee.com/news/112395-borderlands-2-creative-director-on-loot.html) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 6 | [gamerpuppy, sts_lightspeed (Slay the Spire simulator, C++)](https://github.com/gamerpuppy/sts_lightspeed) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 6 | [GamesBeat, Bethesda's Nesmith reflects on the difficult birth of Skyrim's Radiant Story system (2012)](https://gamesbeat.com/bethesdas-nesmith-reflects-on-the-difficult-birth-of-skyrims-radiant-story-system/) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Garst, Developing Spore: An oral history 10 years on (Game Developer, 2018)](https://www.gamedeveloper.com/audio/developing-i-spore-i-an-oral-sporal-history-10-years-on) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -551,6 +563,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Kartal, Sohre and Guy, Data Driven Sokoban Puzzle Generation with Monte Carlo Tree Search (AIIDE 2016)](https://ojs.aaai.org/index.php/AIIDE/article/view/12859) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Kate Compton, Tracery](https://tracery.io/) | [general/grammars](general/grammars.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Kate Compton, Tracery (GitHub)](https://github.com/galaxykate/tracery) | [general/grammars](general/grammars.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
+| 6 | [Kevin Kelly, SXSW: Creating 87 bazillion guns for Borderlands (Engadget, 2010)](https://www.engadget.com/2010-03-16-sxsw-creating-87-bazillion-guns-for-borderlands.html) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 6 | [Khalifa et al., PCGRL: Procedural Content Generation via Reinforcement Learning (2020)](https://arxiv.org/abs/2001.09212) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Khalifa, Green, Perez-Liebana and Togelius, General Video Game Rule Generation (2019)](https://arxiv.org/abs/1906.05160) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [Khronos Vulkan Tutorial, FABRIK: Forward And Backward Reaching IK](https://github.khronos.org/Vulkan-Site/tutorial/latest/Advanced_glTF/Procedural_Animation_IK/03_fabrik.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
@@ -566,6 +579,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [libnoise, Tutorial 5: Creating more complex terrain](https://libnoise.sourceforge.net/tutorials/tutorial5.html) | [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [Locbones, D2R Data Guide (Corrected)](https://locbones.github.io/D2R_DataGuide/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [Love et al., General Game Playing: Game Description Language Specification (Stanford, 2008)](http://ggp.stanford.edu/readings/gdl_spec.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 6 | [Ludeon, Alpha 16 notes (2016)](https://ludeon.com/blog/2016/12/rimworld-alpha-16-wanderlust-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 6 | [Ludeon, Alpha 17 notes (2017)](https://ludeon.com/blog/2017/05/alpha-17-on-the-road-released/) | [examples/rimworld](examples/rimworld/README.md), [general/simulation](general/simulation.md) | 2026-11-30 |
+| 6 | [Ludeon, Alpha 4 notes (2014)](https://ludeon.com/blog/2014/06/alpha-4-giant-centipede-robots-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 6 | [Ludeon, Beta 18 notes (2017)](https://ludeon.com/blog/2017/11/rimworld-beta-18-a-world-of-story-is-released/) | [examples/rimworld](examples/rimworld/README.md), [general/randomness](general/randomness.md) | 2026-11-30 |
+| 6 | [Ludeon, Odyssey preview #1: Map features, landmarks, and biomes (2025)](https://ludeon.com/blog/2025/06/odyssey-preview-1-map-features-landmarks-and-biomes/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 6 | [Ludeon, RimWorld official site](https://rimworldgame.com/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 6 | [Ludeon, Update 1.2 notes (2020)](https://ludeon.com/blog/2020/08/1-2-update-with-new-quests-psycasts-gear-and-more/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [Ludii Portal (Digital Ludeme Project)](https://ludii.games/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [mapbox/delaunator (GitHub)](https://github.com/mapbox/delaunator) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Marian Kleineberg, Infinite procedurally generated city with the Wave Function Collapse algorithm](https://marian42.de/article/wfc/) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
@@ -650,6 +670,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [NetHack Wiki, Mazes of Menace](https://nethackwiki.com/wiki/Mazes_of_Menace) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack Wiki, NetHack 5.0.0](https://nethackwiki.com/wiki/NetHack_5.0.0) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack Wiki, Themed room](https://nethackwiki.com/wiki/Themed_room) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 6 | [Nick Breckon, The Borderlands E3 Interview: Gearbox Opens Up on Its Diablo/Halo Hybrid (Shacknews, 2008)](https://www.shacknews.com/article/53849/the-borderlands-e3-interview-gearbox) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 6 | [No Man's Sky Wiki, Galaxy](https://nomanssky.fandom.com/wiki/Galaxy) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Noita Wiki, Game Seed](https://noita.wiki.gg/wiki/Game_Seed) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 6 | [Noita Wiki, Parallel Worlds](https://noita.wiki.gg/wiki/Parallel_Worlds) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
@@ -686,6 +707,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Red Blob Games, Rotmg Map Seeds (write-up)](https://www.redblobgames.com/x/2544-rotmg-map-seeds/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 6 | [redblobgames/mapgen2 (GitHub)](https://github.com/redblobgames/mapgen2) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 6 | [redblobgames/mapgen4 (GitHub)](https://github.com/redblobgames/mapgen4) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
+| 6 | [RimWorld Wiki, Cassandra Classic](https://rimworldwiki.com/wiki/Cassandra_Classic) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 6 | [RimWorld Wiki, Raid points: Adaption factor](https://rimworldwiki.com/wiki/Raid_points#Adaption_factor) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 6 | [RimWorld Wiki, Raid points: Other factors](https://rimworldwiki.com/wiki/Raid_points#Other_factors) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 6 | [RimWorld Wiki, Randy Random](https://rimworldwiki.com/wiki/Randy_Random) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 6 | [RimWorld Wiki, World generation](https://rimworldwiki.com/wiki/World_generation) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 6 | [RimWorld Wiki, World generation: Create world](https://rimworldwiki.com/wiki/World_generation#Create_world) | [examples/rimworld](examples/rimworld/README.md), [general/randomness](general/randomness.md) | 2026-11-30 |
 | 6 | [Robert Heaton, The Wavefunction Collapse Algorithm explained very clearly](https://robertheaton.com/2018/12/17/wavefunction-collapse-algorithm/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [Rogue 5.4.4, new_level.c (level, items, traps, stairs)](https://github.com/Davidslv/rogue/blob/master/new_level.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Rogue 5.4.4, passages.c (corridors and spanning tree)](https://github.com/Davidslv/rogue/blob/master/passages.c) | [examples/rogue](examples/rogue/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
@@ -780,10 +807,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-625 sources.
+689 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
+| 5 | [2K Newsroom, Borderlands 4 Unveils Action-Packed Gameplay Deep Dive (30 April 2025)](https://newsroom.2k.com/news/borderlands-4-unveils-action-packed-gameplay-deep-dive) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
+| 5 | [2K, Borderlands 4 Gameplay Showcase (2025)](https://2k.com/games/borderlands/borderlands-4/news/gameplay-showcase/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Accidental Noise Library](https://accidentalnoise.sourceforge.net/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Adams, Villains in Dwarf Fortress (Roguelike Celebration 2018)](https://www.youtube.com/watch?v=4-7TtPX5uhg) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-29 |
 | 5 | [Alan Zucconi, An Introduction to Procedural Animations (2017)](https://www.alanzucconi.com/2017/04/17/procedural-animations/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
@@ -815,8 +844,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Bell, Elite FAQ](http://www.iancgbell.clara.net/elite/faq.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Bell, Ian Bell's Elite pages](http://www.iancgbell.clara.net/elite/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [bfxr2, library README](https://github.com/increpare/bfxr2/blob/main/lib/README.md) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [BLCMods Wiki, Understanding BL3 Item Serial Numbers](https://github.com/BLCM/BLCMods/wiki/Understanding-BL3-Item-Serial-Numbers) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Blender Extensions, Sapling Tree Gen](https://extensions.blender.org/add-ons/sapling-tree-gen/) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [Bob Nystrom, rooms-and-mazes (demo code)](https://github.com/munificent/rooms-and-mazes) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 5 | [Borderlands Wiki (Fandom), Borderlands 3 Weapons](https://borderlands.fandom.com/wiki/Borderlands_3_Weapons) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
+| 5 | [Borderlands Wiki (Fandom), Borderlands 4 Parts System](https://borderlands.fandom.com/wiki/Borderlands_4_Parts_System) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
+| 5 | [Borderlands Wiki (Fandom), Borderlands Weapons](https://borderlands.fandom.com/wiki/Borderlands_Weapons) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 5 | [Borderlands Wiki (Fandom), Rarity](https://borderlands.fandom.com/wiki/Rarity) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 5 | [Borderlands Wiki (Fandom), Title](https://borderlands.fandom.com/wiki/Title) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Boris the Brave, Fractal Jittered Voronoi Partitions (2026)](https://www.boristhebrave.com/2026/08/29/fractal-jittered-voronoi-partitions/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Boris the Brave, gen.js (Isaac generator demo code)](https://www.boristhebrave.com/permanent/20/09/isaac_gen/gen.js) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Brian Walker, Brogue website (with 1.7.5 source download)](https://sites.google.com/site/broguegame/) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -842,6 +877,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Caves of Qud Wiki, Version history/2022](https://wiki.cavesofqud.com/wiki/Version_history/2022) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Version history/2024](https://wiki.cavesofqud.com/wiki/Version_history/2024) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [ChipTone (SFB Games, itch.io)](https://sfbgames.itch.io/chiptone) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [Chris Burke, Does Borderlands 3 have too many guns? (GamesRadar+, Official Xbox Magazine interview, 2019)](https://www.gamesradar.com/does-borderlands-3-have-too-many-guns-we-definitely-reached-a-threshold-where-it-doesnt-matter-how-big-the-number-is/) | [examples/borderlands](examples/borderlands/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
 | 5 | [ChrisMiuchiz, CWSDK, modding SDK for the Cube World release (GitHub)](https://github.com/coremaze/CWSDK) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Chucklefish, [STABLE] Glad Giraffe is here! (2015)](https://playstarbound.com/stable-glad-giraffe-is-here/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Chucklefish, August 26th – Biomic Enhancement (Starbound dev blog, 2014)](https://playstarbound.com/august-26th-biomic-enhancement/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -897,9 +933,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Frontier Developments, Elite Dangerous (Elite Academy page)](https://www.elitedangerous.com/elite-academy) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Game Developer, Video: Animating Rain World and its many squishy, stretchy creatures (2017)](https://www.gamedeveloper.com/art/video-animating-i-rain-world-i-and-its-many-squishy-stretchy-creatures) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Game Developer, Video: How abstraction gave Proteus its voice (Ed Key, GDC Europe 2012)](https://www.gamedeveloper.com/design/video-how-abstraction-gave-i-proteus-i-its-voice) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [GameSkinny, interview with Tynan Sylvester (2013)](https://www.gameskinny.com/news/bioshock-infinite-dev-talks-about-his-kickstarter-rimworld-in-this-exclusive-interview/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [GameSpy (Kosak), The Beat Goes On: Dynamic Music in Spore (2008, copy)](https://moredarkthanshark.org/eno_int_gspy-feb08.html) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [GDC Vault, Classic Game Postmortem: Diablo (session summary)](https://gdcvault.com/play/1023469/Classic-Game-Postmortem) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [GDC Vault, Procedural Grass in 'Ghost of Tsushima' (session page, GDC 2021)](https://gdcvault.com/play/1027214/Advanced-Graphics-Summit-Procedural-Grass) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-30 |
+| 5 | [GDC Vault, RimWorld: Contrarian, Ridiculous, and Impossible Game Design Methods (session summary)](https://gdcvault.com/play/1024686/-RimWorld-Contrarian-Ridiculous-and) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [Generative Artistry, tutorials](https://generativeartistry.com/tutorials/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Genuary](https://genuary.art/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [George Buckenham, tracery-grammar (Node.js port of Tracery)](https://github.com/v21/tracery) | [general/grammars](general/grammars.md) | 2026-11-28 |
@@ -948,6 +986,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Locbones, D2R Data Guide: MagicPrefix.txt and MagicSuffix.txt](https://locbones.github.io/D2R_DataGuide/#MagicAffix) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: TreasureClassEx.txt](https://locbones.github.io/D2R_DataGuide/#TreasureClassEx) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Loguidice and Barton, The History of Rogue: Have @ You, You Deadly Zs (Game Developer, 2009)](https://www.gamedeveloper.com/design/the-history-of-rogue-have-you-you-deadly-zs) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 5 | [Ludeon, Alpha 3 notes (2014)](https://ludeon.com/blog/2014/04/alpha-3-factional-infighting-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Ludeon, Alpha 6 notes (2014)](https://ludeon.com/blog/2014/08/alpha-6-whole-new-world-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Ludeon, Alpha 9 notes (2015)](https://ludeon.com/blog/2015/02/rimworld-alpha-9-tales-o-drunkness-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Ludeon, Announcing Odyssey and update 1.6 (2025)](https://ludeon.com/blog/2025/06/announcing-odyssey-and-update-1-6/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Ludeon, Announcing the Waylith Engine and Update 1.7 (2026)](https://ludeon.com/blog/2026/10/announcing-the-waylith-engine-and-update-1-7/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Ludeon, Build 254 released (2013)](https://ludeon.com/blog/2013/11/build-254-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Ludeon, He's Got a History (2013)](https://ludeon.com/blog/2013/06/hes-got-a-history/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Ludeon, Ludeon Studios Exists (2013)](https://ludeon.com/blog/2013/06/ludeon-studios-exists/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [Ludii tutorials](https://ludiitutorials.readthedocs.io/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Ludomotion, Rooms Remade Update (version 1.12) (Steam news, 2017)](https://store.steampowered.com/news/app/506870/view/3044845282390766097) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 5 | [Ludomotion, Unexplored on Steam](https://store.steampowered.com/app/506870/Unexplored/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
@@ -1070,7 +1116,21 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [RealmEye wiki, Maps of the Realm](https://www.realmeye.com/wiki/maps-of-the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [RealmEye wiki, The Realm](https://www.realmeye.com/wiki/the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [Red Blob Games, BFS for dungeon generation](https://www.redblobgames.com/x/2043-bfs-dungeons/) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
-| 5 | [RimWorld Wiki, AI Storytellers](https://rimworldwiki.com/wiki/AI_Storytellers) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
+| 5 | [RimWorld Wiki, AI Storytellers](https://rimworldwiki.com/wiki/AI_Storytellers) | [examples/rimworld](examples/rimworld/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
+| 5 | [RimWorld Wiki, AI Storytellers: New colonist events](https://rimworldwiki.com/wiki/AI_Storytellers#New_colonist_events) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, Backstories: Random vs player-generated](https://rimworldwiki.com/wiki/Backstories#Random_vs_player-generated) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, Factions](https://rimworldwiki.com/wiki/Factions) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, Factions: Faction naming](https://rimworldwiki.com/wiki/Factions#Faction_naming) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, Landmarks](https://rimworldwiki.com/wiki/Landmarks) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, Landmarks: Caves](https://rimworldwiki.com/wiki/Landmarks#Caves) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, Modding Tutorials/Pawn Generation Process](https://rimworldwiki.com/wiki/Modding_Tutorials/Pawn_Generation_Process) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, Phoebe Chillax](https://rimworldwiki.com/wiki/Phoebe_Chillax) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, Quests](https://rimworldwiki.com/wiki/Quests) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, Raid points: Wealth independent mode](https://rimworldwiki.com/wiki/Raid_points#Wealth_independent_mode) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, Raider](https://rimworldwiki.com/wiki/Raider) | [examples/rimworld](examples/rimworld/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, World generation: Generation process](https://rimworldwiki.com/wiki/World_generation#Generation_process) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, World generation: Roads](https://rimworldwiki.com/wiki/World_generation#Roads) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, World generation: Settlements](https://rimworldwiki.com/wiki/World_generation#Settlements) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [Rogue 3.6.3, command.c (Rogue Collection)](https://github.com/mikeyk730/Rogue-Collection/blob/master/src/RogueVersions/Rogue_3_6_3/command.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Rogue 3.6.3, newlevel.c (Rogue Collection)](https://github.com/mikeyk730/Rogue-Collection/blob/master/src/RogueVersions/Rogue_3_6_3/newlevel.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Rogue 3.6.3, passages.c (Rogue Collection)](https://github.com/mikeyk730/Rogue-Collection/blob/master/src/RogueVersions/Rogue_3_6_3/passages.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -1098,7 +1158,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [rot.js manual, Cellular automata generator](https://ondras.github.io/rot.js/manual/#map/cellular) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [rot.js manual, Dungeon generators (Digger)](https://ondras.github.io/rot.js/manual/#map/dungeon) | [general/agents](general/agents.md) | 2026-11-28 |
 | 5 | [rot.js manual, Maze generators](https://ondras.github.io/rot.js/manual/#map/maze) | [general/agents](general/agents.md) | 2026-11-28 |
-| 5 | [Ryan Kuo, Interview: Gearbox Software explains their love of guns and Borderlands 2 (Kill Screen, 2012)](https://www.killscreen.com/interview-gearbox-software-explains-their-love-guns-and-borderlands-2/) | [specific/items](specific/items/README.md) | 2026-11-29 |
+| 5 | [Ryan Kuo, Interview: Gearbox Software explains their love of guns and Borderlands 2 (Kill Screen, 2012)](https://www.killscreen.com/interview-gearbox-software-explains-their-love-guns-and-borderlands-2/) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [SciPy, scipy.stats.chisquare](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Sean Barrett, stb_herringbone_wang_tile.h](https://github.com/nothings/stb/blob/master/stb_herringbone_wang_tile.h) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 5 | [Sebastian Lague, Hydraulic Erosion (interactive demo, itch.io)](https://sebastian.itch.io/hydraulic-erosion) | [general/simulation](general/simulation.md) | 2026-11-28 |
@@ -1164,6 +1224,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Watabou, TownGeneratorOS: Slum.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Slum.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watabou, TownGeneratorOS: Ward.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Ward.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Borderlands (video game)](https://en.wikipedia.org/wiki/Borderlands_%28video_game%29) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Wikipedia, Caves of Qud](https://en.wikipedia.org/wiki/Caves_of_Qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Cogmind](https://en.wikipedia.org/wiki/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
@@ -1182,6 +1243,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, No Man's Sky](https://en.wikipedia.org/wiki/No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Noita (video game)](https://en.wikipedia.org/wiki/Noita_%28video_game%29) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Realm of the Mad God](https://en.wikipedia.org/wiki/Realm_of_the_Mad_God) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
+| 5 | [Wikipedia, RimWorld](https://en.wikipedia.org/wiki/RimWorld) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [Wikipedia, Rogue (video game)](https://en.wikipedia.org/wiki/Rogue_%28video_game%29) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Slay the Spire](https://en.wikipedia.org/wiki/Slay_the_Spire) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Spelunky](https://en.wikipedia.org/wiki/Spelunky) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -1223,6 +1285,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Bayer, rogue-monster (GitHub)](https://github.com/anderoonies/rogue-monster) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Bell and Braben, Elite Interview Part One (Channel 4 Bits, 2000, Bell's archive)](http://www.elitehomepage.org/archive/c0122000.txt) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [bit-tech, Procedural Textures: Gaming's Future (interview with Allegorithmic, 2006)](https://www.bit-tech.net/reviews/gaming/Procedural_Textures_Future_Gam/2/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 4 | [Borderlands Wiki (Fandom), Material Grade](https://borderlands.fandom.com/wiki/Material_Grade) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [Borderlands Wiki (Fandom), Prefix](https://borderlands.fandom.com/wiki/Prefix) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [Borderlands Wiki (Fandom), Vault Hunter's Relic](https://borderlands.fandom.com/wiki/Vault_Hunter%27s_Relic) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Brent Sodman, tweet about deterministic generation for daily runs (July 2017)](https://x.com/DodgeRollBrent/status/883421656496189441) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Brogue CE 1.15.1, GlobalsBulletBrogue.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/variants/GlobalsBulletBrogue.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Brogue CE 1.15.1, GlobalsRapidBrogue.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/variants/GlobalsRapidBrogue.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -1267,6 +1332,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Game Developer, Video: A postmortem look at the making of Spelunky HD (2017)](https://www.gamedeveloper.com/design/video-a-postmortem-look-at-the-making-of-i-spelunky-i-hd) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Gameranx, Enter the Gungeon Interview With Dodge Roll's Dave Crooks (April 2016)](https://gameranx.com/features/id/48447/article/enter-the-gungeon-interview-with-dodge-rolls-dave-crooks-the-past-present-and-future/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Games by ANGELINA on itch.io](https://gamesbyangelina.itch.io/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [GamesRadar+, Borderlands 4 dev says the way we've done guns before is great (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-dev-says-the-way-weve-done-guns-before-is-great-but-gearbox-is-still-overhauling-its-weapons-to-offer-even-more-opportunity-for-surprise/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [GamesRadar+, Borderlands 4 laughs in the face of Borderlands 3's 1 billion guns (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-laughs-in-the-face-of-borderlands-3s-1-billion-guns-as-gearbox-says-theres-30-billion-this-time-which-the-devs-kept-track-of-using-a-matrix-style-wall-of-weapons/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [GamesRadar+, Tiny Tina's Wonderlands uses the same weapon tech that put a billion guns in Borderlands 3 (2021)](https://www.gamesradar.com/tiny-tinas-wonderlands-uses-the-same-weapon-tech-that-put-a-billion-guns-in-borderlands-3/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Grid Sage Games development blog (home)](https://www.gridsagegames.com/blog/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Guinness World Records, First use of procedural generation in a videogame](https://www.guinnessworldrecords.com/world-records/first-use-of-procedural-generation-in-a-video-game/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Hello Games, Holiday Expeditions 2026](https://www.nomanssky.com/news/holiday-expeditions-2026/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -1278,6 +1346,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Long Now, Will Wright and Brian Eno: Playing with Time (2006)](https://longnow.org/talks/02006-eno-wright/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Ludeon, 1.1 and Royalty released (2020)](https://ludeon.com/blog/2020/02/rimworld-free-update-1-1-and-royalty-expansion-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [Ludeon, Alpha 1 released (2014)](https://ludeon.com/blog/2014/01/alpha-1-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [Ludeon, Announcing update 1.3 and Ideology (2021)](https://ludeon.com/blog/2021/07/announcing-update-1-3-and-the-ideology-expansion/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [Ludeon, Big big mountains (2013)](https://ludeon.com/blog/2013/07/big-big-mountains/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [Ludeon, Biotech preview #4 (2022)](https://ludeon.com/blog/2022/10/biotech-preview-4-xenotypes-world-factions-and-the-dark-blood-drinkers/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [Ludeon, Integrating Anomaly more with the rest of the game (2024)](https://ludeon.com/blog/2024/04/integrating-anomaly-more-with-the-rest-of-the-game/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [Ludeon, Odyssey preview #4 (2025)](https://ludeon.com/blog/2025/07/odyssey-preview-4-quests-the-mechhive-endgame-drones-and-more/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [Ludeon, RimWorld first pre-alpha released (2013)](https://ludeon.com/blog/2013/11/rimworld-first-pre-alpha-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [Ludeon, RimWorld name change (2013)](https://ludeon.com/blog/2013/09/rimworld-name-change/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [Ludeon, Update 1.6.4850 released (2026)](https://ludeon.com/blog/2026/06/update-1-6-4850-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [Ludomotion (studio home page)](https://www.ludomotion.com/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Ludomotion, Cyclic Dungeon Generation explained in 47 seconds (video, 2017)](https://www.youtube.com/watch?v=_wvkTT-6P3Q) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Ludomotion, Dark Ritual DLC Coming Soon (Steam news, 2017)](https://store.steampowered.com/news/app/506870/view/2095718613785411607) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
@@ -1318,6 +1396,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [NetHack 5.0.0, sys/unix/sysconf (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/sys/unix/sysconf) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 4 | [NetHack Wiki, Maze](https://nethackwiki.com/wiki/Maze) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 4 | [NetHack Wiki, Random number generator](https://nethackwiki.com/wiki/Random_number_generator) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 4 | [Nick Breckon, Borderlands E3 Impressions: Style, and Substance (Shacknews, 2009)](https://www.shacknews.com/article/59038/borderlands-e3-impressions-style-and) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [No Man's Sky Wiki, Procedural generation](https://nomanssky.fandom.com/wiki/Procedural_generation) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [Noita Wiki, Nightmare mode](https://noita.wiki.gg/wiki/Nightmare_mode) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 4 | [Official Enter the Gungeon Wiki, Unused and Cut Content/Misc](https://enterthegungeon.wiki.gg/wiki/Unused_and_Cut_Content/Misc) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
@@ -1328,6 +1407,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, Starbound: an ambitious 2D sandbox game set in a procedurally generated infinite universe (2013)](https://www.pcgamer.com/starbound-an-ambitious-2d-sandbox-game-set-in-a-procedurallygenerated-infinite-universe/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [PCG Workshop, call for papers (held with FDG)](https://www.pcgworkshop.com/cfp.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 4 | [Puck on itch.io](https://gamesbypuck.itch.io/puck) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [RimWorld Wiki, Modding Tutorials/GrammarResolver](https://rimworldwiki.com/wiki/Modding_Tutorials/GrammarResolver) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [RimWorld Wiki, Modding Tutorials/Quests](https://rimworldwiki.com/wiki/Modding_Tutorials/Quests) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [RimWorld Wiki, Scenario system](https://rimworldwiki.com/wiki/Scenario_system) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [RimWorld Wiki, Sculptures: Story generation](https://rimworldwiki.com/wiki/Sculptures#Story_generation) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [RogueBasin, Angband](https://www.roguebasin.com/index.php/Angband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Brogue](https://www.roguebasin.com/index.php/Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Cogmind](https://www.roguebasin.com/index.php/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
@@ -1344,9 +1427,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [RootMotion, Final IK](https://www.root-motion.com/final-ik.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 4 | [Rouli, Spore's .png format (illustrated) (2008)](http://www.rouli.net/2008/08/spores-png-format-illustrated.html) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [RPGFan, David Brevik Interview (Dave Yeager, 2014)](https://www.rpgfan.com/feature/david-brevik-interview/) | [examples/angband](examples/angband/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
-| 4 | [Ruud Schouten, Procedural Item Generation (analysis of Borderlands and Path of Exile)](https://ruudschouten.github.io/post/procedural-item-generation/) | [specific/items](specific/items/README.md) | 2026-11-29 |
+| 4 | [Ruud Schouten, Procedural Item Generation (analysis of Borderlands and Path of Exile)](https://ruudschouten.github.io/post/procedural-item-generation/) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Shacknews, A Post-release Spore Interview (2008)](https://www.shacknews.com/article/54609/a-post-release-spore-interview) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Shawn Farner, Borderlands 3 Has An Insane Amount Of Gun Possibilities (SVG, 2019)](https://www.svg.com/163056/borderlands-3-has-an-insane-amount-of-gun-possibilities/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Slay the Spire Wiki, Patch Notes](https://slaythespire.wiki.gg/wiki/Patch_Notes) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Spore Community, Spore Creation PNG Decoder (Python)](https://github.com/Spore-Community/PNG-Decoder-Python) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Starbounder, Modding: Biomes](https://starbounder.org/Modding:Biomes) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -1363,9 +1447,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Terraria Wiki, 1.4.4](https://terraria.wiki.gg/wiki/1.4.4) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [Terraria Wiki, 1.4.6](https://terraria.wiki.gg/wiki/1.4.6) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [The Spelunky Showlike, 18: Exploring Brogue with Brian Walker (2019)](https://thespelunkyshowlike.libsyn.com/18-exploring-brogue-with-brian-walker) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Tina Amini, The Worst Thing Players Did in Borderlands Made It Better (Kotaku, 2012)](https://kotaku.com/the-worst-thing-players-did-in-borderlands-made-it-bett-5898475) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [tModLoader, 1.4.5 Update Information (issue 5070)](https://github.com/tModLoader/tModLoader/issues/5070) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [Umoria 5.7.15, src/dungeon.h (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/dungeon.h) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Wes Fenlon, Unexplored weaves personal roguelike stories with clever random generation (PC Gamer, 2017)](https://www.pcgamer.com/unexplored-weaves-personal-roguelike-stories-with-clever-random-generation/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Borderlands 2](https://en.wikipedia.org/wiki/Borderlands_2) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [Wikipedia, Borderlands 3](https://en.wikipedia.org/wiki/Borderlands_3) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [Wikipedia, Borderlands 4](https://en.wikipedia.org/wiki/Borderlands_4) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [Wikipedia, Borderlands: The Pre-Sequel](https://en.wikipedia.org/wiki/Borderlands:_The_Pre-Sequel) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Brogue](https://en.wikipedia.org/wiki/Brogue_%28video_game%29) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Chucklefish](https://en.wikipedia.org/wiki/Chucklefish) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Development of Spore](https://en.wikipedia.org/wiki/Development_of_Spore) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -1374,10 +1463,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Frontier: Elite II](https://en.wikipedia.org/wiki/Frontier:_Elite_II) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Frontier: First Encounters](https://en.wikipedia.org/wiki/Frontier:_First_Encounters) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Hack (video game)](https://en.wikipedia.org/wiki/Hack_%28video_game%29) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Looter shooter](https://en.wikipedia.org/wiki/Looter_shooter) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, OpenSimplex noise](https://en.wikipedia.org/wiki/OpenSimplex_noise) | [general/noise](general/noise.md) | 2026-11-28 |
 | 4 | [Wikipedia, Proteus (video game)](https://en.wikipedia.org/wiki/Proteus_%28video_game%29) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Spaceship (cellular automaton)](https://en.wikipedia.org/wiki/Spaceship_%28cellular_automaton%29) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 4 | [Wikipedia, Spore Creature Creator](https://en.wikipedia.org/wiki/Spore_Creature_Creator) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Tiny Tina's Wonderlands](https://en.wikipedia.org/wiki/Tiny_Tina%27s_Wonderlands) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Townscaper](https://en.wikipedia.org/wiki/Townscaper) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 4 | [Wired, Spore Universe Tops 100 Million Creations (2009)](https://www.wired.com/2009/05/spore-universe-tops-100-million-creations/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Wollay, A Little Development Update (2026)](https://wollay.com/blog/a-little-development-update/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |

@@ -110,6 +110,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Dead Cells](examples/dead-cells/README.md) | A hand-made island and a hand-made graph for each biome, filled with hand-made rooms that fit, then enemies from a budget |
 |  | [Slay the Spire](examples/slay-the-spire/README.md) | Act maps from six walks up a grid, room types from a shuffled list, and shared seeds |
 | Action RPGs and dungeon crawlers | [Diablo](examples/diablo/README.md) | Sixteen levels from four stage generators, rebuilt from their seeds, and loot from item levels and affixes |
+|  | [Borderlands](examples/borderlands/README.md) | Guns built from weighted parts by manufacturer, rarity and level, with names from their parts |
 |  | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
 |  | [Cube World](examples/cube-world/README.md) | Voxel worlds of regions and zones, from the developer's posts and reverse engineering |
 | Sandbox and survival | [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |
@@ -117,6 +118,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Starbound](examples/starbound/README.md) | Wrapping side-view planets addressed by coordinates, caves from noise, hand-made dungeon parts and planned quests |
 |  | [No Man's Sky](examples/no-mans-sky/README.md) | A universe from one seed, planets generated on demand, and how updates regenerated it |
 | Simulation | [Dwarf Fortress](examples/dwarf-fortress/README.md) | A world from fields, erosion and rivers, then centuries of simulated history |
+|  | [RimWorld](examples/rimworld/README.md) | AI storytellers that deal out events from the colony's state, and a generated planet of hexagonal tiles |
 |  | [Spore](examples/spore/README.md) | Creatures that walk with any body players build, planets and a galaxy, and procedural music |
 |  | [Elite](examples/elite/README.md) | Eight galaxies of 256 systems from three seed numbers, and galaxies chosen by eye |
 

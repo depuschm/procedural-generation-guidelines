@@ -29,6 +29,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 ### Action RPGs and dungeon crawlers
 
 - [Diablo](diablo/README.md) (action RPG): sixteen dungeon levels from four stage generators, each level rebuilt from its seed on every visit, and loot from item levels, affixes and item seeds.
+- [Borderlands](borderlands/README.md) (action role-playing, first-person shooter): guns built from weighted parts for each slot, by manufacturer, rarity and level, with names from their parts, from 2009 to Borderlands 4.
 - [Realm of the Mad God](realm-of-the-mad-god/README.md) (MMORPG, bullet hell, roguelike): island maps from Voronoi polygons, and the line of map generators that followed them.
 - [Cube World](cube-world/README.md) (action RPG): voxel worlds of regions and zones, pieced together from the developer's posts and reverse engineering, with what isn't documented.
 
@@ -42,5 +43,6 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 ### Simulation
 
 - [Dwarf Fortress](dwarf-fortress/README.md) (construction and management simulation, roguelike, survival): a world built from fields, erosion and rivers, then centuries of simulated history and legends.
+- [RimWorld](rimworld/README.md) (construction and management simulation): AI storytellers that deal out raids and other events during play from the colony's wealth, people and recent losses, on a generated planet of hexagonal tiles.
 - [Spore](spore/README.md) (god game, life simulation, real-time strategy): creatures that players build and that walk with any body, planets and a galaxy, painting and baking, and procedural music.
 - [Elite](elite/README.md) (space trading and combat simulator): eight galaxies of 256 systems from three seed numbers, names from letter pairs, and how the authors chose their galaxies by eye.

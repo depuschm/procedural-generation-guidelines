@@ -56,6 +56,19 @@ The steps of world generation, as Tarn Adams described them in 2019 (version 0.4
 | Has the seed always been stable? | Bay 12 has fixed such drift before: in July 2014 (version 0.40), a bug let regenerated mid-level maps drift from the seed | Developer | [Bay 12 Games, Development log 2014](https://www.bay12games.com/dwarves/dev_2014.html) |
 | Why are worlds rejected? | Some results, such as the number of mountain tiles, can't be known in advance. So the parameters make good worlds likely, and the rejection parameters, whose only job is to reject, throw out the rest. Extreme settings can cause endless rejections; after many rejections of one kind the game says which check fails, and it can log every reason to a file | Wiki | [Dwarf Fortress Wiki, World rejection](https://dwarffortresswiki.org/index.php/World_rejection), [World generation: Rejections](https://dwarffortresswiki.org/index.php/World_generation#Rejections) |
 
+## Dwarf Fortress's family
+
+Games that their developers say took something from Dwarf Fortress, with what each changed in generation. The table is generated from [lineage.csv](../lineage.csv), and [Families of games](../families.md) shows it with the other families as one tree.
+
+<!-- lineage:dwarf-fortress -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Dwarf Fortress | 2006 | — | The first of the family: a world map from separate fields of elevation, rainfall, temperature and drainage, with rivers and biomes, then centuries of simulated history before play | Developer; Wiki | [Adams, Q&A with Gamasutra (2019)](https://www.gamedeveloper.com/design/q-a-dissecting-the-development-of-i-dwarf-fortress-i-with-creator-tarn-adams), [Dwarf Fortress Wiki, World generation](https://dwarffortresswiki.org/index.php/World_generation) |
+| [RimWorld](../rimworld/README.md) | 2013 | Dwarf Fortress (influence) | Sylvester names Dwarf Fortress, and the stories its players wrote, as an inspiration. In place of a history simulated before play, an AI storyteller generates events during play from the colony's state, for a small cast | Developer | [Ludeon, RimWorld official site](https://rimworldgame.com/), [GameSkinny, interview with Tynan Sylvester (2013)](https://www.gameskinny.com/news/bioshock-infinite-dev-talks-about-his-kickstarter-rimworld-in-this-exclusive-interview/), [Gamasutra, How RimWorld fleshes out the Dwarf Fortress formula (2016)](https://www.gamedeveloper.com/design/how-i-rimworld-i-fleshes-out-the-i-dwarf-fortress-i-formula) |
+
+<!-- /lineage:dwarf-fortress -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

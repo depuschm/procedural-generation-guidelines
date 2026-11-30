@@ -92,6 +92,8 @@ NAV_ICONS = {
     "terraria": "lucide/trees",
     "starbound": "lucide/earth",
     "dead-cells": "lucide/flask-round",
+    "rimworld": "lucide/tent",
+    "borderlands": "lucide/target",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",
@@ -187,7 +189,7 @@ DEMOS_JS = """// Turn every <div class="demo" data-demo="name"> block into the l
     var url;
     try { url = new URL(link.getAttribute("href"), location.href); } catch (error) { return false; }
     var demos = new URL("demos/", siteBase()).pathname;
-    return url.origin === location.origin && url.pathname.indexOf(demos) === 0 && /\.html$/.test(url.pathname);
+    return url.origin === location.origin && url.pathname.indexOf(demos) === 0 && /\\.html$/.test(url.pathname);
   }
   function markDemoLinks() {
     var count = 0;
@@ -275,7 +277,7 @@ DEMO_BACK_JS = """<script>
       // "Open full demo", and links to the other demos, keep the way back to the page.
       var target;
       try { target = new URL(link.getAttribute("href"), location.href); } catch (error) { return; }
-      var sibling = target.origin === location.origin && /\.html$/.test(target.pathname) &&
+      var sibling = target.origin === location.origin && /\\.html$/.test(target.pathname) &&
         target.pathname.replace(/[^/]*$/, "") === location.pathname.replace(/[^/]*$/, "");
       if (link.hasAttribute("data-open-full") || sibling) carry(link);
     }, true);

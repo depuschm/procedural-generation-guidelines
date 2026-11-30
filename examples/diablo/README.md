@@ -57,6 +57,22 @@ These steps describe Diablo 1.09 in the order the game runs them: first the seed
 
 So, in Diablo 1.09, the town, the four stages and their order, the quest set pieces, the minisets and the lists of base items, affixes and uniques are hand-made. The plan of every level, its tiles, its decoration and its monster types, which quests appear in single player, and every item change with the game's seed.
 
+## Diablo's family
+
+Diablo descends from the roguelikes: Brevik says it was largely modelled on Angband, in [Rogue's family](../rogue/README.md#rogues-descendants). Its random loot was later taken up by Borderlands. The table lists these links with what each game changed in generation; it is generated from [lineage.csv](../lineage.csv), and [Families of games](../families.md) shows it with the other families as one tree.
+
+<!-- lineage:diablo -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Diablo | 1996 | Angband (influence) | Brevik says it was largely modelled on Angband. Play in real time; 16 levels in four stages, each with its own generator that builds a level cell by cell on a 40 × 40 grid and starts again when a check fails, with hand-made set pieces and small patterns pasted in | Developer (interview); Analysis | [RPGFan, David Brevik Interview (2014)](https://www.rpgfan.com/feature/david-brevik-interview/), [Boris the Brave, Dungeon generation in Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/) |
+| [Borderlands](../borderlands/README.md) | 2009 | Diablo (influence) | Gearbox described it as Halo and Diablo put together. Diablo's random loot becomes guns built from each manufacturer's parts, such as grip, body, barrel and accessories, with one formula that balances the guns at every level | Developer | [Shacknews, The Borderlands E3 interview (2008)](https://www.shacknews.com/article/53849/the-borderlands-e3-interview-gearbox), [Engadget, 2010](https://www.engadget.com/2010-03-16-sxsw-creating-87-bazillion-guns-for-borderlands.html) |
+| [Borderlands 2](../borderlands/README.md) | 2012 | Borderlands (sequel) | Damage grows with level on a compound-interest curve; only the body sets the manufacturer, so other parts can come from other manufacturers; rarity sets the skin and how many accessories a gun gets | Developer; Wiki | [GameBanshee, Hellquist on loot](https://www.gamebanshee.com/news/112395-borderlands-2-creative-director-on-loot.html), [BLCMods, Parts Definitions](https://github.com/BLCM/BLCMods/wiki/Understanding-Item-and-Weapon-Parts-Definitions) |
+| [Borderlands 3](../borderlands/README.md) | 2019 | Borderlands 2 (sequel) | Each manufacturer has its own parts; a gun can have any number of part categories, and parts can require or exclude other parts | Wiki | [BLCMods, Borderlands 3 Parts](https://github.com/BLCM/BLCMods/wiki/Borderlands-3-Item-and-Weapon-Parts), [Borderlands Wiki, Borderlands 3 Weapons](https://borderlands.fandom.com/wiki/Borderlands_3_Weapons) |
+| [Borderlands 4](../borderlands/README.md) | 2025 | Borderlands 3 (sequel) | Licensed parts put one manufacturer's behaviour on another's gun, and the rarity limits how many such parts a gun gets | Official data; Wiki | [2K, Borderlands 4 gameplay deep dive](https://newsroom.2k.com/news/borderlands-4-unveils-action-packed-gameplay-deep-dive), [Borderlands Wiki, Borderlands 4 Parts System](https://borderlands.fandom.com/wiki/Borderlands_4_Parts_System) |
+
+<!-- /lineage:diablo -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

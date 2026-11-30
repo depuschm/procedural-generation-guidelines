@@ -104,6 +104,7 @@ A simulation-based generator starts from a rough state, such as a heightmap made
 | Tribal Trouble (Oddlabs) | Generates its terrain from a random seed at load time with Olsen's fast erosion, maps of up to 512 × 512 in about 2 seconds (the method's paper, 2004) | [Olsen](https://web.mit.edu/cesium/Public/terrain.pdf) |
 | [Noita](../examples/noita/README.md) | Simulates every pixel as falling sand during play, updated from the bottom up in 64 × 64 chunks, on a world laid out from herringbone Wang tiles (Developer, 2019) | [80 Level, Noita](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation) |
 | Floraform (Nervous System, 2015) | Grows jewellery and 3D-printed sculptures by differential growth, with contact with the body as a constraint | [Nervous System, Floraform](https://n-e-r-v-o-u-s.com/blog/?p=6721) |
+| [RimWorld](../examples/rimworld/README.md) | World generation follows history: continents, then rivers, then an ancient society "shallowly simulated" to lay ancient roads, then today's settlements and roads (Developer, Alpha 17) | [Ludeon, Alpha 17 notes](https://ludeon.com/blog/2017/05/alpha-17-on-the-road-released/) |
 
 ## Tutorials and further reading
 
