@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A planet in layers</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 30 1 520px; max-width: 720px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 230px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; font-size: .88rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 6px; flex: 1 1 auto; }
+  .side .facts li { margin: 2px 0; }
+  .side .facts b { font-weight: 600; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A planet in layers</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A side view of a whole planet, the way Starbound puts one together according to the Starbounder wiki.
+    Nothing here shapes a single hill or cave. The generator first fills in a short form: how large the planet is, which layers lie between which heights,
+    which biome owns the surface and how dangerous it is, which other biomes share the surface, and what each underground layer is made of.
+    Every answer is a pick from a short list or a number from a range, and each one is made on its own.
+    Click through the steps, change the seed, and tick “Show the inside” to see the rolls. The numbers come from the wiki's pages
+    <a href="https://starbounder.org/Planets">Planets</a>, <a href="https://starbounder.org/Layer">Layer</a> and <a href="https://starbounder.org/Stars">Stars</a>.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="1440" height="800" role="img" aria-label="A generated planet"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this planet</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label><span class="lx">Size class of the planet</span><span class="ls">Size</span>
+      <select id="size">
+        <option value="auto">The seed chooses</option>
+        <option value="vs">Very small</option>
+        <option value="s">Small</option>
+        <option value="m">Medium</option>
+        <option value="l">Large</option>
+      </select>
+    </label>
+    <label><span class="lx">Star that the planet orbits (from step 3)</span><span class="ls">Star</span>
+      <select id="star">
+        <option value="auto">The seed chooses</option>
+        <option value="2">Gentle (tier 2)</option>
+        <option value="3">Temperate (tier 3)</option>
+        <option value="4">Radioactive (tier 4)</option>
+        <option value="5">Frozen (tier 5)</option>
+        <option value="6">Fiery (tier 6)</option>
+      </select>
+    </label>
+    <label><span class="lx">Chance that an underground layer becomes a cave biome (from step 7)</span><span class="ls">Cave biome chance</span> <output id="cavesOut"></output>
+      <input type="range" id="caves" min="0" max="100" step="5">
+    </label>
+    <label><span class="lx">Scroll the view around the planet (from step 2)</span><span class="ls">Scroll</span> <output id="scrollOut"></output>
+      <input type="range" id="scroll" min="0" max="99" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the lists, the ranges and the rolls)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why decide all this before any terrain exists?</strong> Because these few choices are cheap, and they are all that the rest of the generator needs to know.
+    The wiki says that the game makes them for every planet of a star system the first time the star appears on the map, long before anyone lands.
+    They are also independent: the underground doesn't ask what the surface is, so a short list for each layer multiplies into a great many planets.
+    Set the star to Fiery and step through a few seeds: the surface changes from seed to seed, and the same plain layers keep turning up below it.
+  </div>
+
+  <h2 data-full-only>Same step, twelve seeds</h2>
+  <p class="lede" data-full-only>The same settings with twelve other seeds. Each picture is a whole planet, stretched to the same frame. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Numbers: Starbounder wiki, <a href="https://starbounder.org/Planets" target="_blank" rel="noopener">Planets</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="starbound-layers.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. It shows how Starbound (version 1.4) assembles a planet, as the community's Starbounder wiki describes it:
+      the size classes with their widths, heights, layer heights and counts of dungeons and secondary biomes, and the shares of secondary biomes and sub-biomes, from
+      <a href="https://starbounder.org/Planets">Planets</a>; the layer types, the default list of layer types for each depth and their main materials from
+      <a href="https://starbounder.org/Layer">Layer</a>; primary, secondary and mini biomes and the cave biomes from <a href="https://starbounder.org/Biome">Biome</a>;
+      the star types and the odds of each tier from <a href="https://starbounder.org/Stars">Stars</a>; which secondary and mini biomes each planet type allows from the wiki's page for each type,
+      such as <a href="https://starbounder.org/Forest">Forest</a>, and the exceptions for <a href="https://starbounder.org/Garden">Garden</a> planets from its page;
+      and the number of major dungeons from <a href="https://starbounder.org/Dungeons">Dungeons</a>.
+      Chucklefish announced planets with several major biomes in <a href="https://playstarbound.com/final-approach-to-1-0/">Final Approach to 1.0</a> (2016).
+      The repository's page <a href="../examples/starbound/">Starbound</a> puts these steps in the context of the whole generator.
+      Nothing is copied from the game or the wiki: the drawing uses plain shapes and this demo's own colours, and only the names of biomes and layer types are the game's.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified: every number labelled as the wiki's is a player-maintained figure, not a developer's statement, and the wiki gives no odds for most choices.
+      Where it lists options without odds, this demo picks each with the same chance: the size class (the seed chooses between small, medium and large; the wiki's table also has “very small”,
+      and says elsewhere that planets come in three sizes), the star, the planet type within a tier, the secondary biomes, the mini biomes and the layer types.
+      The tier roll uses the wiki's odds for an orbit in the inner or outer region; a roll that lands on an asteroid field or a barren planet (5% each) is rolled again, because those aren't planets with this stack of layers.
+      Moons, gas giants, the middle and gate orbits, and the rule that the first planet is always a Garden planet are left out.
+      The wiki says that a secondary biome covers 50 to 80% of the area covered by the primary biome; this demo reads that as a ratio between the two widths and then fits them all around the planet.
+      It doesn't say how many sub-biomes a biome gets or where biomes lie: one or two in the primary biome, none or one in each secondary biome and their positions are this demo's choices.
+      The wiki's Planets and Biome pages say that a cave biome is chosen in place of a plain underground layer, while its Layer page says that cave biomes appear within plain layers;
+      this demo follows the first reading, and the chance is its own slider.
+      The wiki notes that Garden and ocean-type planets override some of the size table's defaults without giving the values, so the defaults are used for all types;
+      on ocean-type planets the sea level is drawn at the average surface altitude, which is a guess.
+      The hills, the islands and the asteroids are decoration from a few seeded sine waves: no source describes Starbound's terrain algorithm, and the layer borders in the game are not ruled lines.
+      The picture is stretched, so a block is not square, and from step 2 on every planet fills the same frame whatever its size.
+      Dungeon markers stand at seeded positions at least a sixth of the planet apart; the wiki gives the counts and says which types get none, and the rest is this demo's choice.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact planet.
+      See also the sibling demos, <a href="karst-caves.html">Caves from noises with one job each</a>, which cuts Starbound's caves into a world that wraps like this one,
+      <a href="galaxy-from-seed.html">A galaxy from three numbers</a> and <a href="terrain-pipeline.html">A world from one function</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// Each decision has its own stream, so changing one setting doesn't reshuffle the others.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const stream = (seed, name) => mulberry32(hashString(seed + "/" + name));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mod = (a, n) => ((a % n) + n) % n;
+const plural = (n, word, many) => n + " " + (n === 1 ? word : (many || word + "s"));
+const TAU = Math.PI * 2;
+const smooth = t => t * t * (3 - 2 * t);
+const pickFrom = (r, list) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
+const listText = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+// ---------------------------------------------------------------------------
+// The wiki's tables (Starbounder: Planets, Layer, Stars, Biome and the page of each planet type).
+// Heights are y values in blocks, counted upwards from the bottom of the core.
+// ---------------------------------------------------------------------------
+const SMALL_Y = { space: [1700, 2000], atm: [1100, 1700], surf: [600, 1100], avg: 675, sub: [500, 600], ug: 100 };
+const LARGE_Y = { space: [2000, 3000], atm: [1400, 2000], surf: [900, 1400], avg: 1000, sub: [800, 900], ug: 200 };
+const SIZES = {
+  vs: { key: "vs", name: "Very small", w: 1000, h: 2000, dung: [1, 1], sec: [0, 0], ...SMALL_Y },
+  s: { key: "s", name: "Small", w: 3000, h: 2000, dung: [1, 1], sec: [1, 1], ...SMALL_Y },
+  m: { key: "m", name: "Medium", w: 4000, h: 3000, dung: [1, 2], sec: [1, 2], ...LARGE_Y },
+  l: { key: "l", name: "Large", w: 6000, h: 3000, dung: [2, 3], sec: [1, 2], ...LARGE_Y },
+};
+const SIZE_ORDER = ["vs", "s", "m", "l"];
+const CORE_TOP = 200, MAGMA_TOP = 30;
+function layersOf(z) {
+  const u = z.ug;
+  return [
+    { key: "space", name: "Space", y0: z.space[0], y1: z.space[1] },
+    { key: "atm", name: "Atmosphere", y0: z.atm[0], y1: z.atm[1] },
+    { key: "surf", name: "Surface", y0: z.surf[0], y1: z.surf[1] },
+    { key: "sub", name: "Subsurface", y0: z.sub[0], y1: z.sub[1] },
+    { key: "shallow", name: "Shallow underground", y0: CORE_TOP + 2 * u, y1: CORE_TOP + 3 * u },
+    { key: "mid", name: "Mid underground", y0: CORE_TOP + u, y1: CORE_TOP + 2 * u },
+    { key: "deep", name: "Deep underground", y0: CORE_TOP, y1: CORE_TOP + u },
+    { key: "core", name: "Core", y0: 0, y1: CORE_TOP },
+  ];
+}
+
+const TIER_NAMES = ["", "Low", "Moderate", "Risky", "Dangerous", "Extreme", "Inconceivable"];
+// Odds for an object in an orbit of the inner or outer region: [tier, percent]. The last 10% are an asteroid field and a barren planet.
+const STARS = {
+  2: { name: "Gentle", odds: [[2, 70], [1, 20]] },
+  3: { name: "Temperate", odds: [[3, 70], [2, 20]] },
+  4: { name: "Radioactive", odds: [[4, 70], [3, 15], [2, 5]] },
+  5: { name: "Frozen", odds: [[5, 70], [4, 15], [3, 5]] },
+  6: { name: "Fiery", odds: [[6, 70], [5, 15], [4, 5]] },
+};
+// Planet types: tier, the secondary biomes and mini biomes their wiki pages list, and this demo's own colours.
+const BIOMES = {
+  Garden: { tier: 1, c: "#74b354", sec: ["Forest"], mini: [] },
+  Forest: { tier: 2, c: "#2f7d3b", sec: ["Garden", "Jungle"], mini: ["Alpine", "Giant Flower", "Mushroom Patch", "Spring", "Swamp"] },
+  Desert: { tier: 2, c: "#dcb768", sec: ["Barren", "Savannah"], mini: ["Oasis", "Tar", "Colourful", "Bones"] },
+  Savannah: { tier: 3, c: "#c08f38", sec: ["Garden", "Barren", "Desert", "Forest"], mini: ["Colourful", "Bones", "Tar"] },
+  Snow: { tier: 3, c: "#e3ebf2", sec: ["Garden", "Forest"], mini: ["Alpine", "Bioluminescence", "Steamspring", "Prism"] },
+  Ocean: { tier: 3, c: "#d8c486", sec: [], mini: [], liquid: "#2f7fc4", liquidName: "Water", floor: "#b9a36e" },
+  Jungle: { tier: 4, c: "#17936c", sec: ["Garden", "Savannah", "Mutated", "Forest"], mini: ["Giant Flower", "Mushroom Patch", "Eyepatch", "Swamp"] },
+  Mutated: { tier: 4, c: "#9dbd2c", sec: ["Jungle", "Savannah", "Forest"], mini: ["Eyepatch", "Flesh"] },
+  Toxic: { tier: 4, c: "#77804a", sec: [], mini: [], liquid: "#8fc43a", liquidName: "Poison", floor: "#5d6b3c" },
+  Arctic: { tier: 5, c: "#d5e6ef", sec: [], mini: [], liquid: "#4f9fc6", liquidName: "Cold water", floor: "#9db8c8" },
+  Midnight: { tier: 5, c: "#4a4480", sec: ["Desert", "Tundra", "Forest", "Snow", "Barren"], mini: ["Hive", "Bioluminescence"] },
+  Tundra: { tier: 5, c: "#9fb6c6", sec: ["Garden", "Forest", "Snow", "Midnight", "Scorched"], mini: ["Prism", "Alpine", "Steamspring", "Bioluminescence"] },
+  Scorched: { tier: 6, c: "#8a644c", sec: ["Volcanic", "Midnight"], mini: [] },
+  Magma: { tier: 6, c: "#5a3a34", sec: [], mini: [], liquid: "#e8601c", liquidName: "Lava", floor: "#4a302c" },
+  Volcanic: { tier: 6, c: "#6e3f3c", sec: ["Midnight", "Desert", "Scorched", "Forest"], mini: ["Foundry", "Geode", "Bones"] },
+  Barren: { tier: 1, c: "#a79d8b", sec: [], mini: [] },          // appears here only as a secondary biome
+};
+const TYPES_OF_TIER = t => Object.keys(BIOMES).filter(n => BIOMES[n].tier === t && n !== "Barren");
+const NO_DUNGEONS = ["Toxic", "Arctic", "Magma"];
+const MINI = {
+  "Alpine": "#b9cdb2", "Giant Flower": "#d86fa9", "Mushroom Patch": "#b3564d", "Spring": "#eba3c2", "Swamp": "#566b3a", "Oasis": "#35b3a1", "Tar": "#2d2824",
+  "Colourful": "#c56fd9", "Bones": "#ebe3cb", "Bioluminescence": "#35d2c1", "Steamspring": "#8fd2da", "Prism": "#7d8ef2", "Eyepatch": "#d45a5a", "Flesh": "#c9556b",
+  "Hive": "#dba31f", "Foundry": "#8f735c", "Geode": "#9a5fd2",
+};
+// Plain underground layer types, with the main material the wiki lists for each.
+const PLAIN = {
+  "0a": ["dirt", "#8b6b4c"], "0b": ["dirt", "#99774f"], "1a": ["clay", "#b47c53"], "1b": ["rock", "#86807a"],
+  "0c": ["cobblestone", "#7c7f86"], "1c": ["mud", "#5f4a3c"], "1d": ["sandstone", "#c2a26a"], "3a": ["rock", "#77808a"], "3b": ["rock", "#6f6a72"], "3c": ["ice", "#a8cfe0"], "3d": ["rock", "#6a6480"],
+  "0d": ["mud", "#54423a"], "5a": ["rock", "#5e6068"], "5b": ["rock bricks", "#6d5b52"], "5c": ["rock", "#5a6258"], "5d": ["rock", "#6b4f4a"],
+};
+const UNDER = {
+  sub: { plain: ["0a", "0b", "1a", "1b"], garden: ["0a", "0b"], caves: [] },
+  shallow: { plain: ["0a", "0b", "1a", "1b"], garden: ["0a", "0b"], caves: ["Tarpit", "Mushrooms", "Wilderness", "Mini Village"] },
+  mid: { plain: ["0c", "1c", "1d", "3a", "3b", "3c", "3d"], garden: ["0c"], caves: ["Luminous Caves", "Stone Caves", "Bone Caves", "Ice Caves"] },
+  deep: { plain: ["0d", "5a", "5b", "5c", "5d"], garden: ["0d"], caves: ["Cell Caves", "Flesh Caves", "Slime Caves"] },
+};
+const CAVES = {
+  "Tarpit": "#2d2824", "Mushrooms": "#9a5a8a", "Wilderness": "#4f7f4a", "Mini Village": "#b08a4a", "Luminous Caves": "#2aa9b8", "Stone Caves": "#8a8f98",
+  "Bone Caves": "#d8d0b8", "Ice Caves": "#a9d4ea", "Cell Caves": "#7fae3a", "Flesh Caves": "#b8485a", "Slime Caves": "#5fc76a",
+};
+const CORES = { "Blaststone": "#4c5560", "Magmarock": "#6a3a30", "Obsidian": "#2e2a3a", "Garden": "#5d5a55" };
+const SEC_SHARE = [50, 80], SUB_SHARE = [25, 40];     // the wiki's shares, in percent
+const DUNGEON_GAP = 1 / 6;                            // this demo's choice: dungeons stand at least a sixth of the planet apart
+
+// ---------------------------------------------------------------------------
+// The planet: every decision, in the order of the steps. Nothing here depends on the step shown.
+// ---------------------------------------------------------------------------
+const planetCache = new Map();
+function planet(P) {
+  const key = [P.seed, P.size, P.star, P.caves].join("|");
+  if (planetCache.has(key)) return planetCache.get(key);
+  const t0 = performance.now(), seed = P.seed, M = {};
+
+  // 1. Size class
+  M.sizeRoll = pickFrom(stream(seed, "size"), ["s", "m", "l"]);
+  M.sizeFixed = P.size !== "auto";
+  const z = M.size = SIZES[M.sizeFixed ? P.size : M.sizeRoll], W = z.w;
+  // 2. Layers
+  M.layers = layersOf(z);
+  // 3. Star, tier and primary biome
+  M.starRoll = 2 + Math.floor(stream(seed, "star")() * 5);
+  M.starFixed = P.star !== "auto";
+  M.starTier = M.starFixed ? parseInt(P.star, 10) : M.starRoll;
+  M.star = STARS[M.starTier];
+  const rt = stream(seed, "tier");
+  M.tierRolls = [];
+  let roll;
+  do { roll = rt() * 100; M.tierRolls.push(roll); } while (roll >= 90 && M.tierRolls.length < 20);
+  let acc = 0;
+  M.tier = M.star.odds[0][0];
+  for (const [tier, pct] of M.star.odds) { acc += pct; if (roll < acc) { M.tier = tier; break; } }
+  M.typeOptions = TYPES_OF_TIER(M.tier);
+  M.typeRoll = stream(seed, "type")();
+  M.type = M.typeOptions[Math.min(M.typeOptions.length - 1, Math.floor(M.typeRoll * M.typeOptions.length))];
+  const B = BIOMES[M.type];
+  M.oceanType = !!B.liquid;
+
+  // 4. Secondary biomes: how many, which, and how much ground each takes compared with the primary biome
+  const rs = stream(seed, "secondary");
+  M.secWanted = z.sec[0] + Math.floor(rs() * (z.sec[1] - z.sec[0] + 1));
+  const pool = B.sec.slice(), chosen = [];
+  for (let i = 0; i < 2; i++) {            // always draw twice, so the stream stays in step
+    const j = Math.floor(rs() * Math.max(1, pool.length)), ratio = SEC_SHARE[0] + rs() * (SEC_SHARE[1] - SEC_SHARE[0]);
+    if (i < M.secWanted && pool.length) chosen.push({ name: pool.splice(j, 1)[0], ratio });
+  }
+  const split = 0.42 + rs() * 0.16, offset = rs() * W;
+  const total = 100 + chosen.reduce((a, b) => a + b.ratio, 0), primaryW = W * 100 / total;
+  M.majors = [{ name: M.type, c: B.c, area: primaryW, ratio: 100, primary: true, pieces: [] }];
+  for (const c of chosen) M.majors.push({ name: c.name, c: BIOMES[c.name].c, area: primaryW * c.ratio / 100, ratio: c.ratio, primary: false, pieces: [] });
+  M.stretches = [];
+  let cursor = offset;
+  const put = (major, w) => { const st = { x0: mod(cursor, W), w, major, name: M.majors[major].name, c: M.majors[major].c }; M.stretches.push(st); M.majors[major].pieces.push(st); cursor += w; };
+  if (chosen.length === 0) put(0, W);
+  else if (chosen.length === 1) { put(0, primaryW); put(1, M.majors[1].area); }
+  else { put(0, primaryW * split); put(1, M.majors[1].area); put(0, primaryW * (1 - split)); put(2, M.majors[2].area); }
+  M.primaryRegion = { x0: 0, w: W, major: 0, name: M.type, c: B.c };
+
+  // 5. Sub-biomes inside each major biome
+  const rb = stream(seed, "subs");
+  M.subs = [];
+  M.majors.forEach((major, mi) => {
+    const list = BIOMES[major.name].mini.slice();
+    const wanted = Math.min(list.length, major.primary ? 1 + Math.floor(rb() * 2) : Math.floor(rb() * 2));
+    const picks = [];
+    for (let i = 0; i < 2; i++) {
+      const j = Math.floor(rb() * Math.max(1, list.length)), share = SUB_SHARE[0] + rb() * (SUB_SHARE[1] - SUB_SHARE[0]), u = rb(), v = rb();
+      if (i < wanted) picks.push({ name: list.splice(j, 1)[0], share, w: major.area * share / 100, u, v });
+    }
+    major.subs = picks;
+    const place = (piece, at, p) => M.subs.push({ x0: mod(piece.x0 + at, W), w: p.w, name: p.name, c: MINI[p.name], sub: true, major: mi, share: p.share });
+    if (picks.length === 2 && major.pieces.length === 2) picks.forEach((p, i) => place(major.pieces[i], p.u * Math.max(0, major.pieces[i].w - p.w), p));
+    else if (picks.length === 2) {
+      const piece = major.pieces[0], free = Math.max(0, piece.w - picks[0].w - picks[1].w), g1 = picks[0].u * free, g2 = picks[1].u * (free - g1);
+      place(piece, g1, picks[0]); place(piece, g1 + picks[0].w + g2, picks[1]);
+    } else if (picks.length === 1) {
+      const fits = major.pieces.filter(q => q.w >= picks[0].w), piece = fits[Math.floor(picks[0].v * fits.length)] || major.pieces[0];
+      place(piece, picks[0].u * Math.max(0, piece.w - picks[0].w), picks[0]);
+    }
+  });
+
+  // 6. Underground layer types, chosen without looking at the surface (except on Garden and ocean-type planets)
+  const garden = M.type === "Garden", ru = stream(seed, "underground"), rc = stream(seed, "caves");
+  M.under = {};
+  for (const k of ["sub", "shallow", "mid", "deep"]) {
+    const options = garden ? UNDER[k].garden : UNDER[k].plain, id = pickFrom(ru, options);
+    const U = M.under[k] = { options, id, plain: "Underground " + id + " · " + PLAIN[id][0], plainC: PLAIN[id][1], caves: UNDER[k].caves };
+    if (k === "sub" && M.oceanType) { U.options = []; U.plain = M.type === "Ocean" ? "Ocean floor" : M.type + " ocean floor"; U.plainC = B.floor; U.ocean = true; }
+    // 7. A cave biome can take the place of a shallow, mid or deep layer
+    if (U.caves.length) { U.roll = rc() * 100; U.cavePick = pickFrom(rc, U.caves); U.cave = U.roll < P.caves; }
+  }
+  const coreOptions = garden ? ["Garden"] : ["Blaststone", "Magmarock", "Obsidian"], core = pickFrom(ru, coreOptions);
+  M.under.core = { options: coreOptions, id: core, plain: core + " core", plainC: CORES[core], caves: [] };
+  M.caveCount = ["shallow", "mid", "deep"].filter(k => M.under[k].cave).length;
+
+  // 8. Major dungeons and villages
+  const rd = stream(seed, "dungeons");
+  M.dungeonRoll = z.dung[0] + Math.floor(rd() * (z.dung[1] - z.dung[0] + 1));
+  M.dungeonsAllowed = !NO_DUNGEONS.includes(M.type);
+  M.dungeons = [];
+  const want = M.dungeonsAllowed ? M.dungeonRoll : 0;
+  M.dungeonTries = 0;
+  while (M.dungeons.length < want && M.dungeonTries < 200) {
+    M.dungeonTries++;
+    const x = rd() * W;
+    if (M.dungeons.every(d => Math.min(mod(x - d, W), mod(d - x, W)) >= W * DUNGEON_GAP)) M.dungeons.push(x);
+  }
+
+  // Decoration, not from any source: rolling ground from a few sine waves that fit the planet's width exactly, and asteroids.
+  const rw = stream(seed, "terrain");
+  const waves = [1500, 700, 330, 140].map((len, i) => ({ k: Math.max(1, Math.round(W / len)), a: [1, 0.6, 0.3, 0.12][i], ph: rw() * TAU }));
+  const noise = x => waves.reduce((a, w) => a + w.a * Math.sin(TAU * w.k * x / W + w.ph), 0) / 2.02;
+  const ph2 = rw() * TAU;
+  M.height = x => {
+    const n = noise(x);
+    if (M.oceanType) {
+      const floor = z.surf[0] + 26 + 14 * Math.sin(TAU * waves[2].k * x / W + ph2), t = smooth(clamp((n - 0.4) / 0.16, 0, 1));
+      return floor + t * (z.avg + 12 + Math.max(0, n - 0.4) * 150 - floor);
+    }
+    return z.avg + (n < 0 ? n * 55 : n * 130);
+  };
+  const ra = stream(seed, "asteroids");
+  M.asteroids = Array.from({ length: Math.round(W / 190) }, () => ({ u: ra(), v: 0.1 + ra() * 0.8, rx: 3 + ra() * 9, ry: 2 + ra() * 3.5, tilt: ra() * 0.8 - 0.4 }));
+  const rk = stream(seed, "specks");
+  M.specks = Array.from({ length: 150 }, () => ({ u: rk(), v: rk(), rx: 3 + rk() * 9, ry: 1.2 + rk() * 2.2 }));
+
+  M.regionAt = (x, s) => {
+    if (s >= S.SUB) for (const b of M.subs) if (mod(x - b.x0, W) < b.w) return b;
+    if (s >= S.SECONDARY) for (const st of M.stretches) if (mod(x - st.x0, W) < st.w) return st;
+    return M.primaryRegion;
+  };
+  M.layerName = (k, s) => {
+    const U = M.under[k];
+    return s >= S.CAVES && U.cave ? U.cavePick : U.plain;
+  };
+  M.ms = performance.now() - t0;
+  if (planetCache.size > 80) planetCache.clear();
+  planetCache.set(key, M);
+  return M;
+}
+
+// ---------------------------------------------------------------------------
+// The steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Size", "The size class sets the width and the height",
+   "A planet is a strip of blocks seen from the side, and it wraps around: walk far enough one way and you are back where you began. Its size class sets how many blocks it is around and how tall the strip is. The same class also limits what comes later: how many secondary biomes and how many major dungeons the planet may have. The four classes are drawn to scale, with the Starbounder wiki's numbers."],
+  ["Layers", "A stack of layers from space to the core",
+   "Every planet is the same stack of eight layers, each between fixed heights: space with asteroids, an atmosphere of air, the surface, a subsurface, three underground layers and the core, with a magma ocean in its bottom 30 blocks. The heights are the wiki's, and they depend only on the size class. Each layer gets its contents separately. From here on the picture is stretched to fill the frame, so read the rulers: a block is not square."],
+  ["Primary biome", "The primary biome sets the planet's type and its threat tier",
+   "The star decides how dangerous its planets usually are. On the wiki's figures, an orbit in the inner or outer region that holds an object gets a planet of the star's own tier 70 times in 100, and otherwise a planet one or two tiers lower, an asteroid field or a barren planet. The tier limits which primary biomes are possible, and the primary biome gives the planet its type. The threat tier then applies to the whole planet, down to the core."],
+  ["Secondary biomes", "Secondary biomes take a share of the surface",
+   "A planet can hold other major biomes besides its primary one, which is how a volcano can sit in a jungle. The primary biome decides which ones are allowed, and the size class decides how many. On the wiki's figures, each secondary biome covers 50 to 80% as much ground as the primary biome does. Some primary biomes, such as Ocean, allow none."],
+  ["Sub-biomes", "Sub-biomes sit inside the major biomes",
+   "Each major biome, primary or secondary, has its own list of small biomes that may appear inside it: a swamp in a forest, an oasis in a desert. On the wiki's figures, a sub-biome covers 25 to 40% of the area its parent would cover without it. The list belongs to the parent, so a secondary biome brings sub-biomes that the planet's own type could never have."],
+  ["Underground", "The underground layers are chosen apart from the surface",
+   "Below the surface, the generator doesn't look at the biomes above or at the threat tier. The subsurface, the three underground layers and the core each pick one layer type from their own short list, so the same underground can lie beneath a forest or a volcano. The wiki names the exceptions used here: Garden planets choose from shorter lists, and on ocean-type planets the subsurface is the ocean floor."],
+  ["Cave biomes", "A cave biome can take a layer's place",
+   "For each of the three underground layers, but not for the subsurface or the core, a cave biome can be chosen in place of the plain layer type. Each depth has its own cave biomes: Tarpit appears only in the shallow layer, Slime Caves only deep down. That lets a planet hold materials that its surface could never have. The wiki gives no odds, so the chance is a slider here."],
+  ["Dungeons", "The size class sets how many major dungeons there are",
+   "Last, the planet gets its major dungeons and villages: on the wiki's figures, one on a small planet, one or two on a medium one and two or three on a large one, while Toxic, Arctic and Magma planets get none. Which dungeons can appear follows the primary biome, and each one is assembled from hand-made parts. Here a dungeon is only a marker, kept apart from the others."],
+];
+const S = { SIZE: 0, LAYERS: 1, PRIMARY: 2, SECONDARY: 3, SUB: 4, UNDER: 5, CAVES: 6, DUNGEONS: 7 };
+
+const DEFAULTS = { seed: "meridian", step: 8, size: "auto", star: "auto", caves: 40, scroll: 0, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Drawing. Everything is drawn in a frame of 720 x 400 units, scaled by k.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", ink: "#1f2328", text: "#4b525c", faint: "rgba(31,35,40,.3)", plate: "rgba(251,250,247,.9)", plateInk: "#1f2328", accent: "#2b6cb0", accentSoft: "#cfe0f3",
+    space: "#141a2b", rock: "#8d8a86", skyTop: "#6d9ccc", skyLow: "#d6e8f6", neutral: "#a9a79f", bands: ["#bcb6ab", "#aaa49a", "#989289", "#868179", "#6b6660"],
+    magma: "#e8601c", seam: "#c4473d", card: "#ffffff", chip: "#eef1f5", chipOn: "#2b6cb0", chipOnInk: "#ffffff", outline: "#8b9099", marker: "#1f2328", markerFill: "#fff7d6",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", text: "#b3bac4", faint: "rgba(241,243,245,.3)", plate: "rgba(21,23,28,.86)", plateInk: "#e6e8eb", accent: "#6fa8f0", accentSoft: "#27405f",
+    space: "#06080f", rock: "#77736e", skyTop: "#14233a", skyLow: "#2b4666", neutral: "#6d6b66", bands: ["#6b665e", "#5e5a53", "#524e48", "#46433e", "#383532"],
+    magma: "#ff7a2e", seam: "#ff8076", card: "#1d2027", chip: "#262a33", chipOn: "#6fa8f0", chipOnInk: "#0d1117", outline: "#6b717c", marker: "#0d1117", markerFill: "#ffe9a8",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const VIEW_W = 720, VIEW_H = 400;
+
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; }
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+// Text on a small plate, so that it can be read on any colour. Returns the plate's width.
+function plateText(ctx, pal, text, x, y, o) {
+  o = o || {};
+  const size = o.size || 10, h = o.h || size + 5;
+  setFont(ctx, size, o.bold);
+  const w = ctx.measureText(text).width + 8, left = o.align === "center" ? x - w / 2 : o.align === "right" ? x - w : x;
+  ctx.fillStyle = o.fill || pal.plate; roundRect(ctx, left, y - h / 2, w, h, 3); ctx.fill();
+  if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  ctx.fillStyle = o.ink || pal.plateInk; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText(text, left + 4, y + 0.5);
+  return w;
+}
+// A row of small chips: the options of a choice, with the chosen one filled in.
+function chips(ctx, pal, x, y, h, items, maxX) {
+  const size = Math.min(9, h - 2);
+  for (const it of items) {
+    setFont(ctx, size, it.on);
+    const w = ctx.measureText(it.t).width + 8;
+    if (x + w > maxX) break;
+    plateText(ctx, pal, it.t, x, y, { size, h, bold: it.on, fill: it.on ? pal.chipOn : it.note ? pal.plate : pal.chip, ink: it.on ? pal.chipOnInk : it.dim ? pal.text : pal.plateInk, stroke: it.on ? null : pal.outline });
+    x += w + 3;
+  }
+  return x;
+}
+
+// Step 1: the four size classes side by side, to scale.
+function drawSizes(ctx, M, pal, inside, mini) {
+  const gap = 22, pad = 20, blocks = SIZE_ORDER.reduce((a, k) => a + SIZES[k].w, 0), sc = (VIEW_W - 2 * pad - 3 * gap) / blocks, base = mini ? 290 : 262;
+  let x = pad;
+  if (!mini) { setFont(ctx, 11.5, true); ctx.fillStyle = pal.text; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText("The four size classes of the wiki's table, to scale", pad, 22); }
+  for (const k of SIZE_ORDER) {
+    const z = SIZES[k], w = z.w * sc, h = z.h * sc, on = z === M.size, top = base - h;
+    ctx.fillStyle = on ? pal.accentSoft : pal.card; ctx.fillRect(x, top, w, h);
+    // a hint of what is inside: the ground below the average surface altitude
+    ctx.fillStyle = on ? pal.accent : pal.neutral; ctx.globalAlpha = on ? 0.55 : 0.35; ctx.fillRect(x, base - z.avg * sc, w, z.avg * sc); ctx.globalAlpha = 1;
+    ctx.strokeStyle = on ? pal.accent : pal.outline; ctx.lineWidth = on ? 3 : 1.2; ctx.strokeRect(x, top, w, h);
+    // the arrow that says "this edge is joined to that one"
+    ctx.strokeStyle = on ? pal.accent : pal.outline; ctx.lineWidth = mini ? 2.4 : 1.4; ctx.setLineDash(mini ? [] : [4, 3]);
+    ctx.beginPath(); ctx.moveTo(x + w, top - 4); ctx.bezierCurveTo(x + w, top - 26, x, top - 26, x, top - 4); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = on ? pal.accent : pal.outline; ctx.beginPath(); ctx.moveTo(x, top - 2); ctx.lineTo(x - 4, top - 10); ctx.lineTo(x + 4, top - 10); ctx.closePath(); ctx.fill();
+    if (!mini) {
+      const cx = x + w / 2;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      setFont(ctx, 12, true); ctx.fillStyle = on ? pal.accent : pal.ink; ctx.fillText(z.name, cx, base + 16);
+      setFont(ctx, 10.5); ctx.fillStyle = pal.text; ctx.fillText(z.w + " × " + z.h, cx, base + 31); ctx.fillText("blocks", cx, base + 44);
+      if (on) plateText(ctx, pal, "this planet", cx, top - 34, { align: "center", bold: true, fill: pal.accent, ink: pal.chipOnInk });
+      if (inside) {
+        const range = r => r[0] === r[1] ? String(r[0]) : r[0] + " or " + r[1];
+        setFont(ctx, 10); ctx.fillStyle = pal.ink;
+        ctx.fillText(k === "vs" ? "dungeons: " + range(z.dung) : "major dungeons: " + range(z.dung), cx, base + 64);
+        ctx.fillText(k === "vs" ? "2nd biomes: " + range(z.sec) : "secondary biomes: " + range(z.sec), cx, base + 78);
+        ctx.fillText(k === "vs" ? "ground at " + z.avg : "average ground at y = " + z.avg, cx, base + 92);
+      }
+    }
+    x += w + gap;
+  }
+  if (!mini) {
+    setFont(ctx, 10.5); ctx.fillStyle = pal.text; ctx.textAlign = "left";
+    ctx.fillText("The dashed arrows join the two edges: each planet is a loop. The darker part is the ground, up to the average surface altitude.", pad, VIEW_H - 16);
+  }
+}
+
+function bandColour(L, s, M, pal, i) {
+  if (L.key === "space") return pal.space;
+  if (s < S.UNDER) return pal.bands[i - 3];
+  const U = M.under[L.key];
+  return s >= S.CAVES && U.cave ? CAVES[U.cavePick] : U.plainC;
+}
+
+function drawWorld(ctx, P, M, pal, inside, mini) {
+  const g = mini ? { gl: 0, top: 0, vw: VIEW_W, vh: VIEW_H } : { gl: 124, top: 8, vw: 590, vh: 366 };
+  const z = M.size, W = z.w, H = z.h, s = P.step, scroll = P.scroll / 100 * W;
+  const X = xb => g.gl + mod(xb - scroll, W) / W * g.vw, Y = yb => g.top + (H - yb) / H * g.vh;
+  const layer = k => M.layers.find(L => L.key === k), surf = layer("surf");
+  ctx.save();
+  ctx.beginPath(); ctx.rect(g.gl, g.top, g.vw, g.vh); ctx.clip();
+
+  // the bands
+  M.layers.forEach((L, i) => {
+    const y = Y(L.y1), h = Y(L.y0) - y;
+    if (L.key === "atm" || L.key === "surf") {
+      const grad = ctx.createLinearGradient(0, Y(z.atm[1]), 0, Y(z.surf[0]));
+      grad.addColorStop(0, pal.skyTop); grad.addColorStop(0.75, pal.skyLow); grad.addColorStop(1, pal.skyLow);
+      ctx.fillStyle = grad;
+    } else ctx.fillStyle = bandColour(L, s, M, pal, i);
+    ctx.fillRect(g.gl, y, g.vw, h + 0.5);
+  });
+  // asteroids in space
+  const sp = layer("space");
+  ctx.fillStyle = pal.rock;
+  for (const a of M.asteroids) {
+    const ax = g.gl + mod(a.u - P.scroll / 100, 1) * g.vw, ay = Y(sp.y1) + a.v * (Y(sp.y0) - Y(sp.y1));
+    for (const dx of [-g.vw, 0, g.vw]) { ctx.beginPath(); ctx.ellipse(ax + dx, ay, a.rx, Math.min(a.ry, (Y(sp.y0) - Y(sp.y1)) * 0.12), a.tilt, 0, TAU); ctx.fill(); }
+  }
+  // cave biomes get a pattern of pockets, so that they stand out from the plain layers
+  if (s >= S.CAVES) for (const k of ["shallow", "mid", "deep"]) {
+    if (!M.under[k].cave) continue;
+    const L = layer(k), y = Y(L.y1), h = Y(L.y0) - y;
+    ctx.save(); ctx.beginPath(); ctx.rect(g.gl, y, g.vw, h); ctx.clip();
+    M.specks.forEach((q, i) => {
+      if (i % 3 !== ["shallow", "mid", "deep"].indexOf(k)) return;
+      const qx = g.gl + mod(q.u - P.scroll / 100, 1) * g.vw, qy = y + q.v * h;
+      ctx.fillStyle = i % 2 ? "rgba(0,0,0,.3)" : "rgba(255,255,255,.3)";
+      for (const dx of [-g.vw, 0, g.vw]) { ctx.beginPath(); ctx.ellipse(qx + dx, qy, q.rx, Math.min(q.ry, h * 0.16), 0, 0, TAU); ctx.fill(); }
+    });
+    ctx.restore();
+  }
+  // magma ocean in the bottom 30 blocks of the core
+  ctx.fillStyle = pal.magma; ctx.fillRect(g.gl, Y(MAGMA_TOP), g.vw, Y(0) - Y(MAGMA_TOP));
+
+  // the ground of the surface layer, column by column
+  const yBottom = Y(surf.y0), stepPx = mini ? 1.5 : 0.5, liquid = BIOMES[M.type].liquid;
+  for (let px = 0; px < g.vw; px += stepPx) {
+    const xb = mod(scroll + (px + stepPx / 2) / g.vw * W, W);
+    let h = z.avg, colour = pal.neutral, sub = false;
+    if (s >= S.PRIMARY) { const reg = M.regionAt(xb, s); h = M.height(xb); colour = reg.c; sub = !!reg.sub; }
+    const yTop = Y(h);
+    if (s >= S.PRIMARY && liquid && h < z.avg) { ctx.fillStyle = liquid; ctx.globalAlpha = 0.82; ctx.fillRect(g.gl + px, Y(z.avg), stepPx + 0.3, yTop - Y(z.avg)); ctx.globalAlpha = 1; }
+    ctx.fillStyle = colour; ctx.fillRect(g.gl + px, yTop, stepPx + 0.3, yBottom - yTop);
+    if (sub && Math.floor(px / 3) % 2 === 0) { ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.fillRect(g.gl + px, yTop, stepPx + 0.3, yBottom - yTop); }
+    ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(g.gl + px, yTop, stepPx + 0.3, mini ? 3 : 1.5);
+  }
+  // borders between the layers
+  ctx.strokeStyle = pal.faint; ctx.lineWidth = mini ? 2 : 1;
+  for (const L of M.layers) if (L.key !== "space" && L.key !== "surf") { ctx.beginPath(); ctx.moveTo(g.gl, Y(L.y1)); ctx.lineTo(g.gl + g.vw, Y(L.y1)); ctx.stroke(); }
+  ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(g.gl, Y(surf.y1)); ctx.lineTo(g.gl + g.vw, Y(surf.y1)); ctx.stroke(); ctx.setLineDash([]);
+
+  // dungeons
+  const marks = [];
+  if (s >= S.DUNGEONS) M.dungeons.forEach((d, i) => {
+    const dx = X(d), dy = Y(M.height(d)), u = mini ? 2.4 : 1;
+    if (inside && !mini) {
+      const half = DUNGEON_GAP / 2 * g.vw;
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2;
+      for (const off of [-g.vw, 0, g.vw]) { ctx.beginPath(); ctx.moveTo(dx + off - half, yBottom - 9); ctx.lineTo(dx + off - half, yBottom - 4); ctx.lineTo(dx + off + half, yBottom - 4); ctx.lineTo(dx + off + half, yBottom - 9); ctx.stroke(); }
+    }
+    ctx.fillStyle = pal.markerFill; ctx.strokeStyle = pal.marker; ctx.lineWidth = 1.4 * u;
+    for (const off of [-g.vw, 0, g.vw]) {
+      const mx = dx + off;
+      ctx.beginPath(); ctx.moveTo(mx - 8 * u, dy); ctx.lineTo(mx - 8 * u, dy - 12 * u); ctx.lineTo(mx, dy - 20 * u); ctx.lineTo(mx + 8 * u, dy - 12 * u); ctx.lineTo(mx + 8 * u, dy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    marks.push([dx, dy - 6.5, i + 1]);
+  });
+
+  // the seam: the planet's column 0
+  ctx.strokeStyle = pal.seam; ctx.lineWidth = mini ? 2 : 1.5; ctx.setLineDash([6, 5]);
+  const seamX = clamp(X(0), g.gl + 1, g.gl + g.vw - 1);
+  ctx.beginPath(); ctx.moveTo(seamX, g.top); ctx.lineTo(seamX, g.top + g.vh); ctx.stroke(); ctx.setLineDash([]);
+  if (mini) { ctx.restore(); return; }
+
+  // labels inside the bands
+  const left = g.gl + 6, right = g.gl + g.vw - 6, bandMid = L => (Y(L.y1) + Y(L.y0)) / 2, bandH = L => Y(L.y0) - Y(L.y1);
+  setFont(ctx, 10, true); ctx.fillStyle = pal.marker; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const [dx, dy, n] of marks) for (const off of [-g.vw, 0, g.vw]) ctx.fillText(String(n), dx + off, dy);
+  const sizeOf = L => Math.min(10, bandH(L) - 3);
+  let ends = {};
+  plateText(ctx, pal, "Asteroids", left, bandMid(sp), { size: 9.5 });
+  if (!(inside && (s === S.PRIMARY || s === S.SECONDARY || s === S.SUB))) plateText(ctx, pal, "Air", left, Y(z.atm[1]) + 12, { size: 9.5 });
+  for (const k of ["sub", "shallow", "mid", "deep", "core"]) {
+    const L = layer(k);
+    if (s >= S.UNDER) ends[k] = left + plateText(ctx, pal, M.layerName(k, s), left, bandMid(L) - (k === "core" ? 5 : 0), { size: sizeOf(L), bold: s >= S.CAVES && M.under[k].cave });
+  }
+  if (s === S.LAYERS) {
+    for (const L of M.layers) plateText(ctx, pal, "y = " + L.y0 + " to " + L.y1 + (inside ? " · " + (L.y1 - L.y0) + " blocks thick" : ""), right, bandMid(L) - (L.key === "core" ? 5 : 0), { size: sizeOf(L), align: "right" });
+    plateText(ctx, pal, "Biome not chosen yet", left, Y(z.avg) + 12, { size: 9.5 });
+    if (inside) {
+      plateText(ctx, pal, "average surface altitude, y = " + z.avg, g.gl + g.vw / 2, Y(z.avg) - 9, { size: 9.5, align: "center" });
+      plateText(ctx, pal, "magma ocean: the bottom " + MAGMA_TOP + " blocks", g.gl + g.vw / 2, Y(MAGMA_TOP) - 8, { size: 9.5, align: "center" });
+    }
+  }
+  // biome names over the ground
+  if (s >= S.PRIMARY) {
+    const rowY = s >= S.DUNGEONS ? Y(surf.y1) - 26 : Y(surf.y1) + 12;      // at the last step the names move up, out of the dungeons' way
+    const label = (reg, text, y, o) => {
+      setFont(ctx, o.size, o.bold);
+      const tw = ctx.measureText(text).width + 10, a = mod(reg.x0 - scroll, W) / W * g.vw, len = reg.w / W * g.vw;
+      const parts = a + len > g.vw + 0.5 ? [[a, g.vw], [0, a + len - g.vw]] : [[a, a + len]];
+      const best = parts.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]))[0];
+      if (best[1] - best[0] >= tw) plateText(ctx, pal, text, g.gl + (best[0] + best[1]) / 2, y, { ...o, align: "center" });
+      return best;
+    };
+    if (s === S.PRIMARY) label(M.primaryRegion, M.type, rowY, { size: 10.5, bold: true });
+    else {
+      for (const st of M.stretches) label(st, st.name + (st.major === 0 ? " (primary)" : ""), rowY, { size: 10, bold: true });
+      if (s >= S.SUB) for (const b of M.subs) label(b, b.name, rowY + 16, { size: 9.5 });
+    }
+    if (M.oceanType) plateText(ctx, pal, BIOMES[M.type].liquidName + " up to y = " + z.avg, right, Y(z.avg) + 11, { size: 9.5, align: "right" });
+  }
+  if (s === S.PRIMARY && !inside) plateText(ctx, pal, M.star.name + " star, tier " + M.starTier + "  →  tier " + M.tier + " planet, threat " + TIER_NAMES[M.tier] + "  →  " + M.type, g.gl + g.vw / 2, bandMid(layer("atm")), { size: 10.5, align: "center", bold: true });
+
+  // the inside: the lists, the ranges and the rolls
+  if (inside) {
+    const atm = layer("atm"), ay = Y(atm.y1), ah = bandH(atm), bx = g.gl + 20, bw = g.vw - 40;
+    if (s === S.PRIMARY) {
+      const y1 = ay + ah * 0.36, y2 = ay + ah * 0.78, bh = Math.min(15, ah * 0.2), ox = bx + 58, ow = bw - 58;
+      const bar = (y, segs, total) => {          // segs: [label, amount, colour, dim]
+        let x = ox;
+        for (const [text, amount, colour, dim] of segs) {
+          const w = amount / total * ow;
+          ctx.fillStyle = colour; ctx.globalAlpha = dim ? 0.45 : 1; ctx.fillRect(x, y - bh / 2, w, bh); ctx.globalAlpha = 1;
+          ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.strokeRect(x, y - bh / 2, w, bh);
+          setFont(ctx, 9.5, !dim);
+          if (ctx.measureText(text).width + 6 <= w) plateText(ctx, pal, text, x + w / 2, y, { size: 9.5, bold: !dim, align: "center", h: bh - 3 });
+          x += w;
+        }
+      };
+      const pointer = (frac, y, solid) => {
+        const x = ox + frac * ow, tip = y - bh / 2 + 3;
+        ctx.beginPath(); ctx.moveTo(x, tip); ctx.lineTo(x - 5, tip - 9); ctx.lineTo(x + 5, tip - 9); ctx.closePath();
+        ctx.fillStyle = solid ? pal.seam : pal.plate; ctx.fill(); ctx.strokeStyle = pal.seam; ctx.lineWidth = 1.4; ctx.stroke();
+      };
+      plateText(ctx, pal, "Tier roll", bx, y1, { size: 9.5, bold: true });
+      const segs = M.star.odds.map(([t, q], i) => ["tier " + t + " · " + q + "%", q, i === 0 ? pal.accentSoft : pal.chip, false]);
+      segs.push(["again", 10, pal.neutral, true]);
+      bar(y1, segs, 100);
+      M.tierRolls.forEach((r, i) => pointer(r / 100, y1, i === M.tierRolls.length - 1));
+      plateText(ctx, pal, "Type roll", bx, y2, { size: 9.5, bold: true });
+      bar(y2, M.typeOptions.map(n => [n, 1, BIOMES[n].liquid || BIOMES[n].c, n !== M.type]), M.typeOptions.length);
+      pointer(M.typeRoll, y2, true);
+    }
+    if (s === S.SECONDARY || s === S.SUB) {
+      // the shares as bars along the planet, in the same place as the ground they describe
+      const y1 = ay + ah - 34, y2 = ay + ah - 15, bh = 13;
+      const span = (reg, y, text, colour) => {
+        const a = mod(reg.x0 - scroll, W) / W * g.vw, len = reg.w / W * g.vw;
+        for (const [p, q] of a + len > g.vw + 0.5 ? [[a, g.vw], [0, a + len - g.vw]] : [[a, a + len]]) {
+          ctx.fillStyle = colour; ctx.fillRect(g.gl + p, y, q - p, bh); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.strokeRect(g.gl + p, y, q - p, bh);
+          setFont(ctx, 9.5, true);
+          if (ctx.measureText(text).width + 8 <= q - p) plateText(ctx, pal, text, g.gl + (p + q) / 2, y + bh / 2, { size: 9.5, align: "center", h: bh - 2 });
+        }
+      };
+      plateText(ctx, pal, s === S.SECONDARY ? "Share of the way around the planet (primary = 100)" : "Major biomes, and under them each sub-biome's share of its parent", g.gl + 6, y1 - 12, { size: 9.5 });
+      for (const st of M.stretches) span(st, y1, M.majors[st.major].primary ? (M.majors.length > 1 ? "100" : "100%") : Math.round(M.majors[st.major].ratio) + " = " + Math.round(st.w / W * 100) + "%", st.c);
+      if (s === S.SUB) for (const b of M.subs) span(b, y2, Math.round(b.share) + "%", b.c);
+    }
+    if (s === S.UNDER || s === S.CAVES) for (const k of ["sub", "shallow", "mid", "deep", "core"]) {
+      const L = layer(k), U = M.under[k], h = Math.min(12, bandH(L) - 3), y = bandMid(L) - (k === "core" ? 5 : 0), x = ends[k] + 8;
+      if (s === S.UNDER) {
+        if (U.ocean) chips(ctx, pal, x, y, h, [{ t: "set by the planet's type", note: true, dim: true }], right);
+        else chips(ctx, pal, x, y, h, [{ t: U.options.length === 1 ? "only choice:" : "1 of " + U.options.length + ":", note: true, dim: true }].concat(U.options.map(o => ({ t: o, on: o === U.id }))), right);
+      } else if (!U.caves.length) chips(ctx, pal, x, y, h, [{ t: "no cave biomes at this depth", note: true, dim: true }], right);
+      else chips(ctx, pal, x, y, h, [{ t: "roll " + Math.floor(U.roll) + (U.cave ? " < " : " ≥ ") + P.caves + (U.cave ? ": cave biome" : ": stays plain"), note: true }].concat(U.caves.map(o => ({ t: o.replace(" Caves", ""), on: U.cave && o === U.cavePick, dim: !U.cave }))), right);
+    }
+    if (s === S.DUNGEONS) {
+      const y = Y(z.atm[1]) + 12, x = left + 32 + plateText(ctx, pal, M.dungeonsAllowed ? z.name + " planet:" : M.type + " planets get no dungeons", left + 32, y, { size: 9.5 }) + 4;
+      if (M.dungeonsAllowed) {
+        const opts = []; for (let n = z.dung[0]; n <= z.dung[1]; n++) opts.push({ t: String(n), on: n === M.dungeonRoll });
+        chips(ctx, pal, x, y, 13, opts.concat([{ t: plural(M.dungeonTries, "position") + " tried, each at least " + Math.round(W * DUNGEON_GAP) + " blocks from the others", note: true, dim: true }]), right);
+      }
+    }
+  }
+  ctx.restore();
+
+  // gutter: the layers' names and heights
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  for (const L of M.layers) {
+    const y = Y(L.y1), h = Y(L.y0) - y, two = h >= 25;
+    ctx.fillStyle = pal.faint; ctx.fillRect(4, y, g.gl - 8, 1);
+    setFont(ctx, 10.5, true); ctx.fillStyle = pal.ink; ctx.fillText(L.name, 6, y + (two ? h / 2 - 6 : h / 2 + 0.5));
+    if (two) { setFont(ctx, 9.5); ctx.fillStyle = pal.text; ctx.fillText("y = " + L.y0 + " to " + L.y1, 6, y + h / 2 + 7); }
+  }
+  // ruler: blocks around the planet
+  const ry = g.top + g.vh;
+  ctx.strokeStyle = pal.text; ctx.lineWidth = 1; ctx.fillStyle = pal.text; setFont(ctx, 9.5); ctx.textBaseline = "middle";
+  for (let xb = 0; xb < W; xb += 250) {
+    const x = X(xb), big = xb % (W > 3000 ? 1000 : 500) === 0;
+    ctx.beginPath(); ctx.moveTo(x, ry); ctx.lineTo(x, ry + (big ? 6 : 3)); ctx.stroke();
+    if (big && xb > 0 && x > g.gl + 14 && x < g.gl + g.vw - 14 && Math.abs(x - seamX) > 22) { ctx.textAlign = "center"; ctx.fillText(String(xb), x, ry + 14); }
+  }
+  ctx.fillStyle = pal.seam; setFont(ctx, 9.5, true); ctx.textAlign = seamX < g.gl + 30 ? "left" : seamX > g.gl + g.vw - 30 ? "right" : "center";
+  ctx.fillText("seam: 0 = " + W, seamX, ry + 14);
+  ctx.fillStyle = pal.text; setFont(ctx, 9.5); ctx.textAlign = "left"; ctx.fillText("blocks around →", 6, ry + 14);
+}
+
+function draw(canvas, P, k, inside, mini) {
+  const pal = palette();
+  canvas.width = Math.round(VIEW_W * k); canvas.height = Math.round(VIEW_H * k);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  const M = planet(P);
+  if (P.step === S.SIZE) drawSizes(ctx, M, pal, inside, mini); else drawWorld(ctx, P, M, pal, inside, mini);
+  return M;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: the planet so far, a legend, and the rolls in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function fact(name, value) { const li = el("li"); li.append(el("b", name + ": "), value); return li; }
+
+function legendItem(kind, text, colour) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = colour || pal.bg; ctx.fillRect(0, 0, 44, 44);
+  if (kind === "sub") { ctx.fillStyle = "rgba(255,255,255,.28)"; for (let x = 0; x < 44; x += 12) ctx.fillRect(x, 0, 6, 44); }
+  else if (kind === "cave") { for (const [x, y, c] of [[12, 12, 0], [30, 20, 1], [16, 32, 1], [34, 36, 0]]) { ctx.fillStyle = c ? "rgba(0,0,0,.3)" : "rgba(255,255,255,.3)"; ctx.beginPath(); ctx.ellipse(x, y, 9, 4, 0, 0, TAU); ctx.fill(); } }
+  else if (kind === "seam") { ctx.strokeStyle = pal.seam; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(22, 44); ctx.stroke(); }
+  else if (kind === "dungeon") {
+    ctx.fillStyle = pal.skyLow; ctx.fillRect(0, 0, 44, 44); ctx.fillStyle = pal.neutral; ctx.fillRect(0, 36, 44, 8);
+    ctx.fillStyle = pal.markerFill; ctx.strokeStyle = pal.marker; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(10, 36); ctx.lineTo(10, 20); ctx.lineTo(22, 8); ctx.lineTo(34, 20); ctx.lineTo(34, 36); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (kind === "class") { ctx.fillStyle = pal.accentSoft; ctx.fillRect(4, 8, 36, 28); ctx.strokeStyle = pal.accent; ctx.lineWidth = 4; ctx.strokeRect(4, 8, 36, 28); }
+  else if (kind === "other") { ctx.fillStyle = pal.card; ctx.fillRect(4, 8, 36, 28); ctx.strokeStyle = pal.outline; ctx.lineWidth = 2; ctx.strokeRect(4, 8, 36, 28); }
+  else if (kind === "space") { ctx.fillStyle = pal.rock; ctx.beginPath(); ctx.ellipse(22, 22, 13, 6, 0.3, 0, TAU); ctx.fill(); }
+  li.append(cv, el("span", text));
+  return li;
+}
+
+const pct = x => Math.round(x) + "%";
+function renderSide(M) {
+  const box = $("side"), s = state.step, inside = state.inside, z = M.size, W = z.w, pal = palette();
+  box.textContent = "";
+  box.append(el("h3", "This planet so far"));
+  const facts = el("ul", null, "facts");
+  facts.append(fact("Size", z.name + ", " + W + " × " + z.h + " blocks"));
+  if (s >= S.PRIMARY) facts.append(fact("Star", M.star.name + " (tier " + M.starTier + ")"), fact("Type", M.type + ", tier " + M.tier + " (" + TIER_NAMES[M.tier] + ")"));
+  if (s >= S.SECONDARY) facts.append(fact("Secondary", M.majors.length > 1 ? M.majors.slice(1).map(m => m.name + " " + pct(m.area / W * 100)).join(", ") : "none"));
+  if (s >= S.SUB) facts.append(fact("Sub-biomes", M.subs.length ? M.subs.map(b => b.name + " in " + M.majors[b.major].name).join(", ") : "none"));
+  if (s >= S.UNDER) for (const [k, name] of [["sub", "Subsurface"], ["shallow", "Shallow"], ["mid", "Mid"], ["deep", "Deep"], ["core", "Core"]]) facts.append(fact(name, M.layerName(k, s)));
+  if (s >= S.DUNGEONS) facts.append(fact("Major dungeons", String(M.dungeons.length)));
+  box.append(facts);
+
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  if (s === S.SIZE) lg.append(legendItem("class", "This planet's class"), legendItem("other", "Other classes"));
+  else {
+    if (s === S.LAYERS) lg.append(legendItem("space", "Space, asteroids", pal.space), legendItem("", "Air", pal.skyLow), legendItem("", "Ground, undecided", pal.neutral), legendItem("", "Magma ocean", pal.magma));
+    if (s >= S.PRIMARY) {
+      lg.append(legendItem("", M.type + (s >= S.SECONDARY ? " (primary)" : ""), M.majors[0].c));
+      if (M.oceanType) lg.append(legendItem("", BIOMES[M.type].liquidName, BIOMES[M.type].liquid));
+    }
+    if (s >= S.SECONDARY) for (const m of M.majors.slice(1)) lg.append(legendItem("", m.name, m.c));
+    if (s >= S.SUB) for (const b of M.subs.filter((b, i) => M.subs.findIndex(o => o.name === b.name) === i)) lg.append(legendItem("sub", b.name, b.c));
+    if (s >= S.UNDER) for (const k of ["sub", "shallow", "mid", "deep", "core"]) {
+      const U = M.under[k], cave = s >= S.CAVES && U.cave;
+      lg.append(legendItem(cave ? "cave" : "", cave ? U.cavePick : U.plain.replace("Underground ", ""), cave ? CAVES[U.cavePick] : U.plainC));
+    }
+    if (s >= S.DUNGEONS) lg.append(legendItem("dungeon", "Major dungeon"));
+    lg.append(legendItem("seam", "Seam (column 0)"));
+  }
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  if (!inside) { box.append(el("p", "Tick “Show the inside” to see the lists, the ranges and the rolls behind this step.")); return; }
+  const p = (text) => box.append(el("p", text, "num"));
+  const range = r => r[0] === r[1] ? "always " + r[0] : r[0] + " or " + r[1];
+  if (s === S.SIZE) {
+    p(M.sizeFixed ? "The size class is set by hand: " + z.name + "." : "The seed chose " + z.name + " from small, medium and large, with equal chances (this demo's choice: the wiki gives no odds).");
+    p("From the wiki's table for this class: " + W + " blocks around, " + z.h + " tall, major dungeons " + range(z.dung) + ", secondary biomes " + range(z.sec) + ".");
+    p("Width and height don't grow together: small and very small planets are 2000 tall, medium and large ones 3000.");
+  } else if (s === S.LAYERS) {
+    p("All heights are the wiki's. The core is 200 blocks on every planet, and the subsurface 100. The three underground layers are " + z.ug + " blocks each on a " + z.name.toLowerCase() + " planet, and the ground lies at y = " + z.avg + " on average.");
+    p("Below the subsurface there are " + (z.sub[0] - CORE_TOP) + " blocks of underground before the core. Space begins " + (z.space[0] - z.surf[0]) + " blocks above the bottom of the surface layer.");
+  } else if (s === S.PRIMARY) {
+    p((M.starFixed ? "The star is set by hand: " : "The seed chose a ") + M.star.name + " star, tier " + M.starTier + ".");
+    p("Tier roll" + (M.tierRolls.length > 1 ? "s" : "") + ": " + M.tierRolls.map(r => r.toFixed(1)).join(", then ") + " out of 100. "
+      + (M.tierRolls.length > 1 ? "A roll of 90 or more is an asteroid field or a barren planet, so it is rolled again. " : "")
+      + "The bands are " + M.star.odds.map(([t, q]) => "tier " + t + ": " + q + "%").join(", ") + ". Result: tier " + M.tier + ", threat " + TIER_NAMES[M.tier] + ".");
+    p("Tier " + M.tier + " planet types: " + listText(M.typeOptions) + ". Picked: " + M.type + ".");
+  } else if (s === S.SECONDARY) {
+    const B = BIOMES[M.type];
+    p(M.type + " allows " + (B.sec.length ? listText(B.sec) : "no secondary biome") + ". A " + z.name.toLowerCase() + " planet gets " + range(z.sec).replace("always ", "") + " (the wiki's table)" + (z.sec[1] > 0 && B.sec.length ? "; this one rolled " + M.secWanted + "." : "."));
+    if (M.majors.length > 1) {
+      p("Each secondary biome rolls 50 to 80, with the primary biome at 100: " + M.majors.map(m => m.name + " " + Math.round(m.ratio)).join(", ") + ". Divided by their sum, " + Math.round(M.majors.reduce((a, m) => a + m.ratio, 0)) + ", that is "
+        + M.majors.map(m => m.name + " " + pct(m.area / W * 100) + " (" + Math.round(m.area) + " blocks)").join(", ") + ".");
+      p("Where the biomes lie around the planet is this demo's choice" + (M.majors.length > 2 ? ": the primary biome is split in two, with a secondary biome in each gap." : "."));
+    }
+  } else if (s === S.SUB) {
+    M.majors.forEach(m => {
+      const list = BIOMES[m.name].mini;
+      p(m.name + (list.length ? " may hold " + listText(list) + ". " : " has no mini biomes. ")
+        + (m.subs.length ? "Here: " + m.subs.map(b => b.name + ", " + pct(b.share) + " of " + Math.round(m.area) + " = " + Math.round(b.w) + " blocks").join("; ") + "." : list.length ? "Here: none." : ""));
+    });
+    p("The share is the wiki's range, 25 to 40%. How many sub-biomes a biome gets is this demo's choice: one or two in the primary biome, none or one in a secondary one.");
+  } else if (s === S.UNDER) {
+    for (const [k, name] of [["sub", "Subsurface"], ["shallow", "Shallow"], ["mid", "Mid"], ["deep", "Deep"]]) {
+      const U = M.under[k];
+      p(name + ": " + (U.ocean ? "the " + U.plain.toLowerCase() + ", because " + M.type + " is an ocean-type planet." : (U.options.length > 1 ? "one of " + U.options.join(", ") + ". Picked: " : "always ") + U.id + ", mostly " + PLAIN[U.id][0] + "."));
+    }
+    p("Core: " + (M.under.core.options.length > 1 ? "one of " + listText(M.under.core.options) + ". Picked: " + M.under.core.id + "." : "always the Garden core on a Garden planet."));
+    p("None of these lists mentions " + M.type + " or tier " + M.tier + (M.type === "Garden" ? ", but a Garden planet uses shorter lists than other planets." : "."));
+  } else if (s === S.CAVES) {
+    for (const [k, name] of [["shallow", "Shallow"], ["mid", "Mid"], ["deep", "Deep"]]) {
+      const U = M.under[k];
+      p(name + ": roll " + Math.floor(U.roll) + " out of 100, " + (U.cave ? "below " + state.caves + ", so " + U.cavePick + " takes the place of " + U.plain + "." : "not below " + state.caves + ", so it stays " + U.plain + ". The cave biomes here would be " + listText(U.caves) + "."));
+    }
+    p("The rolls stay the same when you move the slider, so you can watch layers switch one by one.");
+  } else if (s === S.DUNGEONS) {
+    p(M.dungeonsAllowed ? "A " + z.name.toLowerCase() + " planet gets " + range(z.dung).replace("always ", "") + " (the wiki's figures)" + (z.dung[0] !== z.dung[1] ? "; this one rolled " + M.dungeonRoll + "." : ".")
+      : "The wiki says that " + listText(NO_DUNGEONS) + " planets generate no dungeons, whatever their size.");
+    if (M.dungeons.length) p("At blocks " + M.dungeons.map(d => Math.round(d)).join(", ") + ". The brackets under the markers show the distance kept free around each: " + Math.round(W * DUNGEON_GAP) + " blocks between two dungeons, which is this demo's choice.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce planets)
+// ---------------------------------------------------------------------------
+const RANGES = { caves: [0, 100], scroll: [0, 99] };
+const CHOICES = { size: ["auto", "vs", "s", "m", "l"], star: ["auto", "2", "3", "4", "5", "6"] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) state[k] = Math.round(num(k, RANGES[k][0], RANGES[k][1]));
+  for (const k in CHOICES) state[k] = CHOICES[k].includes(q.get(k)) ? q.get(k) : DEFAULTS[k];
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, size: state.size, star: state.star, caves: state.caves, scroll: state.scroll, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  M => "This one is " + M.size.name.toLowerCase() + ": " + M.size.w + " blocks around and " + M.size.h + " tall, on the wiki's figures.",
+  () => "Eight layers between fixed heights, which depend only on the size class.",
+  M => "A " + M.star.name + " star (tier " + M.starTier + ") gave a tier " + M.tier + " planet, and that tier gave " + M.type + ".",
+  M => M.majors.length > 1 ? listText(M.majors.slice(1).map(m => m.name + " (" + pct(m.area / M.size.w * 100) + ")")) + " share" + (M.majors.length > 2 ? "" : "s") + " the surface with " + M.type + "."
+    : BIOMES[M.type].sec.length ? "A very small planet has no room for a secondary biome." : M.type + " allows no secondary biome, so it covers the whole surface.",
+  M => M.subs.length ? listText(M.subs.map(b => b.name)) + ", striped: each 25 to 40% of the biome it sits in." : "None of this planet's biomes has a sub-biome.",
+  () => "Each layer below the surface picks from its own list, whatever lies above.",
+  M => M.caveCount ? plural(M.caveCount, "layer") + " of three became a cave biome: " + listText(["shallow", "mid", "deep"].filter(k => M.under[k].cave).map(k => M.under[k].cavePick)) + "." : "No layer became a cave biome this time: raise the chance.",
+  M => M.dungeonsAllowed ? plural(M.dungeons.length, "major dungeon") + ": a " + M.size.name.toLowerCase() + " planet gets " + (M.size.dung[0] === M.size.dung[1] ? M.size.dung[0] : M.size.dung[0] + " or " + M.size.dung[1]) + ", on the wiki's figures."
+    : "No dungeons: the wiki says that " + M.type + " planets generate none.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["size", "inside"], ["size", "inside"], ["star", "inside"], ["size", "inside"], ["inside", "seed"], ["inside", "seed"], ["caves", "inside"], ["size", "inside"]];
+const CREDIT = ["Starbounder wiki", "Planets"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Numbers: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout(M) {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step](M));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    const M = draw(cv, { ...state, seed }, 0.5, false, true);
+    const label = document.createElement("span");
+    label.textContent = seed + " · " + M.size.name.toLowerCase() + (state.step >= S.PRIMARY ? " · " + M.type : "");
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const M = draw(view, state, 2, state.inside, false);
+  renderSide(M);
+  const s = state.step, z = M.size;
+  const [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const parts = [z.name + " planet, " + z.w + " blocks around and " + z.h + " tall"];
+  if (s === S.LAYERS) parts.push("layers from the top: " + M.layers.map(L => L.name + " from " + L.y0 + " to " + L.y1).join(", "));
+  if (s >= S.PRIMARY) parts.push(M.star.name + " star, " + M.type + " planet of threat tier " + M.tier + ", " + TIER_NAMES[M.tier]);
+  if (s >= S.SECONDARY) parts.push(M.majors.length > 1 ? "secondary biomes: " + M.majors.slice(1).map(m => m.name + " on " + pct(m.area / z.w * 100) + " of the surface").join(", ") : "no secondary biome");
+  if (s >= S.SUB) parts.push(M.subs.length ? "sub-biomes: " + M.subs.map(b => b.name + " in " + M.majors[b.major].name).join(", ") : "no sub-biomes");
+  if (s >= S.UNDER) parts.push("below the surface: " + ["sub", "shallow", "mid", "deep", "core"].map(k => M.layerName(k, s)).join(", "));
+  if (s >= S.DUNGEONS) parts.push(plural(M.dungeons.length, "major dungeon"));
+  view.setAttribute("aria-label", "Side view of a planet, step " + (s + 1) + ": " + title + ", seed " + state.seed + ". " + parts.join("; ") + (state.inside ? ". The lists and rolls behind the step are shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  for (const k in RANGES) $(k).value = state[k];
+  for (const k in CHOICES) $(k).value = state[k];
+  $("size").options[0].textContent = "The seed chooses (" + SIZES[M.sizeRoll].name.toLowerCase() + ")";
+  $("star").options[0].textContent = "The seed chooses (" + STARS[M.starRoll].name + ")";
+  $("cavesOut").textContent = state.caves + "%";
+  $("scrollOut").textContent = s === S.SIZE ? "from step 2" : Math.round(state.scroll / 100 * z.w) + " blocks";
+  $("scroll").disabled = s === S.SIZE;
+  $("inside").checked = state.inside;
+  $("budget").textContent = z.name + " planet · " + z.w + " × " + z.h + " blocks" + (s >= S.PRIMARY ? " · " + M.type + ", tier " + M.tier + " (" + TIER_NAMES[M.tier] + ")" : "");
+  const bits = [];
+  if (s >= S.SECONDARY) bits.push(plural(M.majors.length - 1, "secondary biome"));
+  if (s >= S.SUB) bits.push(plural(M.subs.length, "sub-biome"));
+  if (s >= S.CAVES) bits.push(plural(M.caveCount, "cave biome"));
+  if (s >= S.DUNGEONS) bits.push(plural(M.dungeons.length, "major dungeon"));
+  bits.push("decided in " + (M.ms < 10 ? M.ms.toFixed(1) : Math.round(M.ms)) + " ms");
+  $("summary").textContent = bits.join(" · ");
+  syncLayout(M);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: state.step + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["apogee", "beacon", "comet", "drift", "ember", "flare", "halo", "ion", "lander", "meridian", "nadir", "orbit", "perigee", "quasar", "rover", "sol", "tether", "umbra", "vector", "zenith"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id in CHOICES) $(id).addEventListener("change", e => { state[id] = e.target.value; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this planet"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
