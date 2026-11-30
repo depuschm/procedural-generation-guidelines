@@ -28,7 +28,7 @@ The site has grown large, so here are a few ways in. Each page links to its sour
 - **Following a family of games:** [Families of games](examples/families.md) draws which games descend from which as one tree, with what each changed in generation: Rogue's descendants, from NetHack and Angband to Brogue and Cogmind, and Elite's sequels.
 - **Beyond worlds:** [textures and sprites](specific/textures/README.md), [sound and music](specific/sound-and-music/README.md) and [procedural animation](specific/animation/README.md) are generated too, and [game rules and whole games](specific/game-design/README.md) go furthest. [Spore](examples/spore/README.md) makes any creature that players build walk, and generates its music.
 - **Reviewing a generator:** the [checklists](#checklists) turn the rules into questions, and the [AI skills](#ai-skills) let an agent apply them to your code.
-- **Want to play first:** try [a world from one function](demos/terrain-pipeline.html), [Wave Function Collapse](demos/wave-function-collapse.html), [a world where every pixel falls](demos/falling-sand.html), [legs that find their own steps](demos/procedural-walk.html), [sound from a few numbers](demos/sound-effects.html) and [new board games, judged by playing themselves](demos/board-games.html). The [demos](demos/README.md) list has all 29.
+- **Want to play first:** try [a world from one function](demos/terrain-pipeline.html), [Wave Function Collapse](demos/wave-function-collapse.html), [a world where every pixel falls](demos/falling-sand.html), [legs that find their own steps](demos/procedural-walk.html), [sound from a few numbers](demos/sound-effects.html) and [new board games, judged by playing themselves](demos/board-games.html). The [demos](demos/README.md) list has all 31.
 
 ## Structure
 
@@ -136,6 +136,7 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [Rooms that fit a hand-made graph](demos/dead-cells-rooms.html) | Fill a hand-made graph with hand-made rooms, first by trying random ones, then only those whose exits match, and place monsters from a budget |
 | [Caves from cellular automata](demos/cellular-automata.html) | Fill a grid at random, apply the 4-5 rule, break up open spaces, find the separate caves and join them, then grow a neighbouring chunk |
 | [Caves from noises with one job each](demos/karst-caves.html) | Give one noise each the job of where a cave runs, its ceiling, its floor and its tilt, add chambers and worm caves, then make the world wrap by sampling around a circle |
+| [A planet in layers](demos/starbound-layers.html) | Stack a planet's layers from space to the core, give the surface its biomes and sub-biomes, choose the underground apart from it, and count the dungeons |
 | [Points, cells and a map graph](demos/sampling-and-voronoi.html) | Compare random, jittered and Poisson-disc points, then build triangles, Voronoi cells and a graph, relax them, and raise a small island |
 | [Wave Function Collapse](demos/wave-function-collapse.html) | Watch a grid of tiles collapse cell by cell, see the constraints spread, and hit a contradiction |
 | [Plants from rewriting rules](demos/l-systems.html) | Rewrite strings, hand them to a turtle, grow the book's plants, and plant a seeded forest where no two plants are alike |

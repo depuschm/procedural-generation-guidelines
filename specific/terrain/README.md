@@ -25,6 +25,14 @@ A density function stores one value per point in space instead (per point of the
 
 </div>
 
+Side-view worlds are often built as a stack of layers. A [Starbound](../../examples/starbound/README.md) planet runs from space through the atmosphere, the surface and three underground layers to the core. Each layer has its own biomes, and on most planets the underground layers are chosen apart from the surface biomes, so a few biomes and layers make many different planets.
+
+<div class="demo" data-demo="starbound-layers" data-step="6" data-steps="2-7" markdown>
+
+[Interactive demo: a planet in layers, steps 2 to 7](../../demos/starbound-layers.html#step=6&steps=2-7)
+
+</div>
+
 Large or infinite worlds are generated in chunks, such as Minecraft's columns of 16×16 blocks. A function of world position gives the same value on both sides of a chunk border, so seams appear only where something is local to a chunk: noise sampled in chunk coordinates, a pass that reads or writes across the border, or meshes of neighbouring chunks built at different levels of detail ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation), [Lengyel, Transvoxel](https://transvoxel.org/)).
 
 Real landscapes are shaped by water. Particle-based hydraulic erosion drops many droplets on a heightmap; each slides downhill, exchanges sediment with the ground and slowly evaporates. Nick McDonald's implementation needs about 200,000 particles for a good result, which took 10 to 20 seconds. Because each droplet's path depends on the terrain around it, erosion is an explicit pass, not something a point function can compute ([McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/)).

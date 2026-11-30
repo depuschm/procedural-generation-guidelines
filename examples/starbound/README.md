@@ -60,7 +60,15 @@ The steps in the order the game runs them, for version 1.4. Steps 2 and 3, and t
 
 The rooms-with-exits idea of steps 10 and 11 is the same one that the [Spelunky-style demo](../../demos/spelunky-rooms.html) shows on a small grid, and the [quest demo](../../demos/quest-generator.html) expands a character's motivation into steps, as step 14 does, though with a grammar rather than a planner.
 
-The demo below rebuilds the karst caves of step 8 with its own noise and settings, because the post gives no numbers, on a small world that wraps around.
+The first demo below builds a planet's layers and biomes, steps 3 to 6 and 9, with the wiki's numbers where it gives them and equal chances where it doesn't.
+
+<div class="demo" data-demo="starbound-layers" data-step="8" data-steps="1-8" markdown>
+
+[Interactive demo: a planet in layers, steps 1 to 8](../../demos/starbound-layers.html#step=8&steps=1-8)
+
+</div>
+
+The second demo rebuilds the karst caves of step 8 with its own noise and settings, because the post gives no numbers, on a small world that wraps around.
 
 <div class="demo" data-demo="karst-caves" data-step="9" data-steps="1-9" markdown>
 
