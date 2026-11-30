@@ -49,6 +49,18 @@ For parked pages:
 
 Never update a `verified` date without reading the page.
 
+## Working through the re-check list with Firecrawl
+
+[docs/link-recheck.md](../../../docs/link-recheck.md) holds more than a thousand links, and Firecrawl's credits come as a daily allowance of about 80 scrapes, which resets at about 16:23 UTC. So the list is worked through a day at a time:
+
+1. Make the day's batches: `python3 scripts/recheck.py batches <temporary folder> --count 3`. It writes up to three batch files of 30 links, in priority order, and leaves out Reddit and the rows that Firecrawl has already tried.
+2. Give each batch to a subagent (a general-purpose one, not Fable) with [firecrawl-agent.md](firecrawl-agent.md) as its brief, the batch file and a result file in the same folder. Start them together; each stops when the credits run out.
+3. Apply the results: `python3 scripts/recheck.py apply <date> <result files>`. Links that hold get the date and leave the list; the others get a note and are printed.
+4. Fix what was printed, as in section 2: reword a `wrong` citation to what the page says, move an `ok-redirect` link to its new address, look for a new address for a `gone` page. Then list the fixed links in a result file of your own with the verdict `ok`, and apply it too. `partial` and `blocked` rows keep their note for a person to read another way.
+5. Run the checks in section 3, then commit and push.
+
+Reddit: Firecrawl's scrape refuses reddit.com. Read a post with the Alexandria provider `scrapecreators`, capability `reddit/post-comments`, and a subreddit with `reddit/subreddit-posts`.
+
 ## 3. Finish
 
 ```bash
