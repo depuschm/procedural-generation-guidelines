@@ -78,6 +78,19 @@ The developer's own summary of these steps is shorter: shape the terrain as ston
 | Can tools use it? | Seed maps compute biomes and structure positions from the seed and version alone, without running the game | Analysis | [Chunkbase, Seed Map](https://www.chunkbase.com/apps/seed-map), [Cubiomes](https://github.com/Cubitect/cubiomes) |
 | Can it be recovered? | Yes: because the seed determines structure positions, a mod can work out the seed from structures it sees in play | Analysis | [SeedcrackerX](https://github.com/19MisterX98/SeedcrackerX) |
 
+## Minecraft's family
+
+Games whose developers say they took something from Minecraft's generator, with what each changed. The table is generated from [lineage.csv](../lineage.csv), and [Families of games](../families.md) shows it with the other families as one tree.
+
+<!-- lineage:minecraft -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Minecraft | 2009 | — | The first of this family: an infinite world of blocks generated on demand, chunk by chunk, with terrain as a function of position and caves, ores and structures added in later passes | Developer; Wiki | [Kniberg, Reinventing Minecraft world generation](https://www.youtube.com/watch?v=ob3VwY4JyzE), [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation) |
+| [Deep Rock Galactic](../deep-rock-galactic/README.md) | 2018 | Minecraft (influence) | Its lead programmer had the idea while exploring Minecraft's caves, and the first prototype copied Minecraft's block-based generation. The blocks gave way to caves carved from hand-made room templates of spheres, half spheres and planes, roughened with noise and joined by tunnels, and only the caves a mission needs are generated | Developer | [Game Rant, interview (2021)](https://gamerant.com/deep-rock-galactic-interview-ghost-ship-history-player-growth-3-million/), [PCGamesN, Making it in Unreal (2018)](https://www.pcgamesn.com/deep-rock-galactic/deep-rock-galactic-unreal-engine-4), [Ghost Ship, Cave generation (2024)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/4593196713081471259) |
+
+<!-- /lineage:minecraft -->
+
 ## Versions
 
 The main turning points. [History](history.md) lists them in detail.

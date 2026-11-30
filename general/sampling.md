@@ -110,6 +110,7 @@ Infinite worlds need point sets that can be built one region at a time. Bridson'
 | [Caves of Qud](../examples/caves-of-qud/README.md) | Splits a village's map into areas by dropping seed points and giving each cell to the closest one, then places plots, buildings and paths in those areas (Developer, 2025) | [Software Engineering Daily, Caves of Qud with Brian Bucklew](https://softwareengineeringdaily.com/wp-content/uploads/2025/01/SED1801-Caves-of-Qud.txt) |
 | [Spore](../examples/spore/README.md) | Places objects with an incremental Halton sequence, which fills in between earlier points without storing them, and thins them with a density map by rejection (Developer, 2007) | [Willmott, Fast Object Distribution](https://www.cs.cmu.edu/~ajw/s2007/0312-ObjectDistribution.pdf) |
 | [Elite](../examples/elite/README.md) | Places systems at uniformly random positions read from seed bytes, which leaves clusters and gaps: in galaxy 7, about 30 systems form an island that the 7-light-year jump can't reach (Analysis, Wiki) | [Moxon, Generating system data](https://elite.bbcelite.com/deep_dives/generating_system_data.html), [Elite Wiki, Geography](https://wiki.alioth.net/index.php/Geography) |
+| [FTL](../examples/ftl/README.md) | A sector's beacons lie on a grid of 6 × 4 cells, each with an 80% chance of a beacon at a random spot inside it, linked to their neighbours within a set distance (Wiki) | [FTL Wiki, Sectors](https://ftl.fandom.com/wiki/Sectors) |
 
 ## Tutorials and further reading
 

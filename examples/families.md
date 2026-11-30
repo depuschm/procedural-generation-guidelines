@@ -48,7 +48,13 @@ flowchart LR
   end
   subgraph f_spelunky ["Spelunky's family"]
     g_spelunky["Spelunky<br/>2008"]
+    g_ftl["FTL: Faster Than Light<br/>2012"]
     g_dead_cells["Dead Cells<br/>2017"]
+    g_slay_the_spire["Slay the Spire<br/>2017"]
+  end
+  subgraph f_minecraft ["Minecraft's family"]
+    g_minecraft["Minecraft<br/>2009"]
+    g_deep_rock_galactic["Deep Rock Galactic<br/>2018"]
   end
   g_rogue -->|based on| g_hack
   g_rogue -->|based on| g_moria
@@ -65,16 +71,19 @@ flowchart LR
   g_rogue -->|rewrite| g_brogue
   g_angband -->|version| g_angband_3_3
   g_borderlands -->|sequel| g_borderlands_2
+  g_spelunky -->|influence| g_ftl
   g_dwarf_fortress -->|influence| g_rimworld
   g_frontier_first_encounters -->|sequel| g_elite_dangerous
   g_dungeonmaker -->|influence| g_cogmind
   g_spelunky -->|influence| g_dead_cells
+  g_ftl -->|influence| g_slay_the_spire
+  g_minecraft -->|influence| g_deep_rock_galactic
   g_borderlands_2 -->|sequel| g_borderlands_3
   g_angband_3_3 -->|version| g_angband_4_2
   g_brogue -->|continuation| g_brogue_ce
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4 page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic page
 ```
 
 <!-- /lineage-tree -->
@@ -89,6 +98,7 @@ flowchart LR
 | Elite's family | 5 | 1984 to 2014 | [Elite's family](elite/README.md#elites-family) |
 | Diablo's family | 5 | 1996 to 2025 | [Diablo's family](diablo/README.md#diablos-family) |
 | Dwarf Fortress's family | 2 | 2006 to 2013 | [Dwarf Fortress's family](dwarf-fortress/README.md#dwarf-fortresss-family) |
-| Spelunky's family | 2 | 2008 to 2017 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
+| Spelunky's family | 4 | 2008 to 2017 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
+| Minecraft's family | 2 | 2009 to 2018 | [Minecraft's family](minecraft/README.md#minecrafts-family) |
 
 <!-- /lineage-families -->

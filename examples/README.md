@@ -25,6 +25,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Enter the Gungeon](enter-the-gungeon/README.md) (bullet hell, roguelite): hand-made flows of rooms varied by rules, filled with hand-made rooms and laid out loops first.
 - [Dead Cells](dead-cells/README.md) (roguelike, Metroidvania): a hand-made island of biomes, each with a hand-made graph of its rooms that the generator fills with hand-made rooms whose exits match, then enemies from a budget.
 - [Slay the Spire](slay-the-spire/README.md) (roguelike deck-building): act maps from six walks up a grid, room types dealt from a shuffled list, card rarity that catches up after bad luck, and seeds that players share.
+- [FTL: Faster Than Light](ftl/README.md) (strategy, roguelike): sectors of beacons on a jittered grid, hand-written text events dealt out by quotas from data files, stores and ships by sector, and a rebel fleet that sweeps across each map.
 
 ### Action RPGs and dungeon crawlers
 
@@ -32,6 +33,10 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Borderlands](borderlands/README.md) (action role-playing, first-person shooter): guns built from weighted parts for each slot, by manufacturer, rarity and level, with names from their parts, from 2009 to Borderlands 4.
 - [Realm of the Mad God](realm-of-the-mad-god/README.md) (MMORPG, bullet hell, roguelike): island maps from Voronoi polygons, and the line of map generators that followed them.
 - [Cube World](cube-world/README.md) (action RPG): voxel worlds of regions and zones, pieced together from the developer's posts and reverse engineering, with what isn't documented.
+
+### Shooters
+
+- [Deep Rock Galactic](deep-rock-galactic/README.md) (cooperative first-person shooter): caves carved from hand-made room templates of spheres and planes, roughened by each biome's noise, in destructible terrain, with enemy pools chosen per mission and waves on timers.
 
 ### Sandbox and survival
 

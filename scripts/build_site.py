@@ -94,6 +94,8 @@ NAV_ICONS = {
     "dead-cells": "lucide/flask-round",
     "rimworld": "lucide/tent",
     "borderlands": "lucide/target",
+    "ftl": "lucide/rocket",
+    "deep-rock-galactic": "lucide/drill",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",
