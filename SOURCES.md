@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-862 sources.
+889 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -224,7 +224,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Inigo Quilez, Bandlimiting](https://iquilezles.org/articles/bandlimiting/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Inigo Quilez, home page](https://iquilezles.org/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Inigo Quilez, Texture repetition](https://iquilezles.org/articles/texturerepetition/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
-| 7 | [Jakobsson and Therrien, The Rain World Animation Process (GDC 2016, video)](https://www.youtube.com/watch?v=sVntwsrjNe4) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
+| 7 | [Jakobsson and Therrien, The Rain World Animation Process (GDC 2016, video)](https://www.youtube.com/watch?v=sVntwsrjNe4) | [examples/rain-world](examples/rain-world/README.md), [specific/animation](specific/animation/README.md) | 2026-11-30 |
+| 7 | [Jakobsson, devlog, 24 July 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/034#660) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 7 | [Jakobsson, devlog, 5 January 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/075#1490) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 7 | [Jakobsson, devlog, April 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/057#1136) | [examples/rain-world](examples/rain-world/README.md), [general/simulation](general/simulation.md) | 2026-12-01 |
+| 7 | [Jakobsson, devlog, April 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/058#1153) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 7 | [Jakobsson, devlog, April 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/081#1612) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 7 | [Jakobsson, devlog, September 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/037#738) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 7 | [Jamis Buck, Maze Generation: Algorithm Recap](https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap) | [general/agents](general/agents.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Jarulf's Guide to Diablo and Hellfire (v1.63, web edition for freeablo)](https://wheybags.gitlab.io/jarulfs-guide/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 7 | [Jarulf's Guide to Diablo and Hellfire: Item creation in dungeon](https://wheybags.gitlab.io/jarulfs-guide/#item-creation-in-dungeon) | [examples/diablo](examples/diablo/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
@@ -306,6 +312,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Python documentation, random: Notes on reproducibility](https://docs.python.org/3/library/random.html#notes-on-reproducibility) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [PyTorch documentation, Reproducibility](https://docs.pytorch.org/docs/stable/notes/randomness.html) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Quilez, Smooth minimum](https://iquilezles.org/articles/smin/) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
+| 7 | [Rain World devlog archive](https://candlesign.github.io/Rain-World-Devlog/Full%20devlog) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 7 | [Red Blob Games, 2D Point Sets (jittered grid vs Poisson disc)](https://www.redblobgames.com/x/1830-jittered-grid/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 7 | [Red Blob Games, Breadth First Search: multiple start points](https://www.redblobgames.com/pathfinding/distance-to-any/) | [general/constraint-solving](general/constraint-solving.md), [specific/cities](specific/cities/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 7 | [Red Blob Games, Making maps with noise functions: Demo](https://www.redblobgames.com/maps/terrain-from-noise/#demo) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -476,6 +483,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Compton et al., Creating Spherical Worlds (slides)](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [Condor, original Diablo pitch document (1994, published by David Brevik 2016)](https://www.graybeardgames.com/download/diablo_pitch.pdf) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part II (authors' manuscript)](https://research.gold.ac.uk/id/eprint/18949/1/COM-Cook2016b.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 6 | [Couture, Rain World: Downpour](https://www.gamedeveloper.com/design/channeling-the-calm-and-the-co-op-in-rain-world-downpour) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [cppreference, std::philox_engine](https://en.cppreference.com/cpp/numeric/random/philox_engine) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 6 | [Craddock, Procedural Dungeons of Doom: The Making of Rogue, chapter 3 (Episodic Content, 2016)](https://episodiccontentmag.com/2016/06/17/rogue_chapter3/) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Cubiomes Viewer](https://github.com/Cubitect/cubiomes-viewer) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
@@ -583,13 +591,24 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hello Games, Update 1.03 (2016)](https://www.nomanssky.com/2016/08/update-1-03/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Worlds Part I Update (5.0)](https://www.nomanssky.com/worlds-part-i-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Ian Parberry, Procedural Sokoban Level Generation (project page)](https://ianparberry.com/research/sokoban/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
-| 6 | [Iassenev, S.T.A.L.K.E.R. interview](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 6 | [Iassenev, S.T.A.L.K.E.R. interview](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) | [examples/rain-world](examples/rain-world/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [Inigo Quilez, Gradient noise derivatives](https://iquilezles.org/articles/gradientnoise/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Inigo Quilez, I painted a Landscape with Mathematics (video)](https://www.youtube.com/watch?v=BFld4EBO2RE) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 6 | [Inigo Quilez, Palettes](https://iquilezles.org/articles/palettes/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Inigo Quilez, Simple two joint IK](https://iquilezles.org/articles/simpleik/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Inigo Quilez, Value noise derivatives](https://iquilezles.org/articles/morenoise/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [insta, Snapshot testing for Rust](https://insta.rs/docs/) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 6 | [Jakobsson, devlog, 11 April 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/056#1112) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Jakobsson, devlog, 20 March 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/080#1595) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Jakobsson, devlog, 23 November 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/043#855) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Jakobsson, devlog, 30 July 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/034#669) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Jakobsson, devlog, 7 October 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/071#1406) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Jakobsson, devlog, April 2012](https://candlesign.github.io/Rain-World-Devlog/Pages/003#45) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Jakobsson, devlog, March 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/026#515) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Jakobsson, devlog, March 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/080#1596) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Jakobsson, devlog, November 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/044#863) | [examples/rain-world](examples/rain-world/README.md), [general/randomness](general/randomness.md) | 2026-12-01 |
+| 6 | [Jakobsson, devlog, October 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/039#777) | [examples/rain-world](examples/rain-world/README.md), [general/simulation](general/simulation.md) | 2026-12-01 |
+| 6 | [Jakobsson, devlog, October 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/040#793) | [examples/rain-world](examples/rain-world/README.md), [general/randomness](general/randomness.md) | 2026-12-01 |
 | 6 | [Jamis Buck, Maze Generation: Aldous-Broder algorithm](https://weblog.jamisbuck.org/2011/1/17/maze-generation-aldous-broder-algorithm) | [general/agents](general/agents.md) | 2026-11-28 |
 | 6 | [Jamis Buck, Maze Generation: Growing Tree algorithm](https://weblog.jamisbuck.org/2011/1/27/maze-generation-growing-tree-algorithm) | [general/agents](general/agents.md) | 2026-11-28 |
 | 6 | [Jamis Buck, Maze Generation: Kruskal's Algorithm](https://weblog.jamisbuck.org/2011/1/3/maze-generation-kruskal-s-algorithm) | [general/agents](general/agents.md) | 2026-11-28 |
@@ -765,12 +784,18 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Peters, Free blue noise textures (2016)](https://momentsingraphics.de/BlueNoise.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Polygon, Dwarf Fortress will crush your CPU because creating history is hard (2014)](https://www.polygon.com/2014/7/23/5926447/dwarf-fortress-will-crush-your-cpu-because-creating-history-is-hard/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/showcase](general/showcase.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-28 |
 | 6 | [Potassco, clingo](https://potassco.org/clingo/) | [general/constraint-solving](general/constraint-solving.md), [specific/game-design](specific/game-design/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
-| 6 | [Priestman, Rain World](https://www.gamedeveloper.com/design/crafting-the-complex-chaotic-ecosystem-of-i-rain-world-i-) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 6 | [Priestman, Rain World](https://www.gamedeveloper.com/design/crafting-the-complex-chaotic-ecosystem-of-i-rain-world-i-) | [examples/rain-world](examples/rain-world/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [PROCJAM](https://www.procjam.com/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [PROCJAM, Procedural Generation Tutorials](https://www.procjam.com/tutorials/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Publish 46](https://uo.com/wiki/ultima-online-wiki/technical/previous-publishes/2007-2/publish-46-9th-august/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 6 | [Pure Data (Pd Community Site)](https://puredata.info/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Quillfeldt, Interview: Hello Games' audio director on the sound and music of No Man's Sky (Laced Records, 2016)](https://www.lacedrecords.com/blogs/blog/interview-hello-games-audio-director-on-the-sound-and-music-of-no-man-s-sky) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 6 | [Rain World Modding Wiki, World File Format](https://rainworldmodding.miraheze.org/wiki/World_File_Format) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Rain World Wiki, Behavior/Personality](https://rainworld.miraheze.org/wiki/Behavior/Personality) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Rain World Wiki, Cycle](https://rainworld.miraheze.org/wiki/Cycle) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Rain World Wiki, Lineage System](https://rainworld.miraheze.org/wiki/Lineage_System) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Rain World Wiki, Lizards](https://rainworld.miraheze.org/wiki/Lizards) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Rain World: Surviving in a Living Ecosystem](https://blog.playstation.com/2017/01/16/rain-world-surviving-in-a-living-ecosystem/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Re-Logic, Terraria 1.4.5: Bigger & Boulder - Available Now!](https://forums.terraria.org/index.php?threads/terraria-1-4-5-bigger-boulder-available-now.145773/) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [Red Blob Games, 2D Point Sets: Evaluation](https://www.redblobgames.com/x/1830-jittered-grid/#evaluation) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Red Blob Games, 2D Point Sets: Jittered Grid](https://www.redblobgames.com/x/1830-jittered-grid/#jittered-grid) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -862,6 +887,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [The Coding Train, The Nature of Code (video track)](https://thecodingtrain.com/tracks/the-nature-of-code-2) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [The Making Of... Left 4 Dead](https://www.gamesradar.com/making-left-4-dead/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [The Rise of POMG, Part 2: Multima](https://www.filfre.net/2024/02/the-rise-of-pomg-part-2-multima/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
+| 6 | [Therrien, devlog, August 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/085#1685) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [tModLoader docs, ModSystem class reference](https://docs.tmodloader.net/docs/stable/class_mod_system.html) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [tModLoader wiki, Vanilla World Generation Steps](https://github.com/tModLoader/tModLoader/wiki/Vanilla-World-Generation-Steps) | [examples/terraria](examples/terraria/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 6 | [tModLoader wiki, World Generation](https://github.com/tModLoader/tModLoader/wiki/World-Generation) | [examples/terraria](examples/terraria/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
@@ -879,7 +905,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Unity Animation Rigging 1.2, Chain IK](https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.2/manual/constraints/ChainIKConstraint.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Unity Animation Rigging 1.2, Two Bone IK](https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.2/manual/constraints/TwoBoneIKConstraint.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Unity Mathematics 1.3, Random struct](https://docs.unity3d.com/Packages/com.unity.mathematics@1.3/api/Unity.Mathematics.Random.html) | [general/randomness](general/randomness.md) | 2026-11-28 |
-| 6 | [Unity, Exploring procedural design in Rain World: The Watcher (2025)](https://unity.com/blog/exploring-procedural-design-rain-world) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 6 | [Unity, Exploring procedural design in Rain World: The Watcher (2025)](https://unity.com/blog/exploring-procedural-design-rain-world) | [examples/rain-world](examples/rain-world/README.md), [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Unity, Systems-driven design in Caves of Qud (interview transcript, June 2025)](https://unity.com/resources/systems-driven-design-in-caves-of-qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [uo.com, Champion Spawns](https://uo.com/wiki/ultima-online-wiki/combat/champion-spawns/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 6 | [uo.com, Mining](https://uo.com/wiki/ultima-online-wiki/skills/mining/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
@@ -887,6 +913,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Valevski et al., Diffusion Models Are Real-Time Game Engines (GameNGen, 2024)](https://arxiv.org/abs/2408.14837) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Valve, All I want for Christmas is an SDK](https://www.l4d.com/blog/post.php?id=3286) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [Valve, Steam Leaderboards (Steamworks documentation)](https://partner.steamgames.com/doc/features/leaderboards) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
+| 6 | [Videocult, UPDATE: Rain World 1.5](https://steamcommunity.com/games/312520/announcements/detail/1482112225747905423) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Walker, Lessons from the original Rogue (rec.games.roguelike.development, 2009)](https://groups.google.com/g/rec.games.roguelike.development/c/xEICB75s6iE) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [Watabou, Medieval Fantasy City Generator](https://watabou.github.io/city-generator/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Watabou, One Page Dungeon Generator](https://watabou.github.io/one-page-dungeon/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -906,7 +933,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-900 sources.
+918 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1010,6 +1037,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ColePowered Games, Shadows of Doubt V 38.06 Patch Notes (Steam, 2024)](https://store.steampowered.com/news/app/986130/view/5963413728352914080) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Cook, A Vision for Continuous Automated Game Design (2017)](https://cdn.aaai.org/ojs/12967/12967-52-16484-1-2-20201228.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Cook, Puck: A Slow and Personal Automated Game Designer (AIIDE 2022, abstract page)](https://ojs.aaai.org/index.php/AIIDE/article/view/21968) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 5 | [Couture, Road to the IGF](https://www.gamedeveloper.com/business/road-to-the-igf-videocult-s-i-rain-world-i-) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Craig Pearson, Interview: Subset Games Talk FTL (Rock Paper Shotgun, 2012)](https://www.rockpapershotgun.com/interview-subset-games-talk-ftl) | [examples/ftl](examples/ftl/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-11-30 |
 | 5 | [Crawl wiki, Dungeon (written for 0.31)](https://crawl.chaosforge.org/Dungeon) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 5 | [Crawl wiki, Portal (written for 0.33)](https://crawl.chaosforge.org/Portal) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
@@ -1086,7 +1114,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [FTL Wiki, FTL: Advanced Edition](https://ftl.fandom.com/wiki/FTL:_Advanced_Edition) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, Random Events](https://ftl.fandom.com/wiki/Random_Events) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, RNG](https://ftl.fandom.com/wiki/RNG) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
-| 5 | [Game Developer, Video: Animating Rain World and its many squishy, stretchy creatures (2017)](https://www.gamedeveloper.com/art/video-animating-i-rain-world-i-and-its-many-squishy-stretchy-creatures) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 5 | [Game Developer, Video: Animating Rain World and its many squishy, stretchy creatures (2017)](https://www.gamedeveloper.com/art/video-animating-i-rain-world-i-and-its-many-squishy-stretchy-creatures) | [examples/rain-world](examples/rain-world/README.md), [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Game Developer, Video: How abstraction gave Proteus its voice (Ed Key, GDC Europe 2012)](https://www.gamedeveloper.com/design/video-how-abstraction-gave-i-proteus-i-its-voice) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [GameSkinny, interview with Tynan Sylvester (2013)](https://www.gameskinny.com/news/bioshock-infinite-dev-talks-about-his-kickstarter-rimworld-in-this-exclusive-interview/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [GameSpy (Kosak), The Beat Goes On: Dynamic Music in Spore (2008, copy)](https://moredarkthanshark.org/eno_int_gspy-feb08.html) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
@@ -1119,6 +1147,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Henrik Glass, erodr (GitHub)](https://github.com/henrikglass/erodr) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [hvcc, Heavy Compiler Collection (GitHub)](https://github.com/Wasted-Audio/hvcc) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/cities](specific/cities/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/items](specific/items/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
+| 5 | [Jakobsson, devlog, 11 April 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/056#1113) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Jakobsson, devlog, 15 October 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/071#1416) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Jakobsson, devlog, 25 January 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/077#1538) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Jakobsson, devlog, 8 October 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/039#770) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Jakobsson, devlog, August 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/035#693) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Jakobsson, devlog, May 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/061#1202) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Jakobsson, devlog, October 2012](https://candlesign.github.io/Rain-World-Devlog/Pages/008#140) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Jason Grinblat, Markov by Candlelight (Roguelike Celebration 2016, video)](https://www.youtube.com/watch?v=3AjlsTtrfVY) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Jason Rochlin, Deep Rock Galactic Game Director Talks Rise From Six Founders to Three Million Players (Game Rant, 17 December 2021)](https://gamerant.com/deep-rock-galactic-interview-ghost-ship-history-player-growth-3-million/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/minecraft](examples/minecraft/README.md) | 2026-11-30 |
 | 5 | [Java SE 21 API, SplittableRandom](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SplittableRandom.html) | [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -1302,6 +1337,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [pyribs, a Python library for quality diversity optimisation](https://pyribs.org/) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [Python documentation, random.choices](https://docs.python.org/3/library/random.html#random.choices) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [r/proceduralgeneration](https://www.reddit.com/r/proceduralgeneration/) | [general/showcase](general/showcase.md) | 2026-11-29 |
+| 5 | [Rain World Modding Wiki, Level Editor](https://rainworldmodding.miraheze.org/wiki/Level_Editor) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Rain World Wiki, Behavior](https://rainworld.miraheze.org/wiki/Behavior) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Rain World Wiki, Expedition](https://rainworld.miraheze.org/wiki/Expedition) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Rain World Wiki, Remix](https://rainworld.miraheze.org/wiki/Remix) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Re-Logic, Behind the scenes of Journey's End - A Q&A with the Programmers and Artists of Terraria](https://forums.terraria.org/index.php?threads/behind-the-scenes-of-journeys-end-a-q-a-with-the-programmers-and-artists-of-terraria.102130/) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 5 | [RealmEye wiki, Maps of the Realm](https://www.realmeye.com/wiki/maps-of-the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [RealmEye wiki, The Realm](https://www.realmeye.com/wiki/the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
@@ -1381,6 +1420,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Steam, Cube World (store page)](https://store.steampowered.com/app/1128000/Cube_World/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Steam, Left 4 Dead 2](https://store.steampowered.com/app/550/Left_4_Dead_2/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [Steam, Noita (store page)](https://store.steampowered.com/app/881100/Noita/) | [examples/noita](examples/noita/README.md) | 2026-11-29 |
+| 5 | [Steam, Rain World: Downpour](https://store.steampowered.com/app/1933390/Rain_World_Downpour/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Steam, Spelunky (store page)](https://store.steampowered.com/app/239350/Spelunky/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Steam, Townscaper](https://store.steampowered.com/app/1291340/Townscaper/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [Stone Soup 0.1.1, abyss.cc (Linley Henzell, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
@@ -1415,6 +1455,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [The Laws of Online World Design](https://www.raphkoster.com/games/laws-of-online-world-design/the-laws-of-online-world-design/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [The Phrozen Keep, Levels.txt File Guide (2003, Diablo II 1.09x)](https://www.d2mods.info/forum/kb/viewarticle?a=232) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [TheOnlyZac, StarMap (Spore galaxy map)](https://github.com/TheOnlyZac/starmap) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 5 | [Therrien, devlog, February 2017](https://candlesign.github.io/Rain-World-Devlog/Pages/087#1726) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Therrien, devlog, March 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/080#1597) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Therrien, devlog, October 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/086#1700) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [TheVGLC/TheVGLC (GitHub)](https://github.com/TheVGLC/TheVGLC) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [TOGoS, Friday Facts #207 – Lua noise specification](https://factorio.com/blog/post/fff-207) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Tommy Thompson, Unexplored's Secret: 'Cyclic Dungeon Generation'](https://www.gamedeveloper.com/design/unexplored-s-secret-cyclic-dungeon-generation-) | [examples/unexplored](examples/unexplored/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
@@ -1462,6 +1505,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, NetHack](https://en.wikipedia.org/wiki/NetHack) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, No Man's Sky](https://en.wikipedia.org/wiki/No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Noita (video game)](https://en.wikipedia.org/wiki/Noita_%28video_game%29) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
+| 5 | [Wikipedia, Rain World](https://en.wikipedia.org/wiki/Rain_World) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Realm of the Mad God](https://en.wikipedia.org/wiki/Realm_of_the_Mad_God) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, RimWorld](https://en.wikipedia.org/wiki/RimWorld) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Rogue (video game)](https://en.wikipedia.org/wiki/Rogue_%28video_game%29) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -1687,6 +1731,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, Spelunky custom seed utility lets you generate and repeat your own set of levels (2014)](https://www.pcgamer.com/spelunky-custom-seed-utility-lets-you-generate-and-repeat-your-own-set-of-levels/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [PC Gamer, Starbound: an ambitious 2D sandbox game set in a procedurally generated infinite universe (2013)](https://www.pcgamer.com/starbound-an-ambitious-2d-sandbox-game-set-in-a-procedurallygenerated-infinite-universe/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [PCG Workshop, call for papers (held with FDG)](https://www.pcgworkshop.com/cfp.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 4 | [Priestman, Waypoint](https://www.vice.com/en/article/rain-world-is-like-stalker-but-a-platformer-and-youre-a-rodent/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 4 | [Puck on itch.io](https://gamesbypuck.itch.io/puck) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Raw Fury, Patch notes v. 1.2.0](https://steamcommunity.com/games/1291340/announcements/detail/3681176566165200444) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Raw Fury, Patch notes v.1.20](https://steamcommunity.com/games/1291340/announcements/detail/3668793570632610486) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |

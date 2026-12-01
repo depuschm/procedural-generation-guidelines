@@ -124,6 +124,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Terraria](examples/terraria/README.md) | A finite side-view world built by a long, ordered list of generation passes |
 |  | [Starbound](examples/starbound/README.md) | Wrapping side-view planets addressed by coordinates, caves from noise, hand-made dungeon parts and planned quests |
 |  | [No Man's Sky](examples/no-mans-sky/README.md) | A universe from one seed, planets generated on demand, and how updates regenerated it |
+|  | [Rain World](examples/rain-world/README.md) | Creatures that live on out of the player's sight, simulated in full on the screen and coarsely elsewhere, each built from one number |
 | Simulation | [Dwarf Fortress](examples/dwarf-fortress/README.md) | A world from fields, erosion and rivers, then centuries of simulated history |
 |  | [RimWorld](examples/rimworld/README.md) | AI storytellers that deal out events from the colony's state, and a generated planet of hexagonal tiles |
 |  | [Spore](examples/spore/README.md) | Creatures that walk with any body players build, planets and a galaxy, and procedural music |
