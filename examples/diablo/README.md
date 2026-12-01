@@ -57,6 +57,14 @@ These steps describe Diablo 1.09 in the order the game runs them: first the seed
 
 So, in Diablo 1.09, the town, the four stages and their order, the quest set pieces, the minisets and the lists of base items, affixes and uniques are hand-made. The plan of every level, its tiles, its decoration and its monster types, which quests appear in single player, and every item change with the game's seed.
 
+The [loot demo](../../demos/loot-tables.html) shows steps 15 to 17 in the style of Diablo II, which keeps Diablo's item level and affixes and adds weighted drop tables and rare items: the item level from the monster, the rarity roll, and affixes filtered by item level.
+
+<div class="demo" data-demo="loot-tables" data-step="4" data-steps="1-9" markdown>
+
+[Interactive demo: loot from drop tables and affixes, steps 1 to 9](../../demos/loot-tables.html#step=4&steps=1-9)
+
+</div>
+
 ## Diablo's family
 
 Diablo descends from the roguelikes: Brevik says it was largely modelled on Angband, in [Rogue's family](../rogue/README.md#rogues-descendants). Its random loot was later taken up by Borderlands. The table lists these links with what each game changed in generation; it is generated from [lineage.csv](../lineage.csv), and [Families of games](../families.md) shows it with the other families as one tree.

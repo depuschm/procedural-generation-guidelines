@@ -35,6 +35,12 @@ A note on evidence: Grinding Gear Games has described its generators in developm
 
 The steps for an item that a monster drops, then for areas, maps and monsters, in Path of Exile 3.30 unless a row says otherwise. The [loot demo](../../demos/loot-tables.html) shows the same kind of generator in the style of Diablo II: an item level from the monster, a rarity roll, and affixes filtered by item level with at most one from each group.
 
+<div class="demo" data-demo="loot-tables" data-step="6" data-steps="3-8" markdown>
+
+[Interactive demo: loot from drop tables and affixes, steps 3 to 8](../../demos/loot-tables.html#step=6&steps=3-8)
+
+</div>
+
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
 | 1 | When a monster or chest drops an item, the game first rolls its rarity, from the monster's Item Rarity: the wiki says it tries Unique first, then Rare, then Magic, and otherwise the item is Normal. Before 3.30 it then picked a drop pool, such as weapons, rings, scrolls, skill gems or currency, whatever the rarity was. Since 3.30 the rarity limits the pools: scrolls come only from a Normal roll, "magic currency" such as Orbs of Transmutation only from a Magic roll, and "rare currency" such as Chaos Orbs and Divine Orbs only from a Rare roll. So a monster with more Item Rarity now drops better currency, not only more magic and rare items | [Rarity first, then the pool](../../specific/items/README.md#drop-tables-and-pools) | Developer, Wiki | [Patch notes 3.30.0](https://www.pathofexile.com/forum/view-thread/4013680), [PoEDB community wiki, Rarity](https://poedb.tw/us/Rarity) |

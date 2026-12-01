@@ -64,6 +64,14 @@ The developer's own summary of these steps is shorter: shape the terrain as ston
 
 [Terrain since 1.18](terrain.md) describes step 5 in detail, and [Biomes, features and structures](structures.md) describes steps 2 to 4 and 6.
 
+The demo below builds step 5 on noises of its own: climate noises, splines to a height offset and a factor, a 3D density, caves, aquifers and biomes, from above and in a side view.
+
+<div class="demo" data-demo="minecraft-overworld" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: the overworld from density functions, steps 1 to 8](../../demos/minecraft-overworld.html#step=5&steps=1-8)
+
+</div>
+
 ### Seeds
 
 | Question | Answer (Java Edition 26.3 unless stated) | Evidence | Source |

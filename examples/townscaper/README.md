@@ -49,6 +49,18 @@ The steps in the order the game runs them, for version 1.0 and later. Steps 1 to
 
 The [organic grid demo](../../demos/townscaper-grid.html#step=7&steps=1-8) rebuilds steps 1 to 3 after Boris the Brave's tutorial; its last step puts a simple town on the grid with noise and doesn't use a solver. The [Wave Function Collapse demo](../../demos/wave-function-collapse.html#step=4) shows how a solver chooses a tile for a cell, at random by weight, which is the choice Townscaper replaces with a fixed priority.
 
+<div class="demo" data-demo="townscaper-grid" data-step="5" data-steps="1-5" markdown>
+
+[Interactive demo: an organic grid of quads, steps 1 to 5](../../demos/townscaper-grid.html#step=5&steps=1-5)
+
+</div>
+
+<div class="demo" data-demo="wave-function-collapse" data-step="4" data-steps="3-6" markdown>
+
+[Interactive demo: Wave Function Collapse, steps 3 to 6](../../demos/wave-function-collapse.html#step=4&steps=3-6)
+
+</div>
+
 ### Patterns added over time
 
 Stålberg kept adding architectural patterns, before release and during early access. He wrote that "the way the rules for these patterns work is quite esoteric", so some are easy to add and others hard or impossible, and that he would let players find some of them on their own ([Stålberg, Hello World](https://steamcommunity.com/games/1291340/announcements/detail/2757842885801153630)).
