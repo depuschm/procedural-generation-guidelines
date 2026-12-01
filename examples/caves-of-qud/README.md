@@ -60,6 +60,14 @@ The steps follow the order the game runs them for a new game in version 1.0 and 
 
 So, in a game of version 1.0, the world map, the main story's places, five villages and the sixth sultan are hand-made and the same every time. The five other sultans and their lives, the regions and locations of the history, the historic sites and their relics, most villages, their quests, the ruins, lairs and caves, the creatures, the items, the names and the books change with each game. Bucklew calls the result a waveform: hand-made highs such as Joppa and Grit Gate, and generated lows between them where no two characters take the same route ([Software Engineering Daily, Bucklew (2025)](https://softwareengineeringdaily.com/wp-content/uploads/2025/01/SED1801-Caves-of-Qud.txt)).
 
+The demo below follows steps 2 to 7 and 17 with a small grammar and word lists of its own: five periods, a sultan as a few properties, events picked at random, reasons invented afterwards from the shared state, each event written as a gospel, the gospels in order as a life, the history turned into places and objects, and a toy player who finds the record one account at a time.
+
+<div class="demo" data-demo="qud-sultans" data-step="4" data-steps="1-9" markdown>
+
+[Interactive demo: lives first, reasons after, steps 1 to 9](../../demos/qud-sultans.html#step=4&steps=1-9)
+
+</div>
+
 ### Seeds and determinism
 
 | Question | Answer | Evidence | Source |
