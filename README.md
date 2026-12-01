@@ -161,6 +161,7 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [Two ways to make a texture](demos/textures.html) | Compute marble from noise, make it tile without a seam, then grow a texture pixel by pixel from an example |
 | [Sound from a few numbers](demos/sound-effects.html) | Shape a sound with a waveform, an envelope and a slide, draw sound effects from presets, then keep random notes in a scale |
 | [Quests that grow from a reason](demos/quest-generator.html) | Start from what a character needs, expand it into actions and sub-quests by rules, and read the quest out |
+| [Three storytellers, one colony](demos/rimworld-storyteller.html) | Watch three storytellers pace raids over the same colony, from threat points that grow with its wealth |
 | [Levels by search: one winner, or the best of every kind](demos/map-elites.html) | Evolve a small level, watch the search settle on one kind, then fill a map of different good levels with MAP-Elites |
 | [New names from old ones](demos/markov-names.html) | Count which letter follows which in a list of place names, then make new names letter by letter |
 | [New board games, judged by playing themselves](demos/board-games.html) | Write a game as a tree of rules, let it play itself many times, score it, and evolve better games, then play the best one |

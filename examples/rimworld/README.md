@@ -71,6 +71,14 @@ The schedules as the wiki reads them from the storytellers' data files (Wiki, 1.
 | Randy Random: "doesn't follow rules" | No phases. An event on average every 1.35 days, each with a category drawn by weight. If 13 days pass without a major threat, the next event is one. On average, a major threat every 7.1 days | Threat points times a random 0.5 to 1.5, so raids can be much weaker or stronger than Cassandra's | Wiki | [RimWorld Wiki, Randy Random](https://rimworldwiki.com/wiki/Randy_Random) |
 | Chill Callie Classic (November 2013; not among today's three) | "the same algorithm as her more uptight sister Cassandra, but at a more relaxed pace" | Not described | Developer | [Ludeon, Build 254 released](https://ludeon.com/blog/2013/11/build-254-released/) |
 
+The demo below runs the three storytellers over one toy colony, with the wiki's numbers for the storytellers, threat points and raiders; the colony and what a raid does to it are the demo's own.
+
+<div class="demo" data-demo="rimworld-storyteller" data-step="10" data-steps="1-10" markdown>
+
+[Interactive demo: three storytellers, one colony, steps 1 to 10](../../demos/rimworld-storyteller.html#step=10&steps=1-10)
+
+</div>
+
 ## Family
 
 Where RimWorld comes from, as far as sources say. The official site names three inspirations: Dwarf Fortress, and two works of fiction, Firefly and Dune, that have no generator to borrow from ([Ludeon, RimWorld official site](https://rimworldgame.com/)). No source found for this page says that a later game took RimWorld's storyteller.
