@@ -57,6 +57,14 @@ These steps describe Diablo 1.09 in the order the game runs them: first the seed
 
 So, in Diablo 1.09, the town, the four stages and their order, the quest set pieces, the minisets and the lists of base items, affixes and uniques are hand-made. The plan of every level, its tiles, its decoration and its monster types, which quests appear in single player, and every item change with the game's seed.
 
+The demo below builds a Cathedral level after steps 1, 2, 4 to 6, 10 and 11, with the game's random number generator and order of draws but tiles of its own, seen from above: the level seeds, the same level on every return, the spine, the rooms that bud off it, the check for enough floor, marching squares, the front walls, and the stairs as patches that must match. It stops before the columns, doors, theme rooms and set pieces.
+
+<div class="demo" data-demo="diablo-cathedral" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: a cathedral level from a seed, steps 1 to 8](../../demos/diablo-cathedral.html#step=4&steps=1-8)
+
+</div>
+
 The [loot demo](../../demos/loot-tables.html) shows steps 15 to 17 in the style of Diablo II, which keeps Diablo's item level and affixes and adds weighted drop tables and rare items: the item level from the monster, the rarity roll, and affixes filtered by item level.
 
 <div class="demo" data-demo="loot-tables" data-step="4" data-steps="1-9" markdown>
