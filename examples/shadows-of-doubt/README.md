@@ -53,6 +53,14 @@ The steps are grouped by what they make: the city, its people and its cases. The
 | 9 | Air ducts give the player other ways in. Each room type has a range for its number of vents: a bathroom or kitchen may have one, a lounge less likely. A vent goes in the ceiling, high on a wall or, less often, low on a wall. The generator maps the space that ducts may use, mostly between ceilings and floors but also maintenance closets and the outside of the building, and joins the vents with A* paths. Ducts already placed are weighted so that new ones don't run right beside them. Two buildings with the same floor plans get different ducts | [Least-cost paths](../../specific/cities/README.md#techniques) | Developer (2019) | [Jefferies, DevBlog 17](https://colepowered.com/shadows-of-doubt-devblog-17-ventilation-shafts/) |
 | 10 | Every room, and every street, is joined to the next by doors, which also serve as portals for deciding what to draw: the game draws only the rooms the player can see through open doors. Because nothing is known before generation, no lighting can be baked in advance. Each street has one large area light instead, and every object placed in the street, such as a red paper lantern, shifts its colour a little, to stand in for the light of the whole street | Generated portals and lights | Developer (2020, 2022) | [Jefferies, DevBlog 22](https://colepowered.com/shadows-of-doubt-devblog-22-doors-galore/), [Jefferies, DevBlog 30](https://colepowered.com/shadows-of-doubt-devblog-30-the-top-shadows-of-doubt-development-challenges-part-i/) |
 
+The demo below follows steps 4 to 10 of this table on floor plans of its own: the hallway, the room list, the ranking of every free spot, the rules for openings, rooms that take space from others, doors, and air ducts joined by A* paths. Its footer lists what the dev blog leaves open and the demo had to choose.
+
+<div class="demo" data-demo="address-rooms" data-step="9" data-steps="1-9" markdown>
+
+[Interactive demo: rooms for every address, steps 1 to 9](../../demos/address-rooms.html#step=9&steps=1-9)
+
+</div>
+
 ### The citizens
 
 | Step | What happens | Technique | Evidence | Source |
