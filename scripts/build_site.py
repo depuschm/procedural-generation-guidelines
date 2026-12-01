@@ -473,6 +473,156 @@ def score_chips(text):
     return SCORE_ITEM.sub(replace, text)
 
 
+FAMILY_TREE_JS = """// Draw the families of games (examples/families.md) as a Mermaid diagram with links: every game with
+// a page of its own opens it, and buttons show one family at a time. The build replaces the page's
+// plain diagram with the data (data-tree); the plain diagram stays as a fallback until this one is drawn.
+(function () {
+  var MERMAID = "https://unpkg.com/mermaid@12/dist/mermaid.min.js";
+  var counter = 0;
+  function theme() {
+    return document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark" : "neutral";
+  }
+  function withMermaid(done) {
+    if (window.mermaid && window.mermaid.render) return done(window.mermaid);
+    var waited = 0;
+    var timer = setInterval(function () {
+      waited += 200;
+      if (window.mermaid && window.mermaid.render) { clearInterval(timer); done(window.mermaid); }
+      else if (waited === 3000) {
+        var script = document.createElement("script");
+        script.src = MERMAID;
+        document.head.appendChild(script);
+      } else if (waited > 20000) clearInterval(timer);
+    }, 200);
+  }
+  function text(value) { return String(value).replace(/"/g, "#quot;"); }
+  function node(id) { return "g_" + id.replace(/[^a-z0-9]/g, "_"); }
+  function source(data, family) {
+    var shown = {};
+    data.games.forEach(function (game) { if (!family || game.family === family) shown[game.id] = "own"; });
+    if (family) data.games.forEach(function (game) {
+      if (shown[game.id] === "own") game.parents.forEach(function (parent) {
+        if (!shown[parent[0]]) shown[parent[0]] = "other";
+      });
+    });
+    var lines = ["flowchart LR"];
+    data.families.forEach(function (group) {
+      var members = data.games.filter(function (game) { return shown[game.id] && game.family === group.id; });
+      if (!members.length) return;
+      lines.push("  subgraph f_" + node(group.id) + ' ["' + text(group.name) + '\\'s family"]');
+      members.forEach(function (game) {
+        lines.push("    " + node(game.id) + '["' + text(game.game) + "<br/>" + game.year + '"]');
+      });
+      lines.push("  end");
+    });
+    var linked = [], others = [];
+    data.games.forEach(function (game) {
+      if (!shown[game.id]) return;
+      game.parents.forEach(function (parent) {
+        if (shown[parent[0]]) lines.push("  " + node(parent[0]) + " -->|" + text(parent[1]) + "| " + node(game.id));
+      });
+      if (game.url) {
+        lines.push("  click " + node(game.id) + ' "' + game.url + '" "' + text(game.game) + '"');
+        linked.push(node(game.id));
+      }
+      if (shown[game.id] === "other") others.push(node(game.id));
+    });
+    lines.push("  classDef page stroke-width:3px");
+    if (linked.length) lines.push("  class " + linked.join(",") + " page");
+    lines.push("  classDef other stroke-dasharray:4 3");
+    if (others.length) lines.push("  class " + others.join(",") + " other");
+    return lines.join("\\n");
+  }
+  function draw(box) {
+    withMermaid(function (mermaid) {
+      mermaid.initialize({ startOnLoad: false, securityLevel: "loose", theme: theme() });
+      var view = box.querySelector(".pgg-tree-view");
+      mermaid.render("pgg-tree-" + (++counter), source(box.treeData, box.dataset.family || "")).then(function (result) {
+        view.innerHTML = result.svg;
+        if (result.bindFunctions) result.bindFunctions(view);
+        var fallback = box.nextElementSibling;
+        if (fallback && fallback.classList.contains("pgg-tree-fallback")) fallback.hidden = true;
+      }).catch(function () { /* the plain diagram stays */ });
+    });
+  }
+  function setup(box) {
+    if (box.treeData) return;
+    box.treeData = JSON.parse(box.getAttribute("data-tree"));
+    var bar = document.createElement("div");
+    bar.className = "pgg-tree-filter";
+    var choices = [{ id: "", name: "All families" }].concat(box.treeData.families.map(function (group) {
+      return { id: group.id, name: group.name + "'s family" };
+    }));
+    choices.forEach(function (choice) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "md-button";
+      button.textContent = choice.name;
+      button.setAttribute("aria-pressed", choice.id ? "false" : "true");
+      button.addEventListener("click", function () {
+        bar.querySelectorAll("button").forEach(function (other) { other.setAttribute("aria-pressed", "false"); });
+        button.setAttribute("aria-pressed", "true");
+        box.dataset.family = choice.id;
+        draw(box);
+      });
+      bar.appendChild(button);
+    });
+    var view = document.createElement("div");
+    view.className = "pgg-tree-view";
+    box.appendChild(bar);
+    box.appendChild(view);
+    draw(box);
+  }
+  function scan() { document.querySelectorAll(".pgg-family-tree[data-tree]").forEach(setup); }
+  new MutationObserver(function () {
+    document.querySelectorAll(".pgg-family-tree").forEach(function (box) { if (box.treeData) draw(box); });
+  }).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+  if (window.document$ && window.document$.subscribe) window.document$.subscribe(scan);
+  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan);
+  else scan();
+})();
+"""
+
+FAMILY_TREE_CSS = """
+/* The families of games (examples/families.md): the buttons that choose a family, and the diagram. */
+.pgg-tree-filter { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1rem; }
+.pgg-tree-filter .md-button { font-size: .7rem; padding: .25em .9em; margin: 0; }
+.pgg-tree-filter .md-button[aria-pressed="true"] { background: var(--md-primary-fg-color); border-color: var(--md-primary-fg-color); color: var(--md-primary-bg-color); }
+.pgg-tree-view svg { max-width: 100%; height: auto; }
+"""
+
+TREE_BLOCK = re.compile(r"(<!-- lineage-tree -->\n)(.*?)(<!-- /lineage-tree -->)", re.S)
+
+
+def family_tree_data(staged):
+    """The families of games as JSON for FAMILY_TREE_JS, with links relative to the staged page."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("lineage", ROOT / "scripts" / "lineage.py")
+    lineage = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lineage)
+    rows = lineage.load()
+    here = page_url(staged).rstrip("/")
+    games = []
+    for row in rows:
+        url = None
+        if row["page"]:
+            url = os.path.relpath(page_url(Path(row["page"])).rstrip("/"), here).replace(os.sep, "/") + "/"
+        parents = [[p.strip(), row["relation"]] for p in row["parents"].split(";") if p.strip()]
+        games.append({"id": row["id"], "game": row["game"], "year": row["year"], "family": row["family"],
+                      "url": url, "parents": parents})
+    games.sort(key=lambda g: (g["year"], g["game"]))
+    families = [{"id": family, "name": name} for family, name in lineage.family_names(rows).items()]
+    return json.dumps({"families": families, "games": games}, ensure_ascii=False, separators=(",", ":"))
+
+
+def family_tree(text, staged):
+    """Put the drawing with links in front of the plain diagram, which stays as a fallback."""
+    import html
+    data = html.escape(family_tree_data(staged), quote=True)
+    return TREE_BLOCK.sub(lambda m: m.group(1) + f'\n<div class="pgg-family-tree" data-tree="{data}"></div>\n\n'
+                          + '<div class="pgg-tree-fallback" markdown="1">\n' + m.group(2) + "\n</div>\n\n" + m.group(3), text)
+
+
 def stage():
     if STAGE.exists():
         shutil.rmtree(STAGE)
@@ -493,6 +643,8 @@ def stage():
                 rule_pages[match.group(2)] = staged
             text = RULE_LINE.sub(lambda m: f'{m.group(1)}<span id="{m.group(2)}"></span>`{m.group(2)}`', text)
             text = score_chips(text)
+        if staged == Path("examples/families.md"):
+            text = family_tree(text, staged)
         texts[staged] = text
     for staged, text in texts.items():
         if staged.name == "RULES.md":
@@ -521,8 +673,9 @@ def stage():
     (assets / "scores.css").write_text(SCORES_CSS, encoding="utf-8")
     (assets / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
     (assets / "rule-links.js").write_text(RULE_LINKS_JS, encoding="utf-8")
-    (assets / "demos.css").write_text(DEMOS_CSS, encoding="utf-8")
+    (assets / "demos.css").write_text(DEMOS_CSS + FAMILY_TREE_CSS, encoding="utf-8")
     (assets / "demos.js").write_text(DEMOS_JS, encoding="utf-8")
+    (assets / "family-tree.js").write_text(FAMILY_TREE_JS, encoding="utf-8")
     for demo in demo_files():
         (STAGE / "demos").mkdir(parents=True, exist_ok=True)
         html = demo.read_text(encoding="utf-8")
@@ -661,7 +814,7 @@ def write_config():
     base = (ROOT / "zensical.toml").read_text(encoding="utf-8")
     generated = (
         'docs_dir = "site-src"\nsite_dir = "site"\nextra_css = ["assets/scores.css", "assets/demos.css"]\n'
-        'extra_javascript = ["assets/rule-links.js", "assets/demos.js"]\n' + navigation()
+        'extra_javascript = ["assets/rule-links.js", "assets/demos.js", "assets/family-tree.js"]\n' + navigation()
     )
     config = base.replace("[project]\n", "[project]\n" + generated, 1)
     snippets = f"pymdownx.snippets.base_path = [{toml_string(INCLUDES.as_posix())}]\n"

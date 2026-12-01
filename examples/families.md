@@ -6,7 +6,7 @@ All of it comes from one data file, [lineage.csv](lineage.csv), with a row per g
 
 ## The tree
 
-Each arrow points from a game to one that descends from it, and says how. A thick border marks a game with a page of its own; the others are described only in their family's table.
+Each arrow points from a game to one that descends from it, and says how. A thick border marks a game with a page of its own; the others are described only in their family's table. On the website, click a game with a thick border to open its page, and use the buttons to show one family at a time; games of other families that it descends from are then drawn with a dashed border.
 
 <!-- lineage-tree -->
 
