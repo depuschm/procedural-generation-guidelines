@@ -52,6 +52,14 @@ These steps describe the final version of the game (after A Farewell to Arms, 20
 
 So, in the final version, the order of the chambers, the flows, the rooms, the bosses and the loot are hand-made. Which flow a floor uses, how it is varied, which special rooms join it, which room fills each node, where every room lies and the quality of each chest change with every floor.
 
+The demo below follows steps 2 to 11 with four flows and 40 rooms of its own: a flow as a graph of typed rooms, nodes that become lines of rooms, rooms injected by rules with a toggle for the player's progress, a hand-made room for each node, the cut into composites, trees and loops laid out on maps of their own, and the assembly into one floor.
+
+<div class="demo" data-demo="gungeon-flows" data-step="8" data-steps="1-10" markdown>
+
+[Interactive demo: a floor from a hand-made flow, steps 1 to 10](../../demos/gungeon-flows.html#step=8&steps=1-10)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

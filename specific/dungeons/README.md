@@ -54,6 +54,12 @@ Other generators build more of the guarantees into the layout itself. [Spelunky]
 
 </div>
 
+<div class="demo" data-demo="gungeon-flows" data-step="6" data-steps="5-9" markdown>
+
+[Interactive demo: a floor from a hand-made flow, steps 5 to 9, composites, trees, loops and assembly](../../demos/gungeon-flows.html#step=6&steps=5-9)
+
+</div>
+
 [Dead Cells](../../examples/dead-cells/README.md) keeps a hand-made graph for each level and fills each node with a hand-made room whose purpose and exits fit. At first it drew random rooms until one fitted; later it looked only at rooms whose exits match, because porting the first version to the Switch proved tricky.
 
 <div class="demo" data-demo="dead-cells-rooms" data-step="4" data-steps="3-6" markdown>
