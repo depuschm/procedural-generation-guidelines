@@ -55,6 +55,14 @@ The steps in the order the game uses them. Steps 1 and 2 happen while the develo
 | 15 | Threat music. Each region has 8 to 12 layers of "threat music" that stack up as the danger grows. Each layer is drawn from a pool of tracks, so the combinations vary; the first layers are a pulse or noise, the last a melody (devlog, 2016; "9-12 tracks" in a 2018 interview) | [Sound and music](../../specific/sound-and-music/README.md) | Developer | [Therrien, devlog, August 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/085#1685), [Couture, Road to the IGF](https://www.gamedeveloper.com/business/road-to-the-igf-videocult-s-i-rain-world-i-) |
 | 16 | Expedition mode, added with Downpour, which its store page calls a "randomizer". The slugcat wakes with 2 karma in a random shelter anywhere in the world, with 1 to 5 challenges (3 by default) drawn from eleven types, such as hunting, delivering a pearl or visiting a vista, under type filters and a difficulty slider. A hidden challenge is drawn ignoring the filters. Challenges that a slugcat can't do are left out for it (current) | [Quests](../../specific/quests/README.md) | Wiki, Official data | [Rain World Wiki, Expedition](https://rainworld.miraheze.org/wiki/Expedition), [Steam, Rain World: Downpour](https://store.steampowered.com/app/1933390/Rain_World_Downpour/) |
 
+The demo below follows steps 2 to 4 and 7 to 12 in a toy region of its own: a region file, creatures seeded by their IDs, one-way relationships between kinds, the realized rooms near the player, the board-game simulation everywhere else, the time handed to rooms updated rarely, creatures leaving and arriving along their paths, the rain, and the same seed simulated in full everywhere against the mixed simulation. Its rooms, kinds and numbers are its own.
+
+<div class="demo" data-demo="rain-world-sim" data-step="9" data-steps="1-11" markdown>
+
+[Interactive demo: creatures that live on out of sight, steps 1 to 11](../../demos/rain-world-sim.html#step=9&steps=1-11)
+
+</div>
+
 ### What is made by hand and what is generated
 
 | Part | Made by hand | Generated | Source |
