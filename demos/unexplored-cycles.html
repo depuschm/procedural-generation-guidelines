@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dungeons grown from cycles: a floor from graph rules, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 600px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+
+  /* This demo's picture is wide, so the legend and the inside sit under it. */
+  .board { flex: 1 1 100%; max-width: none; }
+  .side { flex: 1 1 100%; }
+  .side .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 4px 28px; }
+  .side .cols > div { min-width: 0; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .cmore .side .cols { display: block; }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .side p { overflow-wrap: anywhere; }
+  .side code { font: .82rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--chip); border-radius: 4px; padding: 1px 4px; overflow-wrap: anywhere; }
+  .queue span.now { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Dungeons grown from cycles</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Unexplored (Ludomotion, 2017) builds each floor of its dungeon around a loop instead of a branching tree, and it does so with find-and-replace rules on a graph:
+    a rule finds a small pattern of nodes and rewrites it. This page follows that method a step at a time: a square grid of nodes that rules only mark, a loop traced on it,
+    a start and a goal that split the loop into two arcs, a major cycle type that says what the arcs are for, minor cycles pushed into the loop, placeholders such as
+    “obstacle”, “lock” and “key” that become concrete late, and the graph turned into a map of tiles. At every step the panel beside the picture shows a rule that was applied:
+    what it found and what it wrote. Unexplored has about 5000 rules and 24 major cycle types; this page has about 50 rules and six cycle types of its own, written in the style that
+    <a href="https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/">Boris the Brave's analysis of the game's rules</a> describes.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="900" height="480" role="img" aria-label="Generated dungeon floor"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this floor</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label><span class="lx">Major cycle type (from step 5)</span><span class="ls">Cycle type</span>
+      <select id="type" aria-label="Major cycle type">
+        <option value="seed">Picked by the seed</option>
+      </select>
+    </label>
+    <label><span class="lx">Theme of the floor (used from step 8)</span><span class="ls">Theme</span>
+      <select id="elem" aria-label="Theme of the floor">
+        <option value="seed">Picked by the seed</option>
+        <option value="fire">Fire</option>
+        <option value="water">Water</option>
+        <option value="chasms">Chasms</option>
+      </select>
+    </label>
+    <label><span class="lx">Size of the grid of nodes</span><span class="ls">Grid</span> <output id="sizeOut"></output>
+      <input type="range" id="size" min="5" max="6" step="1">
+    </label>
+    <label id="appLabel"><span class="lx">Rule application shown (the picture stops after it)</span><span class="ls">Rule</span> <output id="appOut"></output>
+      <input type="range" id="app" min="0" max="9" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (node numbers and marks, the order in which a player can reach each node, the cells behind the tiles)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why a loop?</strong> In a branching dungeon a key at the end of a branch means walking all the way back. A loop has two arcs between the start and the goal, so a designer can
+    use them against each other: a locked door on one and its key on the other, a quick dangerous way and a long safe one, a shortcut that opens once the player has gone round.
+    And because the pattern is two arcs, not a fixed layout, the same few cycle types give floors that play alike and look different.
+  </div>
+
+  <h2 data-full-only>Same step, twelve seeds</h2>
+  <p class="lede" data-full-only>A generator is only as good as its variety. The seed picks the loop, the cycle type and the themes (unless you fixed them above), and settles every random choice of a rule. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/" target="_blank" rel="noopener">Boris the Brave, Dungeon Generation in Unexplored</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="unexplored-cycles.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Technique: the cyclic dungeon generation of Unexplored (Ludomotion; lead developer Joris Dormans), as Boris the Brave describes it from the game's own rules in
+      <a href="https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/">Dungeon Generation in Unexplored</a> (2021): a square grid of graph nodes that are never moved or deleted, only marked;
+      a start, a goal and a large rough loop drawn by a random walk, extra nodes and a clockwise trace; a major cycle type that uses the loop's two arcs; minor cycles, longer cycles and dead ends added until the floor is big enough;
+      themes and roles set early and checked later; non-terminal symbols such as Obstacle, Lock and Key, with an edge from each key to its lock, resolved late; nodes that become caves, tunnels or rooms;
+      and the grid doubled, then expanded five times into tiles, with rooms as walled rectangles, doors of one tile and rough caves from small cellular automata.
+      How rules and recipes work is from his <a href="https://www.boristhebrave.com/2021/04/02/graph-rewriting/">Graph Rewriting for Procedural Level Generation</a> and
+      <a href="https://www.boristhebrave.com/2021/04/02/phantomgrammar-and-ludoscope/">PhantomGrammar and Ludoscope</a> (2021): a left side to find and a right side to replace it with, attributes and conditions, a random choice between right sides,
+      and rules applied to one random match or to all matches at once. Graph grammars with locks, keys and obstacles as symbols go back to Dormans'
+      <a href="https://www.pcgworkshop.com/archive/dormans2010adventures.pdf">Adventures in Level Design</a> (2010).
+      The repository's page about the game, <a href="../examples/unexplored/">Unexplored</a>, describes the whole generator in steps, with its sources; this demo covers steps 3 to 10 of it.
+      Nothing is copied from the game: every rule, name and number here is written for this page, and everything is drawn with plain shapes.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified: Unexplored has about 5000 rules in about 50 modules and 24 major cycle types, written in PhantomGrammar, which isn't public. This page has about 50 rules and six cycle types of its own, and the notation under each rule imitates the look of PhantomGrammar's rules without being that language.
+      The rules here are real find-and-replace steps on marks and edges, each applied to one random match or to all matches, but their matching is ordinary code written rule by rule, not a general graph matcher, and three conditions are computed by code where the game uses more rules: which node is next clockwise, whether a new inside node would pinch the loop, and how far a node is from the start.
+      The panel shows a rule by the nodes it matched, before and after, so the left side you see is one match, not the general pattern. The analysis says the loop is traced clockwise around the walk's nodes; here those nodes stay off the border so that the loop fits, and the start and the goal are attached to nodes outside the loop.
+      The six cycle types follow the patterns the analysis names (two alternative paths, lock and key, hidden shortcut, dangerous route, a hub locked by three keys with a guardian, and the lake), but their rules are this page's: for example, the lock and key type here locks the goal, puts the key at the far end of the longer arc and a one-way valve from there to the door.
+      The analysis sorts the patterns by which arc is long and which is short; here the two arcs are placed at random and each type uses the shorter and the longer one.
+      A lock is a mark on a node, meaning that nobody enters without the key; the sources don't say how the game stores it. Moving keys back towards the start follows the idea of Dormans and Bakkes' rules of 2011, as the repository's page reports them. The roles (monsters, traps, hazard, safe, secret), the three element themes and three space themes, what each theme switches, every monster, item and room name, and all chances are invented.
+      The floor grows to about two thirds of the grid, with at most two minor cycles, two lengthenings and three dead ends: the analysis gives no numbers, and the repository's page reports from Tommy Thompson's article only that an average floor holds a couple of embedded cycles. “The inside” plays the graph with a simple walker to show that the goal can be reached; the game keeps the same links for its “pray for help” and for debugging.
+      In the tile map, rooms grow by up to two tiles a side, caves use two passes of a neighbour-counting automaton, and lava, water or a chasm that works as a lock is drawn across its corridor.
+      Left out: the plan for the whole run and its level requests, the widths of corridors, node shuffling, hints, patrols, puzzles, set pieces and decoration inside rooms, the terrain pass, items, vegetation and smoothing, and floors with several exits.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact floor.
+      See also the sibling demos, <a href="dead-cells-rooms.html">Rooms that fit a hand-made graph</a>, <a href="l-systems.html">Plants from rewriting rules</a> and <a href="cellular-automata.html">Caves from cellular automata</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+// One stream of random numbers per stage, so that changing the cycle type or the theme leaves the loop alone.
+function stream(seed, name) {
+  const r = mulberry32(hashString(seed + "/" + name));
+  r(); r();
+  return r;
+}
+const pick = (r, list) => list[Math.floor(r() * list.length)];
+
+// ---------------------------------------------------------------------------
+// The graph: a square grid of nodes. A node is never moved or deleted; rules only change its marks
+// (t, arc, role, kind, room and the symbols in sy) and the state of the edges to its four neighbours.
+//   t:    free, in (inside the loop), rim, cycle, path, start, goal, lake
+//   edge: none (the two nodes are only neighbours), dir (traced, with a direction), open, valve (one way), secret
+//   sy:   Ob (obstacle), Lk (lock), Ky (key, with the id of its lock: its edge to the lock), Rw (reward), Gd (guardian);
+//         once a symbol is resolved it also has c, the concrete thing.
+// ---------------------------------------------------------------------------
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+const ek = (a, b) => a < b ? a + "-" + b : b + "-" + a;
+function makeGraph(N) {
+  const nodes = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) nodes.push({ i: y * N + x, x, y, t: "free", sy: [], arc: "", role: "", kind: "", room: "" });
+  return { N, nodes, edges: {}, themes: [] };
+}
+const cloneG = G => JSON.parse(JSON.stringify(G));
+const gAt = (G, x, y) => x >= 0 && y >= 0 && x < G.N && y < G.N ? y * G.N + x : -1;
+function gNb(G, i) { const n = G.nodes[i], out = []; for (let d = 0; d < 4; d++) { const j = gAt(G, n.x + DX[d], n.y + DY[d]); if (j >= 0) out.push(j); } return out; }
+const gEdge = (G, a, b) => G.edges[ek(a, b)];
+const hasSy = (n, k) => n.sy.some(s => s.k === k);
+const isUsed = n => n.t === "path" || n.t === "start" || n.t === "goal";
+// May a walker step from a to b? (locks are checked by the caller)
+function canStep(G, a, b) { const e = gEdge(G, a, b); return !!e && (e.s === "open" || e.s === "secret" || e.s === "dir" || (e.s === "valve" && e.to === b)); }
+function distFrom(G, from) {
+  const dist = new Array(G.nodes.length).fill(Infinity), queue = [from];
+  dist[from] = 0;
+  for (let q = 0; q < queue.length; q++) for (const j of gNb(G, queue[q])) if (dist[j] === Infinity && canStep(G, queue[q], j)) { dist[j] = dist[queue[q]] + 1; queue.push(j); }
+  return dist;
+}
+// A simple walker: it goes wherever it can, picks up keys, and enters a locked node once it holds all its keys.
+// A soft lock (a guard that can be beaten) doesn't stop it. Returns the order in which nodes are reached.
+function play(G) {
+  const start = G.nodes.find(n => n.t === "start"), goal = G.nodes.find(n => n.t === "goal");
+  if (!start || !goal) return null;
+  const order = new Array(G.nodes.length).fill(0), keys = {};
+  let count = 0, changed = true;
+  const reach = i => { order[i] = ++count; for (const s of G.nodes[i].sy) if (s.k === "Ky") keys[s.id] = (keys[s.id] || 0) + 1; };
+  reach(start.i);
+  const seq = [start.i];
+  while (changed) {              // breadth first; after a new key, look again at the locks that were closed
+    changed = false;
+    for (let q = 0; q < seq.length; q++) {
+      for (const j of gNb(G, seq[q])) {
+        if (order[j] || !canStep(G, seq[q], j)) continue;
+        const lock = G.nodes[j].sy.find(s => s.k === "Lk");
+        if (lock && !(lock.c && lock.c.soft) && (keys[lock.id] || 0) < (lock.n || 1)) continue;
+        reach(j); seq.push(j); changed = true;
+      }
+    }
+  }
+  const back = distFrom(G, goal.i)[start.i] < Infinity;
+  return { order, ok: order[goal.i] > 0, back, all: G.nodes.every(n => !isUsed(n) || order[n.i] > 0), reached: count };
+}
+
+// ---------------------------------------------------------------------------
+// This page's vocabulary. Unexplored has 24 major cycle types; these six are written for this page.
+// ---------------------------------------------------------------------------
+const TYPES = {
+  two:    { name: "Two paths", low: "two alternative paths", what: "both arcs lead to the goal, each with its own kind of obstacle" },
+  lock:   { name: "Lock and key", low: "a lock and its key", what: "the goal is locked, and the key lies at the far end of the longer arc" },
+  secret: { name: "Hidden shortcut", low: "a hidden shortcut", what: "the shorter arc is a secret way, and the longer arc is the way round" },
+  danger: { name: "Dangerous route", low: "a dangerous route", what: "the shorter arc is quick and dangerous, and the longer arc is safe" },
+  hub:    { name: "Three-key hub", low: "a hub locked by three keys", what: "the loop is easy to walk, but the goal needs three keys and has a guardian" },
+  lake:   { name: "Lake", low: "a lake", what: "the loop is the shore of a lake, free to roam" },
+};
+const TYPE_IDS = Object.keys(TYPES);
+const ELEMS = ["fire", "water", "chasms"], SPACES = ["caves", "halls", "mixed"];
+const ROLES3 = ["monsters", "traps", "hazard"];
+const MONSTERS = { fire: "ember beetles", water: "marsh toads", chasms: "cliff bats" };
+const TRAPS = { fire: "flame jets", water: "a flooding room", chasms: "a collapsing floor" };
+const HAZARDS = { fire: ["lava", "a stream of lava"], water: ["water", "a deep pool"], chasms: ["chasm", "a chasm with a narrow ledge"] };
+const LOCK_HAZARD = { fire: ["lava", "a river of lava", "a scroll of fire ward"], water: ["water", "a flooded passage", "a charm of water breathing"], chasms: ["chasm", "a broken bridge", "a coil of rope"] };
+const GUARDIANS = { fire: "a cinder golem", water: "a tide warden", chasms: "a bridge keeper" };
+const ROOM_POOLS = { Rw: ["store room", "treasury"], Ky: ["library", "shrine", "forge"], Ob: ["guard room", "prison"], Gd: ["guard room"], Lk: ["vault"], none: ["library", "forge", "prison", "store room", "shrine", "kitchen"] };
+
+// Tiles of the final map.
+const T_ROCK = 0, T_CAVE = 1, T_FLOOR = 2, T_WALL = 3, T_DOOR = 4, T_LOCKED = 5, T_SECRET = 6, T_VALVE = 7, T_WATER = 8, T_LAVA = 9, T_CHASM = 10, T_DEEP = 11, T_CORR = 12;
+const WALKABLE = t => t !== T_ROCK && t !== T_WALL && t !== T_WATER;
+
+// ---------------------------------------------------------------------------
+// The generator. Every change to the graph is one rule application, and each is logged with a snapshot,
+// so the page can stop after any of them and show what the rule found and what it wrote.
+// ---------------------------------------------------------------------------
+const genCache = new Map();
+function generate(P) {
+  const key = P.seed + "|" + P.size + "|" + P.type + "|" + P.elem;
+  if (genCache.has(key)) return genCache.get(key);
+  const t0 = performance.now();
+  const N = P.size, G = makeGraph(N), nodes = G.nodes, log = [];
+  let stage = 0, r;
+  const rec = (rule, b, o) => log.push(Object.assign({ stage, rule, b: b || [], hl: null, found: 0, alt: "" }, o, { snap: cloneG(G) }));
+  const at = (x, y) => gAt(G, x, y), nb = i => gNb(G, i);
+  const inner = i => nodes[i].x > 0 && nodes[i].y > 0 && nodes[i].x < N - 1 && nodes[i].y < N - 1;
+  const es = (a, b) => { const e = gEdge(G, a, b); return e ? e.s : ""; };
+  const setE = (a, b, s, to) => { if (s) G.edges[ek(a, b)] = { s, to: to == null ? -1 : to }; else delete G.edges[ek(a, b)]; };
+  const add = (i, s) => nodes[i].sy.push(s);
+  const need = () => { if (!log.some(en => en.stage === stage)) rec("nothing", [], {}); };   // a step in which no rule matched still has an entry to show
+  const blob = () => nodes.filter(n => n.t === "in").map(n => n.i);
+
+  // The pairs of places for the start and the goal: two loop nodes at least two steps apart, each with a free neighbour.
+  function stairPairs(order, freeNb) {
+    const L = order.length, out = [];
+    for (let e = 0; e < L; e++) for (let t = 0; t < L; t++) {
+      const d = (t - e + L) % L;
+      if (d < 2 || L - d < 2) continue;
+      for (const fe of freeNb(order[e])) for (const ft of freeNb(order[t])) if (fe !== ft) out.push([e, fe, t, ft]);
+    }
+    return out;
+  }
+  // The free nodes that touch the inside nodes, in clockwise order; null unless they form one simple ring with room for a start and a goal.
+  function ringOf(inside) {
+    const B = new Set(inside), rim = [];
+    for (const n of nodes) {
+      if (B.has(n.i)) continue;
+      let touch = false;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = at(n.x + dx, n.y + dy); if (j >= 0 && B.has(j)) touch = true; }
+      if (touch) rim.push(n.i);
+    }
+    const R = new Set(rim);
+    for (const i of rim) if (nb(i).filter(j => R.has(j)).length !== 2) return null;
+    const order = [rim[0]];
+    for (let prev = -1, cur = rim[0]; ;) {
+      const next = nb(cur).find(j => R.has(j) && j !== prev);
+      if (next === rim[0]) break;
+      order.push(next); prev = cur; cur = next;
+      if (order.length > rim.length) return null;
+    }
+    if (order.length !== rim.length) return null;
+    let area = 0;
+    for (let k = 0; k < order.length; k++) { const a = nodes[order[k]], b = nodes[order[(k + 1) % order.length]]; area += a.x * b.y - b.x * a.y; }
+    if (area < 0) order.reverse();      // y grows downwards, so a positive area is clockwise on the screen
+    if (!stairPairs(order, i => nb(i).filter(j => !B.has(j) && !R.has(j))).length) return null;
+    return order;
+  }
+
+  // ---- Step 1: the request and the grid ----
+  r = stream(P.seed, "request");
+  const elem0 = pick(r, ELEMS), space = pick(r, SPACES), elem = P.elem === "seed" ? elem0 : P.elem;
+  G.themes = [elem, space];
+  rec("makeGrid", [0, 1, N, N + 1], { quiet: 1 });
+
+  // ---- Step 2: a random node and a short random walk ----
+  stage = 1; r = stream(P.seed, N + "/walk");
+  const innerNodes = nodes.filter(n => inner(n.i));
+  let head = pick(r, innerNodes).i;
+  nodes[head].t = "in"; nodes[head].head = 1;
+  rec("pickStart", [head], { found: innerNodes.length });
+  for (let k = N === 5 ? 1 + Math.floor(r() * 2) : 2 + Math.floor(r() * 2); k > 0; k--) {
+    const m = nb(head).filter(j => nodes[j].t === "free" && inner(j) && ringOf(blob().concat(j)));
+    if (!m.length) break;
+    const j = pick(r, m);
+    delete nodes[head].head; nodes[j].t = "in"; nodes[j].head = 1;
+    rec("growWalk", [head, j], { found: m.length });
+    head = j;
+  }
+
+  // ---- Step 3: more inside nodes, then the loop traced clockwise around them ----
+  stage = 2; r = stream(P.seed, N + "/loop");
+  delete nodes[head].head;
+  for (let k = N === 5 ? Math.floor(r() * 3) : 1 + Math.floor(r() * 3); k > 0; k--) {
+    const m = [];
+    for (const a of blob()) for (const j of nb(a)) if (nodes[j].t === "free" && inner(j) && ringOf(blob().concat(j))) m.push([a, j]);
+    if (!m.length) break;
+    const [a, j] = pick(r, m);
+    nodes[j].t = "in";
+    rec("addInside", [a, j], { found: m.length });
+  }
+  let order = ringOf(blob());
+  for (const i of order) nodes[i].t = "rim";
+  rec("markRim", [nb(order[0]).find(j => nodes[j].t === "in") != null ? nb(order[0]).find(j => nodes[j].t === "in") : blob()[0], order[0]], { hl: order.slice(), found: order.length });
+  const L = order.length, first = Math.floor(r() * L);
+  order = order.slice(first).concat(order.slice(0, first));
+  nodes[order[0]].t = "cycle"; nodes[order[0]].head = 1;
+  rec("startCycle", [order[0]], { found: L });
+  for (let p = 1; p < L; p++) {
+    delete nodes[order[p - 1]].head;
+    nodes[order[p]].t = "cycle"; nodes[order[p]].head = 1;
+    setE(order[p - 1], order[p], "dir", order[p]);
+    rec("traceCycle", [order[p - 1], order[p]], { found: 1 });
+  }
+  delete nodes[order[L - 1]].head;
+  setE(order[L - 1], order[0], "dir", order[0]);
+  rec("closeCycle", [order[L - 1], order[0]], { found: 1 });
+
+  // ---- Step 4: the start, the goal and the two arcs ----
+  stage = 3; r = stream(P.seed, N + "/arcs");
+  let pairs = stairPairs(order, i => nb(i).filter(j => nodes[j].t === "free"));
+  if (!pairs.length) pairs = stairPairs(order, i => nb(i).filter(j => nodes[j].t !== "cycle"));
+  const ents = []; for (const p of pairs) if (!ents.some(q => q[0] === p[0] && q[1] === p[1])) ents.push(p);
+  const entPick = pick(r, ents), e = entPick[0], start = entPick[1];
+  nodes[order[e]].ent = 1; nodes[start].t = "start"; setE(order[e], start, "open");
+  rec("placeEntrance", [order[e], start], { found: ents.length });
+  const tgts = pairs.filter(p => p[0] === e && p[1] === start);
+  const tgtPick = pick(r, tgts), t = tgtPick[2], goal = tgtPick[3];
+  nodes[order[t]].tgt = 1; nodes[goal].t = "goal"; setE(order[t], goal, "open");
+  rec("placeTarget", [order[t], goal], { found: tgts.length });
+  const A = [], B = [], Ei = order[e], Ti = order[t];
+  for (let p = (e + 1) % L; p !== t; p = (p + 1) % L) { A.push(order[p]); nodes[order[p]].arc = "a"; }
+  rec("markArcA", [Ei, A[0]], { hl: A.slice(), found: A.length });
+  for (let p = (t + 1) % L; p !== e; p = (p + 1) % L) { B.push(order[p]); nodes[order[p]].arc = "b"; }
+  rec("markArcB", [Ti, B[0]], { hl: B.slice(), found: B.length });
+
+  // ---- Step 5: one major cycle type ----
+  stage = 4; r = stream(P.seed, N + "/type");
+  const type0 = pick(r, TYPE_IDS), type = P.type === "seed" ? type0 : P.type;
+  for (let p = 0; p < L; p++) { nodes[order[p]].t = "path"; setE(order[p], order[(p + 1) % L], "open"); }
+  rec("toPath", [order[0], order[1]], { hl: order.slice(), found: L });
+  r = stream(P.seed, N + "/" + type);
+  const BE = B.slice().reverse(), shortIsA = A.length <= B.length, sh = shortIsA ? A : BE, lg = shortIsA ? BE : A;   // both run from the entrance to the target
+  const role = (list, name) => { for (const i of list) nodes[i].role = name; };
+  const guard = list => { const c = list.filter(i => !nodes[i].sy.length); if (!c.length) return; const i = pick(r, c); add(i, { k: "Ob" }); rec("guardArc", [i], { found: c.length }); };
+  if (type === "two") {
+    const r1 = pick(r, ROLES3), r2 = pick(r, ROLES3.filter(x => x !== r1)), i = pick(r, A), j = pick(r, B);
+    role(A, r1); role(B, r2); add(i, { k: "Ob" }); add(j, { k: "Ob" });
+    rec("twoPaths", [i, j], { found: A.length * B.length, main: 1 });
+  } else if (type === "lock") {
+    const K = lg[lg.length - 1];
+    add(goal, { k: "Lk", id: 1 }); add(K, { k: "Ky", id: 1 }); setE(K, Ti, "valve", Ti);
+    role(lg, pick(r, ROLES3)); role(sh, "safe");
+    rec("lockAndKey", [K, Ti, goal], { found: 1, main: 1 });
+    if (lg.length >= 3) guard(lg.slice(0, -1));
+  } else if (type === "secret") {
+    setE(Ei, sh[0], "secret"); role(sh, "secret"); role(lg, pick(r, ROLES3));
+    rec("hiddenShortcut", [Ei, sh[0]], { found: 1, main: 1 });
+    guard(lg);
+  } else if (type === "danger") {
+    const i = pick(r, sh);
+    role(sh, pick(r, ROLES3)); role(lg, "safe"); add(i, { k: "Ob", hard: 1 });
+    rec("dangerousRoute", [i], { found: sh.length, main: 1 });
+  } else if (type === "hub") {
+    const pool = A.concat(B), keys = [];
+    while (keys.length < 3) { const i = pick(r, pool); if (!keys.includes(i)) keys.push(i); }
+    add(goal, { k: "Lk", id: 1, n: 3 }); add(Ti, { k: "Gd" }); for (const i of keys) add(i, { k: "Ky", id: 1 });
+    role(pool, "safe");
+    rec("threeKeyHub", [Ti, goal].concat(keys), { found: 1, main: 1 });
+  } else {
+    const ins = blob();
+    for (const i of ins) nodes[i].t = "lake";
+    role(A.concat(B), "safe");
+    rec("lakeFill", [ins[0]], { hl: ins, found: ins.length, main: 1 });
+    guard(lg);
+  }
+
+  // ---- Step 6: minor cycles, longer cycles and dead ends, inserted into the loop ----
+  stage = 5; r = stream(P.seed, N + "/" + type + "/more");
+  const freeish = i => i >= 0 && (nodes[i].t === "free" || nodes[i].t === "in");
+  const plain = i => nodes[i].t === "path" && !nodes[i].dead;
+  const usedCount = () => nodes.filter(isUsed).length;
+  // An open edge with two free nodes beside it: the pattern of both "minorCycle" and "lengthen".
+  const squares = () => {
+    const out = [];
+    for (const n of nodes) for (const d of [1, 2]) {
+      const q = at(n.x + DX[d], n.y + DY[d]);
+      if (q < 0 || !plain(n.i) || !plain(q) || es(n.i, q) !== "open") continue;
+      for (const sgn of [-1, 1]) {
+        const px = d === 1 ? 0 : sgn, py = d === 1 ? sgn : 0, a = at(n.x + px, n.y + py), b = at(nodes[q].x + px, nodes[q].y + py);
+        if (freeish(a) && freeish(b)) out.push([n.i, q, a, b]);
+      }
+    }
+    return out;
+  };
+  const tips = () => { const out = []; for (const n of nodes) if (plain(n.i)) for (const j of nb(n.i)) if (freeish(j)) out.push([n.i, j]); return out; };
+  const target = Math.round(N * N * 0.68), count = { minorCycle: 0, lengthen: 0, deadEnd: 0 };
+  for (let it = 0; it < 14 && (it < 2 || usedCount() < target); it++) {
+    const sq = squares(), tp = tips(), opts = [];
+    if (sq.length && count.minorCycle < 2) opts.push("minorCycle", "minorCycle", "minorCycle");
+    const later = it > 0 || !opts.length;       // the first rule is a minor cycle wherever one fits
+    if (sq.length && count.lengthen < 2 && later) opts.push("lengthen", "lengthen");
+    if (tp.length && count.deadEnd < 3 && later) opts.push("deadEnd", "deadEnd");
+    if (!opts.length) break;
+    const rule = pick(r, opts);
+    count[rule]++;
+    if (rule === "deadEnd") {
+      const [p, f] = pick(r, tp);
+      Object.assign(nodes[f], { t: "path", dead: 1, arc: "d" }); setE(p, f, "open"); add(f, { k: "Rw" });
+      rec(rule, [p, f], { found: tp.length });
+      continue;
+    }
+    const [p, q, a, b] = pick(r, sq);
+    setE(p, a, "open"); setE(a, b, "open"); setE(b, q, "open");
+    if (rule === "minorCycle") {
+      const alt = pick(r, ["an obstacle and a reward", "a reward", "an obstacle"]);
+      Object.assign(nodes[a], { t: "path", minor: 1, arc: "m" }); Object.assign(nodes[b], { t: "path", minor: 1, arc: "m" });
+      if (alt !== "a reward") add(a, { k: "Ob" });
+      if (alt !== "an obstacle") add(b, { k: "Rw" });
+      rec(rule, [p, q, a, b], { found: sq.length, alt });
+    } else {
+      const arc = nodes[p].arc || nodes[q].arc, rl = nodes[p].role || nodes[q].role, minor = nodes[p].minor && nodes[q].minor;
+      for (const i of [a, b]) { Object.assign(nodes[i], { t: "path", arc, role: rl }); if (minor) nodes[i].minor = 1; }
+      setE(p, q, "");
+      rec(rule, [p, q, a, b], { found: sq.length });
+    }
+  }
+  const vaults = nodes.filter(n => n.dead && hasSy(n, "Rw") && !hasSy(n, "Lk")).map(n => n.i);
+  const hosts = nodes.filter(n => plain(n.i) && !n.sy.length).map(n => n.i);
+  if (vaults.length && hosts.length && r() < 0.8) {
+    const v = pick(r, vaults), pool = hosts.filter(i => nodes[i].minor).length ? hosts.filter(i => nodes[i].minor) : hosts, h = pick(r, pool);
+    add(v, { k: "Lk", id: 2 }); add(h, { k: "Ky", id: 2 });
+    rec("lockDeadEnd", [v, h], { found: vaults.length * pool.length });
+  }
+  for (let k = 0; k < 2; k++) {
+    const dist = distFrom(G, start), m = [];
+    for (const n of nodes) if (n.t === "path" && hasSy(n, "Ky")) for (const j of nb(n.i)) if (es(n.i, j) === "open" && plain(j) && !nodes[j].sy.length && dist[j] < dist[n.i]) m.push([j, n.i]);
+    if (!m.length || r() < 0.45) break;
+    const [a, b] = pick(r, m), s = nodes[b].sy.findIndex(x => x.k === "Ky");
+    nodes[a].sy.push(nodes[b].sy.splice(s, 1)[0]);
+    rec("moveKeyBack", [a, b], { found: m.length });
+  }
+
+  need();
+
+  // ---- Step 7: roles spread to the new nodes, and a difficulty on every obstacle ----
+  stage = 6;
+  const got = []; let pair = null;
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const n of nodes) if (n.t === "path" && !n.role) {
+      const src = nb(n.i).find(j => gEdge(G, n.i, j) && nodes[j].role);
+      if (src != null) { n.role = nodes[src].role; got.push(n.i); if (!pair) pair = [src, n.i]; changed = true; }
+    }
+  }
+  if (got.length) rec("spreadRole", pair, { hl: got, found: got.length });
+  {
+    const dist = distFrom(G, start), obs = nodes.filter(n => hasSy(n, "Ob")), ds = obs.map(n => dist[n.i]).sort((x, y) => x - y), mid = ds[Math.floor((ds.length - 1) / 2)];
+    for (const n of obs) for (const s of n.sy) if (s.k === "Ob") s.d = s.hard ? 3 : dist[n.i] <= mid ? 1 : 2;
+    if (obs.length) rec("tagDifficulty", [obs[0].i], { hl: obs.map(n => n.i), found: obs.length });
+  }
+
+  need();
+
+  // ---- Step 8: obstacle, lock and key become concrete; the rules check theme, role and difficulty ----
+  stage = 7; r = stream(P.seed, N + "/" + type + "/" + elem + "/resolve");
+  for (const n of nodes) for (const s of n.sy) if (s.k === "Ob") {
+    const kind = ROLES3.includes(n.role) ? n.role : pick(r, ROLES3), alt = ROLES3.includes(n.role) ? "" : "its role, “" + n.role + "”, names no obstacle, so the kind was picked at random";
+    if (kind === "monsters") s.c = { g: "enemy", name: (s.d + 1) + " " + MONSTERS[elem] };
+    else if (kind === "traps") s.c = { g: "trap", name: TRAPS[elem] };
+    else s.c = { g: HAZARDS[elem][0], name: HAZARDS[elem][1] };
+    rec(kind === "monsters" ? "resObMonsters" : kind === "traps" ? "resObTraps" : "resObHazard", [n.i], { alt, name: s.c.name });
+  }
+  for (const id of [1, 2]) {
+    const ln = nodes.find(n => n.sy.some(s => s.k === "Lk" && s.id === id)), kn = nodes.filter(n => n.sy.some(s => s.k === "Ky" && s.id === id));
+    if (!ln || !kn.length) continue;
+    const lock = ln.sy.find(s => s.k === "Lk" && s.id === id), keys = kn.map(n => n.sy.find(s => s.k === "Ky" && s.id === id));
+    let rule, kc;
+    if (lock.n === 3) { rule = "resLockThree"; lock.c = { g: "gate", name: "a sealed gate" }; kc = { g: "lever", name: "a lever" }; }
+    else {
+      const how = pick(r, id === 1 ? ["door", "lever", "hazard", "hazard"] : ["door", "soft", "soft", "hazard"]);
+      if (how === "door") { rule = "resLockDoor"; lock.c = { g: "door", name: "a locked door" }; kc = { g: "key", name: "an iron key" }; }
+      else if (how === "lever") { rule = "resLockLever"; lock.c = { g: "gate", name: "a portcullis" }; kc = { g: "lever", name: "a lever" }; }
+      else if (how === "hazard") { rule = "resLockHazard"; lock.c = { g: LOCK_HAZARD[elem][0], name: LOCK_HAZARD[elem][1] }; kc = { g: "ward", name: LOCK_HAZARD[elem][2] }; }
+      else { rule = "resLockSoft"; lock.c = { g: "boss", name: "an armoured sentinel", soft: 1 }; kc = { g: "weapon", name: "a heavy crossbow" }; }
+    }
+    for (const s of keys) s.c = kc;
+    rec(rule, [ln.i].concat(kn.map(n => n.i)), { name: lock.c.name + ", opened by " + (keys.length > 1 ? "three levers" : kc.name) });
+  }
+  for (const n of nodes) for (const s of n.sy) if (s.k === "Gd") { s.c = { g: "boss", name: GUARDIANS[elem] }; rec("resGuardian", [n.i], { name: s.c.name }); }
+  {
+    const rw = nodes.filter(n => hasSy(n, "Rw"));
+    for (const n of rw) for (const s of n.sy) if (s.k === "Rw") s.c = { g: "chest", name: "a chest" };
+    if (rw.length) rec("resReward", [rw[0].i], { hl: rw.map(n => n.i), found: rw.length });
+  }
+
+  need();
+
+  // ---- Step 9: each node becomes a room, a cave or a tunnel; rooms get a type; a few treasures ----
+  stage = 8; r = stream(P.seed, N + "/" + type + "/" + elem + "/spaces");
+  const pRoom = { caves: 0.2, halls: 1, mixed: 0.5 }[space], rooms = [], caves = [], tunnels = [];
+  for (const n of nodes) {
+    if (n.t === "start" || n.t === "goal") { n.kind = "room"; rooms.push(n.i); continue; }
+    if (n.t !== "path") continue;
+    const deg = nb(n.i).filter(j => gEdge(G, n.i, j)).length, door = n.sy.some(s => s.k === "Lk" && (s.c.g === "door" || s.c.g === "gate"));
+    if (door || r() < pRoom) { n.kind = "room"; rooms.push(n.i); }
+    else if (deg === 2 && !n.sy.length && r() < 0.6) { n.kind = "tunnel"; tunnels.push(n.i); }
+    else { n.kind = "cave"; caves.push(n.i); }
+  }
+  rec("kindRoom", [rooms[0]], { hl: rooms, found: rooms.length });
+  if (caves.length) rec("kindCave", [caves[0]], { hl: caves, found: caves.length });
+  if (tunnels.length) rec("kindTunnel", [tunnels[0]], { hl: tunnels, found: tunnels.length });
+  for (const i of rooms) {
+    const n = nodes[i];
+    n.room = n.t === "start" ? "stairs up" : n.t === "goal" ? "stairs down" : pick(r, ROOM_POOLS[["Lk", "Gd", "Ky", "Rw", "Ob"].find(k => hasSy(n, k)) || "none"]);
+  }
+  rec("roomType", [rooms.find(i => nodes[i].t === "path") != null ? rooms.find(i => nodes[i].t === "path") : rooms[0]], { hl: rooms, found: rooms.length });
+  for (let k = 1 + (r() < 0.5 ? 1 : 0); k > 0; k--) {
+    const c = nodes.filter(n => n.t === "path" && !n.sy.length && n.kind !== "tunnel").map(n => n.i);
+    if (!c.length) break;
+    const i = pick(r, c);
+    add(i, { k: "Rw", extra: 1, c: { g: "chest", name: "a chest" } });
+    rec("addTreasure", [i], { found: c.length });
+  }
+
+  // ---- Step 10: the grid is doubled: a corridor piece between each pair of nodes ----
+  stage = 9;
+  const M = 2 * N - 1, C = new Array(M * M);
+  const cell = (cx, cy) => C[cy * M + cx], nodeAt = (cx, cy) => nodes[(cy >> 1) * N + (cx >> 1)];
+  const cellsOf = { node: [], open: [], special: [], closed: [] };
+  for (let cy = 0; cy < M; cy++) for (let cx = 0; cx < M; cx++) {
+    const c = { cx, cy, k: "rock", horiz: cy % 2 === 0 };
+    C[cy * M + cx] = c;
+    if (cx % 2 === 0 && cy % 2 === 0) {
+      const n = nodeAt(cx, cy);
+      c.node = n.i; c.k = n.kind || (n.t === "lake" ? "lake" : "rock");
+      cellsOf.node.push(c);
+    } else if (cx % 2 === 1 && cy % 2 === 1) {
+      const four = [nodeAt(cx - 1, cy - 1), nodeAt(cx + 1, cy - 1), nodeAt(cx - 1, cy + 1), nodeAt(cx + 1, cy + 1)];
+      c.k = four.some(n => n.t === "lake") && four.every(n => n.t === "lake" || isUsed(n)) ? "water" : "barrier";
+      c.corner = 1; cellsOf.closed.push(c);
+    } else {
+      const a = c.horiz ? nodeAt(cx - 1, cy) : nodeAt(cx, cy - 1), b = c.horiz ? nodeAt(cx + 1, cy) : nodeAt(cx, cy + 1), edge = gEdge(G, a.i, b.i);
+      c.a = a.i; c.b = b.i;
+      if (a.t === "lake" || b.t === "lake") c.k = (a.t === "lake" || isUsed(a)) && (b.t === "lake" || isUsed(b)) ? "water" : "barrier";
+      else if (!edge) c.k = "barrier";
+      else {
+        let lock = null;
+        for (const n of [a, b]) for (const s of n.sy) if (s.k === "Lk" && !s.c.soft) lock = s;
+        if (lock) { c.k = lock.c.g === "door" || lock.c.g === "gate" ? "locked" : "hazard"; c.g = lock.c.g; }
+        else if (edge.s === "secret") c.k = "secret";
+        else if (edge.s === "valve") { c.k = "valve"; c.to = edge.to; }
+        else c.k = a.kind === "room" || b.kind === "room" ? "door" : "pass";
+      }
+      (c.k === "door" || c.k === "pass" ? cellsOf.open : c.k === "barrier" || c.k === "water" ? cellsOf.closed : cellsOf.special).push(c);
+    }
+  }
+  const cxy = list => list.map(c => [c.cx, c.cy]);
+  const strip = c => c.horiz ? [[c.cx - 1, c.cy], [c.cx, c.cy], [c.cx + 1, c.cy]] : [[c.cx, c.cy - 1], [c.cx, c.cy], [c.cx, c.cy + 1]];
+  const firstPiece = list => list.find(c => !c.corner);
+  rec("doubleGrid", [], { hlc: cxy(cellsOf.node), cells: strip(cellsOf.open[0]), found: N * N });
+  rec("pieceDoor", [], { hlc: cxy(cellsOf.open), cells: strip(cellsOf.open[0]), found: cellsOf.open.length });
+  if (cellsOf.special.length) rec("pieceSpecial", [], { hlc: cxy(cellsOf.special), cells: strip(cellsOf.special[0]), found: cellsOf.special.length });
+  if (firstPiece(cellsOf.closed)) rec("pieceBarrier", [], { hlc: cxy(cellsOf.closed), cells: strip(firstPiece(cellsOf.closed)), found: cellsOf.closed.length });
+
+  // ---- Step 11: every cell becomes a block of 5 × 5 tiles, shaped by rules on tiles ----
+  stage = 10; r = stream(P.seed, N + "/" + type + "/" + elem + "/tiles");
+  const TM = M * 5, tiles = new Uint8Array(TM * TM), valves = [];
+  const tin = (x, y) => x >= 0 && y >= 0 && x < TM && y < TM, get = (x, y) => tin(x, y) ? tiles[y * TM + x] : T_ROCK, set = (x, y, v) => { if (tin(x, y)) tiles[y * TM + x] = v; };
+  const cen = i => [nodes[i].x * 10 + 2, nodes[i].y * 10 + 2];
+  // water first: lake blocks, with a rough shore
+  const wet = (cx, cy) => cx >= 0 && cy >= 0 && cx < M && cy < M && (cell(cx, cy).k === "water" || cell(cx, cy).k === "lake");
+  for (const c of C) if (wet(c.cx, c.cy)) {
+    for (let y = -1; y <= 5; y++) for (let x = -1; x <= 5; x++) {
+      const ox = x < 0 ? -1 : x > 4 ? 1 : 0, oy = y < 0 ? -1 : y > 4 ? 1 : 0, tx = c.cx * 5 + x, ty = c.cy * 5 + y;
+      const ex = x === 0 ? -1 : x === 4 ? 1 : 0, ey = y === 0 ? -1 : y === 4 ? 1 : 0, shore = (ex && !wet(c.cx + ex, c.cy)) || (ey && !wet(c.cx, c.cy + ey));
+      if (ox || oy) { if (r() < 0.3 && get(tx, ty) === T_ROCK) set(tx, ty, T_WATER); }
+      else if (!shore || r() < 0.6) set(tx, ty, T_WATER);
+    }
+  }
+  // caves: random floor in the block and one tile around it, smoothed twice; the middle row and column stay open
+  for (const i of caves) {
+    const x0 = nodes[i].x * 10 - 1, y0 = nodes[i].y * 10 - 1, S = 7;
+    let f = new Uint8Array(S * S);
+    const core = (x, y) => (x >= 2 && x <= 4 && y >= 2 && y <= 4) || ((x === 3 || y === 3) && x >= 1 && x <= 5 && y >= 1 && y <= 5);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const ring = x === 0 || y === 0 || x === S - 1 || y === S - 1; f[y * S + x] = core(x, y) || r() < (ring ? 0.5 : 0.75) ? 1 : 0; }
+    for (let pass = 0; pass < 2; pass++) {
+      const g = new Uint8Array(S * S);
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        let c = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && x + dx >= 0 && y + dy >= 0 && x + dx < S && y + dy < S) c += f[(y + dy) * S + x + dx];
+        g[y * S + x] = core(x, y) || c >= 5 ? 1 : 0;
+      }
+      f = g;
+    }
+    // keep only the floor joined to the middle
+    const seen = new Uint8Array(S * S), queue = [3 * S + 3]; seen[3 * S + 3] = 1;
+    for (let q = 0; q < queue.length; q++) { const x = queue[q] % S, y = (queue[q] - x) / S; for (let d = 0; d < 4; d++) { const xx = x + DX[d], yy = y + DY[d]; if (xx >= 0 && yy >= 0 && xx < S && yy < S && f[yy * S + xx] && !seen[yy * S + xx]) { seen[yy * S + xx] = 1; queue.push(yy * S + xx); } } }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (seen[y * S + x]) { const ring = x === 0 || y === 0 || x === S - 1 || y === S - 1; if (!ring || get(x0 + x, y0 + y) === T_ROCK) set(x0 + x, y0 + y, T_CAVE); }
+  }
+  // tunnels: one-tile arms towards the edges that lead somewhere, a little rough
+  for (const i of tunnels) {
+    const [cx, cy] = cen(i);
+    set(cx, cy, T_CORR);
+    for (let d = 0; d < 4; d++) {
+      const j = at(nodes[i].x + DX[d], nodes[i].y + DY[d]);
+      if (j < 0 || !gEdge(G, i, j)) continue;
+      for (let k = 1; k <= 2; k++) {
+        set(cx + DX[d] * k, cy + DY[d] * k, T_CORR);
+        for (const sgn of [-1, 1]) if (r() < 0.2) set(cx + DX[d] * k + DY[d] * sgn, cy + DY[d] * k + DX[d] * sgn, T_CORR);
+      }
+    }
+  }
+  // corridor pieces: a passage one tile wide through the middle of the block, wider and rough between two caves
+  const pieces = C.filter(c => c.a != null && c.k !== "barrier" && c.k !== "water");
+  for (const c of pieces) {
+    const [ax, ay] = cen(c.a), dx = c.horiz ? 1 : 0, dy = c.horiz ? 0 : 1, wide = c.k === "pass" && nodes[c.a].kind === "cave" && nodes[c.b].kind === "cave";
+    for (let k = 3; k <= 7; k++) {
+      set(ax + dx * k, ay + dy * k, wide ? T_CAVE : T_CORR);
+      if (wide) for (const sgn of [-1, 1]) if (r() < 0.6) set(ax + dx * k + dy * sgn, ay + dy * k + dx * sgn, T_CAVE);
+    }
+  }
+  // rooms: the block grows by up to two tiles a side into the pieces around it, with a wall around the floor
+  for (const i of rooms) {
+    const x0 = Math.max(0, nodes[i].x * 10 - Math.floor(r() * 3)), y0 = Math.max(0, nodes[i].y * 10 - Math.floor(r() * 3));
+    const x1 = Math.min(TM - 1, nodes[i].x * 10 + 4 + Math.floor(r() * 3)), y1 = Math.min(TM - 1, nodes[i].y * 10 + 4 + Math.floor(r() * 3));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, x === x0 || y === y0 || x === x1 || y === y1 ? T_WALL : T_FLOOR);
+    nodes[i].rect = [x0, y0, x1, y1];
+  }
+  // doors: where a corridor crosses a wall, one door tile; a lock, a valve or a secret door takes the first of them
+  for (const c of pieces) {
+    const [ax, ay] = cen(c.a), dx = c.horiz ? 1 : 0, dy = c.horiz ? 0 : 1, walls = [];
+    for (let k = 0; k <= 10; k++) {
+      const x = ax + dx * k, y = ay + dy * k, v = get(x, y);
+      if (v === T_WALL) walls.push([x, y]); else if (v === T_ROCK || v === T_WATER) set(x, y, T_CORR);
+    }
+    for (const [x, y] of walls) set(x, y, T_DOOR);
+    const mark = c.k === "locked" ? T_LOCKED : c.k === "secret" ? T_SECRET : c.k === "valve" ? T_VALVE : 0;
+    if (mark) {
+      const [x, y] = walls.length ? walls[0] : [ax + dx * 5, ay + dy * 5];
+      set(x, y, mark);
+      if (mark === T_LOCKED) c.gate = { x, y, g: c.g };
+      if (mark === T_VALVE) valves.push({ x, y, dx: c.to === c.b ? dx : -dx, dy: c.to === c.b ? dy : -dy });
+    }
+    if (c.k === "hazard") {
+      const code = c.g === "lava" ? T_LAVA : c.g === "chasm" ? T_CHASM : T_DEEP;
+      for (let k = 4; k <= 6; k++) for (let s = -1; s <= 1; s++) {
+        const x = ax + dx * k + dy * s, y = ay + dy * k + dx * s, v = get(x, y);
+        if (s === 0 ? v === T_CORR || v === T_CAVE : v === T_ROCK || v === T_CORR || v === T_CAVE) set(x, y, code);
+      }
+    }
+  }
+  // things: what each node holds, at the middle of its block
+  const things = [];
+  for (const n of nodes) {
+    if (!isUsed(n)) continue;
+    const list = [];
+    if (n.t === "start") list.push({ g: "up", cls: "st" });
+    if (n.t === "goal") list.push({ g: "down", cls: "st" });
+    for (const s of n.sy) if (s.k !== "Lk" || s.c.soft) list.push({ g: s.c.g, cls: s.k });
+    const off = list.length === 1 ? [[0, 0]] : list.length === 2 ? [[-1, 0], [1, 0]] : [[-1, -1], [1, -1], [0, 1], [-1, 1]];
+    const [cx, cy] = cen(n.i);
+    list.forEach((o, k) => things.push({ x: cx + off[k % 4][0], y: cy + off[k % 4][1], g: o.g, cls: o.cls }));
+  }
+  const byKind = k => cellsOf.node.filter(c => c.k === k);
+  rec("expand5", [], { hlc: cxy(C), cells: [[cellsOf.open[0].cx, cellsOf.open[0].cy]], found: M * M });
+  rec("blockRoom", [], { hlc: cxy(byKind("room")), cells: [[byKind("room")[0].cx, byKind("room")[0].cy]], found: rooms.length });
+  if (caves.length) rec("blockCave", [], { hlc: cxy(byKind("cave")), cells: [[byKind("cave")[0].cx, byKind("cave")[0].cy]], found: caves.length });
+  if (tunnels.length) rec("blockTunnel", [], { hlc: cxy(byKind("tunnel")), cells: [[byKind("tunnel")[0].cx, byKind("tunnel")[0].cy]], found: tunnels.length });
+  rec("blockDoor", [], { hlc: cxy(pieces), cells: strip(pieces.find(c => c.k === "door") || pieces[0]), found: pieces.length });
+  {
+    const rock = C.filter(c => c.k === "barrier" || c.k === "rock");
+    if (rock.length) rec("blockRock", [], { hlc: cxy(rock), cells: [[rock[0].cx, rock[0].cy]], found: rock.length });
+  }
+
+  const byStage = []; for (const en of log) (byStage[en.stage] = byStage[en.stage] || []).push(en);
+  log.forEach((en, k) => { en.prev = k ? log[k - 1].snap : null; });
+  const res = {
+    N, M, TM, G, log, byStage, C, tiles, things, valves, type, elem, space,
+    info: { loop: L, a: A.length, b: B.length, minor: count.minorCycle, longer: count.lengthen, dead: count.deadEnd, rooms: rooms.length, caves: caves.length, tunnels: tunnels.length, start, goal },
+    play: play(G), ms: performance.now() - t0,
+  };
+  if (genCache.size > 60) genCache.clear();
+  genCache.set(key, res);
+  return res;
+}
+
+// ---------------------------------------------------------------------------
+// The rules, as the panel names them: how each is applied, a line of notation and a sentence.
+// The notation imitates the look of PhantomGrammar's rules (numbered nodes, a left side, ">", a right side);
+// it is this page's own shorthand, and the matching itself is the code in generate().
+// ---------------------------------------------------------------------------
+const RULES = {
+  makeGrid: ["start", "REQUEST > GRID n×n of 1:free, edge between neighbours", "The floor's request arrives with its themes, and the start graph is a square grid of free nodes. From here on, rules only change marks and edges."],
+  pickStart: ["one", "1:free[4 neighbours] > 1:in(head)", "Mark one random node that isn't on the border."],
+  growWalk: ["one", "1:in(head) 2:free[4 neighbours] edge(1,2) > 1:in 2:in(head)", "Grow the walk by one node: the head moves to a free neighbour."],
+  addInside: ["one", "1:in 2:free[4 neighbours] edge(1,2) > 1:in 2:in", "Add one more node beside the walk. A condition refuses a node that would pinch the loop."],
+  markRim: ["all", "1:in 2:free touch(1,2) > 1:in 2:rim", "Mark every free node that touches an inside node, also diagonally. The rule is applied to all matches at once, like a cellular automaton."],
+  startCycle: ["one", "1:rim > 1:cycle(head)", "Pick the first node of the cycle."],
+  traceCycle: ["one", "1:cycle(head) 2:rim edge(1,2)[clockwise] > 1:cycle 2:cycle(head) arrow(1,2)", "Extend the cycle by one node, clockwise. It takes one application per node, because a rule matches a fixed number of nodes."],
+  closeCycle: ["one", "1:cycle(head) 2:cycle(first) edge(1,2) > 1:cycle 2:cycle arrow(1,2)", "Clean up: join the last node to the first, which closes the loop."],
+  placeEntrance: ["one", "1:cycle 2:free edge(1,2) > 1:cycle(entrance) 2:start open(1,2)", "Attach the floor's start to a node of the loop. That node becomes the cycle's entrance, marked e."],
+  placeTarget: ["one", "1:cycle[2 steps or more from e] 2:free edge(1,2) > 1:cycle(target) 2:goal open(1,2)", "Attach the goal to another node of the loop, the cycle's target, marked t."],
+  markArcA: ["all", "1:entrance|arc a 2:cycle arrow(1,2) > 2:cycle(arc a)", "Mark arc a: from the entrance clockwise to the target. Repeated until nothing matches."],
+  markArcB: ["all", "1:target|arc b 2:cycle arrow(1,2) > 2:cycle(arc b)", "Mark arc b: from the target on, back to the entrance. Repeated until nothing matches."],
+  toPath: ["all", "1:cycle 2:cycle arrow(1,2) > 1:path 2:path open(1,2)", "Convert the traced cycle: its nodes become places the player walks through, joined by open edges."],
+  twoPaths: ["one", "1:path(arc a) 2:path(arc b) > 1:+Obstacle 2:+Obstacle, role(a) ≠ role(b)", "Two alternative routes to the goal: an obstacle on each arc, and a different role for each arc, so that the routes differ."],
+  lockAndKey: ["one", "1:path(end of long arc) 2:path(target) 3:goal open(1,2) open(2,3) > 1:+Key 3:+Lock valve(1→2) key(1→3)", "Lock the goal. The key goes to the far end of the longer arc, and a one-way valve lets the player drop from there to the door, but not walk in from the door."],
+  guardArc: ["one", "1:path(arc)[no symbol] > 1:+Obstacle", "Put an obstacle on a random node of an arc."],
+  hiddenShortcut: ["one", "1:path(entrance) 2:path(short arc) open(1,2) > secret(1,2)", "Hide the way into the shorter arc. The player finds the longer arc first; the shorter one is a shortcut for later."],
+  dangerousRoute: ["one", "1:path(short arc) > 1:+Obstacle(hard)", "Make the shorter arc dangerous with a hard obstacle. The longer arc stays the safe way round."],
+  threeKeyHub: ["one", "1:path(target) 2:goal 3:path 4:path 5:path open(1,2) > 1:+Guardian 2:+Lock(3 keys) 3:+Key 4:+Key 5:+Key key(3→2) key(4→2) key(5→2)", "A hub: the whole loop is easy to walk, but the goal is locked behind three keys placed at random, and a guardian watches the door."],
+  lakeFill: ["all", "1:in > 1:lake", "The loop becomes the shore of a lake: every node inside it turns to water."],
+  minorCycle: ["one", "1:path 2:path 3:free 4:free open(1,2) edge(1,3) edge(3,4) edge(4,2) > 3:path 4:path open(1,3) open(3,4) open(4,2) {+Obstacle +Reward | +Reward | +Obstacle}", "A minor cycle: a short detour beside an edge, which stays. The right side has three alternatives, and one is picked at random."],
+  lengthen: ["one", "1:path 2:path 3:free 4:free open(1,2) edge(1,3) edge(3,4) edge(4,2) > 3:path 4:path open(1,3) open(3,4) open(4,2) edge(1,2)", "Make a cycle longer: the same pattern as a minor cycle, but the direct edge is closed, so the way now leads through the two new nodes."],
+  deadEnd: ["one", "1:path 2:free edge(1,2) > 2:path(dead end)+Reward open(1,2)", "Add a dead end with a reward in it."],
+  lockDeadEnd: ["one", "1:path(dead end)+Reward 2:path[no symbol] > 1:+Lock 2:+Key key(2→1)", "Lock a dead end and put its key somewhere else. The two nodes needn't be neighbours: the key's link to its lock is an edge of its own."],
+  moveKeyBack: ["one", "1:path[no symbol, nearer the start] 2:path+Key open(1,2) > 1:path+Key 2:path", "Move a key one node back towards the start. Its link to the lock moves with it, so the floor can still be completed."],
+  spreadRole: ["all", "1:path[role r] 2:path[no role] open(1,2) > 2:path[role r]", "Give a node the role of its neighbour. Repeated until nothing matches."],
+  tagDifficulty: ["all", "1:path+Obstacle > 1:path+Obstacle[difficulty by distance from the start]", "Tag every obstacle with a difficulty of one to three pips. A hard obstacle from the cycle type has three."],
+  resObMonsters: ["one", "1:Obstacle[role = monsters] > 1:monsters[theme, difficulty]", "The obstacle becomes monsters from the theme's pool, more of them when the difficulty is higher."],
+  resObTraps: ["one", "1:Obstacle[role = traps] > 1:trap[theme]", "The obstacle becomes a trap that fits the theme."],
+  resObHazard: ["one", "1:Obstacle[role = hazard] > 1:hazard[theme]", "The obstacle becomes a hazard of the theme: lava, deep water or a chasm."],
+  resLockDoor: ["one", "1:Lock 2:Key key(2→1) > 1:locked door 2:key", "The plainest pair: a locked door and its key."],
+  resLockLever: ["one", "1:Lock 2:Key key(2→1) > 1:portcullis 2:lever", "A gate and a lever. The lever isn't carried: it changes the floor itself."],
+  resLockHazard: ["one", "1:Lock 2:Key key(2→1)[theme] > 1:hazard across the way 2:item that protects from it", "The theme decides: the lock is a hazard that blocks the way, and the key is the item that lets the player cross it."],
+  resLockSoft: ["one", "1:Lock[off the main path] 2:Key key(2→1) > 1:strong guard 2:weapon", "A soft lock: the guard can be beaten without the weapon, which only helps. Here only a dead end gets one."],
+  resLockThree: ["one", "1:Lock(3 keys) 2:Key 3:Key 4:Key > 1:sealed gate 2:lever 3:lever 4:lever", "A lock with three keys becomes a sealed gate with three levers."],
+  resGuardian: ["one", "1:Guardian > 1:guardian[theme]", "The guardian becomes a strong monster of the theme."],
+  resReward: ["all", "1:Reward > 1:chest", "Every reward becomes a chest."],
+  kindRoom: ["all", "1:path[space theme, or holds a door] > 1:room", "These nodes become enclosed rooms. The start and the goal always do, and so does a node behind a locked door or a gate."],
+  kindCave: ["all", "1:path > 1:cave", "These nodes become caves."],
+  kindTunnel: ["all", "1:path[2 edges, no symbol] > 1:tunnel", "Some empty nodes with exactly two edges become narrow tunnels."],
+  roomType: ["all", "1:room > 1:room[library | forge | prison | …]", "Each room gets a type from a pool that depends on what it holds: a key suits a library, a shrine or a forge, an obstacle a guard room or a prison."],
+  addTreasure: ["one", "1:room|cave[no symbol] > 1:+chest", "Add a treasure at random to a node that holds nothing yet."],
+  doubleGrid: ["all", "GRID n×n > TILEMAP (2n−1)×(2n−1): node, piece, node, …", "Double the grid: every node becomes a cell, and a new cell, a corridor piece, appears between each pair of nodes."],
+  pieceDoor: ["all", "piece between 1 and 2, open(1,2) > door if 1 or 2 is a room, else passage", "Where the graph has an open edge, the piece is a passage, or a door if it leads into a room."],
+  pieceSpecial: ["all", "piece between 1 and 2, with a lock, a valve or a secret edge > locked door | hazard | ledge | secret door", "A locked node gets its lock on the piece that leads into it; a valve becomes a ledge to drop from, and a secret edge a secret door."],
+  pieceBarrier: ["all", "piece between 1 and 2, no edge > barrier; free node > rock; lake > water", "Where the graph has no edge, the piece is a barrier. Free nodes are solid rock, and a lake floods the pieces around it."],
+  expand5: ["all", "1 cell > 5×5 tiles", "Every cell of the doubled grid becomes a block of 5 × 5 tiles."],
+  blockRoom: ["all", "room block > rectangle grown by 0 to 2 tiles a side: wall around, floor inside", "A room grows into a larger rectangle with a wall around it. It may take up to two tiles from the pieces beside it."],
+  blockCave: ["all", "cave block > random floor, smoothed twice; the middle row and column stay open", "A cave gets a rough outline from a small cellular automaton: random floor, then two passes that keep a tile if five of its eight neighbours are floor."],
+  blockTunnel: ["all", "tunnel block > arms one tile wide towards the edges that lead somewhere", "A tunnel is one tile wide, a little rough."],
+  blockDoor: ["all", "piece block > corridor one tile wide; where it meets a wall, 1 door tile", "A corridor piece becomes a passage through the middle of its block, and a door shrinks to the single tile where the passage meets a wall."],
+  nothing: ["start", "(no match)", "No rule of this step found a match on this floor, so nothing changed."],
+  blockRock: ["all", "barrier or rock block > solid rock", "Barriers and free nodes stay solid; their outline is whatever the caves and rooms beside them leave."],
+};
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Grid", "A grid of nodes that rules only mark",
+   "Each floor starts as a square grid of graph nodes, 5 × 5 or similar. Everything after this is find-and-replace on that graph: a rule finds a small pattern of nodes and rewrites their marks and the edges between them. Rules know nothing about shape or position, so the nodes are never moved or deleted, only marked, and the graph stays a flat plan that is easy to turn into a map later."],
+  ["Walk", "A random node and a short random walk",
+   "One rule marks a random node, and a second rule, applied a few times, grows a short walk from it. A rule always matches a fixed number of nodes, so anything of variable size needs a rule that starts it, a rule that grows it and rules that clean up. Drag “Rule” to see one application at a time: the panel shows what the rule found and what it wrote."],
+  ["Loop", "More nodes, then a loop traced around them",
+   "A few more nodes are added beside the walk at random. Then rules mark every node that touches them, and trace a path clockwise through those marks, one node per application, until it closes. The result is a large, roughly round loop, which becomes the backbone of the floor. In Unexplored about 40 rules do what five do here."],
+  ["Arcs", "A start, a goal and two arcs",
+   "Rules attach the floor's start to one node of the loop, the cycle's entrance, and the goal to another, its target. The two split the loop into two arcs: arc a runs from the entrance to the target, and arc b from the target back to the entrance. The arcs stand for the play between the two points, and the next step decides what each is for."],
+  ["Cycle type", "One major cycle type says what the arcs are for",
+   "The generator picks a major cycle type and converts the loop to it. Unexplored has 24; this page has six of its own: two alternative paths, a lock and its key, a hidden shortcut, a dangerous route, a hub locked by three keys, and a lake. A type only sets the main flow, in abstract symbols: an obstacle, a lock, a key, a one-way valve. Change “Cycle type” to compare them on the same loop."],
+  ["Minor cycles", "Minor cycles and dead ends, pushed into the loop",
+   "More structure goes into the existing loop, not beside it. A minor cycle is a short detour from the main one, often with an obstacle or a reward; other rules make a cycle longer, add a dead end, lock a dead end and hide its key, or move a key back towards the start. They run in random combinations until the floor is as big as it should be. Each key keeps a link to its lock, so rules can move things around and the floor can still be completed."],
+  ["Roles", "Themes and roles: marks that later rules check",
+   "Nothing here changes the layout. The floor's themes were chosen before the grid, and the major cycle gave each arc a role: the kind of obstacle the player is likely to meet there. Now rules spread the roles to the new nodes and tag each obstacle with a difficulty. These marks do nothing by themselves; the rules of the next two steps check them."],
+  ["Concrete", "Obstacle, lock and key become concrete",
+   "Until now the graph held placeholders. Late rules replace each one with a concrete thing, and their conditions check the theme, the role and the difficulty: an obstacle becomes monsters, a trap or a hazard, and a lock and its key become a door and a key, a gate and a lever, a hazard and the item that protects from it, or a strong guard and a weapon. Every earlier rule worked on any obstacle and any lock, whatever they turn into here. Change “Theme” and watch them change."],
+  ["Spaces", "Each node becomes a room, a cave or a tunnel",
+   "Further rules decide what kind of space each node is: an enclosed room, a cave or a narrow tunnel. Rooms then get a type, such as a library or a forge, and a few treasures are added at random. The floor's second theme steers this: “caves” gives mostly caves, “halls” gives only rooms, and “mixed” a bit of each."],
+  ["Doubled grid", "The grid is doubled to make room for corridors",
+   "Now the graph becomes a map. The grid is doubled, which puts a new cell between each pair of nodes: a corridor piece. Where the graph has an edge, the piece is a passage or a door, and a lock, a one-way valve or a secret door goes there too; where it has none, the piece is a barrier. This works only because no rule ever moved a node off the grid."],
+  ["Tiles", "Every cell becomes a block of 5 × 5 tiles",
+   "Every cell of the doubled grid becomes a block of 5 × 5 tiles, and rules on tiles give each block its shape. A door shrinks to one tile, a room grows into a larger rectangle with a wall around it, and caves and tunnels get a rough outline from a small cellular automaton. Unexplored goes on from here with decoration, terrain, items and vegetation."],
+];
+const S = { GRID: 0, WALK: 1, LOOP: 2, ARCS: 3, TYPE: 4, MINOR: 5, ROLES: 6, CONCRETE: 7, SPACES: 8, DOUBLE: 9, TILES: 10 };
+
+const DEFAULTS = { seed: "niche-9", step: 11, type: "seed", elem: "seed", size: 5, app: 0, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1; theme2 is the colour theme
+
+// What the picture shows for a state: the floor, the rule applications of this step, and the one that is shown.
+function viewOf(P) {
+  const D = generate(P), entries = D.byStage[P.step] || [], n = entries.length;
+  const k = clamp(P.app, 0, n);
+  // with "all", the panel shows the rule that says most about the step
+  const first = { [S.MINOR]: "minorCycle", [S.DOUBLE]: "pieceDoor", [S.TILES]: "blockRoom", [S.ROLES]: "spreadRole", [S.SPACES]: "kindRoom", [S.ARCS]: "placeTarget", [S.LOOP]: "traceCycle" }[P.step];
+  const entry = k ? entries[k - 1] : entries.find(en => en.main) || (P.step === S.CONCRETE && entries.find(en => en.rule.startsWith("resLock"))) || entries.filter(en => en.rule === first).pop() || entries[0];
+  const G = (k ? entry : entries[n - 1]).snap;
+  return { D, entries, n, k, entry, shown: entries.indexOf(entry) + 1, G, all: !k };
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: plain shapes on a canvas of 900 × 480. The floor is on the left, 440 pixels square;
+// the panel on the right shows one rule: what it found and what it wrote.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", card: "#fbf8f1", ink: "#1f2328", text: "#4d463a", soft: "#756d5e", line: "#b3ab99", grid: "rgba(60,50,35,.2)", accent: "#1c6fc4", onAccent: "#ffffff",
+    inside: "#d6ceb9", cycle: "#6a9bd8", arc: { a: "#9cc3f0", b: "#f3c56f", m: "#d3b8ee", d: "#c9ced6" }, junction: "#ffffff", start: "#8fd694", goal: "#ff9f6b", lake: "#74b7e8", lakeInk: "#2f6fa3",
+    edge: "#4d463a", key: "#a67c00", hl: "#c2255c",
+    sym: { Ob: "#e03131", Lk: "#343a40", Ky: "#ffd43b", Rw: "#40c057", Gd: "#9c36b5", st: "#ffffff" }, symInk: { Ob: "#ffffff", Lk: "#ffffff", Ky: "#1f2328", Rw: "#10240f", Gd: "#ffffff", st: "#1f2328" },
+    role: { monsters: "#e03131", traps: "#9c36b5", hazard: "#f08c00", safe: "#2f9e44", secret: "#868e96" },
+    t: { rock: "#8f897d", rockEdge: "#6f695e", cave: "#dccba3", floor: "#f3ead4", wall: "#33363d", corr: "#c8b88f", door: "#a8672a", locked: "#d6336c", secret: "#9aa0a8", valve: "#f08c00", water: "#74b7e8", lava: "#ff7a3d", chasm: "#2b2140", deep: "#3b82c4" },
+  },
+  dark: {
+    bg: "#1a1c22", card: "#20232b", ink: "#e9ebee", text: "#c3c8d0", soft: "#9aa1ab", line: "#596070", grid: "rgba(255,255,255,.16)", accent: "#6fb4ff", onAccent: "#0d1117",
+    inside: "#454a57", cycle: "#3f72b5", arc: { a: "#2f5f9e", b: "#8a6417", m: "#674a94", d: "#4d535f" }, junction: "#30343f", start: "#2f7d3b", goal: "#b3541f", lake: "#2a6ea6", lakeInk: "#a9d5f7",
+    edge: "#c3c8d0", key: "#ffd43b", hl: "#ff8fb4",
+    sym: { Ob: "#ff6b6b", Lk: "#e9ecef", Ky: "#ffd43b", Rw: "#69db7c", Gd: "#d591ea", st: "#e9ebee" }, symInk: { Ob: "#2a0808", Lk: "#15171c", Ky: "#1f2328", Rw: "#0b2610", Gd: "#2a0d33", st: "#15171c" },
+    role: { monsters: "#ff6b6b", traps: "#d591ea", hazard: "#ffa94d", safe: "#69db7c", secret: "#adb5bd" },
+    t: { rock: "#2a2c33", rockEdge: "#3d4049", cave: "#8d7f5f", floor: "#b3a98f", wall: "#e3e6ea", corr: "#786c50", door: "#e8a25c", locked: "#ff6b9d", secret: "#7d838c", valve: "#ffa94d", water: "#2a6ea6", lava: "#e8590c", chasm: "#0e0a17", deep: "#1c4f80" },
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+
+const W = 900, H = 480, BX = 20, BY = 20, BS = 440, RX = 484, RW = 396;
+const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+
+function txt(ctx, s, x, y, size, color, align, weight, family) {
+  if (ctx.mini) return;
+  ctx.font = (weight || 400) + " " + size + "px " + (family || "system-ui, sans-serif");
+  ctx.textAlign = align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = color; ctx.fillText(s, x, y + 0.5);
+}
+function textW(ctx, s, size, weight, family) { ctx.font = (weight || 400) + " " + size + "px " + (family || "system-ui, sans-serif"); return ctx.measureText(s).width; }
+// Wrapped text, at most maxLines lines; returns the y of the line after the last.
+function wrap(ctx, s, x, y, maxW, size, color, weight, family, maxLines) {
+  if (ctx.mini) return y;
+  const lh = Math.round(size * 1.4), lines = [];
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && textW(ctx, next, size, weight, family) > maxW) { lines.push(line); line = word; } else line = next;
+  }
+  if (line) lines.push(line);
+  if (maxLines && lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/.{2}$/, "") + " …"; }
+  for (const l of lines) { txt(ctx, l, x, y, size, color, "left", weight, family); y += lh; }
+  return y;
+}
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r); ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
+}
+function disc(ctx, x, y, r, fill, stroke, width, dash) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); }
+}
+function line(ctx, x0, y0, x1, y1, width, color, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt";
+}
+function arrowHead(ctx, x, y, ang, size, color) {
+  ctx.fillStyle = color; ctx.beginPath();
+  ctx.moveTo(x + Math.cos(ang) * size, y + Math.sin(ang) * size);
+  ctx.lineTo(x + Math.cos(ang + 2.5) * size, y + Math.sin(ang + 2.5) * size);
+  ctx.lineTo(x + Math.cos(ang - 2.5) * size, y + Math.sin(ang - 2.5) * size);
+  ctx.closePath(); ctx.fill();
+}
+
+// A concrete thing, as a plain pictogram of radius s in colour c.
+function glyph(ctx, pal, g, x, y, s, c) {
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = Math.max(1.2, s * 0.2); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const poly = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0] * s, p[1] * s) : ctx.moveTo(p[0] * s, p[1] * s)); ctx.closePath(); };
+  const seg = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0 * s, y0 * s); ctx.lineTo(x1 * s, y1 * s); ctx.stroke(); };
+  if (g === "enemy") { poly([[0, -0.8], [0.75, 0], [0, 0.8], [-0.75, 0]]); ctx.fill(); }
+  else if (g === "boss") { poly([[0, -0.55], [0.7, 0.2], [0, 0.9], [-0.7, 0.2]]); ctx.fill(); seg(-0.6, -0.75, 0.6, -0.75); }
+  else if (g === "trap") { poly([[0, -0.8], [0.8, 0.65], [-0.8, 0.65]]); ctx.stroke(); seg(0, -0.25, 0, 0.15); ctx.beginPath(); ctx.arc(0, 0.42 * s, s * 0.09, 0, 7); ctx.fill(); }
+  else if (g === "lava" || g === "water" || g === "chasm") {
+    ctx.fillStyle = g === "lava" ? pal.t.lava : g === "water" ? pal.t.deep : pal.t.chasm; rr(ctx, -0.72 * s, -0.72 * s, 1.44 * s, 1.44 * s, s * 0.25); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(1, s * 0.16);
+    for (const yy of g === "chasm" ? [0] : [-0.25, 0.25]) { ctx.beginPath(); ctx.moveTo(-0.5 * s, yy * s); if (g === "chasm") { ctx.lineTo(-0.2 * s, -0.3 * s); ctx.lineTo(0.1 * s, 0.25 * s); ctx.lineTo(0.5 * s, -0.1 * s); } else ctx.bezierCurveTo(-0.2 * s, (yy - 0.3) * s, 0.2 * s, (yy + 0.3) * s, 0.5 * s, yy * s); ctx.stroke(); }
+  }
+  else if (g === "door") { ctx.strokeRect(-0.5 * s, -0.75 * s, s, 1.5 * s); ctx.beginPath(); ctx.arc(0.18 * s, 0.05 * s, s * 0.13, 0, 7); ctx.fill(); }
+  else if (g === "gate") { ctx.strokeRect(-0.62 * s, -0.75 * s, 1.24 * s, 1.5 * s); seg(-0.2, -0.7, -0.2, 0.7); seg(0.2, -0.7, 0.2, 0.7); }
+  else if (g === "key") { ctx.beginPath(); ctx.arc(-0.42 * s, 0, s * 0.3, 0, 7); ctx.stroke(); seg(-0.12, 0, 0.8, 0); seg(0.5, 0, 0.5, 0.35); seg(0.78, 0, 0.78, 0.3); }
+  else if (g === "lever") { seg(-0.7, 0.6, 0.7, 0.6); seg(0, 0.6, 0.45, -0.45); ctx.beginPath(); ctx.arc(0.5 * s, -0.55 * s, s * 0.2, 0, 7); ctx.fill(); }
+  else if (g === "ward") { ctx.strokeRect(-0.5 * s, -0.7 * s, s, 1.4 * s); seg(-0.22, -0.3, 0.22, -0.3); seg(-0.22, 0.02, 0.22, 0.02); seg(-0.22, 0.34, 0.08, 0.34); }
+  else if (g === "weapon") { seg(-0.6, 0.6, 0.6, -0.6); seg(-0.55, 0.05, -0.05, 0.55); }
+  else if (g === "chest") { ctx.strokeRect(-0.7 * s, -0.5 * s, 1.4 * s, s); seg(-0.7, -0.1, 0.7, -0.1); ctx.beginPath(); ctx.arc(0, 0.05 * s, s * 0.12, 0, 7); ctx.fill(); }
+  else if (g === "up") { poly([[0, -0.7], [0.75, 0.55], [-0.75, 0.55]]); ctx.fill(); }
+  else if (g === "down") { poly([[0, 0.7], [0.75, -0.55], [-0.75, -0.55]]); ctx.fill(); }
+  ctx.restore();
+}
+// One symbol: a plate in the colour of its class, with letters while it is abstract and a pictogram once it is concrete.
+const SYM_LETTERS = { Ob: "Ob", Lk: "Lk", Ky: "Ky", Rw: "Rw", Gd: "Gd" };
+function badge(ctx, pal, s, x, y, R) {
+  disc(ctx, x, y, R, pal.sym[s.k], pal.ink, 1.2);
+  if (s.c) glyph(ctx, pal, s.c.g, x, y, R * 0.68, pal.symInk[s.k]);
+  else if (R >= 7) txt(ctx, SYM_LETTERS[s.k], x, y, Math.max(8.5, R * 0.95), pal.symInk[s.k], "center", 700);
+  if (s.d) for (let k = 0; k < s.d; k++) disc(ctx, x + (k - (s.d - 1) / 2) * R * 0.55, y - R - R * 0.32, Math.max(1.5, R * 0.2), pal.sym.Ob, pal.ink, 0.8);
+  if (s.n === 3 && R >= 7) txt(ctx, "×3", x + R + 1, y + R * 0.7, Math.max(8.5, R * 0.8), pal.ink, "left", 700);
+}
+// The outline of a cave: a rough circle, the same for a node every time.
+function blobPath(ctx, x, y, r, i) {
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, rr2 = r * (0.86 + 0.26 * (((hashString("cave" + i + "/" + k) % 100) / 100))); if (k) ctx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); else ctx.moveTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); }
+  ctx.closePath();
+}
+// One node of the graph. o.step decides what is shown: role rings from step 7, the kind of space from step 9.
+function paintNode(ctx, pal, n, x, y, r, o) {
+  const t = n.t;
+  if (t === "free") { disc(ctx, x, y, r * 0.2, pal.card, pal.line, 1.4); return; }
+  if (t === "in") { if (o.step <= S.ARCS) disc(ctx, x, y, r * 0.55, pal.inside, n.head ? pal.ink : pal.line, n.head ? 2.2 : 1.2); else disc(ctx, x, y, r * 0.2, pal.inside, pal.line, 1.4); return; }
+  if (t === "rim") { disc(ctx, x, y, r * 0.5, pal.card, pal.accent, 2, [4, 3]); return; }
+  if (t === "lake") { disc(ctx, x, y, r, pal.lake, pal.lakeInk, 1.5); ctx.strokeStyle = pal.lakeInk; ctx.lineWidth = 1.4; for (const dy of [-0.2, 0.25]) { ctx.beginPath(); ctx.moveTo(x - r * 0.5, y + dy * r); ctx.bezierCurveTo(x - r * 0.2, y + (dy - 0.3) * r, x + r * 0.2, y + (dy + 0.3) * r, x + r * 0.5, y + dy * r); ctx.stroke(); } return; }
+  const stairs = t === "start" || t === "goal";
+  const fill = t === "start" ? pal.start : t === "goal" ? pal.goal : n.ent || n.tgt ? pal.junction : n.arc ? pal.arc[n.arc] : t === "cycle" ? pal.cycle : pal.junction;
+  const kind = o.step >= S.SPACES ? n.kind : "";
+  ctx.fillStyle = fill; ctx.strokeStyle = pal.ink; ctx.lineWidth = n.head ? 2.6 : 1.5;
+  if (stairs || kind === "room") { const h = stairs && !kind ? r * 0.86 : r * 0.92; rr(ctx, x - h, y - h, h * 2, h * 2, kind ? 2 : r * 0.3); ctx.fill(); ctx.stroke(); if (kind) { ctx.lineWidth = 1; ctx.strokeRect(x - h + 3, y - h + 3, h * 2 - 6, h * 2 - 6); } }
+  else if (kind === "cave") { blobPath(ctx, x, y, r * 1.02, n.i); ctx.fill(); ctx.stroke(); }
+  else if (kind === "tunnel") disc(ctx, x, y, r * 0.5, fill, pal.ink, 1.5);
+  else disc(ctx, x, y, t === "cycle" ? r * 0.8 : r, fill, pal.ink, n.head ? 2.6 : 1.5);
+  if (o.step >= S.ROLES && n.role && !kind) disc(ctx, x, y, r + 3.5, null, pal.role[n.role], 3);
+  if (o.step >= S.ROLES && n.role && kind) { ctx.fillStyle = pal.role[n.role]; ctx.fillRect(x - r * 0.5, y + r * (kind === "tunnel" ? 0.62 : 1.08), r, 3); }
+  const syms = n.sy;
+  if (stairs) {
+    if (r >= 9) txt(ctx, t === "start" ? "S" : "G", x, y, r * 0.95, pal.ink, "center", 700);
+    syms.forEach((s, k) => badge(ctx, pal, s, x + r * 0.8, y - r * 0.8 + k * r * 0.9, r * 0.46));
+  } else if (syms.length === 1) badge(ctx, pal, syms[0], x, y, r * 0.56);
+  else if (syms.length === 2) { badge(ctx, pal, syms[0], x - r * 0.46, y, r * 0.46); badge(ctx, pal, syms[1], x + r * 0.46, y, r * 0.46); }
+  else syms.slice(0, 3).forEach((s, k) => badge(ctx, pal, s, x + (k - 1) * r * 0.72, y + (k === 1 ? -r * 0.3 : r * 0.3), r * 0.4));
+  if ((n.ent || n.tgt) && r >= 9 && !ctx.mini) { const lx = x + r * 0.84, ly = y + r * 0.84; disc(ctx, lx, ly, r * 0.36, pal.card, pal.ink, 1); txt(ctx, n.ent ? "e" : "t", lx, ly - 0.5, r * 0.52, pal.ink, "center", 700); }
+}
+// One edge between two neighbours, from (x0, y0) to (x1, y1). to2: a directed edge points at the second node.
+function paintEdge(ctx, pal, e, x0, y0, x1, y1, r, to2) {
+  if (!e) { line(ctx, x0, y0, x1, y1, 1, pal.grid); return; }
+  const ang = Math.atan2(y1 - y0, x1 - x0), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, back = to2 ? 0 : Math.PI;
+  if (e.s === "dir") { line(ctx, x0, y0, x1, y1, Math.max(2, r * 0.16), pal.accent); arrowHead(ctx, mx, my, ang + back, Math.max(5, r * 0.36), pal.accent); }
+  else if (e.s === "open") line(ctx, x0, y0, x1, y1, Math.max(2.5, r * 0.26), pal.edge);
+  else if (e.s === "secret") { line(ctx, x0, y0, x1, y1, Math.max(2.5, r * 0.22), pal.edge, [2, r * 0.3]); disc(ctx, mx, my, Math.max(5, r * 0.34), pal.card, pal.edge, 1.4); txt(ctx, "?", mx, my, Math.max(8, r * 0.5), pal.ink, "center", 700); }
+  else if (e.s === "valve") {
+    line(ctx, x0, y0, x1, y1, Math.max(2.5, r * 0.26), pal.edge);
+    const a = ang + back, sz = Math.max(6, r * 0.5);
+    disc(ctx, mx, my, sz * 1.05, pal.card, pal.edge, 1.4);
+    arrowHead(ctx, mx, my, a, sz * 0.8, pal.t.valve);
+  }
+}
+// The link from a key to its lock: a thin dashed curve with an arrow.
+function paintLink(ctx, pal, x0, y0, x1, y1, r) {
+  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, bend = Math.min(40, len * 0.22), cx = (x0 + x1) / 2 - dy / len * bend, cy = (y0 + y1) / 2 + dx / len * bend;
+  const a0 = Math.atan2(cy - y0, cx - x0), a1 = Math.atan2(y1 - cy, x1 - cx), sx = x0 + Math.cos(a0) * r, sy = y0 + Math.sin(a0) * r, ex = x1 - Math.cos(a1) * (r + 4), ey = y1 - Math.sin(a1) * (r + 4);
+  ctx.strokeStyle = pal.key; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke(); ctx.setLineDash([]);
+  arrowHead(ctx, ex, ey, a1, 6, pal.key);
+}
+const linksOf = G => { const out = []; for (const n of G.nodes) for (const s of n.sy) if (s.k === "Ky") { const l = G.nodes.find(m => m.sy.some(x => x.k === "Lk" && x.id === s.id)); if (l) out.push([n.i, l.i]); } return out; };
+
+// The whole graph on the board.
+function paintGraph(ctx, pal, G, o) {
+  const N = G.N, pitch = BS / N, r = pitch * 0.27, X = n => BX + pitch * (n.x + 0.5), Y = n => BY + pitch * (n.y + 0.5), nodes = G.nodes;
+  for (const n of nodes) for (const d of [1, 2]) {
+    const j = gAt(G, n.x + DX[d], n.y + DY[d]);
+    if (j < 0) continue;
+    const m = nodes[j], e = gEdge(G, n.i, j);
+    if (n.t === "lake" && m.t === "lake") { line(ctx, X(n), Y(n), X(m), Y(m), r * 1.5, pal.lake); continue; }
+    paintEdge(ctx, pal, e, X(n), Y(n), X(m), Y(m), r, e && e.to === j);
+  }
+  for (const [a, b] of linksOf(G)) paintLink(ctx, pal, X(nodes[a]), Y(nodes[a]), X(nodes[b]), Y(nodes[b]), r);
+  for (const n of nodes) paintNode(ctx, pal, n, X(n), Y(n), r, o);
+  if (ctx.mini) return;
+  if (o.step >= S.SPACES) for (const n of nodes) if (n.room) { const s = n.room, w = textW(ctx, s, 10.5, 600) + 8, y = Y(n) + r + 11; ctx.fillStyle = pal.card; ctx.globalAlpha = 0.85; rr(ctx, X(n) - w / 2, y - 7, w, 14, 4); ctx.fill(); ctx.globalAlpha = 1; txt(ctx, s, X(n), y, 10.5, pal.text, "center", 600); }
+  // the nodes the shown rule matched: a ring, and the number the rule gives each node
+  const ring = o.hl || [];
+  for (const i of ring) disc(ctx, X(nodes[i]), Y(nodes[i]), r + 7, null, pal.hl, 2, [5, 4]);
+  (o.num || []).forEach((i, k) => {
+    const n = nodes[i], x = X(n) - r - 3, y = Y(n) - r - 3;
+    if (!ring.includes(i)) disc(ctx, X(n), Y(n), r + 7, null, pal.hl, 2, [5, 4]);
+    disc(ctx, x, y, 8.5, pal.hl, null); txt(ctx, String(k + 1), x, y, 11, "#ffffff", "center", 700);
+  });
+  if (o.inside) {
+    const pl = o.step >= S.TYPE ? play(G) : null;
+    for (const n of nodes) {
+      const x = X(n) + r + 2, y = Y(n) - r - 2;
+      if (pl) { if (pl.order[n.i]) { const s = String(pl.order[n.i]), w = Math.max(16, textW(ctx, s, 10.5, 700) + 8); ctx.fillStyle = pal.accent; rr(ctx, x - w / 2, y - 8, w, 16, 8); ctx.fill(); txt(ctx, s, x, y, 10.5, pal.onAccent, "center", 700); } }
+      else txt(ctx, "n" + n.i + (n.t !== "free" ? " " + n.t : ""), X(n), Y(n) + r + 9, 10, pal.soft, "center");
+    }
+  }
+}
+
+// One cell of the doubled grid.
+function paintCell(ctx, pal, D, c, x, y, s, o) {
+  const T = pal.t, k = c.k, band = s * 0.34, mid = s / 2;
+  const solid = col => { ctx.fillStyle = col; ctx.fillRect(x, y, s, s); };
+  const across = (col, w) => { ctx.fillStyle = col; if (c.horiz) ctx.fillRect(x, y + mid - w / 2, s, w); else ctx.fillRect(x + mid - w / 2, y, w, s); };
+  const bar = (col, w) => { ctx.fillStyle = col; if (c.horiz) ctx.fillRect(x + mid - w / 2, y + mid - band * 0.9, w, band * 1.8); else ctx.fillRect(x + mid - band * 0.9, y + mid - w / 2, band * 1.8, w); };
+  if (c.node != null) {
+    const n = D.G.nodes[c.node];
+    if (k === "rock") { solid(T.rock); return; }
+    if (k === "lake") { solid(T.water); return; }
+    solid(k === "room" ? T.floor : T.rock);
+    if (k === "room") { ctx.strokeStyle = T.wall; ctx.lineWidth = Math.max(2, s * 0.09); ctx.strokeRect(x + ctx.lineWidth / 2, y + ctx.lineWidth / 2, s - ctx.lineWidth, s - ctx.lineWidth); }
+    else if (k === "cave") { ctx.fillStyle = T.cave; blobPath(ctx, x + mid, y + mid, s * 0.46, n.i); ctx.fill(); }
+    else { ctx.fillStyle = T.corr; for (let d = 0; d < 4; d++) { const j = gAt(D.G, n.x + DX[d], n.y + DY[d]); if (j >= 0 && gEdge(D.G, n.i, j)) ctx.fillRect(x + mid - band / 2 + Math.min(0, DX[d]) * mid, y + mid - band / 2 + Math.min(0, DY[d]) * mid, band + Math.abs(DX[d]) * mid, band + Math.abs(DY[d]) * mid); } }
+    if (n.t === "start" || n.t === "goal") { disc(ctx, x + mid, y + mid, s * 0.24, n.t === "start" ? pal.start : pal.goal, pal.ink, 1.2); if (s >= 30) txt(ctx, n.t === "start" ? "S" : "G", x + mid, y + mid, s * 0.26, pal.ink, "center", 700); }
+    const list = n.sy.filter(q => q.k !== "Lk" || q.c.soft), R = Math.min(s * 0.2, 11);
+    list.slice(0, 3).forEach((q, i) => { const stairs = n.t !== "path", bx = x + mid + (list.length === 1 && !stairs ? 0 : (i - (list.length - 1) / 2) * R * 2.1), by = stairs ? y + s * 0.2 : y + mid + (list.length === 3 ? (i === 1 ? -R * 0.7 : R * 0.7) : 0); badge(ctx, pal, q, bx, by, R); });
+    return;
+  }
+  if (k === "water") { solid(T.water); return; }
+  solid(T.rock);
+  if (k === "barrier") { ctx.strokeStyle = T.rockEdge; ctx.lineWidth = 1.5; ctx.beginPath(); for (let q = -s; q < s; q += Math.max(5, s / 4)) { ctx.moveTo(x + Math.max(0, q), y + Math.max(0, -q)); ctx.lineTo(x + Math.min(s, q + s), y + Math.min(s, s - q)); } ctx.stroke(); return; }
+  const wide = k === "pass" && D.G.nodes[c.a].kind === "cave" && D.G.nodes[c.b].kind === "cave";
+  across(wide ? T.cave : T.corr, wide ? s * 0.6 : band);
+  if (k === "door") bar(T.door, s * 0.16);
+  else if (k === "locked") { bar(T.locked, s * 0.22); }
+  else if (k === "secret") { bar(T.secret, s * 0.2); if (s >= 30) txt(ctx, "?", x + mid, y + mid, s * 0.3, pal.ink, "center", 700); }
+  else if (k === "hazard") { ctx.fillStyle = c.g === "lava" ? T.lava : c.g === "chasm" ? T.chasm : T.deep; ctx.fillRect(x + s * 0.2, y + s * 0.2, s * 0.6, s * 0.6); }
+  else if (k === "valve") { const dir = c.to === c.b ? 1 : -1; arrowHead(ctx, x + mid, y + mid, c.horiz ? (dir > 0 ? 0 : Math.PI) : (dir > 0 ? Math.PI / 2 : -Math.PI / 2), s * 0.3, T.valve); }
+}
+function paintCoarse(ctx, pal, D, o) {
+  const M = D.M, cs = BS / M;
+  for (const c of D.C) paintCell(ctx, pal, D, c, BX + c.cx * cs, BY + c.cy * cs, cs + 0.5, o);
+  ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+  for (let k = 0; k <= M; k++) { ctx.moveTo(BX + k * cs, BY); ctx.lineTo(BX + k * cs, BY + BS); ctx.moveTo(BX, BY + k * cs); ctx.lineTo(BX + BS, BY + k * cs); }
+  ctx.stroke();
+  if (ctx.mini) return;
+  if (o.inside) for (const c of D.C) if (c.node != null && c.k !== "rock") txt(ctx, "n" + c.node, BX + c.cx * cs + 3, BY + c.cy * cs + 8, 9.5, c.k === "room" ? "#1f2328" : "#ffffff", "left", 600);
+  outlineCells(ctx, pal, o.hlc, cs, 0);
+}
+function outlineCells(ctx, pal, cells, cs, off) {
+  if (!cells) return;
+  ctx.strokeStyle = pal.hl; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+  for (const [cx, cy] of cells) ctx.strokeRect(BX + off + cx * cs + 1.5, BY + off + cy * cs + 1.5, cs - 3, cs - 3);
+  ctx.setLineDash([]);
+}
+const TILE_COL = (T, v) => v === T_ROCK ? T.rock : v === T_CAVE ? T.cave : v === T_FLOOR ? T.floor : v === T_WALL ? T.wall : v === T_DOOR ? T.door : v === T_LOCKED ? T.locked : v === T_SECRET ? T.secret : v === T_VALVE ? T.valve : v === T_WATER ? T.water : v === T_LAVA ? T.lava : v === T_CHASM ? T.chasm : v === T_DEEP ? T.deep : T.corr;
+// A rectangle of the tile map, tiles [x0, x1] × [y0, y1], drawn with tiles of ts pixels at (ox, oy).
+function paintTiles(ctx, pal, D, x0, y0, x1, y1, ox, oy, ts, things) {
+  const T = pal.t, TM = D.TM, get = (x, y) => x >= 0 && y >= 0 && x < TM && y < TM ? D.tiles[y * TM + x] : T_ROCK;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const v = get(x, y);
+    let col = TILE_COL(T, v);
+    if (v === T_ROCK) { let near = false; for (let d = 0; d < 4; d++) { const w = get(x + DX[d], y + DY[d]); if (w !== T_ROCK && w !== T_WALL) near = true; } if (near) col = T.rockEdge; }
+    const px = Math.round(ox + (x - x0) * ts), py = Math.round(oy + (y - y0) * ts), pw = Math.round(ox + (x - x0 + 1) * ts) - px, ph = Math.round(oy + (y - y0 + 1) * ts) - py;
+    ctx.fillStyle = col; ctx.fillRect(px, py, pw, ph);
+  }
+  // a locked door, a secret door and a one-way ledge are one tile each, so they get a marker that can be seen
+  for (let y = Math.max(0, y0); y <= Math.min(TM - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(TM - 1, x1); x++) {
+    const v = D.tiles[y * TM + x];
+    if (v !== T_LOCKED && v !== T_SECRET && v !== T_VALVE) continue;
+    const cx = ox + (x - x0 + 0.5) * ts, cy = oy + (y - y0 + 0.5) * ts, R = Math.max(4.5, ts * 0.95);
+    ctx.fillStyle = v === T_LOCKED ? T.locked : v === T_SECRET ? T.secret : pal.card; rr(ctx, cx - R, cy - R, R * 2, R * 2, R * 0.3); ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.stroke();
+    if (v === T_LOCKED) { disc(ctx, cx, cy - R * 0.15, R * 0.28, pal.ink, null); ctx.fillStyle = pal.ink; ctx.fillRect(cx - R * 0.12, cy, R * 0.24, R * 0.5); }
+    else if (v === T_SECRET) txt(ctx, "?", cx, cy, R * 1.5, pal.ink, "center", 700);
+    else { const q = D.valves.find(w => w.x === x && w.y === y); arrowHead(ctx, cx, cy, Math.atan2(q.dy, q.dx), R * 0.8, T.valve); }
+  }
+  if (things) for (const th of D.things) if (th.x >= x0 && th.x <= x1 && th.y >= y0 && th.y <= y1) {
+    const x = ox + (th.x - x0 + 0.5) * ts, y = oy + (th.y - y0 + 0.5) * ts, R = Math.max(5, ts * 1.12);
+    if (th.cls === "st") { disc(ctx, x, y, R, th.g === "up" ? pal.start : pal.goal, pal.ink, 1.2); glyph(ctx, pal, th.g, x, y, R * 0.62, pal.ink); }
+    else badge(ctx, pal, { k: th.cls, c: { g: th.g } }, x, y, R);
+  }
+}
+function paintMap(ctx, pal, D, o) {
+  const ts = BS / (D.TM + 2);
+  ctx.fillStyle = pal.t.rock; ctx.fillRect(BX, BY, BS, BS);
+  paintTiles(ctx, pal, D, -1, -1, D.TM, D.TM, BX, BY, ts, true);
+  if (ctx.mini) return;
+  if (o.inside) {
+    ctx.strokeStyle = themeName() === "dark" ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.5)"; ctx.lineWidth = 1; ctx.beginPath();
+    for (let k = 0; k <= D.M; k++) { const p = (k * 5 + 1) * ts; ctx.moveTo(BX + p, BY + ts); ctx.lineTo(BX + p, BY + BS - ts); ctx.moveTo(BX + ts, BY + p); ctx.lineTo(BX + BS - ts, BY + p); }
+    ctx.stroke();
+  }
+  outlineCells(ctx, pal, o.hlc, ts * 5, ts);
+}
+
+// ---------------------------------------------------------------------------
+// The panel: the rule that is shown, as what it found (left side) and what it wrote (right side).
+// ---------------------------------------------------------------------------
+// The matched nodes of a snapshot as a small graph in a box. Rows and columns between them are squeezed out.
+function paintMatch(ctx, pal, G, ids, x, y, w, h, o) {
+  const ns = ids.map(i => G.nodes[i]), xs = [...new Set(ns.map(n => n.x))].sort((a, b) => a - b), ys = [...new Set(ns.map(n => n.y))].sort((a, b) => a - b);
+  const cols = xs.length, rows = ys.length, pitch = Math.min(62, (w - 54) / Math.max(1, cols - 1), (h - 78) / Math.max(1, rows - 1)), r = Math.min(17, pitch * 0.34, cols === 1 && rows === 1 ? 20 : 99);
+  const X = n => x + w / 2 + (xs.indexOf(n.x) - (cols - 1) / 2) * pitch, Y = n => y + h / 2 + 11 + (ys.indexOf(n.y) - (rows - 1) / 2) * pitch;
+  for (let a = 0; a < ns.length; a++) for (let b = a + 1; b < ns.length; b++) {
+    const A = ns[a], B = ns[b];
+    if (Math.abs(A.x - B.x) + Math.abs(A.y - B.y) !== 1) continue;
+    const e = gEdge(G, A.i, B.i);
+    paintEdge(ctx, pal, e, X(A), Y(A), X(B), Y(B), r, e && e.to === B.i);
+  }
+  for (const [a, b] of linksOf(G)) if (ids.includes(a) && ids.includes(b)) paintLink(ctx, pal, X(G.nodes[a]), Y(G.nodes[a]), X(G.nodes[b]), Y(G.nodes[b]), r);
+  ns.forEach((n, k) => {
+    paintNode(ctx, pal, n, X(n), Y(n), r, o);
+    const tx = X(n) - r - 4, ty = Y(n) - r - 4;
+    disc(ctx, tx, ty, 7.5, pal.hl, null); txt(ctx, String(k + 1), tx, ty, 10, "#ffffff", "center", 700);
+  });
+}
+function box(ctx, pal, x, y, w, h, label) {
+  ctx.fillStyle = pal.card; rr(ctx, x, y, w, h, 8); ctx.fill(); ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.stroke();
+  txt(ctx, label, x + 10, y + 14, 12, pal.soft, "left", 600);
+}
+function paintPanel(ctx, pal, V, P) {
+  const { D, entry, entries, shown } = V, [mode, pattern, desc] = RULES[entry.rule], o = { step: P.step };
+  const x = RX, bw = 172, bh = 150, by = 70, gap = RW - 2 * bw;
+  txt(ctx, "RULE " + shown + " OF " + entries.length + " IN THIS STEP", x, 28, 10.5, pal.soft, "left", 700);
+  txt(ctx, entry.rule, x, 50, 18, pal.ink, "left", 700);
+  const others = (entry.found || 0) - 1;
+  const how = entry.rule === "nothing" ? "nothing" : mode === "start" ? "the start graph" : mode === "all" ? "all " + plural(entry.found, "match", "matches") + " at once" : entry.found > 1 ? "one random match of " + entry.found : "the only match";
+  txt(ctx, "applied to " + how, x + RW, 51, 12.5, pal.soft, "right");
+  box(ctx, pal, x, by, bw, bh, "Left side: it found");
+  box(ctx, pal, x + bw + gap, by, bw, bh, "Right side: it wrote");
+  line(ctx, x + bw + 12, by + bh / 2, x + bw + gap - 16, by + bh / 2, 2.5, pal.ink); arrowHead(ctx, x + bw + gap - 12, by + bh / 2, 0, 8, pal.ink);
+  const lx = x, rx = x + bw + gap;
+  if (entry.stage <= S.SPACES) {
+    if (entry.prev) paintMatch(ctx, pal, entry.prev, entry.b, lx, by, bw, bh, o);
+    else { wrap(ctx, "request: floor of " + D.N + " × " + D.N + " nodes", lx + 14, by + 52, bw - 28, 12, pal.text, 600); wrap(ctx, "themes: " + D.elem + ", " + D.space, lx + 14, by + 92, bw - 28, 12, pal.text, 600); }
+    paintMatch(ctx, pal, entry.snap, entry.b, rx, by, bw, bh, o);
+  } else {
+    const cells = entry.cells, cs = Math.min(40, (bw - 30) / cells.length), cell = k => D.C[cells[k][1] * D.M + cells[k][0]];
+    const horiz = cells.length === 1 || cells[0][1] === cells[1][1];
+    if (entry.stage === S.DOUBLE) {
+      const c = cell(1);
+      paintMatch(ctx, pal, entry.snap, [c.a, c.b], lx, by, bw, bh, { step: S.SPACES });
+      cells.forEach((q, k) => { const cc = cell(k), X0 = horiz ? rx + bw / 2 + (k - 1.5) * cs : rx + bw / 2 - cs / 2, Y0 = horiz ? by + bh / 2 + 8 - cs / 2 : by + bh / 2 + 8 + (k - 1.5) * cs * 0.9; paintCell(ctx, pal, D, cc, X0, Y0, horiz ? cs : cs * 0.9, o); ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.strokeRect(X0 + 0.5, Y0 + 0.5, (horiz ? cs : cs * 0.9) - 1, (horiz ? cs : cs * 0.9) - 1); });
+    } else {
+      const cs2 = cells.length === 1 ? 44 : cs;
+      cells.forEach((q, k) => { const X0 = horiz ? lx + bw / 2 + (k - cells.length / 2) * cs2 : lx + bw / 2 - cs2 / 2, Y0 = horiz ? by + bh / 2 + 8 - cs2 / 2 : by + bh / 2 + 8 + (k - cells.length / 2) * cs2 * 0.85, sz = horiz ? cs2 : cs2 * 0.85; paintCell(ctx, pal, D, cell(k), X0, Y0, sz, o); ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.strokeRect(X0 + 0.5, Y0 + 0.5, sz - 1, sz - 1); });
+      // the tiles of the same cells, with two tiles around them
+      const pad = entry.rule === "expand5" ? 0 : 2, c0 = cells[0], c1 = cells[cells.length - 1];
+      const x0 = c0[0] * 5 - pad, y0 = c0[1] * 5 - pad, x1 = c1[0] * 5 + 4 + pad, y1 = c1[1] * 5 + 4 + pad, tw = x1 - x0 + 1, th = y1 - y0 + 1, ts = Math.min((bw - 24) / tw, (bh - 44) / th, 14);
+      const ox = rx + (bw - tw * ts) / 2, oy = by + 22 + (bh - 30 - th * ts) / 2;
+      if (entry.rule === "expand5") { ctx.fillStyle = pal.t.rockEdge; ctx.fillRect(ox, oy, tw * ts, th * ts); }
+      else paintTiles(ctx, pal, D, x0, y0, x1, y1, ox, oy, ts, entry.rule !== "blockDoor");
+      ctx.strokeStyle = entry.rule === "expand5" ? pal.t.rock : "rgba(128,128,128,.35)"; ctx.lineWidth = 1; ctx.beginPath();
+      for (let k = 0; k <= tw; k++) { ctx.moveTo(Math.round(ox + k * ts) + 0.5, oy); ctx.lineTo(Math.round(ox + k * ts) + 0.5, oy + th * ts); }
+      for (let k = 0; k <= th; k++) { ctx.moveTo(ox, Math.round(oy + k * ts) + 0.5); ctx.lineTo(ox + tw * ts, Math.round(oy + k * ts) + 0.5); }
+      ctx.stroke();
+    }
+  }
+  let y = by + bh + 22;
+  if (mode === "all" && others > 0 && entry.stage <= S.SPACES) { txt(ctx, "one of the " + entry.found + " places it matched; the picture rings them all", x, y, 11.5, pal.soft); y += 20; }
+  y = wrap(ctx, pattern, x, y, RW, 12, pal.text, 400, MONO, 4) + 6;
+  y = wrap(ctx, desc + (entry.alt ? " Here: " + entry.alt + "." : "") + (entry.name ? " Here: " + entry.name + "." : ""), x, y, RW, 13.5, pal.ink, 400, null, Math.max(2, Math.floor((H - 36 - y) / 19)));
+  const foot = P.step === S.TYPE ? "Cycle type: " + TYPES[D.type].name + " (one of 6 here; Unexplored has 24)" : P.step >= S.ROLES ? "Themes: " + D.elem + ", " + D.space + " · cycle type: " + TYPES[D.type].name : "Grid " + D.N + " × " + D.N + " · nodes are never moved, only marked";
+  txt(ctx, foot, x, H - 22, 12, pal.soft, "left", 600);
+}
+
+function draw(canvas, P, mini) {
+  const pal = palette(), V = viewOf(P), ctx = canvas.getContext("2d");
+  if (mini) { canvas.width = canvas.height = 300; } else { canvas.width = W; canvas.height = H; }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (mini) { const k = 300 / (BS + 16); ctx.setTransform(k, 0, 0, k, (8 - BX) * k, (8 - BY) * k); }
+  ctx.mini = mini;
+  ctx.fillStyle = pal.card; rr(ctx, BX - 6, BY - 6, BS + 12, BS + 12, 8); ctx.fill();
+  const en = V.entry, o = { step: P.step, inside: P.inside && !mini, hl: mini ? null : en.hl, num: mini || en.quiet ? null : en.b, hlc: mini || V.all ? null : en.hlc };
+  if (P.step <= S.SPACES) paintGraph(ctx, pal, V.G, o);
+  else if (P.step === S.DOUBLE) paintCoarse(ctx, pal, V.D, o);
+  else paintMap(ctx, pal, V.D, o);
+  if (!mini) paintPanel(ctx, pal, V, P);
+  return V;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(kind, text) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d"), T = pal.t;
+  const base = c => { ctx.fillStyle = c; ctx.fillRect(0, 0, 44, 44); };
+  const node = (n, step) => paintNode(ctx, pal, Object.assign({ i: 3, x: 0, y: 0, t: "path", sy: [], arc: "", role: "", kind: "", room: "" }, n), 22, 22, 15, { step: step == null ? S.TYPE : step });
+  base(pal.card);
+  if (kind === "free") node({ t: "free" });
+  else if (kind === "in") node({ t: "in" }, S.WALK);
+  else if (kind === "head") node({ t: "in", head: 1 }, S.WALK);
+  else if (kind === "rim") node({ t: "rim" });
+  else if (kind === "cycle") node({ t: "cycle" });
+  else if (kind === "arrow") paintEdge(ctx, pal, { s: "dir" }, 4, 22, 40, 22, 15, true);
+  else if (kind === "start") node({ t: "start" });
+  else if (kind === "goal") node({ t: "goal" });
+  else if (kind === "ent") node({ t: "cycle", ent: 1 });
+  else if (kind === "arcA" || kind === "arcB" || kind === "arcM" || kind === "arcD") node({ arc: kind.slice(3).toLowerCase() });
+  else if (kind === "lake") node({ t: "lake" });
+  else if (kind === "open") paintEdge(ctx, pal, { s: "open" }, 4, 22, 40, 22, 15, true);
+  else if (kind === "valve") paintEdge(ctx, pal, { s: "valve" }, 2, 22, 42, 22, 15, true);
+  else if (kind === "secret") paintEdge(ctx, pal, { s: "secret" }, 2, 22, 42, 22, 15, true);
+  else if (kind === "link") paintLink(ctx, pal, 4, 14, 44, 14, 0);
+  else if (["Ob", "Lk", "Ky", "Rw", "Gd"].includes(kind)) badge(ctx, pal, { k: kind }, 22, 22, 15);
+  else if (kind === "pips") badge(ctx, pal, { k: "Ob", d: 2 }, 22, 26, 13);
+  else if (kind.startsWith("role:")) { node({ arc: "a", role: kind.slice(5) }, S.ROLES); }
+  else if (kind.startsWith("g:")) { const [, cls, g] = kind.split(":"); badge(ctx, pal, { k: cls, c: { g } }, 22, 22, 15); }
+  else if (kind === "room" || kind === "cave" || kind === "tunnel") node({ arc: "a", kind }, S.SPACES);
+  else if (kind === "match") { disc(ctx, 22, 22, 15, null, pal.hl, 3, [7, 5]); disc(ctx, 9, 9, 9, pal.hl, null); }
+  else if (kind === "order") { ctx.fillStyle = pal.accent; rr(ctx, 6, 10, 32, 24, 12); ctx.fill(); }
+  else if (kind.startsWith("t:")) { base(T[kind.slice(2)]); if (kind === "t:wall") { ctx.fillStyle = T.floor; ctx.fillRect(10, 10, 34, 34); } }
+  else if (kind.startsWith("c:")) { const k = kind.slice(2); paintCell(ctx, pal, { G: { N: 2, nodes: [{ i: 0, x: 0, y: 0, kind: "cave" }, { i: 1, x: 1, y: 0, kind: "room" }], edges: {} } }, { k, horiz: true, a: 0, b: 1, to: 1, g: "lava" }, 0, 0, 44, {}); }
+  li.append(cv, el("span", text));
+  return li;
+}
+function chips(items, now) {
+  const q = el("div", null, "queue");
+  items.forEach((t, i) => q.append(el("span", t, i === now ? "now" : "")));
+  return q;
+}
+const THEME_NOTES = {
+  fire: "“fire” makes monsters ember beetles, traps flame jets and hazards lava, and lets a lock be a river of lava with a scroll of fire ward as its key",
+  water: "“water” makes monsters marsh toads, traps flooding rooms and hazards deep pools, and lets a lock be a flooded passage with a charm of water breathing as its key",
+  chasms: "“chasms” makes monsters cliff bats, traps collapsing floors and hazards chasms, and lets a lock be a broken bridge with a coil of rope as its key",
+  caves: "“caves” turns four nodes in five into caves or tunnels", halls: "“halls” turns every node into a room", mixed: "“mixed” turns about half the nodes into rooms",
+};
+
+function renderSide(V) {
+  const box = $("side"), s = state.step, { D, G, entry, entries } = V, I = D.info;
+  box.textContent = "";
+  const cols = el("div", null, "cols"), left = el("div"), right = el("div");
+  box.append(cols); cols.append(left, right);
+  left.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (kind, text) => lg.append(legendItem(kind, text));
+  const has = k => G.nodes.some(n => hasSy(n, k)), edgeHas = k => Object.values(G.edges).some(e => e.s === k);
+  if (s <= S.ARCS) add("free", "Free node");
+  if (s === S.WALK) { add("in", "Node of the walk"); add("head", "Its head"); }
+  if (s === S.LOOP || s === S.ARCS) add("in", "Inside node");
+  if (s === S.LOOP) { add("rim", "Touches the inside"); add("cycle", "Node of the cycle"); add("arrow", "Traced edge"); }
+  if (s === S.ARCS) { add("start", "Start"); add("goal", "Goal"); add("ent", "Entrance e, target t"); add("arcA", "Arc a"); add("arcB", "Arc b"); add("arrow", "Traced edge"); }
+  if (s >= S.TYPE && s <= S.SPACES) {
+    add("start", "Start"); add("goal", "Goal");
+    if (s < S.SPACES) { add("arcA", "Place on arc a"); add("arcB", "Place on arc b"); if (G.nodes.some(n => n.arc === "m")) add("arcM", "Minor cycle"); if (G.nodes.some(n => n.arc === "d")) add("arcD", "Dead end"); }
+    else { add("room", "Room"); if (I.caves) add("cave", "Cave"); if (I.tunnels) add("tunnel", "Tunnel"); }
+    if (G.nodes.some(n => n.t === "lake")) add("lake", "Lake");
+    add("open", "Open edge");
+    if (edgeHas("valve")) add("valve", "One-way valve");
+    if (edgeHas("secret")) add("secret", "Secret edge");
+    if (s < S.CONCRETE) { if (has("Ob")) add("Ob", "Obstacle"); if (has("Lk")) add("Lk", "Lock"); if (has("Ky")) add("Ky", "Key"); if (has("Rw")) add("Rw", "Reward"); if (has("Gd")) add("Gd", "Guardian"); }
+    if (has("Ky")) add("link", "Key to its lock");
+  }
+  if (s === S.ROLES) { for (const r0 of Object.keys(PALETTES.light.role)) if (G.nodes.some(n => n.role === r0)) add("role:" + r0, "Role: " + r0); if (has("Ob")) add("pips", "Difficulty"); }
+  if (s >= S.CONCRETE) {
+    const seen = new Map();
+    for (const n of D.G.nodes) for (const q of n.sy) if (q.c && !seen.has(q.c.g + q.k)) seen.set(q.c.g + q.k, [q.k, q.c]);
+    const words = { enemy: "Monsters", boss: "Guardian or guard", trap: "Trap", lava: "Lava", water: "Deep water", chasm: "Chasm", door: "Locked door", gate: "Gate", key: "Key", lever: "Lever", ward: "Protecting item", weapon: "Weapon", chest: "Chest" };
+    for (const [k, c] of seen.values()) add("g:" + k + ":" + c.g, words[c.g] + (k === "Lk" && c.g !== "door" && c.g !== "gate" ? " as a lock" : ""));
+  }
+  if (s === S.DOUBLE) { add("t:floor", "Room"); add("t:cave", "Cave"); add("c:door", "Door"); add("c:pass", "Passage"); add("c:barrier", "Barrier"); add("t:rock", "Rock"); if (D.C.some(c => c.k === "locked")) add("c:locked", "Locked door"); if (D.C.some(c => c.k === "hazard")) add("c:hazard", "Hazard as a lock"); if (D.C.some(c => c.k === "valve")) add("c:valve", "One-way ledge"); if (D.C.some(c => c.k === "secret")) add("c:secret", "Secret door"); if (D.C.some(c => c.k === "water")) add("t:water", "Lake"); }
+  if (s === S.TILES) { add("t:floor", "Room floor"); add("t:wall", "Wall"); add("t:cave", "Cave floor"); add("t:corr", "Corridor"); add("t:door", "Door"); add("t:rock", "Rock"); const hasT = v => D.tiles.includes(v); if (hasT(T_LOCKED)) add("t:locked", "Locked door"); if (hasT(T_SECRET)) add("t:secret", "Secret door"); if (hasT(T_VALVE)) add("t:valve", "One-way ledge"); if (hasT(T_WATER)) add("t:water", "Lake"); if (hasT(T_LAVA)) add("t:lava", "Lava"); if (hasT(T_DEEP)) add("t:deep", "Deep water"); if (hasT(T_CHASM)) add("t:chasm", "Chasm"); }
+  add("match", "What the shown rule matched");
+  if (state.inside && s >= S.TYPE && s <= S.SPACES) add("order", "Order a player reaches it");
+  left.append(lg);
+
+  right.append(el("h3", "The inside"));
+  const p = t => right.append(el("p", t));
+  // the recipe of this step: the rules in the order they were applied
+  const runs = [];
+  entries.forEach((en, i) => { const last = runs[runs.length - 1]; if (last && last.rule === en.rule) { last.n++; if (i === V.shown - 1) last.now = true; } else runs.push({ rule: en.rule, n: 1, now: i === V.shown - 1 }); });
+  p("This step's recipe, " + plural(entries.length, "rule application") + ":");
+  right.append(chips(runs.map(q => q.rule + (q.n > 1 ? " × " + q.n : "")), runs.findIndex(q => q.now)));
+  const pr = el("p"); pr.append("The rule shown, in this page's notation: ", el("code", RULES[entry.rule][1])); right.append(pr);
+  const pl = s >= S.TYPE ? play(G) : null;
+  if (s === S.GRID) p("The request for this floor: a grid of " + D.N + " × " + D.N + " nodes, and the themes “" + D.elem + "” and “" + D.space + "”. In Unexplored a separate generator plans all 20 floors first and hands each floor's request to this one.");
+  else if (s === S.WALK) p("Only nodes with four neighbours can match, so the walk stays off the border and leaves room for a loop around it.");
+  else if (s === S.LOOP) p("The loop has " + I.loop + " nodes around " + plural(G.nodes.filter(n => n.t === "in").length, "inside node") + ". The condition “clockwise” is ordinary code here; the game spells such things out in more rules.");
+  else if (s === S.ARCS) p("Arc a has " + plural(I.a, "node") + " and arc b " + I.b + ", not counting the entrance and the target. The start and the goal are attached to free nodes outside the loop.");
+  else if (s === S.TYPE) p("“" + TYPES[D.type].name + "”: " + TYPES[D.type].what + ". The shorter arc here is arc " + (I.a <= I.b ? "a" : "b") + (state.type === "seed" ? "; the seed picked the type." : "; you picked the type."));
+  else if (s === S.MINOR) p("The floor should use about " + Math.round(D.N * D.N * 0.68) + " of its " + D.N * D.N + " nodes. It got " + plural(I.minor, "minor cycle") + ", " + plural(I.longer, "lengthening") + " and " + plural(I.dead, "dead end") + ".");
+  else if (s === S.ROLES) p("Themes of this floor: “" + D.elem + "” and “" + D.space + "”. From the next step on, " + THEME_NOTES[D.elem] + "; " + THEME_NOTES[D.space] + ".");
+  else if (s === S.CONCRETE) { p("What the placeholders became:"); const list = []; for (const n of D.G.nodes) for (const q of n.sy) if (q.c && !q.extra && !(q.k === "Rw")) list.push("n" + n.i + " " + q.k + " → " + q.c.name.replace(/^an? /, "")); right.append(chips(list, -1)); }
+  else if (s === S.SPACES) { p("The theme “" + D.space + "”: " + THEME_NOTES[D.space].replace(/^“\w+” /, "it ") + ". This floor has " + plural(I.rooms, "room") + ", " + plural(I.caves, "cave") + " and " + plural(I.tunnels, "tunnel") + ":"); right.append(chips(D.G.nodes.filter(n => n.room).map(n => "n" + n.i + " " + n.room), -1)); }
+  else if (s === S.DOUBLE) p("A grid of " + D.N + " × " + D.N + " nodes becomes " + D.M + " × " + D.M + " cells: " + D.N * D.N + " nodes, " + 2 * D.N * (D.N - 1) + " pieces between two nodes, and " + (D.N - 1) * (D.N - 1) + " pieces between four, which are always barriers or lake.");
+  else p(D.M + " × " + D.M + " cells of 5 × 5 tiles make a map of " + D.TM + " × " + D.TM + " tiles. " + D.tiles.reduce((a, v) => a + (WALKABLE(v) ? 1 : 0), 0) + " of them can be walked on.");
+  if (pl) p(state.inside ? "A simple walker tried the graph: it reaches " + (pl.all ? "every place" : pl.reached + " nodes") + (pl.ok ? ", the goal as number " + pl.order[D.info.goal] : " but not the goal") + (pl.back ? ", and can walk back from the goal to the start." : ".") + " The numbers show the order."
+    : "Show the inside to see the order in which a player can reach each node, keys before their locks.");
+  else if (s <= S.ARCS) p(state.inside ? "The labels are each node's number and its mark." : "Show the inside to see each node's number and mark.");
+  else if (s >= S.DOUBLE) p(state.inside ? (s === S.TILES ? "The white lines are the cells of the doubled grid." : "The labels are the numbers of the nodes the cells came from.") : (s === S.TILES ? "Show the inside to see the cells of the doubled grid over the tiles." : "Show the inside to see which node each cell came from."));
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce floors)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.type = TYPES[q.get("type")] ? q.get("type") : DEFAULTS.type;
+  state.elem = ELEMS.includes(q.get("elem")) ? q.get("elem") : DEFAULTS.elem;
+  state.size = Math.round(num("size", 5, 6));
+  state.app = Math.round(num("app", 0, 99));           // 0: every rule application of the step
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, type: state.type, elem: state.elem, size: state.size, app: state.app, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; state.app = 0; update(); });
+    box.appendChild(b);
+  });
+  for (const id of TYPE_IDS) { const o = el("option", TYPES[id].name); o.value = id; $("type").append(o); }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  V => "A grid of " + V.D.N + " × " + V.D.N + " nodes; rules never move or delete them, they only change marks and edges.",
+  V => "One rule marks a random node, and another grows a walk from it, here " + plural(V.entries.length - 1, "time") + ".",
+  V => plural(V.entries.filter(en => en.rule === "addInside").length, "more inside node") + ", then a loop of " + V.D.info.loop + " nodes traced clockwise, one node per rule application.",
+  V => "The start and the goal split the loop into arc a, with " + plural(V.D.info.a, "node") + ", and arc b, with " + V.D.info.b + ".",
+  V => "“" + TYPES[V.D.type].name + "”, one of 6 types here (Unexplored has 24): " + TYPES[V.D.type].what + ".",
+  V => plural(V.D.info.minor, "minor cycle") + ", " + plural(V.D.info.longer, "lengthening") + " and " + plural(V.D.info.dead, "dead end") + " go into the loop; each key keeps a link to its lock.",
+  V => "Themes “" + V.D.elem + "” and “" + V.D.space + "”, a role on every place, a difficulty on every obstacle: later rules check them.",
+  V => "With the theme “" + V.D.elem + "”, " + plural(V.entries.length, "rule application") + " turn the placeholders into concrete things.",
+  V => "The theme “" + V.D.space + "” gives " + plural(V.D.info.rooms, "room") + ", " + plural(V.D.info.caves, "cave") + " and " + plural(V.D.info.tunnels, "tunnel") + ".",
+  V => V.D.N + " × " + V.D.N + " nodes become " + V.D.M + " × " + V.D.M + " cells, with a door, a passage or a barrier between each pair of nodes.",
+  V => V.D.M + " × " + V.D.M + " cells of 5 × 5 tiles: a map of " + V.D.TM + " × " + V.D.TM + " tiles.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["size", "seed"], ["app", "seed"], ["app", "seed"], ["app", "seed"], ["type", "app"], ["app", "inside"], ["elem", "app"], ["elem", "app"], ["app", "seed"], ["app", "inside"], ["app", "inside"]];
+const CREDIT = ["Boris the Brave", "Dungeon Generation in Unexplored"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout(V) {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step](V));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed, app: 0 }, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.app = 0; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const V = draw(view, state, false), { D, entry, entries, n, k } = V, I = D.info;
+  renderSide(V);
+  const [, title, text] = STEPS[state.step];
+  $("stepTitle").textContent = "Step " + (state.step + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const things = []; for (const nd of D.G.nodes) for (const q of nd.sy) if (q.c && q.k !== "Rw") things.push(q.c.name);
+  view.setAttribute("aria-label", "A dungeon floor grown from a loop by graph rules, step " + (state.step + 1) + ": " + title + ". Seed " + state.seed + ", a grid of " + D.N + " by " + D.N + " nodes" +
+    (state.step >= S.LOOP ? "; a loop of " + I.loop + " nodes" : "") + (state.step >= S.ARCS ? " with arcs of " + I.a + " and " + I.b + " nodes between the start and the goal" : "") +
+    (state.step >= S.TYPE ? "; cycle type " + TYPES[D.type].name + ": " + TYPES[D.type].what : "") + (state.step >= S.MINOR ? "; " + plural(I.minor, "minor cycle") + ", " + plural(I.longer, "lengthening") + " and " + plural(I.dead, "dead end") : "") +
+    (state.step >= S.ROLES ? "; themes " + D.elem + " and " + D.space : "") + (state.step >= S.CONCRETE && things.length ? "; it holds " + things.join(", ") : "") +
+    (state.step >= S.SPACES ? "; " + plural(I.rooms, "room") + ", " + plural(I.caves, "cave") + " and " + plural(I.tunnels, "tunnel") : "") + (state.step === S.TILES ? "; drawn as a map of " + D.TM + " by " + D.TM + " tiles" : "") +
+    ". The panel shows the rule " + entry.rule + ", " + (k ? "application " + k + " of " + n : "one of " + n + " applications") + " in this step: " + RULES[entry.rule][2]);
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === state.step));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = state.step <= state.lo;
+  $("next").disabled = state.step >= state.hi;
+  $("seed").value = state.seed;
+  $("type").value = state.type;
+  $("elem").value = state.elem;
+  $("size").value = state.size; $("sizeOut").textContent = state.size + " × " + state.size;
+  $("app").max = n; $("app").value = k; $("appOut").textContent = k ? k + " of " + n + (state.embed ? "" : ", " + entry.rule) : "all " + n;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "grid " + D.N + " × " + D.N + " · cycle type: " + TYPES[D.type].name + " · themes: " + D.elem + ", " + D.space;
+  $("summary").textContent = "loop of " + I.loop + ", arcs " + I.a + " and " + I.b + " · " + plural(D.log.length, "rule application") + " · generated in " + (D.ms < 10 ? D.ms.toFixed(1) : Math.round(D.ms)) + " ms";
+  syncLayout(V);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: state.step + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { const to = clamp(state.step + d, state.lo, state.hi); if (to !== state.step) { state.step = to; state.app = 0; update(); } };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["amulet", "brazier", "cistern", "drawbridge", "ember", "flagstone", "gargoyle", "hollow", "inkwell", "junction", "keystone", "lantern", "moat", "niche", "ossuary", "portcullis", "quarry", "rampart", "sconce", "torch", "undercroft", "vault", "winch", "yoke"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); state.app = 0;
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; state.app = 0; update(); });
+  $("size").addEventListener("input", e => { state.size = parseInt(e.target.value, 10); state.app = 0; update(); });
+  $("app").addEventListener("input", e => { state.app = parseInt(e.target.value, 10); update(); });
+  $("type").addEventListener("change", e => { state.type = e.target.value; state.app = 0; update(); });
+  $("elem").addEventListener("change", e => { state.elem = e.target.value; state.app = 0; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this floor"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

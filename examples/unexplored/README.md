@@ -52,6 +52,14 @@ These steps describe the PC version of Unexplored after its updates of 2017 and 
 
 So, in Unexplored, the rules, the cycle types, the room types, the set pieces, the kinds of puzzle and the story vignettes are hand-made, and Boris the Brave stresses how much design work they still took. No floor is hand-made: the plan of each run, every floor's loops, locks, keys, obstacles, rooms and terrain, and the hints that tie floors together change with every run ([Boris the Brave](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/)).
 
+The demo below grows a floor in the same order with about 50 rules and six cycle types of its own, against thousands of rules and 24 major cycle types in the game: the grid of nodes, the walk and the loop, the arcs, one cycle type, minor cycles, roles, concrete locks and keys, spaces, and the tile map. Each step shows the rule it applied, with its left and right sides.
+
+<div class="demo" data-demo="unexplored-cycles" data-step="6" data-steps="1-11" markdown>
+
+[Interactive demo: dungeons grown from cycles, steps 1 to 11](../../demos/unexplored-cycles.html#step=6&steps=1-11)
+
+</div>
+
 ### Cycle patterns
 
 A figure in Boris the Brave's article sorts the ways to use a loop by the lengths of its two arcs: arc a, from the start towards the goal, and arc b, from the goal back to the start. Boris the Brave says that several of the game's 24 cycle types are among them; the hubs and the lake are cycle types he describes in the text.

@@ -37,6 +37,14 @@ The output of an L-system is only a string. A turtle then reads it as drawing co
 
 Shape grammars rewrite shapes instead of letters. In CGA shape, each shape has a scope, a box in space, and rules apply one at a time: a split divides a façade into floors and each floor into tiles, a repeat split fits as many tiles as there is room for, and a component split turns a volume into its faces ([Müller et al., 2006](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf)). Graph grammars match a small pattern of nodes and edges and replace it, keeping the edges to the rest of the graph. They express missions with locks, keys and several paths more easily than strings can ([PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf)).
 
+Graph grammars rewrite graphs: a rule finds a subgraph that matches its left side and replaces it with its right side, keeping the edges to the rest of the graph. Unexplored grows each floor of its dungeons this way, from one large loop into cycles of locks, keys and shortcuts, and Dormans' rules work on a fixed grid of nodes that they mark but never move ([Boris the Brave, Dungeon Generation in Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/), [PhantomGrammar and Ludoscope](https://www.boristhebrave.com/2021/04/02/phantomgrammar-and-ludoscope/)).
+
+<div class="demo" data-demo="unexplored-cycles" data-step="5" data-steps="3-8" markdown>
+
+[Interactive demo: dungeons grown from cycles, steps 3 to 8](../demos/unexplored-cycles.html#step=5&steps=3-8)
+
+</div>
+
 Text grammars expand symbols into words. In Tracery, a grammar maps each symbol to a list of rules, a rule can refer to other symbols as `#symbol#`, modifiers such as `.capitalize` change the expanded text, and a rule can save a choice, such as the hero's name, for the rest of the story ([Tracery](https://github.com/galaxykate/tracery)). A Markov chain has no authored rules: it learns from a list of names how likely each letter is after the previous few, and generates names letter by letter ([RogueBasin, Names from a high order Markov Process](https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme)).
 
 <div class="demo" data-demo="text-grammars" data-step="2" data-steps="1-5" markdown>
