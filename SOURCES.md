@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-907 sources.
+923 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -332,6 +332,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Riedl and Bulitko, Interactive Narrative: An Intelligent Systems Approach (AI Magazine 2013, copy on cs.uky.edu)](https://cs.uky.edu/~sgware/reading/papers/riedl2013interactive.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [RimWorld Wiki, Raid points](https://rimworldwiki.com/wiki/Raid_points) | [examples/rimworld](examples/rimworld/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
 | 7 | [Rogue 5.4.4 source code (Toy, Arnold and Wichman; GitHub archive by Davidslv)](https://github.com/Davidslv/rogue) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 7 | [Rogue Legacy 2 patch notes](https://www.cellardoorgames.com/roguelegacy2-patch) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 7 | [Rogue Legacy source code](https://github.com/flibitijibibo/RogueLegacy1) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 7 | [Rogue Legacy source code, LevelBuilder2.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/LevelBuilder2.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
 | 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [Ross, Generating the Universe in Elite: Dangerous (80 Level, 2018)](https://80.lv/articles/generating-the-universe-in-elite-dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Rune Skovbo Johansen, Locomotion System and thesis Automated Semi-Procedural Animation for Character Locomotion (2009)](https://runevision.com/tech/locomotion/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
@@ -400,6 +403,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Wube, factorio-data, base/prototypes/noise-expressions.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/base/prototypes/noise-expressions.lua) | [examples/factorio](examples/factorio/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 7 | [Wube, factorio-data, core/prototypes/noise-functions.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/core/prototypes/noise-functions.lua) | [examples/factorio](examples/factorio/README.md), [general/sampling](general/sampling.md) | 2026-12-01 |
 | 7 | [Wube, factorio-data, core/prototypes/noise-programs.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/core/prototypes/noise-programs.lua) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
+| 6 | [0.2.0](https://www.cellardoorgames.com/roguelegacy2-patch/v020) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 6 | [0.6.0](https://www.cellardoorgames.com/roguelegacy2-patch/v060) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 6 | [0.7.1](https://www.cellardoorgames.com/roguelegacy2-patch/v071) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 6 | [1.1.0](https://www.cellardoorgames.com/roguelegacy2-patch/v110) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [80 Level, Interview With the Developers of Dead Cells (Steve Filby, 2017)](https://80.lv/articles/interview-with-the-developers-of-dead-cells) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 6 | [Adobe Substance 3D Designer, Output size](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/output-size) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Adobe Substance 3D Designer, Substance graphs](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/substance-compositing-graphs) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
@@ -551,6 +558,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Esri, CGA Shape Grammar Reference (ArcGIS CityEngine 2026.1)](https://doc.arcgis.com/en/cityengine/latest/cga/cityengine-cga-introduction.htm) | [general/grammars](general/grammars.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 6 | [Esri, Generate street networks (ArcGIS CityEngine documentation)](https://doc.arcgis.com/en/cityengine/latest/help/help-grow-a-street.htm) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 6 | [Etienne Carrier, The Procedural World Generation of Far Cry 5 (PlayStation Blog, 2018)](https://blog.playstation.com/2018/03/22/the-procedural-world-generation-of-far-cry-5/) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 6 | [Eurogamer, The making of Rogue Legacy](https://www.eurogamer.net/the-making-of-rogue-legacy) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [ExileCon Dev Talk: Procedural World Generation in Path of Exile](https://www.youtube.com/watch?v=EXnoHTqO7TE) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Fabian Giesen, GenThree overview (2012)](https://fgiesen.wordpress.com/2012/04/15/genthree-overview/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Fabian Giesen, How to generate cellular textures (2010)](https://fgiesen.wordpress.com/2010/03/28/how-to-generate-cellular-textures/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
@@ -671,10 +679,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Kybartas and Bidarra, A Survey on Story Generation Techniques for Authoring Computational Narratives (TCIAIG 2017, accepted manuscript)](https://pure.tudelft.nl/ws/files/44107261/10021770_Survey.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Lague, Hydraulic-Erosion (GitHub)](https://github.com/SebLague/Hydraulic-Erosion) | [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [Left 4 Dead 2 interview with Doug Lombardi, page 2](https://www.eurogamer.net/left-4-dead-2-interview?page=2) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
+| 6 | [LevelEV.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/EVs/LevelEV.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [libnoise, Cache module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Cache.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 6 | [libnoise, Glossary](https://libnoise.sourceforge.net/glossary/index.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [libnoise, Perlin module reference](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Perlin.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [libnoise, Tutorial 5: Creating more complex terrain](https://libnoise.sourceforge.net/tutorials/tutorial5.html) | [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
+| 6 | [LineageObj.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Game%20Objects/LineageObj.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [Locbones, D2R Data Guide (Corrected)](https://locbones.github.io/D2R_DataGuide/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [Love et al., General Game Playing: Game Description Language Specification (Stanford, 2008)](http://ggp.stanford.edu/readings/gdl_spec.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [Ludeon, Alpha 16 notes (2016)](https://ludeon.com/blog/2016/12/rimworld-alpha-16-wanderlust-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -792,6 +802,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Oskar Stalberg, Planet (web demo)](https://oskarstalberg.com/game/planet/planet.html) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Oskar Stalberg, Wave (web demo)](https://oskarstalberg.com/game/wave/wave.html) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Oskar Stålberg, Organic Towns from Square Tiles (IndieCade Europe 2019, video)](https://www.youtube.com/watch?v=1hqt8JkYRdI) | [examples/townscaper](examples/townscaper/README.md), [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 6 | [Patch notes, 0.3.0](https://www.cellardoorgames.com/roguelegacy2-patch/v030) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 6 | [Patch notes, 0.4.0](https://www.cellardoorgames.com/roguelegacy2-patch/v040) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 6 | [Patch notes, 1.0.0](https://www.cellardoorgames.com/roguelegacy2-patch/v100) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 6 | [Patch notes, 1.2.0](https://www.cellardoorgames.com/roguelegacy2-patch/v120) | [examples/rogue-legacy](examples/rogue-legacy/README.md), [general/randomness](general/randomness.md) | 2026-12-01 |
 | 6 | [Patel, Simple map generation (Blobs in Games, 2010)](https://simblob.blogspot.com/2010/01/simple-map-generation.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [Paul Merrell, model-synthesis (code)](https://github.com/merrell42/model-synthesis) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [Peters, Free blue noise textures (2016)](https://momentsingraphics.de/BlueNoise.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -849,6 +863,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Shadows of Doubt Wiki, City](https://shadows-of-doubt.fandom.com/wiki/City) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 6 | [Short and Adams (eds.), Procedural Storytelling in Game Design (CRC Press)](https://www.routledge.com/Procedural-Storytelling-in-Game-Design/Short-Adams/p/book/9781138595309) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/reading-list](general/reading-list.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 6 | [Short and Adams, Practices in Procedural Generation (GDC 2016)](https://gdcvault.com/play/1023372/Practices-in-Procedural) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 6 | [Siliconera, 2020](https://www.siliconera.com/rogue-legacy-2-interview/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [Simon Tatham's Portable Puzzle Collection, developer documentation (contents)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Simon Tatham, Portable Puzzle Collection manual: Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Simon Tatham, Portable Puzzle Collection manual: Specifying games with the game ID](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/common.html#common-id) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -913,6 +928,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Tommy Thompson, How Townscaper Works: A Story Four Games in the Making](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making) | [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 6 | [Townscaper (official site)](https://www.townscapergame.com/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Toy and Arnold, A Guide to the Dungeons of Doom (4.4BSD documents)](https://docs-archive.freebsd.org/44doc/usd/30.rogue/paper.pdf) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 6 | [TraitType.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Types/TraitType.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [Tyler Hobbs, Probability Distributions for Algorithmic Artists](https://www.tylerxhobbs.com/words/probability-distributions-for-algorithmic-artists) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Ultima Online at 20: Classic Game Postmortem (GDC)](https://www.raphkoster.com/games/presentations/ultima-online-at-20-classic-game-postmortem-gdc/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 6 | [Unity 6.6 manual, Configurable Joint component reference](https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/joints-section/create-configurable-joint/class-configurable-joint) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
@@ -951,10 +967,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-965 sources.
+994 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
+| 5 | [0.1.2](https://www.cellardoorgames.com/roguelegacy2-patch/v012) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [0.7.0](https://www.cellardoorgames.com/roguelegacy2-patch/v070) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [1.0.2](https://www.cellardoorgames.com/roguelegacy2-patch/v102) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [1.2.1](https://www.cellardoorgames.com/roguelegacy2-patch/v121) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [1.2.2](https://www.cellardoorgames.com/roguelegacy2-patch/v122) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [2K Newsroom, Borderlands 4 Unveils Action-Packed Gameplay Deep Dive (30 April 2025)](https://newsroom.2k.com/news/borderlands-4-unveils-action-packed-gameplay-deep-dive) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 5 | [2K, Borderlands 4 Gameplay Showcase (2025)](https://2k.com/games/borderlands/borderlands-4/news/gameplay-showcase/) | [examples/borderlands](examples/borderlands/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
 | 5 | [3.1.2 Patch Notes](https://www.pathofexile.com/forum/view-thread/2075735) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -1027,6 +1048,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Caves of Qud Wiki, Version history/2018](https://wiki.cavesofqud.com/wiki/Version_history/2018) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Version history/2022](https://wiki.cavesofqud.com/wiki/Version_history/2022) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Version history/2024](https://wiki.cavesofqud.com/wiki/Version_history/2024) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 5 | [CDGMath.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/DS2DEngine/src/CDGMath.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [ChipTone (SFB Games, itch.io)](https://sfbgames.itch.io/chiptone) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Chris Burke, Does Borderlands 3 have too many guns? (GamesRadar+, Official Xbox Magazine interview, 2019)](https://www.gamesradar.com/does-borderlands-3-have-too-many-guns-we-definitely-reached-a-threshold-where-it-doesnt-matter-how-big-the-number-is/) | [examples/borderlands](examples/borderlands/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
 | 5 | [ChrisMiuchiz, CWSDK, modding SDK for the Cube World release (GitHub)](https://github.com/coremaze/CWSDK) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -1036,6 +1058,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Chucklefish, Starbound 1.3 – Spacefarer Update (2017)](https://playstarbound.com/spacefarer-update/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Chunkbase, Seed Map](https://www.chunkbase.com/apps/seed-map) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 5 | [Cifaldi, Gamasutra (2012)](https://www.gamedeveloper.com/design/-em-ultima-online-em-creators-remember-the-good-and-bad-of-its-early-days) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
+| 5 | [ClassType.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Types/ClassType.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Cole Jefferies, Shadows of Doubt DevBlog 12: HDRP Makes Things Prettier (2019)](https://colepowered.com/shadows-of-doubt-devblog-12-hdrp-makes-things-prettier/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Cole Jefferies, Shadows of Doubt DevBlog 15: Moving in the Citizens (2019)](https://colepowered.com/shadows-of-doubt-devblog-15-moving-in-the-citizens/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Cole Jefferies, Shadows of Doubt DevBlog 1: A Detective Management Game! (2018)](https://colepowered.com/shadows-of-doubt-a-detective-management-game/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -1095,6 +1118,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Earendel, Friday Facts #432 – Aquilo](https://factorio.com/blog/post/fff-432) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Earendel, kovarex and V453000, Friday Facts #399 – Trash to Treasure](https://factorio.com/blog/post/fff-399) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Earendel, Noise Tools (Factorio Mods)](https://mods.factorio.com/mod/noise-tools) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
+| 5 | [Engadget, 2014](https://www.engadget.com/2014-03-17-rogue-legacy-dubbed-a-descendent-of-dark-souls-2d.html) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Engadget, Faliszek interview 2009](https://www.engadget.com/2009-09-15-interview-left-4-dead-2s-chet-faliszek.html) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [Eppstein, Lifelike Rules and Pattern Notation](https://ics.uci.edu/~eppstein/ca/lifelike.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Factorio team, Friday Facts #449 – 2.1 Stable](https://factorio.com/blog/post/fff-449) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
@@ -1138,12 +1162,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Game Developer, 2021](https://www.gamedeveloper.com/game-platforms/-i-middle-earth-shadow-of-mordor-i-has-lost-its-online-features-including-vendetta-missions) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [Game Developer, Video: Animating Rain World and its many squishy, stretchy creatures (2017)](https://www.gamedeveloper.com/art/video-animating-i-rain-world-i-and-its-many-squishy-stretchy-creatures) | [examples/rain-world](examples/rain-world/README.md), [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Game Developer, Video: How abstraction gave Proteus its voice (Ed Key, GDC Europe 2012)](https://www.gamedeveloper.com/design/video-how-abstraction-gave-i-proteus-i-its-voice) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [Game.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Game.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [GameEV.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/EVs/GameEV.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [GamesBeat, 2017](https://gamesbeat.com/path-of-exiles-storied-road-to-success/) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [GamesIndustry.biz, 2025](https://www.gamesindustry.biz/warner-bros-shuttering-monolith-productions-player-first-games-and-warner-bros-san-diego) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [GameSkinny, interview with Tynan Sylvester (2013)](https://www.gameskinny.com/news/bioshock-infinite-dev-talks-about-his-kickstarter-rimworld-in-this-exclusive-interview/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [GameSpy (Kosak), The Beat Goes On: Dynamic Music in Spore (2008, copy)](https://moredarkthanshark.org/eno_int_gspy-feb08.html) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [GamesRadar+, Faliszek interview 2009, page 2](https://www.gamesradar.com/left-4-dead-2-dev-interview/2/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [GamesRadar+, Faliszek interview 2009, page 3](https://www.gamesradar.com/left-4-dead-2-dev-interview/3/) | [examples/left-4-dead](examples/left-4-dead/README.md), [specific/items](specific/items/README.md) | 2026-12-01 |
+| 5 | [GDC Vault](https://gdcvault.com/play/1020541/Rogue-Legacy-Design-Postmortem-Budget) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [GDC Vault summary](https://www.gdcvault.com/play/1025150/Helping-Players-Hate-or-Love) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [GDC Vault, Classic Game Postmortem: Diablo (session summary)](https://gdcvault.com/play/1023469/Classic-Game-Postmortem) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [GDC Vault, Procedural Grass in 'Ghost of Tsushima' (session page, GDC 2021)](https://gdcvault.com/play/1027214/Advanced-Graphics-Summit-Procedural-Grass) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-30 |
@@ -1160,6 +1187,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ghost Ship Games, Update 25 - Status update + video! (Steam, 28 August 2019)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1609395807153124586) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [Ghost Ship Games, Update 32 - Hotfix 7 (Steam, 2 November 2020)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/2924485584698799546) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [GOG Database, Release Notes for FTL: Advanced Edition](https://www.gogdb.org/product/1207659102/releasenotes) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 5 | [GOG forum, Rogue Legacy v1.2.0a](https://www.gog.com/forum/rogue_legacy/rogue_legacy_has_been_updated_to_version_120a/page1) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Golly](https://golly.sourceforge.io/) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Golly Help, QuickLife (rule notation)](https://golly.sourceforge.io/Help/Algorithms/QuickLife.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Google Benchmark](https://github.com/google/benchmark) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -1172,6 +1200,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Henrik Glass, erodr (GitHub)](https://github.com/henrikglass/erodr) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [hvcc, Heavy Compiler Collection (GitHub)](https://github.com/Wasted-Audio/hvcc) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/cities](specific/cities/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/items](specific/items/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
+| 5 | [Indie World interview: Teddy Lee](https://www.nintendo.com/us/whatsnew/indie-world-interview-rogue-legacy-2-game-designer-teddy-lee-talks-about-the-newly-available-heir/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Jakobsson, devlog, 11 April 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/056#1113) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Jakobsson, devlog, 15 October 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/071#1416) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Jakobsson, devlog, 25 January 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/077#1538) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
@@ -1212,6 +1241,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [libnoise, Select module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Select.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 5 | [libnoise, Turbulence module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Turbulence.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 5 | [libpd (GitHub)](https://github.com/libpd/libpd) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [LoadingScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/LoadingScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Locbones, D2R Data Guide: ItemRatio.txt](https://locbones.github.io/D2R_DataGuide/#ItemRatio) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: Levels.txt](https://locbones.github.io/D2R_DataGuide/#Levels) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: LvlMaze.txt](https://locbones.github.io/D2R_DataGuide/#LvlMaze) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
@@ -1349,6 +1379,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ondřej Nepožitek, Edgar for Unity: (PRO) Enter the Gungeon](https://ondrejnepozitek.github.io/Edgar-Unity/docs/examples/enter-the-gungeon/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Oolite (GitHub)](https://github.com/OoliteProject/oolite) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Oskar Stalberg, Townscaper web demo](https://oskarstalberg.com/Townscaper/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
+| 5 | [Patch notes, 0.1.1](https://www.cellardoorgames.com/roguelegacy2-patch/v011) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [Patch notes, 0.6.1](https://www.cellardoorgames.com/roguelegacy2-patch/v061) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, 2014 interview](https://www.pcgamer.com/shadow-of-mordor-interview/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, 2015](https://www.pcgamer.com/shadow-of-mordors-nemesis-system-inspired-by-multiplayer-sports/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, 2017](https://www.pcgamer.com/middle-earth-shadow-of-war-will-import-your-worst-shadow-of-mordor-nemesis/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
@@ -1370,6 +1402,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Polygon, It's impossible to visit every planet in No Man's Sky (2014)](https://www.polygon.com/2014/8/19/6045933/its-impossible-to-visit-every-planet-in-no-mans-sky/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [ProbableTrain, City Map Generator: Implementation Details](https://maps.probabletrain.com/#/algorithmoverview) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [ProbableTrain, MapGenerator (GitHub, LGPL-3.0)](https://github.com/probabletrain/mapgenerator) | [specific/cities](specific/cities/README.md) | 2026-11-30 |
+| 5 | [ProceduralLevelScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/ProceduralLevelScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Publish 72](https://uo.com/wiki/ultima-online-wiki/technical/previous-publishes/2011-2/publish-72-21st-september/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [Publish 86 to TC1](https://uo.com/2014/07/17/publish-86-to-tc1/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [pyribs documentation (stable, v0.12)](https://docs.pyribs.org/en/stable/) | [general/search-based](general/search-based.md) | 2026-11-28 |
@@ -1424,6 +1457,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Rogue 5.4.4, vers.c (version)](https://github.com/Davidslv/rogue/blob/master/vers.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Rogue Collection (mikeyk730, GitHub)](https://github.com/mikeyk730/Rogue-Collection) | [examples/rogue](examples/rogue/README.md) | 2026-12-01 |
 | 5 | [Rogue Collection, versions (mikeyk730)](https://github.com/mikeyk730/Rogue-Collection/blob/main/docs/versions.md) | [examples/rogue](examples/rogue/README.md) | 2026-12-01 |
+| 5 | [Rogue Legacy Level Editor](https://github.com/flibitijibibo/RogueCastleEditor) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [Rogue Legacy source code, SaveGameManager.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Managers/SaveGameManager.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md), [general/randomness](general/randomness.md) | 2026-12-01 |
 | 5 | [Rogue panel - Glenn Wichman, Michael Toy & Ken Arnold (Roguelike Celebration 2016, video)](https://www.youtube.com/watch?v=4IkrZkUV01I) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [RogueBasin, Berlin Interpretation (2008)](https://www.roguebasin.com/index.php/Berlin_Interpretation) | [examples](examples/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [RogueBasin, Names from a high order Markov Process and a simplified Katz back-off scheme](https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme) | [general/grammars](general/grammars.md), [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
@@ -1437,6 +1472,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Sean Barrett, stb_herringbone_wang_tile.h](https://github.com/nothings/stb/blob/master/stb_herringbone_wang_tile.h) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 5 | [Sebastian Lague, Hydraulic Erosion (interactive demo, itch.io)](https://sebastian.itch.io/hydraulic-erosion) | [general/simulation](general/simulation.md) | 2026-12-01 |
 | 5 | [SeedcrackerX (Minecraft seed cracking mod)](https://github.com/19MisterX98/SeedcrackerX) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
+| 5 | [Shacknews, 2020](https://www.shacknews.com/article/117448/how-rogue-legacy-2-aims-to-go-from-a-castle-to-a-full-kingdom) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Shadows of Doubt Wiki, Citizen Profile](https://shadows-of-doubt.fandom.com/wiki/Citizen_Profile) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Shadows of Doubt Wiki, Jobs](https://shadows-of-doubt.fandom.com/wiki/Jobs) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Simon Tatham, Portable Puzzle Collection developer documentation: Interface to the back end](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/backend.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -1462,6 +1498,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Steam, Left 4 Dead 2](https://store.steampowered.com/app/550/Left_4_Dead_2/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [Steam, Noita (store page)](https://store.steampowered.com/app/881100/Noita/) | [examples/noita](examples/noita/README.md) | 2026-11-29 |
 | 5 | [Steam, Rain World: Downpour](https://store.steampowered.com/app/1933390/Rain_World_Downpour/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Steam, Rogue Legacy 2](https://store.steampowered.com/app/1253920/Rogue_Legacy_2/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Steam, Spelunky (store page)](https://store.steampowered.com/app/239350/Spelunky/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Steam, Townscaper](https://store.steampowered.com/app/1291340/Townscaper/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [Stone Soup 0.1.1, abyss.cc (Linley Henzell, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
@@ -1553,6 +1590,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Realm of the Mad God](https://en.wikipedia.org/wiki/Realm_of_the_Mad_God) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, RimWorld](https://en.wikipedia.org/wiki/RimWorld) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Rogue (video game)](https://en.wikipedia.org/wiki/Rogue_%28video_game%29) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Rogue Legacy](https://en.wikipedia.org/wiki/Rogue_Legacy) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [Wikipedia, Rogue Legacy 2](https://en.wikipedia.org/wiki/Rogue_Legacy_2) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Shadow of Mordor](https://en.wikipedia.org/wiki/Middle-earth:_Shadow_of_Mordor) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Shadow of War](https://en.wikipedia.org/wiki/Middle-earth:_Shadow_of_War) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Shadows of Doubt](https://en.wikipedia.org/wiki/Shadows_of_Doubt) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -1672,6 +1711,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Game Developer, Developing a live game that never truly left Early Access with Deep Rock Galactic (report of a GDC 2023 talk by Mikhail Akopyan, 21 March 2023)](https://www.gamedeveloper.com/marketing/developing-a-live-game-that-never-truly-left-early-access-with-deep-rock-galactic) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Game Developer, Video: A postmortem look at the making of Spelunky HD (2017)](https://www.gamedeveloper.com/design/video-a-postmortem-look-at-the-making-of-i-spelunky-i-hd) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Game Informer, 2024](https://gameinformer.com/news/2024/04/05/footage-of-monoliths-canceled-nolan-batman-game-that-became-shadow-of-mordor) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 4 | [GameOverScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/GameOverScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Gameranx, Enter the Gungeon Interview With Dodge Roll's Dave Crooks (April 2016)](https://gameranx.com/features/id/48447/article/enter-the-gungeon-interview-with-dodge-rolls-dave-crooks-the-past-present-and-future/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Games by ANGELINA on itch.io](https://gamesbyangelina.itch.io/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [GamesRadar+, Borderlands 4 dev says the way we've done guns before is great (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-dev-says-the-way-weve-done-guns-before-is-great-but-gearbox-is-still-overhauling-its-weapons-to-offer-even-more-opportunity-for-surprise/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
@@ -1712,11 +1752,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [hugomg, FTL Cheatsheet, generator.py](https://github.com/hugomg/ftl-cheatsheet/blob/master/generator.py) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [Ian Boudreau, Streamers helped balance Slay the Spire (PCGamesN, 2019)](https://www.pcgamesn.com/slay-the-spire/slay-the-spire-balance) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Inverse, O'Driscoll interview (2021)](https://www.inverse.com/gaming/back-4-blood-matt-odriscoll-interview-ai-card-system) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
+| 4 | [ItemDropObj.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Game%20Objects/ItemDropObj.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Josh Ge, Cogmind Alpha Access LAUNCHED! (2015)](https://www.gridsagegames.com/blog/2015/05/cogmind-alpha-access-launched/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Josh Ge, Year 10 of the Cogmind (2023)](https://www.gridsagegames.com/blog/2023/12/year-10-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Josh Ge, Year 9 of the Cogmind (2022)](https://www.gridsagegames.com/blog/2022/12/year-9-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
+| 4 | [LineageScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/LineageScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Long Now, Will Wright and Brian Eno: Playing with Time (2006)](https://longnow.org/talks/02006-eno-wright/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Ludeon, 1.1 and Royalty released (2020)](https://ludeon.com/blog/2020/02/rimworld-free-update-1-1-and-royalty-expansion-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [Ludeon, Alpha 1 released (2014)](https://ludeon.com/blog/2014/01/alpha-1-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -1781,6 +1823,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Orteil, Nested](https://orteil.dashnet.org/nested) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [Patryk Ferenc, cyclic-dungeon-generation-model](https://github.com/patrykferenc/cyclic-dungeon-generation-model) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [PC Gamer, 2016](https://www.pcgamer.com/why-hasnt-anyone-copied-shadow-of-mordors-nemesis-system/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 4 | [PC Gamer, 2024](https://www.pcgamer.com/games/roguelike/the-developer-of-rogue-legacy-has-officially-released-its-source-code-in-the-pursuit-of-sharing-knowledge/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [PC Gamer, Back 4 Blood has bigger ambitions (2021)](https://www.pcgamer.com/back-4-blood-has-bigger-ambitions-than-being-left-4-dead-3/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [PC Gamer, Diablo 3: Reaper of Souls loot system designed to 'cut the legs out from the auction house' (2013)](https://www.pcgamer.com/diablo-3-reaper-of-souls-loot-system-designed-to-cut-the-legs-out-from-the-auction-house/) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [PC Gamer, Lord of the Hunt](https://www.pcgamer.com/shadow-of-mordor-lord-of-the-hunt-dlc-pack-adds-new-warchiefs-and-mounts/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
@@ -1819,6 +1862,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [RPGFan, David Brevik Interview (Dave Yeager, 2014)](https://www.rpgfan.com/feature/david-brevik-interview/) | [examples/angband](examples/angband/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 4 | [Ruud Schouten, Procedural Item Generation (analysis of Borderlands and Path of Exile)](https://ruudschouten.github.io/post/procedural-item-generation/) | [examples/borderlands](examples/borderlands/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [Shacknews, 2013](https://www.shacknews.com/article/80415/cellar-doors-teddy-lee-discusses-rogue-legacy-and-making-failure) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Shacknews, A Post-release Spore Interview (2008)](https://www.shacknews.com/article/54609/a-post-release-spore-interview) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Shadows of Doubt Wiki, Apartment Tower](https://shadows-of-doubt.fandom.com/wiki/Apartment_Tower) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Shawn Farner, Borderlands 3 Has An Insane Amount Of Gun Possibilities (SVG, 2019)](https://www.svg.com/163056/borderlands-3-has-an-insane-amount-of-gun-possibilities/) | [examples/borderlands](examples/borderlands/README.md) | 2026-12-01 |
@@ -1907,6 +1951,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Cube World Wiki, Realm](https://cubeworld.fandom.com/wiki/Realm) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [devtrackers.gg, Cube World dev tracker (copies of Wollay's posts)](https://devtrackers.gg/cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Finn Brice, Forest Biome (Starbound dev blog, 2012)](https://playstarbound.com/forest-biome/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 3 | [Game Developer, 2017](https://www.gamedeveloper.com/design/take-a-look-at-the-early-design-notes-that-led-to-i-rogue-legacy-i-) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [RogueBasin, Brogue CE](https://www.roguebasin.com/index.php/Brogue_Community_Edition) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |

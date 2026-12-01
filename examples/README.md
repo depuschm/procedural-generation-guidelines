@@ -26,6 +26,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Dead Cells](dead-cells/README.md) (roguelike, Metroidvania): a hand-made island of biomes, each with a hand-made graph of its rooms that the generator fills with hand-made rooms whose exits match, then enemies from a budget.
 - [Slay the Spire](slay-the-spire/README.md) (roguelike deck-building): act maps from six walks up a grid, room types dealt from a shuffled list, card rarity that catches up after bad luck, and seeds that players share.
 - [FTL: Faster Than Light](ftl/README.md) (strategy, roguelike): sectors of beacons on a jittered grid, hand-written text events dealt out by quotas from data files, stores and ships by sector, and a rebel fleet that sweeps across each map.
+- [Rogue Legacy](rogue-legacy/README.md) (platform, roguelike, Metroidvania): a castle grown door by door from hand-made rooms, zone by zone, a new castle for every heir unless the Architect locks it, and heirs with random classes, spells and genetic traits; and what Rogue Legacy 2 changed.
 
 ### Action RPGs and dungeon crawlers
 

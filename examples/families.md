@@ -69,6 +69,10 @@ flowchart LR
     g_minecraft["Minecraft<br/>2009"]
     g_deep_rock_galactic["Deep Rock Galactic<br/>2018"]
   end
+  subgraph f_rogue_legacy ["Rogue Legacy's family"]
+    g_rogue_legacy["Rogue Legacy<br/>2013"]
+    g_rogue_legacy_2["Rogue Legacy 2<br/>2020"]
+  end
   subgraph f_shadow_of_mordor ["Middle-earth: Shadow of Mordor's family"]
     g_shadow_of_mordor["Middle-earth: Shadow of Mordor<br/>2014"]
     g_shadow_of_war["Middle-earth: Shadow of War<br/>2017"]
@@ -105,11 +109,12 @@ flowchart LR
   g_borderlands_2 -->|sequel| g_borderlands_3
   g_angband_3_3 -->|version| g_angband_4_2
   g_brogue -->|continuation| g_brogue_ce
+  g_rogue_legacy -->|sequel| g_rogue_legacy_2
   g_left_4_dead -->|spiritual successor| g_back_4_blood
   g_path_of_exile -->|sequel| g_path_of_exile_2
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy page
 ```
 
 <!-- /lineage-tree -->
@@ -128,6 +133,7 @@ flowchart LR
 | Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |
 | Spelunky's family | 4 | 2008 to 2017 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
 | Minecraft's family | 2 | 2009 to 2018 | [Minecraft's family](minecraft/README.md#minecrafts-family) |
+| Rogue Legacy's family | 2 | 2013 to 2020 | [Family](rogue-legacy/README.md#family) |
 | Middle-earth: Shadow of Mordor's family | 2 | 2014 to 2017 | [Family](shadow-of-mordor/README.md#family) |
 
 <!-- /lineage-families -->
