@@ -39,6 +39,14 @@ When a quest takes place in a level with locks and keys, its tasks form a missio
 
 **Directors and drama managers.** A drama manager is an agent that watches the game world and steps in to move the story forward. When the player leaves the story, for example by killing a character it needs, the manager can intervene, steering the player back, or accommodate, changing the story, for example by giving the dead character's role to someone else ([Riedl and Bulitko](https://cs.uky.edu/~sgware/reading/papers/riedl2013interactive.pdf)). Left 4 Dead's AI Director is a director for pacing rather than plot. It raises each survivor's intensity when they are hurt or when enemies die near them, and alternates full and minimal enemy populations: build up until intensity peaks, hold the peak for 3 to 5 seconds, let it fade, then relax for 30 to 45 seconds ([Booth](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf)). RimWorld's storytellers choose events from the colony's wealth, its people and the time since the last major event, and Cassandra follows a rising curve of tension with breaks in between ([RimWorld Wiki, AI Storytellers](https://rimworldwiki.com/wiki/AI_Storytellers)).
 
+The demo below paces a toy team in the manner of Left 4 Dead's Director: one intensity for each survivor, and the four phases that it drives.
+
+<div class="demo" data-demo="l4d-director" data-step="8" data-steps="7-9" markdown>
+
+[Interactive demo: a director that paces the horde, steps 7 to 9](../../demos/l4d-director.html#step=8&steps=7-9)
+
+</div>
+
 RimWorld's storytellers are directors that pace raids and other events from the colony's wealth and losses. Cassandra sends major threats in regular "on" phases, Phoebe leaves long quiet phases between them, and Randy rolls for everything.
 
 <div class="demo" data-demo="rimworld-storyteller" data-step="10" data-steps="5-10" markdown>

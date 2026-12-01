@@ -47,7 +47,15 @@ The steps of the first game's Director as Booth described them in 2009, for the 
 | 9 | Boss encounters stay outside this pacing: without them the overall pacing would change too much, and they are meant to break the pattern anyway. Booth sums up that the algorithm changes the pacing, not the difficulty: how often peaks come, not how high they are | [Quests: directors](../../specific/quests/README.md) | Developer | [Booth, AIIDE 2009](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) |
 | 10 | Many threats announce themselves before they arrive, which Booth calls dramatic anticipation: distinctive music, the Tank's yells and footsteps, the Witch's crying, a Boomer's vomit that brings a mob a few seconds later, car alarms, and the shrieking crowd before a crescendo event or a finale. A second "music director" runs alongside the AI Director and mixes each player's music from what that player has been through, according to the game's developer commentary as Wikipedia quotes it | [Sound and music](../../specific/sound-and-music/README.md) | Developer, Wiki | [Booth, GDC 2009](https://steamcdn-a.akamaihd.net/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf), [Wikipedia, Left 4 Dead: AI Director](https://en.wikipedia.org/wiki/Left_4_Dead#AI_Director) |
 
-The [storyteller demo](../../demos/rimworld-storyteller.html) runs RimWorld's storytellers, a relative of the Director that paces a colony over months instead of a match over minutes; it doesn't model Left 4 Dead.
+The demo below builds a toy version of the Director, step by step, with Booth's numbers where he gives them; its footer lists the numbers it had to choose. The last step runs a strong and a struggling toy team on the same map.
+
+<div class="demo" data-demo="l4d-director" data-step="9" data-steps="1-9" markdown>
+
+[Interactive demo: a director that paces the horde, steps 1 to 9](../../demos/l4d-director.html#step=9&steps=1-9)
+
+</div>
+
+The [storyteller demo](../../demos/rimworld-storyteller.html) runs RimWorld's storytellers, a relative of the Director that paces a colony over months instead of a match over minutes.
 
 ## Left 4 Dead 2: the AI Director 2.0
 
