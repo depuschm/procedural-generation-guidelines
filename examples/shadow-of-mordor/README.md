@@ -53,6 +53,14 @@ The steps for Shadow of Mordor as released in 2014, which the patent describes. 
 
 The story uses the same hierarchy: in Shadow of Mordor, Talion helps the story orc Ratbag rise to warchief by killing his superiors ([Wikipedia, Shadow of Mordor](https://en.wikipedia.org/wiki/Middle-earth:_Shadow_of_Mordor)). De Plater said in 2014 that the Nemesis system "primarily exists by itself outside of the story", which meets it at certain key beats ([PC Gamer, 2014 interview](https://www.pcgamer.com/shadow-of-mordor-interview/)). The [run chronicle demo](../../demos/run-chronicle.html#step=9) ends with a toy version of steps 7, 9 and 10: the enemy who ended a run is promoted, keeps a scar that matches how he was hurt, and speaks of the last meeting.
 
+The demo below follows steps 1 to 10 with a toy campaign and names, titles and traits of its own: the hierarchy, captains assembled from parts, traits that follow power, hidden intelligence, missions from the army's state, odds for fights away from the player, promotion after killing the player, the queue of changes, scars after a return, and the line chosen by the last meeting. Where the patent gives no number, the demo's own are used and its footer lists them.
+
+<div class="demo" data-demo="nemesis-army" data-step="7" data-steps="1-11" markdown>
+
+[Interactive demo: an army that remembers, steps 1 to 11](../../demos/nemesis-army.html#step=7&steps=1-11)
+
+</div>
+
 ### What Shadow of War added
 
 | Feature | What changed | Evidence | Source |
