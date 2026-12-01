@@ -190,6 +190,7 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [An army that remembers](demos/nemesis-army.html) | Play a toy campaign and watch the orc who kills you rise, return with a scar and remember the last meeting |
 | [A castle grown door by door](demos/legacy-castle.html) | Grow a castle from a queue of open doors, zone by zone, and see why it's saved instead of rebuilt from a seed |
 | [A cathedral level from a seed](demos/diablo-cathedral.html) | Watch rooms bud off a spine until the plan uses enough of the map, then become tiles and stairs |
+| [Caves from templates of spheres](demos/drg-caves.html) | Carve caves out of solid rock from templates of spheres, roughen them with noise, and dig your own holes with the same tool |
 | [Levels by search: one winner, or the best of every kind](demos/map-elites.html) | Evolve a small level, watch the search settle on one kind, then fill a map of different good levels with MAP-Elites |
 | [New names from old ones](demos/markov-names.html) | Count which letter follows which in a list of place names, then make new names letter by letter |
 | [New board games, judged by playing themselves](demos/board-games.html) | Write a game as a tree of rules, let it play itself many times, score it, and evolve better games, then play the best one |

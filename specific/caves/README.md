@@ -48,6 +48,14 @@ Cellular automata and walkers work on a grid and look at neighbours, so they are
 
 </div>
 
+Deep Rock Galactic builds its caves from hand-made room templates instead: each template is a cluster of simple volumes, such as spheres, half spheres and planes, which the generator warps, mirrors and overlaps, carves out of solid rock with the same operation that players dig with, and roughens with the biome's noise ([Ghost Ship, Cave generation](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/4593196713081471259), [PCGamesN, 2018](https://www.pcgamesn.com/deep-rock-galactic/deep-rock-galactic-unreal-engine-4)).
+
+<div class="demo" data-demo="drg-caves" data-step="4" data-steps="3-8" markdown>
+
+[Interactive demo: caves from templates of spheres, steps 3 to 8](../../demos/drg-caves.html#step=4&steps=3-8)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

@@ -56,6 +56,14 @@ The steps in the order the game runs them, for the current game (Season 06, 2026
 
 So in Deep Rock Galactic the room templates, the biomes with their noise and debris, the mission types and their objectives, the enemies and the music are made by hand. The order and shape of the rooms, the tunnels, the surfaces, where minerals and items lie, the missions on offer, their modifiers, the enemy mix, the encounters and the timing of the waves change with every mission. The [Dead Cells room demo](../../demos/dead-cells-rooms.html) and the [Spelunky-style demo](../../demos/spelunky-rooms.html) show the related idea of a generator that joins hand-made rooms at their exits, in 2D.
 
+The demo below follows steps 3 to 8 in a voxel field, with six templates and three biomes of its own: the mission's seed, the rooms strung like pearls, a template for each room, warped, mirrored and overlapped, the randomizer spheres, the winding tunnels, the carving with the same operation that players dig with, the biome's noise and debris, and the minerals.
+
+<div class="demo" data-demo="drg-caves" data-step="8" data-steps="1-10" markdown>
+
+[Interactive demo: caves from templates of spheres, steps 1 to 10](../../demos/drg-caves.html#step=8&steps=1-10)
+
+</div>
+
 ### Seeds, updates and shared missions
 
 | Question | Answer | Evidence | Source |
