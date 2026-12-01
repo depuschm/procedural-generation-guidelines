@@ -36,6 +36,14 @@ Noise is slow, and the cost grows with every module. Each octave of each fractal
 
 Minecraft's set of functions changes between versions. Java Edition 26.3 (September 2026) replaced `y_clamped_gradient` with `gradient`, renamed `cache_once` to `cache`, removed `cache_2d`, `flat_cache` and `shifted_noise` (the `noise` function gained shift fields instead), and switched evaluation to single precision. Java Edition 26.4, in pre-release now, replaces `interpolated` with `upscale` and adds `domain_warp`. `range_choice` and `spline` remain ([Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function)).
 
+The demo below builds an overworld in the manner of Minecraft from one density function: splines that turn climate noises into a height offset and a factor, a height bias plus 3D noise, solid wherever the density is above zero, and caves as more terms of the same function.
+
+<div class="demo" data-demo="minecraft-overworld" data-step="4" data-steps="3-6" markdown>
+
+[Interactive demo: the overworld from density functions, steps 3 to 6](../demos/minecraft-overworld.html#step=4&steps=3-6)
+
+</div>
+
 Evaluating one point at a time has a price: the function cannot ask about its surroundings. Tippetts writes that grass and other living things, snow, ice and water need explicit methods, which analyse or simulate the environment: how much sunlight does a block get, is there water nearby, where does water flow? So the usual design is a pure function for the shape, followed by passes that look at neighbours. Minecraft works this way too: `final_density` places stone or air, then surface rules replace the top blocks, carvers cut caves, and features such as trees come in a later step ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation)).
 
 <div class="demo" data-demo="terrain-pipeline" data-step="12" data-steps="12-12" markdown>

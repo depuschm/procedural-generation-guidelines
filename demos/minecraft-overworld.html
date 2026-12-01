@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The overworld from density functions: climate, splines, 3D density, caves, aquifers and biomes, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* ---- This demo: the drop-down list ---- */
+  .controls select, .ckey select { font: inherit; font-size: .88rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { flex: 1 1 auto; font-size: .84rem; padding: 3px 6px; min-height: 30px; }
+  select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  select:disabled, input:disabled { opacity: .55; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The overworld from density functions: climate, splines, 3D density, caves, aquifers and biomes, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Since version 1.18, Minecraft: Java Edition shapes its Overworld with one function of position, the “final density”: a block is solid where the function is above zero.
+    The function is built from noises and simple operations called density functions, and the same noises choose the biomes.
+    This page rebuilds the structure that the Minecraft Wiki describes in
+    <a href="https://minecraft.wiki/w/World_generation">World generation</a>,
+    <a href="https://minecraft.wiki/w/Density_function">Density function</a> and
+    <a href="https://minecraft.wiki/w/Noise_router">Noise router</a>:
+    a map of a region seen from above, and a side view cut through it along the line.
+    Click through the steps, move the line and the probe, and change the seed.
+    The levels, names and numbers marked “wiki” are the Minecraft Wiki's; the noises and the spline values are this page's own, so the same seed will not give a Minecraft world.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A map of a region from above and a side view through it"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this world</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="layerLabel"><span class="lx">What the map shows</span><span class="ls">Map shows</span>
+      <select id="layer">
+        <option value="auto">The step's own view</option>
+        <option value="temperature">Temperature</option>
+        <option value="humidity">Humidity</option>
+        <option value="continentalness">Continentalness</option>
+        <option value="erosion">Erosion</option>
+        <option value="weirdness">Weirdness</option>
+        <option value="pv">Peaks and valleys</option>
+        <option value="height">Height from the splines</option>
+        <option value="factor">Factor from the splines</option>
+        <option value="caves">Caves from above</option>
+        <option value="biomes">Biomes</option>
+      </select>
+    </label>
+    <label id="zLabel"><span class="lx">Where the line cuts the region (blocks from its north edge)</span><span class="ls">Line at</span> <output id="zOut"></output>
+      <input type="range" id="z" min="0" max="272" step="4">
+    </label>
+    <label id="xLabel"><span class="lx">Probe: the column whose numbers are shown (blocks from the west edge)</span><span class="ls">Probe at</span> <output id="xOut"></output>
+      <input type="range" id="x" min="0" max="1344" step="8">
+    </label>
+    <label id="biasLabel"><span class="lx">Factor × (the height bias; low values work like the Amplified world type)</span><span class="ls">Factor ×</span> <output id="biasOut"></output>
+      <input type="range" id="bias" min="20" max="200" step="10">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (levels, curves, fields and cells behind the step)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why one function?</strong> A function of position needs no neighbours: any chunk can be computed on its own, in any order, and the chunks still fit together.
+    It also lets a few low-frequency noises steer everything at once. Continentalness, erosion and weirdness bend the height through splines and choose the biomes through a table, so mountains
+    usually carry mountain biomes although nothing forces them to; the developers call this a soft coupling. And because the function is data, a data pack can rewrite it.
+  </div>
+
+  <h2 data-full-only>Same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>The biome map and the finished side view of twelve seeds. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://minecraft.wiki/w/World_generation" target="_blank" rel="noopener">Minecraft Wiki, World generation</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="minecraft-overworld.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Technique: the terrain and biome generation of Minecraft: Java Edition since 1.18 (Mojang Studios, 2021), as described by the Minecraft Wiki in
+      <a href="https://minecraft.wiki/w/World_generation">World generation</a> (the climate parameters and their levels, the biome tables, 3D noise, splines, noise caves and aquifers),
+      <a href="https://minecraft.wiki/w/Density_function">Density function</a> (the function types, such as <code>gradient</code>, <code>spline</code>, <code>quarter_negative</code>, <code>min</code> and <code>abs</code>) and
+      <a href="https://minecraft.wiki/w/Noise_router">Noise router</a> (which function does which job, and “solid above zero”),
+      and by the developer Henrik Kniberg in the talk <a href="https://www.youtube.com/watch?v=ob3VwY4JyzE">Reinventing Minecraft world generation</a> (the nested splines, the squashing factor, and cheese, spaghetti and noodle caves).
+      The repository's page <a href="../examples/minecraft/terrain/">Minecraft: terrain since 1.18</a> lists these stages with their sources; this demo covers its climate parameters and stages 1 to 4 and 8.
+      <strong>The wiki's numbers</strong>, used here as it gives them: the level boundaries of temperature, humidity, continentalness, erosion and peaks and valleys; the formula 1 − |3 · |weirdness| − 2|;
+      depth growing by 1/128 for each block; the biome tables, shortened; the cave biomes' intervals; and the aquifer rules (the cut-offs 0.4 and 0.8, falling to −0.8 and −0.3 under water over 64 blocks, cells of 16 × 40 × 16 and 64 × 40 × 64 blocks, water above Y −10, lava below Y −55, no fluid where erosion is below −0.22 and depth above 0.9).
+      <strong>From the game's own data files</strong> (26.4 pre-release 3, as mirrored by <a href="https://github.com/misode/mcmeta">mcmeta</a>): the world from Y −64 to 320 with sea level 63; depth as a gradient from 1.5 at Y −64 to −1.5 at Y 320 plus the offset; the constant −0.50375 in the offset;
+      the form 4 × quarter_negative(depth × factor) + 3D noise; and the density eased to −0.078125 between Y 240 and 256 and to 0.1171875 between Y −40 and −64.
+      Nothing is copied from the game: the code is a new implementation, and everything is drawn with plain colours.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>every noise is this page's own</strong> (seeded gradient noise summed in two to four octaves), so the same seed gives a different world from the game's, and the noises are scaled so that a region of 1,344 × 272 blocks shows oceans, plains and mountains; in the game these features are several times larger.
+      <strong>The spline values are this page's own too.</strong> The structure is the game's, continentalness leading to curves over erosion, which lead to curves over peaks and valleys (and over weirdness for the factor), but the game's offset spline alone has about 200 values and this page has a few dozen, chosen by eye.
+      The game's “jaggedness”, a third spline that roughens peaks, is left out.
+      Caves follow the descriptions, with this page's thresholds and scales: cheese caves where a noise is high, spaghetti and noodle caves where two noises are both close to zero, pillars where another noise is high, and only spaghetti caves reaching the top few blocks, as entrances.
+      The game's cave functions have more parts: several spaghetti kinds, noises that vary their rarity, thickness and roughness, and separate entrance caves.
+      “Caves from above” shows any cave between Y −6 and 6, sampled at three heights.
+      Aquifers: each cell has a centre at a random place in it; the cell's state and level are decided at its centre, and a block reads the nearest centre. A barrier of rock appears where a block lies about as near to a second centre whose fluid differs.
+      The game compares three centres in three dimensions and shapes barriers with a noise; here the cells are compared within the slice only, and the page's noise for the state is scaled up so that all three states show in one slice.
+      The local level is a point inside the cell picked by a noise. The surface estimate that aquifers use (<code>chunk_surface_level</code>) is the spline height minus 6 blocks here.
+      Biomes: the surface table is a shortened form of the wiki's tables, with 44 biomes and fewer variants; windswept savanna, the newest biomes and the ocean temperatures between frozen and warm are merged into their neighbours.
+      The table covers every combination of levels, so the closest entry on the surface is the cell the point falls in; depth and the three cave biomes included here (lush caves, dripstone caves and the deep dark) are compared by squared distance, as the wiki describes.
+      In the side view the biome colours a strip at the surface and tints the rock below; the game's material rules, which place grass, sand, snow and deepslate, are not modelled.
+      Also left out: the coarse grid the game computes on and interpolates, structure beards, blending with old chunks, ore veins, carvers, features and structures.
+      The side view takes one sample for every 2 blocks across and every 1.43 blocks up, so heights are stretched 1.4 times, and it stops at Y 256, above which nothing is solid.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture. Each noise has its own stream, named after its job, so changing one job doesn't disturb the others.
+      See also the sibling demos, <a href="terrain-pipeline.html">A world from one function</a>, <a href="karst-caves.html">Caves from noises with one job each</a>
+      and <a href="rainfall-and-rivers.html">Rain and rivers from one wind</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, f) => a + (b - a) * f;
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const num = x => Math.round(x).toLocaleString("en-US");
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const f2 = x => (Math.round(x * 100) / 100).toFixed(2).replace("-", "−");
+const pct = x => Math.round(x * 100) + "%";
+const yText = y => String(Math.round(y)).replace("-", "−");
+
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// One gradient noise for one job, named after the job: a lattice of directions, shuffled by the seed and
+// blended with a smooth curve. n2 is for the flat climate noises, n3 for everything that also changes with height.
+const DIR2 = new Float64Array(32), DIR3 = new Float64Array([1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1, 0, 1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, -1, 0, 1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1, 1, 1, 0, -1, 1, 0, 0, -1, 1, 0, -1, -1]);
+for (let i = 0; i < 16; i++) { DIR2[i * 2] = Math.cos(i * Math.PI / 8) * 1.41; DIR2[i * 2 + 1] = Math.sin(i * Math.PI / 8) * 1.41; }
+function makeNoise(seed, name) {
+  const s0 = hashString(seed + "/" + name), r = mulberry32(s0), p = new Uint8Array(512);
+  for (let i = 0; i < 256; i++) p[i] = i;
+  for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)), t = p[i]; p[i] = p[j]; p[j] = t; }
+  for (let i = 0; i < 256; i++) p[i + 256] = p[i];
+  function n2(x, y) {
+    const fx0 = Math.floor(x), fy0 = Math.floor(y), ix = fx0 & 255, iy = fy0 & 255, fx = x - fx0, fy = y - fy0;
+    const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+    const ha = (p[p[ix] + iy] & 15) * 2, hb = (p[p[ix + 1] + iy] & 15) * 2, hc = (p[p[ix] + iy + 1] & 15) * 2, hd = (p[p[ix + 1] + iy + 1] & 15) * 2;
+    const a = DIR2[ha] * fx + DIR2[ha + 1] * fy, b = DIR2[hb] * (fx - 1) + DIR2[hb + 1] * fy;
+    const c = DIR2[hc] * fx + DIR2[hc + 1] * (fy - 1), d = DIR2[hd] * (fx - 1) + DIR2[hd + 1] * (fy - 1);
+    const lo = a + (b - a) * u;
+    return lo + (c + (d - c) * u - lo) * v;
+  }
+  function n3(x, y, z) {
+    const fx0 = Math.floor(x), fy0 = Math.floor(y), fz0 = Math.floor(z), ix = fx0 & 255, iy = fy0 & 255, iz = fz0 & 255, fx = x - fx0, fy = y - fy0, fz = z - fz0;
+    const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10), w = fz * fz * fz * (fz * (fz * 6 - 15) + 10);
+    const A = p[ix] + iy, B = p[ix + 1] + iy, AA = p[A] + iz, AB = p[A + 1] + iz, BA = p[B] + iz, BB = p[B + 1] + iz;
+    let h = (p[AA] & 15) * 3; const a = DIR3[h] * fx + DIR3[h + 1] * fy + DIR3[h + 2] * fz;
+    h = (p[BA] & 15) * 3; const b = DIR3[h] * (fx - 1) + DIR3[h + 1] * fy + DIR3[h + 2] * fz;
+    h = (p[AB] & 15) * 3; const c = DIR3[h] * fx + DIR3[h + 1] * (fy - 1) + DIR3[h + 2] * fz;
+    h = (p[BB] & 15) * 3; const d = DIR3[h] * (fx - 1) + DIR3[h + 1] * (fy - 1) + DIR3[h + 2] * fz;
+    h = (p[AA + 1] & 15) * 3; const e = DIR3[h] * fx + DIR3[h + 1] * fy + DIR3[h + 2] * (fz - 1);
+    h = (p[BA + 1] & 15) * 3; const f = DIR3[h] * (fx - 1) + DIR3[h + 1] * fy + DIR3[h + 2] * (fz - 1);
+    h = (p[AB + 1] & 15) * 3; const g = DIR3[h] * fx + DIR3[h + 1] * (fy - 1) + DIR3[h + 2] * (fz - 1);
+    h = (p[BB + 1] & 15) * 3; const k = DIR3[h] * (fx - 1) + DIR3[h + 1] * (fy - 1) + DIR3[h + 2] * (fz - 1);
+    const lo0 = a + (b - a) * u, lo = lo0 + (c + (d - c) * u - lo0) * v, hi0 = e + (f - e) * u, hi = hi0 + (g + (k - g) * u - hi0) * v;
+    return lo + (hi - lo) * w;
+  }
+  // A plain random number for a cell, for the aquifer centres.
+  const cell = (x, y, z) => {
+    let n = (Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(z, 0x1b873593) ^ s0) | 0;
+    n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39);
+    return ((n ^ (n >>> 15)) >>> 0) / 4294967296;
+  };
+  return { n2, n3, cell };
+}
+function fbm2(N, x, y, oct) { let s = 0, a = 1, f = 1, t = 0; for (let i = 0; i < oct; i++) { s += a * N.n2(x * f + i * 31.7, y * f - i * 17.3); t += a; a *= 0.5; f *= 2; } return s / t; }
+function fbm3(N, x, y, z, oct) { let s = 0, a = 1, f = 1, t = 0; for (let i = 0; i < oct; i++) { s += a * N.n3(x * f + i * 31.7, y * f + i * 9.1, z * f - i * 17.3); t += a; a *= 0.5; f *= 2; } return s / t; }
+
+// ---------------------------------------------------------------------------
+// Numbers. WIKI: as the Minecraft Wiki gives them. DATA: from the game's data files. OWN: this page's.
+// ---------------------------------------------------------------------------
+const WIKI = {
+  T: [-0.45, -0.15, 0.2, 0.55],                          // temperature, levels 0 to 4
+  H: [-0.35, -0.1, 0.1, 0.3],                            // humidity, levels 0 to 4
+  C: [-1.05, -0.455, -0.19, -0.11, 0.03, 0.3],           // continentalness, see C_NAMES
+  E: [-0.78, -0.375, -0.2225, 0.05, 0.45, 0.55],         // erosion, levels 0 to 6
+  PV: [-0.85, -0.2, 0.2, 0.7],                           // peaks and valleys, see PV_NAMES
+  depthPerBlock: 1 / 128,
+  aq: { empty: 0.4, flooded: 0.8, emptyTop: -0.8, floodedTop: -0.3, fade: 64, cell: [16, 40], fluidCell: 64, waterAbove: -10, lavaBelow: -55, dryErosion: -0.22, dryDepth: 0.9 },
+  caveBiomes: { depth: [0.2, 0.9], dripstoneC: [0.8, 1], lushH: [0.7, 1], deepDarkD: 1.1, deepDarkE: [-1, -0.375] },
+};
+const C_NAMES = ["Mushroom fields", "Deep ocean", "Ocean", "Coast", "Near-inland", "Mid-inland", "Far-inland"];
+const PV_NAMES = ["Valleys", "Low", "Mid", "High", "Peaks"];
+const YTOP = 256;                       // the top of the side view: nothing is solid above it
+const DATA = { yMin: -64, yMax: 320, sea: 63, gradFrom: 1.5, gradTo: -1.5, offsetBase: -0.50375, mul: 4, top: [240, 256, -0.078125], bottom: [-64, -40, 0.1171875] };
+const OWN = {
+  w: 1344, d: 272,                       // the region, in blocks
+  climate: { T: [1500, 3, 2.3, 0], H: [1050, 3, 2.3, 0], C: [1050, 4, 2.5, 0.12], E: [760, 3, 2.5, -0.1], W: [480, 3, 2.3, 0] },   // wavelength in blocks, octaves, gain, shift
+  base: { xz: 96, y: 64, oct: 3, gain: 1.5 },                       // the 3D noise of the terrain
+  near: 1.5,                                                          // below this density only spaghetti caves cut (entrances)
+  cheese: { xz: 72, y: 44, oct: 2, gain: 1.7, cut: 0.4, layerY: 26, layer: 0.8 },
+  spaghetti: { xz: 90, y: 70, thick: 0.085, vary: 0.03 },
+  noodle: { xz: 50, y: 50, thick: 0.075, gate: 0.05 },
+  pillar: { xz: 9, y: 80, cut: 0.52 },
+  aq: { xz: 70, y: 45, gain: 2.6, shift: 0.15, barrier: 0.16, surface: 6, lava: 0.1 },
+};
+const level = (v, cuts) => { let i = 0; while (i < cuts.length && v >= cuts[i]) i++; return i; };
+const pvOf = w => 1 - Math.abs(3 * Math.abs(w) - 2);
+
+// ---------------------------------------------------------------------------
+// Splines: a list of points (location, value, slope), cubic in between. A value can be another spline,
+// read at another coordinate: that is the nesting. Outside the points the curve goes on straight.
+// ---------------------------------------------------------------------------
+const sp = (coord, pts) => ({ coord, pts: pts.map(([loc, value, slope]) => ({ loc, value, slope: slope || 0 })) });
+function evalSpline(s, c) {
+  if (typeof s === "number") return s;
+  const x = c[s.coord], p = s.pts, n = p.length;
+  if (x <= p[0].loc) return evalSpline(p[0].value, c) + p[0].slope * (x - p[0].loc);
+  if (x >= p[n - 1].loc) return evalSpline(p[n - 1].value, c) + p[n - 1].slope * (x - p[n - 1].loc);
+  let i = 0; while (x >= p[i + 1].loc) i++;
+  const a = p[i], b = p[i + 1], h = b.loc - a.loc, t = (x - a.loc) / h, t2 = t * t, t3 = t2 * t;
+  const va = evalSpline(a.value, c), vb = evalSpline(b.value, c);
+  return (2 * t3 - 3 * t2 + 1) * va + (t3 - 2 * t2 + t) * h * a.slope + (-2 * t3 + 3 * t2) * vb + (t3 - t2) * h * b.slope;
+}
+// This page's own values. One unit of offset is 128 blocks; 0 puts the surface at sea level.
+const PV_KNOTS = [-1, -0.6, 0, 0.45, 1], E_KNOTS = [-0.85, -0.55, -0.3, -0.05, 0.3, 0.5, 0.7], C_KNOTS = [-1.05, -0.455, -0.4, -0.21, -0.12, 0.03, 0.3, 0.7];
+const pvCurve = v => sp("PV", PV_KNOTS.map((loc, i) => [loc, v[i]]));
+const LAND = [      // rows: erosion from mountainous to flat; columns: valleys, low, mid, high, peaks
+  [0.10, 0.40, 0.70, 1.00, 1.30],
+  [0.05, 0.28, 0.48, 0.68, 0.90],
+  [0.00, 0.16, 0.30, 0.40, 0.48],
+  [-0.07, 0.07, 0.14, 0.20, 0.26],
+  [-0.08, 0.03, 0.06, 0.09, 0.12],
+  [-0.08, 0.04, 0.10, 0.16, 0.20],
+  [-0.08, 0.00, 0.01, 0.02, 0.03],
+];
+const land = k => sp("E", LAND.map((row, i) => [E_KNOTS[i], pvCurve(row.map((v, j) => j === 0 ? Math.min(v, v * k) : v * k))]));
+const OFFSET = sp("C", [[C_KNOTS[0], -0.25], [C_KNOTS[1], -0.25], [C_KNOTS[2], -0.13], [C_KNOTS[3], -0.13], [C_KNOTS[4], land(0.2)], [C_KNOTS[5], land(0.55)], [C_KNOTS[6], land(0.9)], [C_KNOTS[7], land(1)]]);
+const shattered = sp("W", [[-0.2, 5.5], [0.12, 1.1], [1, 0.85]]);
+const FACTOR = sp("C", [[-0.19, 6.2], [-0.11, sp("E", [[-0.85, 3.2], [-0.3, 4.2], [0.05, 5.2], [0.45, shattered], [0.55, shattered], [0.62, 6.2], [1, 6.2]])]]);
+
+// ---------------------------------------------------------------------------
+// Biomes. The surface table follows the Minecraft Wiki's tables, shortened: a category from
+// continentalness, erosion and peaks and valleys, then a biome from temperature, humidity and the sign of weirdness.
+// "A|B" means A where weirdness is below 0 and B above.
+// ---------------------------------------------------------------------------
+const BIOMES = [
+  ["Mushroom fields", "#a58fb0"], ["Deep frozen ocean", "#6f8fb8"], ["Deep ocean", "#1f4f8f"], ["Frozen ocean", "#a9c4e4"], ["Ocean", "#2f6fb3"], ["Warm ocean", "#3fa7c9"],
+  ["River", "#4f8fd0"], ["Frozen river", "#b8d4ee"], ["Swamp", "#5c7a52"], ["Mangrove swamp", "#4f8a6a"], ["Beach", "#ecdf9f"], ["Snowy beach", "#f3efdc"], ["Stony shore", "#9a9a94"],
+  ["Desert", "#e6c36a"], ["Badlands", "#c9743a"], ["Eroded badlands", "#d98c4a"], ["Wooded badlands", "#a8683a"],
+  ["Snowy plains", "#f4f6f7"], ["Ice spikes", "#cfe6f2"], ["Snowy taiga", "#b9cfc4"], ["Taiga", "#4f7f6a"], ["Old growth taiga", "#3f6652"],
+  ["Plains", "#9ccb6b"], ["Sunflower plains", "#b9d86b"], ["Flower forest", "#7fbf7a"], ["Forest", "#4f9a4a"], ["Birch forest", "#7fb36a"], ["Dark forest", "#2f5f33"],
+  ["Savanna", "#b9b04f"], ["Jungle", "#2f8f2f"], ["Sparse jungle", "#5faf4f"], ["Bamboo jungle", "#6fb82f"],
+  ["Meadow", "#8fc79a"], ["Cherry grove", "#e9a9c4"], ["Pale garden", "#a9afa6"], ["Savanna plateau", "#a79c55"], ["Snowy slopes", "#dfe7ec"], ["Grove", "#9fbfb0"],
+  ["Jagged peaks", "#d9dde2"], ["Frozen peaks", "#c4d4e6"], ["Stony peaks", "#8f8a80"],
+  ["Windswept gravelly hills", "#8a9088"], ["Windswept hills", "#6f9a78"], ["Windswept forest", "#4f8468"],
+  ["Lush caves", "#6fae3f"], ["Dripstone caves", "#9a6f4a"], ["Deep dark", "#16323a"],
+];
+const SURFACE_BIOMES = 44;
+const BID = Object.fromEntries(BIOMES.map(([name], i) => [name, i]));
+const rows = t => t.map(r => r.map(cell => cell.split("|").map(nm => BID[nm])));
+const DESERT = ["Desert", "Desert", "Desert", "Desert", "Desert"], BAD = ["Badlands|Eroded badlands", "Badlands|Eroded badlands", "Badlands", "Wooded badlands", "Wooded badlands"];
+const WARM = ["Savanna", "Savanna", "Forest|Plains", "Jungle|Sparse jungle", "Jungle|Bamboo jungle"], SNOWY = ["Snowy slopes", "Snowy slopes", "Grove", "Grove", "Grove"];
+const HOT_HIGH = ["Savanna plateau", "Savanna plateau", "Forest", "Forest", "Jungle"], PEAKS = new Array(5).fill("Jagged peaks|Frozen peaks");
+const TABLE = {      // rows: temperature levels 0 to 4; columns: humidity levels 0 to 4
+  middle: rows([["Snowy plains|Ice spikes", "Snowy plains", "Snowy plains|Snowy taiga", "Snowy taiga", "Taiga"], ["Plains", "Plains", "Forest", "Taiga", "Old growth taiga"],
+    ["Flower forest|Sunflower plains", "Plains", "Forest", "Birch forest", "Dark forest"], WARM, DESERT]),
+  badlands: rows([BAD, BAD, BAD, BAD, BAD]),
+  plateau: rows([["Snowy plains|Ice spikes", "Snowy plains", "Snowy plains", "Snowy taiga", "Snowy taiga"], ["Meadow|Cherry grove", "Meadow", "Forest|Meadow", "Taiga|Meadow", "Old growth taiga"],
+    ["Meadow|Cherry grove", "Meadow|Cherry grove", "Meadow|Forest", "Meadow|Birch forest", "Pale garden"], HOT_HIGH, BAD]),
+  slope: rows([SNOWY, SNOWY, SNOWY, HOT_HIGH, BAD]),
+  peak: rows([PEAKS, PEAKS, PEAKS, new Array(5).fill("Stony peaks"), BAD]),
+  shattered: rows([["Windswept gravelly hills", "Windswept gravelly hills", "Windswept hills", "Windswept forest", "Windswept forest"], ["Windswept gravelly hills", "Windswept gravelly hills", "Windswept hills", "Windswept forest", "Windswept forest"],
+    ["Windswept hills", "Windswept hills", "Windswept hills", "Windswept forest", "Windswept forest"], WARM, DESERT]),
+};
+// The category of an inland place: c is the continentalness level (3 coast to 6 far-inland), e the erosion level, pv the peaks and valleys level.
+// R river, S swamp, Y stony shore, B beach, M middle, N middle or badlands, L slope, K peak, P plateau, X shattered; two letters: the first where it is coldest (or weirdness is below 0 for BM).
+function category(c, e, pv) {
+  if (pv === 0) return e === 6 && c >= 4 ? "S" : e <= 1 && c >= 5 ? "N" : "R";
+  if (c === 3) {
+    if (pv === 1) return e <= 2 ? "Y" : "B";
+    if (pv === 2) return e <= 2 ? "Y" : e === 3 ? "M" : "BM";
+    if (pv === 3) return "M";
+    return e === 0 ? "K" : e === 1 ? "LN" : e === 5 ? "X" : "M";
+  }
+  const far = c === 6, deep = c >= 5;
+  if (e === 0) return pv === 1 ? (deep ? "LN" : "N") : pv === 2 ? "L" : pv === 3 ? (deep ? "K" : "L") : "K";
+  if (e === 1) return pv === 1 ? (deep ? "LN" : "N") : pv === 2 ? (far ? "LP" : "LN") : pv === 3 ? (deep ? "L" : "LN") : deep ? "K" : "LN";
+  if (e === 2) return !deep ? "M" : pv === 1 ? "N" : pv === 2 ? (far ? "P" : "N") : "P";
+  if (e === 3) return !deep ? "M" : pv <= 2 ? "N" : far ? "P" : "N";
+  if (e === 4) return "M";
+  if (e === 5) return pv === 1 ? "M" : deep ? "X" : pv === 4 ? "X" : "M";
+  return pv <= 2 ? "S" : "M";
+}
+const CAT_NAMES = { R: "river", S: "swamp", Y: "stony shore", B: "beach", M: "middle", N: "middle", L: "slope", K: "peak", P: "plateau", X: "shattered" };
+function surfaceBiome(t, h, c, e, pv, wPos) {
+  if (c === 0) return BID["Mushroom fields"];
+  if (c === 1) return BID[t === 0 ? "Deep frozen ocean" : t === 4 ? "Warm ocean" : "Deep ocean"];
+  if (c === 2) return BID[t === 0 ? "Frozen ocean" : t === 4 ? "Warm ocean" : "Ocean"];
+  let cat = category(c, e, pv);
+  if (cat === "BM") cat = wPos ? "M" : "B"; else if (cat.length === 2) cat = t === 0 ? cat[0] : cat[1];
+  const pick = table => { const cell = TABLE[table][t][h]; return cell[cell.length > 1 && wPos ? 1 : 0]; };
+  switch (cat) {
+    case "R": return BID[t === 0 ? "Frozen river" : "River"];
+    case "S": return pv === 0 && t === 0 ? BID["Frozen river"] : t === 0 ? pick("middle") : BID[t <= 2 ? "Swamp" : "Mangrove swamp"];
+    case "Y": return BID["Stony shore"];
+    case "B": return BID[t === 0 ? "Snowy beach" : t === 4 ? "Desert" : "Beach"];
+    case "N": return pick(t === 4 ? "badlands" : "middle");
+    case "L": return pick("slope");
+    case "K": return pick("peak");
+    case "P": return pick("plateau");
+    case "X": return pick("shattered");
+    default: return pick("middle");
+  }
+}
+const between = (v, lo, hi) => v < lo ? lo - v : v > hi ? v - hi : 0;
+// The closest entry in the six-dimensional space. The surface table covers every combination of the five flat
+// parameters, so its closest entry is the cell the point is in, at depth 0 or 1; the cave biomes have their own intervals.
+function closestBiomes(c, depth, surface) {
+  const cb = WIKI.caveBiomes, dd = between(depth, cb.depth[0], cb.depth[1]), list = [];
+  const sd = Math.min(Math.abs(depth), Math.abs(depth - 1));
+  list.push({ id: surface, d: sd * sd, cave: false });
+  list.push({ id: BID["Lush caves"], d: dd * dd + between(c.H, cb.lushH[0], cb.lushH[1]) ** 2, cave: true });
+  list.push({ id: BID["Dripstone caves"], d: dd * dd + between(c.C, cb.dripstoneC[0], cb.dripstoneC[1]) ** 2, cave: true });
+  list.push({ id: BID["Deep dark"], d: (depth - cb.deepDarkD) ** 2 + between(c.E, cb.deepDarkE[0], cb.deepDarkE[1]) ** 2, cave: true });
+  return list.sort((a, b) => a.d - b.d || (a.cave ? 1 : 0) - (b.cave ? 1 : 0));
+}
+
+// The same choice without the list, for every sample of the side view.
+function closestId(c, depth, surface) {
+  const cb = WIKI.caveBiomes, dd = between(depth, cb.depth[0], cb.depth[1]) ** 2, sd = Math.min(Math.abs(depth), Math.abs(depth - 1));
+  let best = sd * sd, id = surface, d = dd + between(c.H, cb.lushH[0], cb.lushH[1]) ** 2;
+  if (d < best) { best = d; id = BID["Lush caves"]; }
+  d = dd + between(c.C, cb.dripstoneC[0], cb.dripstoneC[1]) ** 2;
+  if (d < best) { best = d; id = BID["Dripstone caves"]; }
+  d = (depth - cb.deepDarkD) ** 2 + between(c.E, cb.deepDarkE[0], cb.deepDarkE[1]) ** 2;
+  if (d < best) id = BID["Deep dark"];
+  return id;
+}
+
+// ---------------------------------------------------------------------------
+// The world: its noises, the climate of a column, the density of a block.
+// ---------------------------------------------------------------------------
+const cache = new Map();
+function memo(key, make) {
+  if (cache.has(key)) return cache.get(key);
+  if (cache.size > 90) cache.clear();
+  const v = make();
+  cache.set(key, v);
+  return v;
+}
+const NOISES = ["T", "H", "C", "E", "W", "base", "cheese", "layer", "spaghetti 1", "spaghetti 2", "spaghetti thickness", "noodle 1", "noodle 2", "noodle toggle", "pillar", "aquifer state", "aquifer level", "aquifer lava", "aquifer centres"];
+const worldOf = seed => memo("world|" + seed, () => Object.fromEntries(NOISES.map(nm => [nm, makeNoise(seed, nm)])));
+function climateAt(Wd, x, z, key) {
+  const [scale, oct, gain, shift] = OWN.climate[key];
+  return clamp(fbm2(Wd[key], x / scale, z / scale, oct) * gain + shift, key === "C" ? -1.2 : -1, 1);
+}
+// Everything that depends on the column only: the climate, the spline results and the levels.
+function columnAt(Wd, x, z, bias) {
+  const c = { x, z, T: climateAt(Wd, x, z, "T"), H: climateAt(Wd, x, z, "H"), C: climateAt(Wd, x, z, "C"), E: climateAt(Wd, x, z, "E"), W: climateAt(Wd, x, z, "W") };
+  c.PV = pvOf(c.W);
+  c.spline = evalSpline(OFFSET, c);
+  c.off = DATA.offsetBase + c.spline;
+  c.fac = evalSpline(FACTOR, c) * bias;
+  c.surf = heightOf(c.off);                       // where depth is 0
+  return c;
+}
+const heightOf = off => DATA.yMin + (DATA.gradFrom + off) / WIKI.depthPerBlock;
+const depthAt = (c, y) => DATA.gradFrom - (y - DATA.yMin) * WIKI.depthPerBlock + c.off;
+const levelsOf = c => ({ t: level(c.T, WIKI.T), h: level(c.H, WIKI.H), c: level(c.C, WIKI.C), e: level(c.E, WIKI.E), pv: level(c.PV, WIKI.PV) });
+const biomeOf = c => { const l = levelsOf(c); return surfaceBiome(l.t, l.h, l.c, l.e, l.pv, c.W > 0); };
+function slides(d, y) {
+  if (y > DATA.top[0]) d = lerp(d, DATA.top[2], clamp((y - DATA.top[0]) / (DATA.top[1] - DATA.top[0]), 0, 1));
+  if (y < DATA.bottom[1]) d = lerp(d, DATA.bottom[2], clamp((DATA.bottom[1] - y) / (DATA.bottom[1] - DATA.bottom[0]), 0, 1));
+  return d;
+}
+// The terrain's density before caves: 4 x quarter_negative(depth x factor) + 3D noise.
+function slopedAt(Wd, c, x, y, z) {
+  const v = depthAt(c, y) * c.fac, b = OWN.base;
+  return DATA.mul * (v < 0 ? v / 4 : v) + fbm3(Wd.base, x / b.xz, y / b.y, z / b.xz, b.oct) * b.gain;
+}
+// The cave fields: each is above 0 in rock and below 0 inside its cave. out: [value, kind] with kind 2 cheese, 3 spaghetti, 4 noodle, 5 rock kept by a pillar.
+function cavesAt(Wd, x, y, z, sloped, out) {
+  const ch = OWN.cheese, sg = OWN.spaghetti, nd = OWN.noodle, pl = OWN.pillar;
+  let v = Infinity, kind = 0, cheeseN = 0;
+  const a = Wd["spaghetti 1"].n3(x / sg.xz, y / sg.y, z / sg.xz);
+  const thick = sg.thick + sg.vary * Wd["spaghetti thickness"].n3(x / 130, y / 130, z / 130);
+  if (Math.abs(a) < thick + 0.3) {
+    const b = Wd["spaghetti 2"].n3(x / sg.xz, y / sg.y, z / sg.xz);
+    v = Math.max(Math.abs(a), Math.abs(b)) - thick; kind = 3;
+  }
+  if (sloped >= OWN.near) {
+    const layer = Wd.layer.n3(x / 190, y / ch.layerY, z / 190);
+    cheeseN = fbm3(Wd.cheese, x / ch.xz, y / ch.y, z / ch.xz, ch.oct) * ch.gain;
+    const cheese = ch.cut - cheeseN + ch.layer * layer * layer;
+    if (cheese < v) { v = cheese; kind = 2; }
+    if (v < 0 && kind === 2) {
+      const p = Wd.pillar.n3(x / pl.xz, y / pl.y, z / pl.xz) - pl.cut;
+      if (p > 0) { v = p; kind = 5; }
+    }
+    if (Wd["noodle toggle"].n3(x / 150, y / 90, z / 150) > nd.gate) {
+      const m1 = Wd["noodle 1"].n3(x / nd.xz, y / nd.y, z / nd.xz);
+      if (Math.abs(m1) < nd.thick) {
+        const m2 = Wd["noodle 2"].n3(x / nd.xz, y / nd.y, z / nd.xz), noodle = Math.max(Math.abs(m1), Math.abs(m2)) - nd.thick;
+        if (noodle < v && noodle < 0) { v = noodle; kind = 4; }
+      }
+    }
+  }
+  out[0] = v; out[1] = v < 0 || kind === 5 ? kind : 0; out[2] = cheeseN;
+}
+
+// The map from above: the five climate noises and what the splines make of them.
+function mapOf(seed, cols, rws) {
+  return memo("map|" + seed + "|" + cols, () => {
+    const Wd = worldOf(seed), n = cols * rws, M = { cols, rows: rws, T: new Float32Array(n), H: new Float32Array(n), C: new Float32Array(n), E: new Float32Array(n), W: new Float32Array(n), PV: new Float32Array(n), spline: new Float32Array(n), fac: new Float32Array(n), biome: new Uint8Array(n), count: new Array(BIOMES.length).fill(0) };
+    for (let j = 0; j < rws; j++) for (let i = 0; i < cols; i++) {
+      const c = columnAt(Wd, (i + 0.5) * OWN.w / cols, (j + 0.5) * OWN.d / rws, 1), k = j * cols + i;
+      M.T[k] = c.T; M.H[k] = c.H; M.C[k] = c.C; M.E[k] = c.E; M.W[k] = c.W; M.PV[k] = c.PV; M.spline[k] = c.spline; M.fac[k] = c.fac;
+      M.biome[k] = biomeOf(c); M.count[M.biome[k]]++;
+    }
+    return M;
+  });
+}
+// Caves seen from above: any cave between Y -6 and 6.
+function cavesFromAbove(seed, cols, rws) {
+  return memo("top|" + seed + "|" + cols, () => {
+    const Wd = worldOf(seed), kind = new Uint8Array(cols * rws), out = [0, 0, 0];
+    for (let j = 0; j < rws; j++) for (let i = 0; i < cols; i++) {
+      const x = (i + 0.5) * OWN.w / cols, z = (j + 0.5) * OWN.d / rws;
+      let best = 0;
+      for (const y of [0, -6, 6]) { cavesAt(Wd, x, y, z, 9, out); if (out[1] && out[1] !== 5 && (!best || out[1] > best)) best = out[1]; }
+      kind[j * cols + i] = best;
+    }
+    return kind;
+  });
+}
+// The side view. For every sampled block: the terrain's density, what the caves cut, and what the aquifer puts into the empty space.
+const KIND = { ROCK: 0, OPEN: 1, CHEESE: 2, SPAGHETTI: 3, NOODLE: 4, PILLAR: 5 }, FLUID = { NONE: 0, WATER: 1, LAVA: 2, BARRIER: 3 };
+const AQ = { EMPTY: 0, FLOODED: 1, LOCAL: 2 };
+function sliceOf(seed, z, bias, cols, rws) {
+  return memo("slice|" + [seed, z, bias, cols].join("|"), () => {
+    const Wd = worldOf(seed), n = cols * rws, dx = OWN.w / cols, dy = (YTOP - DATA.yMin) / rws, out = [0, 0, 0];
+    const S = { cols, rows: rws, dx, dy, z, col: [], dens: new Float32Array(n), cheeseN: new Float32Array(n), kind: new Uint8Array(n), fluid: new Uint8Array(n), biome: new Uint8Array(n), surfaceRow: new Int16Array(cols), cells: new Map(), stats: {} };
+    for (let i = 0; i < cols; i++) S.col.push(columnAt(Wd, (i + 0.5) * dx, z, bias));
+    let solid = 0, carved = [0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < cols; i++) {
+      const c = S.col[i], x = c.x;
+      for (let j = 0; j < rws; j++) {
+        const y = YTOP - (j + 0.5) * dy, k = j * cols + i, raw = slopedAt(Wd, c, x, y, z), d = slides(raw, y);
+        S.dens[k] = d;
+        if (d <= 0) { S.kind[k] = KIND.OPEN; continue; }
+        solid++;
+        cavesAt(Wd, x, y, z, raw, out);
+        S.cheeseN[k] = out[2];
+        if (out[1] && out[1] !== KIND.PILLAR && slides(Math.min(raw, out[0]), y) > 0) out[1] = 0;      // the floor of the world closes caves
+        S.kind[k] = out[1]; carved[out[1]]++;
+      }
+    }
+    // Aquifers. A cell's centre decides its state and its level; a block reads the nearest centre.
+    const A = WIKI.aq, O = OWN.aq, [cw, chh] = A.cell, zc = Math.floor(z / cw);
+    const cellOf = (cx, cy) => {
+      const key = cx * 1000 + cy;
+      let q = S.cells.get(key);
+      if (q) return q;
+      const px = (cx + 0.2 + 0.6 * Wd["aquifer centres"].cell(cx, cy, zc)) * cw, py = DATA.yMin + (cy + 0.2 + 0.6 * Wd["aquifer centres"].cell(cx, cy, zc + 7777)) * chh;
+      const c = columnAt(Wd, px, z, bias), surface = c.surf - O.surface, depth = depthAt(c, py);
+      q = { cx, cy, px, py, state: AQ.EMPTY, level: -Infinity, lava: false };
+      if (py > surface) { q.state = AQ.FLOODED; q.above = true; }
+      else if (c.E < A.dryErosion && depth > A.dryDepth) { q.state = AQ.EMPTY; q.dry = true; }
+      else {
+        const f = Wd["aquifer state"].n3(px / O.xz, py / O.y, z / O.xz) * O.gain + O.shift;
+        const t = surface < DATA.sea ? clamp((surface - py) / A.fade, 0, 1) : 1;      // under water the cut-offs fall towards the surface
+        q.state = f < lerp(A.emptyTop, A.empty, t) ? AQ.EMPTY : f > lerp(A.floodedTop, A.flooded, t) ? AQ.FLOODED : AQ.LOCAL;
+      }
+      if (q.state === AQ.FLOODED) q.level = DATA.sea;
+      if (q.state === AQ.LOCAL) {
+        q.level = Math.min(Math.round(DATA.yMin + (cy + 0.25 + 0.6 * (0.5 + 0.5 * Wd["aquifer level"].n3(cx / 3.1, cy / 2.3, zc / 3.1))) * chh), Math.round(surface) - 4);
+        q.lava = q.level < A.waterAbove && Wd["aquifer lava"].n3(Math.floor(px / A.fluidCell) / 1.7, cy / 1.7, Math.floor(z / A.fluidCell) / 1.7) > O.lava;
+      }
+      S.cells.set(key, q);
+      return q;
+    };
+    S.cellOf = cellOf;
+    let water = 0, lava = 0, barrier = 0, air = 0;
+    for (let i = 0; i < cols; i++) {
+      const c = S.col[i], x = c.x, surface = c.surf - O.surface, cx0 = Math.floor(x / cw);
+      S.surfaceRow[i] = -1;
+      for (let j = 0; j < rws; j++) {
+        const k = j * cols + i, kind = S.kind[k];
+        if (kind === KIND.ROCK || kind === KIND.PILLAR) { if (S.surfaceRow[i] < 0) S.surfaceRow[i] = j; continue; }
+        const y = YTOP - (j + 0.5) * dy;
+        let fl = FLUID.NONE;
+        if (y > surface && kind === KIND.OPEN) fl = y < DATA.sea ? FLUID.WATER : FLUID.NONE;
+        else if (y < A.lavaBelow) fl = FLUID.LAVA;
+        else {
+          const cy0 = Math.floor((y - DATA.yMin) / chh);
+          let q1 = null, q2 = null, d1 = Infinity, d2 = Infinity;
+          for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+            const q = cellOf(cx0 + a, cy0 + b), dd = Math.hypot((q.px - x) / cw, (q.py - y) / chh);
+            if (dd < d1) { q2 = q1; d2 = d1; q1 = q; d1 = dd; } else if (dd < d2) { q2 = q; d2 = dd; }
+          }
+          const w1 = y < q1.level, w2 = y < q2.level;
+          if ((w1 !== w2 || (w1 && q1.lava !== q2.lava)) && d2 - d1 < O.barrier) fl = FLUID.BARRIER;
+          else if (w1) fl = q1.lava ? FLUID.LAVA : FLUID.WATER;
+        }
+        S.fluid[k] = fl;
+        if (fl === FLUID.WATER) water++; else if (fl === FLUID.LAVA) lava++; else if (fl === FLUID.BARRIER) barrier++; else if (kind !== KIND.OPEN) air++;
+      }
+    }
+    // Biomes of the rock: the surface biome near the top of a column, the closest entry further down.
+    for (let i = 0; i < cols; i++) {
+      const c = S.col[i], surface = biomeOf(c);
+      c.biome = surface;
+      for (let j = 0; j < rws; j++) {
+        const k = j * cols + i, y = YTOP - (j + 0.5) * dy;
+        S.biome[k] = closestId(c, depthAt(c, y), surface);
+      }
+    }
+    const cut = carved[2] + carved[3] + carved[4];
+    S.stats = { solid: solid / n, cut: cut / Math.max(1, solid), cheese: carved[2] / Math.max(1, cut), spaghetti: carved[3] / Math.max(1, cut), noodle: carved[4] / Math.max(1, cut), pillars: carved[5], water, lava, barrier, air,
+      local: [...S.cells.values()].filter(q => q.state === AQ.LOCAL).length, flooded: [...S.cells.values()].filter(q => q.state === AQ.FLOODED && !q.above).length, cells: [...S.cells.values()].filter(q => !q.above).length };
+    return S;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Climate", "Start with five noises that only depend on the place",
+   "Temperature, humidity, continentalness, erosion and weirdness are flat noises: one value for a whole column, whatever the height. The Minecraft Wiki gives the levels the game cuts each one into, such as ocean, coast and inland for continentalness. Temperature and humidity only choose biomes; the other three also shape the ground. Pick what the map shows."],
+  ["Peaks and valleys", "Fold weirdness into peaks and valleys",
+   "A sixth value is computed, not sampled: peaks and valleys = 1 − |3 · |weirdness| − 2|. Folding the noise twice turns its smooth hills into narrow lines: where weirdness crosses zero the result is −1, a valley, and at ±⅔ it is 1, a peak. Valleys become rivers where the land is low, and the sign of weirdness, which the fold throws away, picks biome variants."],
+  ["Splines", "Map three noises to a height offset and a factor",
+   "Cubic splines turn continentalness, erosion and peaks and valleys into two numbers for each column: an offset, how high the ground should be, and a factor, how firmly it is held there. The splines are nested: a point on the continentalness curve is itself a curve over erosion, whose points are curves over peaks and valleys. So the same peak value means a mountain far inland and almost nothing on the coast."],
+  ["3D density", "Give every block a density: a height bias plus 3D noise",
+   "Depth falls steadily with height and is 0 at the offset. The density is 4 × quarter_negative(depth × factor) plus a 3D noise. Below the offset the bias wins quickly; above it, quarter_negative lets it grow four times more slowly, so the noise can push hills and overhangs up. A small factor weakens the bias and lets more noise through, as the Amplified world type does."],
+  ["Solid or air", "Place a block wherever the density is above zero",
+   "That is the whole rule: above 0 the default block, stone, and nowhere else. The surface is where the density crosses zero, so it follows the offset where the factor is high, and breaks into cliffs, arches and floating pieces where it is low. Nothing here is a heightmap: every block is decided on its own, from its position."],
+  ["Caves", "Cut caves with more noises inside the same function",
+   "Caves are not dug afterwards. Each kind is a noise term, and the final density is the lowest of the terrain and the cave terms. Cheese caves are where a noise is high: large chambers. Spaghetti and the thinner noodle caves are where two noises are both close to zero: long tunnels, which a slice mostly cuts across. Pillars are a noise that puts rock back inside big chambers."],
+  ["Aquifers", "Let aquifers decide between air, water and lava",
+   "Without aquifers every empty block below sea level would be water. An aquifer cell is empty, flooded to sea level, or filled to a level of its own; above the surface it is always flooded, which gives the sea and the rivers. Low down the fluid can be lava, and below Y −55 it always is. Where neighbouring cells disagree, a barrier of rock keeps them apart."],
+  ["Biomes", "Pick each biome as the closest entry in the climate space",
+   "Each biome covers intervals of temperature, humidity, continentalness, erosion, weirdness and depth, and a place takes the biome whose intervals are closest to its six values. Terrain and biomes read the same noises but nothing else ties them: a soft coupling. Depth, 0 at the surface and growing by 1/128 a block, lets cave biomes win underground where their other intervals fit."],
+];
+const S = { CLIMATE: 0, PV: 1, SPLINES: 2, DENSITY: 3, SOLID: 4, CAVES: 5, AQUIFERS: 6, BIOMES: 7 };
+const LAYERS = ["auto", "temperature", "humidity", "continentalness", "erosion", "weirdness", "pv", "height", "factor", "caves", "biomes"];
+const LAYER_NAMES = { temperature: "Temperature", humidity: "Humidity", continentalness: "Continentalness", erosion: "Erosion", weirdness: "Weirdness", pv: "Peaks and valleys", height: "Height from the splines", factor: "Factor from the splines", caves: "Caves from above, Y −6 to 6", biomes: "Biomes" };
+const AUTO_LAYER = ["continentalness", "pv", "height", "factor", "height", "caves", "height", "biomes"];
+const layerOf = P => P.layer === "auto" ? AUTO_LAYER[P.step] : P.layer;
+
+const DEFAULTS = { seed: "cliffs", step: 8, layer: "auto", z: 136, x: 960, bias: 100, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", edge: "#b9b3a4", line: "#e6e1d5", soft: "#ece8de",
+    sky: "#dfecf5", skyHigh: "#f4f8fb", rock: "#8f8b84", rockDeep: "#55524d", cave: "#3b3936", water: "#3f86c9", lava: "#e8742a", barrier: "#c9338a",
+    cheese: "#f0c64a", spaghetti: "#e8742a", noodle: "#d6336c", pillar: "#2f7d6d", probe: "#c0392b", cut: "#1f2328", band: "rgba(43,108,176,.22)", curve: "#2b6cb0", curve2: "#b7791f",
+  },
+  dark: {
+    bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", edge: "#4a505c", line: "#2c313a", soft: "#272b34",
+    sky: "#2b3644", skyHigh: "#1f2630", rock: "#8a867f", rockDeep: "#5a5651", cave: "#121316", water: "#3f86c9", lava: "#f08a3c", barrier: "#e667b0",
+    cheese: "#f0c64a", spaghetti: "#f08a3c", noodle: "#f06595", pillar: "#63c7b2", probe: "#ff7b6b", cut: "#f2f3f5", band: "rgba(111,168,240,.25)", curve: "#6fa8f0", curve2: "#e5b454",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const rgbInt = c => { const [r, g, b] = hex(c); return (r << 16) | (g << 8) | b; };
+const mixInt = (a, b, f) => { f = clamp(f, 0, 1); const ar = a >> 16, ag = (a >> 8) & 255, ab = a & 255; return (Math.round(ar + ((b >> 16) - ar) * f) << 16) | (Math.round(ag + (((b >> 8) & 255) - ag) * f) << 8) | Math.round(ab + ((b & 255) - ab) * f); };
+// A colour ramp through stops [value, colour], as a table of 256 colours between lo and hi.
+function ramp(stops, lo, hi) {
+  const t = new Int32Array(256), cs = stops.map(([v, c]) => [v, rgbInt(c)]);
+  for (let k = 0; k < 256; k++) {
+    const v = lo + (hi - lo) * k / 255;
+    let i = 0; while (i < cs.length - 2 && v > cs[i + 1][0]) i++;
+    t[k] = mixInt(cs[i][1], cs[i + 1][1], (v - cs[i][0]) / (cs[i + 1][0] - cs[i][0]));
+  }
+  return v => t[clamp(Math.round((v - lo) / (hi - lo) * 255), 0, 255)];
+}
+const RAMPS = {
+  temperature: ramp([[-1, "#2f6fb3"], [0, "#ece7d2"], [1, "#c8432b"]], -1, 1),
+  humidity: ramp([[-1, "#b98b4a"], [0, "#ece7d2"], [1, "#2e8b57"]], -1, 1),
+  continentalness: ramp([[-1.2, "#12325c"], [-0.455, "#2f6fb3"], [-0.19, "#9cc7e0"], [-0.11, "#ece3b4"], [0.03, "#b7cf8a"], [0.3, "#6f9f55"], [1, "#3f6b3a"]], -1.2, 1),
+  erosion: ramp([[-1, "#5a3d2b"], [-0.2, "#b99874"], [0.3, "#e6dfc6"], [1, "#8fbf7a"]], -1, 1),
+  weirdness: ramp([[-1, "#6a4c93"], [0, "#eeeeee"], [1, "#d48a1f"]], -1, 1),
+  pv: ramp([[-1, "#2b7a9e"], [-0.85, "#7fb6c9"], [-0.2, "#d9d2b8"], [0.2, "#b79a72"], [0.7, "#7a5a43"], [1, "#fbfbfb"]], -1, 1),
+  height: ramp([[20, "#12325c"], [46, "#2f6fb3"], [62.9, "#8fc0e0"], [63, "#e4d9a0"], [70, "#9ccb6b"], [100, "#5f9a50"], [140, "#8a8468"], [185, "#8a7a6c"], [225, "#f4f4f4"]], 20, 225),
+  factor: ramp([[0.5, "#c0392b"], [2.5, "#e8b04a"], [4.5, "#e9e4cf"], [6.5, "#5b7f9a"]], 0.5, 6.5),
+  density: ramp([[-1.5, "#f4f8fb"], [-0.02, "#9cc3e2"], [0.02, "#c9b79a"], [2, "#8a7f70"], [5.3, "#3c3935"]], -1.5, 5.3),
+  densityDark: ramp([[-1.5, "#1d232c"], [-0.02, "#4a82b8"], [0.02, "#b59c74"], [2, "#75685a"], [5.3, "#33302c"]], -1.5, 5.3),
+};
+// The density in bands, so that lines of equal density show: steps of 0.25 below 0, and wider and wider steps above it.
+const densityRamp = () => themeName() === "dark" ? RAMPS.densityDark : RAMPS.density;
+const densityColour = d => densityRamp()(d < 0 ? Math.ceil(d * 4) / 4 - 0.125 : Math.floor(Math.log2(1 + d) * 3) / 3 + 0.17);
+const cssOf = v => "#" + (v & 0xffffff).toString(16).padStart(6, "0");
+const BIOME_INT = BIOMES.map(([, c]) => rgbInt(c));
+
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function fit(ctx, s, maxW) {            // shorten a text to a width, with the font that is set
+  if (ctx.measureText(s).width <= maxW) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+  return s + "…";
+}
+function wrap(ctx, s, maxW) {
+  const lines = [""];
+  for (const word of s.split(" ")) {
+    const cur = lines[lines.length - 1], next = cur ? cur + " " + word : word;
+    if (cur && ctx.measureText(next).width > maxW) lines.push(word); else lines[lines.length - 1] = next;
+  }
+  return lines;
+}
+// The line above the picture; on a narrow picture it may take two lines. Returns the y where the picture starts.
+function heading(ctx, pal, text, W) {
+  setFont(ctx, 13.5, true);
+  const lines = W < 500 ? wrap(ctx, text, W - 28).slice(0, 2) : [fit(ctx, text, W - 28)];
+  lines.forEach((ln, k) => T(ctx, k ? fit(ctx, ln, W - 28) : ln, 14, 18 + k * 17, { size: 13.5, bold: true, color: pal.ink }));
+  return 34 + (lines.length - 1) * 17;
+}
+// A line of text under the picture; wraps on a narrow one. Returns the y under it.
+function note(ctx, pal, W, y, text, muted) {
+  setFont(ctx, 12, false);
+  const lines = W < 500 ? wrap(ctx, text, W - 28).slice(0, 3) : [fit(ctx, text, W - 28)];
+  for (const ln of lines) { T(ctx, ln, 14, y + 8, { size: 12, color: muted ? pal.muted : pal.ink }); y += 16; }
+  return y;
+}
+// A small label on a plate, so it reads on top of any picture.
+function chip(ctx, pal, text, x, y, o) {
+  setFont(ctx, 11, o && o.bold);
+  const w = ctx.measureText(text).width + 10, left = o && o.align === "right" ? x - w : x;
+  ctx.fillStyle = pal.card; ctx.globalAlpha = 0.86; ctx.fillRect(left, y, w, 17); ctx.globalAlpha = 1;
+  T(ctx, text, left + 5, y + 9, { size: 11, bold: o && o.bold, color: o && o.color || pal.ink });
+  return w;
+}
+// A picture of cols x rows samples, coloured by a function, as its own canvas.
+function imageOf(cols, rws, colour) {
+  const cv = document.createElement("canvas"); cv.width = cols; cv.height = rws;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(cols, rws), d = img.data;
+  for (let k = 0, n = cols * rws; k < n; k++) { const v = colour(k); d[k * 4] = v >> 16; d[k * 4 + 1] = (v >> 8) & 255; d[k * 4 + 2] = v & 255; d[k * 4 + 3] = 255; }
+  ctx.putImageData(img, 0, 0);
+  return cv;
+}
+const LEVEL_CUTS = { temperature: WIKI.T, humidity: WIKI.H, continentalness: WIKI.C, erosion: WIKI.E, pv: WIKI.PV, weirdness: [0] };
+const FIELD = { temperature: "T", humidity: "H", continentalness: "C", erosion: "E", weirdness: "W", pv: "PV" };
+function mapImage(P, layer, pal, quantised) {
+  const cols = P.mapCols, rws = P.mapRows, M = mapOf(P.seed, cols, rws);
+  return memo("mapimg|" + [P.seed, cols, layer, quantised ? 1 : 0, layer === "factor" ? P.bias : 0, themeName()].join("|"), () => {
+    if (layer === "biomes") return imageOf(cols, rws, k => BIOME_INT[M.biome[k]]);
+    if (layer === "caves") {
+      const top = cavesFromAbove(P.seed, cols, rws), col = [rgbInt(pal.rock), 0, rgbInt(pal.cheese), rgbInt(pal.spaghetti), rgbInt(pal.noodle)];
+      return imageOf(cols, rws, k => col[top[k]]);
+    }
+    if (layer === "height") return imageOf(cols, rws, k => {
+      const h = heightOf(DATA.offsetBase + M.spline[k]), i = k % cols, west = i ? heightOf(DATA.offsetBase + M.spline[k - 1]) : h;
+      return h < DATA.sea ? RAMPS.height(h) : mixInt(RAMPS.height(h), (h - west) > 0 ? 0xffffff : 0x000000, clamp(Math.abs(h - west) * 0.07, 0, 0.3));
+    });
+    if (layer === "factor") return imageOf(cols, rws, k => RAMPS.factor(M.fac[k] * P.bias / 100));
+    const f = M[FIELD[layer]], r = RAMPS[layer], cuts = LEVEL_CUTS[layer];
+    if (!quantised) return imageOf(cols, rws, k => r(f[k]));
+    const mids = [-1.2, ...cuts, 1].map((v, i, a) => i < a.length - 1 ? r((Math.max(v, -1.1) + a[i + 1]) / 2) : 0), edge = rgbInt(pal.ink);
+    return imageOf(cols, rws, k => {
+      const l = level(f[k], cuts), i = k % cols;
+      return (i && level(f[k - 1], cuts) !== l) || (k >= cols && level(f[k - cols], cuts) !== l) ? mixInt(mids[l], edge, 0.55) : mids[l];
+    });
+  });
+}
+// The side view as a picture, for one step.
+function sliceImage(SL, step, inside, pal) {
+  const cols = SL.cols, rws = SL.rows, sky = rgbInt(pal.sky), skyHigh = rgbInt(pal.skyHigh), rock = rgbInt(pal.rock), rockDeep = rgbInt(pal.rockDeep), cave = rgbInt(pal.cave);
+  const water = rgbInt(pal.water), lava = rgbInt(pal.lava), barrier = rgbInt(pal.barrier), kinds = [0, 0, rgbInt(pal.cheese), rgbInt(pal.spaghetti), rgbInt(pal.noodle), rgbInt(pal.pillar)], ink = rgbInt(pal.cut);
+  const skyAt = j => mixInt(skyHigh, sky, j / rws), rockAt = j => mixInt(rock, rockDeep, clamp((j / rws - 0.35) * 1.3, 0, 1));
+  const D = SL.dens;
+  if (step === S.DENSITY) return imageOf(cols, rws, k => {
+    const d = D[k], i = k % cols;
+    if ((i && (D[k - 1] > 0) !== (d > 0)) || (k >= cols && (D[k - cols] > 0) !== (d > 0))) return 0x0b0c0e;      // the line at 0 is black in both themes
+    return densityColour(d);
+  });
+  return imageOf(cols, rws, k => {
+    const j = (k / cols) | 0, kind = SL.kind[k];
+    if (kind === KIND.OPEN) return step >= S.AQUIFERS && SL.fluid[k] === FLUID.WATER ? water : skyAt(j);
+    let r = rockAt(j);
+    if (step === S.SOLID) return inside ? densityColour(D[k]) : r;
+    if (step === S.CAVES) {
+      if (kind === KIND.ROCK) return inside ? mixInt(r, kinds[2], clamp((SL.cheeseN[k] - 0.05) / OWN.cheese.cut, 0, 1) * 0.6) : r;
+      return kinds[kind];
+    }
+    if (kind !== KIND.ROCK && kind !== KIND.PILLAR) {
+      const fl = SL.fluid[k];
+      return fl === FLUID.WATER ? water : fl === FLUID.LAVA ? lava : fl === FLUID.BARRIER ? (inside && step === S.AQUIFERS ? barrier : r) : cave;
+    }
+    if (step === S.BIOMES) {
+      const b = SL.biome[k], i = k % cols;
+      if (b < SURFACE_BIOMES) return j - SL.surfaceRow[i] < 5 || (j >= 4 && SL.kind[k - 4 * cols] === KIND.OPEN) ? BIOME_INT[SL.col[i].biome] : r;
+      return mixInt(r, BIOME_INT[b], 0.62);
+    }
+    return r;
+  });
+}
+
+// Where the map and the side view sit on the canvas.
+function geometry(W, top) {
+  const narrow = W < 500, mx = 14, mw = W - 28, mh = narrow ? 70 : 136, my = top, sy = my + mh + 18, sh = narrow ? 170 : 224;
+  return { narrow, mx, mw, my, mh, sy, sh, X: x => mx + x / OWN.w * mw, Z: z => my + z / OWN.d * mh, Y: y => sy + (YTOP - y) / (YTOP - DATA.yMin) * sh };
+}
+function frame(ctx, pal, x, y, w, h) { ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1); }
+function drawMap(ctx, pal, G, P, layer, quantised) {
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(mapImage(P, layer, pal, quantised), G.mx, G.my, G.mw, G.mh);
+  frame(ctx, pal, G.mx, G.my, G.mw, G.mh);
+  const y = Math.round(G.Z(P.z)) + 0.5, x = Math.round(G.X(P.x)) + 0.5;
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(G.mx, y); ctx.lineTo(G.mx + G.mw, y); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = "#1f2328"; ctx.lineWidth = 1.2; ctx.setLineDash([5, 3]); ctx.beginPath(); ctx.moveTo(G.mx, y); ctx.lineTo(G.mx + G.mw, y); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = PALETTES.light.probe; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+  chip(ctx, pal, LAYER_NAMES[layer] + (quantised ? ", in the wiki's levels" : ""), G.mx + 4, G.my + 4, { bold: true });
+  if (!G.narrow) chip(ctx, pal, num(OWN.w) + " × " + OWN.d + " blocks, north at the top", G.mx + G.mw - 4, G.my + G.mh - 21, { align: "right", color: pal.muted });
+}
+function probeLine(ctx, pal, G, P, y0, y1) {
+  const x = Math.round(G.X(P.x)) + 0.5;
+  ctx.strokeStyle = pal.probe; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function strip(ctx, pal, G, text) { setFont(ctx, 11.5, false); T(ctx, fit(ctx, text, G.mw), G.mx, G.sy - 9, { size: 11.5, color: pal.muted }); }
+function seaLine(ctx, pal, G, label) {
+  const y = Math.round(G.Y(DATA.sea)) + 0.5;
+  ctx.strokeStyle = pal.water; ctx.lineWidth = 1; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(G.mx, y); ctx.lineTo(G.mx + G.mw, y); ctx.stroke(); ctx.setLineDash([]);
+  if (label) chip(ctx, pal, "sea level, Y 63", G.mx + G.mw - 4, y - 19, { align: "right", color: pal.muted });
+}
+function yLabels(ctx, pal, G) {
+  chip(ctx, pal, "Y 256", G.mx + 4, G.sy + 4, { color: pal.muted });
+  chip(ctx, pal, "Y −64", G.mx + 4, G.sy + G.sh - 21, { color: pal.muted });
+}
+function drawSlice(ctx, pal, G, SL, step, inside) {
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(sliceImage(SL, step, inside, pal), G.mx, G.sy, G.mw, G.sh);
+  frame(ctx, pal, G.mx, G.sy, G.mw, G.sh);
+}
+// The curve of a value along the line, as columns coloured by the value.
+function rowChart(ctx, pal, G, y, h, vals, lo, hi, colour, cuts, label, right) {
+  ctx.fillStyle = pal.card; ctx.fillRect(G.mx, y, G.mw, h);
+  const Y = v => y + h - 2 - (clamp(v, lo, hi) - lo) / (hi - lo) * (h - 4), zero = Y(Math.max(lo, 0)), n = vals.length;
+  for (let i = 0; i < n; i++) {
+    const x0 = G.mx + Math.floor(i * G.mw / n), x1 = G.mx + Math.floor((i + 1) * G.mw / n), yy = Y(vals[i]);
+    if (x1 === x0) continue;
+    ctx.fillStyle = cssOf(colour(vals[i])); ctx.fillRect(x0, Math.min(yy, zero), x1 - x0, Math.max(1.5, Math.abs(yy - zero)));
+  }
+  ctx.strokeStyle = pal.muted; ctx.globalAlpha = 0.45; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+  for (const c of cuts) { if (c <= lo || c >= hi) continue; const yy = Math.round(Y(c)) + 0.5; ctx.beginPath(); ctx.moveTo(G.mx, yy); ctx.lineTo(G.mx + G.mw, yy); ctx.stroke(); }
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  frame(ctx, pal, G.mx, y, G.mw, h);
+  chip(ctx, pal, label, G.mx + 4, y + 3, { bold: true });
+  if (right) chip(ctx, pal, right, G.mx + G.mw - 4, y + 3, { align: "right" });
+}
+
+const levelText = (key, c) => {
+  const l = levelsOf(c);
+  return key === "C" ? C_NAMES[l.c].toLowerCase() : key === "PV" ? PV_NAMES[l.pv].toLowerCase() : key === "W" ? (c.W > 0 ? "above 0" : "below 0") : "level " + l[key.toLowerCase()];
+};
+function compute(P) {
+  const Wd = worldOf(P.seed), bias = P.bias / 100, D = { Wd, bias };
+  D.M = mapOf(P.seed, P.mapCols, P.mapRows);
+  D.probe = columnAt(Wd, P.x, P.z, bias);
+  D.probe.biome = biomeOf(D.probe);
+  D.SL = sliceOf(P.seed, P.z, bias, P.cols, P.rows);
+  return D;
+}
+
+function paintClimate(ctx, D, P, W, pal) {
+  const layer = layerOf(P), top = heading(ctx, pal, P.step === S.PV ? "Peaks and valleys = 1 − |3 · |weirdness| − 2|: one noise, folded twice" : "Five flat noises over a region; the lines mark the wiki's levels", W), G = geometry(W, top), c = D.probe, cols = D.SL.col;
+  if (P.step === S.PV && P.inside) {
+    // the fold itself
+    const x0 = G.mx + 34, w = G.mw - 44, y0 = G.my + 12, h = G.mh - 30, X = v => x0 + (v + 1) / 2 * w, Y = v => y0 + (1 - v) / 2 * h;
+    ctx.fillStyle = pal.card; ctx.fillRect(G.mx, G.my, G.mw, G.mh); frame(ctx, pal, G.mx, G.my, G.mw, G.mh);
+    const cuts = [-1, ...WIKI.PV, 1];
+    PV_NAMES.forEach((nm, i) => {
+      ctx.fillStyle = cssOf(RAMPS.pv((cuts[i] + cuts[i + 1]) / 2)); ctx.globalAlpha = 0.5; ctx.fillRect(x0, Y(cuts[i + 1]), w, Y(cuts[i]) - Y(cuts[i + 1])); ctx.globalAlpha = 1;
+      if (Y(cuts[i]) - Y(cuts[i + 1]) > 12 || !G.narrow) T(ctx, nm, x0 + w - 4, (Y(cuts[i]) + Y(cuts[i + 1])) / 2, { size: 10.5, align: "right", color: pal.ink });
+    });
+    ctx.strokeStyle = pal.curve; ctx.lineWidth = 2; ctx.beginPath();
+    for (let k = 0; k <= 240; k++) { const v = -1 + k / 120; if (k) ctx.lineTo(X(v), Y(pvOf(v))); else ctx.moveTo(X(v), Y(pvOf(v))); }
+    ctx.stroke();
+    ctx.fillStyle = pal.probe; ctx.beginPath(); ctx.arc(X(c.W), Y(c.PV), 4.5, 0, Math.PI * 2); ctx.fill();
+    for (const v of [-1, 0, 1]) { T(ctx, yText(v), X(v), y0 + h + 9, { size: 10.5, align: "center", color: pal.muted }); T(ctx, yText(v), x0 - 5, Y(v), { size: 10.5, align: "right", color: pal.muted }); }
+    T(ctx, "weirdness →", X(0.5), y0 + h + 9, { size: 10.5, align: "center", color: pal.muted });
+    T(ctx, "peaks and valleys", x0 + 6, y0 + h - 8, { size: 10.5, color: pal.muted });
+  } else drawMap(ctx, pal, G, P, layer, P.inside && !!LEVEL_CUTS[layer]);
+  const list = P.step === S.PV ? [["W", "weirdness", "Weirdness"], ["PV", "pv", "Peaks and valleys"]] : [["T", "temperature", "Temperature"], ["H", "humidity", "Humidity"], ["C", "continentalness", "Continentalness"], ["E", "erosion", "Erosion"], ["W", "weirdness", "Weirdness"]];
+  strip(ctx, pal, G, "Along the dashed line, west to east" + (G.narrow ? "" : ": each noise as a curve, coloured as on the map"));
+  const gap = 3, h = (G.sh - gap * (list.length - 1)) / list.length;
+  list.forEach(([key, name, label], i) => {
+    const y = Math.round(G.sy + i * (h + gap));
+    rowChart(ctx, pal, G, y, Math.round(h), cols.map(q => q[key]), key === "C" ? -1.2 : -1, 1, RAMPS[name], LEVEL_CUTS[name], label, f2(c[key]) + (G.narrow ? "" : ", " + levelText(key, c)));
+  });
+  probeLine(ctx, pal, G, P, G.sy, G.sy + G.sh);
+  let y = G.sy + G.sh + 6;
+  y = note(ctx, pal, W, y, P.step === S.PV ? "At the probe: weirdness " + f2(c.W) + " folds to " + f2(c.PV) + ", “" + PV_NAMES[levelsOf(c).pv].toLowerCase() + "”. Valleys follow the lines where weirdness is 0."
+    : "At the probe: " + C_NAMES[levelsOf(c).c].toLowerCase() + ", temperature level " + levelsOf(c).t + ", humidity level " + levelsOf(c).h + ", erosion level " + levelsOf(c).e + ".");
+  return note(ctx, pal, W, y, "Levels: Minecraft Wiki. The noises are this page's own, so this is not a Minecraft seed.", true);
+}
+
+// A small plot of the offset (as a height) and the factor along one coordinate, the others kept at the probe's values.
+function splinePlot(ctx, pal, x, y, w, h, c, key, lo, hi, knots, label, bias) {
+  ctx.fillStyle = pal.card; ctx.fillRect(x, y, w, h); frame(ctx, pal, x, y, w, h);
+  const X = v => x + 6 + (v - lo) / (hi - lo) * (w - 12), Yh = v => y + h - 16 - (clamp(v, 20, 230) - 20) / 210 * (h - 40), Yf = v => y + h - 16 - clamp(v, 0, 7) / 7 * (h - 40);
+  const at = v => { const q = { ...c, [key]: v }; if (key === "W") q.PV = pvOf(v); return q; };
+  const ys = Math.round(Yh(DATA.sea)) + 0.5;
+  ctx.strokeStyle = pal.water; ctx.setLineDash([4, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 1, ys); ctx.lineTo(x + w - 1, ys); ctx.stroke(); ctx.setLineDash([]);
+  for (const [fn, colour, dash] of [[q => Yf(evalSpline(FACTOR, q) * bias), pal.curve2, [4, 3]], [q => Yh(heightOf(DATA.offsetBase + evalSpline(OFFSET, q))), pal.curve, []]]) {
+    ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.setLineDash(dash); ctx.beginPath();
+    for (let k = 0; k <= 120; k++) { const v = lo + (hi - lo) * k / 120, yy = fn(at(v)); if (k) ctx.lineTo(X(v), yy); else ctx.moveTo(X(v), yy); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.fillStyle = pal.curve;
+  for (const k of knots) { if (k < lo || k > hi) continue; const yy = Yh(heightOf(DATA.offsetBase + evalSpline(OFFSET, at(k)))); ctx.fillRect(X(k) - 2.5, yy - 2.5, 5, 5); }
+  const px = Math.round(X(clamp(c[key], lo, hi))) + 0.5;
+  ctx.strokeStyle = pal.probe; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(px, y + 20); ctx.lineTo(px, y + h - 14); ctx.stroke(); ctx.setLineDash([]);
+  T(ctx, fit(ctx, label, w - 10), x + 5, y + 10, { size: 11, bold: true, color: pal.ink });
+  T(ctx, yText(lo), x + 6, y + h - 7, { size: 10, color: pal.muted }); T(ctx, yText(hi), x + w - 6, y + h - 7, { size: 10, align: "right", color: pal.muted });
+  T(ctx, f2(c[key]), clamp(px, x + 24, x + w - 24), y + h - 7, { size: 10, align: "center", color: pal.probe });
+}
+function paintSplines(ctx, D, P, W, pal) {
+  const c = D.probe, l = levelsOf(c), top = heading(ctx, pal, "Splines: three noises in, a height offset and a factor out", W), G = geometry(W, top), cols = D.SL.col, n = cols.length, amp = 0.55;
+  if (P.inside) {
+    const gap = 6, w = (G.mw - 2 * gap) / 3;
+    splinePlot(ctx, pal, G.mx, G.my, w, G.mh, c, "C", -1.2, 1, C_KNOTS, G.narrow ? "Continental." : "Along continentalness", D.bias);
+    splinePlot(ctx, pal, G.mx + w + gap, G.my, w, G.mh, c, "E", -1, 1, E_KNOTS, G.narrow ? "Erosion" : "Along erosion", D.bias);
+    splinePlot(ctx, pal, G.mx + 2 * (w + gap), G.my, w, G.mh, c, "W", -1, 1, [], G.narrow ? "Weirdness" : "Along weirdness (folded)", D.bias);
+  } else drawMap(ctx, pal, G, P, layerOf(P), false);
+  strip(ctx, pal, G, P.inside ? "Solid: surface height. Dashed: factor (0 to 7). Squares: points of the curve. Below: the line on the map" : "Along the dashed line: the height the splines ask for, and the room the factor leaves the 3D noise");
+  ctx.fillStyle = pal.sky; ctx.fillRect(G.mx, G.sy, G.mw, G.sh);
+  // the band the 3D noise can move the surface in, the ground under it, and the spline's own line
+  for (const [pass, colour] of [[0, pal.rock], [1, pal.band]]) {
+    ctx.fillStyle = colour; ctx.beginPath();
+    for (let i = 0; i < n; i++) { const q = cols[i], yy = pass ? q.surf + amp / (q.fac * WIKI.depthPerBlock) : q.surf - amp / (4 * q.fac * WIKI.depthPerBlock); ctx.lineTo(G.mx + (i + 0.5) * G.mw / n, G.Y(clamp(yy, DATA.yMin, YTOP))); }
+    if (pass) for (let i = n - 1; i >= 0; i--) { const q = cols[i]; ctx.lineTo(G.mx + (i + 0.5) * G.mw / n, G.Y(q.surf - amp / (4 * q.fac * WIKI.depthPerBlock))); }
+    else { ctx.lineTo(G.mx + G.mw, G.sy + G.sh); ctx.lineTo(G.mx, G.sy + G.sh); }
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.strokeStyle = pal.cut; ctx.lineWidth = 1.6; ctx.beginPath();
+  for (let i = 0; i < n; i++) { const xx = G.mx + (i + 0.5) * G.mw / n, yy = G.Y(cols[i].surf); if (i) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); }
+  ctx.stroke();
+  seaLine(ctx, pal, G, true); frame(ctx, pal, G.mx, G.sy, G.mw, G.sh); yLabels(ctx, pal, G);
+  probeLine(ctx, pal, G, P, G.sy, G.sy + G.sh);
+  let y = G.sy + G.sh + 6;
+  y = note(ctx, pal, W, y, "At the probe: " + C_NAMES[l.c].toLowerCase() + ", erosion level " + l.e + ", “" + PV_NAMES[l.pv].toLowerCase() + "” → offset " + f2(c.off) + ", a surface near Y " + yText(c.surf) + "; factor " + f1(c.fac) + ".");
+  return note(ctx, pal, W, y, "Bold line: where depth is 0. Blue band: how far a 3D noise of ±" + amp + " can move the surface; a low factor makes it wide.", true);
+}
+
+function paintTerrain(ctx, D, P, W, pal) {
+  const s = P.step, SL = D.SL, st = SL.stats, c = D.probe, layer = layerOf(P);
+  const head = s === S.DENSITY ? "Density = 4 × quarter_negative(depth × factor) + 3D noise"
+    : s === S.SOLID ? "Solid where the density is above 0: " + pct(st.solid) + " of this slice"
+    : s === S.CAVES ? "Caves in the same function: " + pct(st.cut) + " of the rock in this slice is cut away"
+    : s === S.AQUIFERS ? "Aquifers fill the empty blocks: air, water or lava"
+    : "Biomes: the closest entry in the climate space. The probe is in " + BIOMES[c.biome][0].toLowerCase();
+  const top = heading(ctx, pal, head, W), G = geometry(W, top);
+  if (s === S.BIOMES && P.inside) paintSpace(ctx, D, P, pal, G);
+  else drawMap(ctx, pal, G, P, layer, false);
+  strip(ctx, pal, G, "Side view along the dashed line, looking north" + (G.narrow ? "" : ", from Y −64 to 256; heights are stretched 1.4 times"));
+  drawSlice(ctx, pal, G, SL, s, P.inside);
+  if (s !== S.DENSITY) seaLine(ctx, pal, G, s === S.AQUIFERS || s === S.SOLID);
+  if (s === S.SOLID && P.inside || s === S.AQUIFERS && P.inside) {
+    const off = s === S.AQUIFERS ? OWN.aq.surface : 0;
+    ctx.strokeStyle = s === S.AQUIFERS ? pal.barrier : pal.cut; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]); ctx.beginPath();
+    SL.col.forEach((q, i) => { const xx = G.mx + (i + 0.5) * G.mw / SL.cols, yy = G.Y(q.surf - off); if (i) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (s === S.AQUIFERS && P.inside) {
+    // the cells: outlined, with the level each one chose
+    const [cw, chh] = WIKI.aq.cell, pw = cw / OWN.w * G.mw, ph = chh / (YTOP - DATA.yMin) * G.sh;
+    ctx.save(); ctx.beginPath(); ctx.rect(G.mx, G.sy, G.mw, G.sh); ctx.clip();
+    for (const q of SL.cells.values()) {
+      const x = G.X(q.cx * cw), y = G.Y(DATA.yMin + (q.cy + 1) * chh);
+      if (q.state === AQ.EMPTY || q.above) continue;
+      ctx.fillStyle = q.state === AQ.FLOODED ? "rgba(63,134,201,.20)" : q.lava ? "rgba(232,116,42,.30)" : "rgba(63,201,170,.28)"; ctx.fillRect(x, y, pw, ph);
+      if (q.state === AQ.LOCAL) { ctx.strokeStyle = q.lava ? pal.lava : "#3fc9aa"; ctx.lineWidth = 1.5; const yy = Math.round(G.Y(q.level)) + 0.5; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + pw, yy); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+  if (s === S.CAVES && layer === "caves") {
+    for (const yy of [-6, 6]) { const y = Math.round(G.Y(yy)) + 0.5; ctx.strokeStyle = pal.cut; ctx.globalAlpha = 0.55; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(G.mx, y); ctx.lineTo(G.mx + G.mw, y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+    chip(ctx, pal, "the map shows Y −6 to 6", G.mx + G.mw - 4, G.Y(6) - 20, { align: "right", color: pal.muted });
+  }
+  yLabels(ctx, pal, G);
+  probeLine(ctx, pal, G, P, G.sy, G.sy + G.sh);
+  if (s === S.DENSITY && P.inside) profile(ctx, D, P, pal, G);
+  let y = G.sy + G.sh + 6, a, b;
+  if (s === S.DENSITY) { a = "At the probe the factor is " + f1(c.fac) + ": above Y " + yText(c.surf) + " the bias falls by " + f2(c.fac * WIKI.depthPerBlock) + " a block, and below it rises by " + f2(4 * c.fac * WIKI.depthPerBlock) + "."; b = "Brown: above 0. Blue: below. Black line: exactly 0. Each band is a step in density. Lower “Factor ×” to let the noise win."; }
+  else if (s === S.SOLID) { a = "No heightmap: every sample is decided on its own. Lower “Factor ×” for overhangs and floating pieces."; b = "Dashed blue: sea level, still dry. Water comes with the aquifers, two steps on."; }
+  else if (s === S.CAVES) { a = "Of the blocks cut away: cheese " + pct(st.cheese) + ", spaghetti " + pct(st.spaghetti) + ", noodle " + pct(st.noodle) + "; " + st.pillars + " samples kept as pillars."; b = "A slice cuts most tunnels across, so they show as holes; from above (the map) they are lines. Thresholds: this page's."; }
+  else if (s === S.AQUIFERS) { a = "Of " + st.cells + " cells below ground here, " + st.flooded + " are flooded to sea level, " + st.local + " have a level of their own, and the rest are empty."; b = "Cut-offs, cell sizes and the lava rules: Minecraft Wiki. The noise that picks the state: this page's."; }
+  else { const l = levelsOf(c); a = "Probe: temperature level " + l.t + ", humidity level " + l.h + ", " + C_NAMES[l.c].toLowerCase() + ", erosion level " + l.e + ", “" + PV_NAMES[l.pv].toLowerCase() + "”, weirdness " + (c.W > 0 ? "above" : "below") + " 0."; b = "Surface strip: the surface biome. Tinted rock: a cave biome is closer there. Table: shortened from the Minecraft Wiki."; }
+  y = note(ctx, pal, W, y, a);
+  return note(ctx, pal, W, y, b, true);
+}
+// Inside, step 4: the density up the probe's column.
+function profile(ctx, D, P, pal, G) {
+  const c = D.probe, w = G.narrow ? 124 : 168, h = G.sh - 12, left = G.X(P.x) > G.mx + G.mw / 2, x = left ? G.mx + 6 : G.mx + G.mw - w - 6, y = G.sy + 6;
+  ctx.fillStyle = pal.card; ctx.globalAlpha = 0.93; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; frame(ctx, pal, x, y, w, h);
+  const X = v => x + w / 2 + clamp(v, -2, 2) / 2 * (w / 2 - 8), Y = yy => y + 18 + (YTOP - yy) / (YTOP - DATA.yMin) * (h - 24);
+  ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(0) + 0.5, y + 18); ctx.lineTo(X(0) + 0.5, y + h - 6); ctx.stroke();
+  for (const [fn, colour, lw] of [[yy => { const v = depthAt(c, yy) * c.fac; return DATA.mul * (v < 0 ? v / 4 : v); }, pal.curve2, 1.5], [yy => slides(slopedAt(D.Wd, c, c.x, yy, c.z), yy), pal.curve, 2]]) {
+    ctx.strokeStyle = colour; ctx.lineWidth = lw; ctx.beginPath();
+    for (let yy = YTOP; yy >= DATA.yMin; yy -= 2) { if (yy === YTOP) ctx.moveTo(X(fn(yy)), Y(yy)); else ctx.lineTo(X(fn(yy)), Y(yy)); }
+    ctx.stroke();
+  }
+  T(ctx, "Density up the probe", x + 6, y + 10, { size: 11, bold: true, color: pal.ink });
+  T(ctx, "−2", X(-2), y + h - 6, { size: 10, color: pal.muted }); T(ctx, "+2", X(2), y + h - 6, { size: 10, align: "right", color: pal.muted }); T(ctx, "0", X(0) + 4, y + h - 6, { size: 10, color: pal.muted });
+  T(ctx, "bias alone", X(-2), y + h - 34, { size: 10, color: pal.curve2 }); T(ctx, "bias + 3D noise", X(-2), y + h - 21, { size: 10, color: pal.curve });
+}
+// Inside, step 8: the probe's six values on the wiki's levels, and the closest entries at three depths.
+function paintSpace(ctx, D, P, pal, G) {
+  const c = D.probe, l = levelsOf(c);
+  ctx.fillStyle = pal.card; ctx.fillRect(G.mx, G.my, G.mw, G.mh); frame(ctx, pal, G.mx, G.my, G.mw, G.mh);
+  const bars = [["Temperature", "T", "temperature", WIKI.T, l.t], ["Humidity", "H", "humidity", WIKI.H, l.h], ["Continentalness", "C", "continentalness", WIKI.C, l.c], ["Erosion", "E", "erosion", WIKI.E, l.e], ["Weirdness", "W", "weirdness", [0], c.W > 0 ? 1 : 0], ["Peaks, valleys", "PV", "pv", WIKI.PV, l.pv]];
+  const rh = (G.mh - 8) / bars.length, lab = G.narrow ? 0 : 104, bw = (G.narrow ? G.mw - 16 : G.mw * 0.5) - lab, bx = G.mx + 8 + lab;
+  bars.forEach(([name, key, rampName, cuts, lv], i) => {
+    const y = G.my + 5 + i * rh, lo = key === "C" ? -1.2 : -1, X = v => bx + (v - lo) / (1 - lo) * bw, edges = [lo, ...cuts, 1];
+    if (lab) T(ctx, name, G.mx + 8, y + rh / 2, { size: 11, color: pal.ink });
+    edges.slice(0, -1).forEach((e, k) => {
+      ctx.fillStyle = cssOf(RAMPS[rampName]((e + edges[k + 1]) / 2)); ctx.globalAlpha = k === lv ? 1 : 0.35; ctx.fillRect(X(e), y + 3, X(edges[k + 1]) - X(e) - 1, rh - 7); ctx.globalAlpha = 1;
+      if (k === lv) { ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.strokeRect(X(e) + 0.5, y + 3.5, X(edges[k + 1]) - X(e) - 2, rh - 8); }
+    });
+    ctx.fillStyle = pal.probe; ctx.fillRect(Math.round(X(c[key])) - 1, y + 1, 3, rh - 3);
+  });
+  if (G.narrow) return;
+  const x = G.mx + G.mw * 0.5 + 22;
+  T(ctx, "Closest entries, by squared distance", x, G.my + 13, { size: 11, bold: true, color: pal.ink });
+  [[0, "at the surface"], [0.5, "64 blocks down"], [1.1, "141 blocks down"]].forEach(([depth, where], i) => {
+    const list = closestBiomes(c, depth, c.biome), y = G.my + 34 + i * 36;
+    T(ctx, "Depth " + depth + ", " + where + ":", x, y, { size: 11, color: pal.muted });
+    let xx = x;
+    list.slice(0, 2).forEach((e, k) => {
+      ctx.fillStyle = BIOMES[e.id][1]; ctx.fillRect(xx, y + 10, 10, 10); ctx.strokeStyle = pal.edge; ctx.strokeRect(xx + 0.5, y + 10.5, 9, 9);
+      xx += 15 + T(ctx, BIOMES[e.id][0] + " " + f2(e.d) + (k ? "" : " ✓"), xx + 14, y + 15.5, { size: 11, bold: !k, color: pal.ink }) + 12;
+    });
+  });
+}
+
+const PAINT = [paintClimate, paintClimate, paintSplines, paintTerrain, paintTerrain, paintTerrain, paintTerrain, paintTerrain];
+function draw(canvas, P, o) {
+  const narrow = !!o.narrow, W = narrow ? 372 : 700, Q = { ...P, cols: 672, rows: 224, mapCols: 672, mapRows: 136 };
+  const t0 = performance.now(), D = compute(Q), t1 = performance.now(), pal = palette();
+  const paint = ctx => { ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height); return PAINT[P.step](ctx, D, Q, W, pal); };
+  canvas.width = W; canvas.height = narrow ? 700 : 450;
+  const height = paint(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 6, 200, 700)); paint(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, simMs: t1 - t0, ms: performance.now() - t1 };
+}
+// Gallery: the biome map of one seed above its finished side view.
+function drawMini(canvas, P) {
+  const pal = palette(), Q = { ...P, mapCols: 240, mapRows: 48 };
+  canvas.width = 240; canvas.height = 122;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 240, 122);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(mapImage(Q, "biomes", pal, false), 0, 0);
+  ctx.drawImage(sliceImage(sliceOf(P.seed, P.z, P.bias / 100, 240, 72), S.BIOMES, false, pal), 0, 50);
+  ctx.strokeStyle = "#1f2328"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(0, Math.round(P.z / OWN.d * 48) + 0.5); ctx.lineTo(240, Math.round(P.z / OWN.d * 48) + 0.5); ctx.stroke(); ctx.setLineDash([]);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(colour, text, round, hollow) {
+  const li = el("li"), sw = el("span", null, "sw" + (round ? " round" : ""));
+  if (hollow) { sw.style.background = "none"; sw.style.border = "2px solid " + colour; } else sw.style.background = colour;
+  li.append(sw, el("span", text));
+  return li;
+}
+const FORMULAS = [
+  ["temperature, vegetation, continents, erosion, ridges = noise(…) with y_scale 0", "Five fields of the noise router. They are read for biomes, and final_density reads three of them again."],
+  ["ridges_folded = mul(−3, add(−⅓, abs(add(−⅔, abs(ridges)))))", "The game writes the fold with abs, add and mul; it is the same as 1 − |3 · |weirdness| − 2|."],
+  ["offset = add(−0.50375, spline(continents → erosion → ridges_folded))", "factor = spline(continents → erosion → ridges). A spline's point holds a location, a slope and a value, and the value may be another spline."],
+  ["depth = add(gradient(y: −64 → 1.5, 320 → −1.5), offset)", "sloped = add(mul(4, quarter_negative(mul(depth, factor))), base_3d_noise). quarter_negative(x) is x / 4 below 0 and x otherwise."],
+  ["solid = final_density > 0", "The game cuts at 0 itself. Near the top and the bottom of the world the density is eased to fixed values, so the sky is open and the floor is closed."],
+  ["final_density = min(sloped, max(min(cheese, spaghetti), pillars), noodle)", "spaghetti = max(abs(noise a), abs(noise b)) − thickness. Lowest wins: any term below 0 makes air."],
+  ["aquifer(cell) = empty | flooded | local level", "Read after final_density, only where it is 0 or less. chunk_surface_level, a flat estimate of the surface, tells it what is “above ground”."],
+  ["biome = closest entry to (temperature, vegetation, continents, erosion, depth, ridges)", "Six fields of the noise router, used for nothing else. Distance to an interval is 0 inside it; the squares are added up."],
+];
+function renderSide(D) {
+  const box = $("side"), s = state.step, pal = palette(), P = state, c = D.probe, l = levelsOf(c), SL = D.SL, st = SL.stats, layer = layerOf(P);
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const L = (col, text, round, hollow) => lg.append(legendItem(col, text, round, hollow));
+  const rampKey = (name, lo, hi, a, b) => { L(cssOf(RAMPS[name](lo)), a); L(cssOf(RAMPS[name](hi)), b); };
+  const showsMap = !(P.inside && (s === S.PV || s === S.SPLINES || s === S.BIOMES));
+  if (showsMap) {
+    if (layer === "temperature") rampKey(layer, -0.9, 0.9, "Cold", "Hot");
+    else if (layer === "humidity") rampKey(layer, -0.9, 0.9, "Dry", "Wet");
+    else if (layer === "continentalness") { L(cssOf(RAMPS[layer](-0.7)), "Deep ocean"); L(cssOf(RAMPS[layer](-0.3)), "Ocean"); L(cssOf(RAMPS[layer](-0.14)), "Coast"); L(cssOf(RAMPS[layer](0.6)), "Far inland"); }
+    else if (layer === "erosion") rampKey(layer, -0.9, 0.9, "Low: mountains", "High: flat");
+    else if (layer === "weirdness") rampKey(layer, -0.9, 0.9, "Below 0", "Above 0");
+    else if (layer === "pv") { L(cssOf(RAMPS.pv(-0.95)), "Valleys"); L(cssOf(RAMPS.pv(0)), "Mid"); L(cssOf(RAMPS.pv(0.6)), "High"); L(cssOf(RAMPS.pv(1)), "Peaks"); }
+    else if (layer === "height") { L(cssOf(RAMPS.height(40)), "Below Y 63"); L(cssOf(RAMPS.height(75)), "Low land"); L(cssOf(RAMPS.height(150)), "High land"); L(cssOf(RAMPS.height(225)), "Peaks"); }
+    else if (layer === "factor") { L(cssOf(RAMPS.factor(1)), "Low: noise wins"); L(cssOf(RAMPS.factor(6)), "High: bias wins"); }
+    else if (layer === "biomes") {
+      D.M.count.map((n, i) => [n, i]).filter(q => q[0]).sort((a, b) => b[0] - a[0]).slice(0, 12).forEach(([n, i]) => L(BIOMES[i][1], BIOMES[i][0] + " " + (n / D.M.biome.length < 0.005 ? "<1%" : pct(n / D.M.biome.length))));
+    }
+  }
+  if (s === S.DENSITY) { L(cssOf(densityRamp()(1.5)), "Density above 0"); L(cssOf(densityRamp()(-0.4)), "Below 0"); L("#0b0c0e", "Exactly 0"); }
+  if (s >= S.SOLID) { L(pal.rock, "Solid"); L(pal.sky, "Open air"); }
+  if (s === S.CAVES || (showsMap && layer === "caves")) { L(pal.cheese, "Cheese cave"); L(pal.spaghetti, "Spaghetti cave"); L(pal.noodle, "Noodle cave"); L(pal.pillar, "Pillar"); }
+  if (s >= S.AQUIFERS) { L(pal.cave, "Cave air"); L(pal.water, "Water"); L(pal.lava, "Lava"); if (s === S.AQUIFERS && P.inside) { L(pal.barrier, "Barrier, surface estimate"); L("#3fc9aa", "A local level"); } }
+  if (s === S.BIOMES) { L(BIOMES[BID["Lush caves"]][1], "Lush caves"); L(BIOMES[BID["Dripstone caves"]][1], "Dripstone caves"); L(BIOMES[BID["Deep dark"]][1], "Deep dark"); }
+  L(pal.probe, "Probe", true);
+  box.append(lg);
+  const p = text => box.append(el("p", text));
+  box.append(el("h3", "At the probe"));
+  p("x " + P.x + ", z " + P.z + ": temperature " + f2(c.T) + " (level " + l.t + "), humidity " + f2(c.H) + " (level " + l.h + "), continentalness " + f2(c.C) + " (" + C_NAMES[l.c].toLowerCase() + "), erosion " + f2(c.E) + " (level " + l.e + "), weirdness " + f2(c.W) + ", peaks and valleys " + f2(c.PV) + " (" + PV_NAMES[l.pv].toLowerCase() + ").");
+  if (s >= S.SPLINES) p("Offset " + f2(c.off) + " (−0.50375 + " + f2(c.spline) + " from the spline): depth is 0 at Y " + yText(c.surf) + ". Factor " + f1(c.fac) + (P.bias !== 100 ? " (× " + P.bias / 100 + ")" : "") + ".");
+  if (s === S.BIOMES) p("Surface biome: " + BIOMES[c.biome][0] + (l.c >= 3 ? ", from the “" + (c => CAT_NAMES[c[c.length > 1 && l.t !== 0 ? 1 : 0]] || "middle")(category(l.c, l.e, l.pv)) + "” group of the table" : "") + ".");
+  box.append(el("h3", "As density functions"));
+  const code = el("p"); code.append(el("code", FORMULAS[s][0])); box.append(code);
+  p(FORMULAS[s][1]);
+  if (!P.inside) return;
+  box.append(el("h3", "Inside"));
+  if (s === S.CLIMATE) p("The map is cut into the wiki's levels where the layer has them. Each noise is a stream named after its job (“T”, “H”, “C”, “E”, “W”), with a wavelength of " + Object.values(OWN.climate).map(v => num(v[0])).join(", ") + " blocks: this page's numbers.");
+  else if (s === S.PV) p("The fold as a curve: peaks at weirdness ±⅔, valleys at 0 and ±1⅓ (out of range), and the wiki's five levels as bands. The probe sits at (" + f2(c.W) + ", " + f2(c.PV) + ").");
+  else if (s === S.SPLINES) p("Three cuts through the nested spline at the probe: one coordinate moves, the other two keep the probe's values. The squares are the curve's points; their values are this page's own, " + (4 + LAND.length * 4 * PV_KNOTS.length) + " numbers against about 200 in the game's offset spline.");
+  else if (s === S.DENSITY) p("The plot follows the probe's column from Y 256 down to −64. Ochre: the bias alone, 4 × quarter_negative(depth × factor), with its bend at depth 0. Blue: with the 3D noise added. The column is solid wherever the blue curve is right of 0.");
+  else if (s === S.SOLID) p("Rock is shaded by its density, and the dashed line is where depth is 0. The real surface sits above it: quarter_negative gives the noise four times more room upwards than downwards.");
+  else if (s === S.CAVES) p("Rock is tinted yellow where the cheese noise is rising towards its cut-off of " + OWN.cheese.cut + " (this page's). In the top few blocks, where the terrain's density is below " + OWN.near + ", only spaghetti caves are allowed through, as entrances.");
+  else if (s === S.AQUIFERS) p("Cells of 16 × 40 blocks: blue ones are flooded to sea level, green ones have their own level (the line), orange ones hold lava, and the rest are empty. Pink: barriers, and the surface estimate above which everything counts as flooded. " + st.barrier + " samples are barrier.");
+  else {
+    const ul = el("ul");
+    for (const [depth, where] of [[0, "surface"], [0.5, "64 down"], [1.1, "141 down"]]) ul.append(el("li", "Depth " + depth + " (" + where + "): " + closestBiomes(c, depth, c.biome).map(e => BIOMES[e.id][0] + " " + f2(e.d)).join(", ")));
+    p("Squared distance from the probe's six values to each entry, at three depths:");
+    box.append(ul);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.layer = LAYERS.includes(q.get("layer")) ? q.get("layer") : DEFAULTS.layer;
+  state.z = Math.round(numq("z", 0, OWN.d) / 4) * 4;
+  state.x = Math.round(numq("x", 0, OWN.w) / 8) * 8;
+  state.bias = Math.round(numq("bias", 20, 200) / 10) * 10;
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, layer: state.layer, z: state.z, x: state.x, bias: state.bias, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "One value for each column; the game cuts each noise into named levels.",
+  "Folding weirdness twice turns smooth hills into narrow valleys and ridges.",
+  "Nested curves: how high the ground should be, and how firmly it is held.",
+  "A bias that falls with height, plus a 3D noise that the factor keeps in check.",
+  "No heightmap: each block is solid if its own density is above zero.",
+  "Each cave kind is one more noise term, and the lowest term wins.",
+  "Empty, flooded to sea level, or a level of its own; lava far down.",
+  "The same noises, read a second time: the closest entry of a table wins.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["layer", "inside"], ["z", "inside"], ["x", "inside"], ["bias", "inside"], ["bias", "z"], ["z", "inside"], ["z", "inside"], ["x", "inside"]];
+const CREDIT = ["Minecraft Wiki", "World generation"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const M = mapOf(seed, 240, 48), kinds = M.count.filter(Boolean).length, sea = M.C.reduce((a, v) => a + (v < WIKI.C[2] ? 1 : 0), 0) / M.C.length;
+    const label = document.createElement("span");
+    label.textContent = seed + " · " + plural(kinds, "biome") + ", " + pct(sea) + " ocean";
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms, simMs } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title, text] = STEPS[s], c = D.probe, l = levelsOf(c), st = D.SL.stats, layer = layerOf(state);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const mapWhat = state.inside && s === S.PV ? "A plot of peaks and valleys against weirdness" : state.inside && s === S.SPLINES ? "Three plots of the height offset and the factor along continentalness, erosion and weirdness"
+    : state.inside && s === S.BIOMES ? "The probe's six climate values on bars cut into levels, with the closest biome entries at three depths" : "A map from above of a region of " + num(OWN.w) + " by " + OWN.d + " blocks showing " + LAYER_NAMES[layer].toLowerCase();
+  let what;
+  if (s === S.CLIMATE) what = "and curves of temperature, humidity, continentalness, erosion and weirdness along a line through it";
+  else if (s === S.PV) what = "and curves of weirdness and of peaks and valleys along a line through it; at the probe weirdness " + f2(c.W) + " folds to " + f2(c.PV);
+  else if (s === S.SPLINES) what = "and a side view along the line with the height the splines ask for, between Y " + yText(Math.min(...D.SL.col.map(q => q.surf))) + " and " + yText(Math.max(...D.SL.col.map(q => q.surf))) + ", and the band the factor leaves for the 3D noise";
+  else if (s === S.DENSITY) what = "and a side view along the line coloured by density, with the line where it is zero";
+  else if (s === S.SOLID) what = "and a side view along the line where " + pct(st.solid) + " of the blocks are solid";
+  else if (s === S.CAVES) what = "and a side view along the line with " + pct(st.cut) + " of the rock cut away by cheese, spaghetti and noodle caves";
+  else if (s === S.AQUIFERS) what = "and a side view along the line with water up to sea level, " + plural(st.local, "aquifer cell") + " with a level of their own, and lava at the bottom";
+  else what = "and a side view along the line with the surface coloured by biome and cave biomes tinted; the probe is in " + BIOMES[c.biome][0].toLowerCase();
+  view.setAttribute("aria-label", mapWhat + ", " + what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = f => { for (let k = state.lo; k <= state.hi; k++) if (f(k)) return true; return false; };
+  $("biasLabel").hidden = state.embed && !any(k => k >= S.SPLINES);
+  $("seed").value = state.seed;
+  $("layer").value = state.layer;
+  $("z").value = state.z; $("zOut").textContent = "z " + state.z;
+  $("x").value = state.x; $("xOut").textContent = "x " + state.x;
+  $("bias").value = state.bias; $("biasOut").textContent = (state.bias / 100).toFixed(1);
+  $("bias").disabled = s < S.SPLINES;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "Seed " + state.seed + " · line at z " + state.z + " · probe at x " + state.x + " · factor × " + (state.bias / 100).toFixed(1);
+  $("summary").textContent = "computed in " + (simMs < 10 ? simMs.toFixed(1) : Math.round(simMs)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["alder", "basalt", "cinder", "delta", "ember", "fjord", "glacier", "harbour", "island", "juniper", "karst", "lagoon", "mesa", "nimbus", "orchard", "pumice", "quartz", "ridge", "steppe", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["z", "x", "bias"]) {
+    $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  }
+  $("layer").addEventListener("change", e => { state.layer = LAYERS.includes(e.target.value) ? e.target.value : "auto"; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this world"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

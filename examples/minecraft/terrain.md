@@ -45,6 +45,14 @@ The stages inside the `terrain` step, in order. Until 26.2 the first stages were
 | 10. Material rules | Rules replace the default block by position: grass and dirt near the surface, depending on the depth below it, biome-specific blocks, terracotta bands in badlands, and the deepslate and bedrock transitions. They were called surface rules until 26.3 | Wiki | [Minecraft Wiki, Material rule](https://minecraft.wiki/w/Material_rule) |
 | 11. Carvers | Carver caves (branching tunnels, sometimes from a room) and canyons are cut through the result. Each carver has a chance to start in each chunk | Wiki | [Minecraft Wiki, World generation: Carvers](https://minecraft.wiki/w/World_generation#Carvers), [Carver definition](https://minecraft.wiki/w/Carver_definition) |
 
+The demo below follows the climate parameters and stages 1 to 4 and 8 on noises of its own, so a seed doesn't give a Minecraft world: five climate noises, peaks and valleys, the nested splines, the 3D density with its height bias, noise caves, aquifers, and biomes picked as the closest entry in the climate space. Its footer lists what it leaves out, such as the coarse grid, structure beards, blending and carvers.
+
+<div class="demo" data-demo="minecraft-overworld" data-step="8" data-steps="1-8" markdown>
+
+[Interactive demo: the overworld from density functions, steps 1 to 8](../../demos/minecraft-overworld.html#step=8&steps=1-8)
+
+</div>
+
 | Tuning notes from the developers (1.18 experimental snapshots, 2021) | Evidence | Source |
 | --- | --- | --- |
 | Peaks above about Y 260 are cut off into plateaus, to leave players room to build on top | Developer | [Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing) |
