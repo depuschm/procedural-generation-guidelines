@@ -105,7 +105,7 @@ What other generators can learn from this one.
 | Random notes kept to scales and modes sound like music, and a designer can listen through seeds and keep the ones that work | [`TAX-5`](../../general/taxonomy.md#TAX-5); [`AUDIO-9`](../../specific/sound-and-music/README.md#AUDIO-9) | [GameSpy, 2008](https://moredarkthanshark.org/eno_int_gspy-feb08.html) |
 | Music that reacts to what the player does, and calms down over a long session, can play for hours in an editor without tiring the player | [`AUDIO-13`](../../specific/sound-and-music/README.md#AUDIO-13) | [GameSpy, 2008](https://moredarkthanshark.org/eno_int_gspy-feb08.html) |
 | When other players' content fills the world, ship a set of the studio's own content for play without a network, and let players choose which content they accept | [`ITEM-8`](../../specific/items/README.md#ITEM-8) and [`TAX-1`](../../general/taxonomy.md#TAX-1) | [Willmott, Content Creation in Spore](https://www.andrewwillmott.com/talks/content-creation-in-spore), [Wikipedia, Spore](https://en.wikipedia.org/wiki/Spore_%282008_video_game%29) |
-| Parts that deform with handles sit between fixed models made by artists and a free sculpting tool: players get variety, and the results keep the artists' quality | [taxonomy](../../general/taxonomy.md#how-a-generator-behaves-seven-axes): no rule yet | [Choy et al., Rigblocks](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks.pdf) |
+| Parts that deform with handles sit between fixed models made by artists and a free sculpting tool: players get variety, and the results keep the artists' quality | [`TAX-14`](../../general/taxonomy.md#TAX-14) | [Choy et al., Rigblocks](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks.pdf) |
 
 ## Open-source implementations
 

@@ -154,7 +154,7 @@ What other generators can learn from this one. Lessons that no rule covers yet n
 | Design worn parts for every body they can appear on, and make whole outfits where parts can't fit together | [`ITEM-5`](../../specific/items/README.md#ITEM-5) | [Miles, DevBlog 27](https://colepowered.com/shadows-of-doubt-devblog-27/) |
 | Join generated features with least-cost paths that penalise running beside earlier ones, as the air ducts do | [`CITY-9`](../../specific/cities/README.md#CITY-9) (the same idea for roads) | [Jefferies, DevBlog 17](https://colepowered.com/shadows-of-doubt-devblog-17-ventilation-shafts/) |
 | Spread the cost of hundreds of simulated people by updating those far from the player less often | [`ECO-5`](../../specific/ecosystems-and-economies/README.md#ECO-5) | [Jefferies, DevBlog 15](https://colepowered.com/shadows-of-doubt-devblog-15-moving-in-the-citizens/) |
-| Build every system on the generator's own grid: tiles of 1.8 m serve pathfinding, drawing and generation, and the doors between rooms serve as portals for drawing | [cities](../../specific/cities/README.md): no rule yet | [Jefferies, DevBlog 13](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/), [Jefferies, DevBlog 22](https://colepowered.com/shadows-of-doubt-devblog-22-doors-galore/) |
+| Build every system on the generator's own grid: tiles of 1.8 m serve pathfinding, drawing and generation, and the doors between rooms serve as portals for drawing | [`TAX-15`](../../general/taxonomy.md#TAX-15) | [Jefferies, DevBlog 13](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/), [Jefferies, DevBlog 22](https://colepowered.com/shadows-of-doubt-devblog-22-doors-galore/) |
 
 ## Tutorials and further reading
 
