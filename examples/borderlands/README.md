@@ -50,6 +50,14 @@ The steps for Borderlands 2 (2012) with its updates, in the order the game runs 
 
 So, in Borderlands 2, the parts, their weights and level ranges, the manufacturers' styles, the lists of names and the special parts of unique and legendary guns are made by hand. Which pool, which balance and which parts a drop gets, and so the level, the stats and the name of every gun, change with each drop.
 
+The demo below follows these steps for one enemy's drop, with invented manufacturers, parts and names and the game's structure and odds where the sources give them; its footer lists what it made up.
+
+<div class="demo" data-demo="borderlands-guns" data-step="9" data-steps="1-9" markdown>
+
+[Interactive demo: a gun from parts, steps 1 to 9](../../demos/borderlands-guns.html#step=9&steps=1-9)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

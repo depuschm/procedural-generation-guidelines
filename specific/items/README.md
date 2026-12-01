@@ -32,6 +32,12 @@ Budget systems put a price on every stat and give each item an amount to spend. 
 
 Part systems build an item from slots. Borderlands' artists design "bits and parts and pieces" that are mixed and matched into guns, and each of Borderlands 2's eight manufacturers has a visual style that shows how its guns play ([Kill Screen, Gearbox interview](https://www.killscreen.com/interview-gearbox-software-explains-their-love-guns-and-borderlands-2/)). Galactic Arms Race goes further and evolves new weapons from the ones players use, as described in [search-based generation](../../general/search-based.md#used-in).
 
+<div class="demo" data-demo="borderlands-guns" data-step="5" data-steps="4-8" data-hash="rarity=4" markdown>
+
+[Interactive demo: a gun from parts, steps 4 to 8](../../demos/borderlands-guns.html#step=5&steps=4-8&rarity=4)
+
+</div>
+
 Drop tables and item pools decide what appears at all. Minecraft's loot tables are data files with pools, weighted entries, conditions and nested tables ([Minecraft Wiki, Loot table](https://minecraft.wiki/w/Loot_table)). The Binding of Isaac keeps a pool for each kind of room and lowers an item's weight, or removes it, once the player has seen it ([Isaac Wiki, Item Pool](https://bindingofisaacrebirth.wiki.gg/wiki/Item_Pool)). Hearthstone publishes the average chance of each rarity, and adds a guarantee that ends a long run of bad luck ([Blizzard Support, Hearthstone Shop](https://us.support.blizzard.com/en/help/article/32545)).
 
 ## Techniques
