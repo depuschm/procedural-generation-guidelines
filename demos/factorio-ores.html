@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ore patches from spot noise</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 30 1 520px; max-width: 720px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 230px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; font-size: .88rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 6px; flex: 1 1 auto; }
+  .side .facts li { margin: 2px 0; }
+  .side .facts b { font-weight: 600; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Ore patches from spot noise</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Scatter ore patches at random and some maps start with no copper in sight, while others drown in iron. Factorio's answer is “spot noise”, which
+    TOGoS described in <a href="https://factorio.com/blog/post/fff-258">Friday Facts #258</a>: cut the map into square regions, give each region a budget of ore,
+    and spend the budget on a list of candidate points until it is used up. The places are random, and the amounts are not.
+    This page builds a map that way, with the structure and the numbers of the data that Wube publishes for the game. Click through the steps, change the seed and the sliders,
+    and tick “Show the inside” to see the lists and the arithmetic. The map is scaled down to fit: a region is 1,024 tiles wide.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="1440" height="800" role="img" aria-label="A map with ore patches"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label><span class="lx">Resource to follow (steps 3 to 7, and the lists inside)</span><span class="ls">Follow</span>
+      <select id="ore">
+        <option value="iron">Iron ore</option>
+        <option value="copper">Copper ore</option>
+        <option value="coal">Coal</option>
+        <option value="stone">Stone</option>
+        <option value="oil">Crude oil</option>
+        <option value="uranium">Uranium ore</option>
+      </select>
+    </label>
+    <label><span class="lx">Frequency slider, for every resource (more patches of the same size)</span><span class="ls">Frequency</span> <output id="freqOut"></output>
+      <input type="range" id="freq" min="50" max="300" step="25">
+    </label>
+    <label><span class="lx">Size slider, for every resource (more ore in each patch)</span><span class="ls">Size</span> <output id="sizeOut"></output>
+      <input type="range" id="size" min="50" max="300" step="25">
+    </label>
+    <label><span class="lx">Noise amplitude (from step 7; 100% is Wube's)</span><span class="ls">Noise</span> <output id="roughOut"></output>
+      <input type="range" id="rough" min="0" max="200" step="10">
+    </label>
+    <label><span class="lx">Size of the starting lake (step 9; the lake is this page's own)</span><span class="ls">Starting lake</span> <output id="lakeOut"></output>
+      <input type="range" id="lake" min="0" max="200" step="10">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the lists, the numbers at each point, the raw field)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why a budget for each region?</strong> A patch that is placed with some chance on every tile gives totals that swing wildly from one area to the next.
+    Spot noise fixes the total first and only then looks for places, so every region gets about what its density asks for, wherever the points happen to fall.
+    That also separates the sliders: frequency raises the budget and with it the number of patches, size raises the budget and with it the amount in each patch, and neither changes where the candidate points are.
+    Move the frequency slider at step 5 and watch more points of the same list being taken.
+  </div>
+
+  <h2 data-full-only>Same step, twelve seeds</h2>
+  <p class="lede" data-full-only>The same step and settings with twelve other seeds. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://factorio.com/blog/post/fff-258" target="_blank" rel="noopener">TOGoS, Friday Facts #258</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="factorio-ores.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. It implements the resource placement of Factorio (version 2.1) as its developers and its published data describe it:
+      the method, spot noise, from TOGoS in <a href="https://factorio.com/blog/post/fff-258">Friday Facts #258 – New autoplace</a> (2018), together with the reason for a predictable starting area, from Twinsen in the same post;
+      the parameters of spot noise, the cone and its peak, and the shared list of candidate points from Wube's <a href="https://lua-api.factorio.com/latest/auxiliary/noise-expressions.html">noise expressions documentation</a>;
+      and the numbers from the Lua data that Wube publishes for mod authors in <a href="https://github.com/wube/factorio-data">factorio-data</a>:
+      the function for all patches of a resource in <a href="https://raw.githubusercontent.com/wube/factorio-data/master/core/prototypes/noise-functions.lua">noise-functions.lua</a>,
+      its defaults and the richness expression in <a href="https://raw.githubusercontent.com/wube/factorio-data/master/core/lualib/resource-autoplace.lua">resource-autoplace.lua</a>,
+      each resource's density, spots per square kilometre and size range in <a href="https://raw.githubusercontent.com/wube/factorio-data/master/base/prototypes/entity/resources.lua">resources.lua</a>,
+      and the enemy bases in the base game's <a href="https://raw.githubusercontent.com/wube/factorio-data/master/base/prototypes/noise-expressions.lua">noise-expressions.lua</a>.
+      TOGoS wrote about enemy bases placed like ore in <a href="https://factorio.com/blog/post/fff-282">Friday Facts #282</a>.
+      The repository's page <a href="../examples/factorio/">Factorio</a> puts these steps in the context of the whole map generator.
+      Nothing is copied from the game: the code is this page's own, the resources are plain colours, and only their names and the numbers labelled as Wube's are the game's.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified: the sources give the expressions and their parameters, but not the engine's code, so several details are this page's reading of them.
+      How the candidate points are drawn from the seed is not published: here each region has its own seeded stream, and a point is retried up to 16 times to keep the suggested spacing from the earlier points of its region.
+      Where the grid of regions lies is not published either: here the start sits on a corner of four ore regions and of four enemy regions, and in the middle of the starting region.
+      The documentation says that spots are added until the region's total is reached; this page stops at the first spot that reaches it and, for a soft target, keeps that spot whole.
+      For the hard target of the starting area it lowers the last spot's peak and keeps its radius, which is a guess.
+      Outside its radius a cone is taken to go on falling until it meets the constant “basement” value, which is how this page reads the two basement parameters.
+      The noise is this page's own gradient noise, not Factorio's basis noise. Its strength, values between −1.7 and 1.7, is this page's choice: about the largest for which the basement in Wube's data, six amplitudes below zero, still keeps ore from appearing between spots.
+      So the totals at step 7 show the direction of the effect and not Wube's figures: over 60 seeds this noise adds about 4% of ore, and the correction of one third takes off about 12%.
+      With a soft target, a region here ends about a quarter over its target on average, and far more for uranium, whose single patch is larger than a region's target.
+      Tiles are not rounded to whole amounts, crude oil's extra richness on every well and the richness slider are left out, and oil, which the game places on one tile in 48 of its patch, is drawn as speckles.
+      Where two resources claim a tile, the earlier one in the game's list wins here, and oil comes last, as the data's comment says.
+      The starting lake is a toy: the game always makes a lake near the start and keeps the starting patches out of water, but its shape and place here are invented, and the rest of the map has no water, cliffs or trees.
+      Enemy nests are drawn as the area where the base expression is above zero; the game then places each spawner and worm with a chance that follows that value, and the enemies' starting area of 150 tiles is this page's choice, because the player sets it.
+      The picture is scaled down, by a different factor at different steps: read the scale bar.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact map.
+      See also the sibling demos, <a href="sampling-and-voronoi.html">Points, cells and a map graph</a>, which is about random points that keep their distance,
+      <a href="terrain-pipeline.html">A world from one function</a>, about values computed from a position alone, and
+      <a href="rimworld-storyteller.html">Three storytellers, one colony</a>, where a budget of points buys a raid as a budget of ore buys patches here.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const stream = (seed, name) => mulberry32(hashString(seed + "/" + name));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : (many || word + "s"));
+const TAU = Math.PI * 2;
+const group = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const fmtQ = q => q >= 1e7 ? (q / 1e6).toFixed(1) + " M" : q >= 1e6 ? (q / 1e6).toFixed(2) + " M" : q >= 1000 ? Math.round(q / 1000) + " k" : String(Math.round(q));
+const pct = x => Math.round(x * 100) + "%";
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th"][n % 10]);
+
+// This page's own gradient noise (not Factorio's basis noise): 0 on whole numbers, and between -NOISE_MAX and NOISE_MAX.
+// The strength is this page's choice: 1.7, about the largest for which Wube's basement of six amplitudes stays below zero.
+let NOISE_GAIN = 2.4;
+const NOISE_MAX = () => NOISE_GAIN * Math.SQRT1_2;
+function makeNoise(seedInt) {
+  const gx = new Float32Array(256), gy = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { gx[i] = Math.cos(i / 256 * TAU); gy[i] = Math.sin(i / 256 * TAU); }
+  const g = (ix, iy) => {
+    let n = (Math.imul(ix, 0x27d4eb2d) ^ Math.imul(iy, 0x165667b1) ^ seedInt) | 0;
+    n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39);
+    return (n ^ (n >>> 15)) & 255;
+  };
+  return (x, y) => {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+    const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+    const a = g(ix, iy), b = g(ix + 1, iy), c = g(ix, iy + 1), d = g(ix + 1, iy + 1);
+    const n00 = gx[a] * fx + gy[a] * fy, n10 = gx[b] * (fx - 1) + gy[b] * fy;
+    const n01 = gx[c] * fx + gy[c] * (fy - 1), n11 = gx[d] * (fx - 1) + gy[d] * (fy - 1);
+    const top = n00 + u * (n10 - n00), bottom = n01 + u * (n11 - n01);
+    return NOISE_GAIN * (top + v * (bottom - top));
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Wube's numbers, from factorio-data 2.1: noise-functions.lua (resource_autoplace_all_patches),
+// resource-autoplace.lua (the defaults), resources.lua (each resource) and the base game's
+// noise-expressions.lua (enemy bases). Distances are in tiles.
+// ---------------------------------------------------------------------------
+const REG = 1024;                       // region size of ordinary patches
+const SPACING = 45.254833995939045;     // suggested minimum spacing of candidate points
+const START_R = 150, FADE = 300, DOUBLE = 1300;   // starting radius; fade-in distance; distance over which the density doubles
+const FAR = START_R + FADE + DOUBLE;    // 1,600 tiles: twice the density from here on
+const MAX_R = 32, BASEMENT_R = 128;     // largest spot radius; how far a cone may go on falling
+const S_REG = 450, S_SPOTS = 32, S_SPACING = 48, S_SPLIT = 0.5, EXCLUDE = 40;   // the starting area's spot noise
+const N_REG = 512, N_POINTS = 100, N_MAXD = 2400, N_DIV = 325;                  // enemy bases
+const NEST_START = 150;                 // this page's choice: the enemies' starting area is a setting of the player's
+// density: ore per tile on average; spots: patches per square kilometre; cand: candidate spots per region;
+// rq: radius of a patch of quantity 1, times 10 (ordinary) or 7 (starting); rmin, rmax: the random size factor.
+const ORES = [
+  { key: "iron", name: "Iron ore", short: "Iron", density: 10, spots: 2.5, cand: 22, rq: 1.1, srq: 1.5, rmin: 0.25, rmax: 2, start: true },
+  { key: "copper", name: "Copper ore", short: "Copper", density: 8, spots: 2.5, cand: 22, rq: 1.1, srq: 1.2, rmin: 0.25, rmax: 2, start: true },
+  { key: "coal", name: "Coal", short: "Coal", density: 8, spots: 2.5, cand: 21, rq: 1, srq: 1.1, rmin: 0.25, rmax: 2, start: true },
+  { key: "stone", name: "Stone", short: "Stone", density: 4, spots: 2.5, cand: 21, rq: 1, srq: 1.1, rmin: 0.25, rmax: 2, start: true },
+  { key: "oil", name: "Crude oil", short: "Oil", density: 8.2, spots: 1.8, cand: 21, rq: 1, srq: 0, rmin: 1, rmax: 1, start: false, sparse: true },
+  { key: "uranium", name: "Uranium ore", short: "Uranium", density: 0.9, spots: 1.25, cand: 21, rq: 1, srq: 0, rmin: 2, rmax: 4, start: false },
+];
+const SPAN = ORES.length, S_SPAN = 4;   // how many resources share the ordinary list, and the starting list
+const LIST = 22 * SPAN;                 // points of the list that this page looks at
+const ALL = [0, 1, 2, 3, 4, 5];
+const PLACE_ORDER = [0, 1, 2, 3, 5, 4]; // who wins a tile: oil comes last
+const RX = 1, RY = 0;                   // the region that steps 2 to 8 look at
+
+// Candidate points of one region: a seeded stream; each point is retried to keep the spacing where it can.
+function candidatePoints(seed, tag, size, off, rx, ry, count, spacing) {
+  const r = stream(seed, tag + "/" + rx + "," + ry), pts = [], s2 = spacing * spacing;
+  for (let i = 0; i < count; i++) {
+    let best = null, bestD = -1, tries = 0;
+    for (let t = 0; t < 16; t++) {
+      tries++;
+      const x = off + (rx + r()) * size, y = off + (ry + r()) * size;
+      let dmin = Infinity;
+      for (const p of pts) { const d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < dmin) dmin = d; }
+      if (dmin > bestD) { bestD = dmin; best = { x, y }; }
+      if (dmin >= s2) break;
+    }
+    best.i = i; best.u = r(); best.tries = tries; best.close = bestD < s2;
+    pts.push(best);
+  }
+  return pts;
+}
+
+// ---------------------------------------------------------------------------
+// The model: everything that follows from the seed and the sliders. Nothing here depends on the step shown.
+// ---------------------------------------------------------------------------
+const MODELS = new Map();
+function model(P) {
+  const key = [P.seed, P.freq, P.size, P.rough, P.lake].join("|");
+  if (!MODELS.has(key)) { if (MODELS.size > 24) MODELS.clear(); MODELS.set(key, build(P)); }
+  return MODELS.get(key);
+}
+function build(P) {
+  const f = P.freq / 100, z = P.size / 100, rough = P.rough / 100, seed = P.seed;
+  const noise = makeNoise(hashString(seed + "/blobs")), nestNoise = makeNoise(hashString(seed + "/nest blobs")), lakeNoise = makeNoise(hashString(seed + "/lake shape"));
+  const fade = d => clamp((d - START_R) / FADE, 0, 1), grow = d => 1 + clamp((d - FADE) / DOUBLE, 0, 1);
+  const ore = ORES.map(o => {
+    const rq = o.rq / 10, srq = o.srq / 7;
+    const density = d => o.density * f * z * fade(d) * grow(d);
+    const qBase = d => 1e6 / o.spots / f * density(d);
+    const hTyp = d => Math.cbrt((o.rmin + o.rmax) / 2 * qBase(d)) / (Math.PI / 3 * rq * rq);
+    const hFar = hTyp(FAR);
+    const amp = d => rough / 8 * Math.min(hFar, hTyp(d));
+    let sAmount = 0, sQ = 0, sR = 0, sAmp = 0;
+    if (o.start) {
+      sAmount = 20000 * o.density * (f + 1) * z;
+      sQ = sAmount / S_SPLIT / f;
+      sR = srq * Math.cbrt(sQ);
+      sAmp = rough / 8 / (Math.PI / 3 * srq * srq) * Math.cbrt(sQ);
+    }
+    const ref = Math.cbrt((o.rmin + o.rmax) / 2 * 1e6 / o.spots * o.density * 2) / (Math.PI / 3 * rq * rq);   // a typical far peak at default sliders
+    return { rq, density, qBase, hTyp, amp, sAmount, sQ, sR, sAmp, base: -6 * Math.max(amp(FAR), sAmp), ref };
+  });
+  // The starting lake is a toy: a wobbly disc at a seeded angle.
+  const la = stream(seed, "lake")() * TAU, lx = 78 * Math.cos(la), ly = 78 * Math.sin(la), lr = 30 * P.lake / 100;
+  const lake = (x, y, margin) => {
+    if (lr <= 0) return false;
+    const d = Math.hypot(x - lx, y - ly);
+    if (d > lr * 1.4 + margin || x * x + y * y < 196) return false;
+    return d < lr * (1 + 0.35 * lakeNoise(x / 35, y / 35)) + margin;
+  };
+  const M = { P, f, z, ore, noise, nestNoise, lake, lakeR: lr, fade, grow };
+  const cache = new Map(), memo = (key, make) => { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); };
+
+  M.points = (rx, ry) => memo("p" + rx + "," + ry, () => candidatePoints(seed, "ore", REG, 0, rx, ry, LIST, SPACING));
+  // One resource in one region: its candidates, the target and the spots taken.
+  M.reg = (oi, rx, ry) => memo("r" + oi + "," + rx + "," + ry, () => {
+    const o = ORES[oi], m = ore[oi], pts = M.points(rx, ry), cands = [], spots = [];
+    let sum = 0, total = 0;
+    for (let k = 0; k < o.cand; k++) {
+      const p = pts[k * SPAN + oi], d = Math.hypot(p.x, p.y), dens = m.density(d);
+      const factor = o.rmax - p.u * (o.rmax - o.rmin), q = factor * m.qBase(d), r = Math.min(MAX_R, m.rq * Math.cbrt(q));
+      sum += dens;
+      cands.push({ i: p.i, k, x: p.x, y: p.y, d, dens, factor, q, r, state: "spare", cum: 0 });
+    }
+    const avg = sum / o.cand, target = avg * REG * REG;
+    for (const c of cands) {
+      if (c.q <= 0) { c.state = "empty"; continue; }
+      if (total >= target) continue;
+      total += c.q; c.cum = total; c.state = "taken";
+      const peak = 3 * c.q / (Math.PI * c.r * c.r);
+      const reach = Math.min(BASEMENT_R, c.r * (1 - m.base / peak));
+      // pr: beyond this distance even the strongest noise can't lift the value above zero, so the painter can skip the spot
+      spots.push({ x: c.x, y: c.y, r: c.r, q: c.q, peak, ore: oi, start: 0, reach, pr: Math.min(reach, c.r * (1 + 3.5 * NOISE_MAX() * m.amp(c.d + BASEMENT_R) / peak)), c });
+    }
+    return { cands, avg, target, total, spots };
+  });
+  // The starting area: one region around the start, a hard target, and a favourability.
+  M.startPoints = () => memo("sp", () => candidatePoints(seed, "start", S_REG, -S_REG / 2, 0, 0, S_SPOTS * S_SPAN, S_SPACING));
+  M.start = oi => memo("s" + oi, () => {
+    const o = ORES[oi], m = ore[oi], cands = [], spots = [];
+    if (!o.start) return { cands, spots, target: 0, total: 0, order: [] };
+    const pts = M.startPoints(), area = Math.PI * START_R * START_R;
+    let sum = 0, total = 0;
+    for (let k = 0; k < S_SPOTS; k++) {
+      const p = pts[k * S_SPAN + oi], d = Math.hypot(p.x, p.y), inside = d < START_R, wet = lake(p.x, p.y, 6);
+      const dens = inside ? m.sAmount / area : 0, ok = inside && d > EXCLUDE && !wet;
+      sum += dens;
+      cands.push({ i: p.i, k, x: p.x, y: p.y, d, dens, q: m.sQ, r: m.sR, inside, wet, fav: (ok ? 2 : 0) - Math.min(1, d / START_R), state: "spare", got: 0 });
+    }
+    const target = sum / S_SPOTS * S_REG * S_REG;
+    const order = cands.slice().sort((a, b) => b.fav - a.fav || a.k - b.k);
+    order.forEach((c, rank) => {
+      c.rank = rank;
+      if (total >= target - 1e-6) return;
+      c.got = Math.min(c.q, target - total); total += c.got; c.state = "taken";
+      const peak = 3 * c.got / (Math.PI * c.r * c.r);
+      const reach = Math.min(2 * c.r, c.r * (1 - m.base / peak));
+      spots.push({ x: c.x, y: c.y, r: c.r, q: c.got, peak, ore: oi, start: 1, reach, pr: Math.min(reach, c.r * (1 + 2 * NOISE_MAX() * m.sAmp / peak)), c });
+    });
+    return { cands, spots, target, total, order };
+  });
+  // Enemy bases in one region of 512 tiles.
+  const intensity = d => clamp(d, 0, N_MAXD) / N_DIV;
+  M.nestRadius = d => 15 + 4 * intensity(d);
+  M.nestPerKm2 = d => 10 + 3 * intensity(d);
+  M.nests = (rx, ry) => memo("n" + rx + "," + ry, () => {
+    const pts = candidatePoints(seed, "nest", N_REG, 0, rx, ry, N_POINTS, 0), spots = [];
+    let sum = 0, total = 0;
+    for (const p of pts) {
+      p.d = Math.hypot(p.x, p.y); p.r = M.nestRadius(p.d); p.q = Math.PI / 90 * p.r * p.r * p.r;
+      sum += p.q * M.nestPerKm2(p.d) / 1e6;
+    }
+    const target = sum / N_POINTS * N_REG * N_REG;
+    for (const p of pts) {
+      if (total >= target) break;
+      total += p.q;
+      spots.push({ x: p.x, y: p.y, r: p.r, q: p.q, peak: p.r / 30, pr: Math.min(BASEMENT_R, p.r + 30 * (4 * NOISE_MAX() * 0.3 - 0.3)) });
+    }
+    return { pts, spots, target, total };
+  });
+  // The value of one resource's ordinary patches at a point, for the profile and the totals of step 7.
+  // mode 0: cones only; 1: noise added; 2: noise added and a third of its amplitude subtracted; 3: the cone, falling to the basement.
+  M.valueAt = (oi, spots, x, y, mode) => {
+    let cone = -Infinity;
+    for (const sp of spots) {
+      const dx = x - sp.x, dy = y - sp.y, d2 = dx * dx + dy * dy;
+      if (d2 < sp.reach * sp.reach) { const h = sp.peak * (1 - Math.sqrt(d2) / sp.r); if (h > cone) cone = h; }
+    }
+    if (!mode) return Math.max(cone, 0);
+    if (cone === -Infinity) return ore[oi].base;
+    if (mode === 3) return Math.max(cone, ore[oi].base);
+    const n = noise(x / 8, y / 8) + noise(x / 24, y / 24) + 1.5 * noise(x / 64, y / 64) - (mode === 2 ? 1 / 3 : 0);
+    return Math.max(cone, ore[oi].base) + n * ore[oi].amp(Math.hypot(x, y));
+  };
+  M.totals = oi => memo("t" + oi, () => {
+    const spots = M.reg(oi, RX, RY).spots, T = { cones: 0, raw: 0, fixed: 0, wanted: 0 };
+    for (const sp of spots) T.wanted += sp.q;
+    if (!spots.length) return T;
+    const m = ore[oi];
+    for (let y = RY * REG - 127; y < (RY + 1) * REG + 128; y += 2) for (let x = RX * REG - 127; x < (RX + 1) * REG + 128; x += 2) {
+      let cone = -Infinity;
+      for (const sp of spots) {
+        const dx = x - sp.x, dy = y - sp.y, d2 = dx * dx + dy * dy;
+        if (d2 < sp.reach * sp.reach) { const h = sp.peak * (1 - Math.sqrt(d2) / sp.r); if (h > cone) cone = h; }
+      }
+      if (cone === -Infinity) continue;
+      const a = m.amp(Math.hypot(x, y)), v = Math.max(cone, m.base) + (noise(x / 8, y / 8) + noise(x / 24, y / 24) + 1.5 * noise(x / 64, y / 64)) * a;
+      if (cone > 0) T.cones += cone * 4;
+      if (v > 0) T.raw += v * 4;
+      if (v - a / 3 > 0) T.fixed += (v - a / 3) * 4;
+    }
+    return T;
+  });
+  return M;
+}
+
+// All spots that can reach a camera's view.
+function sceneSpots(M, cam, ores, withStart) {
+  const spots = [], x1 = cam.x0 + cam.vw / cam.s, y1 = cam.y0 + cam.vh / cam.s;
+  for (let ry = Math.floor((cam.y0 - BASEMENT_R) / REG); ry <= Math.floor((y1 + BASEMENT_R) / REG); ry++)
+    for (let rx = Math.floor((cam.x0 - BASEMENT_R) / REG); rx <= Math.floor((x1 + BASEMENT_R) / REG); rx++)
+      for (const oi of ores) for (const sp of M.reg(oi, rx, ry).spots) spots.push(sp);
+  if (withStart) for (const oi of ores) for (const sp of M.start(oi).spots) spots.push(sp);
+  return spots;
+}
+function sceneNests(M, cam) {
+  const spots = [], x1 = cam.x0 + cam.vw / cam.s, y1 = cam.y0 + cam.vh / cam.s;
+  for (let ry = Math.floor((cam.y0 - BASEMENT_R) / N_REG); ry <= Math.floor((y1 + BASEMENT_R) / N_REG); ry++)
+    for (let rx = Math.floor((cam.x0 - BASEMENT_R) / N_REG); rx <= Math.floor((x1 + BASEMENT_R) / N_REG); rx++)
+      for (const sp of M.nests(rx, ry).spots) spots.push(sp);
+  return spots;
+}
+
+// ---------------------------------------------------------------------------
+// The steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Regions", "The map is cut into square regions",
+   "Factorio places its ore patches with a function that its developers call spot noise. It cuts the endless map into square regions, 1,024 tiles wide for ore, and settles each region on its own, so a part of the map can be generated without knowing more than the region around it. Everything in the next steps happens once for each region. The picture is scaled down: a patch is at most 64 tiles across before noise is added."],
+  ["Candidates", "Candidate points come from the seed",
+   "For each region, the map seed and the region's position give a list of random points, and the same seed always gives the same list. Each new point tries to keep about 45 tiles from the earlier ones, which is Wube's number. These are only places where a patch could go: most of them stay empty."],
+  ["Quantity", "Each point gets a quantity and a radius",
+   "Follow one resource: at each of its candidate points, expressions from the game's data give a density (how much ore the map should hold per tile around here), a quantity (how much a patch here would hold) and a radius. The quantity is the usual amount at that distance from the start times a random factor, from a quarter to twice for iron. The radius grows with the cube root of the quantity, up to 32 tiles. A fourth value, the favourability, is the same for every ordinary point."],
+  ["Target", "The region's target is its average density times its area",
+   "How much ore should the whole region hold? The generator averages the density over the region's candidate points and multiplies by the region's area: that is the target, a budget. The sliders act here: frequency and size both raise the density, and frequency also divides each patch's quantity, so a higher frequency spends a larger budget on more patches of about the same size."],
+  ["Picking", "Points are taken until the target is reached",
+   "The points are sorted by favourability, highest first, and taken from the front until their quantities add up to the target. Ordinary points all have the same favourability, so the order of the list decides, and the other candidates stay empty. For ordinary patches the target is soft: the last patch taken is not cut down, so a region can end up over its budget."],
+  ["Cones", "Each spot is a cone whose volume is its quantity",
+   "A point that was taken becomes a spot: a cone that is highest at the centre and reaches zero at the radius. Its height at a tile is the amount of ore on that tile, so the cone's volume is the patch's quantity. The peak follows from that: three times the quantity, divided by pi times the radius squared. Where two spots overlap, the higher one counts."],
+  ["Noise", "Noise roughens the edge, and part of it is subtracted",
+   "Perfect circles look wrong, so noise is added to the cone: three layers of coherent noise, at scales of 8, 24 and 64 tiles, with an amplitude of one eighth of a typical peak. Ore lies wherever the sum is above zero. Noise alone would add ore, because there is more ground just outside the circle to lift above zero than there is inside to push below it, so a constant part of the amplitude is subtracted: one third for ordinary patches."],
+  ["Turns", "The resources take turns from one list of points",
+   "Every resource runs the same procedure with its own density, on the same list of candidate points. Iron considers the 1st, 7th and 13th point and so on, copper the 2nd, 8th and 14th, and coal, stone, crude oil and uranium follow in the same way. No point belongs to two resources, and the points keep their distance, so patches of different resources seldom overlap."],
+  ["Start", "The starting area has patches of its own",
+   "Around the start, a second spot noise with other settings runs for iron, copper, coal and stone: one region of 450 tiles, a fixed amount of each, and a favourability that prefers points near the start, but not within 40 tiles of it and not in water. The target is hard here: the last patch is cut to fit, which usually leaves exactly one patch of each. Each tile takes the higher of the two spot noises, and the ordinary patches fade in between 150 and 450 tiles."],
+  ["Distance", "Patches get bigger and richer far from the start",
+   "The density is an expression of the distance from the start, and it rises until it is twice as high at 1,600 tiles. A patch's quantity follows the density while the number of patches per area stays the same, so patches get bigger and deeper instead of more numerous. Beyond 1,600 tiles every ore tile also gets a richness factor that keeps rising in a straight line. A factory that grows outwards finds more the further it goes."],
+  ["Nests", "Enemy nests come from the same method",
+   "Enemy bases use spot noise too, in regions of 512 tiles with 100 candidate points each. An intensity rises with the distance from the start, up to 2,400 tiles: it raises a base's radius from 15 to about 45 tiles, and the number of bases from about 10 to about 32 per square kilometre. Near the start a penalty keeps the value below zero, so there are no nests there."],
+];
+const S = { REGIONS: 0, CANDS: 1, QUANTITY: 2, TARGET: 3, PICK: 4, CONES: 5, NOISE: 6, TURNS: 7, START: 8, DISTANCE: 9, NESTS: 10 };
+
+const DEFAULTS = { seed: "nauvis", step: 10, ore: "iron", freq: 100, size: 100, rough: 100, lake: 100, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Drawing. Everything is drawn in a frame of 720 x 400 units, scaled by k. The map itself is painted
+// pixel by pixel from the field, and the markers and labels are drawn on top.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", ink: "#1f2328", text: "#4b525c", faint: "rgba(31,35,40,.3)", plate: "rgba(251,250,247,.9)", plateInk: "#1f2328", accent: "#2b6cb0", accentSoft: "rgba(43,108,176,.16)",
+    card: "#ffffff", chip: "#eef1f5", outline: "#8b9099", dim: "rgba(244,241,234,.62)", warn: "#b3402f",
+    ground: [226, 221, 206], water: [124, 172, 212], cool: [150, 178, 214], nest: [196, 48, 40],
+    ores: [[70, 108, 148], [204, 104, 48], [36, 36, 40], [150, 124, 76], [150, 58, 172], [64, 148, 46]],
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", text: "#b3bac4", faint: "rgba(241,243,245,.3)", plate: "rgba(21,23,28,.86)", plateInk: "#e6e8eb", accent: "#6fa8f0", accentSoft: "rgba(111,168,240,.2)",
+    card: "#1d2027", chip: "#262a33", outline: "#6b717c", dim: "rgba(26,28,34,.62)", warn: "#ff8a78",
+    ground: [74, 76, 68], water: [40, 78, 120], cool: [58, 92, 140], nest: [246, 96, 84],
+    ores: [[132, 176, 222], [236, 138, 76], [10, 10, 12], [214, 188, 130], [206, 116, 226], [126, 210, 94]],
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const rgb = (c, a) => a == null ? "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")" : "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+const inkOn = c => (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114) > 140 ? "#14161a" : "#ffffff";
+const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const VIEW_W = 720, VIEW_H = 400;
+
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; }
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+function text(ctx, t, x, y, size, colour, align, bold) {
+  setFont(ctx, size, bold); ctx.fillStyle = colour; ctx.textAlign = align || "left"; ctx.textBaseline = "middle"; ctx.fillText(t, x, y);
+}
+// Text on a small plate, so that it can be read on any colour. Returns the plate's width.
+function plateText(ctx, pal, t, x, y, o) {
+  o = o || {};
+  const size = o.size || 9, h = o.h || size + 5;
+  setFont(ctx, size, o.bold);
+  const w = ctx.measureText(t).width + 8;
+  let left = o.align === "center" ? x - w / 2 : o.align === "right" ? x - w : x;
+  if (o.cam) left = clamp(left, o.cam.vx + 2, o.cam.vx + o.cam.vw - w - 2);
+  ctx.fillStyle = o.fill || pal.plate; roundRect(ctx, left, y - h / 2, w, h, 3); ctx.fill();
+  if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  ctx.fillStyle = o.ink || pal.plateInk; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText(t, left + 4, y + 0.5);
+  return w;
+}
+function circle(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, TAU); }
+
+// A camera maps tiles to the frame: (x0, y0) is the tile at the view's top left, s is units per tile.
+const X = (cam, x) => cam.vx + (x - cam.x0) * cam.s, Y = (cam, y) => cam.vy + (y - cam.y0) * cam.s;
+function camera(s, mini) {
+  if (s === S.REGIONS) return { vx: 0, vy: 0, vw: 720, vh: 400, s: 1 / 6, x0: -2160, y0: -1200 };
+  if (s <= S.TURNS) { const side = 376; return { vx: mini ? 172 : 12, vy: 12, vw: side, vh: side, s: side / (REG + 80), x0: RX * REG - 40, y0: RY * REG - 40, panel: !mini }; }
+  if (s === S.START) return { vx: 0, vy: 0, vw: 720, vh: 400, s: 1, x0: -360, y0: -200 };
+  return { vx: 0, vy: 0, vw: 720, vh: 290, s: 0.2, x0: -300, y0: -725, chart: true };
+}
+
+// Paint the map: for every pixel, the ground, the lake, the first resource whose value is above zero, and the nests.
+// o.mode: 0 cones only, 2 with noise. o.raw: a resource whose value below zero is shown too. o.nests: enemy spots.
+function paintMap(ctx, k, cam, M, pal, o) {
+  const pw = Math.round(cam.vw * k), ph = Math.round(cam.vh * k), img = ctx.createImageData(pw, ph), D = img.data;
+  const tile = 1 / (cam.s * k), CELL = 16, cols = Math.ceil(pw * tile / CELL) + 1, rows = Math.ceil(ph * tile / CELL) + 1;
+  const full = o.raw != null && o.raw >= 0, reachOf = sp => full ? sp.reach : sp.pr;
+  const bucket = list => {
+    const B = new Array(cols * rows).fill(null);
+    for (const sp of list) {
+      const R = reachOf(sp);
+      const c0 = Math.max(0, Math.floor((sp.x - R - cam.x0) / CELL)), c1 = Math.min(cols - 1, Math.floor((sp.x + R - cam.x0) / CELL));
+      const r0 = Math.max(0, Math.floor((sp.y - R - cam.y0) / CELL)), r1 = Math.min(rows - 1, Math.floor((sp.y + R - cam.y0) / CELL));
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) (B[r * cols + c] || (B[r * cols + c] = [])).push(sp);
+    }
+    return B;
+  };
+  const B = bucket(o.spots || []), NB = o.nests ? bucket(o.nests) : null;
+  const G = pal.ground, Wc = pal.water, best = new Float64Array(SPAN * 2), noise = M.noise, nn = M.nestNoise, ore = M.ore, mode = o.mode, raw = o.raw == null ? -1 : o.raw;
+  const lakeOn = M.lakeR > 0, oreMix = o.dim ? 0.4 : 1;
+  for (let py = 0; py < ph; py++) {
+    const y = cam.y0 + (py + 0.5) * tile, row = Math.floor((y - cam.y0) / CELL) * cols;
+    for (let px = 0; px < pw; px++) {
+      const x = cam.x0 + (px + 0.5) * tile, cell = row + Math.floor((x - cam.x0) / CELL);
+      let r = G[0], g = G[1], b = G[2];
+      if (lakeOn && x > -200 && x < 200 && y > -200 && y < 200 && M.lake(x, y, 0)) { r = Wc[0]; g = Wc[1]; b = Wc[2]; }
+      else {
+        const list = B[cell];
+        if (list) {
+          let hit = false;
+          for (let i = 0; i < best.length; i++) best[i] = -Infinity;
+          for (let i = 0; i < list.length; i++) {
+            const sp = list[i], dx = x - sp.x, dy = y - sp.y, d2 = dx * dx + dy * dy, R = full ? sp.reach : sp.pr;
+            if (d2 < R * R) { const h = sp.peak * (1 - Math.sqrt(d2) / sp.r), slot = sp.ore * 2 + sp.start; if (h > best[slot]) best[slot] = h; hit = true; }
+          }
+          if (hit) {
+            const d = Math.hypot(x, y);
+            let n8 = 0, n24 = 0, n64 = 0;
+            if (mode) { n8 = noise(x / 8, y / 8); n24 = noise(x / 24, y / 24); n64 = noise(x / 64, y / 64); }
+            for (let j = 0; j < SPAN; j++) {
+              const oi = PLACE_ORDER[j], a = best[oi * 2], st = best[oi * 2 + 1];
+              if (a === -Infinity && st === -Infinity) continue;
+              const m = ore[oi];
+              let v = -Infinity;
+              if (a > -Infinity) v = Math.max(a, m.base) + (mode ? (n8 + n24 + 1.5 * n64 - 1 / 3) * m.amp(d) : 0);
+              if (st > -Infinity) v = Math.max(v, Math.max(st, m.base) + (mode ? (n8 + n24 - 0.25) * m.sAmp : 0));
+              if (v > 0) {
+                if (ORES[oi].sparse && (Math.imul(Math.floor(x / 3), 0x9e3779b1) ^ Math.imul(Math.floor(y / 3), 0x85ebca6b)) >>> 0 > 0.3 * 4294967296) continue;
+                const rich = Math.max((1000 + d) / 2600, 1), t = (0.42 + 0.58 * clamp(Math.sqrt(v * rich / (1.5 * m.ref)), 0, 1)) * oreMix, c = pal.ores[oi];
+                r = G[0] + (c[0] - G[0]) * t; g = G[1] + (c[1] - G[1]) * t; b = G[2] + (c[2] - G[2]) * t;
+                break;
+              }
+              if (oi === raw && m.base < 0) {       // the inside of step 7: how far below zero the value is
+                const t = 0.75 * (1 - clamp(v / m.base, 0, 1)), c = pal.cool;
+                r = G[0] + (c[0] - G[0]) * t; g = G[1] + (c[1] - G[1]) * t; b = G[2] + (c[2] - G[2]) * t;
+              }
+            }
+          }
+        }
+        const nl = NB && NB[cell];
+        if (nl) {
+          let cone = -Infinity;
+          for (let i = 0; i < nl.length; i++) {
+            const sp = nl[i], dx = x - sp.x, dy = y - sp.y, d2 = dx * dx + dy * dy;
+            if (d2 < sp.pr * sp.pr) { const h = sp.peak * (1 - Math.sqrt(d2) / sp.r); if (h > cone) cone = h; }
+          }
+          if (cone > -Infinity) {
+            const d = Math.hypot(x, y);
+            const v = cone + (nn(x / 8, y / 8) + nn(x / 24, y / 24) + 2 * nn(x / 64, y / 64) - 0.5) * M.nestRadius(d) / 150 * (0.1 + 0.9 * clamp(d / 3000, 0, 1)) - 0.3 + Math.min(0, 20 / NEST_START * d - 20);
+            if (v > 0) { const t = 0.55 + 0.45 * clamp(v / 0.9, 0, 1), c = pal.nest; r += (c[0] - r) * t; g += (c[1] - g) * t; b += (c[2] - b) * t; }
+          }
+        }
+      }
+      const q = (py * pw + px) * 4;
+      D[q] = r; D[q + 1] = g; D[q + 2] = b; D[q + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, Math.round(cam.vx * k), Math.round(cam.vy * k));
+}
+
+function scaleBar(ctx, pal, cam, tiles, mini) {
+  if (mini) return;
+  const w = tiles * cam.s, x = cam.vx + 8, y = cam.vy + cam.vh - 9;
+  const pw = plateText(ctx, pal, group(tiles) + " tiles", x + w + 6, y, { size: 8.5 });
+  ctx.fillStyle = pal.plate; ctx.fillRect(x - 3, y - 5, w + 9, 10);
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y - 3); ctx.lineTo(x, y + 3); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.moveTo(x + w, y - 3); ctx.lineTo(x + w, y + 3); ctx.stroke();
+  return pw;
+}
+function startMark(ctx, pal, cam, label, mini) {
+  const x = X(cam, 0), y = Y(cam, 0);
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.4;
+  circle(ctx, x, y, 4.5); ctx.fillStyle = pal.plate; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 7.5, y); ctx.lineTo(x + 7.5, y); ctx.moveTo(x, y - 7.5); ctx.lineTo(x, y + 7.5); ctx.stroke();
+  if (label && !mini) plateText(ctx, pal, label, x + 10, y - 11, { size: 9, bold: true, cam });
+}
+function ring(ctx, pal, cam, r, label, o) {
+  o = o || {};
+  ctx.strokeStyle = o.colour || pal.ink; ctx.lineWidth = o.lw || 1.2; ctx.setLineDash(o.dash || [6, 4]);
+  circle(ctx, X(cam, 0), Y(cam, 0), r * cam.s); ctx.stroke(); ctx.setLineDash([]);
+  if (label) plateText(ctx, pal, label, X(cam, 0) + (o.dx || 0), Y(cam, 0) + (o.below ? r * cam.s : -r * cam.s) + (o.dy || 0), { size: 8.5, align: "center", cam });
+}
+// A row of colour swatches with names, on the map.
+function legendStrip(ctx, pal, x, y, items) {
+  setFont(ctx, 8.5);
+  let w = 6;
+  for (const it of items) w += 14 + ctx.measureText(it[1]).width + 8;
+  ctx.fillStyle = pal.plate; roundRect(ctx, x, y, w, 16, 3); ctx.fill();
+  let cx = x + 6;
+  for (const [c, name] of items) {
+    ctx.fillStyle = rgb(c); ctx.fillRect(cx, y + 4, 9, 9); ctx.strokeStyle = pal.faint; ctx.lineWidth = 0.6; ctx.strokeRect(cx, y + 4, 9, 9);
+    text(ctx, name, cx + 12, y + 8.5, 8.5, pal.plateInk);
+    cx += 14 + ctx.measureText(name).width + 8;
+  }
+}
+function gridLines(ctx, cam, size, off) {
+  const x1 = cam.x0 + cam.vw / cam.s, y1 = cam.y0 + cam.vh / cam.s;
+  ctx.beginPath();
+  for (let gx = Math.ceil((cam.x0 - off) / size) * size + off; gx <= x1; gx += size) { ctx.moveTo(X(cam, gx), cam.vy); ctx.lineTo(X(cam, gx), cam.vy + cam.vh); }
+  for (let gy = Math.ceil((cam.y0 - off) / size) * size + off; gy <= y1; gy += size) { ctx.moveTo(cam.vx, Y(cam, gy)); ctx.lineTo(cam.vx + cam.vw, Y(cam, gy)); }
+  ctx.stroke();
+}
+function clip(ctx, cam) { ctx.save(); ctx.beginPath(); ctx.rect(cam.vx, cam.vy, cam.vw, cam.vh); ctx.clip(); }
+
+// Step 1: the grid of regions around the start.
+function drawRegions(ctx, P, M, pal, k, inside, mini, cam) {
+  paintMap(ctx, k, cam, M, pal, { spots: [], mode: 0 });
+  clip(ctx, cam);
+  ctx.fillStyle = pal.accentSoft; ctx.fillRect(X(cam, RX * REG), Y(cam, RY * REG), REG * cam.s, REG * cam.s);
+  if (inside) {
+    ctx.strokeStyle = rgb(pal.nest, 0.55); ctx.lineWidth = 0.8; ctx.setLineDash([2, 3]); gridLines(ctx, cam, N_REG, 0); ctx.setLineDash([]);
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.setLineDash([5, 3]); ctx.strokeRect(X(cam, -S_REG / 2), Y(cam, -S_REG / 2), S_REG * cam.s, S_REG * cam.s); ctx.setLineDash([]);
+  }
+  ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; gridLines(ctx, cam, REG, 0);
+  ctx.lineWidth = 2.5; ctx.strokeRect(X(cam, RX * REG), Y(cam, RY * REG), REG * cam.s, REG * cam.s);
+  startMark(ctx, pal, cam, "Start", mini);
+  if (!mini) {
+    for (let ry = -2; ry <= 1; ry++) for (let rx = -3; rx <= 2; rx++) plateText(ctx, pal, "region " + rx + ", " + ry, X(cam, rx * REG) + 5, Y(cam, ry * REG) + 11, { size: 8, ink: pal.text });
+    const bx = X(cam, RX * REG), by = Y(cam, RY * REG), bw = REG * cam.s;
+    plateText(ctx, pal, "Steps 2 to 8 look at this region", bx + bw / 2, by + bw / 2 - 8, { size: 9.5, bold: true, align: "center" });
+    plateText(ctx, pal, "1,024 × 1,024 tiles", bx + bw / 2, by + bw / 2 + 9, { size: 9, align: "center" });
+    if (inside) {
+      plateText(ctx, pal, "Starting patches: one region of 450 tiles (step 9)", X(cam, -S_REG / 2), Y(cam, S_REG / 2) + 10, { size: 8.5, cam });
+      plateText(ctx, pal, "Enemy bases: regions of 512 tiles (step 11)", X(cam, -N_REG * 3) + 5, Y(cam, N_REG) - 10, { size: 8.5, ink: pal.warn, cam });
+    }
+  }
+  scaleBar(ctx, pal, cam, 1000, mini);
+  ctx.restore();
+}
+
+// Steps 2 to 8: one region, with a panel beside it.
+function drawRegion(ctx, P, M, pal, k, inside, mini, cam) {
+  const s = P.step, oi = P.oi, o = ORES[oi], R = M.reg(oi, RX, RY), pts = M.points(RX, RY), oc = pal.ores[oi];
+  let spots = [], mode = 0;
+  if (s === S.CONES) spots = R.spots;
+  if (s === S.NOISE) { spots = R.spots; mode = 2; }
+  if (s === S.TURNS) { spots = sceneSpots(M, cam, ALL, true); mode = 2; }
+  paintMap(ctx, k, cam, M, pal, { spots, mode, raw: inside && s === S.NOISE ? oi : -1 });
+  clip(ctx, cam);
+  const bx = X(cam, RX * REG), by = Y(cam, RY * REG), bw = REG * cam.s, e = cam.vx + cam.vw, eb = cam.vy + cam.vh;
+  ctx.fillStyle = pal.dim;
+  ctx.fillRect(cam.vx, cam.vy, cam.vw, by - cam.vy); ctx.fillRect(cam.vx, by + bw, cam.vw, eb - by - bw);
+  ctx.fillRect(cam.vx, by, bx - cam.vx, bw); ctx.fillRect(bx + bw, by, e - bx - bw, bw);
+  ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bw);
+  const dot = (p, r, fill, stroke) => { circle(ctx, X(cam, p.x), Y(cam, p.y), r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } };
+  const tag = (p, t, dy, bold) => { if (!mini) plateText(ctx, pal, t, X(cam, p.x), Y(cam, p.y) + (dy || 0), { size: 7.5, align: "center", bold, cam }); };
+
+  if (s === S.CANDS) {
+    if (inside) { ctx.strokeStyle = pal.faint; ctx.lineWidth = 0.8; for (const p of pts) { circle(ctx, X(cam, p.x), Y(cam, p.y), SPACING / 2 * cam.s); ctx.stroke(); } }
+    for (const p of pts) dot(p, 2, p.close ? pal.warn : pal.ink);
+    if (inside && !mini) for (const p of pts) text(ctx, String(p.i + 1), X(cam, p.x) + 3, Y(cam, p.y) - 4, 6.5, pal.ink);
+  } else if (s <= S.NOISE) {
+    for (const p of pts) if (p.i % SPAN !== oi) dot(p, 1.2, pal.faint);
+    for (const c of R.cands) {
+      const cx = X(cam, c.x), cy = Y(cam, c.y), rr = c.r * cam.s, taken = c.state === "taken";
+      if (c.state === "empty") { dot(c, 2, null, rgb(oc)); continue; }
+      if (s <= S.TARGET) { circle(ctx, cx, cy, rr); ctx.fillStyle = rgb(oc, 0.2); ctx.fill(); ctx.strokeStyle = rgb(oc); ctx.lineWidth = 1.2; ctx.stroke(); dot(c, 1.6, rgb(oc)); }
+      else if (s === S.PICK) {
+        circle(ctx, cx, cy, rr);
+        if (taken) { ctx.fillStyle = rgb(oc, 0.6); ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.6; ctx.stroke(); }
+        else { ctx.setLineDash([2, 2]); ctx.strokeStyle = rgb(oc, 0.8); ctx.lineWidth = 0.9; ctx.stroke(); ctx.setLineDash([]); }
+        dot(c, 1.6, taken ? pal.ink : rgb(oc));
+      } else if (taken) {
+        ctx.strokeStyle = pal.ink; ctx.lineWidth = 0.9; if (s === S.NOISE) ctx.setLineDash([3, 2]);
+        circle(ctx, cx, cy, rr); ctx.stroke(); ctx.setLineDash([]);
+        if (inside && s === S.CONES) { ctx.strokeStyle = pal.faint; ctx.lineWidth = 0.7; for (const f of [0.25, 0.5, 0.75]) { circle(ctx, cx, cy, rr * f); ctx.stroke(); } }
+      } else dot(c, 1.4, rgb(oc, 0.8));
+    }
+    for (const c of R.cands) {
+      if (c.state === "empty") continue;
+      const taken = c.state === "taken", up = -c.r * cam.s - 7;
+      if (s === S.QUANTITY && inside) tag(c, fmtQ(c.q), up);
+      if (s === S.TARGET && inside) tag(c, c.dens.toFixed(1) + " per tile", up);
+      if (s === S.PICK && taken) tag(c, inside ? "point " + (c.i + 1) + ": " + fmtQ(c.q) : "point " + (c.i + 1), up, true);
+      if (s >= S.CONES && taken && inside) tag(c, s === S.CONES ? "peak " + group(3 * c.q / (Math.PI * c.r * c.r)) : fmtQ(c.q), up);
+    }
+    const big = R.spots.slice().sort((a, b) => b.q - a.q)[0];
+    if (big && s >= S.CONES && !mini) {        // the line that the panel's cross-section follows
+      ctx.strokeStyle = pal.accent; ctx.lineWidth = 1; ctx.setLineDash([4, 2]);
+      ctx.beginPath(); ctx.moveTo(X(cam, big.x - 2 * big.r), Y(cam, big.y)); ctx.lineTo(X(cam, big.x + 2 * big.r), Y(cam, big.y)); ctx.stroke(); ctx.setLineDash([]);
+    }
+  } else {
+    const takenSet = new Set();
+    for (const j of ALL) for (const c of M.reg(j, RX, RY).cands) if (c.state === "taken") takenSet.add(c.i);
+    for (const p of pts) {
+      const j = p.i % SPAN, used = takenSet.has(p.i);
+      if (used) { dot(p, 2.4, rgb(pal.ores[j]), pal.ink); if (inside) tag(p, String(p.i + 1), -9, true); }
+      else dot(p, 1.5, rgb(pal.ores[j]), inside ? pal.faint : null);
+    }
+  }
+  scaleBar(ctx, pal, cam, 200, mini);
+  ctx.restore();
+  if (!cam.panel) return;
+  if (s === S.CANDS || s === S.TURNS) panelList(ctx, P, M, pal, s === S.TURNS);
+  else if (s <= S.PICK) panelTable(ctx, P, M, pal, R);
+  else panelProfile(ctx, P, M, pal, R);
+}
+
+const PX = 404, PW = 304;
+// The region's list of candidate points: a grey list at step 2, and at step 8 one column for each resource.
+function panelList(ctx, P, M, pal, turns) {
+  text(ctx, turns ? "One list, six resources: each takes every 6th point" : "This region's list: " + LIST + " candidate points, in order", PX, 16, 10, pal.ink, "left", true);
+  const cw = PW / SPAN, rh = 15, top = turns ? 46 : 30, pts = M.points(RX, RY);
+  if (turns) ORES.forEach((o, j) => {
+    const R = M.reg(j, RX, RY), n = R.spots.length;
+    ctx.fillStyle = rgb(pal.ores[j]); roundRect(ctx, PX + j * cw, 26, cw - 3, 15, 3); ctx.fill();
+    text(ctx, o.short + " " + n, PX + j * cw + (cw - 3) / 2, 34, 8.5, inkOn(pal.ores[j]), "center", true);
+  });
+  for (const p of pts) {
+    const j = p.i % SPAN, row = Math.floor(p.i / SPAN), x = PX + j * cw, y = top + row * rh, c = pal.ores[j];
+    let st = "plain";
+    if (turns) { const R = M.reg(j, RX, RY); st = row < ORES[j].cand ? R.cands[row].state : "out"; }
+    if (st === "out") { text(ctx, "–", x + (cw - 3) / 2, y + rh / 2 - 1, 8, pal.faint, "center"); continue; }
+    roundRect(ctx, x, y, cw - 3, rh - 2.5, 2.5);
+    if (st === "taken") { ctx.fillStyle = rgb(c); ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.stroke(); }
+    else if (st === "plain") { ctx.fillStyle = pal.chip; ctx.fill(); ctx.strokeStyle = pal.outline; ctx.lineWidth = 0.6; ctx.stroke(); }
+    else { ctx.strokeStyle = rgb(c, 0.75); ctx.lineWidth = 1; ctx.stroke(); }
+    text(ctx, String(p.i + 1), x + (cw - 3) / 2, y + rh / 2 - 0.8, 8, st === "taken" ? inkOn(c) : st === "plain" ? pal.ink : pal.text, "center", st === "taken");
+  }
+  text(ctx, turns ? "Filled: taken as a patch. Outlined: left empty. After each name: its patches."
+    : "The same seed and the same region always give this list. Read it row by row.", PX, top + 22 * rh + 9, 8, pal.text);
+}
+// One resource's candidate points as a table: density, quantity and radius, then the target and what was taken.
+function panelTable(ctx, P, M, pal, R) {
+  const s = P.step, oi = P.oi, o = ORES[oi], oc = pal.ores[oi], rh = 12.4, top = 44;
+  text(ctx, o.name + ": its " + o.cand + " candidate points in this region", PX, 16, 10, pal.ink, "left", true);
+  const cN = PX + 22, cD = PX + 64, bar0 = PX + 72, barW = 148, cQ = PX + 262, cR = PX + PW - 2;
+  const head = (t, x, on) => text(ctx, t, x, 33, 8, on ? pal.accent : pal.text, "right", on);
+  head("point", cN, s === S.PICK); head("density", cD, s === S.TARGET); head("quantity", cQ, s !== S.TARGET); head("radius", cR, s === S.QUANTITY);
+  const maxQ = Math.max(1, ...R.cands.map(c => c.q));
+  R.cands.forEach((c, k) => {
+    const y = top + k * rh + rh / 2, taken = c.state === "taken", off = s === S.PICK && !taken;
+    const ink = off ? pal.faint : pal.ink;
+    if (s === S.PICK && taken) { ctx.fillStyle = pal.accentSoft; ctx.fillRect(PX - 2, y - rh / 2, PW + 4, rh); }
+    text(ctx, String(c.i + 1), cN, y, 8.5, ink, "right", s === S.PICK && taken);
+    text(ctx, c.dens.toFixed(c.dens < 10 ? 2 : 1), cD, y, 8.5, s === S.TARGET ? pal.accent : ink, "right", s === S.TARGET);
+    if (c.state === "empty") { text(ctx, "nothing: too near the start", bar0, y, 8, pal.faint); return; }
+    ctx.fillStyle = rgb(oc, off ? 0.25 : s === S.TARGET ? 0.45 : 0.9); ctx.fillRect(bar0, y - 3.6, Math.max(1, c.q / maxQ * barW), 7.2);
+    text(ctx, fmtQ(c.q), cQ, y, 8.5, s === S.TARGET ? pal.text : ink, "right", s === S.PICK && taken);
+    text(ctx, c.r.toFixed(1), cR, y, 8.5, s === S.TARGET ? pal.text : ink, "right");
+  });
+  const y0 = top + 22 * rh + 12, takenN = R.spots.length;
+  ctx.strokeStyle = pal.faint; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(PX, y0 - 9); ctx.lineTo(PX + PW, y0 - 9); ctx.stroke();
+  if (s === S.QUANTITY) {
+    text(ctx, "Density: ore per tile that the map should hold here.", PX, y0 + 2, 8.5, pal.text);
+    text(ctx, "Quantity: the usual amount here × a random factor from " + o.rmin + " to " + o.rmax + ".", PX, y0 + 15, 8.5, pal.text);
+    text(ctx, "Radius: " + (o.rq / 10).toFixed(2) + " × the cube root of the quantity, at most " + MAX_R + " tiles.", PX, y0 + 28, 8.5, pal.text);
+    text(ctx, "Favourability: 1 for every point. All numbers are Wube's.", PX, y0 + 41, 8.5, pal.text);
+  } else if (s === S.TARGET) {
+    text(ctx, "Average of the density column: " + R.avg.toFixed(2) + " per tile", PX, y0 + 2, 9, pal.ink);
+    text(ctx, "× the region's area: 1,024 × 1,024 = 1,048,576 tiles", PX, y0 + 16, 9, pal.ink);
+    text(ctx, "= target: " + fmtQ(R.target) + " of " + o.name.toLowerCase(), PX, y0 + 32, 10.5, pal.accent, "left", true);
+  } else {
+    const whole = Math.max(R.total, R.target, 1) * 1.04, w = PW - 2, by = y0 + 14;
+    let x = PX;
+    ctx.fillStyle = pal.chip; ctx.fillRect(PX, by, w, 13);
+    for (const sp of R.spots) { const sw = sp.q / whole * w; ctx.fillStyle = rgb(oc); ctx.fillRect(x, by, sw, 13); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.strokeRect(x, by, sw, 13); x += sw; }
+    const tx = PX + R.target / whole * w;
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx, by - 5); ctx.lineTo(tx, by + 18); ctx.stroke();
+    text(ctx, "target " + fmtQ(R.target), tx - 4, by - 8, 8.5, pal.accent, "right", true);
+    text(ctx, takenN ? plural(takenN, "point") + " taken, " + fmtQ(R.total) + " in all: " + pct(R.total / R.target) + " of the target" : "The target is zero here: nothing is taken", PX, by + 27, 9, pal.ink);
+  }
+}
+// The cross-section of the largest spot, and at step 7 the totals with and without the correction.
+function panelProfile(ctx, P, M, pal, R) {
+  const s = P.step, oi = P.oi, o = ORES[oi], oc = pal.ores[oi], m = M.ore[oi], noisy = s === S.NOISE;
+  const big = R.spots.slice().sort((a, b) => b.q - a.q)[0];
+  text(ctx, noisy ? "A cut through the largest spot, with noise" : "A cut through the largest spot: a cone", PX, 16, 10, pal.ink, "left", true);
+  if (!big) { text(ctx, "This region's target is zero, so it has no spot of " + o.name.toLowerCase() + ".", PX, 60, 9, pal.text); return; }
+  const gx0 = PX + 4, gx1 = PX + PW - 4, gy0 = 34, gy1 = 190, span = 2 * big.r;
+  const lo = noisy ? Math.max(m.base * 1.15, -big.peak * 0.9) : -big.peak * 0.12, hi = big.peak * (noisy ? 1.4 : 1.22);
+  const gx = t => gx0 + (t + span) / (2 * span) * (gx1 - gx0), gy = v => gy1 - (clamp(v, lo, hi) - lo) / (hi - lo) * (gy1 - gy0);
+  ctx.fillStyle = pal.card; ctx.fillRect(gx0, gy0, gx1 - gx0, gy1 - gy0); ctx.strokeStyle = pal.faint; ctx.lineWidth = 0.8; ctx.strokeRect(gx0, gy0, gx1 - gx0, gy1 - gy0);
+  const N = 140, line = mode => { const a = []; for (let i = 0; i <= N; i++) { const t = -span + 2 * span * i / N; a.push([gx(t), M.valueAt(oi, R.spots, big.x + t, big.y, mode)]); } return a; };
+  const cone = line(noisy ? 3 : 0), shown = noisy ? line(2) : cone;
+  ctx.beginPath(); ctx.moveTo(shown[0][0], gy(0));                        // ore: the part above zero
+  for (const [x, v] of shown) ctx.lineTo(x, gy(Math.max(0, v)));
+  ctx.lineTo(shown[N][0], gy(0)); ctx.closePath(); ctx.fillStyle = rgb(oc, 0.55); ctx.fill();
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx0, gy(0)); ctx.lineTo(gx1, gy(0)); ctx.stroke();
+  if (noisy) {
+    ctx.setLineDash([3, 2]); ctx.strokeStyle = pal.text; ctx.lineWidth = 1; ctx.beginPath(); cone.forEach(([x, v], i) => i ? ctx.lineTo(x, gy(v)) : ctx.moveTo(x, gy(v))); ctx.stroke(); ctx.setLineDash([]);
+    if (m.base > lo) { ctx.strokeStyle = pal.faint; ctx.beginPath(); ctx.moveTo(gx0, gy(m.base)); ctx.lineTo(gx1, gy(m.base)); ctx.stroke(); text(ctx, "basement: the value far from any spot", gx(0), gy(m.base) - 6, 7.5, pal.text, "center"); }
+  }
+  ctx.strokeStyle = rgb(oc); ctx.lineWidth = 1.8; ctx.beginPath(); shown.forEach(([x, v], i) => i ? ctx.lineTo(x, gy(v)) : ctx.moveTo(x, gy(v))); ctx.stroke();
+  text(ctx, "zero: ore above, none below", gx0 + 4, gy(0) - 6, 7.5, pal.text);
+  text(ctx, "peak " + group(big.peak) + " per tile", gx(0) + 6, gy0 + 9, 8.5, pal.ink);
+  ctx.strokeStyle = pal.accent; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx(0), gy(0) + 6); ctx.lineTo(gx(big.r), gy(0) + 6); ctx.moveTo(gx(0), gy(0) + 3); ctx.lineTo(gx(0), gy(0) + 9); ctx.moveTo(gx(big.r), gy(0) + 3); ctx.lineTo(gx(big.r), gy(0) + 9); ctx.stroke();
+  text(ctx, "radius " + big.r.toFixed(1) + " tiles", gx(big.r / 2), gy(0) + 13, 8, pal.accent, "center");
+  let y = 206;
+  if (!noisy) {
+    text(ctx, "Volume of a cone = π × radius² × peak ÷ 3 = the quantity", PX, y, 8.5, pal.ink);
+    text(ctx, "so the peak = 3 × quantity ÷ (π × radius²)", PX, y + 13, 8.5, pal.ink);
+    y += 34;
+    text(ctx, "The spots of this region", PX, y, 8.5, pal.text, "left", true);
+    for (const sp of R.spots.slice(0, 8)) {
+      y += 13;
+      text(ctx, "point " + (sp.c.i + 1), PX, y, 8.5, pal.ink);
+      text(ctx, fmtQ(sp.q), PX + 92, y, 8.5, pal.ink, "right");
+      text(ctx, "radius " + sp.r.toFixed(1), PX + 168, y, 8.5, pal.ink, "right");
+      text(ctx, "peak " + group(sp.peak), PX + PW - 2, y, 8.5, pal.ink, "right");
+    }
+    return;
+  }
+  const T = M.totals(oi), ref = Math.max(T.cones, 1), rows = [["Cones alone", T.cones, pal.text], ["With noise", T.raw, pal.warn], ["With noise, and a third of its amplitude subtracted", T.fixed, pal.accent]];
+  text(ctx, "Dashed: the cone. Solid: the cone plus noise.", PX, y, 8.5, pal.text);
+  y += 20;
+  text(ctx, "All " + o.name.toLowerCase() + " of this region's spots", PX, y, 8.5, pal.text, "left", true);
+  const full = Math.max(T.cones, T.raw, T.fixed, 1) * 1.02, bw = PW - 60;
+  for (const [name, v, c] of rows) {
+    y += 15; text(ctx, name, PX, y, 8.5, pal.ink);
+    y += 12; ctx.fillStyle = pal.chip; ctx.fillRect(PX, y - 5, bw, 10); ctx.fillStyle = c; ctx.fillRect(PX, y - 5, v / full * bw, 10);
+    text(ctx, fmtQ(v) + " · " + pct(v / ref), PX + PW - 2, y, 8.5, pal.ink, "right", true);
+  }
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(PX + T.cones / full * bw, 236); ctx.lineTo(PX + T.cones / full * bw, y + 8); ctx.stroke(); ctx.setLineDash([]);
+  text(ctx, "The noise is this page's own, at Wube's three scales. One region is a small sample.", PX, y + 22, 8, pal.text);
+}
+
+// Step 9: the starting area.
+function drawStart(ctx, P, M, pal, k, inside, mini, cam) {
+  paintMap(ctx, k, cam, M, pal, { spots: sceneSpots(M, cam, ALL, true), mode: 2 });
+  clip(ctx, cam);
+  if (inside) { ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.2; ctx.setLineDash([8, 4]); ctx.strokeRect(X(cam, -S_REG / 2), Y(cam, -S_REG / 2), S_REG * cam.s, S_REG * cam.s); ctx.setLineDash([]); }
+  ring(ctx, pal, cam, START_R, mini ? "" : "Starting area for ore: 150 tiles", { dy: -8 });
+  ring(ctx, pal, cam, EXCLUDE, "", { dash: [2, 3] });
+  startMark(ctx, pal, cam, "", mini);
+  if (!mini) plateText(ctx, pal, "kept clear: 40 tiles", X(cam, 0), Y(cam, 0) + 19, { size: 8, align: "center", ink: pal.text });
+  const pts = M.startPoints(), follow = ORES[P.oi].start ? P.oi : 0;
+  for (const p of pts) { circle(ctx, X(cam, p.x), Y(cam, p.y), 1.7); ctx.fillStyle = rgb(pal.ores[p.i % S_SPAN], inside ? 1 : 0.75); ctx.fill(); if (inside) { ctx.strokeStyle = pal.faint; ctx.lineWidth = 0.6; ctx.stroke(); } }
+  for (let j = 0; j < S_SPAN; j++) {
+    const St = M.start(j);
+    if (inside && j === follow && !mini) for (const c of St.cands) if (c.state !== "taken" && c.inside) plateText(ctx, pal, c.fav.toFixed(2), X(cam, c.x), Y(cam, c.y) - 8, { size: 7, align: "center", ink: c.fav > 0 ? pal.plateInk : pal.text, cam });
+    for (const c of St.cands) if (c.state === "taken") {
+      const cx = X(cam, c.x), cy = Y(cam, c.y);
+      circle(ctx, cx, cy, 2.6); ctx.fillStyle = rgb(pal.ores[j]); ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.1; ctx.stroke();
+      if (!mini) plateText(ctx, pal, ORES[j].short + " " + fmtQ(c.got) + (inside ? " · " + c.fav.toFixed(2) : ""), cx, cy - c.r * cam.s - 9, { size: 8.5, bold: true, align: "center", cam });
+    }
+  }
+  if (!mini) {
+    legendStrip(ctx, pal, 8, 8, [...ALL.map(j => [pal.ores[j], ORES[j].short]), ...(M.lakeR > 0 ? [[pal.water, "Lake (toy)"]] : [])]);
+    if (inside) plateText(ctx, pal, "Blue lines: the starting region, 450 tiles. Numbers: favourability, for " + ORES[follow].name.toLowerCase() + "'s points and the four taken; outside the circle it is −1", cam.vx + cam.vw - 6, cam.vy + cam.vh - 10, { size: 8, align: "right" });
+  }
+  scaleBar(ctx, pal, cam, 100, mini);
+  ctx.restore();
+}
+
+// Steps 10 and 11: a strip of map east of the start, over a chart with the same distance axis.
+function drawEast(ctx, P, M, pal, k, inside, mini, cam) {
+  const s = P.step, nests = s === S.NESTS;
+  paintMap(ctx, k, cam, M, pal, { spots: sceneSpots(M, cam, ALL, true), mode: 2, nests: nests ? sceneNests(M, cam) : null, dim: nests });
+  clip(ctx, cam);
+  if (inside) {
+    ctx.strokeStyle = nests ? rgb(pal.nest, 0.7) : pal.accent; ctx.lineWidth = 1; ctx.setLineDash([5, 3]); gridLines(ctx, cam, nests ? N_REG : REG, 0); ctx.setLineDash([]);
+    if (!mini && !nests) for (let ry = -1; ry <= 0; ry++) for (let rx = -1; rx <= 3; rx++) {
+      const R = M.reg(P.oi, rx, ry);
+      plateText(ctx, pal, ORES[P.oi].short + ": target " + fmtQ(R.target) + ", " + plural(R.spots.length, "patch", "patches"), X(cam, rx * REG) + 4, Math.max(Y(cam, ry * REG), cam.vy) + (ry < 0 ? 34 : 10), { size: 8, cam });
+    }
+    if (nests) for (let ry = -2; ry <= 1; ry++) for (let rx = -1; rx <= 6; rx++) {
+      const N = M.nests(rx, ry);
+      for (const sp of N.spots) { circle(ctx, X(cam, sp.x), Y(cam, sp.y), 1.3); ctx.fillStyle = pal.ink; ctx.fill(); }
+      if (!mini) plateText(ctx, pal, plural(N.spots.length, "base"), X(cam, rx * N_REG) + 3, Math.max(Y(cam, ry * N_REG), cam.vy + 22) + 9, { size: 7.5, cam });
+    }
+  }
+  const mark = (r, label, dy) => { ring(ctx, pal, cam, r, "", {}); if (!mini) plateText(ctx, pal, label, X(cam, r) + 4, Y(cam, 0) + dy, { size: 8.5, cam }); };
+  if (nests) { mark(NEST_START, "no nests inside 150 tiles (this page's setting)", -30); mark(N_MAXD, "2,400 tiles: the intensity stops rising", -30); }
+  else { mark(START_R, "150: starting area", -44); mark(START_R + FADE, "450: ordinary patches at full density", -28); mark(FAR, "1,600: twice the density", -28); }
+  startMark(ctx, pal, cam, "Start", mini);
+  if (!mini) legendStrip(ctx, pal, 8, 8, nests ? [[pal.nest, "Enemy base"], ...ALL.map(j => [pal.ores[j].map((v, i) => Math.round(pal.ground[i] + (v - pal.ground[i]) * 0.4)), ORES[j].short])] : ALL.map(j => [pal.ores[j], ORES[j].short]));
+  scaleBar(ctx, pal, cam, 500, mini);
+  ctx.restore();
+  // the chart
+  const cy0 = cam.vh + 12, cy1 = VIEW_H - 18, yMax = nests ? 3.5 : 2.3, dMax = cam.x0 + cam.vw / cam.s;
+  const gy = v => cy1 - v / yMax * (cy1 - cy0), gx = d => X(cam, d);
+  ctx.strokeStyle = pal.faint; ctx.lineWidth = 0.8;
+  for (const v of nests ? [1, 2, 3] : [1, 2]) { ctx.beginPath(); ctx.moveTo(gx(0), gy(v)); ctx.lineTo(VIEW_W, gy(v)); ctx.stroke(); if (!mini) text(ctx, "× " + v, gx(0) - 5, gy(v), 8, pal.text, "right"); }
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx(0), cy0); ctx.lineTo(gx(0), cy1); ctx.lineTo(VIEW_W, cy1); ctx.stroke();
+  if (!mini) for (let d = 0; d <= dMax; d += 500) { ctx.beginPath(); ctx.moveTo(gx(d), cy1); ctx.lineTo(gx(d), cy1 + 3); ctx.stroke(); text(ctx, d ? group(d) : "0", gx(d), cy1 + 10, 8, pal.text, "center"); }
+  const curve = (fn, colour, dash) => { ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.setLineDash(dash || []); ctx.beginPath(); for (let d = 0; d <= dMax; d += 10) { const x = gx(d), y = gy(fn(d)); d ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.setLineDash([]); };
+  if (nests) {
+    curve(d => M.nestPerKm2(d) / 10, rgb(pal.nest)); curve(d => M.nestRadius(d) / 15, pal.ink, [5, 3]);
+    if (!mini) { text(ctx, "Bases per km²: 10 at the start, 32 from 2,400 tiles on", gx(700), gy(3.15), 8.5, rgb(pal.nest), "left", true); text(ctx, "Radius of a base (dashed): 15 tiles at the start, 45 from 2,400 tiles on", gx(1150), gy(1.25), 8.5, pal.ink, "left", true); }
+  } else {
+    curve(d => M.fade(d) * M.grow(d), pal.accent); curve(d => Math.max((1000 + d) / 2600, 1), pal.ink, [5, 3]);
+    if (!mini) { text(ctx, "Ore per area, and ore in a patch", gx(1640), gy(2) - 8, 8.5, pal.accent, "left", true); text(ctx, "Extra richness of every ore tile (dashed)", gx(1900), gy(1) + 9, 8.5, pal.ink, "left", true); }
+  }
+  if (!mini) text(ctx, "distance east of the start, in tiles", VIEW_W - 6, cy1 - 7, 8, pal.text, "right");
+}
+
+function draw(canvas, P, k, inside, mini) {
+  const pal = palette(), t0 = performance.now();
+  canvas.width = Math.round(VIEW_W * k); canvas.height = Math.round(VIEW_H * k);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  P = { ...P, oi: Math.max(0, ORES.findIndex(o => o.key === P.ore)) };
+  const M = model(P), cam = camera(P.step, mini);
+  if (P.step === S.REGIONS) drawRegions(ctx, P, M, pal, k, inside, mini, cam);
+  else if (P.step <= S.TURNS) drawRegion(ctx, P, M, pal, k, inside, mini, cam);
+  else if (P.step === S.START) drawStart(ctx, P, M, pal, k, inside, mini, cam);
+  else drawEast(ctx, P, M, pal, k, inside, mini, cam);
+  return { M, P, cam, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: the numbers so far, a legend, and the inside in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, t, cls) { const e = document.createElement(tag); if (t != null) e.textContent = t; if (cls) e.className = cls; return e; }
+function fact(name, value) { const li = el("li"); li.append(el("b", name + ": "), value); return li; }
+function legendItem(kind, label, colour) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = rgb(pal.ground); ctx.fillRect(0, 0, 44, 44);
+  if (kind === "fill") { ctx.fillStyle = colour; ctx.fillRect(0, 0, 44, 44); }
+  else if (kind === "blob") { ctx.fillStyle = colour; ctx.beginPath(); ctx.ellipse(22, 22, 17, 13, 0.4, 0, TAU); ctx.fill(); }
+  else if (kind === "dot") { ctx.fillStyle = colour; circle(ctx, 22, 22, 6); ctx.fill(); }
+  else if (kind === "taken") { ctx.fillStyle = colour; circle(ctx, 22, 22, 9); ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 3; ctx.stroke(); }
+  else if (kind === "circle") { ctx.fillStyle = colour; ctx.globalAlpha = 0.25; circle(ctx, 22, 22, 15); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = colour; ctx.lineWidth = 3; ctx.stroke(); }
+  else if (kind === "ring") { ctx.strokeStyle = pal.ink; ctx.lineWidth = 3; ctx.setLineDash([8, 5]); circle(ctx, 22, 22, 15); ctx.stroke(); }
+  else if (kind === "grid") { ctx.strokeStyle = colour; ctx.lineWidth = 4; ctx.strokeRect(6, 6, 32, 32); }
+  li.append(cv, el("span", label));
+  return li;
+}
+
+function renderSide(V) {
+  const { M, P } = V, box = $("side"), s = state.step, inside = state.inside, pal = palette(), oi = P.oi, o = ORES[oi], R = M.reg(oi, RX, RY), oc = rgb(pal.ores[oi]);
+  box.textContent = "";
+  box.append(el("h3", s <= S.TURNS ? "Region " + RX + ", " + RY + " so far" : "This map"));
+  const facts = el("ul", null, "facts");
+  if (s <= S.TURNS) {
+    facts.append(fact("Region", "1,024 × 1,024 tiles, " + group(RX * REG) + " tiles east of the start"));
+    if (s >= S.CANDS) facts.append(fact("Candidate points", LIST + ", of which " + o.cand + " for " + o.name.toLowerCase()));
+    if (s >= S.TARGET && s < S.TURNS) facts.append(fact("Target", fmtQ(R.target) + " of " + o.name.toLowerCase()));
+    if (s >= S.PICK && s < S.TURNS) facts.append(fact("Taken", plural(R.spots.length, "point") + ", " + fmtQ(R.total)));
+    if (s === S.TURNS) for (const j of ALL) { const Rj = M.reg(j, RX, RY); facts.append(fact(ORES[j].name, plural(Rj.spots.length, "patch", "patches") + ", " + fmtQ(Rj.total) + " for a target of " + fmtQ(Rj.target))); }
+  } else if (s === S.START) {
+    for (let j = 0; j < S_SPAN; j++) { const St = M.start(j); facts.append(fact(ORES[j].name, plural(St.spots.length, "starting patch", "starting patches") + ", " + fmtQ(St.total))); }
+    facts.append(fact("Crude oil, uranium", "none in the starting area"));
+  } else if (s === S.DISTANCE) {
+    facts.append(fact("Ore per area", "×1 at 450 tiles, ×2 from 1,600 tiles on"), fact("Patches per km²", (o.spots * M.f).toFixed(2) + " for " + o.name.toLowerCase() + ", at any distance"),
+      fact("Richness of a tile", "×1 up to 1,600 tiles, ×2 at 4,200, no limit"));
+  } else {
+    facts.append(fact("Regions", "512 × 512 tiles, 100 candidate points each"), fact("Radius of a base", "15 to 44.5 tiles"), fact("Bases per km²", "10 to 32"), fact("Intensity", "distance ÷ 325, up to 2,400 tiles"));
+  }
+  box.append(facts);
+
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  if (s === S.REGIONS) lg.append(legendItem("grid", "A region for ore", pal.accent));
+  else if (s === S.CANDS) lg.append(legendItem("dot", "Candidate point", pal.ink), legendItem("dot", "Closer than 45 tiles", pal.warn));
+  else if (s <= S.PICK) {
+    lg.append(legendItem("circle", "A patch that could be", oc), legendItem("dot", "Other resources' points", pal.faint));
+    if (s === S.PICK) lg.append(legendItem("taken", "Taken", oc));
+  } else if (s <= S.NOISE) lg.append(legendItem("blob", o.name + ", darker is more", oc), legendItem("ring", "The cone's radius"));
+  else {
+    if (s === S.NESTS) lg.append(legendItem("blob", "Enemy base", rgb(pal.nest)));
+    for (const j of ALL) lg.append(legendItem("blob", ORES[j].name, rgb(pal.ores[j])));
+    if (s === S.TURNS) lg.append(legendItem("taken", "Point taken", pal.faint));
+    if (s === S.START) { lg.append(legendItem("ring", "150 and 40 tiles")); if (M.lakeR > 0) lg.append(legendItem("fill", "Lake (toy)", rgb(pal.water))); }
+  }
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  if (!inside) { box.append(el("p", "Tick “Show the inside” to see the lists, the numbers at each point and the arithmetic behind this step.")); return; }
+  const p = t => box.append(el("p", t, "num"));
+  if (s === S.REGIONS) {
+    p("Three grids, one for each spot noise: regions of 1,024 tiles for ordinary patches, one region of 450 tiles around the start for the starting patches, and regions of 512 tiles for enemy bases. The sizes are Wube's.");
+    p("Where the grids lie is not in the published data: on this page the start sits on a corner of the ore regions and in the middle of the starting region.");
+  } else if (s === S.CANDS) {
+    const pts = M.points(RX, RY), close = pts.filter(q => q.close).length, tries = pts.reduce((a, q) => a + q.tries, 0);
+    p("The numbers give the order of the list. The circles are 45.25 tiles across, the suggested spacing (32 × √2): where two overlap, the points are closer than suggested.");
+    p(LIST + " points took " + tries + " tries: a point too close to an earlier one is drawn again, up to 16 times. " + (close ? plural(close, "point") + " stayed too close." : "None stayed too close.") + " The retry rule is this page's own.");
+  } else if (s === S.QUANTITY) {
+    const c = R.cands[0];
+    p("Point " + (c.i + 1) + " lies " + group(c.d) + " tiles from the start. Density there: " + o.density + " × the frequency × the size × a factor of the distance = " + c.dens.toFixed(2) + " per tile.");
+    p("Usual amount: 1,000,000 ÷ " + o.spots + " patches per km² ÷ the frequency × the density = " + fmtQ(M.ore[oi].qBase(c.d)) + ". Random factor " + c.factor.toFixed(2) + ", so the quantity is " + fmtQ(c.q) + " and the radius " + c.r.toFixed(1) + " tiles.");
+  } else if (s === S.TARGET) {
+    p("Average density " + R.avg.toFixed(2) + " × 1,048,576 tiles = " + fmtQ(R.target) + ". The density is sampled at the candidate points only, never over the whole region.");
+    p("At frequency " + state.freq + "% and size " + state.size + "%, the density is " + (M.f * M.z).toFixed(2) + " times the default, and a patch's usual amount " + M.z.toFixed(2) + " times.");
+  } else if (s === S.PICK) {
+    p(R.spots.length ? "Running total: " + R.spots.map(sp => "point " + (sp.c.i + 1) + " → " + fmtQ(sp.c.cum)).join(", ") + ". The target of " + fmtQ(R.target) + " is reached, so the other " + (o.cand - R.spots.length) + " stay empty." : "The target is zero, so no point is taken.");
+    p("A soft target (Wube's setting for ordinary patches) keeps the last patch whole: this region ends at " + (R.target ? pct(R.total / R.target) : "0%") + " of its target.");
+  } else if (s === S.CONES) {
+    p(R.spots.map(sp => "Point " + (sp.c.i + 1) + ": " + fmtQ(sp.q) + " in a radius of " + sp.r.toFixed(1) + " tiles gives a peak of " + group(sp.peak) + " on the centre tile.").join(" ") || "No spots in this region.");
+    p("The rings mark a quarter, a half and three quarters of the radius: the height falls in a straight line.");
+  } else if (s === S.NOISE) {
+    const T = M.totals(oi);
+    p("The blue halo shows the value below zero: the cone goes on falling outside its radius until it meets a constant “basement”, here " + group(M.ore[oi].base) + ". Close to the edge, a little noise is enough to lift the value above zero.");
+    p("Totals for this region: cones " + fmtQ(T.cones) + "; with noise " + fmtQ(T.raw) + " (" + pct(T.raw / Math.max(1, T.cones)) + "); with noise and the correction " + fmtQ(T.fixed) + " (" + pct(T.fixed / Math.max(1, T.cones)) + "). Amplitude: " + state.rough + "% of one eighth of a typical peak.");
+    p("One region is a small sample. Over 60 seeds at the default settings, this page's noise adds about 4% and the correction takes off about 12%. Factorio's own noise is different, and so is the balance.");
+  } else if (s === S.TURNS) {
+    p("Point n goes to resource (n − 1) mod 6: iron, copper, coal, stone, crude oil, uranium. Iron and copper look at 22 of their points, the others at 21 (Wube's numbers).");
+    p("The patches outside the square belong to the neighbouring regions, each with a list of its own.");
+  } else if (s === S.START) {
+    const follow = ORES[oi].start ? oi : 0, St = M.start(follow), m = M.ore[follow], n = St.cands.filter(c => c.inside).length;
+    p(ORES[follow].name + ": a fixed amount of " + fmtQ(m.sAmount) + " (20,000 × density × (frequency + 1) × size). " + n + " of its 32 candidate points lie inside 150 tiles, so the target is " + fmtQ(St.target) + ".");
+    p("Favourability: 2 if the point is inside 150 tiles, outside 40 and on dry land, else 0; minus the distance ÷ 150. One spot would hold " + fmtQ(m.sQ) + ", twice the fixed amount, so the first is cut to the target: " + St.spots.map(sp => fmtQ(sp.q)).join(" + ") + ".");
+  } else if (s === S.DISTANCE) {
+    p("Density factor: (distance − 150) ÷ 300, between 0 and 1, times 1 + (distance − 300) ÷ 1,300, between 1 and 2. Richness factor: (1,000 + distance) ÷ 2,600, at least 1.");
+    p("The labels give each region's target and patches for " + o.name.toLowerCase() + ". The radius stops at 32 tiles, so far out a patch gets deeper instead of wider.");
+  } else {
+    p("Each black dot is a candidate point that was taken. A base's quantity is π ÷ 90 × radius³, so its cone peaks at radius ÷ 30; 0.3 is subtracted, and noise is added that grows with the distance.");
+    p("The game then places each spawner and worm with a chance that follows this value. The enemies' starting area is a setting; 150 tiles is this page's choice.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce maps)
+// ---------------------------------------------------------------------------
+const RANGES = { freq: [50, 300], size: [50, 300], rough: [0, 200], lake: [0, 200] };
+const STEP_OF = { freq: 25, size: 25, rough: 10, lake: 10 };
+const CHOICES = { ore: ORES.map(o => o.key) };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) state[k] = clamp(Math.round(num(k, RANGES[k][0], RANGES[k][1]) / STEP_OF[k]) * STEP_OF[k], RANGES[k][0], RANGES[k][1]);
+  for (const k in CHOICES) state[k] = CHOICES[k].includes(q.get(k)) ? q.get(k) : DEFAULTS[k];
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, ore: state.ore, freq: state.freq, size: state.size, rough: state.rough, lake: state.lake, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  () => "Each square is a region of 1,024 tiles, settled on its own.",
+  () => LIST + " points in this region, each about 45 tiles from the others where it can be.",
+  V => ORES[V.P.oi].name + ": " + ORES[V.P.oi].cand + " of the points, each with a quantity and a radius.",
+  V => { const R = V.M.reg(V.P.oi, RX, RY); return "Average density " + R.avg.toFixed(1) + " × 1,048,576 tiles = " + fmtQ(R.target) + "."; },
+  V => { const R = V.M.reg(V.P.oi, RX, RY); return plural(R.spots.length, "point") + " taken: " + fmtQ(R.total) + " for a target of " + fmtQ(R.target) + "."; },
+  () => "Height is ore per tile, so the cone's volume is the patch's quantity.",
+  V => { const T = V.M.totals(V.P.oi); return T.cones ? "Noise alone gives " + pct(T.raw / T.cones) + " of the cones' ore; with the correction, " + pct(T.fixed / T.cones) + "." : "No spot in this region to roughen."; },
+  () => "Point 1 goes to iron, 2 to copper, and so on through six resources.",
+  V => { const n = [0, 1, 2, 3].reduce((a, j) => a + V.M.start(j).spots.length, 0); return n === 4 ? "One patch each of iron, copper, coal and stone, near the start." : n + " starting patches of iron, copper, coal and stone."; },
+  () => "Twice the ore per area from 1,600 tiles on, in bigger patches.",
+  () => "Bases grow from 15 to about 45 tiles, and from 10 to 32 per km².",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["inside", "seed"], ["ore", "inside"], ["size", "inside"], ["freq", "inside"], ["ore", "inside"], ["rough", "inside"], ["freq", "inside"], ["lake", "inside"], ["size", "inside"], ["inside", "seed"]];
+const CREDIT = ["Friday Facts #258", "TOGoS"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout(V) {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step](V));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed }, 0.5, false, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const V = draw(view, state, 2, state.inside, false), { M, P } = V;
+  renderSide(V);
+  const s = state.step, o = ORES[P.oi], R = M.reg(P.oi, RX, RY);
+  const [, title, body] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = body;
+  const parts = [], bits = [];
+  let budget = "";
+  if (s === S.REGIONS) { parts.push("a grid of square regions of 1,024 tiles around the start, with the region east of the start marked"); budget = "Regions of 1,024 × 1,024 tiles"; }
+  else if (s <= S.TURNS) {
+    budget = "Region " + RX + ", " + RY + " · 1,024 × 1,024 tiles";
+    parts.push("one region of 1,024 tiles with " + LIST + " candidate points");
+    if (s >= S.QUANTITY && s < S.TURNS) { parts.push(o.cand + " of them belong to " + o.name.toLowerCase()); budget += " · " + o.name; }
+    if (s >= S.TARGET && s < S.TURNS) { parts.push("target " + fmtQ(R.target)); bits.push("target " + fmtQ(R.target)); }
+    if (s >= S.PICK && s < S.TURNS) { parts.push(plural(R.spots.length, "point") + " taken, holding " + fmtQ(R.total)); bits.push(plural(R.spots.length, "patch", "patches") + ", " + fmtQ(R.total)); }
+    if (s === S.NOISE) { const T = M.totals(P.oi); parts.push("with noise the patches hold " + fmtQ(T.fixed)); }
+    if (s === S.TURNS) { const n = ALL.map(j => M.reg(j, RX, RY).spots.length); parts.push("patches taken: " + ALL.map(j => n[j] + " " + ORES[j].name.toLowerCase()).join(", ")); bits.push(plural(n.reduce((a, b) => a + b, 0), "patch", "patches") + " of six resources"); }
+  } else if (s === S.START) {
+    budget = "The starting area · 150 tiles around the start";
+    parts.push("the starting area with " + [0, 1, 2, 3].map(j => plural(M.start(j).spots.length, "patch", "patches") + " of " + ORES[j].name.toLowerCase() + " holding " + fmtQ(M.start(j).total)).join(", "));
+    bits.push(plural([0, 1, 2, 3].reduce((a, j) => a + M.start(j).spots.length, 0), "starting patch", "starting patches"));
+  } else {
+    budget = "From the start to 3,300 tiles east of it";
+    const spots = sceneSpots(M, V.cam, ALL, false).filter(sp => sp.x > V.cam.x0 && sp.x < V.cam.x0 + V.cam.vw / V.cam.s && sp.y > V.cam.y0 && sp.y < V.cam.y0 + V.cam.vh / V.cam.s);
+    const near = spots.filter(sp => Math.hypot(sp.x, sp.y) < 1200), far = spots.filter(sp => Math.hypot(sp.x, sp.y) >= 1800), mean = a => a.length ? a.reduce((t, sp) => t + sp.q, 0) / a.length : 0;
+    parts.push("a strip of map from the start to 3,300 tiles east of it with " + spots.length + " ore patches; within 1,200 tiles a patch holds " + fmtQ(mean(near)) + " on average, beyond 1,800 tiles " + fmtQ(mean(far)));
+    bits.push(spots.length + " patches", "average patch " + fmtQ(mean(near)) + " near, " + fmtQ(mean(far)) + " far");
+    if (s === S.NESTS) { const n = sceneNests(M, V.cam).length; parts.push(n + " enemy bases, more and larger further east"); bits.push(n + " enemy bases"); }
+  }
+  view.setAttribute("aria-label", "Map of ore patches, step " + (s + 1) + ": " + title + ", seed " + state.seed + ". " + parts.join("; ") + (state.inside ? ". The lists and numbers behind the step are shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  for (const k in RANGES) { $(k).value = state[k]; $(k + "Out").textContent = state[k] + "%"; }
+  for (const k in CHOICES) $(k).value = state[k];
+  $("inside").checked = state.inside;
+  $("budget").textContent = budget;
+  bits.push("drawn in " + (V.ms < 10 ? V.ms.toFixed(1) : Math.round(V.ms)) + " ms");
+  $("summary").textContent = bits.join(" · ");
+  syncLayout(V);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: state.step + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["anvil", "belt", "boiler", "chest", "drill", "ember", "furnace", "gear", "ingot", "lathe", "magnet", "nauvis", "ore", "piston", "quarry", "rail", "smelter", "turbine", "valve", "wagon"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id in CHOICES) $(id).addEventListener("change", e => { state[id] = e.target.value; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

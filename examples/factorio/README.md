@@ -58,6 +58,14 @@ The steps in the order the game runs them, for Nauvis in version 2.1, unless a r
 | 16 | Enemy nests also come from spot noise, in regions 512 tiles wide. An intensity grows with the distance from the start, up to 2,400 tiles (75 chunks): a base's radius grows from 15 to about 45 tiles, and the number of bases from about 10 to about 32 per square kilometre. The frequency slider multiplies the number of bases and the size slider their area; since 0.17 the two are independent. There are no nests inside the enemies' starting area, whose size the player sets. Worms come in four sizes, and each larger size needs more distance before it can appear | [Dungeons: enemy budgets](../../specific/dungeons/README.md) | Official data, Developer, Wiki | [base noise-expressions.lua](https://github.com/wube/factorio-data/blob/master/base/prototypes/noise-expressions.lua), [TOGoS, Friday Facts #282](https://factorio.com/blog/post/fff-282), [Factorio Wiki, Map generator: Enemy](https://wiki.factorio.com/Map_generator#Enemy), [Factorio Wiki, Enemies: Worms](https://wiki.factorio.com/Enemies#Worms) |
 | 17 | During play, groups of enemies leave to build new nests. In 2.1 a group grows with the evolution factor and with the map's base size setting, so that new nests look like those of the map generator: since 2.1.13, at most 10 units early in the game, rising to 80. Expansions now aim at open areas and areas the player has cleared, instead of thickening the nests in areas the player has only explored | [Dungeons: enemy budgets](../../specific/dungeons/README.md) | Developer | [Klonan, Friday Facts #445](https://factorio.com/blog/post/fff-445) |
 
+The demo below builds Factorio's ore patches step by step from Wube's data and Friday Facts: the regions, the candidate points and their quantities, the target, the cones and their noise, the resources taking turns, the starting area, and patches that grow with distance, with enemy nests as the last step.
+
+<div class="demo" data-demo="factorio-ores" data-step="10" data-steps="1-11" markdown>
+
+[Interactive demo: ore patches from spot noise, steps 1 to 11](../../demos/factorio-ores.html#step=10&steps=1-11)
+
+</div>
+
 The [demo of a world from one function](../../demos/terrain-pipeline.html) shows phase one's idea, a value for every position from its coordinates alone, on side-view terrain, and the [points and cells demo](../../demos/sampling-and-voronoi.html) shows random points and Voronoi cells, the ideas behind spot noise's candidate points and Vulcanus's territories.
 
 ### The planets of Space Age

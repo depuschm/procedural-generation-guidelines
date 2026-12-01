@@ -170,6 +170,9 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [Quests that grow from a reason](demos/quest-generator.html) | Start from what a character needs, expand it into actions and sub-quests by rules, and read the quest out |
 | [Three storytellers, one colony](demos/rimworld-storyteller.html) | Watch three storytellers pace raids over the same colony, from threat points that grow with its wealth |
 | [A director that paces the horde](demos/l4d-director.html) | Watch Left 4 Dead's Director cycle through build-up, peak, fade and relax for a strong and a struggling toy team |
+| [Ore patches from spot noise](demos/factorio-ores.html) | Watch Factorio's ore patches fill each region up to its target, take turns between resources and grow with the distance from the start |
+| [A market of agents](demos/economy-agents.html) | Watch prices emerge from agents that trade by their beliefs, go bankrupt and change roles, and see which random economies a filter keeps |
+| [The story of a run, from its record](demos/run-chronicle.html) | Follow one toy run from its chronicle of events to a morgue file, a highlight, a retelling and an enemy who remembers |
 | [Levels by search: one winner, or the best of every kind](demos/map-elites.html) | Evolve a small level, watch the search settle on one kind, then fill a map of different good levels with MAP-Elites |
 | [New names from old ones](demos/markov-names.html) | Count which letter follows which in a list of place names, then make new names letter by letter |
 | [New board games, judged by playing themselves](demos/board-games.html) | Write a game as a tree of rules, let it play itself many times, score it, and evolve better games, then play the best one |

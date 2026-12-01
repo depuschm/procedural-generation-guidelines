@@ -48,6 +48,14 @@ The cells make a graph for gameplay. Amit Patel started mapgen2, the generator b
 
 Infinite worlds need point sets that can be built one region at a time. Bridson's algorithm grows outward from earlier points, so a region's points depend on everything generated before them. A jittered grid takes each cell's point from a hash of the cell's coordinates, so any point can be found without building the whole set ([Boris the Brave, Fractal Jittered Voronoi Partitions](https://www.boristhebrave.com/2026/08/29/fractal-jittered-voronoi-partitions/), [`SEED-5`](randomness.md#SEED-5)). Minecraft places structures on such a grid of chunks ([Minecraft Wiki, Structure set](https://minecraft.wiki/w/Structure_set)). Recursive Wang tiles regenerate any part of an infinite blue-noise set deterministically, with a density that can vary ([Kopf et al., Recursive Wang Tiles](https://johanneskopf.de/publications/blue_noise/)).
 
+Factorio places its ore patches region by region with spot noise: candidate points from the seed in each square region, taken in order of favourability until the region's target amount is reached, so that any region can be generated on its own ([TOGoS, Friday Facts #258](https://factorio.com/blog/post/fff-258)).
+
+<div class="demo" data-demo="factorio-ores" data-step="5" data-steps="1-5" markdown>
+
+[Interactive demo: ore patches from spot noise, steps 1 to 5](../demos/factorio-ores.html#step=5&steps=1-5)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
