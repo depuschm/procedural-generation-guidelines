@@ -61,6 +61,10 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Factorio](factorio/README.md) (construction and management simulation, real-time strategy): an endless map of tiles from noise expressions of position and seed that mods can replace, a predictable start, and ore, enemies and landforms that grow with the distance from it.
 - [Townscaper](townscaper/README.md) (city-building game): blocks that the player places on an irregular, endless grid of quads, turned into houses, arches and stairs by Wave Function Collapse, which picks hand-made pieces from the corners that are filled, with no randomness, at every click.
 
+### Action-adventure
+
+- [Middle-earth: Shadow of Mordor](shadow-of-mordor/README.md) (action-adventure): the Nemesis system, an army of generated orc captains with names, traits, strengths and weaknesses, which promotes the orc who kills the player, brings captains back with scars, and lets each one remember the last meeting; and what Shadow of War added.
+
 ### Immersive sims
 
 - [Shadows of Doubt](shadows-of-doubt/README.md) (immersive sim, first-person detective stealth game): a city of blocks and buildings with every interior furnished, citizens with homes, jobs, routines and memories, and murders simulated among them, whose clues are what the simulation leaves.
