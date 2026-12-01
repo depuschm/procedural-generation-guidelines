@@ -117,6 +117,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Borderlands](examples/borderlands/README.md) | Guns built from weighted parts by manufacturer, rarity and level, with names from their parts |
 |  | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
 |  | [Cube World](examples/cube-world/README.md) | Voxel worlds of regions and zones, from the developer's posts and reverse engineering |
+| Online role-playing games | [Ultima Online](examples/ultima-online/README.md) | An ecology of creatures spawned from surplus resources, the economy of sources and drains that replaced it, and loot from budgets |
 | Shooters | [Deep Rock Galactic](examples/deep-rock-galactic/README.md) | Caves carved from hand-made room templates and roughened by noise, with enemy pools and waves per mission |
 |  | [Left 4 Dead](examples/left-4-dead/README.md) | Hand-made maps and an AI Director that paces the Infected and places items during play from the Survivors' intensity |
 | Sandbox and survival | [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |
@@ -175,6 +176,7 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [The story of a run, from its record](demos/run-chronicle.html) | Follow one toy run from its chronicle of events to a morgue file, a highlight, a retelling and an enemy who remembers |
 | [Rooms for every address](demos/address-rooms.html) | Watch an apartment's rooms placed one by one on a hand-drawn floor plan, each in the best free spot, then doors and air ducts |
 | [An act's map from six walks](demos/spire-map.html) | Walk six paths up a grid, then deal room types from a shuffled list under Slay the Spire's placement rules |
+| [Centuries of history in a few seconds](demos/df-history.html) | Watch a toy world's civilizations, figures and wars simulated year by year, then read the record back as legends |
 | [Levels by search: one winner, or the best of every kind](demos/map-elites.html) | Evolve a small level, watch the search settle on one kind, then fill a map of different good levels with MAP-Elites |
 | [New names from old ones](demos/markov-names.html) | Count which letter follows which in a list of place names, then make new names letter by letter |
 | [New board games, judged by playing themselves](demos/board-games.html) | Write a game as a tree of rules, let it play itself many times, score it, and evolve better games, then play the best one |

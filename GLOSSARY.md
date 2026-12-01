@@ -22,6 +22,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | D2R | Diablo II: Resurrected: the 2021 remaster of Diablo II, whose data files describe its levels and loot | [Diablo](examples/diablo/README.md) |
 | DCSS | Dungeon Crawl Stone Soup: the community continuation of Linley's Dungeon Crawl | [Dungeon Crawl Stone Soup](examples/dungeon-crawl-stone-soup/README.md) |
 | DICE | The D.I.C.E. Summit: the yearly conference of the Academy of Interactive Arts and Sciences in Las Vegas, held since 2002, with talks on game design and the games industry | [Derived content](specific/derived-content/README.md) |
+| E3 | Electronic Entertainment Expo: the yearly trade show in Los Angeles where game companies showed upcoming games, held until 2021 | [Ultima Online](examples/ultima-online/README.md) |
 | EBU | European Broadcasting Union, whose R 128 recommendation sets how loud broadcast audio should be | [Sound and music](specific/sound-and-music/README.md) |
 | ECAI | European Conference on Artificial Intelligence | [Game rules and whole games](specific/game-design/README.md) |
 | FABRIK | Forward And Backward Reaching Inverse Kinematics: an iterative method that moves each joint along a line towards the target, then back towards the base | [Procedural animation](specific/animation/README.md) |
@@ -64,6 +65,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | RNG | Random number generator | [Randomness and seeds](general/randomness.md) |
 | RPG | Role-playing game: a game in which the player develops a character or party, often through levels, skills and equipment | [Examples](examples/README.md) |
 | SGDL | Strategy Game Description Language: a language for writing the rules of strategy games so that they can be generated | [Game rules and whole games](specific/game-design/README.md) |
+| SWG | Star Wars Galaxies: Sony Online Entertainment's online role-playing game of 2003, designed by Raph Koster after Ultima Online | [Ultima Online](examples/ultima-online/README.md) |
 | SIGGRAPH | The yearly ACM conference on computer graphics and interactive techniques | [Noise](general/noise.md) |
 | SIMD | Single instruction, multiple data: processor instructions that apply one operation to several values at once | [Noise](general/noise.md) |
 | SSE | Streaming SIMD Extensions: x86 processor instructions for floating-point maths, which round differently from the older x87 unit | [Randomness and seeds](general/randomness.md) |

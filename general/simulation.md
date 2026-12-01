@@ -42,6 +42,12 @@ A simulation-based generator starts from a rough state, such as a heightmap made
 
 **History.** Dwarf Fortress simulates history as what Adams calls a giant zero-player strategy game, with loose turns, weak AI and thousands of agents, and the history is the log of that game. Finding its interesting moments takes post-processing, and if the dynamics are too thin the history is dull ([Adams, Q&A (2019)](https://www.gamedeveloper.com/design/q-a-dissecting-the-development-of-i-dwarf-fortress-i-with-creator-tarn-adams)). Caves of Qud generates the histories of five rulers per world the other way round, events first and causes afterwards. Its authors point out that Dwarf Fortress has to simulate, because players can stop its history at any moment and start playing in that present, while Qud's players only ever meet history as accounts, in texts and on artifacts ([Grinblat and Bucklew](https://pcgworkshop.com/archive/grinblat2017subverting.pdf)).
 
+<div class="demo" data-demo="df-history" data-step="8" data-steps="3-10" markdown>
+
+[Interactive demo: centuries of history in a few seconds, steps 3 to 10](../demos/df-history.html#step=8&steps=3-10)
+
+</div>
+
 **Simulating or faking it.** Johansen's erosion filter shows the alternative to simulation. Simulating countless drops is slow and doesn't suit generation in chunks, so the filter is a kind of noise that draws branching gullies and ridges along the slope of any height function while every point is still computed on its own. It is fast, runs on the GPU and is trivial to generate in chunks, but a gully sometimes stops halfway down a mountain instead of running to the lowest point ([Johansen, Fast and Gorgeous Erosion Filter](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html)). Falling-sand games such as Noita take a third path: they run a simulation during play, as a cellular automaton ([cellular automata](cellular-automata.md)).
 
 ## Techniques
@@ -107,6 +113,7 @@ A simulation-based generator starts from a rough state, such as a heightmap made
 | Floraform (Nervous System, 2015) | Grows jewellery and 3D-printed sculptures by differential growth, with contact with the body as a constraint | [Nervous System, Floraform](https://n-e-r-v-o-u-s.com/blog/?p=6721) |
 | [RimWorld](../examples/rimworld/README.md) | World generation follows history: continents, then rivers, then an ancient society "shallowly simulated" to lay ancient roads, then today's settlements and roads (Developer, Alpha 17) | [Ludeon, Alpha 17 notes](https://ludeon.com/blog/2017/05/alpha-17-on-the-road-released/) |
 | [Shadows of Doubt](../examples/shadows-of-doubt/README.md) | Simulates the city for a while before the player arrives; citizens plan their routines before each day, and what they see becomes memories that start almost exact and grow vague until they are lost | [Jefferies, DevBlog 8](https://colepowered.com/shadows-of-doubt-devblog-8-simulating-a-city/), [Jefferies, DevBlog 10](https://colepowered.com/shadows-of-doubt-devblog-10-gameplay-loop/) |
+| [Ultima Online](../examples/ultima-online/README.md) | In alpha, creatures spawned from surplus resources and acted on their needs for food and shelter; the simulation was cut during beta for the processor cost of its searches and path-finding, and Koster later suggested simulating areas without players at a lower level of detail | [Koster, part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/), [Koster, part 3](https://www.raphkoster.com/2006/06/05/uos-resource-system-part-3/) |
 
 ## Tutorials and further reading
 

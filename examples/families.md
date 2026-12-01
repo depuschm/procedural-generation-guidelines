@@ -42,6 +42,10 @@ flowchart LR
     g_borderlands_3["Borderlands 3<br/>2019"]
     g_borderlands_4["Borderlands 4<br/>2025"]
   end
+  subgraph f_ultima_online ["Ultima Online's family"]
+    g_ultima_online["Ultima Online<br/>1997"]
+    g_star_wars_galaxies["Star Wars Galaxies<br/>2003"]
+  end
   subgraph f_dwarf_fortress ["Dwarf Fortress's family"]
     g_dwarf_fortress["Dwarf Fortress<br/>2006"]
     g_rimworld["RimWorld<br/>2013"]
@@ -71,6 +75,7 @@ flowchart LR
   g_frontier_elite_2 -->|sequel| g_frontier_first_encounters
   g_angband -->|influence| g_diablo
   g_nethack -->|influence| g_linley_crawl
+  g_ultima_online -->|influence| g_star_wars_galaxies
   g_elite -->|clone| g_oolite
   g_linley_crawl -->|fork| g_dcss
   g_diablo -->|influence| g_borderlands
@@ -93,7 +98,7 @@ flowchart LR
   g_left_4_dead -->|spiritual successor| g_back_4_blood
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online page
 ```
 
 <!-- /lineage-tree -->
@@ -107,6 +112,7 @@ flowchart LR
 | Rogue's family | 14 | 1980 to 2020 | [Rogue's descendants](rogue/README.md#rogues-descendants) |
 | Elite's family | 5 | 1984 to 2014 | [Elite's family](elite/README.md#elites-family) |
 | Diablo's family | 5 | 1996 to 2025 | [Diablo's family](diablo/README.md#diablos-family) |
+| Ultima Online's family | 2 | 1997 to 2003 | [Family](ultima-online/README.md#family) |
 | Dwarf Fortress's family | 2 | 2006 to 2013 | [Dwarf Fortress's family](dwarf-fortress/README.md#dwarf-fortresss-family) |
 | Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |
 | Spelunky's family | 4 | 2008 to 2017 | [Spelunky's family](spelunky/README.md#spelunkys-family) |

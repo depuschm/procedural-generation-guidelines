@@ -47,6 +47,14 @@ The steps of world generation, as Tarn Adams described them in 2019 (version 0.4
 | 10 | History starts: civilizations and caves are placed. From then on, in Adams' words, a large strategy game plays itself, with loose turns, simple AI and thousands of agents, and history is the record of it. In version 0.40 it advanced a week at a time; farms followed a yearly cycle with real food amounts, every object made was tracked and traded, and rulers' personalities decided whether to go to war | [Taxonomy](../../general/taxonomy.md#how-a-generator-behaves-seven-axes) | Developer | [Adams, Q&A (2019)](https://www.gamedeveloper.com/design/q-a-dissecting-the-development-of-i-dwarf-fortress-i-with-creator-tarn-adams), [Polygon, Creating history is hard](https://www.polygon.com/2014/7/23/5926447/dwarf-fortress-will-crush-your-cpu-because-creating-history-is-hard/) |
 | 11 | History stops at the chosen year, or earlier when the player stops it, and the world is saved. During play, history goes on much more slowly. Legends mode shows the maps, the histories of civilizations and every character who has lived in the world, and can export them as XML | [Taxonomy](../../general/taxonomy.md#what-is-generated-the-six-layers) | Wiki | [Dwarf Fortress Wiki, World generation](https://dwarffortresswiki.org/index.php/World_generation), [Legends](https://dwarffortresswiki.org/index.php/Legends) |
 
+The demo below runs steps 10 and 11 on a toy world of its own: civilizations placed, a year as one loose turn, sites founded, figures born, ruling and dying, trade, wars and sieges, the record of every event, history stopped at a chosen year, and a Legends-style view that reads the record back. Its rules and numbers are its own; only the method comes from Adams and the wiki.
+
+<div class="demo" data-demo="df-history" data-step="10" data-steps="1-11" markdown>
+
+[Interactive demo: centuries of history in a few seconds, steps 1 to 11](../../demos/df-history.html#step=10&steps=1-11)
+
+</div>
+
 ### Seeds and rejections
 
 | Question | Answer (53.17 unless stated) | Evidence | Source |

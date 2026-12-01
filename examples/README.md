@@ -34,6 +34,10 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Realm of the Mad God](realm-of-the-mad-god/README.md) (MMORPG, bullet hell, roguelike): island maps from Voronoi polygons, and the line of map generators that followed them.
 - [Cube World](cube-world/README.md) (action RPG): voxel worlds of regions and zones, pieced together from the developer's posts and reverse engineering, with what isn't documented.
 
+### Online role-playing games
+
+- [Ultima Online](ultima-online/README.md) (MMORPG): an early generated ecology, in which creatures were spawned from surplus resources and hunted by their needs, the economy of sources and drains that replaced it, and loot from budgets, in a hand-made world shared by thousands of players.
+
 ### Shooters
 
 - [Deep Rock Galactic](deep-rock-galactic/README.md) (cooperative first-person shooter): caves carved from hand-made room templates of spheres and planes, roughened by each biome's noise, in destructible terrain, with enemy pools chosen per mission and waves on timers.
