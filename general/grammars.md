@@ -79,6 +79,10 @@ Text grammars expand symbols into words. In Tracery, a grammar maps each symbol 
 - `6` `GRAM-8` **Randomise the rules, not only their interpretation, when the results must differ in structure.** Random lengths and angles in the interpretation change only the geometry of a plant, while stochastic rules change its branching topology as well. ([Prusinkiewicz and Lindenmayer, chapter 1](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf))
 - `5` `GRAM-9` **Tune a Markov name generator's order and smoothing by reading batches of its names.** Too low an order misses syllables, too high an order or too little smoothing copies the training names, and too much smoothing loses their sound; the author recommends generating many names and inspecting them. ([RogueBasin, Names from a high order Markov Process](https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme))
 
+### Writing the content
+
+- `6` `GRAM-10` **Write the grammar's word lists in the voice of the hand-written text, theme by theme, and plan for a lot of writing.** Caves of Qud's generated texts sit beside more than 40,000 hand-written words because each theme's lists were written in the same voice. Unexplored's variety comes from thousands of hand-written rules, vignettes and puzzles: a good tool made them quick to write, but generation didn't remove the design work. ([Grinblat and Bucklew, 2017](https://pcgworkshop.com/archive/grinblat2017subverting.pdf), [Boris the Brave, Dungeon Generation in Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/))
+
 ## How to check
 
 - `7` [Jest snapshot testing](https://jestjs.io/docs/snapshot-testing): golden-seed snapshots of each grammar's output catch a changed rule, rule order or random source. Checks `GRAM-7`.
