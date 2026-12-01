@@ -126,5 +126,5 @@ What other generators can learn from this one.
 - `5` [Seed](https://crawl.chaosforge.org/Seed) (Crawl wiki, written for 0.28) (Wiki): seeds and pregeneration for players, and why the dungeon diverges without pregeneration when floors are visited in a different order.
 - `5` [Dungeon Crawl Stone Soup](https://en.wikipedia.org/wiki/Dungeon_Crawl_Stone_Soup) (Wikipedia): the history from *Linley's Dungeon Crawl* to Stone Soup, and the generated levels with hand-made vaults and portal vaults.
 - `5` [Portal](https://crawl.chaosforge.org/Portal) (Crawl wiki, written for 0.33) (Wiki): every portal level, each with several possible layouts and a theme of its own, and the timers of the portals that close.
-- `5` [Dungeon](https://crawl.chaosforge.org/Dungeon) (Crawl wiki, written for 0.31) (Wiki): the Dungeon and its branches for players, with three staircases up and down on each floor.
+- `5` [Dungeon](https://crawl.chaosforge.org/Dungeon) (Crawl wiki, up to date for 0.34) (Wiki): the Dungeon and its branches for players, with three staircases up and down on each floor.
 - `4` [Linley's Dungeon Crawl](https://www.roguebasin.com/index.php/Linley%27s_Dungeon_Crawl) (RogueBasin) (Wiki): the original game, its influence, its development after Henzell and its variants. The page was last edited in 2015.

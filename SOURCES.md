@@ -762,11 +762,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Stone Soup 0.1.1, maps.cc (Linley Henzell and others, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/maps.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.34.1, abyss.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.34.1, branch.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/branch.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
-| 6 | [Stone Soup 0.34.1, dat/des/builder/dummy.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/dummy.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 6 | [Stone Soup 0.34.1, dat/des/builder/layout_caves.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout_caves.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 6 | [Stone Soup 0.34.1, dat/des/builder/layout_cc.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout_cc.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 6 | [Stone Soup 0.34.1, dat/des/builder/layout_vaults.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout_vaults.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 6 | [Stone Soup 0.34.1, dat/dlua/layout/procedural.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/dlua/layout/procedural.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 6 | [Stone Soup 0.34.1, dat/des/builder/dummy.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/dummy.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
+| 6 | [Stone Soup 0.34.1, dat/des/builder/layout_caves.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout_caves.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
+| 6 | [Stone Soup 0.34.1, dat/des/builder/layout_cc.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout_cc.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
+| 6 | [Stone Soup 0.34.1, dat/des/builder/layout_vaults.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/builder/layout_vaults.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
+| 6 | [Stone Soup 0.34.1, dat/dlua/layout/procedural.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/dlua/layout/procedural.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 6 | [Stone Soup 0.34.1, defines.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/defines.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.34.1, dgn-delve.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dgn-delve.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.34.1, dgn-proclayouts.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dgn-proclayouts.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
@@ -904,9 +904,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Cook, A Vision for Continuous Automated Game Design (2017)](https://cdn.aaai.org/ojs/12967/12967-52-16484-1-2-20201228.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Cook, Puck: A Slow and Personal Automated Game Designer (AIIDE 2022, abstract page)](https://ojs.aaai.org/index.php/AIIDE/article/view/21968) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Craig Pearson, Interview: Subset Games Talk FTL (Rock Paper Shotgun, 2012)](https://www.rockpapershotgun.com/interview-subset-games-talk-ftl) | [examples/ftl](examples/ftl/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-11-30 |
-| 5 | [Crawl wiki, Dungeon (written for 0.31)](https://crawl.chaosforge.org/Dungeon) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 5 | [Crawl wiki, Portal (written for 0.33)](https://crawl.chaosforge.org/Portal) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 5 | [Crawl wiki, Seed (written for 0.28)](https://crawl.chaosforge.org/Seed) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Crawl wiki, Dungeon (written for 0.31)](https://crawl.chaosforge.org/Dungeon) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
+| 5 | [Crawl wiki, Portal (written for 0.33)](https://crawl.chaosforge.org/Portal) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
+| 5 | [Crawl wiki, Seed (written for 0.28)](https://crawl.chaosforge.org/Seed) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 5 | [cuwo, constants.py (world scale constants)](https://github.com/matpow2/cuwo/blob/master/cuwo/constants.py) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, convert.cpp (loads the alpha's Server.exe)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/convert.cpp) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, tgen.h (terrain generator interface)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/tgen.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -960,7 +960,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [GameSpy (Kosak), The Beat Goes On: Dynamic Music in Spore (2008, copy)](https://moredarkthanshark.org/eno_int_gspy-feb08.html) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [GDC Vault, Classic Game Postmortem: Diablo (session summary)](https://gdcvault.com/play/1023469/Classic-Game-Postmortem) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [GDC Vault, Procedural Grass in 'Ghost of Tsushima' (session page, GDC 2021)](https://gdcvault.com/play/1027214/Advanced-Graphics-Summit-Procedural-Grass) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-30 |
-| 5 | [GDC Vault, RimWorld: Contrarian, Ridiculous, and Impossible Game Design Methods (session summary)](https://gdcvault.com/play/1024686/-RimWorld-Contrarian-Ridiculous-and) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [GDC Vault, RimWorld: Contrarian, Ridiculous, and Impossible Game Design Methods (session summary)](https://gdcvault.com/play/1024686/-RimWorld-Contrarian-Ridiculous-and) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
 | 5 | [Generative Artistry, tutorials](https://generativeartistry.com/tutorials/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Genuary](https://genuary.art/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [George Buckenham, tracery-grammar (Node.js port of Tracery)](https://github.com/v21/tracery) | [general/grammars](general/grammars.md) | 2026-11-28 |
@@ -1083,7 +1083,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mossmouth, Spelunky 2 Patch notes 1.20.1d (2021)](https://steamcommunity.com/games/418530/announcements/detail/3032580220549698549) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Mossmouth, Spelunky 2: One Year on Steam - Arena Mode Online! (2021)](https://steamcommunity.com/games/418530/announcements/detail/2877228228735869942) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Mossmouth, Spelunky User License v1.1b](https://www.spelunkyworld.com/files/COPYING.txt) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
-| 5 | [Motion Twin, Let's talk about procedural generation, VLOG 2 (2017, video)](https://www.youtube.com/watch?v=tyMrRW-Li_I) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 5 | [Motion Twin, Let's talk about procedural generation, VLOG 2 (2017, video)](https://www.youtube.com/watch?v=tyMrRW-Li_I) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-12-01 |
 | 5 | [Moxon, Generating random numbers (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_random_numbers.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Moxon, The Elite source code family tree (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/the_elite_source_code_family_tree.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [NaNoGenMo](https://nanogenmo.github.io/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -1127,7 +1127,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Official Dead Cells Wiki, Custom Mode](https://deadcells.wiki.gg/wiki/Custom_Mode) | [examples/dead-cells](examples/dead-cells/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 5 | [Official Dead Cells Wiki, Daily Challenge](https://deadcells.wiki.gg/wiki/Daily_Challenge) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Official Dead Cells Wiki, Gear](https://deadcells.wiki.gg/wiki/Gear) | [examples/dead-cells](examples/dead-cells/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
-| 5 | [Official Deep Rock Galactic Wiki, Deep Dives](https://deeprockgalactic.wiki.gg/wiki/Deep_Dives) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
+| 5 | [Official Deep Rock Galactic Wiki, Deep Dives](https://deeprockgalactic.wiki.gg/wiki/Deep_Dives) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-12-01 |
 | 5 | [Official Deep Rock Galactic Wiki, Development Q&A/Archive Season 1 (summaries of developer livestreams)](https://deeprockgalactic.wiki.gg/wiki/Development_Q%26A/Archive_Season_1) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [Official Deep Rock Galactic Wiki, Hoxxes](https://deeprockgalactic.wiki.gg/wiki/Hoxxes) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [Official Deep Rock Galactic Wiki, Resources](https://deeprockgalactic.wiki.gg/wiki/Resources) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
@@ -1161,15 +1161,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [RealmEye wiki, The Realm](https://www.realmeye.com/wiki/the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [Red Blob Games, BFS for dungeon generation](https://www.redblobgames.com/x/2043-bfs-dungeons/) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [RimWorld Wiki, AI Storytellers](https://rimworldwiki.com/wiki/AI_Storytellers) | [examples/rimworld](examples/rimworld/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
-| 5 | [RimWorld Wiki, AI Storytellers: New colonist events](https://rimworldwiki.com/wiki/AI_Storytellers#New_colonist_events) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
-| 5 | [RimWorld Wiki, Backstories: Random vs player-generated](https://rimworldwiki.com/wiki/Backstories#Random_vs_player-generated) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, AI Storytellers: New colonist events](https://rimworldwiki.com/wiki/AI_Storytellers#New_colonist_events) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
+| 5 | [RimWorld Wiki, Backstories: Random vs player-generated](https://rimworldwiki.com/wiki/Backstories#Random_vs_player-generated) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
 | 5 | [RimWorld Wiki, Factions](https://rimworldwiki.com/wiki/Factions) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [RimWorld Wiki, Factions: Faction naming](https://rimworldwiki.com/wiki/Factions#Faction_naming) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [RimWorld Wiki, Landmarks](https://rimworldwiki.com/wiki/Landmarks) | [examples/rimworld](examples/rimworld/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-30 |
 | 5 | [RimWorld Wiki, Landmarks: Caves](https://rimworldwiki.com/wiki/Landmarks#Caves) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [RimWorld Wiki, Modding Tutorials/Pawn Generation Process](https://rimworldwiki.com/wiki/Modding_Tutorials/Pawn_Generation_Process) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [RimWorld Wiki, Phoebe Chillax](https://rimworldwiki.com/wiki/Phoebe_Chillax) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
-| 5 | [RimWorld Wiki, Quests](https://rimworldwiki.com/wiki/Quests) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [RimWorld Wiki, Quests](https://rimworldwiki.com/wiki/Quests) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
 | 5 | [RimWorld Wiki, Raid points: Wealth independent mode](https://rimworldwiki.com/wiki/Raid_points#Wealth_independent_mode) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [RimWorld Wiki, Raider](https://rimworldwiki.com/wiki/Raider) | [examples/rimworld](examples/rimworld/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
 | 5 | [RimWorld Wiki, World generation: Generation process](https://rimworldwiki.com/wiki/World_generation#Generation_process) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -1232,16 +1232,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Stone Soup 0.1.1, abyss.cc (Linley Henzell, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 5 | [Stone Soup 0.1.1, stuff.cc (GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/stuff.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 5 | [Stone Soup 0.34.1, dat/des/branches (folder listing, GitHub)](https://github.com/crawl/crawl/tree/0.34.1/crawl-ref/source/dat/des/branches) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 5 | [Stone Soup 0.34.1, dat/des/branches/snake.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/branches/snake.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.34.1, dat/des/branches/snake.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/branches/snake.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 5 | [Stone Soup 0.34.1, dat/des/variable (folder listing, GitHub)](https://github.com/crawl/crawl/tree/0.34.1/crawl-ref/source/dat/des/variable) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 5 | [Stone Soup 0.34.1, dat/dlua/layout/minimum_map_area.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/dlua/layout/minimum_map_area.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 5 | [Stone Soup 0.34.1, dat/dlua/layout/zonify.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/dlua/layout/zonify.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 5 | [Stone Soup 0.34.1, README.md (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/README.md) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 5 | [Stone Soup 0.34.1, scripts/seed_explorer.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/scripts/seed_explorer.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 5 | [Stone Soup 0.34.1, test/vault_catalog.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/test/vault_catalog.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.34.1, dat/dlua/layout/minimum_map_area.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/dlua/layout/minimum_map_area.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
+| 5 | [Stone Soup 0.34.1, dat/dlua/layout/zonify.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/dlua/layout/zonify.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
+| 5 | [Stone Soup 0.34.1, README.md (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/README.md) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
+| 5 | [Stone Soup 0.34.1, scripts/seed_explorer.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/scripts/seed_explorer.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
+| 5 | [Stone Soup 0.34.1, test/vault_catalog.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/test/vault_catalog.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 5 | [Stone Soup development version, changelog.txt (0.35 beta, GitHub master)](https://github.com/crawl/crawl/blob/master/crawl-ref/docs/changelog.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 5 | [Stone Soup team, 0.35 Trunk Update and Tournament Announcement (2026)](https://crawl.develz.org/wordpress/0-35-trunk-update-and-tournament-announcement) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
-| 5 | [Stone Soup team, guidelines.md (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/guidelines.md) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup team, guidelines.md (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/guidelines.md) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 5 | [sts_lightspeed, Game.cpp (seed strings, relic tiers, potions, chests, upgrades)](https://github.com/gamerpuppy/sts_lightspeed/blob/master/src/game/Game.cpp) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [sts_lightspeed, GameContext.cpp (run generation)](https://github.com/gamerpuppy/sts_lightspeed/blob/master/src/game/GameContext.cpp) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [sts_lightspeed, Map.cpp (act maps)](https://github.com/gamerpuppy/sts_lightspeed/blob/master/src/game/Map.cpp) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -1293,7 +1293,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, No Man's Sky](https://en.wikipedia.org/wiki/No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Noita (video game)](https://en.wikipedia.org/wiki/Noita_%28video_game%29) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Realm of the Mad God](https://en.wikipedia.org/wiki/Realm_of_the_Mad_God) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
-| 5 | [Wikipedia, RimWorld](https://en.wikipedia.org/wiki/RimWorld) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Wikipedia, RimWorld](https://en.wikipedia.org/wiki/RimWorld) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Rogue (video game)](https://en.wikipedia.org/wiki/Rogue_%28video_game%29) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Slay the Spire](https://en.wikipedia.org/wiki/Slay_the_Spire) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Spelunky](https://en.wikipedia.org/wiki/Spelunky) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -1514,7 +1514,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ruud Schouten, Procedural Item Generation (analysis of Borderlands and Path of Exile)](https://ruudschouten.github.io/post/procedural-item-generation/) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Shacknews, A Post-release Spore Interview (2008)](https://www.shacknews.com/article/54609/a-post-release-spore-interview) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
-| 4 | [Shawn Farner, Borderlands 3 Has An Insane Amount Of Gun Possibilities (SVG, 2019)](https://www.svg.com/163056/borderlands-3-has-an-insane-amount-of-gun-possibilities/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [Shawn Farner, Borderlands 3 Has An Insane Amount Of Gun Possibilities (SVG, 2019)](https://www.svg.com/163056/borderlands-3-has-an-insane-amount-of-gun-possibilities/) | [examples/borderlands](examples/borderlands/README.md) | 2026-12-01 |
 | 4 | [Slay the Spire Wiki, Patch Notes](https://slaythespire.wiki.gg/wiki/Patch_Notes) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Spore Community, Spore Creation PNG Decoder (Python)](https://github.com/Spore-Community/PNG-Decoder-Python) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Starbounder, Modding: Biomes](https://starbounder.org/Modding:Biomes) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
