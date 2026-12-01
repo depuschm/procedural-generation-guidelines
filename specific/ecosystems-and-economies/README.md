@@ -103,6 +103,7 @@ The demo below runs Doran and Parberry's market of agents, with money kept in wh
 | S.T.A.L.K.E.R.: Shadow of Chernobyl (GSC Game World) | Characters beyond about 150 m from the player run a simple offline model on a navigation graph; in early versions of the simulator, offline characters also fought and traded with each other, and news told the player what someone had seen (Developer interview, 2008) | [Iassenev, S.T.A.L.K.E.R. interview](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) |
 | [Rain World](../../examples/rain-world/README.md) | Creatures hunt, fight over territory and find new shelters out of the player's sight, following their own survival needs; areas attract some creatures more than others, and food eaten one day is scarcer the next (Developer interview, 2017) | [Priestman, Rain World](https://www.gamedeveloper.com/design/crafting-the-complex-chaotic-ecosystem-of-i-rain-world-i-) |
 | EVE Online | Publishes plots of its sinks and faucets and of its money supply every month, with the raw data (Official data, October 2025) | [EVE Online, Monthly Economic Report](https://www.eveonline.com/news/view/monthly-economic-report-october-2025) |
+| [Path of Exile](../../examples/path-of-exile/README.md) | Has no gold: the items that reroll and upgrade other items are the currency players trade with, and each is consumed when used, so each is its own sink | [Wilson, Rethinking Gold as a Currency](https://www.pathofexile.com/forum/view-thread/55102) |
 
 ## Tutorials and further reading
 

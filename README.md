@@ -115,6 +115,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [FTL: Faster Than Light](examples/ftl/README.md) | Sectors of beacons, text events dealt out by quotas from data files, and a rebel fleet that sweeps across each map |
 | Action RPGs and dungeon crawlers | [Diablo](examples/diablo/README.md) | Sixteen levels from four stage generators, rebuilt from their seeds, and loot from item levels and affixes |
 |  | [Borderlands](examples/borderlands/README.md) | Guns built from weighted parts by manufacturer, rarity and level, with names from their parts |
+|  | [Path of Exile](examples/path-of-exile/README.md) | Modifiers drawn by weight from pools filtered by item level and tags, in groups and tiers, and currency items that reroll them |
 |  | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
 |  | [Cube World](examples/cube-world/README.md) | Voxel worlds of regions and zones, from the developer's posts and reverse engineering |
 | Online role-playing games | [Ultima Online](examples/ultima-online/README.md) | An ecology of creatures spawned from surplus resources, the economy of sources and drains that replaced it, and loot from budgets |

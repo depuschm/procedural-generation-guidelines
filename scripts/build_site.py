@@ -103,6 +103,7 @@ NAV_ICONS = {
     "townscaper": "lucide/house",
     "ultima-online": "lucide/crown",
     "rain-world": "lucide/umbrella",
+    "path-of-exile": "lucide/diamond",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",
