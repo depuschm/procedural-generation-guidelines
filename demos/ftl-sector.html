@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A sector of beacons: a jittered grid, events dealt by quota and a fleet that sweeps the map, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* Thirteen steps: when the row has to wrap, Previous and Next share the last line with the step buttons. */
+  .cnav.tighter .steps { display: contents; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #pickLabel, .ckey #entryLabel, .ckey #jumpLabel, .ckey #lineLabel { min-width: 270px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A sector of beacons: a jittered grid, events dealt by quota and a fleet that sweeps the map, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A run of FTL: Faster Than Light crosses eight sectors, and each sector is a map of about twenty beacons that the game makes when the player arrives.
+    The recipe is short: a grid of 6 × 4 cells with a beacon in most of them, links between near neighbours, an exit on the far side,
+    and then the sector type's list of event quotas, dealt in order until the beacons run out. A fleet that advances with every jump turns the map into a clock.
+    This page follows the <a href="https://ftl.fandom.com/wiki/Sectors">FTL Wiki's description of sector generation</a> and the notes it cites, and uses their numbers.
+    Click through the steps, choose a route and change the seed. The sector types, the event lists and their names are invented for this page in the style of the game's data,
+    the random numbers are the page's own, the pilot is a toy model, and the icons are plain shapes.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A sector of beacons"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this sector</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="sectorLabel"><span class="lx">Sector of the run (1 to 8, along the chosen route)</span><span class="ls">Sector</span> <output id="sectorOut"></output>
+      <input type="range" id="sector" min="1" max="8" step="1">
+    </label>
+    <label id="pickLabel"><span class="lx">Which linked sector the player chose at the previous exit</span><span class="ls">Choice at the exit</span> <output id="pickOut"></output>
+      <input type="range" id="pick" min="1" max="2" step="1">
+    </label>
+    <label id="entryLabel"><span class="lx">Enter again (as after loading a save from before the jump: a new seed each time)</span><span class="ls">Enter again</span> <output id="entryOut"></output>
+      <input type="range" id="entry" min="1" max="9" step="1">
+    </label>
+    <label id="lineLabel"><span class="lx">Lines dealt so far (step 8; 0 deals them all)</span><span class="ls">Lines dealt</span> <output id="lineOut"></output>
+      <input type="range" id="line" min="0" max="12" step="1">
+    </label>
+    <label id="jumpLabel"><span class="lx">Jumps made by the toy pilot (steps 11 and 12)</span><span class="ls">Jumps made</span> <output id="jumpOut"></output>
+      <input type="range" id="jump" min="0" max="40" step="1">
+    </label>
+    <label id="diffLabel"><span class="lx">Difficulty (changes the scrap of every reward, steps 10 and 13)</span><span class="ls">Difficulty</span> <output id="diffOut"></output>
+      <input type="range" id="diff" min="0" max="2" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the rolls, the distances, the order of dealing, what the player can't see)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why quotas in order, and not a roll for each beacon?</strong> A roll per beacon would give the planned mix only on average: one sector without a store, the next with six.
+    A list of lines with a smallest and a largest count is closer to a hand of cards dealt from the top: what a sector must have stands first and is always there,
+    what is rare stands last and is the first thing to go when the beacons run out, and a fallback list fills whatever is left.
+    Nothing checks that the last lines are ever reached, so a definition with too many lines hides content without any error.
+    The designers decide what a sector holds; chance decides only how many, where, and which event of a list.
+  </div>
+
+  <h2 data-full-only>Same sector of the route, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve runs with the same settings: the sector at the same place of each run's route. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://ftl.fandom.com/wiki/Sectors" target="_blank" rel="noopener">FTL Wiki, Sectors</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="ftl-sector.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method:
+      the <a href="https://ftl.fandom.com/wiki/Sectors">FTL Wiki's page on sectors</a>, written from the data files of FTL: Faster Than Light (Subset Games), with its section on how a sector is generated.
+      From it come the eight sectors, the chances of 48%, 32% and 20% for the three colours, the homeworlds that appear once and only from a given sector on, the grid of 6 × 4 cells with an 80% chance each,
+      the link to neighbours within 165 pixels, the 19 to 24 beacons, the nebula lists dealt first and the beacons that the clouds convert, the lines with a smallest and a largest count dealt in order until no beacon is left,
+      events that are unique within a sector, the fallback list, the exit's own list and the empty exit in a nebula. The counts of every line in this page's sector types are those the wiki lists for a sector type of the game.
+      The details the wiki only summarises follow the reverse-engineering notes it cites, <a href="https://gitlab.com/znixian/xftl/-/blob/master/doc/sector-map">xftl, doc/sector-map</a> (znixian, analysis):
+      columns of 2 to 4 sectors that never repeat the previous column's size, links that don't cross, cells visited column by column, the limit on empty cells, cells of 110 pixels with a margin of 10,
+      an exit in the two right columns at least five jumps from the start with up to 16 tries, and the fleet as a circle of radius 767 that starts 959 pixels left of the map and moves 64, 51 or 32 pixels per jump.
+      The <a href="https://ftl.fandom.com/wiki/Beacons">wiki's page on beacons</a> gives what the player can see, its page on the <a href="https://ftl.fandom.com/wiki/Rebel_Fleet">pursuing fleet</a> what happens at a beacon the fleet takes,
+      and its page on <a href="https://ftl.fandom.com/wiki/Scrap">scrap</a> links the <a href="https://mikehopley.github.io/ftl-scrap/normal">tables of scrap by sector and difficulty</a> (Mike Hopley, analysis) used in step 10.
+      That a sector's seed is drawn on entering it comes from the notes in a save editor, <a href="https://github.com/Vhati/ftl-profile-editor/blob/master/src/main/java/net/blerf/ftl/parser/SavedGameParser.java">SavedGameParser.java</a> (Vhati, analysis),
+      and that the game deals the same deck to every player from the developers in <a href="https://episodiccontentmag.com/2015/08/10/anything-but-sports-the-making-of-ftl-chapter-4-of-4/">Craddock's The Making of FTL, chapter 4</a>.
+      The repository's page <a href="../examples/ftl/">FTL: Faster Than Light</a> describes the whole game's generation with its sources and the evidence for each step.
+      Nothing is copied from the game or from those projects: the code is a new implementation, and beacons are drawn as plain coloured shapes.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the same seed will not give the game's sector.</strong> The random numbers are this page's own, and so is the way a seed is made: here a sector's seed is a hash of the run's seed, the sector and the count of entries, so that a link reproduces the picture; the game draws it at the moment of the jump.
+      <strong>All names are invented</strong>: the sector types (Charter Space, Guild Space, Raider Space and so on), the event lists and the events are this page's, written in the style of the data. Each type borrows the counts the wiki lists for one of the game's types, in the wiki's order, which the wiki says is not always the order of the game's files. Lists whose name starts with CLOUD_ stand for the game's nebula lists.
+      The sector map: the notes describe the links between columns of unequal size only loosely, so the links here are the page's reading of them (no crossing, every sector linked both ways). The type within a colour is picked among those allowed, a homeworld a third as often as another type, which is the page's choice. The hidden sector, quests that move to the next sector and the special route rules are left out.
+      The beacons: whether an empty cell still uses random numbers, which of the cells around a beacon count as neighbours (here all eight), and how the game avoids disconnected maps are not in the sources; this page draws the whole grid again until every beacon can be reached. The start is a random beacon of the left column, which is the page's choice; the sources give only the exit's rule. When 16 tries find no exit, this page takes the farthest beacon of the right columns.
+      The events: the sources don't say which free beacon a line picks, so each event goes to a random free beacon; the start beacon gets no event. The size of a cloud is the page's own (a beacon within 70 pixels of a nebula beacon is converted). Reward levels are the page's own for each invented event; only scrap is shown, not fuel, missiles, drone parts, items or crew, and stores and enemy ships are not generated.
+      The fleet: the wiki says the fleet moves half as far after a jump to a nebula beacon, while the notes speak of a jump from one; this page follows the wiki. Events that speed the fleet up or slow it down, the anti-ship battery and fights are left out.
+      <strong>The pilot is a toy model</strong>: it jumps to the unvisited neighbour that the fleet will take soonest while it can still reach the exit two jumps before the fleet, and otherwise heads for the exit. It knows the whole map, which a player does not, and it never fights, buys or runs out of fuel.
+      The last sector has rules of its own in the game (a base instead of an exit, a flagship, and a fleet that takes single beacons); here it has a base placed by the notes' rule and no fleet at all.
+      Map coordinates are the game's pixels, scaled down to fit the picture.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact sector.
+      See also the sibling demos, <a href="spire-map.html">An act's map from six walks</a>, <a href="sampling-and-voronoi.html">Points, cells and a map graph</a>
+      and <a href="loot-tables.html">Loot, one roll at a time</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// One stream of random numbers for one purpose, named after what it is for.
+const stream = (seed, name) => mulberry32(hashString(seed + "/" + name));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const hex8 = n => (n >>> 0).toString(16).padStart(8, "0");
+
+// ---------------------------------------------------------------------------
+// The numbers of the sources. "Wiki": the FTL Wiki's pages on sectors, beacons and the fleet.
+// "Notes": the reverse-engineering notes the wiki cites (xftl, doc/sector-map). Map units are the game's pixels.
+// ---------------------------------------------------------------------------
+const SECTORS = 8;                              // Wiki: a run crosses eight sectors
+const P_NEBULA = 0.2, P_CIVILIAN = 0.6;         // Notes: 20% nebula, otherwise 60% civilian: 48%, 32% and 20% (Wiki)
+const GX = 6, GY = 4, P_EMPTY = 0.2;            // Wiki: a grid of 6 × 4 cells, 80% chance of a beacon in each
+const CELL = 110, MARGIN = 10;                  // Notes: a cell is 110 pixels wide, the beacon keeps 10 pixels from its edge
+const Y_MAX = 415, Y_MIN_TOP_RIGHT = 30;        // Notes: limits that keep beacons off the map's edge and off a button
+const LINK = 165;                               // Wiki: linked to beacons in neighbouring cells within 165 pixels
+const EXIT_JUMPS = 5, EXIT_TRIES = 16;          // Notes: the exit is at least five jumps away; up to 16 tries
+const BASE_JUMPS = 4;                           // Notes: the last sector's base, four jumps from the start (Easy and Normal)
+const FLEET_R = 767, FLEET_X0 = -959;           // Notes: the fleet is a circle of this radius, starting left of the map
+const FLEET_Y = [50, 300];                      // Notes: the height of the circle's centre is random in this range
+const ADVANCE = 64, ADVANCE_NEB = 32, ADVANCE_NEB_SECTOR = 51;   // Notes: pixels per jump; Wiki: half after a nebula beacon
+const MAP_W = GX * CELL, MAP_H = GY * CELL;
+// The page's own numbers (the sources give none):
+const CLOUD_R = 70;                             // a beacon this close to a nebula beacon lies under its cloud
+const PILOT_MARGIN = 2;                         // the toy pilot wants to reach the exit this many jumps before the fleet
+const MAX_JUMPS = 40;
+
+// Scrap by "scrap sector" and reward level (FTL Wiki, Scrap, and the tables it links). Normal uses the row of the
+// sector, Easy the row of the next sector, Hard the row of the one before (never below the first).
+const SCRAP = [
+  [[7, 10], [12, 19], [19, 23]], [[10, 14], [16, 27], [27, 32]], [[13, 18], [21, 35], [35, 41]],
+  [[16, 23], [26, 42], [42, 51]], [[19, 27], [31, 50], [50, 60]], [[22, 31], [36, 58], [58, 69]],
+  [[25, 35], [40, 66], [66, 79]], [[28, 39], [45, 74], [74, 88]], [[31, 44], [50, 81], [81, 97]],
+];
+const DIFFS = ["Easy", "Normal", "Hard"];
+const LEVELS = ["none", "low", "medium", "high"];
+const scrapRow = (k, diff) => SCRAP[clamp(k - 1 + (diff === 0 ? 1 : diff === 2 ? -1 : 0), 0, SCRAP.length - 1)];
+
+// ---------------------------------------------------------------------------
+// Invented data, in the style of the game's sector definitions: a type is an ordered list of lines, and a
+// line names a list of events with a smallest and a largest count. The counts are those the wiki lists for
+// one of the game's sector types; every name is this page's own. An event is [name, reward level, flags].
+// ---------------------------------------------------------------------------
+const KINDS = {
+  store: "Store", items: "Items", calm: "Neutral event", fight: "Hostile ship", raid: "Boarders", sos: "Distress call",
+  quiet: "Nothing", errand: "Quest", risk: "Hazard", special: "Event of this type", dock: "Repair station", exit: "Exit",
+};
+const LISTS = {
+  SHOP: ["store", [["MARKET_DOCK", 0]]],
+  CACHE: ["items", [["ABANDONED_DEPOT", 1], ["FUEL_BARGE", 1], ["SALVAGE_FIELD", 2], ["BARTER_POST", 0]]],
+  CALM: ["calm", [["TRADER_HAIL", 0], ["SURVEY_PROBE", 1], ["DRIFTING_HULK", 1], ["TOLL_GATE", 0], ["PILGRIM_CONVOY", 2, "unique"]]],
+  FIGHT: ["fight", [["PATROL_CHALLENGE", 2], ["MOON_AMBUSH", 2], ["DECOY_SIGNAL", 2], ["ROGUE_ESCORT", 3]]],
+  RAID: ["raid", [["BOARDING_PODS", 2], ["STOWAWAYS", 1]]],
+  SOS: ["sos", [["REACTOR_LEAK", 1], ["STRANDED_MINERS", 2], ["FALSE_ALARM", 0], ["PLAGUE_SHIP", 3, "unique"]]],
+  QUIET: ["quiet", [["EMPTY_ORBIT", 0]]],
+  ERRAND: ["errand", [["COURIER_JOB", 1], ["MISSING_SCOUT", 1], ["RELAY_REPAIR", 1]]],
+  RISK: ["risk", [["FLARE_STAR", 2], ["ROCK_SWARM", 2]]],
+  DOCK: ["dock", [["FLEET_DOCK", 1]]],
+  CLOUD_SHOP: ["store", [["FOG_MARKET", 0]]],
+  CLOUD_QUIET: ["quiet", [["SILENT_DRIFT", 0]]],
+  CLOUD_FIGHT: ["fight", [["HIDDEN_PICKET", 2], ["STATIC_GHOST", 2], ["FOG_AMBUSH", 3]]],
+  CLOUD_CALM: ["calm", [["LOST_TENDER", 1], ["WHISPER_RELAY", 0], ["FOG_TRADER", 0]]],
+  CLOUD_STORM: ["risk", [["ION_SQUALL", 2]]],
+  CLOUD_MIX: ["calm", [["SILENT_DRIFT", 0, "quiet"], ["LOST_TENDER", 1], ["HIDDEN_PICKET", 2, "fight"], ["WHISPER_RELAY", 0]]],
+  FILLER: ["calm", [["OLD_BUOY", 0], ["PASSING_FREIGHTER", 0], ["SURVEY_PROBE", 1]]],
+  GATE_LIST: ["exit", [["GATE_CLEAR", 0], ["GATE_TRADER", 0], ["GATE_PATROL", 2]]],
+};
+const DEFAULT_CLOUD = "CLOUD_MIX", FALLBACK = "FILLER", EXIT_LIST = "GATE_LIST";
+const isCloud = name => name.startsWith("CLOUD_");
+// L("FIGHT_RAIDER", 6, 8): the list FIGHT, as this type names it. A name that is no list is a single event.
+const L = (name, min, max) => ({ name, min, max: max == null ? min : max });
+const COMMON = {
+  guild: [L("SHOP", 2, 3), L("CACHE", 2), L("QUIET", 1, 2), L("CACHE_GUILD", 3), L("SOS_GUILD", 1, 3), L("ERRAND", 1), L("CALM_GUILD", 4, 6), L("FIGHT_GUILD", 5, 7)],
+  warden: [L("SHOP", 2), L("QUIET", 2, 3), L("SOS", 1, 2), L("FIGHT_WARDEN", 6, 8), L("RAID_WARDEN", 1, 2), L("CACHE", 1, 2), L("ERRAND", 0, 1), L("CALM_WARDEN", 7, 8)],
+  mire: [L("SHOP", 0, 1), L("CLOUD_SHOP", 2), L("CACHE", 0, 2), L("QUIET", 0, 2), L("FIGHT_MIRE", 1, 2), L("SOS", 3, 4), L("CLOUD_QUIET", 2, 4), L("CLOUD_FIGHT", 5, 7), L("CLOUD_STORM", 1, 3), L("CLOUD_CALM", 3, 5), L("CALM_MIRE", 1, 2)],
+};
+// colour: "civ" (green), "hos" (red), "neb" (purple). from: the first sector it may appear in. once: at most once per run.
+const TYPES = [
+  { id: "CHARTER_START", short: "Charter", name: "Charter Space (start)", colour: "civ", fixed: 1, after: "the starting sector",
+    lines: [L("CLOUD_MIX", 0, 4), L("SHOP", 1, 2), L("CACHE", 1), L("CALM_CHARTER", 2, 4), L("QUIET", 1, 2), L("SOS", 1, 2), L("FIGHT_CHARTER", 4, 6), L("ERRAND", 1), L("FIGHT_PATROL", 2)] },
+  { id: "CHARTER", short: "Charter", name: "Charter Space", colour: "civ", from: 2, after: "a civilian sector",
+    lines: [L("SHOP", 2, 3), L("CACHE", 2, 3), L("CALM_CHARTER", 2, 4), L("QUIET", 1, 2), L("SOS", 1, 2), L("FIGHT_CHARTER", 4, 6), L("ERRAND", 0, 2), L("FIGHT_PATROL", 2), L("CLOUD_MIX", 0, 8)] },
+  { id: "GUILD", short: "Guild", name: "Guild Space", colour: "civ", from: 2, after: "a sector held by a friendly people", lines: COMMON.guild },
+  { id: "GUILD_HOME", short: "Guild H.", name: "Guild Homeworlds", colour: "civ", from: 3, once: true, after: "that people's homeworlds", lines: [L("GUILD_COUNCIL", 1), ...COMMON.guild] },
+  { id: "RAIDER", short: "Raider", name: "Raider Space", colour: "hos", from: 2, after: "a pirate sector",
+    lines: [L("SHOP", 1, 2), L("CACHE", 1, 2), L("FIGHT_RAIDER", 6, 8), L("RAID_RAIDER", 1), L("SOS", 1, 2), L("CLOUD_MIX", 0, 5), L("QUIET", 1, 2), L("ERRAND", 0, 1), L("CALM_RAIDER", 5, 6)] },
+  { id: "HOLLOW", short: "Hollow", name: "Hollow Space", colour: "hos", from: 2, after: "an abandoned sector",
+    lines: [L("SHOP", 2), L("QUIET", 1, 2), L("SOS", 1, 2), L("FIGHT_HOLLOW", 5, 6), L("RISK_HOLLOW", 1, 2), L("RAID_HOLLOW", 1, 2), L("CACHE", 2, 4), L("ERRAND", 0, 1), L("CALM_HOLLOW", 5, 6)] },
+  { id: "WARDEN", short: "Warden", name: "Warden Space", colour: "hos", from: 2, after: "a sector held by a hostile people", lines: COMMON.warden },
+  { id: "WARDEN_HOME", short: "Warden H.", name: "Warden Homeworlds", colour: "hos", from: 5, once: true, after: "that people's homeworlds", lines: [L("WARDEN_RELIC", 1), L("WARDEN_FLAGSHIP", 1), ...COMMON.warden] },
+  { id: "HAZE", short: "Haze", name: "Uncharted Haze", colour: "neb", from: 2, after: "an uncharted nebula",
+    lines: [L("SHOP", 0, 1), L("CACHE", 1, 3), L("CLOUD_SHOP", 1), L("CLOUD_QUIET", 4), L("CLOUD_FIGHT", 5, 6), L("CLOUD_CALM", 7, 8), L("SOS", 1, 3)] },
+  { id: "MIRE", short: "Mire", name: "Mire Haze", colour: "neb", from: 4, after: "a nebula held by a people", lines: COMMON.mire },
+  { id: "MIRE_HOME", short: "Mire H.", name: "Mire Home Haze", colour: "neb", from: 4, once: true, after: "that people's home nebula", lines: [L("MIRE_PARLEY", 1), ...COMMON.mire] },
+  { id: "LAST", short: "Last", name: "The Last Harbour", colour: "last", fixed: 8, after: "the last sector",
+    lines: [L("SHOP", 1), L("DOCK", 3), L("FIGHT_LAST", 6), L("CALM_LAST", 7, 10)] },
+];
+const TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
+const COLOUR_NAME = { civ: "civilian", hos: "hostile", neb: "nebula", last: "the last sector" };
+// The list behind a line: its own name, or the family before the type's suffix; otherwise a single event of the type.
+function listOf(name) {
+  if (LISTS[name]) return { kind: LISTS[name][0], events: LISTS[name][1], single: false };
+  const base = Object.keys(LISTS).filter(k => name.startsWith(k + "_")).sort((a, b) => b.length - a.length)[0];
+  if (base) return { kind: LISTS[base][0], events: LISTS[base][1], single: false };
+  return { kind: "special", events: [[name, 3, "unique"]], single: true };
+}
+
+// ---------------------------------------------------------------------------
+// Step 1: the run's map of sectors. Column sizes and the two fixed linking cases follow the notes; the
+// general case is this page's reading of them: each sector links to the one beside it and the one above.
+// ---------------------------------------------------------------------------
+function linkPairs(p, n) {
+  const out = [];
+  if (p === 1) { for (let j = 0; j < n; j++) out.push([0, j]); return out; }
+  if (n === 1) { for (let i = 0; i < p; i++) out.push([i, 0]); return out; }
+  if (p === 4 && n === 2) return [[0, 0], [1, 0], [2, 1], [3, 1]];
+  if (p === 2 && n === 4) return [[0, 0], [0, 1], [1, 2], [1, 3]];
+  const m = Math.min(p, n);
+  for (let i = 0; i < m; i++) { out.push([i, i]); if (i > 0) out.push([i, i - 1]); }
+  for (let j = m; j < n; j++) out.push([p - 1, j]);
+  for (let i = m; i < p; i++) out.push([i, n - 1]);
+  return out;
+}
+const mapCache = new Map();
+function sectorMap(seed) {
+  if (mapCache.has(seed)) return mapCache.get(seed);
+  const rnd = stream(seed, "sector-map"), cols = [], used = new Set();
+  let prev = 1;
+  for (let c = 0; c < SECTORS; c++) {
+    let n = 1, rolls = [];
+    if (c === 1) n = 2;                                             // Notes: the first choice is always between two
+    else if (c > 1 && c < SECTORS - 1) do { n = 2 + Math.floor(rnd() * 3); rolls.push(n); } while (n === prev);   // 2 to 4, never the size before
+    const col = [];
+    for (let j = 0; j < n; j++) {
+      const node = { col: c, row: j, n, k: c + 1, links: [], back: [], rolls };
+      if (c === 0) { node.type = TYPE.CHARTER_START; node.colour = "civ"; }
+      else if (c === SECTORS - 1) { node.type = TYPE.LAST; node.colour = "last"; }
+      else {
+        node.r1 = rnd();
+        if (node.r1 < P_NEBULA) node.colour = "neb";
+        else { node.r2 = rnd(); node.colour = node.r2 < P_CIVILIAN ? "civ" : "hos"; }
+        const allowed = TYPES.filter(t => t.colour === node.colour && !t.fixed && t.from <= node.k && !(t.once && used.has(t.id)));
+        const lots = allowed.flatMap(t => t.once ? [t] : [t, t, t]);           // the page's own: a homeworld is a third as likely
+        node.allowed = allowed.length;
+        node.type = lots[Math.floor(rnd() * lots.length)];
+        if (node.type.once) used.add(node.type.id);
+      }
+      col.push(node);
+    }
+    if (c > 0) for (const [i, j] of linkPairs(prev, n)) { cols[c - 1][i].links.push(j); col[j].back.push(i); }
+    cols.push(col); prev = n;
+  }
+  for (const col of cols) for (const node of col) node.links.sort((a, b) => a - b);
+  const M = { cols, nodes: cols.flat() };
+  if (mapCache.size > 40) mapCache.clear();
+  mapCache.set(seed, M);
+  return M;
+}
+// The player's route: at each exit, one of the linked sectors. route[c - 1] is the choice that leads into column c.
+function routeOf(M, route) {
+  const path = [M.cols[0][0]];
+  for (let c = 1; c < SECTORS; c++) {
+    const opts = path[c - 1].links;
+    path.push(M.cols[c][opts[(route[c - 1] || 0) % opts.length]]);
+  }
+  return path;
+}
+
+// ---------------------------------------------------------------------------
+// Steps 2 to 9: one sector, made on entering it from a seed of its own.
+// ---------------------------------------------------------------------------
+const secCache = new Map();
+function sectorSeed(seed, node, entry) { return hashString(seed + "/sector " + node.k + "/place " + node.row + "/entry " + entry); }
+function genSector(seed, node, entry) {
+  const key = seed + "|" + node.k + "|" + node.row + "|" + entry;
+  if (secCache.has(key)) return secCache.get(key);
+  const t0 = performance.now(), own = sectorSeed(seed, node, entry), id = hex8(own), type = node.type, last = type.id === "LAST";
+  const sub = name => mulberry32(hashString(id + "/" + name));
+  let draws = 0;
+  const counted = f => () => { draws++; return f(); };
+
+  // Steps 3 to 5: the grid, the spots and the links, drawn again until every beacon can be reached (the page's own rule).
+  const rg = counted(sub("beacons"));
+  let cells, beacons, pairs, attempts = 0;
+  for (;;) {
+    attempts++;
+    cells = []; beacons = []; pairs = [];
+    let empties = 0;
+    for (let x = 0; x < GX; x++) for (let y = 0; y < GY; y++) {               // Notes: column by column, top to bottom
+      const done = cells.length, roll = rg(), wantEmpty = roll < P_EMPTY;
+      const forced = wantEmpty && empties >= 1 && empties * 5 >= done;        // Notes: not empty when a fifth of the cells so far are
+      const cell = { x, y, order: done, roll, wantEmpty, forced, empty: wantEmpty && !forced, b: -1 };
+      if (cell.empty) empties++;
+      else {
+        let px = x * CELL + MARGIN + rg() * (CELL - 2 * MARGIN), py = y * CELL + MARGIN + rg() * (CELL - 2 * MARGIN);
+        py = Math.min(py, Y_MAX);
+        if (y === 0 && x >= GX - 2) py = Math.max(py, Y_MIN_TOP_RIGHT);
+        cell.b = beacons.length;
+        beacons.push({ id: beacons.length, cx: x, cy: y, x: px, y: py, links: [], neb: false, ev: null });
+      }
+      cells.push(cell);
+    }
+    const at = (x, y) => x < 0 || y < 0 || x >= GX || y >= GY ? -1 : cells[x * GY + y].b;
+    for (const b of beacons) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      const o = at(b.cx + dx, b.cy + dy);
+      if (o <= b.id) continue;
+      const dist = Math.hypot(beacons[o].x - b.x, beacons[o].y - b.y), linked = dist <= LINK;
+      pairs.push({ a: b.id, b: o, dist, linked });
+      if (linked) { b.links.push(o); beacons[o].links.push(b.id); }
+    }
+    if (bfs(beacons, 0).every(d => d < 99) || attempts >= 30) break;
+  }
+
+  // Step 6: the start (the page's own rule: a beacon of the left column) and the exit (the notes' rule).
+  const re = counted(sub("ends"));
+  let startCol = 0; while (!beacons.some(b => b.cx === startCol)) startCol++;
+  const lefts = beacons.filter(b => b.cx === startCol), start = lefts[Math.floor(re() * lefts.length)].id;
+  const dStart = bfs(beacons, start);
+  const tries = [], want = last ? BASE_JUMPS : EXIT_JUMPS, colsFor = last ? [2, 3] : [GX - 2, GX - 1];
+  let exit = -1;
+  for (let i = 0; i < EXIT_TRIES && exit < 0; i++) {
+    const cx = colsFor[Math.floor(re() * 2)], cy = Math.floor(re() * GY), b = cells[cx * GY + cy].b;
+    const d = b < 0 ? -1 : dStart[b], ok = b >= 0 && (last ? d === want : d >= want);
+    tries.push({ cx, cy, b, d, ok });
+    if (ok) exit = b;
+  }
+  let gaveUp = false;
+  if (exit < 0) {                                                             // the page's own way out when 16 tries fail
+    gaveUp = true;
+    const cand = beacons.filter(b => colsFor.includes(b.cx) && b.id !== start);
+    const pool = cand.length ? cand : beacons.filter(b => b.id !== start);
+    exit = pool.reduce((best, b) => (last ? Math.abs(dStart[b.id] - want) < Math.abs(dStart[best.id] - want) : dStart[b.id] > dStart[best.id]) ? b : best, pool[0]).id;
+  }
+  const dExit = bfs(beacons, exit);
+
+  // Steps 7 to 9: the events. Nebula lines first, then the clouds' other beacons, then the other lines in order,
+  // then the fallback list and the exit. `phases` keeps the order in which things were dealt.
+  const rq = counted(sub("events"));
+  const free = beacons.filter(b => b.id !== start && b.id !== exit).map(b => b.id);
+  const usedUnique = new Set(), phases = [];
+  const pickEvent = (listName) => {
+    const li = listOf(listName), pool = li.events.filter(e => !(e[2] === "unique" && usedUnique.has(e[0])));
+    if (!pool.length) return null;
+    const e = pool[Math.floor(rq() * pool.length)];
+    if (e[2] === "unique") usedUnique.add(e[0]);
+    return { list: listName, name: e[0], level: e[1], kind: e[2] && e[2] !== "unique" ? e[2] : li.kind, unique: e[2] === "unique" };
+  };
+  const lines = type.lines.map((l, i) => ({ ...l, pos: i + 1, cloud: isCloud(l.name), single: listOf(l.name).single, kind: listOf(l.name).kind, count: null, placed: 0, phase: -1 }));
+  const deal = (line) => {
+    const ph = { what: "line", line, got: [] };
+    line.phase = phases.length; phases.push(ph);
+    if (!free.length) { line.count = null; return; }                          // never reached: no beacon was left
+    line.count = line.min + Math.floor(rq() * (line.max - line.min + 1));
+    for (let i = 0; i < line.count && free.length; i++) {
+      const ev = pickEvent(line.name);
+      if (!ev) break;
+      const b = beacons[free.splice(Math.floor(rq() * free.length), 1)[0]];
+      b.ev = { ...ev, phase: line.phase, src: "line", line: line.pos };
+      if (line.cloud) b.neb = true;
+      ph.got.push(b.id); line.placed++;
+    }
+  };
+  for (const line of lines) if (line.cloud) deal(line);
+  const cloudCount = phases.length;
+  const conv = { what: "cloud", got: [] };
+  const cores = beacons.filter(b => b.neb);
+  if (cores.length) {
+    for (const b of beacons) {
+      if (b.neb || !cores.some(c => Math.hypot(c.x - b.x, c.y - b.y) <= CLOUD_R)) continue;
+      b.neb = true; b.covered = true;
+      if (b.id === start || b.id === exit) continue;
+      free.splice(free.indexOf(b.id), 1);
+      b.ev = { ...pickEvent(DEFAULT_CLOUD), phase: phases.length, src: "cloud" };
+      conv.got.push(b.id);
+    }
+  }
+  phases.push(conv);
+  const firstOther = phases.length;
+  for (const line of lines) if (!line.cloud) deal(line);
+  const left = { what: "fallback", got: [] };
+  for (const idb of free.splice(0)) { beacons[idb].ev = { ...pickEvent(FALLBACK), phase: phases.length, src: "fallback" }; left.got.push(idb); }
+  phases.push(left);
+  const ex = beacons[exit];
+  if (last) ex.ev = { list: "", name: "HARBOUR_BASE", level: 0, kind: "base", phase: phases.length, src: "exit" };
+  else if (ex.neb) ex.ev = { list: "", name: "(empty: an exit in a nebula)", level: 0, kind: "exit", phase: phases.length, src: "exit" };
+  else ex.ev = { ...pickEvent(EXIT_LIST), phase: phases.length, src: "exit" };
+  phases.push({ what: "exit", got: [exit] });
+  const ru = sub("loot");
+  for (const b of beacons) b.u = ru();                                        // where in its range a beacon's scrap falls
+
+  const G = { key, seed: own, id, node, k: node.k, type, last, cells, beacons, pairs, attempts, start, exit, tries, gaveUp, dStart, dExit,
+    lines, phases, cloudCount, firstOther, others: lines.filter(l => !l.cloud), draws, fleetY: 0, sim: null };
+  G.fleetY = FLEET_Y[0] + sub("fleet")() * (FLEET_Y[1] - FLEET_Y[0]);
+  G.sim = simulate(G);
+  G.ms = performance.now() - t0;
+  if (secCache.size > 200) secCache.clear();
+  secCache.set(key, G);
+  return G;
+}
+function bfs(beacons, from) {
+  const d = beacons.map(() => 99), queue = [from];
+  d[from] = 0;
+  for (let i = 0; i < queue.length; i++) for (const o of beacons[queue[i]].links) if (d[o] === 99) { d[o] = d[queue[i]] + 1; queue.push(o); }
+  return d;
+}
+
+// ---------------------------------------------------------------------------
+// Step 11: the fleet, and a toy pilot to make it move. The fleet's numbers are the notes'; the pilot is the page's.
+// ---------------------------------------------------------------------------
+const overrun = (G, b, fx) => !G.last && Math.hypot(b.x - fx, b.y - G.fleetY) < FLEET_R;
+function jumpsLeft(G, b, fx) { let j = 0; while (j < 60 && !overrun(G, b, fx + ADVANCE * j)) j++; return G.last ? 99 : j; }
+const advanceFor = (G, b) => b.neb ? (G.type.colour === "neb" ? ADVANCE_NEB_SECTOR : ADVANCE_NEB) : ADVANCE;
+function simulate(G) {
+  const B = G.beacons, exit = B[G.exit];
+  const path = [G.start], fxs = [FLEET_X0], why = [""], seen = new Set([G.start]);
+  let pos = G.start, fx = FLEET_X0;
+  while (pos !== G.exit && path.length <= MAX_JUMPS) {
+    const options = B[pos].links.map(i => B[i]);
+    const explore = options.filter(n => {
+      const after = fx + advanceFor(G, n);
+      return !seen.has(n.id) && n.id !== G.exit && !overrun(G, n, after) && G.dExit[n.id] <= jumpsLeft(G, exit, after) - PILOT_MARGIN;
+    });
+    let next, reason;
+    if (explore.length) {
+      next = explore.reduce((best, n) => { const a = jumpsLeft(G, n, fx), b = jumpsLeft(G, best, fx); return a < b || (a === b && G.dExit[n.id] > G.dExit[best.id]) ? n : best; }, explore[0]);
+      reason = "explore";
+    } else {
+      next = options.reduce((best, n) => G.dExit[n.id] < G.dExit[best.id] || (G.dExit[n.id] === G.dExit[best.id] && !seen.has(n.id) && seen.has(best.id)) ? n : best, options[0]);
+      reason = "exit";
+    }
+    fx += advanceFor(G, next);
+    pos = next.id; seen.add(pos);
+    path.push(pos); fxs.push(fx); why.push(reason);
+  }
+  return { path, fxs, why, jumps: path.length - 1, arrived: pos === G.exit };
+}
+// What the pilot has after j jumps: the beacons visited with their events intact, those visited too late, the scrap.
+function tally(G, j, diff) {
+  const S = G.sim, row = scrapRow(G.k, diff), B = G.beacons, first = new Map();
+  j = clamp(j, 0, S.jumps);
+  let scrap = 0, fuel = 0, late = 0;
+  for (let i = 1; i <= j; i++) {
+    const b = B[S.path[i]];
+    if (first.has(b.id)) continue;
+    const lost = overrun(G, b, S.fxs[i]);
+    first.set(b.id, lost ? "late" : "ok");
+    if (lost) { fuel++; late++; }
+    else if (b.ev && b.ev.level > 0) scrap += scrapOf(b, row);
+  }
+  const fx = S.fxs[j], taken = B.filter(b => overrun(G, b, fx)), lostUnseen = taken.filter(b => !first.has(b.id) && b.id !== G.start).length;
+  return { j, fx, scrap, fuel, late, first, visited: first.size + 1, taken: taken.length, lostUnseen, pos: S.path[j] };
+}
+const scrapOf = (b, row) => { const [lo, hi] = row[b.ev.level - 1]; return lo + Math.floor(b.u * (hi - lo + 1)); };
+
+// ---------------------------------------------------------------------------
+// Steps: [short name, title, text]
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Sectors", "Eight sectors, and a choice at every exit",
+    "A run crosses eight sectors. The first always has the same type and the eighth is the last stand; between them stand six columns of two to four sectors, linked so that no two links cross. Each sector's colour is rolled: 48% civilian, 32% hostile, 20% nebula. Further rules pick its type: a homeworld appears at most once in a run, and only from a given sector on. At each exit the player chooses one of the linked sectors."],
+  ["Seed", "A new seed on entering",
+    "Only the map of sectors is fixed when the run starts. When the player jumps into a sector, the game draws a new seed, and everything in the sector comes from it. So loading a save from before the jump and entering again gives another sector: move “Enter again” and watch the seed change. The sectors ahead don't exist yet."],
+  ["Grid", "A grid of 6 × 4 cells",
+    "The sector's map is cut into 6 × 4 cells, visited column by column. Each cell has an 80% chance of getting a beacon. A cell that rolls “empty” gets a beacon all the same when a fifth of the cells so far are already empty, so a sector has 19 to 24 beacons and never a large hole."],
+  ["Spots", "A random spot inside each cell",
+    "A beacon doesn't sit in the middle of its cell but at a random spot inside it, at least 10 pixels from the edge of a cell 110 pixels wide. That hides the grid, and still spreads the beacons over the whole map: two of them are never closer than 20 pixels, and no region stays empty."],
+  ["Links", "Links to near neighbours",
+    "Each beacon is linked to the beacons in the cells around it that lie within 165 pixels, and a jump follows a link. Two beacons at the far ends of neighbouring cells are too far apart, so the links come out different on every map, with detours and dead ends."],
+  ["Exit", "The start and the exit",
+    "The ship starts on the left. The exit goes into one of the two columns on the right, at least five jumps from the start; the game tries up to 16 random cells. The player sees the exit from the first moment, so every route through the unknown beacons can be planned towards it."],
+  ["Nebulas", "Nebulas first",
+    "Now the beacons get their events, from the lines of the sector type's definition. Lines whose list name marks a nebula are dealt first, wherever they stand in the definition, because the map has to draw the clouds. A cloud that happens to cover other beacons turns them into nebula beacons too, with events from a default list."],
+  ["Quotas", "Events by quota, in order",
+    "A sector type is an ordered list of lines: a list of events with a smallest and a largest count. The generator draws a count for a line, gives that many free beacons an event picked from the line's list, and moves to the next line, until no beacon is free. So the first lines, such as stores, are always present, and the last ones are cut short when the beacons run out."],
+  ["Leftovers", "Leftovers, the exit and the stores",
+    "Beacons that still have no event after the last line get one from a fallback list of neutral events, so no beacon is left unplanned. The exit takes its event from one list shared by all sectors, and an exit under a cloud is always empty. The stores came from the first lines, which is why every sector of a type has them."],
+  ["Rewards", "Rewards that grow with the sector",
+    "An event names its reward only as low, medium or high. How much scrap that is depends on the sector number and the difficulty, so the same event pays almost four times as much in sector 8 as in sector 1, in step with stronger enemies and dearer upgrades. Fuel, missiles and drone parts don't grow."],
+  ["Fleet", "The fleet sweeps the map",
+    "Every jump lets the pursuing fleet advance from the left: 64 pixels, or half of that after a jump to a nebula beacon. A beacon it reaches loses its event, and only a fight that pays one fuel is left there. The pilot is a toy model: it visits the beacons that will be lost soonest for as long as it can still reach the exit in time."],
+  ["Unknown", "What the player sees",
+    "The player doesn't see any of these events in advance. An unvisited beacon is blank, except the exit, which is always shown, and stores and distress calls one jump away from a visited beacon. So each jump is a choice between known and unknown beacons, with the fleet's line in view."],
+  ["Run", "A run of eight sectors",
+    "The whole route, each sector from its own seed, flown by the same toy pilot. The beacons it reaches before the fleet are a part of each map, and the scrap they pay grows from sector to sector. The game doesn't adapt to the player: the developers compare it with a board game, whose deck is the same for whoever plays it."],
+];
+const S = { MAP: 0, SEED: 1, GRID: 2, SPOT: 3, LINKS: 4, ENDS: 5, NEB: 6, QUOTA: 7, LEFT: 8, REWARD: 9, FLEET: 10, SEES: 11, RUN: 12 };
+const DEFAULTS = { seed: "halo-2", step: 9, sector: 3, route: "010010", entry: 1, line: 0, jump: 7, diff: 1, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, route: [0, 1, 0, 0, 1, 0], lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+// Everything a picture needs: the run's map, the route and the current sector.
+function world(P) {
+  const M = sectorMap(P.seed), path = routeOf(M, P.route), node = path[P.sector - 1];
+  const G = genSector(P.seed, node, P.entry);
+  return { M, path, node, G };
+}
+// How many of the dealing phases a step shows.
+function phasesShown(G, P) {
+  const s = P.step;
+  if (s < S.NEB) return 0;
+  if (s === S.NEB) return G.firstOther;
+  if (s === S.QUOTA) return G.firstOther + (P.line > 0 ? Math.min(P.line, G.others.length) : G.others.length);
+  return G.phases.length;
+}
+const jumpOf = (G, P) => clamp(P.jump, 0, G.sim.jumps);
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", space: "#eeebe2", card: "#ffffff", ink: "#1f2328", muted: "#676e79", edge: "#8d8778", faint: "#d8d2c3", line: "#e0dbce", soft: "#e6e1d5", glyph: "#ffffff",
+    kinds: { store: "#a87900", items: "#1f8a8a", calm: "#2b6cb0", fight: "#c0392b", raid: "#8e2f6b", sos: "#d9822b", quiet: "#8a909b", errand: "#7b4bb3", risk: "#b05a1e", special: "#c2408f", dock: "#2f8f4e", exit: "#2f8f4e", base: "#2f8f4e", none: "#a39d8e" },
+    cols: { civ: "#2f8f4e", hos: "#c0392b", neb: "#7b4bb3", last: "#3a3f48" },
+    cloud: "rgba(123, 75, 179, 0.16)", cloudEdge: "#7b4bb3", fleet: "rgba(192, 57, 43, 0.17)", fleetEdge: "#c0392b", link: "#b9b3a4",
+    warn: "#c0392b", ok: "#2f8f4e", hi: "#fbe7a1", hiEdge: "#c79a12", route: "#1f2328",
+  },
+  dark: {
+    bg: "#1a1c22", space: "#14161b", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", edge: "#7f8693", faint: "#3a404b", line: "#2c313a", soft: "#272b34", glyph: "#15171c",
+    kinds: { store: "#e0b84a", items: "#4fc3c3", calm: "#6fa8f0", fight: "#f0766c", raid: "#e07fc0", sos: "#f0a25a", quiet: "#8d95a1", errand: "#b794f4", risk: "#e08a4a", special: "#f27fc5", dock: "#62c487", exit: "#62c487", base: "#62c487", none: "#6b7280" },
+    cols: { civ: "#62c487", hos: "#f0766c", neb: "#b794f4", last: "#cfd4dc" },
+    cloud: "rgba(183, 148, 244, 0.17)", cloudEdge: "#b794f4", fleet: "rgba(240, 118, 108, 0.17)", fleetEdge: "#f0766c", link: "#4a505c",
+    warn: "#f0766c", ok: "#62c487", hi: "#5a4a1c", hiEdge: "#e0b84a", route: "#e6e8eb",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+// A paragraph, wrapped to a width; returns the y under it.
+function para(ctx, s, x, y, w, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function ring(ctx, x, y, r, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore();
+}
+function disc(ctx, x, y, r, colour) { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function poly(ctx, x, y, r, n, rot, colour) {
+  ctx.fillStyle = colour; ctx.beginPath();
+  for (let i = 0; i < n; i++) { const a = rot + i * 2 * Math.PI / n; ctx[i ? "lineTo" : "moveTo"](x + r * Math.cos(a), y + r * Math.sin(a)); }
+  ctx.closePath(); ctx.fill();
+}
+
+// A beacon: a plain shape in its kind's colour. The shapes are this page's own.
+function icon(ctx, pal, kind, x, y, r, o) {
+  o = o || {};
+  const c = pal.kinds[kind] || pal.kinds.none, g = pal.glyph;
+  ctx.save();
+  if (o.alpha) ctx.globalAlpha = o.alpha;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  if (kind === "none") { disc(ctx, x, y, r * 0.62, pal.space); ring(ctx, x, y, r * 0.62, pal.edge, 1.3); }
+  else if (kind === "unknown") { disc(ctx, x, y, r * 0.62, pal.space); ring(ctx, x, y, r * 0.62, pal.muted, 1.2, [2, 2]); }
+  else if (kind === "store") { ctx.fillStyle = c; ctx.fillRect(x - r * 0.86, y - r * 0.86, r * 1.72, r * 1.72); ctx.fillStyle = g; ctx.fillRect(x - r * 0.42, y - r * 0.12, r * 0.84, r * 0.56); ctx.strokeStyle = g; ctx.lineWidth = Math.max(1, r * 0.2); ctx.beginPath(); ctx.arc(x, y - r * 0.12, r * 0.3, Math.PI, 0); ctx.stroke(); }
+  else if (kind === "items") poly(ctx, x, y, r * 1.1, 4, 0, c);
+  else if (kind === "calm") disc(ctx, x, y, r * 0.9, c);
+  else if (kind === "fight") poly(ctx, x, y + r * 0.12, r * 1.15, 3, -Math.PI / 2, c);
+  else if (kind === "raid") poly(ctx, x, y - r * 0.12, r * 1.15, 3, Math.PI / 2, c);
+  else if (kind === "sos") { disc(ctx, x, y, r, c); ctx.fillStyle = g; ctx.fillRect(x - r * 0.14, y - r * 0.6, r * 0.28, r * 0.72); disc(ctx, x, y + r * 0.48, r * 0.17, g); }
+  else if (kind === "quiet") { disc(ctx, x, y, r * 0.7, pal.space); ring(ctx, x, y, r * 0.7, c, Math.max(1.4, r * 0.28)); }
+  else if (kind === "errand") { ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.5 : r * 1.2; ctx[i ? "lineTo" : "moveTo"](x + q * Math.cos(a), y + q * Math.sin(a)); } ctx.closePath(); ctx.fill(); }
+  else if (kind === "risk") { ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.8, r * 0.42); ctx.beginPath(); ctx.moveTo(x - r * 0.75, y - r * 0.75); ctx.lineTo(x + r * 0.75, y + r * 0.75); ctx.moveTo(x + r * 0.75, y - r * 0.75); ctx.lineTo(x - r * 0.75, y + r * 0.75); ctx.stroke(); }
+  else if (kind === "special") poly(ctx, x, y, r * 1.08, 6, 0, c);
+  else if (kind === "dock") { ctx.fillStyle = c; ctx.fillRect(x - r * 0.3, y - r, r * 0.6, r * 2); ctx.fillRect(x - r, y - r * 0.3, r * 2, r * 0.6); }
+  else if (kind === "exit" || kind === "base") {
+    disc(ctx, x, y, r * 1.08, pal.space); ring(ctx, x, y, r * 1.08, c, Math.max(1.6, r * 0.3));
+    if (kind === "base") { ctx.fillStyle = c; ctx.fillRect(x - r * 0.42, y - r * 0.42, r * 0.84, r * 0.84); }
+    else { ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.4, r * 0.26); ctx.beginPath(); for (const d of [-0.42, 0.14]) { ctx.moveTo(x + r * d, y - r * 0.5); ctx.lineTo(x + r * (d + 0.42), y); ctx.lineTo(x + r * d, y + r * 0.5); } ctx.stroke(); }
+  }
+  else if (kind === "start") { disc(ctx, x, y, r * 1.02, pal.space); ring(ctx, x, y, r * 1.02, pal.ink, Math.max(1.5, r * 0.26)); disc(ctx, x, y, r * 0.36, pal.ink); }
+  else if (kind === "fleet") { disc(ctx, x, y, r * 0.95, pal.fleetEdge); ctx.fillStyle = g; ctx.fillRect(x - r * 0.42, y - r * 0.5, r * 0.26, r); ctx.fillRect(x + r * 0.16, y - r * 0.5, r * 0.26, r); }
+  ctx.restore();
+}
+// The pilot's ship: a small arrowhead above its beacon.
+function ship(ctx, pal, x, y, r) {
+  ring(ctx, x, y, r * 1.75, pal.ink, 1.8);
+  ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.moveTo(x, y - r * 1.75 - 1); ctx.lineTo(x - 4.2, y - r * 1.75 - 8.5); ctx.lineTo(x + 4.2, y - r * 1.75 - 8.5); ctx.closePath(); ctx.fill();
+}
+
+// The run's map of sectors: eight columns, links to the right. Used large in steps 1 and 2, and as a strip under the sector.
+function drawSectorMap(ctx, pal, W, P, rect, o) {
+  const { M, path } = W, big = !!o.big, r = big ? 9.5 : 5.2, s = P.step;
+  const X = c => rect.x + (c + 0.5) * rect.w / SECTORS, top = rect.y + (big ? 6 : 2), h = rect.h - (big ? 34 : 16);
+  const Y = n => top + h * (n.row + 1) / (n.n + 1);
+  const onRoute = n => path[n.col] === n, made = n => !(s === S.SEED) || (onRoute(n) && n.k <= P.sector);
+  for (let c = 0; c < SECTORS; c++) {
+    const here = c === P.sector - 1;
+    if (here && !o.plain) { ctx.fillStyle = pal.soft; ctx.fillRect(X(c) - rect.w / SECTORS / 2 + 1, rect.y, rect.w / SECTORS - 2, rect.h); }
+    T(ctx, String(c + 1), X(c), rect.y + rect.h - (big ? 9 : 6), { size: big ? 11.5 : 10, color: here ? pal.ink : pal.muted, align: "center", bold: here });
+  }
+  for (const n of M.nodes) for (const j of n.links) {
+    const m = M.cols[n.col + 1][j], on = onRoute(n) && onRoute(m), travelled = on && m.k <= P.sector;
+    seg(ctx, X(n.col), Y(n), X(m.col), Y(m), on ? pal.route : pal.link, on ? (big ? 2.6 : 1.8) : 1.1, on && !travelled ? [1, 4] : null);
+  }
+  for (const n of M.nodes) {
+    const x = X(n.col), y = Y(n), cur = n === path[P.sector - 1], option = big && s === S.MAP && P.sector < SECTORS && path[P.sector - 1].links.includes(n.row) && n.col === P.sector;
+    const dim = big && s === S.SEED && !made(n);
+    disc(ctx, x, y, r, pal.bg);
+    ctx.save(); if (dim) ctx.globalAlpha = 0.3; else if (!onRoute(n) && !big) ctx.globalAlpha = 0.55;
+    if (n.type.once) poly(ctx, x, y, r * 1.18, 6, 0, pal.cols[n.colour]); else disc(ctx, x, y, r, pal.cols[n.colour]);
+    ctx.restore();
+    if (cur) ring(ctx, x, y, r + 3.2, pal.ink, 2);
+    else if (option) ring(ctx, x, y, r + 3.2, pal.ink, 1.4, [3, 3]);
+    if (big) T(ctx, n.type.short, x, y + r + 9, { size: 9, color: onRoute(n) ? pal.ink : pal.muted, align: "center", max: rect.w / SECTORS + 6 });
+    if (big && o.inside && n.r1 != null) T(ctx, n.r2 == null ? Math.floor(n.r1 * 100) + "" : Math.floor(n.r1 * 100) + "·" + Math.floor(n.r2 * 100), x, y - r - 7, { size: 8.5, color: pal.muted, align: "center" });
+  }
+}
+
+// One sector's map of beacons. geo: where the map goes and its scale (the game's pixels times geo.s).
+function drawBeacons(ctx, pal, W, P, geo, o) {
+  o = o || {};
+  const { G } = W, s = o.mini ? S.LEFT : P.step, B = G.beacons, k = geo.s, r = geo.r, inside = P.inside && !o.mini;
+  const X = v => geo.ox + v * k, Y = v => geo.oy + v * k, w = MAP_W * k, h = MAP_H * k;
+  const shown = o.mini ? G.phases.length : phasesShown(G, P), has = b => b.ev && b.ev.phase < shown;
+  const j = jumpOf(G, P), tal = s >= S.FLEET && s <= S.SEES ? tally(G, j, P.diff) : null;
+  ctx.fillStyle = pal.space; ctx.fillRect(geo.ox, geo.oy, w, h);
+  ctx.save(); ctx.beginPath(); ctx.rect(geo.ox, geo.oy, w, h); ctx.clip();
+
+  // clouds: a nebula beacon and what it covers
+  if (s >= S.NEB) for (const b of B) if (b.neb && (has(b) || b.id === G.start || b.id === G.exit)) disc(ctx, X(b.x), Y(b.y), CLOUD_R * k, pal.cloud);
+  if (s === S.NEB && inside) for (const b of B) if (b.neb && !b.covered) ring(ctx, X(b.x), Y(b.y), CLOUD_R * k, pal.cloudEdge, 1, [3, 3]);
+
+  // the grid of cells
+  if (s === S.GRID || s === S.SPOT || (inside && (s === S.LINKS || s === S.ENDS))) {
+    for (let x = 1; x < GX; x++) seg(ctx, X(x * CELL), geo.oy, X(x * CELL), geo.oy + h, pal.faint, 1);
+    for (let y = 1; y < GY; y++) seg(ctx, geo.ox, Y(y * CELL), geo.ox + w, Y(y * CELL), pal.faint, 1);
+  }
+  if (s === S.GRID || s === S.SPOT) for (const c of G.cells) {
+    const x0 = X(c.x * CELL), y0 = Y(c.y * CELL), cw = CELL * k;
+    if (c.empty) { ctx.fillStyle = pal.soft; ctx.fillRect(x0 + 1, y0 + 1, cw - 2, cw - 2); if (!o.mini && s === S.GRID) T(ctx, "empty", x0 + cw / 2, y0 + cw / 2, { size: 10.5, color: pal.muted, align: "center" }); }
+    if (s === S.GRID && c.forced) { ctx.save(); ctx.strokeStyle = pal.hiEdge; ctx.lineWidth = 2; ctx.strokeRect(x0 + 3, y0 + 3, cw - 6, cw - 6); ctx.restore(); }
+    if (s === S.SPOT && inside && !c.empty) { ctx.save(); ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.strokeRect(x0 + MARGIN * k, y0 + MARGIN * k, cw - 2 * MARGIN * k, cw - 2 * MARGIN * k); ctx.restore(); }
+    if (s === S.GRID && inside) {
+      T(ctx, String(c.order + 1), x0 + 4, y0 + 9, { size: 9, color: pal.muted });
+      T(ctx, Math.floor(c.roll * 100) + "", x0 + cw - 4, y0 + 9, { size: 9, color: c.wantEmpty ? pal.warn : pal.muted, align: "right", bold: c.wantEmpty });
+    }
+  }
+  // links
+  if (s >= S.LINKS) {
+    if (s === S.LINKS && inside) for (const p of G.pairs) if (!p.linked) {
+      const a = B[p.a], b = B[p.b];
+      seg(ctx, X(a.x), Y(a.y), X(b.x), Y(b.y), pal.warn, 1, [2, 4]);
+    }
+    const known = tal && s === S.SEES ? new Set(G.sim.path.slice(0, j + 1)) : null;
+    for (const p of G.pairs) if (p.linked) {
+      const a = B[p.a], b = B[p.b];
+      ctx.save(); if (known && !known.has(p.a) && !known.has(p.b)) ctx.globalAlpha = 0.45;
+      seg(ctx, X(a.x), Y(a.y), X(b.x), Y(b.y), pal.link, o.mini ? 1 : 1.4);
+      ctx.restore();
+    }
+  }
+  // the fleet: what it holds, and where it will be after the next jump
+  if (tal && !G.last) {
+    const cx = X(tal.fx), cy = Y(G.fleetY);
+    disc(ctx, cx, cy, FLEET_R * k, pal.fleet);
+    ring(ctx, cx, cy, FLEET_R * k, pal.fleetEdge, 1.6);
+    ring(ctx, X(tal.fx + ADVANCE), cy, FLEET_R * k, pal.fleetEdge, 1.1, [4, 4]);
+  }
+  if (o.fleetAt != null && !G.last) { disc(ctx, X(o.fleetAt), Y(G.fleetY), FLEET_R * k, pal.fleet); ring(ctx, X(o.fleetAt), Y(G.fleetY), FLEET_R * k, pal.fleetEdge, 1); }
+  // the pilot's path
+  const pathTo = o.pathTo != null ? o.pathTo : tal ? j : -1;
+  for (let i = 1; i <= pathTo; i++) { const a = B[G.sim.path[i - 1]], b = B[G.sim.path[i]]; seg(ctx, X(a.x), Y(a.y), X(b.x), Y(b.y), pal.route, o.mini ? 1.6 : 2.6); }
+  ctx.restore();
+
+  // beacons
+  const fx = tal ? tal.fx : o.fleetAt;
+  const visited = tal ? new Set(G.sim.path.slice(0, j + 1)) : null;
+  const nearVisited = b => b.links.some(i => visited.has(i));
+  for (const b of B) {
+    let x = X(b.x), y = Y(b.y), kind = "none", alpha = 0;
+    if (s === S.GRID) { x = X(b.cx * CELL + CELL / 2); y = Y(b.cy * CELL + CELL / 2); }
+    if (s === S.SPOT && !o.mini) seg(ctx, X(b.cx * CELL + CELL / 2), Y(b.cy * CELL + CELL / 2), x, y, pal.faint, 1.2);
+    if (s >= S.ENDS && b.id === G.start) kind = "start";
+    else if (s >= S.ENDS && b.id === G.exit) kind = G.last ? "base" : "exit";
+    else if (has(b)) kind = b.ev.kind;
+    const taken = fx != null && overrun(G, b, fx);
+    if (taken) kind = "fleet";
+    else if (s === S.SEES && !visited.has(b.id) && b.id !== G.exit) {
+      const marked = (kind === "store" || kind === "sos") && nearVisited(b);
+      if (!marked) { if (inside) alpha = 0.3; else kind = "unknown"; }
+    }
+    if (s >= S.NEB && b.neb && (has(b) || kind === "start" || kind === "exit" || kind === "fleet" || kind === "unknown") && !o.mini) ring(ctx, x, y, r + 3.4, pal.cloudEdge, 1.2, [2, 2]);
+    if (s === S.QUOTA && P.line > 0 && has(b) && b.ev.phase === shown - 1) { disc(ctx, x, y, r + 5, pal.hi); ring(ctx, x, y, r + 5, pal.hiEdge, 1.4); }
+    if (s === S.LEFT && !o.mini && b.ev && b.ev.src === "fallback") { disc(ctx, x, y, r + 5, pal.hi); ring(ctx, x, y, r + 5, pal.hiEdge, 1.4); }
+    if (s === S.NEB && has(b) && b.ev.src === "cloud") ring(ctx, x, y, r + 5.5, pal.hiEdge, 1.6);
+    icon(ctx, pal, kind, x, y, r, { alpha });
+    if (o.mini) continue;
+    if (s === S.ENDS && inside && G.dStart[b.id] < 99) T(ctx, String(G.dStart[b.id]), x + r + 2, y - r - 1, { size: 9.5, color: pal.ink, bold: true });
+    if (s === S.QUOTA && inside && has(b) && b.ev.src === "line") T(ctx, String(b.ev.line), x + r + 2, y - r - 1, { size: 9.5, color: pal.ink, bold: true });
+    if (s === S.REWARD && b.ev && b.ev.level > 0 && kind !== "start") {
+      if (inside) T(ctx, String(scrapOf(b, scrapRow(G.k, P.diff))), x, y + r + 8, { size: 9.5, color: pal.ink, align: "center", bold: true });
+      else for (let i = 0; i < b.ev.level; i++) { ctx.fillStyle = pal.ink; ctx.fillRect(x - (b.ev.level * 5 - 1) / 2 + i * 5, y + r + 4, 4, 4); }
+    }
+    if (s === S.FLEET && inside && !taken) T(ctx, String(jumpsLeft(G, b, fx)), x + r + 2, y - r - 1, { size: 9.5, color: pal.warn, bold: true });
+  }
+  if (s === S.ENDS && inside && !o.mini) for (const t of G.tries) if (!t.ok) {
+    const x = X(t.cx * CELL + CELL / 2), y = Y(t.cy * CELL + CELL - 14);
+    T(ctx, t.b < 0 ? "no beacon" : "✕ " + t.d + " jumps", x, y, { size: 9, color: pal.warn, align: "center" });
+  }
+  if (tal && !o.mini) { const b = B[tal.pos]; ship(ctx, pal, X(b.x), Y(b.y), r); }
+  ctx.save(); ctx.strokeStyle = pal.faint; ctx.lineWidth = 1; ctx.strokeRect(geo.ox + 0.5, geo.oy + 0.5, w - 1, h - 1); ctx.restore();
+}
+
+// The lines of the sector type in the order they are dealt, with what each one got.
+function quotaTable(ctx, pal, G, x, y, w, shown, hi) {
+  const rowH = 14.5;
+  T(ctx, "line", x, y + 6, { size: 10, color: pal.muted });
+  T(ctx, "list of events", x + 30, y + 6, { size: 10, color: pal.muted });
+  T(ctx, "count", x + w - 54, y + 6, { size: 10, color: pal.muted, align: "right" });
+  T(ctx, "dealt", x + w, y + 6, { size: 10, color: pal.muted, align: "right" });
+  y += 14; seg(ctx, x, y, x + w, y, pal.line, 1); y += 2;
+  G.phases.forEach((ph, i) => {
+    if (ph.what === "cloud" && !G.cloudCount) return;
+    const cy = y + rowH / 2;
+    if (hi === i) { ctx.fillStyle = pal.hi; ctx.fillRect(x - 3, y, w + 6, rowH); }
+    ctx.save(); if (i >= shown) ctx.globalAlpha = 0.38;
+    if (ph.what === "line") {
+      const l = ph.line, cut = l.count == null || l.placed < l.count;
+      T(ctx, String(l.pos), x + 9, cy, { size: 10, color: pal.muted, align: "right" });
+      icon(ctx, pal, l.kind, x + 19, cy, 4.4);
+      T(ctx, l.name, x + 30, cy, { size: 10.5, color: pal.ink, mono: true, max: w - 30 - 96 });
+      T(ctx, l.min === l.max ? String(l.min) : l.min + "–" + l.max, x + w - 54, cy, { size: 10.5, color: pal.muted, align: "right" });
+      if (i < shown) T(ctx, l.count == null ? "never" : cut ? l.placed + " of " + l.count : String(l.count), x + w, cy, { size: 10.5, color: cut ? pal.warn : pal.ink, align: "right", bold: true });
+    } else {
+      const label = ph.what === "cloud" ? "under a cloud → " + DEFAULT_CLOUD : ph.what === "fallback" ? "left over → " + FALLBACK : (G.last ? "the base" : "the exit → " + EXIT_LIST);
+      icon(ctx, pal, ph.what === "cloud" ? "calm" : ph.what === "fallback" ? "calm" : G.last ? "base" : "exit", x + 19, cy, 4.4);
+      T(ctx, label, x + 30, cy, { size: 10.5, color: pal.ink, max: w - 30 - 40 });
+      if (i < shown) T(ctx, String(ph.got.length), x + w, cy, { size: 10.5, color: pal.ink, align: "right", bold: true });
+    }
+    ctx.restore();
+    y += rowH;
+    if ((i === G.firstOther - 1 && G.cloudCount) || i === G.phases.length - 3) { seg(ctx, x, y + 1, x + w, y + 1, pal.line, 1); y += 3; }
+  });
+  return y + 4;
+}
+const countKinds = G => { const c = {}; for (const b of G.beacons) if (b.ev) c[b.ev.kind] = (c[b.ev.kind] || 0) + 1; return c; };
+const KIND_ORDER = ["store", "items", "calm", "fight", "raid", "sos", "quiet", "errand", "risk", "special", "dock"];
+const KIND_PLURAL = { store: "stores", items: "item events", calm: "neutral events", fight: "hostile ships", raid: "boarders", sos: "distress calls", quiet: "empty beacons", errand: "quests", risk: "hazards", special: "events of this type", dock: "repair stations" };
+
+function drawPanel(ctx, pal, W, P, x, y, w) {
+  const { M, path, node, G } = W, s = P.step, B = G.beacons;
+  const H = (t, yy) => { T(ctx, t, x, yy + 8, { size: 13, bold: true, color: pal.ink, max: w }); return yy + 22; };
+  const p = (t, yy, o) => para(ctx, t, x, yy, w, { size: 12, color: pal.ink, ...(o || {}) }) + 4;
+  const small = (t, yy, c) => para(ctx, t, x, yy, w, { size: 11, color: c || pal.muted }) + 3;
+  const evid = (t, yy) => small("Evidence: " + t, yy + 2);
+  if (s === S.MAP || s === S.SEED) {
+    y = H(s === S.MAP ? "The chosen route" : "Seeds drawn so far", y);
+    path.forEach((n, i) => {
+      const cy = y + 8, cur = i === P.sector - 1, made = i < P.sector;
+      ctx.save(); if (s === S.SEED && !made) ctx.globalAlpha = 0.45;
+      T(ctx, String(i + 1), x + 6, cy, { size: 11, color: pal.muted, align: "center", bold: cur });
+      if (n.type.once) poly(ctx, x + 21, cy, 5.6, 6, 0, pal.cols[n.colour]); else disc(ctx, x + 21, cy, 4.8, pal.cols[n.colour]);
+      T(ctx, n.type.name, x + 32, cy, { size: 12, color: pal.ink, bold: cur, max: s === S.SEED ? w - 32 - 70 : w - 32 });
+      if (s === S.SEED) T(ctx, made ? hex8(sectorSeed(P.seed, n, cur ? P.entry : 1)) : "not yet", x + w, cy, { size: 10.5, color: made ? pal.ink : pal.muted, align: "right", mono: made, bold: cur });
+      ctx.restore();
+      y += 16;
+    });
+    y += 6;
+    if (s === S.MAP) {
+      const tally_ = { civ: 0, hos: 0, neb: 0 }; for (const n of M.nodes) if (tally_[n.colour] != null && n.col > 0) tally_[n.colour]++;
+      y = p("Columns of " + M.cols.slice(1, 7).map(c => c.length).join(", ") + " sectors between the first and the last: " + tally_.civ + " civilian, " + tally_.hos + " hostile, " + tally_.neb + " nebula.", y);
+      y = p("Sector " + node.k + ", " + node.type.name + ", has the quotas of " + node.type.after + ".", y);
+      y = small("Hexagons are homeworlds: at most once in a run, and not before a given sector.", y);
+      y = evid("the eight sectors, the chances of the colours and the homeworld rules, Wiki; the sizes of the columns and links that never cross, Analysis; the type within a colour, this page.", y);
+    } else {
+      y = p("Sector " + node.k + ", entry " + P.entry + ": seed " + G.id + ".", y);
+      y = p(P.entry > 1 ? "Entered again, so another seed and another sector. The route and the sectors already played stay as they were." : "Loading a save from before the jump and entering again would draw another seed.", y);
+      y = p("From this one number come the " + B.length + " beacons, their links, the events and the height of the fleet: " + G.draws + " random numbers.", y);
+      y = evid("the seed drawn on entry, Analysis (notes in a save editor). Here a seed is a hash of the run's seed, the sector and the entry, so that a link reproduces it.", y);
+    }
+    return y;
+  }
+  if (s === S.GRID) {
+    const want = G.cells.filter(c => c.wantEmpty).length, forced = G.cells.filter(c => c.forced).length;
+    y = H("24 cells, " + B.length + " beacons", y);
+    y = p(plural(want, "cell") + " rolled “empty” (a roll under 20 of 100)" + (forced ? "; " + forced + " of them got a beacon all the same." : "."), y);
+    // the 24 rolls in the order of the visit
+    const per = 12, sz = Math.min(18, Math.floor(w / per) - 2);
+    G.cells.forEach((c, i) => {
+      const cx = x + (i % per) * (sz + 2), cy = y + Math.floor(i / per) * (sz + 12);
+      ctx.fillStyle = c.empty ? pal.soft : pal.space; ctx.fillRect(cx, cy, sz, sz);
+      ctx.save(); ctx.strokeStyle = c.forced ? pal.hiEdge : pal.faint; ctx.lineWidth = c.forced ? 2 : 1; ctx.strokeRect(cx + 0.5, cy + 0.5, sz - 1, sz - 1); ctx.restore();
+      if (!c.empty) icon(ctx, pal, "none", cx + sz / 2, cy + sz / 2, 5);
+      T(ctx, String(Math.floor(c.roll * 100)), cx + sz / 2, cy + sz + 5, { size: 8.5, color: c.wantEmpty ? pal.warn : pal.muted, align: "center", bold: c.wantEmpty });
+    });
+    y += 2 * (sz + 12) + 4;
+    y = small("The cells in the order of the visit, column by column, with their rolls.", y);
+    y = p("A cell may stay empty only while fewer than a fifth of the cells before it are empty. With 24 cells that allows 5 at most.", y);
+    y = evid("the grid, the 80% and the 19 to 24 beacons, Wiki; the order of the visit and the exact limit, Analysis (notes the wiki cites).", y);
+    return y;
+  }
+  if (s === S.SPOT) {
+    y = H("Inside a cell", y);
+    const sz = 92, m = MARGIN * sz / CELL, bx = x + 4, by = y + 4, c0 = G.cells.find(c => !c.empty), b0 = B[c0.b];
+    ctx.fillStyle = pal.space; ctx.fillRect(bx, by, sz, sz);
+    ctx.save(); ctx.strokeStyle = pal.faint; ctx.strokeRect(bx + 0.5, by + 0.5, sz - 1, sz - 1); ctx.strokeStyle = pal.edge; ctx.setLineDash([2, 3]); ctx.strokeRect(bx + m, by + m, sz - 2 * m, sz - 2 * m); ctx.restore();
+    const px = bx + (b0.x - b0.cx * CELL) * sz / CELL, py = by + (b0.y - b0.cy * CELL) * sz / CELL;
+    seg(ctx, bx + sz / 2, by + sz / 2, px, py, pal.faint, 1.2); icon(ctx, pal, "none", px, py, 6.5);
+    T(ctx, "110 pixels wide", bx + sz + 12, by + 10, { size: 11.5, color: pal.ink });
+    T(ctx, "10 pixels of margin", bx + sz + 12, by + 28, { size: 11.5, color: pal.ink });
+    T(ctx, "a spot anywhere in", bx + sz + 12, by + 52, { size: 11.5, color: pal.muted });
+    T(ctx, "the inner 90 × 90", bx + sz + 12, by + 67, { size: 11.5, color: pal.muted });
+    y = by + sz + 12;
+    let near = 1e9; for (const q of G.pairs) near = Math.min(near, q.dist);
+    y = p("The two closest beacons of this map are " + Math.round(near) + " pixels apart. The margins keep any two at least 20 apart.", y);
+    y = p("Regular cells with a random spot in each: no clumps and no holes, which plain random points would have.", y);
+    y = small("Beacons are also kept 25 pixels off the bottom edge, and in the two top right cells 30 off the top, where the game has a button.", y);
+    y = evid("the cell, the margin and the limits, Analysis.", y);
+    return y;
+  }
+  if (s === S.LINKS) {
+    const linked = G.pairs.filter(q => q.linked).length, deg = B.map(b => b.links.length), dead = deg.filter(d => d === 1).length;
+    y = H(linked + " links between " + B.length + " beacons", y);
+    y = p(G.pairs.length + " pairs of beacons sit in cells that touch, corners included. " + linked + " of them are within 165 pixels and linked; " + (G.pairs.length - linked) + " are too far apart.", y);
+    y = p("A beacon has " + Math.min(...deg) + " to " + Math.max(...deg) + " links here; " + plural(dead, "beacon") + (dead === 1 ? " is a dead end." : " are dead ends."), y);
+    y = p(G.attempts > 1 ? "This is draw number " + G.attempts + " of the grid: the " + (G.attempts === 2 ? "draw" : "draws") + " before left a beacon that no jump could reach." : "Every beacon can be reached, on the first draw of the grid.", y);
+    y = small("Drawing the grid again until all beacons are connected is this page's rule. The game's maps could have unreachable beacons until Advanced Edition; how it avoids them now isn't in the sources.", y);
+    y = evid("links to neighbouring cells within 165 pixels, Wiki.", y);
+    return y;
+  }
+  if (s === S.ENDS) {
+    const bad = G.tries.filter(t => !t.ok), d = G.dStart[G.exit];
+    y = H(G.last ? "The start and the base: " + plural(d, "jump") : "From the start to the exit: " + plural(d, "jump"), y);
+    y = p("The start is a beacon of the left column.", y);
+    y = p((G.last ? "The base goes into one of the two middle columns, four jumps from the start. " : "The exit goes into column 5 or 6, at a random height, at least five jumps from the start. ")
+      + (G.gaveUp ? "All 16 tries failed, so this page took the best beacon of those columns." : bad.length ? plural(G.tries.length, "try").replace("trys", "tries") + ": " + bad.filter(t => t.b < 0).length + " hit an empty cell, " + bad.filter(t => t.b >= 0).length + " " + (G.last ? "had the wrong distance." : "were too close.") : "The first try fitted."), y);
+    if (!G.last) y = p("The exit is the one beacon the player knows from the start, so the unknown map still has a direction.", y);
+    else y = p("The last sector has no exit: the run ends at the base.", y);
+    y = evid((G.last ? "the base's columns and distance, Analysis" : "an exit on the far side that is always visible, Wiki; the two columns, the five jumps and the 16 tries, Analysis") + "; the start, this page.", y);
+    return y;
+  }
+  if (s === S.NEB || s === S.QUOTA || s === S.LEFT) {
+    const shown = phasesShown(G, P), kinds = countKinds(G), nNeb = B.filter(b => b.neb).length;
+    if (s === S.NEB) {
+      y = H(G.cloudCount ? "Dealt first: the CLOUD_ lines" : "No nebula in this definition", y);
+      if (G.cloudCount) y = p(plural(G.phases.slice(0, G.cloudCount).reduce((a, q) => a + q.got.length, 0), "nebula beacon") + " from " + plural(G.cloudCount, "line") + "; their clouds cover " + plural(G.phases[G.cloudCount].got.length, "more beacon") + (B[G.exit].neb ? ", and the exit." : "."), y);
+      else y = p(G.type.name + " has no line for a nebula, so the map gets no clouds. Choose another sector to see some.", y);
+    } else if (s === S.QUOTA) {
+      const dealt = shown - G.firstOther, cut = G.others.filter(l => l.count == null || l.placed < l.count);
+      y = H(G.type.name + ": " + plural(G.lines.length, "line"), y);
+      y = p(dealt < G.others.length ? dealt + " of " + G.others.length + " lines dealt." : cut.length ? "The beacons ran out: " + plural(cut.length, "line") + " got less than its count, or nothing." : "Every line got its count.", y, { color: dealt >= G.others.length && cut.length ? pal.warn : pal.ink });
+    } else {
+      y = H("Every beacon has an event", y);
+      const fb = G.phases[G.phases.length - 2].got.length;
+      y = p((fb ? plural(fb, "beacon") + " left over, filled from the fallback list. " : "No beacon was left over. ") + (G.last ? "" : B[G.exit].neb ? "The exit is under a cloud: empty." : "The exit's event: " + B[G.exit].ev.name + "."), y);
+    }
+    y = quotaTable(ctx, pal, G, x, y, w, shown, s === S.QUOTA && P.line > 0 ? shown - 1 : s === S.LEFT ? G.phases.length - 2 : -1);
+    if (s === S.NEB) {
+      if (G.cloudCount) y = small("An event decides what the player finds, so a beacon under a cloud can turn out to have no nebula, and the reverse.", y);
+      y = evid("nebula lists first and beacons converted by the clouds, Wiki; the names and the size of a cloud, this page.", y);
+    } else if (s === S.QUOTA) {
+      y = small("The counts are those the wiki lists for " + G.type.after + "; the names are invented.", y);
+      y = evid("lines dealt in order until no beacon is free, Wiki.", y);
+    } else {
+      const stores = G.lines.filter(l => l.kind === "store").reduce((a, l) => a + l.min, 0);
+      y = small("Here: " + KIND_ORDER.filter(k => kinds[k]).map(k => kinds[k] + " " + (kinds[k] === 1 ? KINDS[k].toLowerCase() : KIND_PLURAL[k])).join(", ") + (nNeb ? "; " + nNeb + " under clouds" : "") + ". The type guarantees " + plural(stores, "store") + ".", y);
+      y = evid("the fallback list, the exit's list and the empty exit in a nebula, Wiki.", y);
+    }
+    return y;
+  }
+  if (s === S.REWARD) {
+    y = H("Scrap for one reward, " + DIFFS[P.diff], y);
+    const cx = [x + 44, x + 44 + (w - 44) / 3, x + 44 + 2 * (w - 44) / 3];
+    T(ctx, "sector", x, y + 6, { size: 10, color: pal.muted });
+    ["low", "medium", "high"].forEach((t, i) => T(ctx, t, cx[i] + 8, y + 6, { size: 10, color: pal.muted }));
+    y += 14;
+    for (let k = 1; k <= SECTORS; k++) {
+      const row = scrapRow(k, P.diff), cur = k === G.k, cy = y + 7.5;
+      if (cur) { ctx.fillStyle = pal.hi; ctx.fillRect(x - 3, y, w + 6, 15); }
+      T(ctx, String(k), x + 14, cy, { size: 11, color: pal.ink, bold: cur, align: "center" });
+      row.forEach((q, i) => {
+        T(ctx, q[0] + "–" + q[1], cx[i] + 8, cy - 0.5, { size: 11, color: pal.ink, bold: cur });
+      });
+      y += 15;
+    }
+    y += 6;
+    const lv = [0, 0, 0, 0]; let all = 0; const row = scrapRow(G.k, P.diff);
+    for (const b of B) if (b.ev && b.id !== G.start) { lv[b.ev.level]++; if (b.ev.level) all += scrapOf(b, row); }
+    y = p("Sector " + G.k + ": " + lv[1] + " low, " + lv[2] + " medium and " + lv[3] + " high rewards, " + all + " scrap for a ship that reached every beacon.", y);
+    y = small("Squares under a beacon: its reward level. Easy pays as one sector later, Hard as one sector earlier. The levels of the invented events are this page's.", y);
+    y = evid("scrap by level, sector and difficulty, Wiki and the tables it links (Analysis).", y);
+    return y;
+  }
+  if (s === S.FLEET || s === S.SEES) {
+    const j = jumpOf(G, P), t = tally(G, j, P.diff), sim = G.sim;
+    if (s === S.FLEET) {
+      y = H("After " + j + " of " + sim.jumps + " jumps", y);
+      if (G.last) { y = p("The last sector has no fleet that sweeps the map. In the game single beacons are taken at random, and a flagship heads for the base; neither is modelled here.", y); }
+      else {
+        const nebJumps = sim.path.slice(1, j + 1).filter(i => B[i].neb).length;
+        y = p("The fleet has advanced " + Math.round(t.fx - FLEET_X0) + " pixels: 64 for a jump" + (nebJumps ? ", " + (G.type.colour === "neb" ? "51" : "32") + " for the " + plural(nebJumps, "jump") + " to a nebula beacon." : "."), y);
+        y = p("It holds " + t.taken + " of " + B.length + " beacons. " + plural(t.lostUnseen, "event") + " lost before the pilot came" + (t.late ? ", and " + plural(t.late, "beacon") + " reached too late." : "."), y);
+      }
+      y = p("The pilot has visited " + plural(t.visited, "beacon") + " and collected " + t.scrap + " scrap" + (t.fuel ? " and " + t.fuel + " fuel from the fleet's pickets" : "") + (j === sim.jumps && sim.arrived ? ", and is at the " + (G.last ? "base." : "exit.") : "."), y);
+      if (!G.last) y = small("Dashed: the fleet after the next jump. Its edge is an arc of a circle of radius 767, far larger than the map.", y);
+      y = small("The pilot is a toy model: it takes the unvisited neighbour that the fleet will reach soonest, as long as the exit stays two jumps ahead of the fleet. It never fights or shops.", y, pal.ink);
+      y = evid("the fleet takes a beacon's event and leaves a fight for one fuel, half speed in a nebula, Wiki; the circle and the pixels per jump, Analysis.", y);
+    } else {
+      const visited = new Set(sim.path.slice(0, j + 1)), fx = t.fx;
+      let marked = 0, unknown = 0;
+      for (const b of B) { if (visited.has(b.id) || b.id === G.exit || overrun(G, b, fx)) continue; if ((b.ev.kind === "store" || b.ev.kind === "sos") && b.links.some(i => visited.has(i))) marked++; else unknown++; }
+      y = H("What the player knows after " + plural(j, "jump"), y);
+      const free_ = [...visited].filter(i => !overrun(G, B[i], fx)).length;
+      y = p(plural(free_, "visited beacon") + ", the " + (G.last ? "base" : "exit") + ", " + marked + (marked === 1 ? " store or distress call" : " stores or distress calls") + " marked from one jump away" + (t.taken ? ", and " + t.taken + " held by the fleet." : "."), y);
+      y = p(unknown + " of " + B.length + " beacons are still blank. The clouds and the links are on the map, the events are not.", y);
+      y = p("So the player chooses by position: towards the exit, away from the fleet, and towards whatever is marked.", y);
+      y = small("Tick “Show the inside” to see the hidden events, faint. The toy pilot still knows the whole map; a player does not.", y);
+      y = evid("the exit always visible, stores and distress calls from one jump away, Wiki.", y);
+    }
+    return y;
+  }
+  return y;
+}
+
+// The sector's name, number and seed above its map.
+function drawHeader(ctx, pal, W, P, x, y, w) {
+  const { G, node } = W;
+  if (node.type.once) poly(ctx, x + 6, y, 6.2, 6, 0, pal.cols[node.colour]); else disc(ctx, x + 6, y, 5.4, pal.cols[node.colour]);
+  const used = T(ctx, "Sector " + node.k + " of 8 · " + node.type.name, x + 17, y, { size: 13, bold: true, color: pal.ink, max: w - 17 - 96 });
+  if (P.step >= S.SEED) T(ctx, "seed " + G.id, x + w, y, { size: 10.5, color: pal.muted, align: "right", mono: true });
+  return used;
+}
+
+// Step 13: the eight sectors of the route side by side, each flown by the toy pilot.
+function paintRun(ctx, pal, W, P, width, narrow) {
+  const per = narrow ? 2 : 4, pad = narrow ? 11 : 14, gap = 10, cw = (width - 2 * pad - (per - 1) * gap) / per, k = cw / MAP_W, mh = MAP_H * k, block = mh + 40;
+  const rows = [];
+  W.path.forEach((n, i) => {
+    const G = genSector(P.seed, n, i === P.sector - 1 ? P.entry : 1), t = tally(G, G.sim.jumps, P.diff);
+    rows.push({ G, t });
+    const x = pad + (i % per) * (cw + gap), y = 8 + Math.floor(i / per) * block;
+    if (n.type.once) poly(ctx, x + 5, y + 8, 5.4, 6, 0, pal.cols[n.colour]); else disc(ctx, x + 5, y + 8, 4.6, pal.cols[n.colour]);
+    T(ctx, (i + 1) + " · " + n.type.name, x + 14, y + 8, { size: 11.5, bold: true, color: pal.ink, max: cw - 14 });
+    drawBeacons(ctx, pal, { ...W, G, node: n }, { ...P, inside: false }, { ox: x, oy: y + 18, s: k, r: 3 }, { mini: true, pathTo: G.sim.jumps, fleetAt: t.fx });
+    if (i === P.sector - 1) { ctx.save(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.strokeRect(x - 1, y + 17, cw + 2, mh + 2); ctx.restore(); }
+    T(ctx, t.visited + " of " + G.beacons.length + " beacons · " + t.scrap + " scrap", x, y + 18 + mh + 9, { size: 10.5, color: pal.muted, max: cw });
+  });
+  let y = 8 + Math.ceil(SECTORS / per) * block + 4;
+  // bars: scrap collected per sector, against what the sector held
+  const chartW = narrow ? width - 2 * pad : 330, bw = chartW / SECTORS, ch = narrow ? 86 : 92, x0 = pad, base = y + ch + 14;
+  const row8 = rows.map(q => { let all = 0; const r_ = scrapRow(q.G.k, P.diff); for (const b of q.G.beacons) if (b.ev && b.ev.level && b.id !== q.G.start) all += scrapOf(b, r_); return all; });
+  const top = Math.max(...row8, 1);
+  T(ctx, "Scrap per sector: collected, and all the sector held", x0, y + 6, { size: 11, color: pal.muted, max: chartW });
+  rows.forEach((q, i) => {
+    const bx = x0 + i * bw + 5, w_ = bw - 10, hAll = row8[i] / top * ch, hGot = q.t.scrap / top * ch;
+    ctx.fillStyle = pal.soft; ctx.fillRect(bx, base - hAll, w_, hAll);
+    ctx.save(); ctx.strokeStyle = pal.faint; ctx.strokeRect(bx + 0.5, base - hAll + 0.5, w_ - 1, Math.max(0, hAll - 1)); ctx.restore();
+    ctx.fillStyle = pal.kinds.store; ctx.fillRect(bx, base - hGot, w_, hGot);
+    T(ctx, String(q.t.scrap), bx + w_ / 2, base - hGot - 7, { size: 10, color: pal.ink, align: "center", bold: true });
+    T(ctx, String(i + 1), bx + w_ / 2, base + 9, { size: 10.5, color: i === P.sector - 1 ? pal.ink : pal.muted, align: "center", bold: i === P.sector - 1 });
+  });
+  seg(ctx, x0, base + 0.5, x0 + chartW, base + 0.5, pal.edge, 1);
+  const total = rows.reduce((a, q) => a + q.t.scrap, 0), jumps = rows.reduce((a, q) => a + q.G.sim.jumps, 0), seen = rows.reduce((a, q) => a + q.t.visited, 0), all = rows.reduce((a, q) => a + q.G.beacons.length, 0);
+  const tx = narrow ? pad : x0 + chartW + 22, tw = narrow ? width - 2 * pad : width - tx - pad;
+  let ty = narrow ? base + 24 : y;
+  ty = para(ctx, "The run on " + DIFFS[P.diff] + ": " + jumps + " jumps, " + seen + " of " + all + " beacons visited, " + total + " scrap.", tx, ty, tw, { size: 12, color: pal.ink, bold: true }) + 4;
+  ty = para(ctx, "Red: what the fleet held when the pilot left. The last sector's own rules are not modelled.", tx, ty, tw, { size: 11.5, color: pal.ink }) + 3;
+  ty = para(ctx, "The pilot is a toy model: it never fights, shops or runs out of fuel.", tx, ty, tw, { size: 11, color: pal.muted }) + 3;
+  ty = para(ctx, "Evidence: scrap by sector, Wiki; a game that doesn't adapt, Developer.", tx, ty, tw, { size: 11, color: pal.muted });
+  return Math.max(ty, base + 18) + 6;
+}
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), W = world(P), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step;
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (s === S.RUN) return paintRun(ctx, pal, W, P, width, narrow);
+    const mx = narrow ? 11 : 14, mw = narrow ? 350 : 396, k = mw / MAP_W;
+    let bottom;
+    drawHeader(ctx, pal, W, P, mx, 17, mw);
+    if (s === S.MAP || s === S.SEED) {
+      const rect = { x: mx, y: 32, w: mw, h: narrow ? 250 : 318 };
+      ctx.fillStyle = pal.space; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+      drawSectorMap(ctx, pal, W, P, rect, { big: true, inside: P.inside });
+      ctx.save(); ctx.strokeStyle = pal.faint; ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, rect.w - 1, rect.h - 1); ctx.restore();
+      const node = W.node, opts = node.links.map(j => W.M.cols[node.col + 1][j]);
+      let text;
+      if (s === S.SEED) text = "Faint: sectors that have no seed, because nobody has entered them. A sector off the route never gets one.";
+      else if (P.sector === SECTORS) text = "The last sector: every route ends here.";
+      else text = "At the exit of sector " + P.sector + " the player chooses between " + opts.map(n => n.type.name + " (" + COLOUR_NAME[n.colour] + ")").join(opts.length > 2 ? ", " : " and ") + (opts.length === 1 ? ": one link only." : ".");
+      bottom = para(ctx, text, mx, rect.y + rect.h + 8, mw, { size: 11.5, color: pal.muted });
+    } else {
+      drawBeacons(ctx, pal, W, P, { ox: mx, oy: 32, s: k, r: narrow ? 6 : 6.4 }, {});
+      const rect = { x: mx, y: 32 + MAP_H * k + 12, w: mw, h: narrow ? 84 : 128 };
+      drawSectorMap(ctx, pal, W, P, rect, { big: false });
+      bottom = rect.y + rect.h;
+    }
+    if (narrow) {
+      seg(ctx, 10, bottom + 8, width - 10, bottom + 8, pal.line, 1);
+      return drawPanel(ctx, pal, W, P, 11, bottom + 18, width - 22) + 8;
+    }
+    seg(ctx, 420.5, 12, 420.5, 438, pal.line, 1);
+    return drawPanel(ctx, pal, W, P, 432, 10, 256);
+  };
+  canvas.width = width; canvas.height = narrow ? 1300 : 450;
+  const height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 300, 1300)); run(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { W, G: W.G, genMs: W.G.ms, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: one finished sector.
+function drawMini(canvas, P) {
+  const pal = palette(), W = world(P), G = W.G, k = 194 / MAP_W;
+  canvas.width = 210; canvas.height = 172;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 210, 172);
+  disc(ctx, 13, 11, 4.6, pal.cols[W.node.colour]);
+  T(ctx, W.node.type.name, 22, 11, { size: 11.5, bold: true, color: pal.ink, max: 180 });
+  drawBeacons(ctx, pal, W, { ...P, inside: false }, { ox: 8, oy: 22, s: k, r: 3.4 }, { mini: true });
+  const kinds = countKinds(G);
+  T(ctx, G.beacons.length + " beacons · " + plural(kinds.store || 0, "store") + " · " + plural(G.dStart[G.exit], "jump") + " across", 105, 162, { size: 10.5, color: pal.ink, align: "center", max: 200 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(W) {
+  const box_ = $("side"), s = state.step, P = state, { G, M, node } = W, B = G.beacons;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const I = (kind, text) => lg.append(legendItem((ctx, pal) => icon(ctx, pal, kind, 9, 9, 6), text));
+  const D = (colour, text, hexagon) => lg.append(legendItem((ctx, pal) => hexagon ? poly(ctx, 9, 9, 7, 6, 0, pal.cols[colour]) : disc(ctx, 9, 9, 6, pal.cols[colour]), text));
+  const Ln = (colour, text, o) => lg.append(legendItem((ctx, pal) => seg(ctx, 2, 14, 16, 4, pal[colour], (o && o.w) || 2, o && o.dash), text));
+  const R = (colour, text, dash) => lg.append(legendItem((ctx, pal) => ring(ctx, 9, 9, 6, pal[colour], 1.8, dash), text));
+  const Box = (fill, edge, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal[fill]; ctx.fillRect(2, 2, 14, 14); ctx.strokeStyle = pal[edge]; ctx.lineWidth = 1.5; ctx.strokeRect(2.5, 2.5, 13, 13); }, text));
+  if (s === S.MAP || s === S.SEED || s === S.RUN) {
+    D("civ", "Civilian sector"); D("hos", "Hostile sector"); D("neb", "Nebula sector"); D("last", "The last sector"); D("civ", "A homeworld", true);
+    if (s !== S.RUN) { Ln("route", "The route", { w: 2.6 }); Ln("link", "A link", { w: 1.2 }); R("ink", "This sector"); if (s === S.MAP) R("ink", "A choice", [3, 3]); }
+    else { Ln("route", "The pilot's path", { w: 2.4 }); I("fleet", "Held by the fleet"); }
+  } else if (s <= S.ENDS) {
+    I("none", "A beacon");
+    if (s <= S.SPOT) Box("soft", "faint", "An empty cell");
+    if (s === S.GRID) Box("space", "hiEdge", "Rolled empty, filled");
+    if (s >= S.LINKS) Ln("link", "A link");
+    if (s === S.LINKS && P.inside) Ln("warn", "Too far apart", { dash: [2, 4], w: 1.2 });
+    if (s === S.ENDS) { I("start", "The start"); I(G.last ? "base" : "exit", G.last ? "The base" : "The exit"); }
+  } else {
+    const kinds = countKinds(G);
+    I("start", "The start"); I(G.last ? "base" : "exit", G.last ? "The base" : "The exit");
+    for (const k of KIND_ORDER) if (kinds[k]) I(k, KINDS[k]);
+    if (s <= S.QUOTA) I("none", "No event yet");
+    if (B.some(b => b.neb)) lg.append(legendItem((ctx, pal) => { disc(ctx, 9, 9, 8, pal.cloud); ring(ctx, 9, 9, 6, pal.cloudEdge, 1.2, [2, 2]); }, "Under a cloud"));
+    if (s === S.NEB) R("hiEdge", "Converted by a cloud");
+    if (s === S.LEFT) lg.append(legendItem((ctx, pal) => { disc(ctx, 9, 9, 7, pal.hi); ring(ctx, 9, 9, 7, pal.hiEdge, 1.4); }, "From the fallback list"));
+    if (s === S.FLEET || s === S.SEES) { I("fleet", "Held by the fleet"); Ln("route", "The pilot's path", { w: 2.4 }); }
+    if (s === S.SEES) I("unknown", "Unknown");
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This sector"));
+  p("Seed “" + P.seed + "”, sector " + node.k + " of the route: " + node.type.name + ", " + COLOUR_NAME[node.colour] + ". Its own seed: " + G.id + (P.entry > 1 ? " (entry " + P.entry + ")." : "."));
+  p(plural(B.length, "beacon") + ", " + G.pairs.filter(q => q.linked).length + " links, " + plural(G.dStart[G.exit], "jump") + " from the start to the " + (G.last ? "base" : "exit") + "; " + G.draws + " random numbers.");
+  if (s >= S.NEB && s !== S.RUN) p("Definition: " + G.lines.map(l => l.name + " " + (l.min === l.max ? l.min : l.min + "–" + l.max)).join(", ") + ".");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.MAP) p("Numbers above a sector: its rolls out of 100. Under 20 makes a nebula; otherwise a second roll under 60 makes a civilian sector, and the rest are hostile. " + M.nodes.filter(n => n.type.once).length + " homeworlds on this map.");
+  else if (s === S.SEED) p("Stream names: “" + P.seed + "/sector-map” for the map of sectors, and “" + P.seed + "/sector " + node.k + "/place " + node.row + "/entry " + P.entry + "” hashed into this sector's seed, which then feeds the streams “beacons”, “ends”, “events”, “loot” and “fleet”.");
+  else if (s === S.GRID) p("In each cell: its place in the visit (top left) and its roll out of 100 (top right). Under 20 means “empty”. Yellow frames: cells that rolled empty but had to take a beacon.");
+  else if (s === S.SPOT) p("Dashed squares: where a beacon may land, 10 pixels inside its cell. Lines: how far each beacon moved from the centre of its cell.");
+  else if (s === S.LINKS) p("Dotted red: pairs in neighbouring cells that are more than 165 pixels apart, and so not linked. " + (G.attempts > 1 ? G.attempts - 1 + " earlier draw(s) of the grid were thrown away." : "No draw was thrown away."));
+  else if (s === S.ENDS) p("Numbers: jumps from the start. Red notes: cells tried for the " + (G.last ? "base" : "exit") + " and refused (" + G.tries.filter(t => !t.ok).length + " of " + G.tries.length + " tries).");
+  else if (s === S.NEB) p("Dashed circles: " + CLOUD_R + " pixels around each nebula beacon. A beacon inside one is under the cloud and takes an event from " + DEFAULT_CLOUD + ". The radius is this page's.");
+  else if (s === S.QUOTA) { p("Numbers: the line of the definition that gave each beacon its event."); p("Events here: " + B.filter(b => b.ev && b.ev.src === "line").map(b => b.ev.name).filter((n, i, a) => a.indexOf(n) === i).join(", ") + "."); }
+  else if (s === S.LEFT) p("Fallback events: " + (B.filter(b => b.ev && b.ev.src === "fallback").map(b => b.ev.name).join(", ") || "none") + ". Unique events used in this sector: " + (B.filter(b => b.ev && b.ev.unique).map(b => b.ev.name).join(", ") || "none") + ".");
+  else if (s === S.REWARD) p("Numbers: the scrap each beacon would pay in this sector on " + DIFFS[P.diff] + ", a fixed point in the range of its level.");
+  else if (s === S.FLEET) p("Red numbers: jumps of 64 pixels until the fleet takes the beacon. The circle's centre is at height " + Math.round(G.fleetY) + " of 440, drawn from 50 to 300. Pilot's moves: " + (G.sim.why.slice(1).map(w => w === "explore" ? "E" : "X").join(" ") || "none") + " (E explore, X towards the exit).");
+  else if (s === S.SEES) p("Faint icons: events the player can't see yet.");
+  else p("Each small map is made from its own seed: " + W.path.map((n, i) => hex8(sectorSeed(P.seed, n, i === P.sector - 1 ? P.entry : 1))).join(", ") + ".");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce sectors)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.sector = Math.round(numq("sector", 1, SECTORS));
+  const route = /^[0-3]{6}$/.test(q.get("route") || "") ? q.get("route") : DEFAULTS.route;
+  state.route = [...route].map(Number);
+  state.entry = Math.round(numq("entry", 1, 9));
+  state.line = Math.round(numq("line", 0, 12));
+  state.jump = Math.round(numq("jump", 0, MAX_JUMPS));
+  state.diff = Math.round(numq("diff", 0, 2));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, sector: state.sector, route: state.route.join(""), entry: state.entry, line: state.line, jump: state.jump, diff: state.diff, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Six columns of two to four sectors; the player picks one link at each exit.",
+  "A sector is made when the player enters it, from a seed drawn at that moment.",
+  "Each cell has an 80% chance of a beacon, and too many empty cells are not allowed.",
+  "The beacon lands anywhere in its cell, 10 pixels from the edge.",
+  "Beacons in neighbouring cells are linked when they are within 165 pixels.",
+  "The exit lies in the two right columns, at least five jumps away, and is always visible.",
+  "Nebula lines are dealt before all others, and their clouds convert the beacons they cover.",
+  "Each line deals a count of events from its list, until no beacon is free.",
+  "A fallback list fills the beacons left over; the exit has a list of its own.",
+  "Low, medium or high: the scrap behind each level grows with the sector number.",
+  "Each jump moves the fleet 64 pixels; a beacon it reaches loses its event.",
+  "Only the exit, and stores and distress calls one jump away, are known in advance.",
+  "Every sector from its own seed, flown by the same toy pilot.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["sector", "pick"], ["entry", "sector"], ["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["sector", "inside"], ["line", "sector"], ["sector", "inside"], ["diff", "sector"], ["jump", "inside"], ["jump", "inside"], ["diff", "seed"]];
+const CREDIT = ["FTL Wiki", "Sectors"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed, entry: 1 });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.line = 0; state.entry = 1; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { W, G, genMs, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(W);
+  const s = state.step, [, title, text] = STEPS[s], B = G.beacons, node = W.node, kinds = countKinds(G);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const j = jumpOf(G, state), tal = tally(G, j, state.diff), shown = phasesShown(G, state);
+  const mix = KIND_ORDER.filter(k => kinds[k]).map(k => kinds[k] + " " + (kinds[k] === 1 ? KINDS[k].toLowerCase() : KIND_PLURAL[k])).join(", ");
+  const where = "sector " + node.k + ", " + node.type.name;
+  const what = [
+    "The run's map of eight sectors in columns of " + W.M.cols.map(c => c.length).join(", ") + ", with the route through " + W.path.map(n => n.type.name).join(", "),
+    "The run's map with the route as far as " + where + ", whose seed is " + G.id + "; the sectors ahead have no seed yet",
+    "A grid of 6 by 4 cells for " + where + ": " + B.length + " cells with a beacon and " + (24 - B.length) + " empty",
+    B.length + " beacons, each at a random spot inside its cell",
+    B.length + " beacons joined by " + G.pairs.filter(q => q.linked).length + " links between near neighbours",
+    "The map of beacons with the start on the left and the " + (G.last ? "base" : "exit") + " " + plural(G.dStart[G.exit], "jump") + " away on the right",
+    G.cloudCount ? "The map with " + plural(B.filter(b => b.neb).length, "beacon") + " under nebula clouds, which got their events first" : "The map without clouds: this sector type has no nebula line",
+    "The map with events dealt by " + (shown - G.firstOther) + " of " + G.others.length + " lines of the definition; " + B.filter(b => b.ev && b.ev.phase < shown).length + " of " + B.length + " beacons have an event",
+    "The finished sector: " + mix + ", with " + G.phases[G.phases.length - 2].got.length + " from the fallback list",
+    "The sector with the reward level of each beacon, and a table of scrap by sector on " + DIFFS[state.diff],
+    "The sector after " + j + " of " + G.sim.jumps + " jumps of a toy pilot: the fleet holds " + tal.taken + " of " + B.length + " beacons, and the pilot has visited " + tal.visited,
+    "The sector as the player sees it after " + plural(j, "jump") + ": visited beacons, the exit and marked stores and distress calls; the others are blank",
+    "The eight sectors of the route, each with the toy pilot's path and what the fleet held at the end, and a chart of scrap per sector",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ", " + where + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(k => k >= state.lo && k <= state.hi);
+  $("lineLabel").hidden = state.embed && !any(S.QUOTA);
+  $("jumpLabel").hidden = state.embed && !any(S.FLEET, S.SEES);
+  $("diffLabel").hidden = state.embed && !any(S.REWARD, S.FLEET, S.RUN);
+  $("seed").value = state.seed;
+  $("sector").value = state.sector; $("sectorOut").textContent = state.sector + " of 8";
+  const opts = state.sector > 1 ? W.path[state.sector - 2].links.length : 1, canPick = state.sector > 1 && state.sector < SECTORS && opts > 1;
+  $("pick").max = Math.max(2, opts); $("pick").value = canPick ? (state.route[state.sector - 2] % opts) + 1 : 1;
+  $("pick").disabled = !canPick;
+  $("pickOut").textContent = canPick ? node.type.short + ", " + ((state.route[state.sector - 2] % opts) + 1) + " of " + opts : state.sector === 1 ? "the start" : state.sector === SECTORS ? "the last" : "one link";
+  $("entry").value = state.entry; $("entryOut").textContent = state.entry === 1 ? "first entry" : "entry " + state.entry;
+  $("line").max = G.others.length; $("line").value = Math.min(state.line, G.others.length);
+  $("lineOut").textContent = state.line > 0 ? Math.min(state.line, G.others.length) + " of " + G.others.length : "all " + G.others.length;
+  $("jump").max = G.sim.jumps; $("jump").value = j; $("jumpOut").textContent = j + " of " + G.sim.jumps;
+  $("diff").value = state.diff; $("diffOut").textContent = DIFFS[state.diff];
+  $("inside").checked = state.inside;
+  $("line").disabled = s !== S.QUOTA;
+  $("jump").disabled = s !== S.FLEET && s !== S.SEES;
+  $("diff").disabled = s < S.REWARD;
+  $("budget").textContent = s === S.MAP ? W.M.nodes.length + " sectors on the map · 8 on a route" : plural(B.length, "beacon") + " · " + G.pairs.filter(q => q.linked).length + " links · " + plural(kinds.store || 0, "store") + " · " + G.draws + " random numbers";
+  $("summary").textContent = "generated in " + (genMs < 10 ? genMs.toFixed(1) : Math.round(genMs)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["anchor", "beacon", "comet", "drift", "ember", "flare", "gantry", "halo", "ion", "jetty", "keel", "lantern", "mooring", "nadir", "orbit", "pylon", "quay", "relay", "sextant", "tether"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); state.line = 0; state.entry = 1;
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; state.line = 0; state.entry = 1; update(); });
+  for (const id of ["sector", "entry", "line", "jump", "diff"]) {
+    $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); if (id === "sector" || id === "entry") state.line = 0; update(); });
+  }
+  $("pick").addEventListener("input", e => { if (state.sector > 1 && state.sector < SECTORS) { state.route[state.sector - 2] = parseFloat(e.target.value) - 1; state.line = 0; update(); } });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this sector"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

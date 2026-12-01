@@ -53,6 +53,14 @@ The steps follow a run in the current version, 1.6, with Advanced Edition conten
 
 So, in FTL, the events and their text, the ships, the definitions of the sectors and the rules of the last sector are made by hand. The sector map, the beacons and their links, which events fill them, the stock of stores, the enemy ships' equipment and the rewards change with every run. The [points demo](../../demos/sampling-and-voronoi.html) shows jittered points like FTL's beacons, and the [loot demo](../../demos/loot-tables.html) weighted tables like those of its stores and rewards.
 
+The demo below follows steps 1 to 6, 9, 10 and 12 with sector types, event lists and events of its own, using the counts that the FTL Wiki lists for the game's sector types: the sector map, a new seed on entering, the grid of beacons, nebulas first, events dealt by quota, leftovers and stores, rewards that grow with the sector, and the rebel fleet. Its footer lists the details it takes from reverse-engineering notes, labelled Analysis.
+
+<div class="demo" data-demo="ftl-sector" data-step="8" data-steps="1-13" markdown>
+
+[Interactive demo: a sector of beacons, steps 1 to 13](../../demos/ftl-sector.html#step=8&steps=1-13)
+
+</div>
+
 ### Seeds and saves
 
 | Question | Answer | Evidence | Source |
