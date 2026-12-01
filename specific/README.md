@@ -19,6 +19,7 @@ One folder per kind of content, grouped by the layers of the [Hendrikx pyramid](
 ### Game systems
 
 - [Cities, roads and buildings](cities/README.md): road networks, blocks and lots, buildings from shape grammars, irregular grids such as Townscaper's, and medieval towns.
+- [Ecosystems and economies](ecosystems-and-economies/README.md): food webs, animal populations placed by density and kept near a target, resources with sources and drains, prices from what places produce, vendor stock, and testing an economy over many seeds.
 
 ### Game scenarios
 
@@ -28,3 +29,7 @@ One folder per kind of content, grouped by the layers of the [Hendrikx pyramid](
 ### Game design
 
 - [Game rules and whole games](game-design/README.md): generating the rules and goals of a game: game description languages, playing generated games to judge them, Ludi, ANGELINA and what designers learned.
+
+### Derived content
+
+- [Derived content](derived-content/README.md): content made from what happened in play: news and retellings, histories and legends, morgue files, replays and highlights, characters who remember the player, leaderboards and daily challenges, and content passed between players' games.

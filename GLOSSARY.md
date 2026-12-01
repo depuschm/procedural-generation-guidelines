@@ -21,6 +21,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | CHI | The ACM Conference on Human Factors in Computing Systems | [Puzzles](specific/puzzles/README.md) |
 | D2R | Diablo II: Resurrected: the 2021 remaster of Diablo II, whose data files describe its levels and loot | [Diablo](examples/diablo/README.md) |
 | DCSS | Dungeon Crawl Stone Soup: the community continuation of Linley's Dungeon Crawl | [Dungeon Crawl Stone Soup](examples/dungeon-crawl-stone-soup/README.md) |
+| DICE | The D.I.C.E. Summit: the yearly conference of the Academy of Interactive Arts and Sciences in Las Vegas, held since 2002, with talks on game design and the games industry | [Derived content](specific/derived-content/README.md) |
 | EBU | European Broadcasting Union, whose R 128 recommendation sets how loud broadcast audio should be | [Sound and music](specific/sound-and-music/README.md) |
 | ECAI | European Conference on Artificial Intelligence | [Game rules and whole games](specific/game-design/README.md) |
 | FABRIK | Forward And Backward Reaching Inverse Kinematics: an iterative method that moves each joint along a line towards the target, then back towards the base | [Procedural animation](specific/animation/README.md) |
@@ -39,6 +40,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | ICCV | International Conference on Computer Vision | [Textures and sprites](specific/textures/README.md) |
 | ICIDS | International Conference on Interactive Digital Storytelling: a yearly academic conference on interactive narrative | [Quests, stories and histories](specific/quests/README.md) |
 | ICLR | International Conference on Learning Representations: a yearly machine learning conference | [Machine learning](general/machine-learning.md) |
+| IFIP | International Federation for Information Processing: a global organisation of researchers and professionals in computing, which publishes conference proceedings | [Derived content](specific/derived-content/README.md) |
 | IGF | Independent Games Festival: the yearly awards for independent games held at GDC | [Noita](examples/noita/README.md) |
 | IJCAI | International Joint Conference on Artificial Intelligence: a yearly AI conference | [Machine learning](general/machine-learning.md) |
 | IK | Inverse kinematics: finding the joint angles that put the end of a chain of bones, such as a hand or a foot, at a target | [Procedural animation](specific/animation/README.md) |
@@ -69,7 +71,9 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | STAR | State of the Art Report: the survey format of the Eurographics conference | [Textures and sprites](specific/textures/README.md) |
 | STL | The C++ standard library; Microsoft's implementation is called the MSVC STL | [Randomness and seeds](general/randomness.md) |
 | TPU | Tensor processing unit: a processor that Google designed for machine learning | [Machine learning](general/machine-learning.md) |
+| UO | Ultima Online: Origin Systems' online role-playing game of 1997, whose designers built a simulated ecology and economy | [Ecosystems and economies](specific/ecosystems-and-economies/README.md) |
 | USGS | United States Geological Survey | [Spore](examples/spore/README.md) |
+| VR | Virtual reality: a headset that shows a 3D world around the player, as in Townscaper VR | [Townscaper](examples/townscaper/README.md) |
 | VGDL | Video Game Description Language: a language for writing simple 2D arcade games, used by GVGAI | [Game rules and whole games](specific/game-design/README.md) |
 | VGLC | Video Game Level Corpus: a public collection of levels from classic games, written as text for machine learning | [Machine learning](general/machine-learning.md) |
 | VMS | The operating system of DEC's VAX computers, on which Moria was first written | [Angband](examples/angband/README.md) |

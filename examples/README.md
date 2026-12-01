@@ -37,6 +37,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 ### Shooters
 
 - [Deep Rock Galactic](deep-rock-galactic/README.md) (cooperative first-person shooter): caves carved from hand-made room templates of spheres and planes, roughened by each biome's noise, in destructible terrain, with enemy pools chosen per mission and waves on timers.
+- [Left 4 Dead](left-4-dead/README.md) (cooperative first-person shooter): hand-made maps, and an AI Director that decides during play when and where the Infected attack and which items exist, pacing the game from an estimate of each Survivor's intensity.
 
 ### Sandbox and survival
 
@@ -51,3 +52,9 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [RimWorld](rimworld/README.md) (construction and management simulation): AI storytellers that deal out raids and other events during play from the colony's wealth, people and recent losses, on a generated planet of hexagonal tiles.
 - [Spore](spore/README.md) (god game, life simulation, real-time strategy): creatures that players build and that walk with any body, planets and a galaxy, painting and baking, and procedural music.
 - [Elite](elite/README.md) (space trading and combat simulator): eight galaxies of 256 systems from three seed numbers, names from letter pairs, and how the authors chose their galaxies by eye.
+- [Factorio](factorio/README.md) (construction and management simulation, real-time strategy): an endless map of tiles from noise expressions of position and seed that mods can replace, a predictable start, and ore, enemies and landforms that grow with the distance from it.
+- [Townscaper](townscaper/README.md) (city-building game): blocks that the player places on an irregular, endless grid of quads, turned into houses, arches and stairs by Wave Function Collapse, which picks hand-made pieces from the corners that are filled, with no randomness, at every click.
+
+### Immersive sims
+
+- [Shadows of Doubt](shadows-of-doubt/README.md) (immersive sim, first-person detective stealth game): a city of blocks and buildings with every interior furnished, citizens with homes, jobs, routines and memories, and murders simulated among them, whose clues are what the simulation leaves.

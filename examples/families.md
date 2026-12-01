@@ -46,6 +46,12 @@ flowchart LR
     g_dwarf_fortress["Dwarf Fortress<br/>2006"]
     g_rimworld["RimWorld<br/>2013"]
   end
+  subgraph f_left_4_dead ["Left 4 Dead's family"]
+    g_left_4_dead["Left 4 Dead<br/>2008"]
+    g_left_4_dead_2["Left 4 Dead 2<br/>2009"]
+    g_vermintide["Warhammer: End Times – Vermintide<br/>2015"]
+    g_back_4_blood["Back 4 Blood<br/>2021"]
+  end
   subgraph f_spelunky ["Spelunky's family"]
     g_spelunky["Spelunky<br/>2008"]
     g_ftl["FTL: Faster Than Light<br/>2012"]
@@ -69,21 +75,25 @@ flowchart LR
   g_linley_crawl -->|fork| g_dcss
   g_diablo -->|influence| g_borderlands
   g_rogue -->|rewrite| g_brogue
+  g_left_4_dead -->|sequel| g_left_4_dead_2
   g_angband -->|version| g_angband_3_3
   g_borderlands -->|sequel| g_borderlands_2
   g_spelunky -->|influence| g_ftl
   g_dwarf_fortress -->|influence| g_rimworld
   g_frontier_first_encounters -->|sequel| g_elite_dangerous
   g_dungeonmaker -->|influence| g_cogmind
+  g_left_4_dead -->|influence| g_vermintide
   g_spelunky -->|influence| g_dead_cells
+  g_left_4_dead -->|influence| g_dead_cells
   g_ftl -->|influence| g_slay_the_spire
   g_minecraft -->|influence| g_deep_rock_galactic
   g_borderlands_2 -->|sequel| g_borderlands_3
   g_angband_3_3 -->|version| g_angband_4_2
   g_brogue -->|continuation| g_brogue_ce
+  g_left_4_dead -->|spiritual successor| g_back_4_blood
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead page
 ```
 
 <!-- /lineage-tree -->
@@ -98,6 +108,7 @@ flowchart LR
 | Elite's family | 5 | 1984 to 2014 | [Elite's family](elite/README.md#elites-family) |
 | Diablo's family | 5 | 1996 to 2025 | [Diablo's family](diablo/README.md#diablos-family) |
 | Dwarf Fortress's family | 2 | 2006 to 2013 | [Dwarf Fortress's family](dwarf-fortress/README.md#dwarf-fortresss-family) |
+| Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |
 | Spelunky's family | 4 | 2008 to 2017 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
 | Minecraft's family | 2 | 2009 to 2018 | [Minecraft's family](minecraft/README.md#minecrafts-family) |
 

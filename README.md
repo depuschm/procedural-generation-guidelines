@@ -84,9 +84,11 @@ zensical.toml       Website configuration, built by scripts/build_site.py
 | Game space | [Caves](specific/caves/README.md) | [Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html) and [RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) |
 | Game space | [Dungeons and levels](specific/dungeons/README.md) | [PCG book, chapter 3](https://www.pcgbook.com/chapter03.pdf) and [Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) |
 | Game systems | [Cities, roads and buildings](specific/cities/README.md) | [Müller et al., Procedural Modeling of Buildings](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf) and [Parish and Müller, Procedural Modeling of Cities](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf) |
+| Game systems | [Ecosystems and economies](specific/ecosystems-and-economies/README.md) | [Koster, UO's resource system](https://www.raphkoster.com/2006/06/03/uos-resource-system/) and [Doran and Parberry, Emergent Economies for Role Playing Games](https://ianparberry.com/pubs/econ.pdf) |
 | Game scenarios | [Quests, stories and histories](specific/quests/README.md) | [Doran and Parberry, A Prototype Quest Generator](https://ianparberry.com/pubs/pcg2011.pdf) and [Ryan, Curating Simulated Storyworlds](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) |
 | Game scenarios | [Puzzles](specific/puzzles/README.md) | [Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation) and [Taylor and Parberry, Procedural Generation of Sokoban Levels](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) |
 | Game design | [Game rules and whole games](specific/game-design/README.md) | [PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf) and [Browne, Evolutionary Game Design](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) |
+| Derived content | [Derived content](specific/derived-content/README.md) | [Hendrikx et al., Procedural Content Generation for Games: A Survey](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) and [Ryan, Curating Simulated Storyworlds](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) |
 
 To add a content type, copy [`specific/_template`](specific/_template/README.md) and follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -116,6 +118,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
 |  | [Cube World](examples/cube-world/README.md) | Voxel worlds of regions and zones, from the developer's posts and reverse engineering |
 | Shooters | [Deep Rock Galactic](examples/deep-rock-galactic/README.md) | Caves carved from hand-made room templates and roughened by noise, with enemy pools and waves per mission |
+|  | [Left 4 Dead](examples/left-4-dead/README.md) | Hand-made maps and an AI Director that paces the Infected and places items during play from the Survivors' intensity |
 | Sandbox and survival | [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |
 |  | [Terraria](examples/terraria/README.md) | A finite side-view world built by a long, ordered list of generation passes |
 |  | [Starbound](examples/starbound/README.md) | Wrapping side-view planets addressed by coordinates, caves from noise, hand-made dungeon parts and planned quests |
@@ -124,6 +127,9 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [RimWorld](examples/rimworld/README.md) | AI storytellers that deal out events from the colony's state, and a generated planet of hexagonal tiles |
 |  | [Spore](examples/spore/README.md) | Creatures that walk with any body players build, planets and a galaxy, and procedural music |
 |  | [Elite](examples/elite/README.md) | Eight galaxies of 256 systems from three seed numbers, and galaxies chosen by eye |
+|  | [Factorio](examples/factorio/README.md) | An endless map from noise expressions that mods can replace, with ore, enemies and landforms that grow with the distance from the start |
+|  | [Townscaper](examples/townscaper/README.md) | Blocks on an irregular grid of quads, turned into houses by a constraint solver that picks hand-made pieces from the corners the player fills |
+| Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |
 
 To add an example, copy [`examples/_template`](examples/_template/README.md).
 

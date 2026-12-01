@@ -99,6 +99,7 @@ Evaluating one point at a time has a price: the function cannot ask about its su
 | --- | --- | --- |
 | [Minecraft](../examples/minecraft/README.md) | Java Edition's overworld shape is a tree of data-driven density functions; `final_density` decides solid or air for each block, and surface rules, carvers and features follow as later steps | [Minecraft Wiki, Noise router](https://minecraft.wiki/w/Noise_router), [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation) |
 | [Terraria](../examples/terraria/README.md) | The contrast: the world is built by a fixed sequence of named explicit passes (Terrain, Tunnels, Small Holes, cave passes and many more), described from the 1.4.4.9 source code | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) |
+| [Factorio](../examples/factorio/README.md) | Gives every tile, tree, rock and resource a probability, and resources a richness, from noise expressions of the position and the map seed, which the game's data defines and mods can replace. Since 2.0 an expression is a string of maths, compiled for each surface into noise programs | [Noise expressions, Auxiliary Docs](https://lua-api.factorio.com/latest/auxiliary/noise-expressions.html), [Earendel and Genhis, Friday Facts #390](https://factorio.com/blog/post/fff-390) |
 
 ## Tutorials and further reading
 

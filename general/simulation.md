@@ -105,6 +105,7 @@ A simulation-based generator starts from a rough state, such as a heightmap made
 | [Noita](../examples/noita/README.md) | Simulates every pixel as falling sand during play, updated from the bottom up in 64 × 64 chunks, on a world laid out from herringbone Wang tiles (Developer, 2019) | [80 Level, Noita](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation) |
 | Floraform (Nervous System, 2015) | Grows jewellery and 3D-printed sculptures by differential growth, with contact with the body as a constraint | [Nervous System, Floraform](https://n-e-r-v-o-u-s.com/blog/?p=6721) |
 | [RimWorld](../examples/rimworld/README.md) | World generation follows history: continents, then rivers, then an ancient society "shallowly simulated" to lay ancient roads, then today's settlements and roads (Developer, Alpha 17) | [Ludeon, Alpha 17 notes](https://ludeon.com/blog/2017/05/alpha-17-on-the-road-released/) |
+| [Shadows of Doubt](../examples/shadows-of-doubt/README.md) | Simulates the city for a while before the player arrives; citizens plan their routines before each day, and what they see becomes memories that start almost exact and grow vague until they are lost | [Jefferies, DevBlog 8](https://colepowered.com/shadows-of-doubt-devblog-8-simulating-a-city/), [Jefferies, DevBlog 10](https://colepowered.com/shadows-of-doubt-devblog-10-gameplay-loop/) |
 
 ## Tutorials and further reading
 
