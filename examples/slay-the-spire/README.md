@@ -54,6 +54,14 @@ These steps describe the PC version 2.x in the order the game runs them: the see
 
 So, in version 2.x, the cards, relics, potions, monsters, encounters, events, the three bosses of each act and the fourth act are hand-made, and so are the shares of room types and all the chances. The paths of every map, the type of every room, the order of the fights and what each unknown room becomes follow from the seed. The rewards and events follow from the seed and from the player's earlier choices.
 
+The demo below follows steps 4 to 9 with its own random number generator, so a seed doesn't give the game's map: the six walks and their two rules, the fixed floors, the shuffled list of room types, the rooms filled floor by floor under the placement rules, and the burning elite.
+
+<div class="demo" data-demo="spire-map" data-step="11" data-steps="1-12" markdown>
+
+[Interactive demo: an act's map from six walks, steps 1 to 12](../../demos/spire-map.html#step=11&steps=1-12)
+
+</div>
+
 ### What one seed fixes
 
 | Question | Answer | Evidence | Source |

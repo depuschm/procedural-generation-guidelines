@@ -174,6 +174,7 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [A market of agents](demos/economy-agents.html) | Watch prices emerge from agents that trade by their beliefs, go bankrupt and change roles, and see which random economies a filter keeps |
 | [The story of a run, from its record](demos/run-chronicle.html) | Follow one toy run from its chronicle of events to a morgue file, a highlight, a retelling and an enemy who remembers |
 | [Rooms for every address](demos/address-rooms.html) | Watch an apartment's rooms placed one by one on a hand-drawn floor plan, each in the best free spot, then doors and air ducts |
+| [An act's map from six walks](demos/spire-map.html) | Walk six paths up a grid, then deal room types from a shuffled list under Slay the Spire's placement rules |
 | [Levels by search: one winner, or the best of every kind](demos/map-elites.html) | Evolve a small level, watch the search settle on one kind, then fill a map of different good levels with MAP-Elites |
 | [New names from old ones](demos/markov-names.html) | Count which letter follows which in a list of place names, then make new names letter by letter |
 | [New board games, judged by playing themselves](demos/board-games.html) | Write a game as a tree of rules, let it play itself many times, score it, and evolve better games, then play the best one |
