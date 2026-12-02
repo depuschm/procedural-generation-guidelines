@@ -39,7 +39,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1248 sources.
+1272 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -66,6 +66,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Cohen, Shade, Hiller and Deussen, Wang Tiles for Image and Texture Generation (SIGGRAPH 2003)](https://graphics.uni-konstanz.de/publikationen/Cohen2003WangTilesImage/index.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 8 | [Compton, Practical Procedural Generation for Everyone (GDC 2017)](https://www.youtube.com/watch?v=WumyfLEa6bU) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 8 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part I (authors' manuscript)](https://research.gold.ac.uk/id/eprint/17349/1/COM-Cook2016a.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 8 | [Debenham, What’s coming in Shattered Pixel Dungeon v0.6.0 pt.1 (2017)](https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 8 | [Doran and Parberry, A Prototype Quest Generator Based on a Structural Analysis of Quests from Four MMORPGs (PCG 2011)](https://ianparberry.com/pubs/pcg2011.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 8 | [Doran and Parberry, Controlled Procedural Terrain Generation Using Software Agents (authors' manuscript, 2010)](https://ianparberry.com/pubs/terrain.pdf) | [general/agents](general/agents.md) | 2026-11-28 |
 | 8 | [Dungeon Crawl Stone Soup source code at release 0.34.1 (GitHub)](https://github.com/crawl/crawl/tree/0.34.1) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
@@ -236,6 +237,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [David Rosen, An Indie Approach to Procedural Animation (GDC 2014, video)](https://www.youtube.com/watch?v=LNidsMesxSE) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [David Rosen, Animation Bootcamp: An Indie Approach to Procedural Animation (GDC 2014)](https://www.gdcvault.com/play/1020583/Animation-Bootcamp-An-Indie-Approach) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [de Plater, postmortem, 2015](https://www.gamedeveloper.com/audio/postmortem-monolith-productions-i-middle-earth-shadow-of-mordor-i-) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 7 | [Debenham, Coming Soon to Shattered: Better Secrets! (2017)](https://shatteredpixel.com/blog/coming-soon-to-shattered-better-secrets.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 7 | [Debenham, Coming Soon to Shattered: Levelgen Refinements! (2020)](https://shatteredpixel.com/blog/coming-soon-to-shattered-levelgen-refinements.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 7 | [Debenham, What’s coming in Shattered Pixel Dungeon v0.6.0 pt.2 (2017)](https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060-2.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 7 | [DeBry, Goffin, Hecker, Quigley, Shodhan and Willmott, Player-Driven Procedural Texturing (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0311-PaintingModels.pdf) | [examples/spore](examples/spore/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Delaunator guide](https://mapbox.github.io/delaunator/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 7 | [Delver Engine source code (Priority Interrupt, zlib licence)](https://github.com/Interrupt/delverengine) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
@@ -432,6 +436,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Sebastian Lague, Coding Adventure: Hydraulic Erosion (video)](https://www.youtube.com/watch?v=eaXk97ujbPQ) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-29 |
 | 7 | [Sebastian Lague, Coding Adventures (YouTube playlist)](https://www.youtube.com/playlist?list=PLFt_AvWsXl0ehjAfLFsp1PGaatzAwo0uK) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 7 | [Sharp and zesterer, This Week In Veloren 30 (2019)](https://veloren.net/blog/devblog-30/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
+| 7 | [Shattered Pixel Dungeon 4.0.3, LoopBuilder.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/LoopBuilder.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 7 | [Shattered Pixel Dungeon 4.0.3, RegularBuilder.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/RegularBuilder.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 7 | [Shattered Pixel Dungeon 4.0.3, RegularLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/RegularLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 7 | [Shattered Pixel Dungeon 4.0.3, RegularPainter.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/painters/RegularPainter.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 7 | [Shattered Pixel Dungeon source code (Evan Debenham, GitHub, GPL-3.0)](https://github.com/00-Evan/shattered-pixel-dungeon) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 7 | [Shiffman, The Nature of Code](https://natureofcode.com/) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Shiffman, The Nature of Code, chapter 7: Cellular Automata](https://natureofcode.com/cellular-automata/) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 7 | [Short and Adams (eds.), Procedural Generation in Game Design (CRC Press)](https://www.routledge.com/Procedural-Generation-in-Game-Design/Short-Adams/p/book/9781498799195) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
@@ -690,6 +699,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Dead Cells patch notes, Update 4: Brutal Update (2017)](https://deadcells.com/patchnotes/4) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 6 | [Dead Cells patch notes, Update 6: The Hand of the King update (2018)](https://deadcells.com/patchnotes/6) | [examples/dead-cells](examples/dead-cells/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 6 | [Dead Cells patch notes, Update 7: Back to the roots / Baguette (2018)](https://deadcells.com/patchnotes/7) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Debenham, Coming Soon to Shattered: Seeded Runs! (2022)](https://shatteredpixel.com/blog/coming-soon-to-shattered-seeded-runs.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 6 | [Debenham, Shattered Pixel Dungeon v0.6.0: New Levelgen! (2017)](https://shatteredpixel.com/blog/shattered-pixel-dungeon-v060.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 6 | [DeBroglie documentation](https://boristhebrave.github.io/DeBroglie/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [DeBroglie, Features](https://boristhebrave.github.io/DeBroglie/articles/features.html) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [DeBry et al., Player-Driven Procedural Texturing (slides)](https://www.cs.cmu.edu/~ajw/s2007/0311-PaintingModels-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -1063,6 +1074,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Paul Merrell, model-synthesis (code)](https://github.com/merrell42/model-synthesis) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [PeterN, OpenTTD PR #10063 (scale towns and industries by land)](https://github.com/OpenTTD/OpenTTD/pull/10063) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 6 | [Peters, Free blue noise textures (2016)](https://momentsingraphics.de/BlueNoise.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
+| 6 | [Pixel Dungeon source code (Watabou, GitHub, GPL-3.0)](https://github.com/watabou/pixel-dungeon) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 6 | [Pixel Dungeon, RegularLevel.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/RegularLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 6 | [PoEDB community wiki, Modifiers](https://poedb.tw/us/Modifiers) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Polygon, Dwarf Fortress will crush your CPU because creating history is hard (2014)](https://www.polygon.com/2014/7/23/5926447/dwarf-fortress-will-crush-your-cpu-because-creating-history-is-hard/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/showcase](general/showcase.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-28 |
 | 6 | [poncle, Patch 0.2.7 (Steam, 10 January 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3140697776604238526) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
@@ -1137,6 +1150,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Sebastian Lague, Procedural Terrain Generation (YouTube playlist)](https://www.youtube.com/playlist?list=PLFt_AvWsXl0eBW2EiBtl_sxmDtSgZBxB3) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 6 | [Shadows of Doubt Wiki, Cases](https://shadows-of-doubt.fandom.com/wiki/Cases) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
 | 6 | [Shadows of Doubt Wiki, City](https://shadows-of-doubt.fandom.com/wiki/City) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 6 | [Shattered Pixel Dungeon 4.0.3, Builder.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/Builder.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 6 | [Shattered Pixel Dungeon 4.0.3, Dungeon.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/Dungeon.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 6 | [Shattered Pixel Dungeon 4.0.3, DungeonSeed.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/DungeonSeed.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 6 | [Shattered Pixel Dungeon 4.0.3, FigureEightBuilder.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/FigureEightBuilder.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 6 | [Shattered Pixel Dungeon 4.0.3, Generator.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/Generator.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 6 | [Shattered Pixel Dungeon 4.0.3, Level.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/Level.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 6 | [Shattered Pixel Dungeon 4.0.3, Patch.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/Patch.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 6 | [Shattered Pixel Dungeon 4.0.3, Random.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/SPD-classes/src/main/java/com/watabou/utils/Random.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 6 | [Shattered Pixel Dungeon 4.0.3, SecretRoom.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/secret/SecretRoom.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 6 | [Shattered Pixel Dungeon 4.0.3, SpecialRoom.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/special/SpecialRoom.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 6 | [Shattered Pixel Dungeon 4.0.3, StandardRoom.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/standard/StandardRoom.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 6 | [ShnitzelX2, River generation overhaul (pull request #81026, 2025)](https://github.com/CleverRaven/Cataclysm-DDA/pull/81026) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Short and Adams (eds.), Procedural Storytelling in Game Design (CRC Press)](https://www.routledge.com/Procedural-Storytelling-in-Game-Design/Short-Adams/p/book/9781138595309) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/reading-list](general/reading-list.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 6 | [Short and Adams, Practices in Procedural Generation (GDC 2016)](https://gdcvault.com/play/1023372/Practices-in-Procedural) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
@@ -1294,7 +1318,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1658 sources.
+1694 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1512,6 +1536,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [DDA Docs: Overmap Generation](https://docs.cataclysmdda.org/JSON/OVERMAP.html) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [DEAP (GitHub repository and README)](https://github.com/DEAP/deap) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [DEAP documentation (1.4)](https://deap.readthedocs.io/en/master/) | [general/search-based](general/search-based.md) | 2026-11-28 |
+| 5 | [Debenham, Coming Soon to Shattered: Sub-Floors and Digging! (2023)](https://shatteredpixel.com/blog/coming-soon-to-shattered-subfloors-and-digging.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Debenham, Coming Soon to Shattered: The Vault Quest! (2026)](https://shatteredpixel.com/blog/coming-soon-to-shattered-the-vault-quest.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Debenham, Shattered Pixel Dungeon v0.6.2 (2017)](https://shatteredpixel.com/blog/shattered-pixel-dungeon-v062.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Debenham, Shattered Pixel Dungeon v0.9.1 (2020)](https://shatteredpixel.com/blog/shattered-pixel-dungeon-v091.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Debenham, Shattered Pixel Dungeon v1.3.0 (2022)](https://shatteredpixel.com/blog/shattered-pixel-dungeon-v130.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Debenham, Shattered Pixel Dungeon v4.0.0! (2026)](https://shatteredpixel.com/blog/shattered-pixel-dungeon-v400.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Debenham, Shattered Pixel Dungeon v4.0.3! (2026)](https://shatteredpixel.com/blog/shattered-pixel-dungeon-v403.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [DECA Games, Update: 4.2.1.1 - Realm Rework](https://remaster.realmofthemadgod.com/?p=4117) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [Delver Engine source code v1.0.0, DungeonGenerator.java](https://github.com/Interrupt/delverengine/blob/v1.0.0/Dungeoneer/src/com/interrupt/dungeoneer/generator/DungeonGenerator.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Delver Engine source code v1.0.0, SectionDefinition.java](https://github.com/Interrupt/delverengine/blob/v1.0.0/Dungeoneer/src/com/interrupt/dungeoneer/generator/SectionDefinition.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
@@ -1569,6 +1600,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Engadget, 2014](https://www.engadget.com/2014-03-17-rogue-legacy-dubbed-a-descendent-of-dark-souls-2d.html) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Engadget, Faliszek interview 2009](https://www.engadget.com/2009-09-15-interview-left-4-dead-2s-chet-faliszek.html) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [Eppstein, Lifelike Rules and Pattern Notation](https://ics.uci.edu/~eppstein/ca/lifelike.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
+| 5 | [Evan Debenham, Smoothing the Sharp Edges of RNG (Roguelike Celebration 2022, video)](https://www.youtube.com/watch?v=kaojiu9syPE) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [Event](https://wildermyth.com/wiki/Event) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Everything you need to know about Into the Breach](https://www.pcgamer.com/into-the-breach-preview/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Evil Empire and Blobfish, The Future of Brotato (Steam, 29 September 2025)](https://steamcommunity.com/games/1942280/announcements/detail/506214931042926790) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
@@ -1993,6 +2025,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [phosit, Equalize space between stronghold (2025)](https://gitea.wildfiregames.com/0ad/0ad/commit/94a0dde58a057b3a2d9b1692c0b9b49e519b0840) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Phosit, PR #8048 Load map scripts as modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8048) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Picroma, Cube World official website (features and about)](https://picroma.com/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 5 | [Pixel Dungeon, Dungeon.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/Dungeon.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Pixel Dungeon, Level.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Level.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [planetmaker, OpenTTD 1.2.0-beta1 (openttd.org, 2011)](https://www.openttd.org/news/2011/12/24/openttd-1-2-0-beta1) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [PlayStation Blog, First look at Spelunky 2 gameplay, plus new Derek Yu interview (2018)](https://blog.playstation.com/archive/2018/08/29/first-look-at-spelunky-2-gameplay-plus-new-derek-yu-interview) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [PoE2DB community wiki, Crafting](https://poe2db.tw/us/Crafting) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -2124,6 +2158,22 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Shadows of Doubt Wiki, Citizen Profile](https://shadows-of-doubt.fandom.com/wiki/Citizen_Profile) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Shadows of Doubt Wiki, Jobs](https://shadows-of-doubt.fandom.com/wiki/Jobs) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Sharp, This Week In Veloren 38: Rivers update (2019)](https://veloren.net/blog/devblog-38/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, ConnectionRoom.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/connection/ConnectionRoom.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, Ghost.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/npcs/Ghost.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, GridBuilder.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/GridBuilder.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, HallsLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/HallsLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, in-game changelog v0.6](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/changelist/v0_6_X_Changes.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, in-game changelog v0.9](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/changelist/v0_9_X_Changes.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, in-game changelog v2](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/changelist/v2_X_Changes.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, in-game changelog v3](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/changelist/v3_X_Changes.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, InterlevelScene.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/InterlevelScene.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, LineBuilder.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/LineBuilder.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, MiningLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/MiningLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, MobSpawner.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/MobSpawner.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, Room.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/Room.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, SewerBossLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/SewerBossLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, SewerLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/SewerLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, VaultLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/VaultLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [SideFX, Houdini 22.0 documentation, Groups](https://www.sidefx.com/docs/houdini/model/groups.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [SideFX, Houdini Engine (product page)](https://www.sidefx.com/products/houdini-engine/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [Simon Tatham, Portable Puzzle Collection developer documentation: Interface to the back end](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/backend.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -2465,6 +2515,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Darkvater, OpenTTD 0.5.0 (Final) out (openttd.org, 2007)](https://www.openttd.org/news/2007/02/27/openttd-0-5-0-final-out) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 4 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 2 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/06/10/anything-but-sports-the-making-of-ftl-chapter-2-of-4/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 3 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/07/10/anything-but-sports-the-making-of-ftl-chapter-3-of-4/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 4 | [Debenham, Presenting at Roguelike Celebration 2022!](https://shatteredpixel.com/blog/presenting-at-roguelike-celebration-2022.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 4 | [Debenham, Shattered Pixel Dungeon v2.2.0 (2023)](https://shatteredpixel.com/blog/shattered-pixel-dungeon-v220.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 4 | [Debenham, Ten Years of Shattered Pixel Dungeon! (2024)](https://shatteredpixel.com/blog/ten-years-of-shattered-pixel-dungeon.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Delver Engine source code, EditorApplication.java](https://github.com/Interrupt/delverengine/blob/master/editor/src/main/java/com/interrupt/dungeoneer/editor/EditorApplication.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Delver Engine source code, FoliageGenerator.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/terrain/FoliageGenerator.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Delver Engine source code, LakeGenerator.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/LakeGenerator.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
@@ -2716,6 +2769,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, Wonder Woman](https://www.pcgamer.com/wonder-woman-game-trailer-nemesis-system/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [PCG Workshop, call for papers (held with FDG)](https://www.pcgworkshop.com/cfp.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 4 | [Phosit, PR #8104 Make rmgen2 modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8104) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 4 | [Pixel Dungeon, Patch.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Patch.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 4 | [Pixel Dungeon, Room.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Room.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [PoE2DB community wiki, Currency](https://poe2db.tw/us/Currency) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [PoE2DB, Chaos Orb](https://poe2db.tw/us/Chaos_Orb) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [PoE2DB, Greater Exalted Orb](https://poe2db.tw/us/Greater_Exalted_Orb) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -2802,6 +2857,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Shacknews, 2013](https://www.shacknews.com/article/80415/cellar-doors-teddy-lee-discusses-rogue-legacy-and-making-failure) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Shacknews, A Post-release Spore Interview (2008)](https://www.shacknews.com/article/54609/a-post-release-spore-interview) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Shadows of Doubt Wiki, Apartment Tower](https://shadows-of-doubt.fandom.com/wiki/Apartment_Tower) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 4 | [Shattered Pixel Dungeon 4.0.3, HeroSelectScene.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/HeroSelectScene.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 4 | [Shattered Pixel Dungeon 4.0.3, WndGameInProgress.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndGameInProgress.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Shawn Farner, Borderlands 3 Has An Insane Amount Of Gun Possibilities (SVG, 2019)](https://www.svg.com/163056/borderlands-3-has-an-insane-amount-of-gun-possibilities/) | [examples/borderlands](examples/borderlands/README.md) | 2026-12-01 |
 | 4 | [Slay the Spire Wiki, Patch Notes](https://slaythespire.wiki.gg/wiki/Patch_Notes) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Slipped, This Week In Veloren 124: Caves (2021)](https://veloren.net/blog/devblog-124/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
@@ -2892,6 +2949,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Looter shooter](https://en.wikipedia.org/wiki/Looter_shooter) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Minecraft](https://en.wikipedia.org/wiki/Minecraft) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, OpenSimplex noise](https://en.wikipedia.org/wiki/OpenSimplex_noise) | [general/noise](general/noise.md) | 2026-11-28 |
+| 4 | [Wikipedia, Pixel Dungeon (with a section on Shattered Pixel Dungeon)](https://en.wikipedia.org/wiki/Pixel_Dungeon) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Proteus (video game)](https://en.wikipedia.org/wiki/Proteus_%28video_game%29) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, SimCity 2000](https://en.wikipedia.org/wiki/SimCity_2000) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 4 | [Wikipedia, Spaceship (cellular automaton)](https://en.wikipedia.org/wiki/Spaceship_%28cellular_automaton%29) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
@@ -2942,7 +3000,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [RogueBasin, FAngband](https://www.roguebasin.com/index.php/FAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, NPPAngband](https://www.roguebasin.com/index.php/NPPAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, Oangband](https://www.roguebasin.com/index.php/Oangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 3 | [RogueBasin, Pixel Dungeon](https://www.roguebasin.com/index.php/Pixel_Dungeon) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 3 | [RogueBasin, Sangband](https://www.roguebasin.com/index.php/Sangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 3 | [RogueBasin, Shattered Pixel Dungeon](https://www.roguebasin.com/index.php/Shattered_Pixel_Dungeon) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 3 | [RogueBasin, UnBrogue](https://www.roguebasin.com/index.php/UnBrogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Screeps blog, Indiegogo update 2015-01-21](https://blog.screeps.com/2015/05/Indiegogo-update-2015-01-21/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 3 | [Screeps blog, Indiegogo update 2015-03-01](https://blog.screeps.com/2015/05/Indiegogo-update-2015-03-01/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |

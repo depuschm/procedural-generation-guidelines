@@ -128,6 +128,7 @@ NAV_ICONS = {
     "obsidian": "lucide/hammer",
     "0-ad": "lucide/shield-half",
     "hyperrogue": "lucide/infinity",
+    "shattered-pixel-dungeon": "lucide/flask-conical",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",

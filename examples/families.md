@@ -91,6 +91,10 @@ flowchart LR
     g_cataclysm_dda["Cataclysm: Dark Days Ahead<br/>2013"]
     g_cataclysm_bn["Cataclysm: Bright Nights<br/>2020"]
   end
+  subgraph f_pixel_dungeon ["Pixel Dungeon's family"]
+    g_pixel_dungeon["Pixel Dungeon<br/>2012"]
+    g_shattered_pixel_dungeon["Shattered Pixel Dungeon<br/>2014"]
+  end
   subgraph f_cube_world ["Cube World's family"]
     g_cube_world["Cube World<br/>2013"]
     g_veloren["Veloren<br/>2018"]
@@ -147,6 +151,7 @@ flowchart LR
   g_diablo_2 -->|influence| g_path_of_exile
   g_dwarf_fortress -->|influence| g_rimworld
   g_frontier_first_encounters -->|sequel| g_elite_dangerous
+  g_pixel_dungeon -->|fork| g_shattered_pixel_dungeon
   g_dungeonmaker -->|influence| g_cogmind
   g_left_4_dead -->|influence| g_vermintide
   g_spelunky -->|influence| g_dead_cells
@@ -175,7 +180,7 @@ flowchart LR
   g_path_of_exile -->|sequel| g_path_of_exile_2
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_freeciv,g_luanti,g_obsidian page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_freeciv,g_luanti,g_obsidian,g_shattered_pixel_dungeon page
 ```
 
 <!-- /lineage-tree -->
@@ -198,6 +203,7 @@ flowchart LR
 | Spelunky's family | 8 | 2008 to 2024 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
 | Minecraft's family | 3 | 2009 to 2018 | [Family](luanti/README.md#family) |
 | Cataclysm's family | 3 | 2010 to 2020 | [Family](cataclysm-dda/README.md#family) |
+| Pixel Dungeon's family | 2 | 2012 to 2014 | [Family](shattered-pixel-dungeon/README.md#family) |
 | Cube World's family | 2 | 2013 to 2018 | [Family](veloren/README.md#family) |
 | Risk of Rain's family | 3 | 2013 to 2023 | [Family](risk-of-rain-2/README.md#family) |
 | Rogue Legacy's family | 2 | 2013 to 2020 | [Family](rogue-legacy/README.md#family) |
