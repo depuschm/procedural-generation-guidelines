@@ -129,6 +129,7 @@ Determinism also has to survive new compilers, new platforms and new versions of
 | [Hades](../examples/hades/README.md) | Raises or lowers the chance that a door offers a reward to keep, so that each region stays near a target share of them, in the wiki's reading | [Hades Wiki, Chamber Reward](https://hades.fandom.com/wiki/Chamber_Reward) |
 | [Risk of Rain 2](../examples/risk-of-rain-2/README.md) | Gives every player the same seed in Prismatic Trials, a new one every 72 hours, which sets the stages, loot, bosses and timing of spawns | [Risk of Rain 2 Wiki, Prismatic Trials](https://riskofrain2.wiki.gg/wiki/Prismatic_Trials) |
 | [OpenTTD](../examples/openttd/README.md) | Draws every step of map generation from one stream seeded by a 32-bit number, in a fixed order, so that `getseed` and `newgame` with that seed reproduce a map | [genworld.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/genworld.cpp) |
+| [Screeps](../examples/screeps/README.md) | Generates rooms with the language's unseeded random function, so a room is stored once made and can't be made again; the help text's ranges of terrain and swamp types are also one wider than the code draws | [Screeps backend, map.js](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cli/map.js) |
 
 ## Tutorials and further reading
 

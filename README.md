@@ -147,6 +147,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [OpenTTD](examples/openttd/README.md) | Heightmaps from value noise, rivers, and towns that grow along their own roads, from open-source code |
 | Strategy | [Into the Breach](examples/into-the-breach/README.md) | Hand-made maps with random details, enemies from limits and formulas, and every attack shown in advance |
 |  | [Wildermyth](examples/wildermyth/README.md) | Story events cast from generated heroes by their traits and relationships, and heroes who change and carry over between campaigns |
+|  | [Screeps](examples/screeps/README.md) | Rooms grown by a cellular automaton with exits matched to their neighbours, from the open-source server |
 | Action-adventure | [Middle-earth: Shadow of Mordor](examples/shadow-of-mordor/README.md) | The Nemesis system: generated orc captains that are promoted when they kill the player, come back with scars and remember the last meeting |
 |  | [Watch Dogs: Legion](examples/watch-dogs-legion/README.md) | A city of generated people, each a possible recruit, with profiles, schedules, relations and memories made on demand |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |

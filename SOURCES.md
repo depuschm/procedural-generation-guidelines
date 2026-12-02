@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1115 sources.
+1123 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -372,11 +372,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Rogue Legacy 2 patch notes](https://www.cellardoorgames.com/roguelegacy2-patch) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 7 | [Rogue Legacy source code](https://github.com/flibitijibibo/RogueLegacy1) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 7 | [Rogue Legacy source code, LevelBuilder2.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/LevelBuilder2.cs) | [examples/delver](examples/delver/README.md), [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
-| 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [examples/screeps](examples/screeps/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [Ross, Generating the Universe in Elite: Dangerous (80 Level, 2018)](https://80.lv/articles/generating-the-universe-in-elite-dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Rune Skovbo Johansen, Locomotion System and thesis Automated Semi-Procedural Animation for Character Locomotion (2009)](https://runevision.com/tech/locomotion/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Schuller, How did Rogue Generate its Random Dungeons? (How to Make an RPG)](https://howtomakeanrpg.com/r/a/rogue-dungeon-generation.html) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Scott Turner, Here Dragons Abound (blog)](https://heredragonsabound.blogspot.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 7 | [Screeps backend 3.3.3, lib/cli/map.js (generateRoom)](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cli/map.js) | [examples/screeps](examples/screeps/README.md), [general/cellular-automata](general/cellular-automata.md), [general/randomness](general/randomness.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 7 | [Sean Barrett, Herringbone Wang Tiles (collection page)](https://nothings.org/gamedev/herringbone/) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Sebastian Lague, Coding Adventure: Hydraulic Erosion (video)](https://www.youtube.com/watch?v=eaXk97ujbPQ) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-29 |
 | 7 | [Sebastian Lague, Coding Adventures (YouTube playlist)](https://www.youtube.com/playlist?list=PLFt_AvWsXl0ehjAfLFsp1PGaatzAwo0uK) | [general/showcase](general/showcase.md) | 2026-11-29 |
@@ -1001,6 +1002,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Ryan, Summerville, Mateas and Wardrip-Fruin, Toward Characters Who Observe, Tell, Misremember, and Lie (EXAG 2015)](https://cdn.aaai.org/ojs/12825/12825-52-16341-1-2-20201228.pdf) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Salmon and others, Parallel random numbers: as easy as 1, 2, 3 (SC 2011)](https://doi.org/10.1145/2063384.2063405) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 6 | [Scott Turner, Lord of the Rings Map Style](https://heredragonsabound.blogspot.com/2018/10/lord-of-rings-map-style.html) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 6 | [Screeps backend 3.3.3, lib/cronjobs.js](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cronjobs.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 6 | [Screeps blog, World Shards Launched! (2017)](https://blog.screeps.com/2017/08/shards/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 6 | [Screeps docs, Introduction](https://docs.screeps.com/introduction.html) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 6 | [Screeps docs, Start Areas](https://docs.screeps.com/start-areas.html) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 6 | [Screeps forum, Factories, new resources, NPC Strongholds (2019)](https://screeps.com/forum/topic/2814/factories-new-resources-npc-strongholds) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 6 | [Screeps server, README (modules)](https://github.com/screeps/screeps) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 6 | [Screeps wiki, Map](https://wiki.screepspl.us/Map/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 6 | [Sean Barrett, stb_herringbone_wang_tile (source and data sets)](https://nothings.org/gamedev/herringbone/herringbone_src.html) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [Sean Z, Narrative and Early Access: Supergiant's Greg Kasavin Discusses 'Hades' Development (GeekDad, 2019)](https://geekdad.com/2019/10/narrative-and-early-access-supergiants-greg-kasavin-discusses-hades-development/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 6 | [Sebastian Lague, Coding Adventure: Procedural Moons and Planets (video)](https://www.youtube.com/watch?v=lctXaT9pxA0) | [general/showcase](general/showcase.md) | 2026-11-29 |
@@ -1159,7 +1167,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1412 sources.
+1467 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1845,6 +1853,25 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [RPG Codex Interview: Faster Than Light, Spaceship Simulation Roguelike (2012)](https://rpgcodex.net/article.php?id=8133) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [Ryan Kuo, Interview: Gearbox Software explains their love of guns and Borderlands 2 (Kill Screen, 2012)](https://www.killscreen.com/interview-gearbox-software-explains-their-love-guns-and-borderlands-2/) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [SciPy, scipy.stats.chisquare](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html) | [specific/items](specific/items/README.md) | 2026-11-29 |
+| 5 | [Screeps API docs, Room.Terrain](https://docs.screeps.com/api/#Room.Terrain) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps API docs, StructureInvaderCore](https://docs.screeps.com/api/#StructureInvaderCore) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps backend 3.3.3, lib/strongholds.js](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/strongholds.js) | [examples/screeps](examples/screeps/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 5 | [Screeps blog, Changelog 2017-03-09 (Respawn Areas)](https://blog.screeps.com/2017/03/Changelog-2017-03-09/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps blog, Screeps will launch publicly on August 12 (2015)](https://blog.screeps.com/2015/08/Screeps-will-launch-publicly-on-August-12/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps blog, World Review June 2016](https://blog.screeps.com/2016/06/Screeps-World-Review-June-2016/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps blog, World Review Q3 2017](https://blog.screeps.com/2017/12/world-review-q3-2017/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps common 2.17.0, index.js (encodeTerrain)](https://github.com/screeps/common/blob/15f61fbc04f06f3c6e3371d71dde5cea16c8ecd7/index.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps common 2.17.0, lib/constants.js](https://github.com/screeps/common/blob/15f61fbc04f06f3c6e3371d71dde5cea16c8ecd7/lib/constants.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps common 2.17.0, lib/strongholds.js (stronghold templates)](https://github.com/screeps/common/blob/15f61fbc04f06f3c6e3371d71dde5cea16c8ecd7/lib/strongholds.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps docs, Creeps](https://docs.screeps.com/creeps.html) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps docs, Invaders: Strongholds](https://docs.screeps.com/invaders.html#Strongholds) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps docs, Resources: Commodities](https://docs.screeps.com/resources.html#Commodities) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps engine 4.4.1, minerals/tick.js](https://github.com/screeps/engine/blob/bcd05b68acad023d3907d59212bfd45a3413413b/src/processor/intents/minerals/tick.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps engine 4.4.1, movement.js](https://github.com/screeps/engine/blob/bcd05b68acad023d3907d59212bfd45a3413413b/src/processor/intents/movement.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps engine 4.4.1, src/game/map.js](https://github.com/screeps/engine/blob/bcd05b68acad023d3907d59212bfd45a3413413b/src/game/map.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps engine 4.4.1, src/game/rooms.js (Room.Terrain)](https://github.com/screeps/engine/blob/bcd05b68acad023d3907d59212bfd45a3413413b/src/game/rooms.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [Screeps storage 5.1.4, db.original.json (shipped world)](https://github.com/screeps/storage/blob/ef80787c074e11589e9541ae5db99e57f9457417/db.original.json) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 5 | [ScreepsMods, screepsmod-map-tool](https://github.com/ScreepsMods/screepsmod-map-tool) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 5 | [Sean Barrett, stb_herringbone_wang_tile.h](https://github.com/nothings/stb/blob/master/stb_herringbone_wang_tile.h) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 5 | [Sebastian Lague, Hydraulic Erosion (interactive demo, itch.io)](https://sebastian.itch.io/hydraulic-erosion) | [general/simulation](general/simulation.md) | 2026-12-01 |
 | 5 | [SeedcrackerX (Minecraft seed cracking mod)](https://github.com/19MisterX98/SeedcrackerX) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
@@ -2434,6 +2461,35 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ruud Schouten, Procedural Item Generation (analysis of Borderlands and Path of Exile)](https://ruudschouten.github.io/post/procedural-item-generation/) | [examples/borderlands](examples/borderlands/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [Samuel Horti, First-person roguelike Delver emerges from four years of Early Access this week (PC Gamer, 30 January 2018)](https://www.pcgamer.com/first-person-roguelike-delver-emerges-from-four-years-of-early-access-this-week/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [Screeps API docs, Deposit](https://docs.screeps.com/api/#Deposit) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps API docs, Game.map.getRoomStatus](https://docs.screeps.com/api/#Game.map.getRoomStatus) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps API docs, Game.map.getWorldSize](https://docs.screeps.com/api/#Game.map.getWorldSize) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps API docs, Mineral](https://docs.screeps.com/api/#Mineral) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps API docs, Source](https://docs.screeps.com/api/#Source) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps API docs, StructureKeeperLair](https://docs.screeps.com/api/#StructureKeeperLair) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps API docs, StructurePortal](https://docs.screeps.com/api/#StructurePortal) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps API docs, StructurePowerBank](https://docs.screeps.com/api/#StructurePowerBank) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps API docs, StructureWall](https://docs.screeps.com/api/#StructureWall) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps backend, commit history of lib/cli/map.js](https://github.com/screeps/backend-local/commits/master/lib/cli/map.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps blog, Changelog 2015-05-13](https://blog.screeps.com/2015/05/Changelog-2015-05-13/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps blog, Changelog 2016-09-05](https://blog.screeps.com/2016/09/Changelog-2016-09-05/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps blog, Early Preview is live! (2015)](https://blog.screeps.com/2015/05/Early-Preview-is-live-/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps blog, Game situation review November 2015](https://blog.screeps.com/2015/11/Game-situation-review-November-9-2015/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps blog, Game situation review October 2015](https://blog.screeps.com/2015/10/Game-situation-review-October-5-2015/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps blog, Game situation review September 2015](https://blog.screeps.com/2015/09/Game-situation-review-September-5-2015/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps blog, Indiegogo update 2015-02-19](https://blog.screeps.com/2015/05/Indiegogo-update-2015-02-19/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps blog, Introducing minerals and trading (2016)](https://blog.screeps.com/2016/03/Introducing-minerals-and-trading/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps blog, Non-subscription shard launched (2018)](https://blog.screeps.com/2018/10/shard3/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps blog, Screeps private server released (2016)](https://blog.screeps.com/2016/11/Screeps-private-server-released-/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps blog, World Review August 2018](https://blog.screeps.com/2018/08/world-review/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps docs, Power: Power Banks](https://docs.screeps.com/power.html#Power-Banks) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps driver 5.3.0, lib/runtime/mapgrid.js](https://github.com/screeps/driver/blob/cf63d8adf902663e2ebddd7f8c5b7baa425dc928/lib/runtime/mapgrid.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps engine 4.4.1, create-construction-site.js](https://github.com/screeps/engine/blob/bcd05b68acad023d3907d59212bfd45a3413413b/src/processor/intents/room/create-construction-site.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps engine 4.4.1, roads/tick.js](https://github.com/screeps/engine/blob/bcd05b68acad023d3907d59212bfd45a3413413b/src/processor/intents/roads/tick.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps engine 4.4.1, src/utils.js (checkConstructionSite)](https://github.com/screeps/engine/blob/bcd05b68acad023d3907d59212bfd45a3413413b/src/utils.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps forum, Edge sectors closing (2017)](https://screeps.com/forum/topic/2037/edge-sectors-closing-with-active-inhabitants-without-warning-signs) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps storage 5.1.4, lib/db.js](https://github.com/screeps/storage/blob/ef80787c074e11589e9541ae5db99e57f9457417/lib/db.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [Screeps storage, commit history of db.original.json](https://github.com/screeps/storage/commits/master/db.original.json) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 4 | [Shacknews, 2013](https://www.shacknews.com/article/80415/cellar-doors-teddy-lee-discusses-rogue-legacy-and-making-failure) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Shacknews, A Post-release Spore Interview (2008)](https://www.shacknews.com/article/54609/a-post-release-spore-interview) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Shadows of Doubt Wiki, Apartment Tower](https://shadows-of-doubt.fandom.com/wiki/Apartment_Tower) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -2455,6 +2511,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Steam, Delver](https://store.steampowered.com/app/249630/Delver/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Steam, Left 4 Dead](https://store.steampowered.com/app/500/Left_4_Dead/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
+| 4 | [Steam, Screeps: World](https://store.steampowered.com/app/464350/Screeps_World/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 4 | [Steam, Spelunky 2 (store page)](https://store.steampowered.com/app/418530/Spelunky_2/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Steam, Wildermyth](https://store.steampowered.com/app/763890/Wildermyth/) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Stålberg, Garden paths](https://steamcommunity.com/games/1291340/announcements/detail/2762348389370620345) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
@@ -2569,6 +2626,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [RogueBasin, Oangband](https://www.roguebasin.com/index.php/Oangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, Sangband](https://www.roguebasin.com/index.php/Sangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, UnBrogue](https://www.roguebasin.com/index.php/UnBrogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 3 | [Screeps blog, Indiegogo update 2015-01-21](https://blog.screeps.com/2015/05/Indiegogo-update-2015-01-21/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 3 | [Screeps blog, Indiegogo update 2015-03-01](https://blog.screeps.com/2015/05/Indiegogo-update-2015-03-01/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 3 | [Screeps blog, Indiegogo update 2015-03-24](https://blog.screeps.com/2015/05/Indiegogo-update-2015-03-24/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 3 | [Screeps blog, Indiegogo update 2015-04-29](https://blog.screeps.com/2015/05/Indiegogo-update-2015-04-29/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 3 | [Screeps blog, Power resource and new features (2015)](https://blog.screeps.com/2015/12/Power-resource-and-new-features/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 3 | [Screeps blog, World Review Q2 2017](https://blog.screeps.com/2017/08/world-review-q2-2017/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 3 | [Shadows of Doubt Wiki, Newspaper](https://shadows-of-doubt.fandom.com/wiki/Newspaper) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 3 | [Shaun Prescott, Cube World video offers glimpse of how questing will work (PC Gamer, 2014)](https://www.pcgamer.com/cube-world-video-offers-glimpse-of-how-questing-will-work/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Steam, Now Available - Delver - Early Access (6 September 2013)](https://store.steampowered.com/oldnews/11414) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
