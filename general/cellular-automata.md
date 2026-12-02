@@ -36,6 +36,14 @@ A cellular automaton doesn't guarantee that the caves are connected. Check the f
 
 The same idea smooths and erodes other maps. Kun shapes a cave on a coarse grid, scales it up and removes the corners with a second automaton, B5678/S5678. The Anneal rule, B4678/S35678, is a twisted majority rule that shortens the boundaries between live and dead regions ([Wikipedia, Life-like cellular automaton](https://en.wikipedia.org/wiki/Life-like_cellular_automaton)). Olsen describes thermal and hydraulic erosion of heightmaps as iterated cellular automata, in which material moves to lower neighbours ([Olsen, Realtime Procedural Terrain Generation](https://web.mit.edu/cesium/Public/terrain.pdf)); erosion as a pass is [`TERR-10`](../specific/terrain/README.md#TERR-10).
 
+Mindustry starts each sector as walls with channels cut along ridges of noise, smooths it with four rounds of a rule that counts walls in a disc of radius 3, 24 neighbours, and after its rooms and paths walls off with a flood fill whatever the start can't reach ([Mindustry v160.8, BasicGenerator.java](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/generators/BasicGenerator.java)):
+
+<div class="demo" data-demo="mindustry-sectors" data-step="5" data-steps="4-10" markdown>
+
+[Interactive demo: a sector made playable, as in Mindustry, steps 4 to 10](../demos/mindustry-sectors.html#step=5&steps=4-10)
+
+</div>
+
 Falling-sand games run a cellular automaton during play. Noita gives every pixel a material with simple movement rules, and updates the world from the bottom up, because otherwise only the bottom row of a falling pile would move in each frame ([80 Level, Noita](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation)). Such simulations update cells in place, in a chosen order, unlike the generation-by-generation rules above.
 
 <div class="demo" data-demo="falling-sand" data-step="3" data-steps="2-6" markdown>

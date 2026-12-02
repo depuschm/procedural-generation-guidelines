@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A planet of sectors, and one made playable: how Mindustry generates a sector, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  canvas#view { touch-action: pan-y; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #nLabel, .ckey #roundsLabel, .ckey #joinsLabel, .ckey #sectorLabel { min-width: 230px; }
+  .ckey label output { min-width: 2.6em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A planet of sectors, and one made playable: how Mindustry generates a sector, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Mindustry (Anuken, 2017) is an open-source factory and tower-defence game whose campaign is played on planets divided into sectors.
+    The sectors are the cells of a subdivided icosahedron, one function of noise over the sphere colours the globe and lays the ground of every sector,
+    and each generated sector is then made playable by construction: rooms, paths between them, rivers, ores, and a flood fill that walls off whatever the start can't reach.
+    This page follows the game's code at <a href="https://github.com/Anuken/Mindustry/tree/v160.8/core/src/mindustry/maps">v160.8</a> step by step, for a planet of its own with plain colours.
+    Click through the steps, turn the globe, click a cell to choose a sector, or change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A globe divided into sectors, and the map of one sector"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this sector</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed of the planet</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="sectorLabel"><span class="lx">Sector, 0 to 271 (or click a cell of the globe)</span><span class="ls">Sector</span> <output id="sectorOut"></output>
+      <input type="range" id="sector" min="0" max="271" step="1">
+    </label>
+    <label id="nLabel"><span class="lx">Size of the grid, the number of subdivisions (step 1)</span><span class="ls">Size n</span> <output id="nOut"></output>
+      <input type="range" id="n" min="0" max="4" step="1">
+    </label>
+    <label id="turnLabel"><span class="lx">Turn the globe away from the sector (steps 1 and 2; or drag the globe)</span><span class="ls">Turn</span> <output id="turnOut"></output>
+      <input type="range" id="turn" min="-180" max="180" step="1">
+    </label>
+    <label id="roundsLabel"><span class="lx">Rounds of the automaton shown, then the distortion (step 5)</span><span class="ls">Rounds</span> <output id="roundsOut"></output>
+      <input type="range" id="rounds" min="0" max="5" step="1">
+    </label>
+    <label id="joinsLabel"><span class="lx">Joins between rooms shown (step 7)</span><span class="ls">Joins</span> <output id="joinsOut"></output>
+      <input type="range" id="joins" min="0" max="1" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the height, the noises, the counts of the automaton, the searches, the order of the flood fill, the groups of units)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why one field, and why by construction.</strong> Because a tile of a sector's map is a point in space, the planet view and the ground can't disagree: the globe is the same function sampled coarsely.
+    Noise alone would give maps that can't be played, so the generator adds what play needs and then removes what it can't use. It never tests a map and throws it away.
+    The repository's pages on <a href="../general/noise/">noise</a>, <a href="../general/cellular-automata/">cellular automata</a> and <a href="../specific/caves/#connectivity">cave connectivity</a> have the rules,
+    and the <a href="../examples/mindustry/">Mindustry page</a> has the whole game, with its enemy bases, ruins, weather and second planet.
+  </div>
+
+  <h2 data-full-only>The same sector number, twelve seeds</h2>
+  <p class="lede" data-full-only>The finished map of the sector with this number on twelve planets, a pixel for a tile. They are made one after another. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java" target="_blank" rel="noopener">Mindustry's source code</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="mindustry-sectors.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from Mindustry's source code at the tag v160.8 (Anuken and contributors; developer's source code):
+      <a href="https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/graphics/g3d/PlanetGrid.java">PlanetGrid.java</a> for the grid of cells and its subdivision;
+      <a href="https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java">SerpuloPlanetGenerator.java</a> for the height, the temperature and the table of floors,
+      the ridged noise that opens the walls, the rooms, the start, the enemy spawns, the joins, the naval channels, the rivers, the ores, and the number of waves and the time between them;
+      <a href="https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/generators/BasicGenerator.java">BasicGenerator.java</a> for the automaton, the distortion, the brush, the median filter and the flood fill;
+      <a href="https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/generators/PlanetGenerator.java">PlanetGenerator.java</a> and
+      <a href="https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/type/Sector.java">Sector.java</a> for the square of a sector, its size and its seed;
+      <a href="https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/core/World.java">World.java</a> for the dark border;
+      <a href="https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/ai/Astar.java">Astar.java</a> for the search;
+      <a href="https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/type/Planet.java">Planet.java</a> for the threat; and
+      <a href="https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/game/Waves.java">Waves.java</a> for the waves.
+      The repository's page <a href="../examples/mindustry/">Mindustry</a> describes the whole game's generation, with its sources and the evidence for each step.
+      Nothing is copied from the game: this is a new implementation that follows the method the code describes, with noise functions, a table of floors, names and colours of the page's own, and plain shapes for the marks.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>a planet of the page's own.</strong> The game has no world seed: a sector's random choices come from its number, and the noise is the same for every player. Here the seed in the address makes a different planet,
+      and each sector draws from a stream named by the seed and its number. The noise functions are written for this page (simplex noise and a ridged noise over gradient noise, scaled to the spread of the game's library),
+      so no sector matches one of Serpulo's, and the table of 13 × 13 floors has the game's shape but the page's own entries, 16 floors with generic names.
+      <strong>Half scale.</strong> A sector's square has half the game's side, 168 to 220 tiles instead of about 334 to 440, so that a sector is made in a fraction of a second. Every length measured in tiles is halved with it
+      (room and brush radii, the ring of the start, the square checked for water, the distortions, the river's distance from the start), and the noises are read at the game's tile positions.
+      The automaton keeps the game's rule, 16 of the 24 tiles within 3, and the median filter its 3 × 3 block, so both smooth twice as hard as in the game.
+      <strong>The size of the square.</strong> The code measures from the centre of the cell to its first corner; this page takes the farthest corner, because its grid numbers the corners in another order.
+      The dark border follows the cell's real outline here; the code uses a regular polygon and a rounded angle, which gives nearly the same line for hexagons.
+      <strong>The globe.</strong> The game raises the corners of the globe's cells by the height and lights dark ground near bases; here the globe is flat and only coloured.
+      <strong>The path noise.</strong> A join passes one over 600 to 840 as the scale of its noise, and the generator's helper uses one over the scale as the frequency, so the frequency is 600 to 840 and the noise changes completely from one tile to the next. This page does what the code does.
+      The search also follows the code: a tile keeps the cost of the first way that reached it.
+      <strong>The midpoint</strong> of a join is moved by exactly half the distance between the two rooms, in a random direction, and then pulled back into the inner circle, as in the code.
+      <strong>The median filter</strong> sorts floors by their number in the game; here by the page's own order of floors.
+      <strong>Toy models:</strong> which 45 of the 272 sectors hold an enemy base is drawn from a slow noise here; on Serpulo it is a list in a data file, and since v8 those sectors have hand-made maps.
+      The sum for the threat, the number of waves and the time between them are the game's. The waves follow the game's generator in outline (lines of units with five tiers, progressions, two bosses, waves moved earlier at high threat)
+      with nameless units; shields, the final bosses and the healing units are left out, and a sector with a base of its own is still shown as a survival sector.
+      <strong>Left out:</strong> hand-made sectors, the rule on where a player may land, the metal panels, tar, magma and small decorations, the ruins, the launch loadout, the weather, the enemy-base generator and the second planet, Erekir.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="cellular-automata.html">Caves from cellular automata</a>, which explains smoothing by counting neighbours and what to do with regions that are cut off,
+      <a href="screeps-rooms.html">A room that fits its neighbours</a> and <a href="spore-planets.html">A planet from brushes</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32: a separate stream for each name
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    float: () => next() / 4294967296,                      // 0 up to 1
+    below: n => (n <= 1 ? 0 : Math.floor(R.float() * n)),  // 0 to n - 1
+    int: (lo, hi) => lo + R.below(hi - lo + 1),            // lo to hi, both included
+    between: (lo, hi) => lo + R.float() * (hi - lo),
+    range: amount => R.float() * amount * 2 - amount,      // -amount up to amount
+    chance: p => R.float() < p,
+    pick: list => list[R.below(list.length)],
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// Noise of the page's own: 3D simplex noise with octaves (0 to 1), and ridged noise over gradient noise.
+// The game uses the noise classes of its own library; only the way they are combined is followed here.
+// ---------------------------------------------------------------------------
+function ih(seed, i, j, k) {           // an integer hash of a lattice point
+  let h = seed ^ Math.imul(i, 0x27d4eb2d) ^ Math.imul(j, 0x165667b1) ^ Math.imul(k, 0x9e3779b1);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function gdot(h, x, y, z) {            // one of 12 gradients, towards the middle of a cube's edge
+  h &= 15;
+  const u = h < 8 ? x : y, v = h < 4 ? y : (h === 12 || h === 14) ? x : z;
+  return ((h & 1) ? -u : u) + ((h & 2) ? -v : v);
+}
+function simplex3(seed, x, y, z) {     // -1 to 1
+  const s = (x + y + z) / 3, i = Math.floor(x + s), j = Math.floor(y + s), k = Math.floor(z + s), t = (i + j + k) / 6;
+  const x0 = x - i + t, y0 = y - j + t, z0 = z - k + t;
+  let i1 = 0, j1 = 0, k1 = 0, i2 = 0, j2 = 0, k2 = 0;
+  if (x0 >= y0) {
+    if (y0 >= z0) { i1 = 1; i2 = 1; j2 = 1; } else if (x0 >= z0) { i1 = 1; i2 = 1; k2 = 1; } else { k1 = 1; i2 = 1; k2 = 1; }
+  } else if (y0 < z0) { k1 = 1; j2 = 1; k2 = 1; } else if (x0 < z0) { j1 = 1; j2 = 1; k2 = 1; } else { j1 = 1; i2 = 1; j2 = 1; }
+  let n = 0, a, bx, by, bz;
+  a = 0.6 - x0 * x0 - y0 * y0 - z0 * z0; if (a > 0) { a *= a; n += a * a * gdot(ih(seed, i, j, k), x0, y0, z0); }
+  bx = x0 - i1 + 1 / 6; by = y0 - j1 + 1 / 6; bz = z0 - k1 + 1 / 6;
+  a = 0.6 - bx * bx - by * by - bz * bz; if (a > 0) { a *= a; n += a * a * gdot(ih(seed, i + i1, j + j1, k + k1), bx, by, bz); }
+  bx = x0 - i2 + 1 / 3; by = y0 - j2 + 1 / 3; bz = z0 - k2 + 1 / 3;
+  a = 0.6 - bx * bx - by * by - bz * bz; if (a > 0) { a *= a; n += a * a * gdot(ih(seed, i + i2, j + j2, k + k2), bx, by, bz); }
+  bx = x0 - 0.5; by = y0 - 0.5; bz = z0 - 0.5;
+  a = 0.6 - bx * bx - by * by - bz * bz; if (a > 0) { a *= a; n += a * a * gdot(ih(seed, i + 1, j + 1, k + 1), bx, by, bz); }
+  return clamp(32 * n, -1, 1);
+}
+// Octaves added up as in the game's library: each octave is moved to 0..1, weighted, and the sum divided by the weights.
+function fbm(seed, octaves, falloff, freq, x, y, z) {
+  let total = 0, amp = 1, max = 0;
+  for (let o = 0; o < octaves; o++) { total += (simplex3(seed, x * freq, y * freq, z * freq) + 1) / 2 * amp; freq *= 2; max += amp; amp *= falloff; }
+  return total / max;
+}
+function gradient3(seed, x, y, z) {    // classic gradient noise on a cubic lattice, about -1 to 1
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), fx = x - i, fy = y - j, fz = z - k;
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10), sx = fade(fx), sy = fade(fy), sz = fade(fz);
+  const g = (a, b, c) => gdot(ih(seed, i + a, j + b, k + c), fx - a, fy - b, fz - c);
+  const x00 = lerp(g(0, 0, 0), g(1, 0, 0), sx), x10 = lerp(g(0, 1, 0), g(1, 1, 0), sx), x01 = lerp(g(0, 0, 1), g(1, 0, 1), sx), x11 = lerp(g(0, 1, 1), g(1, 1, 1), sx);
+  return lerp(lerp(x00, x10, sy), lerp(x01, x11, sy), sz) * 1.5;      // 1.5: the spread of the library's noise, whose gradients are longer
+}
+// Ridged noise: 1 - |noise|, squared, each octave weighted by the one before; about -1 to 0.9, high along thin lines.
+function ridged(seed, x, y, z, octaves, freq) {
+  let value = 0, weight = 1, share = 1;
+  x *= freq; y *= freq; z *= freq;
+  for (let o = 0; o < octaves; o++) {
+    let signal = 1 - Math.abs(gradient3((seed + o) & 0x7fffffff, x, y, z));
+    signal *= signal * weight;
+    weight = clamp(signal * 2, 0, 1);
+    value += signal * share; share *= 0.5;
+    x *= 2; y *= 2; z *= 2;
+  }
+  return value * 1.25 - 1;
+}
+
+// ---------------------------------------------------------------------------
+// The grid (PlanetGrid.java): the cells are the corners of a triangulated sphere, and the corners of a cell
+// are the middles of the triangles around it. A subdivision keeps every cell and turns every corner into a new cell.
+// ---------------------------------------------------------------------------
+const vadd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const vsub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const vscl = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const vdot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const vcross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const vlen = a => Math.sqrt(vdot(a, a));
+const vnorm = a => vscl(a, 1 / (vlen(a) || 1));
+const GRIDS = [];
+const cellCount = n => 10 * 3 ** n + 2;
+function grid(n) {
+  if (GRIDS[n]) return GRIDS[n];
+  let V, T;
+  if (n === 0) {
+    const a = 0.525731112119133606, b = 0.850650808352039932;     // the 12 corners of an icosahedron
+    V = [];
+    for (const s of [-1, 1]) for (const t of [-1, 1]) V.push([s * a, 0, t * b], [0, s * b, t * a], [s * b, t * a, 0]);
+    T = [];
+    for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++)
+      if (vdot(V[i], V[j]) > 0.4 && vdot(V[j], V[k]) > 0.4 && vdot(V[i], V[k]) > 0.4) T.push([i, j, k]);
+  } else {
+    const p = grid(n - 1), old = p.V.length;
+    V = p.V.concat(p.C);               // old cells keep their numbers; old corners become the cells after them
+    T = [];
+    p.cells.forEach((fan, v) => fan.forEach((c, k) => T.push([v, old + fan[(k + fan.length - 1) % fan.length], old + c])));
+  }
+  const C = T.map(t => vnorm(vadd(vadd(V[t[0]], V[t[1]]), V[t[2]])));
+  const cells = V.map(() => []);
+  T.forEach((t, i) => t.forEach(v => cells[v].push(i)));
+  cells.forEach((fan, v) => {          // the corners of a cell, in order around it
+    const up = Math.abs(V[v][1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], e1 = vnorm(vcross(up, V[v])), e2 = vcross(V[v], e1);
+    const ang = new Map(fan.map(c => [c, Math.atan2(vdot(C[c], e2), vdot(C[c], e1))]));
+    fan.sort((p, q) => ang.get(p) - ang.get(q));
+  });
+  const near = cells.map((fan, v) => fan.map((c, k) => {          // the neighbour across the edge after corner k
+    const d = T[fan[(k + 1) % fan.length]];
+    return T[c].find(w => w !== v && d.includes(w));
+  }));
+  return (GRIDS[n] = { n, V, T, C, cells, near });
+}
+
+// ---------------------------------------------------------------------------
+// The field (SerpuloPlanetGenerator.java): a height and a temperature for any point of the sphere, and a table
+// of floors by temperature (rows) and height (columns). The table and the floors are this page's own.
+// ---------------------------------------------------------------------------
+const FLOORS = [
+  { name: "Deep water", col: "#2b5594", liquid: 1, deep: 1 }, { name: "Water", col: "#4479bd", liquid: 1 }, { name: "Shallows", col: "#7fb2d8", liquid: 1, shallow: 1 },
+  { name: "Murky water", col: "#3c6e74", liquid: 1 }, { name: "Murky shallows", col: "#73a39a", liquid: 1, shallow: 1 },
+  { name: "Sand", col: "#dcc88f" }, { name: "Dark sand", col: "#948a74" }, { name: "Salt", col: "#efeadb" }, { name: "Rock", col: "#a3a3a0" }, { name: "Dark rock", col: "#62646e" },
+  { name: "Hot rock", col: "#b05a40" }, { name: "Moss", col: "#62964f" }, { name: "Thick moss", col: "#8565ab" }, { name: "Shale", col: "#76805c" }, { name: "Snow", col: "#e3e9f0" }, { name: "Ice", col: "#b3d2ea" },
+];
+const F = { DEEP: 0, WATER: 1, SHALLOW: 2, MURKY: 3, MSHALLOW: 4, SAND: 5, DSAND: 6, SALT: 7, ROCK: 8, DROCK: 9, HOT: 10, MOSS: 11, TMOSS: 12, SHALE: 13, SNOW: 14, ICE: 15 };
+const FKEY = "DWwMmsdarbhoOlni";       // one letter for each floor, in the order above
+const TABLE = [                        // rows: from the equator to the poles; columns: from low to high ground
+  "Wmddddsssrrrr", "Wmddssssrrrrr", "Wwdsassssrrbr", "Wwsaassrrbnni", "DWwsasornnnni", "DWwssoonnnini", "Dwssoonbbiini",
+  "Mmddbobhbinii", "mdddoOnbbinii", "mddOiinnnniii", "MmdOOiinniiii", "MmdOoOnniiiii", "mdninnnniiiii",
+].map(row => [...row].map(ch => FKEY.indexOf(ch)));
+const SCL = 5, WATER_OFFSET = 0.04;
+const rawHeight = (ps, x, y, z) => (Math.pow(fbm(ps, 7, 0.5, 1 / 3, x * SCL, y * SCL + 42.7, z * SCL) * 1.01, 2.3) + WATER_OFFSET) / (1 + WATER_OFFSET);
+const FIELD = { h: 0, t: 0 };
+function floorAt(ps, x, y, z) {
+  const height = clamp(rawHeight(ps, x, y, z) * 1.2, 0, 1);
+  const temp = lerp(clamp(Math.abs(y * 2), 0, 1), fbm(ps, 7, 0.56, 1 / 3, x * SCL, y * SCL + 998.9, z * SCL), 0.5);
+  FIELD.h = height; FIELD.t = temp;
+  let f = TABLE[clamp(Math.floor(temp * 13), 0, 12)][clamp(Math.floor(height * 13), 0, 12)];
+  if (f === F.MOSS || f === F.TMOSS) {                             // a third noise turns moss into shale in some regions
+    const tar = fbm(ps, 4, 0.55, 1 / 2, x * SCL, y * SCL + 999, z * SCL) * 0.3 + Math.hypot(x, y, z - 1) * 0.2;
+    if (tar > 0.5) f = F.SHALE;
+  }
+  return f;
+}
+
+// ---------------------------------------------------------------------------
+// A planet: the seed, the sectors (a grid of size 3), the sectors with an enemy base, and each sector's threat.
+// Where the bases are is this page's own toy model; the threat is the game's sum (Planet.java).
+// ---------------------------------------------------------------------------
+const SECTOR_N = 3, BASES = 45, MAX_N = 4;
+const PLANETS = new Map();
+function planet(seed) {
+  if (PLANETS.has(seed)) return PLANETS.get(seed);
+  const ps = hashString("planet/" + seed) & 0x3fffffff, g = grid(SECTOR_N), count = g.V.length;
+  // toy model: the 45 sectors where a slow noise is highest hold a base, so the bases form a few regions
+  const score = g.V.map((v, i) => [fbm(ps + 77, 2, 0.5, 1.3, v[0], v[1], v[2]), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  const base = new Uint8Array(count);
+  for (let i = 0; i < BASES; i++) base[score[i][1]] = 1;
+  const threat = [], parts = [];
+  for (let i = 0; i < count; i++) {
+    const around = g.near[i].filter(j => base[j]).length, sum = 1 + 0.9 * around + (base[i] ? 0.88 : 0);
+    parts.push({ around, own: base[i], sum });
+    threat.push(Math.max(Math.min(sum / 5, 1.2), 0.3));
+  }
+  const P = { seed, ps, base, threat, parts, globes: [] };
+  if (PLANETS.size > 40) PLANETS.clear();
+  PLANETS.set(seed, P);
+  return P;
+}
+function globeFloors(P, n) {           // the floor at the centre of every cell of a finer grid: the colours of the globe
+  if (P.globes[n]) return P.globes[n];
+  const g = grid(n), fl = new Uint8Array(g.V.length), hs = new Float32Array(g.V.length), ts = new Float32Array(g.V.length);
+  g.V.forEach((v, i) => { fl[i] = floorAt(P.ps, v[0], v[1], v[2]); hs[i] = FIELD.h; ts[i] = FIELD.t; });
+  return (P.globes[n] = { floor: fl, height: hs, temp: ts });
+}
+const THREATS = ["low", "medium", "high", "extreme", "eradication"];
+const threatWord = t => THREATS[Math.min(Math.floor(t / 0.25), 4)];
+
+// ---------------------------------------------------------------------------
+// A sector's square (Sector.java): laid on the plane of the cell's corners, a little smaller than the cell.
+// ---------------------------------------------------------------------------
+const K = 2;                           // tiles of the game for one tile of this page: every length in tiles is halved
+const SIZE_SCL = 3200 / K;             // Serpulo's scale is 3,200 tiles for a square of radius 1
+function sectorRect(id) {
+  const g = grid(SECTOR_N), corners = g.cells[id].map(c => g.C[c]);
+  const center = vscl(corners.reduce(vadd), 1 / corners.length), radius = Math.max(...corners.map(c => vlen(vsub(center, c)))) * 0.98;
+  const normal = vnorm(vcross(vsub(corners[2], corners[0]), vsub(corners[4], corners[0])));
+  const onPlane = v => vsub(v, vscl(normal, vdot(v, normal)));
+  const east = vnorm(vcross([0, 1, 0], center));
+  const top = vscl(vnorm(onPlane([0, 1, 0])), radius), right = vscl(vnorm(onPlane(east)), radius);
+  let size = Math.floor(radius * SIZE_SCL); if (size % 2) size++;
+  // the cell's corners in the square's own coordinates, in tiles (the two axes are not exactly at right angles)
+  const rr = vdot(right, right), rt = vdot(right, top), tt = vdot(top, top), det = rr * tt - rt * rt;
+  const poly = corners.map(c => {
+    const d = vsub(c, center), dr = vdot(d, right), dt = vdot(d, top), a = (dr * tt - dt * rt) / det, b = (dt * rr - dr * rt) / det;
+    return [(a * 0.98 * 0.5 + 0.5) * size, (b * 0.98 * 0.5 + 0.5) * size];
+  });
+  return { id, center, top, right, radius, size, poly, sides: corners.length, corners };
+}
+
+// ---------------------------------------------------------------------------
+// One sector, made playable (SerpuloPlanetGenerator.generate and BasicGenerator.java). Every stage is kept,
+// so that the steps can show it.
+// ---------------------------------------------------------------------------
+const DISC = [];                       // the 24 tiles within 3 of a tile, itself left out
+for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) if ((dx || dy) && dx * dx + dy * dy < 9) DISC.push([dx, dy]);
+const ORES = [
+  { name: "Copper", col: "#d98b4f" }, { name: "Lead", col: "#8d83c9" }, { name: "Coal", col: "#3b3b45" },
+  { name: "Titanium", col: "#5aa7ee" }, { name: "Thorium", col: "#f58fbb" }, { name: "Scrap", col: "#c9b79a" },
+];
+function cellsRound(solid, N) {        // one round of the automaton: 16 of the 24 tiles around, beyond the map counts as wall
+  const out = new Uint8Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let alive = 0;
+    for (let d = 0; d < 24; d++) {
+      const nx = x + DISC[d][0], ny = y + DISC[d][1];
+      if (nx < 0 || ny < 0 || nx >= N || ny >= N || solid[ny * N + nx]) alive++;
+    }
+    out[y * N + x] = solid[y * N + x] ? (alive >= 16 ? 1 : 0) : (alive > 16 ? 1 : 0);
+  }
+  return out;
+}
+function wallCounts(solid, N) {        // for the inside view: how many of the 24 are walls
+  const out = new Uint8Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let alive = 0;
+    for (let d = 0; d < 24; d++) { const nx = x + DISC[d][0], ny = y + DISC[d][1]; if (nx < 0 || ny < 0 || nx >= N || ny >= N || solid[ny * N + nx]) alive++; }
+    out[y * N + x] = alive;
+  }
+  return out;
+}
+function erase(solid, N, cx, cy, rad) {
+  const r = Math.ceil(rad);
+  for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+    const x = cx + dx, y = cy + dy;
+    if (x >= 0 && y >= 0 && x < N && y < N && dx * dx + dy * dy < rad * rad) solid[y * N + x] = 0;
+  }
+}
+// The game's search (Astar.java): a tile is given its cost the first time it is reached, and never again.
+function pathfind(N, x1, y1, x2, y2, cost, passable) {
+  const seen = new Uint8Array(N * N), costs = new Float32Array(N * N), from = new Int32Array(N * N).fill(-1);
+  const heap = [], key = [];
+  const push = (i, k) => { let c = heap.length; heap.push(i); key.push(k); while (c > 0) { const p = (c - 1) >> 1; if (key[p] <= key[c]) break; [heap[p], heap[c]] = [heap[c], heap[p]]; [key[p], key[c]] = [key[c], key[p]]; c = p; } };
+  const pop = () => {
+    const top = heap[0], li = heap.pop(), lk = key.pop();
+    if (heap.length) {
+      heap[0] = li; key[0] = lk;
+      for (let c = 0; ;) {
+        let m = c; const l = 2 * c + 1, r = l + 1;
+        if (l < heap.length && key[l] < key[m]) m = l;
+        if (r < heap.length && key[r] < key[m]) m = r;
+        if (m === c) break;
+        [heap[m], heap[c]] = [heap[c], heap[m]]; [key[m], key[c]] = [key[c], key[m]]; c = m;
+      }
+    }
+    return top;
+  };
+  const start = y1 * N + x1, end = y2 * N + x2;
+  let found = false, visited = 0;
+  push(start, 0); seen[start] = 1;
+  while (heap.length) {
+    const cur = pop(), x = cur % N, y = (cur - x) / N;
+    if (cur === end) { found = true; break; }
+    visited++;
+    for (let d = 0; d < 4; d++) {
+      const nx = x + [1, 0, -1, 0][d], ny = y + [0, 1, 0, -1][d];
+      if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+      const ni = ny * N + nx;
+      if (seen[ni] || !passable(ni)) continue;
+      seen[ni] = 1; from[ni] = cur; costs[ni] = costs[cur] + cost(nx, ny, ni);
+      push(ni, costs[ni] + Math.abs(nx - x2) + Math.abs(ny - y2));
+    }
+  }
+  const path = [];
+  if (found) for (let c = end; c !== start; c = from[c]) path.push(c);
+  path.reverse();
+  return { path, seen, visited, found };
+}
+
+const SECTORS = new Map();
+function sector(seed, id) {
+  const memoKey = seed + "/" + id;
+  if (SECTORS.has(memoKey)) return SECTORS.get(memoKey);
+  const t0 = typeof performance !== "undefined" ? performance.now() : 0;
+  const P = planet(seed), ps = P.ps, rect = sectorRect(id), N = rect.size, NN = N * N, threat = P.threat[id];
+  const rand = makeRng("sector/" + seed + "/" + id);             // the game seeds its generator with the sector's number
+  const { center: C, right: Rt, top: Tp } = rect;
+  // a noise in tile coordinates, as the generator's own helper has it: the tile's number is used where a share
+  // of the square (0 to 1) is expected, so the points lie on the square's plane far outside the sphere
+  const tnoise = (gx, gy, octaves, falloff, scl, mag) => {
+    const a = (gx - 0.5) * 2, b = (gy - 0.5) * 2;
+    return fbm(ps, octaves, falloff, 1 / scl, (C[0] + Rt[0] * a + Tp[0] * b) * 5, (C[1] + Rt[1] * a + Tp[1] * b) * 5, (C[2] + Rt[2] * a + Tp[2] * b) * 5) * mag;
+  };
+  const S = { id, rect, N, threat, parts: P.parts[id], pentagon: rect.sides === 5 };
+
+  // ---- the dark border: outside the cell's outline, moved by noise (World.getDarkness) ----
+  const dark = new Uint8Array(NN), poly = rect.poly, edges = poly.map((p, i) => {
+    const q = poly[(i + 1) % poly.length], ex = q[0] - p[0], ey = q[1] - p[1], len = Math.hypot(ex, ey);
+    return [p[0], p[1], -ey / len, ex / len];
+  });
+  const mid = N / 2, sign = Math.sign(edges[0][2] * (mid - edges[0][0]) + edges[0][3] * (mid - edges[0][1])) || 1;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let inside = 1e9;
+    for (const e of edges) inside = Math.min(inside, sign * (e[2] * (x + 0.5 - e[0]) + e[3] * (y + 0.5 - e[1])));
+    const gx = x * K, gy = y * K;
+    const wobble = simplex3(ps + 5, gx / 11, gy / 11, 0.5) * 3.5 + simplex3(ps + 5, gx / 22, gy / 22, 7.5) * 7.5;
+    let d = Math.floor(4 - inside * K / Math.sqrt(3) + wobble);
+    const edge = Math.min(x, y, N - 1 - x, N - 1 - y) * K;
+    if (edge <= 2) d = Math.max(d, (2 - edge) * 2);
+    dark[y * N + x] = clamp(d, 0, 9);
+  }
+  S.dark = dark;
+
+  // ---- every tile from the field: a floor, the wall that belongs to it, and no wall along the ridges ----
+  let floor = new Uint8Array(NN), solid = new Uint8Array(NN);
+  const ridge = new Float32Array(NN), height = new Float32Array(NN);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const a = (x / N - 0.5) * 2, b = (y / N - 0.5) * 2, i = y * N + x;
+    const px = C[0] + Rt[0] * a + Tp[0] * b, py = C[1] + Rt[1] * a + Tp[1] * b, pz = C[2] + Rt[2] * a + Tp[2] * b;
+    floor[i] = floorAt(ps, px, py, pz); height[i] = FIELD.h;
+    ridge[i] = ridged(ps + 1, px, py, pz, 2, 22);
+    solid[i] = ridge[i] > 0.31 ? 0 : 1;
+  }
+  S.floor0 = floor.slice(); S.solid0 = solid.slice(); S.ridge = ridge; S.height = height;
+
+  // ---- four rounds of the automaton, then a distortion ----
+  S.rounds = [solid];
+  for (let r = 0; r < 4; r++) { solid = cellsRound(solid, N); S.rounds.push(solid); }
+  const distort = (scl, mag) => {
+    const f2 = new Uint8Array(NN), s2 = new Uint8Array(NN);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const gx = x * K, gy = y * K;
+      const ox = clamp(Math.floor(x + (tnoise(gx - 155, gy - 200, 1, 1, scl, mag) - mag / 2) / K), 0, N - 1);
+      const oy = clamp(Math.floor(y + (tnoise(gx + 155, gy + 155, 1, 1, scl, mag) - mag / 2) / K), 0, N - 1);
+      f2[y * N + x] = floor[oy * N + ox]; s2[y * N + x] = solid[oy * N + ox];
+    }
+    floor = f2; solid = s2;
+  };
+  distort(10, 12);
+  S.floor1 = floor.slice(); S.solid1 = solid.slice();
+
+  // ---- rooms inside an inner circle, the start on a ring, the enemy spawns on the other side ----
+  const radius = N / 2 / Math.sqrt(3), rooms = [], roomCount = rand.int(2, 5);
+  for (let i = 0; i < roomCount; i++) {
+    const ang = rand.between(0, Math.PI * 2), len = rand.between(0, radius / 1.3);
+    const maxrad = radius - len, rrad = Math.min(rand.between(9 / K, maxrad / 2), 30 / K);
+    rooms.push({ x: Math.floor(N / 2 + Math.cos(ang) * len), y: Math.floor(N / 2 + Math.sin(ang) * len), r: Math.max(1, Math.floor(rrad * K) / K), kind: "room", linked: new Set() });
+  }
+  const spawnMax = Math.max(Math.floor(threat * 4), 1), spawnCount = rand.int(1, spawnMax);
+  const offset = rand.below(360), ring = N / 2.55 - rand.int(13, 23) / K, checkRad = Math.round(5 / K), limit = 4 / (K * K);
+  const tested = [], enemies = [];
+  let start = null;
+  for (let a = 0; a < 360; a += 5) {
+    const angle = (offset + a) * Math.PI / 180, cx = Math.floor(N / 2 + Math.cos(angle) * ring), cy = Math.floor(N / 2 + Math.sin(angle) * ring);
+    let water = 0;
+    for (let dx = -checkRad; dx <= checkRad; dx++) for (let dy = -checkRad; dy <= checkRad; dy++) {
+      const x = cx + dx, y = cy + dy;
+      if (x < 0 || y < 0 || x >= N || y >= N || FLOORS[floor[y * N + x]].liquid) water++;
+    }
+    const ok = water <= limit || a + 5 >= 360;
+    tested.push({ x: cx, y: cy, water, ok });
+    if (!ok) continue;
+    start = { x: cx, y: cy, r: rand.int(8, 15) / K, kind: "start", linked: new Set() };
+    rooms.push(start);
+    for (let j = 0; j < spawnCount; j++) {
+      const turn = (180 + rand.range(60)) * Math.PI / 180, vx = cx - N / 2, vy = cy - N / 2;
+      const e = { x: clamp(Math.floor(N / 2 + vx * Math.cos(turn) - vy * Math.sin(turn)), 0, N - 1), y: clamp(Math.floor(N / 2 + vx * Math.sin(turn) + vy * Math.cos(turn)), 0, N - 1), r: rand.int(8, 16) / K, kind: "enemy", linked: new Set() };
+      rooms.push(e); enemies.push(e);
+    }
+    break;
+  }
+  rooms.forEach((r, i) => { r.i = i; r.linked.add(r); });
+  for (const r of rooms) erase(solid, N, r.x, r.y, r.r);
+  Object.assign(S, { radius, rooms, start, enemies, tested, ring, spawnMax, checkRad, waterLimit: limit, solid2: solid.slice() });
+
+  // ---- rooms joined by paths: through a midpoint moved to one side, along two searches, cleared with a round brush ----
+  const passable = i => dark[i] <= 1;
+  const links = [];
+  const midpoint = (a, b) => {
+    let mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    rand.float();                                                  // the code draws one number here and drops it
+    const half = Math.hypot(mx - a.x, my - a.y), dir = rand.between(0, Math.PI * 2);
+    mx += Math.cos(dir) * half; my += Math.sin(dir) * half;
+    const raw = [mx, my], dx = mx - N / 2, dy = my - N / 2, far = Math.hypot(dx, dy);
+    if (far > radius) { mx = N / 2 + dx / far * radius; my = N / 2 + dy / far * radius; }
+    return { x: clamp(Math.floor(mx), 0, N - 1), y: clamp(Math.floor(my), 0, N - 1), raw, moved: far > radius };
+  };
+  const connect = (a, b, why) => {
+    if (a.linked.has(b)) return;
+    a.linked.add(b);
+    const m = midpoint(a, b), joins = [];
+    for (const [p, q] of [[a, m], [m, b]]) {
+      const nscl = rand.between(100, 140) * 6, stroke = rand.int(3, 9) / K;
+      const found = pathfind(N, p.x, p.y, q.x, q.y, (x, y, i) => (solid[i] ? 50 : 0) + tnoise(x * K, y * K, 2, 0.4, 1 / nscl, 1) * 500, passable);
+      for (const i of found.path) erase(solid, N, i % N, Math.floor(i / N), stroke);
+      joins.push({ path: found.path, seen: found.seen, visited: found.visited, stroke, found: found.found });
+    }
+    links.push({ a: a.i, b: b.i, mid: m, joins, why });
+  };
+  const pairs = rand.int(Math.max(roomCount - 1, 1), roomCount + 3);
+  for (let i = 0; i < pairs; i++) { const a = rand.pick(rooms), b = rand.pick(rooms); connect(a, b, "pair"); }
+  for (const r of rooms) connect(start, r, "start");
+  Object.assign(S, { links, pairs, solid3: solid.slice() });
+
+  // ---- one more round; channels of water if the sector is flooded; a second distortion ----
+  solid = cellsRound(solid, N);
+  let open = 0, waters = 0;
+  for (let i = 0; i < NN; i++) if (!solid[i]) { open++; if (FLOORS[floor[i]].liquid) waters++; }
+  const naval = open > 0 && waters / open >= 0.19, channels = [];
+  if (naval) for (const e of enemies) {
+    const m = midpoint(e, start);
+    for (const [p, q] of [[e, m], [m, start]]) {
+      const nscl = rand.between(100, 140) * 6, rad = rand.int(7, 11) / K, avoid = 2 / K + rad;
+      const found = pathfind(N, p.x, p.y, q.x, q.y, (x, y, i) => (solid[i] || !FLOORS[floor[i]].liquid ? 70 : 0) + tnoise(x * K, y * K, 2, 0.4, 1 / nscl, 1) * 500, passable);
+      for (const i of found.path) {
+        const tx = i % N, ty = Math.floor(i / N), r = Math.ceil(rad);
+        if ((tx - q.x) ** 2 + (ty - q.y) ** 2 <= avoid * avoid) continue;       // not near the end of the stretch
+        for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+          const x = tx + dx, y = ty + dy, d2 = dx * dx + dy * dy;
+          if (x < 0 || y < 0 || x >= N || y >= N || d2 >= rad * rad) continue;
+          const j = y * N + x;
+          solid[j] = 0;
+          if (d2 < (rad - 1 / K) ** 2 && !FLOORS[floor[j]].liquid) floor[j] = floor[j] === F.SAND || floor[j] === F.SALT ? F.SHALLOW : F.MSHALLOW;
+        }
+      }
+      channels.push({ path: found.path, rad });
+    }
+  }
+  distort(10, 6);
+  Object.assign(S, { naval, waterShare: open ? waters / open : 0, channels, floor4a: floor.slice() });
+
+  // ---- rivers: a ridged noise across the sector, away from the start; then deeper water away from the shores ----
+  const river = new Float32Array(NN);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, gx = x * K, gy = y * K, a = (gx - 0.5) * 2, b = (gy - 0.5) * 2;
+    const rr = fbm(ps ^ id, 2, 0.6, 1 / 7, gx, gy, 0.37) * 0.1;
+    const value = ridged(2 + ps, C[0] + Rt[0] * a + Tp[0] * b, C[1] + Rt[1] * a + Tp[1] * b, C[2] + Rt[2] * a + Tp[2] * b, 1, 1 / 55) + rr;
+    river[i] = value;
+    if (solid[i]) continue;
+    const rrscl = rr * 44 - 2, far = Math.hypot(x - start.x, y - start.y) * K, f = floor[i];
+    if (value > 0.17 && far >= 12 + rrscl) {
+      const deep = value > 0.27 && far >= 15 + rrscl, murky = f !== F.SAND && f !== F.SALT;
+      if (!(f === F.ICE || f === F.SNOW || FLOORS[f].liquid)) floor[i] = murky ? (deep ? F.MURKY : F.MSHALLOW) : (deep ? F.WATER : F.SHALLOW);
+    }
+  }
+  const deepen = (rad, from, test, to) => {                       // tiles change one after another, as in the code's pass
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x;
+      if (!from(FLOORS[floor[i]])) continue;
+      let ok = true;
+      for (let dx = -rad; dx <= rad && ok; dx++) for (let dy = -rad; dy <= rad && ok; dy++) {
+        const nx = x + dx, ny = y + dy;
+        if (dx * dx + dy * dy > rad * rad || nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+        if (test(FLOORS[floor[ny * N + nx]], solid[ny * N + nx])) ok = false;
+      }
+      if (ok) floor[i] = to(floor[i]);
+    }
+  };
+  deepen(Math.round(3 / K), f => f.liquid && f.shallow, (f, wall) => !f.liquid || wall, f => (f === F.MSHALLOW ? F.MURKY : F.WATER));
+  if (naval) deepen(Math.round(2 / K), f => f.liquid && !f.deep && !f.shallow, f => f.shallow || !f.liquid, f => (f === F.WATER ? F.DEEP : F.MURKY));
+  Object.assign(S, { river, floor4: floor.slice(), solid4: solid.slice() });
+
+  // ---- ores: which ones by the distance from the equator, and where by two noises each ----
+  const v = vnorm(g3V(id)), poles = Math.abs(v[1]);
+  const oreList = [0, 1], oreWhy = [];
+  [[2, 0, 0.25], [3, 1, 0.5], [4, 2, 0.7]].forEach(([o, shift, need]) => {
+    const value = fbm(ps, 2, 0.5, 1, v[0] + shift, v[1], v[2]) * 0.5 + poles;
+    oreWhy.push({ ore: o, value, need: need * 1.3, has: value > need * 1.3 });
+    if (value > need * 1.3) oreList.push(o);
+  });
+  const scrap = rand.chance(0.25);
+  if (scrap) oreList.push(5);
+  const freqs = oreList.map((o, i) => rand.between(-0.1, 0.01) - i * 0.01 + poles * 0.04);
+  const ore = new Uint8Array(NN), topA = new Uint8Array(NN), topB = new Uint8Array(NN), last = oreList.length - 1;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x;
+    if (FLOORS[floor[i]].liquid) continue;
+    const gx = x * K - 4, gy = y * K + 23;
+    for (let o = last; o >= 0; o--) {
+      const first = Math.abs(0.5 - tnoise(gx, gy + o * 999, 2, 0.7, 40 + o * 2, 1)) > 0.22 + o * 0.01;
+      if (o === last) { topA[i] = first ? 1 : 0; topB[i] = Math.abs(0.5 - tnoise(gx, gy - o * 999, 1, 1, 30 + o * 4, 1)) > 0.37 + freqs[o] ? 1 : 0; }
+      if (first && (o === last ? topB[i] : Math.abs(0.5 - tnoise(gx, gy - o * 999, 1, 1, 30 + o * 4, 1)) > 0.37 + freqs[o])) { ore[i] = oreList[o] + 1; break; }
+    }
+  }
+  Object.assign(S, { poles, oreList, oreWhy, scrap, freqs, ore, topA, topB, ore0: ore.slice() });
+
+  // ---- clean-up: walls along the dark border, a median filter, and the flood fill from the start ----
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x;
+    if (dark[i] > 0 || (x > 0 && dark[i - 1] > 0) || (x < N - 1 && dark[i + 1] > 0) || (y > 0 && dark[i - N] > 0) || (y < N - 1 && dark[i + N] > 0)) solid[i] = 1;
+  }
+  {
+    const f2 = new Uint8Array(NN), s2 = new Uint8Array(NN), list = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      list.length = 0; let walls = 0;
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+        list.push(floor[ny * N + nx]); walls += solid[ny * N + nx];
+      }
+      list.sort((p, q) => p - q);
+      f2[y * N + x] = list[Math.min(Math.floor(list.length * 0.5), list.length - 1)];
+      s2[y * N + x] = walls * 2 > list.length || (walls * 2 === list.length && list.length % 2 === 0) ? 1 : 0;
+    }
+    floor = f2; solid = s2;
+  }
+  S.solid5 = solid.slice();
+  const reach = new Int32Array(NN).fill(-1), queue = [start.y * N + start.x];
+  reach[queue[0]] = 0;
+  let far = 0;
+  for (let q = 0; q < queue.length; q++) {
+    const cur = queue[q], x = cur % N, y = (cur - x) / N;
+    for (let d = 0; d < 4; d++) {
+      const nx = x + [1, 0, -1, 0][d], ny = y + [0, 1, 0, -1][d];
+      if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+      const ni = ny * N + nx;
+      if (solid[ni] || reach[ni] >= 0) continue;
+      reach[ni] = reach[cur] + 1; far = Math.max(far, reach[ni]); queue.push(ni);
+    }
+  }
+  let cut = 0, openEnd = 0;
+  for (let i = 0; i < NN; i++) if (!solid[i]) { if (reach[i] < 0) { solid[i] = 1; cut++; } else openEnd++; }
+  for (let i = 0; i < NN; i++) if (solid[i] || FLOORS[floor[i]].liquid) ore[i] = 0;      // ore under a wall or water can't be mined
+  const oreTiles = ORES.map(() => 0);
+  for (let i = 0; i < NN; i++) if (ore[i]) oreTiles[ore[i] - 1]++;
+  Object.assign(S, { floor: floor, solid, reach, far, cut, openEnd, oreTiles });
+  S.enemies.forEach(e => { e.reached = reach[e.y * N + e.x] >= 0; });
+
+  // ---- the waves, from the threat (a short version of Waves.java, with the page's own names) ----
+  S.winWave = 10 + 5 * Math.max(Math.floor(threat * 10), 1);
+  S.spacing = lerp(130, 60, Math.max(threat - 0.4, 0));
+  S.waves = makeWaves(threat, makeRng("waves/" + seed + "/" + id), naval);
+  S.ms = (typeof performance !== "undefined" ? performance.now() : 0) - t0;
+  S.fresh = true;
+  if (SECTORS.size > 24) SECTORS.delete(SECTORS.keys().next().value);
+  SECTORS.set(memoKey, S);
+  return S;
+}
+const g3V = id => grid(SECTOR_N).V[id];
+
+// The waves: lines of units with five tiers; a progression follows one line and climbs a tier every few waves.
+const LINES = [["Ground line A", "ground"], ["Ground line B", "ground"], ["Ground line C", "ground"], ["Naval line A", "naval"], ["Naval line B", "naval"], ["Air line", "air"]];
+function makeWaves(difficulty, rand, naval) {
+  const lines = LINES.map((l, i) => i).filter(i => (naval ? LINES[i][1] !== "ground" : LINES[i][1] !== "naval"));
+  rand.chance(0.5); rand.chance(0.1);                              // the code picks two of the air line's units here
+  const groups = [], cap = 150, NEVER = 1e9, scaling = [1, 2, 3, 4, 5];
+  const progression = from => {
+    let line = rand.pick(lines), tier = 0;
+    for (let i = from; i < cap;) {
+      const next = rand.int(8, 16) + Math.floor(lerp(5, 0, difficulty)) + tier * 4, space = from === 0 ? 1 : rand.int(1, 2);
+      groups.push({ line, tier, amount: i === from ? 1 : Math.floor(6 / scaling[tier]), begin: i, end: i + next >= cap ? NEVER : i + next, max: 13,
+        scaling: (difficulty < 0.4 ? rand.between(2.5, 5) : rand.between(1, 4)) * scaling[tier], spacing: space, kind: "main" });
+      groups.push({ line, tier, amount: Math.floor(3 / scaling[tier]), begin: i + next - 1, end: i + next + rand.int(6, 10), max: 6, scaling: rand.between(2, 4), spacing: rand.int(2, 4), kind: "tail" });
+      i += next + 1;
+      if (tier < 3 || (rand.chance(0.05) && difficulty > 0.8)) tier++;
+      tier = Math.min(tier, 3);
+      if (rand.chance(0.3)) line = rand.pick(lines);
+    }
+  };
+  progression(0);
+  let step = 5 + rand.int(0, 5);
+  while (step <= cap) { progression(step); step += Math.floor(rand.int(15, 30) * lerp(1, 0.5, difficulty)); }
+  const bossWave = Math.floor(rand.int(50, 70) * lerp(1, 0.5, difficulty)), bossSpacing = Math.floor(rand.int(25, 40) * lerp(1, 0.5, difficulty)), bossTier = difficulty < 0.6 ? 3 : 4;
+  groups.push({ line: rand.pick(lines), tier: bossTier, amount: 1, begin: bossWave, end: NEVER, max: 16, scaling: bossSpacing, spacing: bossSpacing, kind: "boss" });
+  groups.push({ line: rand.pick(lines), tier: bossTier, amount: 1, begin: bossWave + rand.int(3, 5) * bossSpacing, end: NEVER, max: 16, scaling: bossSpacing, spacing: bossSpacing, kind: "boss" });
+  const shift = Math.max(Math.floor(difficulty * 14 - 5), 0);
+  for (const g of groups) { g.begin -= shift; if (g.end !== NEVER) g.end -= shift; }
+  const spawned = (g, wave) => (wave < g.begin || wave > g.end || (wave - g.begin) % g.spacing !== 0 ? 0 : Math.min(g.amount + Math.floor(Math.floor((wave - g.begin) / g.spacing) / g.scaling), g.max));
+  return { groups, shift, bossWave: bossWave - shift, bossTier, lines, spawned };
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Grid", "A sphere of hexagons and twelve pentagons",
+    "The sectors are the cells of a grid on a sphere. It starts as the 12 corners of an icosahedron, each a cell with five sides. A subdivision keeps every cell and turns every point where three cells meet into a new cell, so a grid of size n has 10 × 3ⁿ + 2 cells: the first twelve stay pentagons and all the others are hexagons. Serpulo's sectors are the 272 cells of size 3. Drag the globe to turn it, and click a cell to choose a sector."],
+  ["Field", "One field of noise for the whole planet",
+    "A function gives any point of the sphere a floor. Its height is seven octaves of noise raised to a power, so that low ground is common; its temperature is half the distance from the equator and half noise. The two pick a floor from a table of 13 × 13. The globe is a finer grid of the same kind, and each of its cells takes the floor at its centre, so the planet view previews the ground of every sector."],
+  ["Square", "A sector's square map, laid on its cell",
+    "Each sector gets a flat square on the plane of its cell's corners, a little narrower than the cell. Tile (x, y) of the map is a point of that square in space, so the function that coloured the globe gives every tile its floor. The corners of the square lie outside the cell: tiles beyond a noisy outline stay dark, and the generator treats them as walls."],
+  ["Walls", "Walls everywhere, except along ridges of noise",
+    "Every tile starts as the wall that belongs to its floor. Where a ridged noise on the sphere passes 0.31, the wall is removed. Ridged noise is high along thin lines, so the open ground is a ragged net of narrow channels."],
+  ["Automaton", "Four rounds of a cellular automaton, then a distortion",
+    "In each round a tile looks at the 24 tiles within 3 tiles of it, and tiles beyond the map count as walls. A wall stays with at least 16 walls around it, and open ground becomes a wall with more than 16. The channels widen and the specks vanish. Then every tile copies a tile a few tiles away, chosen by a noise, which bends the edges."],
+  ["Rooms", "Rooms, a start and the enemy spawns",
+    "Two to five round rooms go at random inside an inner circle. The start goes on a ring near the edge: from a random angle, the generator tries every 5 degrees and takes the first place with almost no water around it. The enemy spawns, from one up to four times the sector's threat, go to the opposite side, each turned by up to 60 degrees. Every one of these places is cleared as a room."],
+  ["Paths", "Rooms joined by wobbling paths",
+    "A few random pairs of rooms are joined, and then the start is joined to every room, so everything that matters can be reached by construction. A join runs through a midpoint pushed to one side, along two searched paths. A step costs 50 through a wall, plus up to 500 from a noise so fine that every tile gets a different number, so the path wobbles instead of running straight. A round brush then clears it."],
+  ["Rivers", "One more round, and rivers",
+    "One more round of the automaton smooths the brushed paths, and a second, weaker distortion follows. If at least 19% of the open ground is water, the sector counts as naval, and channels of water are dug from each enemy spawn towards the start. Then come the rivers: on open ground away from the start, where another ridged noise passes a threshold, the floor becomes shallow water, and deeper water further in. Snow and ice are skipped."],
+  ["Ores", "Ores where two noises agree",
+    "Copper and lead are always there. Coal, titanium and thorium appear when a noise at the sector's centre, plus its distance from the equator, passes a threshold that is higher for each in turn, so the rarer ores lie towards the poles; scrap has one chance in four. An ore covers a tile where two noises of its own are both far from their middle value, and ores later in the list win."],
+  ["Flood fill", "The flood fill walls off what the start can't reach",
+    "Walls go along the dark border, and a median filter over every 3 × 3 block removes single odd tiles. Then a flood fill spreads from the start over open ground, and every open tile it didn't reach becomes a wall. Nothing is tested and thrown away: the paths made the rooms reachable, and the fill closes the rest."],
+  ["Threat", "The threat around the sector, and its waves",
+    "A sector's threat is read from the planet map: 1, plus 0.9 for every neighbouring sector that holds an enemy base and 0.88 for a base of its own, divided by 5 and kept between 0.3 and 1.2. It set the number of enemy spawns, and it sets the waves: how many to survive, the time between them, and how early the lines of units climb their tiers. Where the bases are, and the units, are a toy model of this page."],
+];
+const ST = { GRID: 0, FIELD: 1, SQUARE: 2, WALLS: 3, CELLS: 4, ROOMS: 5, PATHS: 6, RIVERS: 7, ORES: 8, FLOOD: 9, THREAT: 10 };
+const DEFAULTS = { seed: "candle", step: 1, sector: 21, n: 3, turn: -24, tilt: 14, rounds: 5, joins: 99, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+const GLOBE_N = 6;                       // the globe's own grid: 7,292 cells, as Serpulo's
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#ddd8ca", card: "#fffdf7", space: "#e9e5d9", void: "#121419", shade: "#11131a",
+    cell: "#d9d3bf", pent: "#e0863a", old: "#e8c87e", fresh: "#8fb8e0", grid: "rgba(31,35,40,.55)",
+    accent: "#2b6cb0", on: "#ffffff", ok: "#2f8f4e", warn: "#c0392b", start: "#22a05a", enemy: "#d2382c", room: "#ffffff", halo: "rgba(17,19,26,.75)",
+    cut: "#e0483c", seen: "#f0b429", soft: "rgba(43,108,176,.14)",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", card: "#22252d", space: "#101115", void: "#040506", shade: "#000000",
+    cell: "#6a6c64", pent: "#e0863a", old: "#b8974a", fresh: "#4f7fb0", grid: "rgba(10,11,14,.7)",
+    accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#f0766c", start: "#3fd07c", enemy: "#ff6b5e", room: "#ffffff", halo: "rgba(0,0,0,.8)",
+    cut: "#ff6b5e", seen: "#f0b429", soft: "rgba(111,168,240,.16)",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function mix(a, b, t) {                  // between two #rrggbb colours
+  const f = i => { const x = parseInt(a.slice(i, i + 2), 16), y = parseInt(b.slice(i, i + 2), 16); return Math.round(x + (y - x) * clamp(t, 0, 1)).toString(16).padStart(2, "0"); };
+  return "#" + f(1) + f(3) + f(5);
+}
+const rgbInt = hex => parseInt(hex.slice(1), 16);
+function mixInt(a, b, t) {               // the same for colours as numbers, for the map's pixels
+  t = clamp(t, 0, 1);
+  const r = (a >> 16) + (((b >> 16) - (a >> 16)) * t), g = ((a >> 8) & 255) + ((((b >> 8) & 255) - ((a >> 8) & 255)) * t), bl = (a & 255) + (((b & 255) - (a & 255)) * t);
+  return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(bl);
+}
+const FRGB = FLOORS.map(f => rgbInt(f.col)), WRGB = FRGB.map(c => mixInt(mixInt(c, 0x8a8478, 0.3), 0x14161c, 0.5)), ORGB = ORES.map(o => rgbInt(o.col));
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold, o.mono); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width, dash) {
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, fill, stroke, width, dash) {
+  ctx.save(); ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T_(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+// The marks of the page's own: the start is a square, an enemy spawn a diamond, a base a triangle.
+function mark(ctx, pal, kind, x, y, r) {
+  if (kind === "start") { ctx.fillStyle = pal.halo; ctx.fillRect(x - r - 1.5, y - r - 1.5, 2 * r + 3, 2 * r + 3); ctx.fillStyle = pal.start; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.fillStyle = "#ffffff"; ctx.fillRect(x - r / 3, y - r / 3, r / 1.5, r / 1.5); }
+  else if (kind === "enemy") { poly(ctx, [[x, y - r - 1.5], [x + r + 1.5, y], [x, y + r + 1.5], [x - r - 1.5, y]], pal.enemy, pal.halo, 1.5); }
+  else if (kind === "base") { poly(ctx, [[x, y - r], [x + r, y + r * 0.8], [x - r, y + r * 0.8]], pal.enemy, pal.halo, 1.2); }
+}
+
+// ---- the globe: an orthographic view of the cells of a grid ----
+function viewBasis(f) { const r = vnorm(vcross([0, 1, 0], f)), u = vcross(f, r); return { f, r, u }; }
+function globeView(P) {                  // the selected sector, turned and tilted
+  const v = grid(SECTOR_N).V[P.sector], lon = Math.atan2(v[0], v[2]) + P.turn * Math.PI / 180, lat = clamp(Math.asin(v[1]) + P.tilt * Math.PI / 180, -1.35, 1.35);
+  return viewBasis([Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)]);
+}
+function cellPath(ctx, g, i, view, cx, cy, r) {
+  const fan = g.cells[i];
+  ctx.beginPath();
+  for (let k = 0; k < fan.length; k++) {
+    const p = g.C[fan[k]];
+    let x = vdot(p, view.r), y = vdot(p, view.u);
+    if (vdot(p, view.f) < 0) { const l = Math.hypot(x, y) || 1; x /= l; y /= l; }      // behind the edge: moved onto it
+    if (k) ctx.lineTo(cx + x * r, cy - y * r); else ctx.moveTo(cx + x * r, cy - y * r);
+  }
+  ctx.closePath();
+}
+function drawCells(ctx, g, view, cx, cy, r, minDepth, colour, edge, edgeWidth) {
+  const light = vnorm(vadd(vadd(view.f, vscl(view.u, 0.55)), vscl(view.r, -0.45)));
+  ctx.lineJoin = "round";
+  for (let i = 0; i < g.V.length; i++) {
+    const d = vdot(g.V[i], view.f);
+    if (d < minDepth) continue;
+    const col = colour(i, 0.5 + 0.5 * clamp(vdot(g.V[i], light) * 1.15, 0, 1));
+    if (!col) continue;
+    cellPath(ctx, g, i, view, cx, cy, r);
+    ctx.fillStyle = col; ctx.fill();
+    ctx.strokeStyle = edge || col; ctx.lineWidth = edge ? edgeWidth || 1 : 0.8; ctx.stroke();
+  }
+}
+function strokeCells(ctx, g, view, cx, cy, r, minDepth, colour, width, only) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = "round";
+  for (let i = 0; i < g.V.length; i++) {
+    if (only && !only(i)) continue;
+    if (vdot(g.V[i], view.f) < minDepth) continue;
+    cellPath(ctx, g, i, view, cx, cy, r); ctx.stroke();
+  }
+  ctx.restore();
+}
+const onScreen = (p, view, cx, cy, r) => [cx + vdot(p, view.r) * r, cy - vdot(p, view.u) * r];
+const SHADES = new Map();
+function shaded(hex, shade, pal) {       // a colour in one of 12 shades of light
+  const k = hex + Math.round(shade * 11) + pal.shade;
+  if (!SHADES.has(k)) SHADES.set(k, mix(hex, pal.shade, (1 - Math.round(shade * 11) / 11) * 0.75));
+  return SHADES.get(k);
+}
+function pickCell(g, view, cx, cy, r, px, py) {      // the cell under a point of the picture, or -1
+  const x = (px - cx) / r, y = -(py - cy) / r, d = 1 - x * x - y * y;
+  if (d < 0) return -1;
+  const p = vadd(vadd(vscl(view.r, x), vscl(view.u, y)), vscl(view.f, Math.sqrt(d)));
+  let best = -1, bd = -2;
+  for (let i = 0; i < g.V.length; i++) { const q = vdot(g.V[i], p); if (q > bd) { bd = q; best = i; } }
+  return best;
+}
+
+// ---- the map: one pixel for a tile, then scaled up ----
+const MAPCV = document.createElement("canvas");
+function mapImage(N, colourOf) {
+  MAPCV.width = N; MAPCV.height = N;
+  const c = MAPCV.getContext("2d"), img = c.createImageData(N, N), d = img.data;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const rgb = colourOf(y * N + x, x, y), o = ((N - 1 - y) * N + x) * 4;         // tile y runs upwards
+    d[o] = rgb >> 16; d[o + 1] = (rgb >> 8) & 255; d[o + 2] = rgb & 255; d[o + 3] = 255;
+  }
+  c.putImageData(img, 0, 0);
+  return MAPCV;
+}
+const pct = x => Math.round(x * 100) + "%";
+const num = (x, d) => x.toFixed(d == null ? 2 : d);
+const TIERS = ["#f3cf7a", "#f0a04f", "#e56b3f", "#c23a2e", "#7e2244"];
+
+function shownOf(P, S) {                 // what the sliders of the steps show
+  return { rounds: clamp(P.rounds, 0, 5), joins: S ? clamp(P.joins, 0, S.links.length) : 0, links: S ? S.links.length : 0 };
+}
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, s = P.step, inside = P.inside;
+  const PL = planet(P.seed), g3 = grid(SECTOR_N), id = P.sector;
+  const S = s >= ST.SQUARE ? sector(P.seed, id) : null, V = shownOf(P, S);
+  const width = narrow ? 372 : 700, D = { PL, S, V, hit: null, info: {} };
+  const voidRgb = rgbInt(pal.void);
+
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (s < ST.SQUARE) return globeStep(ctx);
+    return sectorStep(ctx);
+  };
+
+  // ---- steps 1 and 2: the whole globe and a panel ----
+  const globeStep = ctx => {
+    const r = narrow ? 150 : 206, cx = narrow ? 186 : 226, cy = narrow ? 158 : 225, view = globeView(P);
+    disc(ctx, cx, cy, r + 1, pal.space);
+    let px = narrow ? 14 : 452, py = narrow ? 2 * cy + 2 : 14;
+    const pw = narrow ? 344 : 238;
+    if (s === ST.GRID) {
+      const n = P.n, g = grid(n), before = n ? cellCount(n - 1) : 0;
+      drawCells(ctx, g, view, cx, cy, r, -0.25, (i, sh) => shaded(inside ? (i < before ? pal.old : pal.fresh) : (g.cells[i].length === 5 ? pal.pent : pal.cell), sh, pal), pal.grid, n >= 4 ? 0.8 : 1.3);
+      if (inside || n < 4) for (let i = 0; i < 12; i++) {             // the twelve pentagons
+        if (vdot(g.V[i], view.f) < 0.12) continue;
+        const [x, y] = onScreen(g.V[i], view, cx, cy, r);
+        if (inside) disc(ctx, x, y, n >= 3 ? 3 : 4.5, pal.pent, pal.halo, 1);
+      }
+      if (n === SECTOR_N && vdot(g3.V[id], view.f) > 0) { ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 3; cellPath(ctx, g3, id, view, cx, cy, r); ctx.stroke(); ctx.restore(); }
+      disc(ctx, cx, cy, r + 0.5, null, pal.line, 1);
+      // the panel: the number of cells for each size
+      T_(ctx, "Cells of a grid of size n", px, py + 8, { size: 13, bold: true, color: pal.ink });
+      T_(ctx, "10 × 3ⁿ + 2, of which 12 are pentagons", px, py + 27, { size: 11.5, color: pal.muted, max: pw });
+      py += 44;
+      const uses = { 2: "Erekir's sectors", 3: "Serpulo's sectors", 5: "Erekir's globe", 6: "Serpulo's globe" };
+      for (let k = 0; k <= 6; k++) {
+        const y = py + k * (narrow ? 19 : 24), on = k === n;
+        if (on) { ctx.fillStyle = pal.soft; ctx.beginPath(); ctx.roundRect(px - 6, y - 10, pw + 6, 21, 5); ctx.fill(); }
+        T_(ctx, "n = " + k, px, y, { size: 12, bold: on, color: on ? pal.accent : pal.ink, mono: true });
+        T_(ctx, cellCount(k).toLocaleString("en-US"), px + 104, y, { size: 12, bold: on, color: on ? pal.accent : pal.ink, align: "right", mono: true });
+        T_(ctx, uses[k] || (k > MAX_N ? "" : ""), px + 114, y, { size: 11.5, color: pal.muted, max: pw - 114 });
+      }
+      py += 7 * (narrow ? 19 : 24) + 6;
+      const corners = grid(n).T.length, text = inside
+        ? (n ? "Kept from size " + (n - 1) + ": " + before.toLocaleString("en-US") + " cells. New, one for each of its corners: " + (cellCount(n) - before).toLocaleString("en-US") + "." : "Size 0 is the icosahedron itself: 12 cells, 20 corners.")
+        : "Shown: size " + n + ", " + cellCount(n).toLocaleString("en-US") + " cells that meet at " + corners.toLocaleString("en-US") + " corners." + (n === SECTOR_N ? " Sector " + id + " is outlined." : "");
+      py = para(ctx, text, px, py, pw, { size: 12, color: pal.ink });
+      D.info.cells = cellCount(n);
+    } else {
+      const g = grid(GLOBE_N), gf = globeFloors(PL, GLOBE_N), low = "#14181f", high = "#f6f4ea";
+      drawCells(ctx, g, view, cx, cy, r, -0.1, (i, sh) => inside ? mix(low, high, gf.height[i]) : shaded(FLOORS[gf.floor[i] === F.SALT ? F.SAND : gf.floor[i]].col, sh, pal));
+      strokeCells(ctx, g3, view, cx, cy, r, 0.02, pal.grid, 0.8);
+      if (vdot(g3.V[id], view.f) > 0) { ctx.save(); ctx.strokeStyle = pal.halo; ctx.lineWidth = 4.5; cellPath(ctx, g3, id, view, cx, cy, r); ctx.stroke(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+      disc(ctx, cx, cy, r + 0.5, null, pal.line, 1);
+      // the panel: the table of floors
+      const t = narrow ? 13 : 14, tx = px + 22, ty = py + 34;
+      T_(ctx, inside ? "Height, before the table" : "Floor by height and temperature", px, py + 8, { size: 13, bold: true, color: pal.ink, max: pw });
+      T_(ctx, "low ground → high ground", tx, py + 25, { size: 11, color: pal.muted });
+      for (let row = 0; row < 13; row++) for (let col = 0; col < 13; col++) { ctx.fillStyle = FLOORS[TABLE[row][col]].col; ctx.fillRect(tx + col * t, ty + row * t, t - 1, t - 1); }
+      ctx.save(); ctx.translate(px + 8, ty + 6.5 * t); ctx.rotate(-Math.PI / 2); T_(ctx, "poles ← equator", 0, 0, { size: 11, color: pal.muted, align: "center" }); ctx.restore();
+      if (inside) {                      // the column of the table for each shade of the height
+        for (let col = 0; col < 13; col++) { ctx.fillStyle = mix(low, high, (col + 0.5) / 13); ctx.fillRect(tx + col * t, ty + 13 * t + 3, t - 1, 7); }
+      }
+      let y2 = ty + 13 * t + (inside ? 16 : 8);
+      const counts = FLOORS.map(() => 0); gf.floor.forEach(f => counts[f]++);
+      const wet = counts.reduce((a, c, f) => a + (FLOORS[f].liquid ? c : 0), 0) / gf.floor.length;
+      y2 = para(ctx, inside
+        ? "Light is high. The height is noise raised to the power 2.3, so most of the planet is low; the temperature (not shown) adds the rows."
+        : "The globe: " + g.V.length.toLocaleString("en-US") + " cells, each with the floor at its centre. " + pct(wet) + " of them are water. The white outline is sector " + id + ".", px, y2, pw, { size: 12, color: pal.ink });
+      D.info.wet = wet;
+    }
+    D.hit = { kind: "globe", cx, cy, r, view };
+    return Math.max(narrow ? py + 10 : 450, 2 * cy);
+  };
+
+  // ---- steps 3 to 11: the sector on the globe, and its map ----
+  const sectorStep = ctx => {
+    const rect = S.rect, N = S.N;
+    // the close view of the globe, with north up, as the map
+    const zb = narrow ? { x: 4, y: 4, w: 150, h: 150 } : { x: 6, y: 6, w: 234, h: 234 };
+    const view = viewBasis(vnorm(rect.center)), zr = zb.w / 2 / (s === ST.THREAT ? 0.4 : 0.31), zx = zb.x + zb.w / 2, zy = zb.y + zb.h / 2;
+    const g = grid(GLOBE_N), gf = globeFloors(PL, GLOBE_N);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(zb.x, zb.y, zb.w, zb.h, 6); ctx.clip();
+    ctx.fillStyle = pal.space; ctx.fillRect(zb.x, zb.y, zb.w, zb.h);
+    drawCells(ctx, g, view, zx, zy, zr, 0.8, (i, sh) => shaded(FLOORS[gf.floor[i] === F.SALT ? F.SAND : gf.floor[i]].col, 0.72 + sh * 0.28, pal));
+    strokeCells(ctx, g3, view, zx, zy, zr, 0.8, pal.grid, 1.2);
+    if (s === ST.THREAT) {
+      for (const j of [id, ...g3.near[id]]) {
+        const [x, y] = onScreen(g3.V[j], view, zx, zy, zr);
+        if (PL.base[j]) mark(ctx, pal, "base", x, y - (j === id ? 14 : 0), narrow ? 6 : 8);
+        if (j !== id) pill(ctx, num(PL.threat[j]), x, y + (PL.base[j] ? 16 : 0), pal.halo, "#ffffff", "center", narrow ? 9 : 10);
+      }
+    }
+    ctx.strokeStyle = pal.halo; ctx.lineWidth = 4.5; cellPath(ctx, g3, id, view, zx, zy, zr); ctx.stroke();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+    if (s !== ST.THREAT) {               // the square of the map, on the plane of the cell
+      const sq = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => onScreen(vadd(vadd(rect.center, vscl(rect.right, a)), vscl(rect.top, b)), view, zx, zy, zr));
+      poly(ctx, sq, null, pal.halo, 4.5); poly(ctx, sq, s === ST.SQUARE ? pal.soft : null, pal.accent, 2.2, s === ST.SQUARE ? null : [5, 4]);
+    } else pill(ctx, num(S.threat), zx, zy + 3, pal.accent, pal.on, "center", narrow ? 11 : 13);
+    ctx.restore();
+    frame(ctx, zb.x + 0.5, zb.y + 0.5, zb.w - 1, zb.h - 1, pal.line, 1);
+    D.hit = { kind: "zoom", cx: zx, cy: zy, r: zr, view, box: zb };
+
+    // the map
+    const box = narrow ? { x: 4, y: 162, w: 364 } : { x: 250, y: 5, w: 440 };
+    const small = s === ST.THREAT, sc = small ? (narrow ? 0.8 : 1) : Math.min(2, box.w / N);
+    const mx0 = small ? box.x : box.x + (box.w - N * sc) / 2, my0 = small ? box.y : box.y + (box.w - N * sc) / 2, side = N * sc;
+    const mx = x => mx0 + (x + 0.5) * sc, my = y => my0 + (N - 0.5 - y) * sc;
+    const dk = (rgb, i) => { const d = S.dark[i]; return d ? mixInt(rgb, voidRgb, Math.min(1, d / 3)) : rgb; };
+    const ground = (floor, solid) => i => dk(solid && solid[i] ? WRGB[floor[i]] : FRGB[floor[i]], i);
+    let colour, info = [];
+    const openShare = solid => { let c = 0; for (let i = 0; i < solid.length; i++) c += !solid[i]; return c / solid.length; };
+    if (s === ST.SQUARE) {
+      const level = [0, 0xf2d24b, 0xf0a030, 0xe0602f];
+      colour = inside ? i => { const d = S.dark[i]; return d >= 4 ? voidRgb : d ? level[d] : FRGB[S.floor0[i]]; } : ground(S.floor0, null);
+      let lit = 0; for (let i = 0; i < N * N; i++) lit += !S.dark[i];
+      info = [pct(lit / (N * N)) + " of the square lies inside the outline.", inside ? "Yellow to red: the dark border's first three levels. The line is the cell's own outline." : "Every tile takes its floor from the same function as the globe."];
+    } else if (s === ST.WALLS) {
+      const grey = v => mixInt(0x15181e, 0xe9e6dc, clamp((v + 0.75) / 1.05, 0, 1));
+      colour = inside ? i => (S.ridge[i] > 0.31 ? 0xf0b429 : grey(S.ridge[i])) : ground(S.floor0, S.solid0);
+      info = [pct(openShare(S.solid0)) + " of the tiles are open.", inside ? "Grey: the ridged noise. Yellow: above 0.31, where the wall is removed." : "Walls are drawn as a dark shade of their floor."];
+    } else if (s === ST.CELLS) {
+      const r = V.rounds, solid = r === 5 ? S.solid1 : S.rounds[r], floor = r === 5 ? S.floor1 : S.floor0;
+      if (inside && r >= 1 && r <= 4) {
+        const cnt = wallCounts(S.rounds[r - 1], N);
+        colour = i => dk(cnt[i] >= 16 ? mixInt(0xf3e3d8, 0xb8442f, (cnt[i] - 16) / 8) : mixInt(0xe6eef5, 0x2f6fb5, (16 - cnt[i]) / 16), i);
+      } else if (inside && r === 5) colour = i => (S.solid1[i] !== S.rounds[4][i] ? 0xd64fc0 : ground(floor, solid)(i));
+      else colour = ground(floor, solid);
+      info = [(r === 0 ? "Before the first round" : r === 5 ? "After 4 rounds and the distortion" : "After " + plural(r, "round")) + ": " + pct(openShare(solid)) + " open.",
+        inside ? (r >= 1 && r <= 4 ? "Red: 16 or more of the 24 tiles around were walls a round earlier. Blue: fewer." : r === 5 ? "Pink: tiles that the distortion changed." : "Move the slider: each round is computed from the one before.") : "A wall needs 16 of its 24 neighbours to stay."];
+    } else if (s === ST.ROOMS) {
+      colour = ground(S.floor1, S.solid2);
+      info = [plural(S.rooms.length - 1 - S.enemies.length, "room") + ", the start, and " + plural(S.enemies.length, "enemy spawn") + " (1 to " + S.spawnMax + " at threat " + num(S.threat) + ").",
+        inside ? "Dots on the ring: the " + plural(S.tested.length, "place") + " tried for the start. The wedge: where spawns may go." : "Dashed: the inner circle for rooms and midpoints."];
+    } else if (s === ST.PATHS) {
+      const solid = S.solid2.slice();
+      for (let k = 0; k < V.joins; k++) for (const j of S.links[k].joins) for (const i of j.path) erase(solid, N, i % N, Math.floor(i / N), j.stroke);
+      const cur = V.joins ? S.links[V.joins - 1] : null;
+      const base = ground(S.floor1, solid);
+      colour = inside && cur ? i => (cur.joins[0].seen[i] || cur.joins[1].seen[i] ? mixInt(base(i), 0xf0b429, 0.5) : base(i)) : base;
+      const L = cur ? cur : null;
+      info = [V.joins + " of " + plural(S.links.length, "join") + ": " + S.pairs + " random pairs drawn (a repeat or a room with itself joins nothing), then the start to every room.",
+        L ? (inside ? "Yellow: the " + (L.joins[0].visited + L.joins[1].visited).toLocaleString("en-US") + " tiles the two searches of this join looked at." : "This join: " + (L.why === "pair" ? "a random pair" : "from the start") + ", cleared with brushes of radius " + num(L.joins[0].stroke, 1) + " and " + num(L.joins[1].stroke, 1) + " tiles.") : "No join yet: only the rooms are open."];
+      D.info.solid = solid;
+    } else if (s === ST.RIVERS) {
+      const base = ground(S.floor4, S.solid4);
+      colour = inside ? i => (S.river[i] > 0.27 ? 0x2f7fe0 : S.river[i] > 0.17 ? 0x7fc4f2 : mixInt(base(i), 0x15181e, 0.45)) : base;
+      let wet = 0, open = 0; for (let i = 0; i < N * N; i++) if (!S.solid4[i]) { open++; if (FLOORS[S.floor4[i]].liquid) wet++; }
+      info = ["Before the rivers " + pct(S.waterShare) + " of the open ground was water: " + (S.naval ? "a naval sector, with " + plural(S.channels.length / 2, "channel") + " dug." : "not a naval sector (19% needed).") + " Now " + pct(open ? wet / open : 0) + ".",
+        inside ? "Blue: where the river noise passes 0.17 and 0.27, also under walls and near the start, where no river is made." : "No river within about " + Math.round(12 / K) + " tiles of the start."];
+    } else if (s === ST.ORES) {
+      const base = ground(S.floor4, S.solid4), top = ORES[S.oreList[S.oreList.length - 1]];
+      const topRgb = rgbInt(top.col);
+      colour = inside ? i => (S.dark[i] ? base(i) : S.solid4[i] || FLOORS[S.floor4[i]].liquid ? mixInt(base(i), 0x15181e, 0.4) : S.topA[i] && S.topB[i] ? topRgb : S.topA[i] ? 0x9ec3ea : S.topB[i] ? 0xf0dc8a : mixInt(base(i), 0xffffff, 0.25))
+        : i => (S.ore0[i] && !S.solid4[i] && !S.dark[i] ? ORGB[S.ore0[i] - 1] : base(i));
+      info = ["Ores here: " + S.oreList.map(o2 => ORES[o2].name.toLowerCase()).join(", ") + ". The centre is " + num(S.poles) + " of the way to a pole.",
+        inside ? "The two noises of " + top.name.toLowerCase() + ", the last in the list: blue where the first passes, yellow the second, and ore where both do." : S.oreWhy.map(w => ORES[w.ore].name + " " + num(w.value) + (w.has ? " > " : " ≤ ") + num(w.need, 3)).join(" · ")];
+    } else {
+      const base = ground(S.floor, S.solid), cutRgb = rgbInt(pal.cut);
+      const closed = i => !S.solid5[i] && S.reach[i] < 0;
+      colour = s === ST.FLOOD
+        ? (inside ? i => (closed(i) ? cutRgb : S.reach[i] >= 0 ? mixInt(0xf4f0c8, 0x2f5fa8, S.reach[i] / (S.far || 1)) : base(i)) : i => (closed(i) ? cutRgb : S.ore[i] ? ORGB[S.ore[i] - 1] : base(i)))
+        : i => (S.ore[i] ? ORGB[S.ore[i] - 1] : base(i));
+      info = [S.cut.toLocaleString("en-US") + " open tiles were not reached and became walls (red); " + S.openEnd.toLocaleString("en-US") + " stay open.",
+        inside ? "Pale to blue: the number of steps from the start, up to " + S.far + "." : S.enemies.every(e => e.reached) ? "Every enemy spawn can still walk to the start." : "An enemy spawn was walled off."];
+    }
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = pal.void; ctx.fillRect(mx0, my0, side, side);
+    ctx.drawImage(mapImage(N, colour), mx0, my0, side, side);
+    ctx.save(); ctx.beginPath(); ctx.rect(mx0, my0, side, side); ctx.clip();
+    const ring = (x, y, r, colour2, w, dash) => { disc(ctx, mx(x), my(y), r * sc, null, pal.halo, (w || 2) + 2, dash); disc(ctx, mx(x), my(y), r * sc, null, colour2, w || 2, dash); };
+    const roomColour = r => (r.kind === "start" ? pal.start : r.kind === "enemy" ? pal.enemy : pal.room);
+    const marks = r2 => { mark(ctx, pal, "start", mx(S.start.x), my(S.start.y), r2); for (const e of S.enemies) mark(ctx, pal, "enemy", mx(e.x), my(e.y), r2); };
+    if (s === ST.SQUARE && inside) poly(ctx, rect.poly.map(([x, y]) => [mx0 + x * sc, my0 + (N - y) * sc]), null, "#ffffff", 1.5);
+    if (s === ST.ROOMS || s === ST.PATHS) {
+      disc(ctx, mx(N / 2 - 0.5), my(N / 2 - 0.5), S.radius * sc, null, pal.halo, 3, [6, 5]); disc(ctx, mx(N / 2 - 0.5), my(N / 2 - 0.5), S.radius * sc, null, "#ffffff", 1.2, [6, 5]);
+      if (s === ST.ROOMS && inside) {
+        disc(ctx, mx(N / 2 - 0.5), my(N / 2 - 0.5), S.ring * sc, null, pal.seen, 1.2, [2, 4]);
+        const a0 = Math.atan2(S.start.y - N / 2, S.start.x - N / 2) + Math.PI, R2 = S.ring * sc * 1.12, ox = mx(N / 2 - 0.5), oy = my(N / 2 - 0.5);
+        ctx.save(); ctx.fillStyle = "rgba(210,56,44,.22)"; ctx.strokeStyle = pal.enemy; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(ox, oy);
+        ctx.arc(ox, oy, R2, -(a0 + Math.PI / 3), -(a0 - Math.PI / 3)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+        for (const t of S.tested) disc(ctx, mx(t.x), my(t.y), t.ok ? 5 : 3.5, t.ok ? pal.start : pal.enemy, pal.halo, 1.2);
+      }
+    }
+    if (s === ST.PATHS) {
+      const pathLine = (j, colour2, w) => {
+        if (!j.path.length) return;
+        ctx.save(); ctx.strokeStyle = colour2; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.beginPath();
+        j.path.forEach((i, k) => { const x = mx(i % N), y = my(Math.floor(i / N)); if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+        ctx.stroke(); ctx.restore();
+      };
+      for (let k = 0; k < V.joins - 1; k++) for (const j of S.links[k].joins) pathLine(j, "rgba(255,255,255,.55)", 1);
+      if (V.joins) {
+        const L = S.links[V.joins - 1], a = S.rooms[L.a], b = S.rooms[L.b];
+        seg(ctx, mx(a.x), my(a.y), mx(L.mid.x), my(L.mid.y), pal.halo, 3.5); seg(ctx, mx(L.mid.x), my(L.mid.y), mx(b.x), my(b.y), pal.halo, 3.5);
+        seg(ctx, mx(a.x), my(a.y), mx(L.mid.x), my(L.mid.y), "#ffffff", 1.4, [5, 4]); seg(ctx, mx(L.mid.x), my(L.mid.y), mx(b.x), my(b.y), "#ffffff", 1.4, [5, 4]);
+        for (const j of L.joins) { pathLine(j, pal.halo, 4.5); pathLine(j, pal.seen, 2.2); }
+        disc(ctx, mx(L.mid.x), my(L.mid.y), 5, pal.seen, pal.halo, 1.5);
+      }
+    }
+    if (s === ST.ROOMS || s === ST.PATHS) for (const r of S.rooms) ring(r.x, r.y, r.r, roomColour(r), r.kind === "room" ? 1.6 : 2.4);
+    if (s === ST.RIVERS) { for (const c of S.channels) if (inside) for (const i of c.path) disc(ctx, mx(i % N), my(Math.floor(i / N)), 1, "#ffffff"); ring(S.start.x, S.start.y, 12 / K, pal.start, 1.5, [3, 3]); }
+    if (s >= ST.RIVERS) marks(small ? 4 : narrow ? 4.5 : 5.5);
+    ctx.restore();
+    frame(ctx, mx0 + 0.5, my0 + 0.5, side - 1, side - 1, pal.line, 1);
+
+    // the text beside the pictures
+    const tb = narrow ? { x: 162, y: 6, w: 204 } : { x: 8, y: 250, w: 230 };
+    let y = tb.y;
+    T_(ctx, "Sector " + id + (S.pentagon ? " · pentagon" : " · hexagon"), tb.x, y + 8, { size: 13, bold: true, color: pal.ink, max: tb.w });
+    y += 20;
+    T_(ctx, N + " × " + N + " tiles · threat " + num(S.threat) + " (" + threatWord(S.threat) + ")", tb.x, y + 7, { size: 11.5, color: pal.muted, max: tb.w });
+    y += 20;
+    let bottom = my0 + side + 5;
+    if (s === ST.THREAT) bottom = threatStep(ctx, { x: box.x, y: box.y, w: box.w, map: side }, tb, y);
+    else for (const line of info) y = para(ctx, line, tb.x, y, tb.w, { size: narrow ? 11.5 : 12, color: pal.ink }) + 5;
+    D.info.lines = info;
+    return narrow ? bottom : 450;
+  };
+
+  // ---- step 11: the sum of the threat, and the waves it sets ----
+  const threatStep = (ctx, box, tb, y) => {
+    const p = S.parts, W = S.waves;
+    const lines = ["1 + 0.9 × " + p.around + (p.own ? " + 0.88" : "") + " = " + num(p.sum), num(p.sum) + " ÷ 5 = " + num(p.sum / 5, 3) + (S.threat !== p.sum / 5 ? ", kept at " + num(S.threat) : "")];
+    for (const l of lines) { T_(ctx, l, tb.x, y + 8, { size: 12.5, color: pal.ink, mono: true, max: tb.w }); y += 18; }
+    y = para(ctx, plural(p.around, "neighbour") + " with a base" + (p.own ? ", and a base of its own" : "") + ": threat " + num(S.threat) + ", “" + threatWord(S.threat) + "”.", tb.x, y + 2, tb.w, { size: 12, color: pal.ink }) + 4;
+    if (!narrow) y = para(ctx, "Triangles: sectors with an enemy base. Numbers: each neighbour's own threat.", tb.x, y, tb.w, { size: 11.5, color: pal.muted });
+    // beside the small map: what the threat sets
+    const fx = box.x + box.map + 12, fw = box.w - box.map - 12;
+    let fy = box.y + 4;
+    if (!narrow) { T_(ctx, "What the threat sets", fx, fy + 8, { size: 13, bold: true, color: pal.ink }); fy += 24; }
+    const facts = [["Enemy spawns", "1 to " + S.spawnMax + ": " + S.enemies.length], ["Waves to survive", String(S.winWave)], ["A wave every", Math.round(S.spacing) + " s"],
+      ["Waves moved earlier", String(W.shift)], ["First boss", "wave " + (W.bossWave + 1) + ", tier " + (W.bossTier + 1)], ["Lines of units", S.naval ? "naval and air" : "ground and air"]];
+    for (const [k, v] of facts) { T_(ctx, k, fx, fy + 7, { size: 11.5, color: pal.muted }); T_(ctx, v, fx + fw, fy + 7, { size: 12, bold: true, color: pal.ink, align: "right" }); fy += narrow ? 16 : 19; }
+    if (!narrow) para(ctx, "The finished sector, a tile for a pixel: " + S.oreList.length + " ores, " + plural(S.enemies.length, "spawn") + (S.naval ? ", naval." : "."), fx, fy + 6, fw, { size: 11.5, color: pal.muted });
+    // the chart of the waves
+    const cx0 = box.x + 26, cy0 = box.y + box.map + (narrow ? 24 : 26), cw = box.w - 30, ch = narrow ? 120 : 440 - box.map - 52, n = S.winWave;
+    T_(ctx, inside ? "The groups behind the waves: a bar from a group's first wave to its last" : "Units in each of the " + n + " waves, by tier (toy model)", box.x, cy0 - 13, { size: 12, bold: true, color: pal.ink, max: box.w });
+    const bw = cw / n;
+    if (!inside) {
+      const totals = []; let top = 1;
+      for (let w = 0; w < n; w++) { const c = [0, 0, 0, 0, 0]; let boss = false; for (const g of W.groups) { const k = W.spawned(g, w); c[g.tier] += k; if (k && g.kind === "boss") boss = true; } totals.push({ c, boss }); top = Math.max(top, c.reduce((a, b) => a + b)); }
+      for (let w = 0; w < n; w++) {
+        let yy = cy0 + ch;
+        for (let t = 0; t < 5; t++) { const h = totals[w].c[t] / top * ch; if (!h) continue; ctx.fillStyle = TIERS[t]; ctx.fillRect(cx0 + w * bw, yy - h, Math.max(1, bw - 1), h); yy -= h; }
+        if (totals[w].boss) poly(ctx, [[cx0 + (w + 0.5) * bw, yy - 9], [cx0 + (w + 0.5) * bw + 4, yy - 3], [cx0 + (w + 0.5) * bw - 4, yy - 3]], pal.ink);
+      }
+      T_(ctx, String(top), cx0 - 5, cy0 + 4, { size: 10.5, color: pal.muted, align: "right" }); T_(ctx, "0", cx0 - 5, cy0 + ch - 3, { size: 10.5, color: pal.muted, align: "right" });
+      D.info.top = top;
+    } else {
+      const rows = W.groups.filter(g => g.begin < n).sort((a, b) => a.begin - b.begin || a.tier - b.tier), rh = Math.max(4, Math.min(11, ch / rows.length));
+      rows.slice(0, Math.floor(ch / rh)).forEach((g, k) => {
+        const a = Math.max(0, g.begin), b = Math.min(n, g.end + 1), yy = cy0 + k * rh;
+        ctx.fillStyle = TIERS[g.tier]; ctx.fillRect(cx0 + a * bw, yy, Math.max(2, (b - a) * bw - 1), rh - 1.5);
+        if (g.kind === "boss") frame(ctx, cx0 + a * bw + 0.5, yy + 0.5, Math.max(2, (b - a) * bw - 1) - 1, rh - 2.5, pal.ink, 1);
+      });
+      D.info.groups = rows.length;
+    }
+    seg(ctx, cx0, cy0 + ch + 0.5, cx0 + cw, cy0 + ch + 0.5, pal.muted, 1);
+    for (let w = 0; w < n; w += 5) T_(ctx, String(w + (w ? 0 : 1)), cx0 + ((w ? w - 1 : 0) + 0.5) * bw, cy0 + ch + 10, { size: 10, color: pal.muted, align: "center" });
+    let lx = cx0; const ly = cy0 + ch + 25;
+    for (let t = 0; t < 5; t++) { ctx.fillStyle = TIERS[t]; ctx.fillRect(lx, ly - 5, 10, 10); lx += 14 + T_(ctx, "tier " + (t + 1), lx + 14, ly, { size: 10.5, color: pal.muted }) + 8; }
+    { poly(ctx, [[lx + 5, ly - 5], [lx + 10, ly + 4], [lx, ly + 4]], inside ? null : pal.ink, inside ? pal.ink : null, 1); T_(ctx, inside ? "boss group (outlined)" : "boss", lx + 14, ly, { size: 10.5, color: pal.muted }); }
+    return ly + 14;
+  };
+
+  canvas.width = width; canvas.height = narrow ? 900 : 450;
+  let height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 260, 900)); height = run(canvas.getContext("2d")); }
+  D.ms = performance.now() - t1;
+  return D;
+}
+function drawMini(canvas, P) {
+  const pal = palette(), S = sector(P.seed, P.sector), N = S.N, voidRgb = rgbInt(pal.void);
+  canvas.width = 220; canvas.height = 220;
+  const ctx = canvas.getContext("2d"), o = (220 - N) / 2;
+  ctx.fillStyle = pal.void; ctx.fillRect(0, 0, 220, 220);
+  ctx.drawImage(mapImage(N, i => { const c = S.ore[i] ? ORGB[S.ore[i] - 1] : S.solid[i] ? WRGB[S.floor[i]] : FRGB[S.floor[i]]; return S.dark[i] ? mixInt(c, voidRgb, Math.min(1, S.dark[i] / 3)) : c; }), o, o);
+  mark(ctx, pal, "start", o + S.start.x + 0.5, o + N - 0.5 - S.start.y, 5);
+  for (const e of S.enemies) mark(ctx, pal, "enemy", o + e.x + 0.5, o + N - 0.5 - e.y, 5);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the sector in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, S = D.S, PL = D.PL;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Sq = (col, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = col[0] === "#" ? col : pal[col]; ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.muted, 1); }, text));
+  const Mk = (kind, text) => lg.append(legendItem((ctx, pal) => mark(ctx, pal, kind, 9, 9, kind === "start" ? 4.5 : 5.5), text));
+  if (s === ST.GRID) {
+    if (state.inside) { Sq("old", "Kept cell"); Sq("fresh", "New cell"); lg.append(legendItem((ctx, pal) => disc(ctx, 9, 9, 4.5, pal.pent, pal.halo, 1), "Pentagon")); }
+    else { Sq("cell", "Hexagon"); Sq("pent", "Pentagon"); }
+  } else {
+    const used = new Set();
+    if (S && s !== ST.THREAT) { const fl = s >= ST.FLOOD ? S.floor : s >= ST.RIVERS ? S.floor4 : S.floor0; for (let i = 0; i < fl.length; i += 3) if (!S.dark[i]) used.add(fl[i]); }
+    else globeFloors(PL, GLOBE_N).floor.forEach(f => used.add(f === F.SALT && !S ? F.SAND : f));
+    FLOORS.forEach((f, i) => { if (used.has(i)) Sq(f.col, f.name); });
+    if (S && s >= ST.WALLS) lg.append(legendItem((ctx, pal) => { ctx.fillStyle = "#" + WRGB[F.DSAND].toString(16).padStart(6, "0"); ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.muted, 1); }, "Wall (dark floor)"));
+    if (S) Sq("void", "Dark border");
+    if (S && s >= ST.ORES) S.oreList.forEach(o => Sq(ORES[o].col, ORES[o].name));
+    if (S && (s === ST.ROOMS || s === ST.PATHS)) lg.append(legendItem((ctx, pal) => { disc(ctx, 9, 9, 6, null, pal.halo, 3); disc(ctx, 9, 9, 6, null, pal.room, 1.5); }, "Room"));
+    if (S && s >= ST.ROOMS) { Mk("start", "Start"); Mk("enemy", "Enemy spawn"); }
+    if (s === ST.FLOOD) Sq("cut", "Walled off");
+    if (s === ST.THREAT) Mk("base", "Enemy base");
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", S ? "This sector" : "This planet"));
+  const g3 = grid(SECTOR_N), v = g3.V[state.sector], lat = Math.asin(v[1]) * 180 / Math.PI;
+  p("Seed “" + state.seed + "”, sector " + state.sector + " of " + g3.V.length + ": a " + (g3.cells[state.sector].length === 5 ? "pentagon" : "hexagon") + " at " + Math.abs(Math.round(lat)) + "° " + (lat >= 0 ? "north" : "south") + ", threat " + num(PL.threat[state.sector]) + " (" + threatWord(PL.threat[state.sector]) + ").");
+  if (S) {
+    p("A square of " + S.N + " × " + S.N + " tiles, half the game's " + S.N * K + ". " + plural(S.rooms.length - 1 - S.enemies.length, "room") + ", " + plural(S.enemies.length, "enemy spawn") + ", " + plural(S.links.length, "join") + (S.naval ? ", naval" : "") + ".");
+    if (s >= ST.ORES) p("Ores: " + S.oreList.map(o => ORES[o].name.toLowerCase() + (s >= ST.FLOOD ? " (" + S.oreTiles[o] + " tiles)" : "")).join(", ") + ".");
+    if (s === ST.THREAT) p("Survive " + S.winWave + " waves, one every " + Math.round(S.spacing) + " seconds.");
+  } else p(BASES + " of the " + g3.V.length + " sectors hold an enemy base in this page's toy model, as many as on Serpulo.");
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(["Cells kept from the grid one size smaller, and the new cells made from its corners. Dots mark the twelve pentagons.",
+    "The height that picks the column of the table, in grey.",
+    "The cell's own outline, and the first levels of darkness beyond the noisy border.",
+    "The ridged noise in grey, and in yellow where it passes 0.31.",
+    "How many of the 24 tiles around each tile were walls one round earlier, or which tiles the distortion changed.",
+    "The ring and the places tried for the start, and the wedge of 60 degrees each way for the spawns.",
+    "The tiles that the two searches of the newest join looked at.",
+    "The river noise wherever it passes its two thresholds.",
+    "The two noises of the last ore in the list.",
+    "The number of steps of the flood fill from the start.",
+    "The groups of units behind the waves, from first to last wave, coloured by tier."][s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const SECTOR_COUNT = cellCount(SECTOR_N);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.sector = Math.round(numq("sector", 0, SECTOR_COUNT - 1));
+  state.n = Math.round(numq("n", 0, MAX_N));
+  state.turn = Math.round(numq("turn", -180, 180));
+  state.tilt = Math.round(numq("tilt", -90, 90));
+  state.rounds = Math.round(numq("rounds", 0, 5));
+  state.joins = Math.round(numq("joins", 0, 99));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, sector: state.sector, n: state.n, turn: state.turn, tilt: state.tilt, rounds: state.rounds, joins: state.joins, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Each subdivision keeps the cells and turns every corner into a new one: 10 × 3ⁿ + 2 cells.",
+  "A height and a temperature from noise pick the floor of any point of the sphere.",
+  "A tile of the map is a point of a square on the cell, so the same field gives its floor.",
+  "Every tile is a wall, except where a ridged noise is high.",
+  "A wall stays with 16 walls among the 24 tiles around it; then a noise bends the edges.",
+  "Rooms in an inner circle, a start on a ring, and enemy spawns on the other side.",
+  "Each join runs through a midpoint pushed aside, along a path that wobbles from tile to tile.",
+  "One more round of smoothing, then water where another ridged noise is high.",
+  "Which ores depends on the distance from the equator; where, on two noises each.",
+  "Every open tile that a flood fill from the start can't reach becomes a wall.",
+  "The enemy bases around a sector set its threat, and the threat its waves (a toy model).",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["n", "inside"], ["inside", "sector"], ["sector", "inside"], ["inside", "sector"], ["rounds", "inside"], ["inside", "sector"], ["joins", "inside"], ["inside", "sector"], ["inside", "sector"], ["inside", "sector"], ["sector", "inside"]];
+const CREDIT = ["Mindustry's source code", "at v160.8"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// The gallery makes a whole sector for each seed, so it is drawn one picture at a time, after the page has settled.
+let galleryTimer = 0, renderCount = 0, galleryKey = "", galleryRun = 0;
+function drawGallery() {
+  const key = [state.seed, state.sector, themeName()].join("/");
+  if (key === galleryKey) return;             // the gallery shows finished sectors: steps and sliders of a step don't change it
+  galleryKey = key;
+  const box_ = $("gallery"), runId = ++galleryRun, jobs = [];
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    cv.width = 220; cv.height = 220;
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+    jobs.push(() => drawMini(cv, { ...state, seed }));
+  }
+  const nextJob = () => { if (runId !== galleryRun || !jobs.length) return; jobs.shift()(); setTimeout(nextJob, 40); };
+  setTimeout(nextJob, 40);
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+let lastDraw = null;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const D = draw(view, state, { narrow: state.narrow }), { S, PL, V, ms } = D;
+  lastDraw = D;
+  renderSide(D);
+  const s = state.step, [, title, text] = STEPS[s], g3 = grid(SECTOR_N);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const kind = g3.cells[state.sector].length === 5 ? "pentagon" : "hexagon";
+  const map = S ? "A close view of the globe around sector " + state.sector + ", a " + kind + ", and its square map of " + S.N + " by " + S.N + " tiles" : "";
+  const what = [
+    "A globe divided into " + cellCount(state.n) + " cells, 12 of them pentagons and the rest hexagons, a grid of size " + state.n + ", with a table of the number of cells for each size",
+    "A globe of " + cellCount(GLOBE_N) + " small cells coloured by floor, from water and sand near the equator to snow and ice at the poles, with the outlines of the 272 sectors and the table of floors by height and temperature",
+    map + " with floors only, dark beyond the noisy outline of the cell",
+    map + " with walls everywhere except along thin channels",
+    map + (V.rounds === 5 ? " after four rounds of the automaton and the distortion" : " after " + plural(V.rounds, "round") + " of the automaton"),
+    map + (S ? " with " + plural(S.rooms.length - 1 - S.enemies.length, "room") + ", the start near the edge and " + plural(S.enemies.length, "enemy spawn") + " on the other side" : ""),
+    map + " with " + V.joins + " of " + V.links + " joins between rooms cleared",
+    map + (S ? " with rivers" + (S.naval ? " and channels of water, a naval sector" : "") : ""),
+    map + (S ? " with ores: " + S.oreList.map(o => ORES[o].name.toLowerCase()).join(", ") : ""),
+    map + (S ? " after the flood fill, with " + S.cut + " tiles walled off" : ""),
+    "A close view of the globe around sector " + state.sector + " with the enemy bases around it" + (S ? ", threat " + num(S.threat) + ", the finished map, and a chart of the units in its " + S.winWave + " waves" : ""),
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  view.style.cursor = "pointer";
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("sector").value = state.sector; $("sectorOut").textContent = String(state.sector);
+  $("n").value = state.n; $("nOut").textContent = state.n + ": " + cellCount(state.n) + " cells";
+  $("turn").value = state.turn; $("turnOut").textContent = state.turn + "°";
+  $("rounds").value = V.rounds; $("roundsOut").textContent = V.rounds === 5 ? "4 + distortion" : V.rounds + " of 4";
+  $("joins").max = Math.max(1, V.links); $("joins").value = V.joins; $("joins").disabled = !S; $("joinsOut").textContent = S ? V.joins + " of " + V.links : "from step 3";
+  $("inside").checked = state.inside;
+  $("budget").textContent = S
+    ? "Sector " + state.sector + " · " + kind + " · " + S.N + " × " + S.N + " tiles · threat " + num(S.threat) + " (" + threatWord(S.threat) + ") · " + plural(S.rooms.length, "room") + " with start and spawns · " + plural(S.links.length, "join") + (S.naval ? " · naval" : "")
+    : "Sector " + state.sector + " · " + kind + " · threat " + num(PL.threat[state.sector]) + " (" + threatWord(PL.threat[state.sector]) + ")";
+  const fresh = S && S.fresh; if (S) S.fresh = false;
+  const drawMs = fresh ? Math.max(0, ms - S.ms) : ms;
+  $("summary").textContent = (fresh ? "sector generated in " + Math.round(S.ms) + " ms · " : "") + "drawn in " + (drawMs < 10 ? drawMs.toFixed(1) : Math.round(drawMs)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 300);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+// Clicking a cell of the globe chooses its sector, and dragging the whole globe turns it. The view is stored as
+// a turn and a tilt away from the chosen sector, so choosing another sector keeps the globe where it is.
+function chooseSector(j) {
+  const g3 = grid(SECTOR_N), a = g3.V[state.sector], b = g3.V[j], deg = 180 / Math.PI;
+  const lon = Math.atan2(a[0], a[2]) * deg + state.turn, lat = clamp(Math.asin(a[1]) * deg + state.tilt, -77, 77);
+  let turn = lon - Math.atan2(b[0], b[2]) * deg;
+  turn = ((turn + 180) % 360 + 360) % 360 - 180;
+  state.turn = Math.round(turn); state.tilt = Math.round(clamp(lat - Math.asin(b[1]) * deg, -90, 90));
+  state.sector = j;
+}
+function bindGlobe() {
+  let drag = null;
+  const at = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * view.width / r.width, (e.clientY - r.top) * view.height / r.height, view.width / r.width]; };
+  view.addEventListener("pointerdown", e => {
+    const h = lastDraw && lastDraw.hit; if (!h) return;
+    const [x, y] = at(e);
+    if (h.kind === "zoom" && (x < h.box.x || y < h.box.y || x > h.box.x + h.box.w || y > h.box.y + h.box.h)) return;
+    if (h.kind === "globe" && Math.hypot(x - h.cx, y - h.cy) > h.r) return;
+    drag = { x: e.clientX, y: e.clientY, turn: state.turn, tilt: state.tilt, moved: false, id: e.pointerId };
+    view.setPointerCapture(e.pointerId);
+  });
+  view.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const h = lastDraw.hit, scale = at(e)[2], dx = (e.clientX - drag.x) * scale, dy = (e.clientY - drag.y) * scale;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    drag.moved = true;
+    if (h.kind !== "globe") return;
+    let turn = drag.turn - dx / h.r * 180 / Math.PI;
+    turn = ((turn + 180) % 360 + 360) % 360 - 180;
+    state.turn = Math.round(turn); state.tilt = Math.round(clamp(drag.tilt + dy / h.r * 180 / Math.PI, -90, 90));
+    update();
+  });
+  const end = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const was = drag; drag = null;
+    if (was.moved || e.type === "pointercancel") return;
+    const h = lastDraw.hit, [x, y] = at(e), j = pickCell(grid(SECTOR_N), h.view, h.cx, h.cy, h.r, x, y);
+    if (j >= 0 && j !== state.sector) { chooseSector(j); update(); }
+  };
+  view.addEventListener("pointerup", end);
+  view.addEventListener("pointercancel", end);
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["sector", "n", "turn", "rounds"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  // The joins slider: the far right means "all of them", however many this sector has.
+  $("joins").addEventListener("input", e => { const v = parseFloat(e.target.value); state.joins = v >= parseFloat(e.target.max) ? 99 : v; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this sector"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  bindGlobe();
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

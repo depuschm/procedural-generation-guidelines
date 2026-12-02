@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One mapchunk, from noise to decorations: how Luanti generates its world, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #zLabel, .ckey #octLabel { min-width: 230px; }
+  .ckey label output { min-width: 3.6em; }
+  /* All 13 steps in one frame: numbers only, and arrows without words, so the row stays on one line. */
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>One mapchunk, from noise to decorations: how Luanti generates its world, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Luanti, the open-source voxel engine that was called Minetest until 2024, generates its world one mapchunk at a time: a cube of 80 nodes along each side, made when a player first comes near.
+    This page follows one mapchunk of the default map generator, v7, through the code of
+    <a href="https://github.com/luanti-org/luanti/tree/5.18.1/src/mapgen">Luanti 5.18.1</a>: noise, heights, mountains and rivers, biomes, tunnels and caverns, ores and decorations,
+    and the border of one mapblock that lets a tree reach into a chunk that doesn't exist yet.
+    The picture is a slice through the world, one node thick and seen from the side, with <strong>the landscape shrunk to a quarter</strong> so that one chunk shows a hill, a river and a cave,
+    and with <strong>biomes, ores and plants of this page's own</strong> in plain colours.
+    Click through the steps, change the seed, and move the slice.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="388" role="img" aria-label="A slice through one mapchunk"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this chunk</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="zLabel"><span class="lx">The slice: its place along the third axis, inside the chunk (−32 to 47)</span><span class="ls">Slice</span> <output id="zOut"></output>
+      <input type="range" id="z" min="-32" max="47" step="1">
+    </label>
+    <label id="octLabel"><span class="lx">Octaves added up in step 2</span><span class="ls">Octaves</span> <output id="octOut"></output>
+      <input type="range" id="oct" min="1" max="5" step="1">
+    </label>
+    <label class="check" id="easeLabel"><input type="checkbox" id="ease"> <span class="lx">Blend the 2D noises along a smooth curve, the engine's default (off: straight lines between grid points)</span><span class="ls">Smooth blend</span></label>
+    <label class="check" id="modLabel"><input type="checkbox" id="mod"> <span class="lx">A mod registers one more ore and one more decoration at the front of the lists (steps 10 to 13)</span><span class="ls">A mod registers first</span></label>
+    <label class="check" id="fillLabel"><input type="checkbox" id="fill"> <span class="lx">The neighbour's terrain fills only unset nodes, as the engine does (off: it overwrites; step 13)</span><span class="ls">Fill only unset nodes</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the field, the list or the bookkeeping behind the current step)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why can a chunk be generated alone and still meet its neighbours?</strong> Because almost nothing in it depends on what was generated before.
+    Every noise is a function of a position in the world and a fixed seed, so two chunks that compute the same node get the same answer.
+    What is random per chunk, the places of ore clusters and plants, comes from a seed that is a hash of the chunk's corner.
+    Only two things cross from one chunk into the next: a layer of terrain above and below, and whatever a decoration writes into the border.
+    For those the rule of step 13 is enough, as long as two neighbours are never generated at the same time.
+    The repository's page <a href="../examples/luanti/">Luanti</a> describes the whole generator with the evidence for each step, the other seven map generators,
+    and where this scheme still breaks; its <a href="../examples/luanti/#lessons">lessons</a> link the rules on noise, chunks and seeds.
+  </div>
+
+  <h2 data-full-only>The same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve finished mapchunks in the same slice. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/luanti-org/luanti/tree/5.18.1/src/mapgen" target="_blank" rel="noopener">Luanti 5.18.1, src/mapgen</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="luanti-mapchunk.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all <strong>Developer: source code</strong> at the tag 5.18.1 of <a href="https://github.com/luanti-org/luanti/tree/5.18.1/src/mapgen">Luanti</a> (Luanti contributors, GNU LGPL 2.1 or later) unless noted:
+      <a href="https://github.com/luanti-org/luanti/blob/5.18.1/src/noise.cpp">noise.cpp</a> for values at the corners of a grid from a hash of the corner and the seed, the blend between them (along a smooth curve by default in 2D, straight in 3D),
+      octaves with a lacunarity and a persistence, the seed of each octave, and the ridge function (1 − |n|);
+      <a href="https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_v7.cpp">mapgen_v7.cpp</a> for the order of the passes, every noise parameter of v7, the two height noises with their mix and their varying persistence,
+      the mountain test, the river channel test, terrain one layer above and below the chunk, and "write only into unset nodes";
+      <a href="https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen.cpp">mapgen.cpp</a> for the blockseed, the heightmap and the scan that places top, filler and stone nodes;
+      <a href="https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mg_biome.cpp">mg_biome.cpp</a> and <a href="https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mg_biome.h">mg_biome.h</a> for heat and humidity with their blend noises and the nearest point within a height range;
+      <a href="https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/cavegen.cpp">cavegen.cpp</a> for tunnels where the product of two ridges passes the cave width, the floor of a tunnel that opens to the sky, and caverns from a noise times a factor that grows with depth;
+      <a href="https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_v7.h">mapgen_v7.h</a> for the cave width of 0.09, the cavern limit, taper and threshold;
+      <a href="https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mg_ore.cpp">mg_ore.cpp</a> for the seed of each ore from its place in the list and for scatter ores;
+      <a href="https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mg_decoration.cpp">mg_decoration.cpp</a> for the seed of each decoration, the squares, the number of tries from a fill ratio or a noise without the world seed, the heightmap, the checks, and simple decorations;
+      <a href="https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mg_schematic.cpp">mg_schematic.cpp</a> for schematics that are copied only into air and unset nodes and only inside the buffer;
+      and <a href="https://github.com/luanti-org/luanti/blob/5.18.1/src/servermap.cpp">servermap.cpp</a> for the buffer of one more mapblock on every side.
+      <a href="https://github.com/luanti-org/luanti/blob/5.18.1/doc/lua_api.md">doc/lua_api.md</a> (Official data) says that the noise interpolates values and not gradients as Perlin noise does, and that its classes were renamed in 5.12.0 because "the implemented noise was not Perlin noise".
+      The repository's page <a href="../examples/luanti/">Luanti</a> describes the whole generator, from the seed to the lighting, with the evidence for each step.
+      The method is described from the code, but nothing is copied from it except the numbers of its noise parameters and thresholds: this is a new implementation, drawn with plain colours and no textures of any game.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the name.</strong> The Luanti Documentation's page <a href="https://docs.luanti.org/for-creators/mapgen/">Map generator</a> (community wiki) still says that v7 uses 2D and 3D Perlin noise; the code computes value noise, as step 1 shows, and the API has said so since 5.12.0.
+      <strong>A slice.</strong> The world here is one slice through the chunk, one node thick. The noises are the real 3D and 2D functions, sampled in that slice, but ore clusters are squares instead of cubes,
+      the squares that divide a chunk for decorations are stretches of columns, and the numbers of clusters and plants are counted for an area of 80 × 80 nodes instead of a volume. Each slice has its own blockseed.
+      <strong>A shrunk landscape.</strong> The spreads of the landscape noises (heights, mountains, rivers, heat, humidity, caverns) and the heights they produce are divided by 4,
+      and so are the cavern limit (−64 here, −256 in the game) and its taper, so that one chunk shows what the game spreads over several. The cave noises, the filler depth, the river's depth formula and the blend noises keep their real size.
+      <strong>The hash and the random numbers.</strong> The grid values, the blockseed and the random numbers come from small functions of this page's own, where the engine has its own hash and a PCG generator; the seeds are combined in the same way
+      (world seed + noise seed + octave; blockseed + place in the list, plus 53 for decorations). So no picture here matches a real world of the same seed.
+      <strong>Steps 3 to 5</strong> show heights, mountains and rivers one after the other; the engine decides all three for a node in one pass.
+      <strong>The content.</strong> The seven biomes with their shores, the three ores, the nine decorations, their numbers and the tree shapes are this page's own. A real game registers far more of each; the repository's page counts them for Minetest Game.
+      Biomes here have no vertical blend, no weight and no underground biome, and a biome's box is only a height range.
+      <strong>Ores.</strong> Only scatter ores, without a noise threshold; sheet, puff, blob, vein and stratum ores are left out.
+      <strong>Decorations.</strong> Simple and schematic decorations on the heightmap only. Left out: decorations on liquid surfaces, on all floors and ceilings, next to given nodes, and L-system trees.
+      Schematics have no chances per node or per layer, which the engine draws from a generator that isn't seeded from the world; a quarter turn becomes a mirror image.
+      <strong>Caves.</strong> A slice cuts a tunnel only where the tunnel passes through it, so tunnels show as short gaps and not as long passages. Random-walk caves are left out: with v7's defaults there are no small ones, and large ones appear only in chunks below −33. The picture of step 9 is a plain function of position, without biomes, ores or the stone "roof" that a chunk leaves for the one above.
+      <strong>Left out:</strong> floatlands, dungeons, dust such as snow, liquids that start to flow, light, and the callbacks of mods.
+      <strong>Step 13</strong> generates the neighbour on the side where more nodes crossed the border. Its switch that lets the neighbour overwrite is this page's device; the engine always fills only unset nodes.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact chunk.
+      See also the sibling demos, <a href="terrain-pipeline.html">A world from one function</a>, which builds a side view like this one from gradients and noise and carves tunnels the same way,
+      <a href="minecraft-overworld.html">The overworld from density functions</a>, where one 3D density decides every block,
+      and <a href="openttd-tgp.html">A map from value noise and a histogram</a>, another value noise that its game calls Perlin.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const num = n => Math.round(n).toLocaleString("en-US");
+const plural = (n, word, many) => num(n) + " " + (n === 1 ? word : many || word + "s");
+function mix(n) {                      // a 32-bit integer mixer
+  n = Math.imul(n ^ (n >>> 16), 0x7feb352d); n = Math.imul(n ^ (n >>> 15), 0x846ca68b);
+  return (n ^ (n >>> 16)) >>> 0;
+}
+// A small generator for one pass of one chunk, seeded with one number (the engine uses PCG).
+function makeRng(seed) {
+  let a = seed | 0;
+  const next = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return (t ^ (t >>> 14)) >>> 0;
+  };
+  return { unit: () => next() / 4294967296, range: (lo, hi) => lo + Math.floor(next() / 4294967296 * (hi - lo + 1)) };
+}
+
+// ---------------------------------------------------------------------------
+// Value noise, as in noise.cpp: a random value from -1 to 1 at every corner of a grid, from a hash of the
+// corner and a seed, blended between the corners. The hash is this page's own.
+// ---------------------------------------------------------------------------
+const lat2 = (ix, iy, s) => mix((Math.imul(ix, 0x27d4eb2f) + Math.imul(iy, 0x165667b1) + Math.imul(s, 0x9e3779b1)) | 0) / 2147483648 - 1;
+const lat3 = (ix, iy, iz, s) => mix((Math.imul(ix, 0x27d4eb2f) + Math.imul(iy, 0x165667b1) + Math.imul(iz, 0x2545f491) + Math.imul(s, 0x9e3779b1)) | 0) / 2147483648 - 1;
+const easeCurve = t => t * t * t * (t * (6 * t - 15) + 10);
+function value2(x, y, s, eased) {
+  const x0 = Math.floor(x), y0 = Math.floor(y);
+  let tx = x - x0, ty = y - y0;
+  if (eased) { tx = easeCurve(tx); ty = easeCurve(ty); }
+  const a = lat2(x0, y0, s), b = lat2(x0 + 1, y0, s), c = lat2(x0, y0 + 1, s), d = lat2(x0 + 1, y0 + 1, s);
+  const u = a + (b - a) * tx, v = c + (d - c) * tx;
+  return u + (v - u) * ty;
+}
+function value3(x, y, z, s) {            // 3D noise blends along straight lines by default
+  const x0 = Math.floor(x), y0 = Math.floor(y), z0 = Math.floor(z), tx = x - x0, ty = y - y0, tz = z - z0;
+  const l = (dy, dz) => { const a = lat3(x0, y0 + dy, z0 + dz, s), b = lat3(x0 + 1, y0 + dy, z0 + dz, s); return a + (b - a) * tx; };
+  const u0 = l(0, 0), u1 = l(1, 0), v0 = l(0, 1), v1 = l(1, 1);
+  const u = u0 + (u1 - u0) * ty, v = v0 + (v1 - v0) * ty;
+  return u + (v - u) * tz;
+}
+// A noise is six numbers: offset, scale, spread, seed, octaves, persistence (the lacunarity is 2 everywhere here).
+const np = (o, s, sp, seed, oct, p) => ({ o, s, sp: typeof sp === "number" ? [sp, sp, sp] : sp, seed, oct, p });
+function fractal2(P, x, z, W, persist, octaves) {
+  let a = 0, f = 1, g = 1;
+  const s = (W.S + P.seed) | 0, p = persist == null ? P.p : persist, n = octaves || P.oct;
+  x /= P.sp[0]; z /= P.sp[2];
+  for (let i = 0; i < n; i++) { a += g * value2(x * f, z * f, (s + i) | 0, W.ease); f *= 2; g *= p; }
+  return P.o + a * P.s;
+}
+function fractal3(P, x, y, z, W) {
+  let a = 0, f = 1, g = 1;
+  const s = (W.S + P.seed) | 0;
+  x /= P.sp[0]; y /= P.sp[1]; z /= P.sp[2];
+  for (let i = 0; i < P.oct; i++) { a += g * value3(x * f, y * f, z * f, (s + i) | 0); f *= 2; g *= P.p; }
+  return P.o + a * P.s;
+}
+const contour = v => { v = Math.abs(v); return v >= 1 ? 0 : 1 - v; };   // a ridge: 1 where the noise is zero
+
+// ---------------------------------------------------------------------------
+// The numbers of mapgen v7 at 5.18.1 (mapgen_v7.cpp, mapgen_v7.h, mg_biome.h). The landscape is shrunk:
+// the spreads and heights marked with K are divided by 4, so that one chunk shows a hill, a river and a cave.
+// ---------------------------------------------------------------------------
+const CS = 80, MB = 16, WL = 1, K = 4, BIG = 31000;
+const NP = {
+  base: np(4, 70 / K, 600 / K, 82341, 5, 0.6), alt: np(4, 25 / K, 600 / K, 5934, 5, 0.6),
+  persist: np(0.6, 0.1, 2000 / K, 539, 3, 0.6), select: np(-8, 16, 500 / K, 4213, 6, 0.7),
+  filler: np(0, 1.2, 150 / K, 261, 3, 0.7), mh: np(256 / K, 112 / K, 1000 / K, 72449, 3, 0.6),
+  uwater: np(0, 1, 1000 / K, 85039, 5, 0.6), mountain: np(-0.6, 1, [250 / K, 350 / K, 250 / K], 5333, 5, 0.63),
+  ridge: np(0, 1, 100 / K, 6467, 4, 0.75), cavern: np(0, 1, [384 / K, 128 / K, 384 / K], 723, 5, 0.63),
+  cave1: np(0, 12, 61, 52534, 3, 0.5), cave2: np(0, 12, 67, 10325, 3, 0.5),
+  heat: np(50, 50, 1000 / K, 5349, 3, 0.5), hum: np(50, 50, 1000 / K, 842, 3, 0.5),
+  heatB: np(0, 1.5, 8, 13, 2, 1), humB: np(0, 1.5, 8, 90003, 2, 1),
+};
+const CAVE_WIDTH = 0.09, RIVER_WIDTH = 0.2, CAVERN_LIMIT = -256 / K, CAVERN_TAPER = 256 / K, CAVERN_THRESHOLD = 0.7;
+
+// ---------------------------------------------------------------------------
+// Nodes. 0 is "ignore": a node that nothing has written yet.
+// ---------------------------------------------------------------------------
+const IGNORE = 0, AIR = 1, STONE = 2, WATER = 3, GRASS = 4, DIRT = 5, SAND = 6, DSTONE = 7, SNOW = 8, FROZEN = 9, ICE = 10, DRYGRASS = 11, JGRASS = 12, GRAVEL = 13,
+  COAL = 14, IRON = 15, GOLD = 16, TIN = 17, TRUNK = 18, LEAVES = 19, NEEDLES = 20, JLEAVES = 21, CACTUS = 22, TUFT = 23, FLOWER = 24, MUSHROOM = 25, ROCK = 26;
+const NODE_NAMES = ["Not set yet", "Air", "Stone", "Water", "Grass", "Dirt", "Sand", "Desert stone", "Snow", "Frozen soil", "Ice", "Dry grass", "Dark grass", "Gravel",
+  "Coal", "Iron", "Gold", "Tin (a mod's)", "Trunk", "Leaves", "Needles", "Jungle leaves", "Cactus", "Grass tuft", "Flower", "Mushroom (a mod's)", "Boulder"];
+const NODE_COL = [0, 0xdfeaf5, 0x8f9197, 0x4f8fd0, 0x5aa845, 0x8a6239, 0xe2cf8f, 0xb9744f, 0xf4f6f8, 0x9aa6ad, 0xbfe3f2, 0xc2b24f, 0x2f8a3a, 0x6f7078,
+  0x1e2126, 0xf0a868, 0xf5d21f, 0x2fd3c9, 0x5b3d22, 0x3c8f3f, 0x1f5f4a, 0x1f7a2a, 0x7fc46a, 0x9bd66b, 0xe0559a, 0xd63b3b, 0x54565e];
+const WALKABLE = new Uint8Array(27), GROUND = new Uint8Array(27);
+for (const c of [STONE, GRASS, DIRT, SAND, DSTONE, SNOW, FROZEN, ICE, DRYGRASS, JGRASS, GRAVEL, COAL, IRON, GOLD, TIN, TRUNK, LEAVES, NEEDLES, JLEAVES, CACTUS, ROCK]) WALKABLE[c] = 1;
+for (const c of [STONE, GRASS, DIRT, SAND, DSTONE, SNOW, FROZEN, DRYGRASS, JGRASS, GRAVEL, COAL, IRON, GOLD, TIN]) GROUND[c] = 1;   // what caves may carve
+
+// ---------------------------------------------------------------------------
+// What the game registers. These lists are this page's own; their form follows the engine's definitions.
+// A biome is a point in heat and humidity with a height range. Each land biome has a shore biome at the
+// same point for everything at height 3 and below, as Minetest Game does.
+// ---------------------------------------------------------------------------
+const LAND = [
+  { name: "Tundra", heat: 8, hum: 45, top: SNOW, dtop: 1, fill: FROZEN, dfill: 1, stone: STONE, wtop: ICE, dwtop: 1, shore: GRAVEL, col: 0xdfe7ee },
+  { name: "Cold forest", heat: 27, hum: 72, top: GRASS, dtop: 1, fill: DIRT, dfill: 2, stone: STONE, wtop: WATER, dwtop: 0, shore: SAND, col: 0x2f6f5a },
+  { name: "Grassland", heat: 50, hum: 35, top: GRASS, dtop: 1, fill: DIRT, dfill: 1, stone: STONE, wtop: WATER, dwtop: 0, shore: SAND, col: 0x8fcf5f },
+  { name: "Forest", heat: 58, hum: 70, top: GRASS, dtop: 1, fill: DIRT, dfill: 3, stone: STONE, wtop: WATER, dwtop: 0, shore: SAND, col: 0x3f9a4a },
+  { name: "Desert", heat: 92, hum: 16, top: SAND, dtop: 1, fill: SAND, dfill: 1, stone: DSTONE, wtop: WATER, dwtop: 0, shore: SAND, col: 0xe7cf7a },
+  { name: "Savanna", heat: 88, hum: 44, top: DRYGRASS, dtop: 1, fill: DIRT, dfill: 1, stone: STONE, wtop: WATER, dwtop: 0, shore: SAND, col: 0xc9b24a },
+  { name: "Rainforest", heat: 84, hum: 80, top: JGRASS, dtop: 1, fill: DIRT, dfill: 3, stone: STONE, wtop: WATER, dwtop: 0, shore: SAND, col: 0x1f7a3a },
+];
+const SHORE_Y = 3;
+const BIOMES = [];
+LAND.forEach((b, i) => {
+  BIOMES.push({ ...b, i: 2 * i, land: i, ymin: SHORE_Y + 1, ymax: BIG });
+  BIOMES.push({ name: b.name + " shore", heat: b.heat, hum: b.hum, top: b.shore, dtop: 1, fill: b.shore, dfill: 2, stone: STONE, wtop: b.wtop, dwtop: b.dwtop,
+    col: b.col, i: 2 * i + 1, land: i, isShore: true, ymin: -BIG, ymax: SHORE_Y });
+});
+function pickBiome(heat, hum, y) {       // the nearest registered point whose height range holds y
+  let best = BIOMES[0], d = Infinity;
+  for (const b of BIOMES) {
+    if (y < b.ymin || y > b.ymax) continue;
+    const dd = (heat - b.heat) * (heat - b.heat) + (hum - b.hum) * (hum - b.hum);
+    if (dd < d) { d = dd; best = b; }
+  }
+  return best;
+}
+const nextTransition = y => (y > SHORE_Y ? SHORE_Y : -BIG);    // the next height below y where the biome can change
+
+// Ores, in the order of registration. Scatter ores: one cluster per `scarcity` nodes of the chunk's slice,
+// a square of `size` nodes a side in which about `count` nodes become ore.
+const ORES = [
+  { name: "Coal", node: COAL, scarcity: 380, size: 3, count: 5, ymin: -BIG, ymax: BIG },
+  { name: "Iron", node: IRON, scarcity: 560, size: 2, count: 3, ymin: -BIG, ymax: 12 },
+  { name: "Gold", node: GOLD, scarcity: 700, size: 2, count: 2, ymin: -BIG, ymax: -6 },
+];
+const MOD_ORE = { name: "Tin (a mod's)", node: TIN, scarcity: 520, size: 2, count: 3, ymin: -BIG, ymax: BIG, mod: true };
+const ORE_IN = [STONE, DSTONE];
+
+// Schematics: small pictures of nodes, top row first. T trunk, L leaves, N needles, J jungle leaves.
+const SCHEM = {
+  leafy: [".LLL.", "LLLLL", "LLTLL", "LLTL.", "..T..", "..T.."],
+  pine: ["..N..", "..N..", ".NNN.", ".NTN.", "NNNNN", ".NTNN", "..T..", "..T.."],
+  jungle: ["..JJJ..", ".JJJJJ.", "JJJTJJJ", "JJJTJJ.", ".JJTJ..", "...T...", "...T...", "..JTJ..", "...T...", "...T...", "...T..."],
+  acacia: [".LLLLL.", "LLLLLLL", "...T.L.", "...T...", "...T..."],
+  bush: ["LLL", "LTL"],
+};
+const SCHEM_NODE = { T: TRUNK, L: LEAVES, N: NEEDLES, J: JLEAVES };
+const B = name => LAND.findIndex(b => b.name === name);
+// Decorations, in the order of registration. `fill` is the share of columns that get a try; `noise` replaces it.
+const DECOS = [
+  { name: "Leafy tree", where: "Forest", schem: "leafy", sidelen: 8, fill: 0.13, on: [GRASS], biomes: [B("Forest")] },
+  { name: "Pine", where: "Cold forest", schem: "pine", sidelen: 8, fill: 0.13, on: [GRASS], biomes: [B("Cold forest")] },
+  { name: "Jungle tree", where: "Rainforest", schem: "jungle", sidelen: 16, fill: 0.16, on: [JGRASS], biomes: [B("Rainforest")] },
+  { name: "Flat-topped tree", where: "Savanna", schem: "acacia", sidelen: 16, fill: 0.07, on: [DRYGRASS], biomes: [B("Savanna")] },
+  { name: "Leafy tree", where: "Grassland", schem: "leafy", sidelen: 16, fill: 0.07, on: [GRASS], biomes: [B("Grassland")] },
+  { name: "Bush", where: "three biomes", schem: "bush", sidelen: 16, fill: 0.07, on: [GRASS, DRYGRASS], biomes: [B("Grassland"), B("Forest"), B("Savanna")] },
+  { name: "Cactus", where: "Desert", node: CACTUS, h: 2, hmax: 4, sidelen: 16, fill: 0.05, on: [SAND], biomes: [B("Desert")] },
+  { name: "Boulder", where: "Tundra", node: ROCK, h: 1, hmax: 2, sidelen: 16, fill: 0.05, on: [SNOW], biomes: [B("Tundra")] },
+  { name: "Grass tuft", where: "by a noise", node: TUFT, h: 1, hmax: 0, sidelen: 4, noise: np(0.22, 0.4, 24, 329, 2, 0.6), on: [GRASS, DRYGRASS, JGRASS], biomes: [] },
+  { name: "Flower", where: "Grassland, Forest", node: FLOWER, h: 1, hmax: 0, sidelen: 16, fill: 0.05, on: [GRASS], biomes: [B("Grassland"), B("Forest")] },
+];
+const MOD_DECO = { name: "Mushroom (a mod's)", where: "any grass", node: MUSHROOM, h: 1, hmax: 0, sidelen: 16, fill: 0.04, on: [GRASS, DRYGRASS, JGRASS], biomes: [], mod: true };
+
+// ---------------------------------------------------------------------------
+// The terrain of v7 as functions of a position (mapgen_v7.cpp). W holds the world seed, the slice and the blend.
+// ---------------------------------------------------------------------------
+function colData(W, x) {
+  const z = W.z, persist = fractal2(NP.persist, x, z, W);
+  const base = fractal2(NP.base, x, z, W, persist), alt = fractal2(NP.alt, x, z, W, persist);
+  const sel = clamp(fractal2(NP.select, x, z, W), 0, 1);
+  const h = alt > base ? alt : base * sel + alt * (1 - sel);
+  return { x, persist, base, alt, sel, h, surf: Math.trunc(h), mh: Math.max(fractal2(NP.mh, x, z, W), 1), uw: fractal2(NP.uwater, x, z, W) };
+}
+function riverValue(W, c, y) {           // at least 0.6: the node is part of a river channel
+  const au = Math.abs(c.uw) * 2;
+  if (au > RIVER_WIDTH) return -1;
+  const altitude = y - WL;
+  return fractal3(NP.ridge, c.x, y, W.z, W) * Math.max(altitude, 0) / 7 + (RIVER_WIDTH - au) * (altitude + 17) / 2.5;
+}
+const mountainValue = (W, c, y) => fractal3(NP.mountain, c.x, y, W.z, W) - y / c.mh;   // at least 0: mountain
+function terrainAt(W, c, y, mount, rivers) {
+  const river = rivers && riverValue(W, c, y) >= 0.6;
+  if (y <= c.surf && !river) return STONE;
+  if (mount && !river && mountainValue(W, c, y) >= 0) return STONE;
+  return y <= WL ? WATER : AIR;
+}
+function tunnelValue(W, x, y) {          // the product of two ridges; above the cave width the node is carved
+  const d1 = contour(fractal3(NP.cave1, x, y, W.z, W));
+  if (d1 <= CAVE_WIDTH) return 0;
+  return d1 * contour(fractal3(NP.cave2, x, y, W.z, W));
+}
+const cavernAmp = y => Math.min((CAVERN_LIMIT - y) / CAVERN_TAPER, 1);
+const blockSeed = (x, y, z, S) => mix((Math.imul(x, 0x3c6ef372) + Math.imul(y, 0x1b873593) + Math.imul(z, 0x52dce729) + Math.imul(S, 0x38495ab5)) | 0);
+
+// ---------------------------------------------------------------------------
+// The map: a sheet of nodes that chunks write into. `who` is the chunk that wrote a node last, `pass` the
+// pass that did, and `kept` marks nodes that a chunk's terrain found already set (1 kept, 2 overwritten).
+// ---------------------------------------------------------------------------
+const PASS = { TERRAIN: 1, BIOME: 2, CAVE: 3, ORE: 4, DECO: 5 };
+const STAGE = { TERRAIN: 1, BIOMES: 2, DRESS: 3, CAVES: 4, ORES: 5, DECOS: 6 };
+function makeStore(x0, y0, w, h) {
+  return { x0, y0, w, h, n: new Uint8Array(w * h), who: new Uint8Array(w * h), pass: new Uint8Array(w * h), kept: new Uint8Array(w * h) };
+}
+const at = (st, x, y) => (x < st.x0 || y < st.y0 || x >= st.x0 + st.w || y >= st.y0 + st.h ? -1 : (y - st.y0) * st.w + (x - st.x0));
+const getNode = (st, x, y) => { const i = at(st, x, y); return i < 0 ? IGNORE : st.n[i]; };
+
+// One mapchunk, in the order of MapgenV7::makeChunk. o: { stage, mount, rivers, fill, mod, id }.
+function genChunk(W, st, cx, o) {
+  const x0 = cx * CS - 32, x1 = x0 + CS - 1, y0 = -32, y1 = y0 + CS - 1, id = o.id || 1;
+  const info = { cx, x0, x1, y0, y1, fx0: x0 - MB, fx1: x1 + MB, fy0: y0 - MB, fy1: y1 + MB, cols: [], hmap: new Int16Array(CS).fill(-BIG), bmap: new Int16Array(CS).fill(-1),
+    heat: new Float32Array(CS), hum: new Float32Array(CS), forced: [], carved: 0, floors: 0, ores: [], decos: [], found: 0, mountN: 0, hangN: 0, riverN: 0 };
+  info.bseed = blockSeed(info.fx0, info.fy0, W.z, W.S);
+  const inBuffer = (x, y) => x >= info.fx0 && x <= info.fx1 && y >= info.fy0 && y <= info.fy1;
+  const put = (x, y, c, pass) => { const i = at(st, x, y); if (i < 0 || !inBuffer(x, y)) return; st.n[i] = c; st.who[i] = id; st.pass[i] = pass; };
+
+  // 1. Terrain, one layer beyond the top and the bottom, and only into nodes that are still unset.
+  for (let x = x0; x <= x1; x++) {
+    const c = colData(W, x); info.cols.push(c);
+    for (let y = y0 - 1; y <= y1 + 1; y++) {
+      const i = at(st, x, y);
+      if (st.n[i] !== IGNORE) { info.found++; if (o.fill) { st.kept[i] = 1; continue; } st.kept[i] = 2; }
+      const t = terrainAt(W, c, y, o.mount, o.rivers);
+      if (y >= y0 && y <= y1) {
+        if (t === STONE && y > c.surf) { info.mountN++; if (terrainAt(W, c, y - 1, o.mount, o.rivers) !== STONE) info.hangN++; }
+        if (t !== STONE && o.rivers && riverValue(W, c, y) >= 0.6 && (y <= c.surf || (o.mount && mountainValue(W, c, y) >= 0))) info.riverN++;
+      }
+      put(x, y, t, PASS.TERRAIN);
+    }
+  }
+  // The heightmap: the highest node of each column that can be walked on.
+  for (let x = x0; x <= x1; x++) for (let y = y1; y >= y0; y--) if (WALKABLE[getNode(st, x, y)]) { info.hmap[x - x0] = y; break; }
+  if (o.stage < STAGE.BIOMES) return info;
+
+  // 2. Biomes: heat and humidity for each column, then a scan from the top down that dresses the stone.
+  const write = o.stage >= STAGE.DRESS;
+  for (let x = x0; x <= x1; x++) {
+    const k = x - x0, heat = fractal2(NP.heat, x, W.z, W) + fractal2(NP.heatB, x, W.z, W), hum = fractal2(NP.hum, x, W.z, W) + fractal2(NP.humB, x, W.z, W);
+    info.heat[k] = heat; info.hum[k] = hum;
+    const fillerNoise = fractal2(NP.filler, x, W.z, W);
+    let biome = null, nextY = nextTransition(y1), waterBiome = -1, depthTop = 0, baseFiller = 0, depthWaterTop = 0;
+    const above = getNode(st, x, y1 + 1);
+    let airAbove = above === AIR, waterAbove = above === WATER;
+    let placed = airAbove || waterAbove ? 0 : BIG;
+    for (let y = y1; y >= y0; y--) {
+      const c = getNode(st, x, y), outdated = !biome || y <= nextY;
+      const stoneSurface = c === STONE && (airAbove || waterAbove || outdated), waterSurface = c === WATER && (airAbove || outdated);
+      if (stoneSurface || waterSurface) {
+        if (outdated) { biome = pickBiome(heat, hum, y); nextY = nextTransition(y); }
+        if (info.bmap[k] < 0 && stoneSurface) info.bmap[k] = biome.i;
+        if (waterBiome < 0 && waterSurface) waterBiome = biome.i;
+        depthTop = biome.dtop; baseFiller = Math.trunc(Math.max(depthTop + biome.dfill + fillerNoise, 0)); depthWaterTop = biome.dwtop;
+      }
+      if (c === STONE) {
+        const below = getNode(st, x, y - 1);
+        if ((below === AIR || below === WATER) && placed < baseFiller) { placed = BIG; info.forced.push([x, y]); }
+        let nodeNow;
+        if (placed < depthTop) { nodeNow = biome.top; placed++; }
+        else if (placed < baseFiller) { nodeNow = biome.fill; placed++; }
+        else { nodeNow = biome.stone; placed = BIG; }
+        if (write && nodeNow !== STONE) put(x, y, nodeNow, PASS.BIOME);
+        airAbove = false; waterAbove = false;
+      } else if (c === WATER) {
+        if (write && y > WL - depthWaterTop && biome.wtop !== WATER) put(x, y, biome.wtop, PASS.BIOME);
+        placed = 0; airAbove = false; waterAbove = true;
+      } else if (c === AIR) { placed = 0; airAbove = true; waterAbove = false; }
+      else { placed = BIG; airAbove = false; waterAbove = false; }      // a node that a neighbouring chunk put here
+    }
+    if (info.bmap[k] < 0 && waterBiome >= 0) info.bmap[k] = waterBiome;
+  }
+  if (o.stage < STAGE.CAVES) return info;
+
+  // 3. Tunnels: carve where the product of two ridges is above the cave width. One layer below the chunk
+  // is carved too, and the extra layer above is left as a roof.
+  for (let x = x0; x <= x1; x++) {
+    const k = x - x0;
+    let biome = BIOMES[Math.max(0, info.bmap[k])], nextY = nextTransition(y1), open = false, underTunnel = false, soilAbove = false, placed = 0;
+    for (let y = y1; y >= y0 - 1; y--) {
+      if (y <= nextY) { biome = pickBiome(info.heat[k], info.hum[k], y); nextY = nextTransition(y); }
+      const c = getNode(st, x, y);
+      if (c === AIR || c === WATER || c === biome.wtop) { open = true; soilAbove = false; continue; }
+      if (GROUND[c] && tunnelValue(W, x, y) > CAVE_WIDTH) {
+        put(x, y, AIR, PASS.CAVE); info.carved++; underTunnel = true;
+        if (soilAbove) put(x, y + 1, biome.stone, PASS.CAVE);          // no soil as the roof of a tunnel
+        soilAbove = false;
+      } else if (open && underTunnel && (c === biome.stone || c === biome.fill)) {
+        // the floor of a tunnel that is open to the sky gets the biome's surface
+        if (placed < biome.dtop) { put(x, y, biome.top, PASS.CAVE); soilAbove = true; placed++; info.floors++; }
+        else if (placed < biome.dtop + biome.dfill) { put(x, y, biome.fill, PASS.CAVE); soilAbove = true; placed++; }
+        else { open = false; underTunnel = false; }
+      } else {
+        if (c === biome.top || c === biome.fill) soilAbove = true;
+        open = false;
+      }
+    }
+  }
+  // (Caverns are skipped here as in the engine: this chunk's bottom, -32, lies above the cavern limit.)
+  if (o.stage < STAGE.ORES) return info;
+
+  // 4. Ores, in the order of registration: each seeds its generator with the blockseed plus its place in the list.
+  const ores = o.mod ? [MOD_ORE, ...ORES] : ORES;
+  ores.forEach((ore, n) => {
+    const rec = { ore, n, seed: (info.bseed + n) >>> 0, clusters: [], nodes: 0 };
+    info.ores.push(rec);
+    const ya = Math.max(y0, ore.ymin), yb = Math.min(y1, ore.ymax);
+    if (y0 > ore.ymax || y1 < ore.ymin || ore.size >= yb - ya + 1) return;
+    const R = makeRng(rec.seed), clusters = Math.floor(CS * (yb - ya + 1) / ore.scarcity), area = ore.size * ore.size;
+    for (let q = 0; q < clusters; q++) {
+      const cx_ = R.range(x0, x1 - ore.size + 1), cy_ = R.range(ya, yb - ore.size + 1);
+      let made = 0;
+      for (let dy = 0; dy < ore.size; dy++) for (let dx = 0; dx < ore.size; dx++) {
+        if (R.range(1, area) > ore.count) continue;
+        if (!ORE_IN.includes(getNode(st, cx_ + dx, cy_ + dy))) continue;
+        put(cx_ + dx, cy_ + dy, ore.node, PASS.ORE); made++;
+      }
+      rec.clusters.push([cx_, cy_, made]); rec.nodes += made;
+    }
+  });
+  if (o.stage < STAGE.DECOS) return info;
+
+  // 5. Decorations, in the order of registration, seeded with the blockseed plus the place in the list plus 53.
+  const decos = o.mod ? [MOD_DECO, ...DECOS] : DECOS;
+  decos.forEach((deco, n) => {
+    const rec = { deco, n, seed: (info.bseed + n + 53) >>> 0, tries: [], placed: 0, squares: [] };
+    info.decos.push(rec);
+    const R = makeRng(rec.seed), len = CS % deco.sidelen ? CS : deco.sidelen;
+    for (let s0 = 0; s0 < CS; s0 += len) {
+      const xa = x0 + s0, xb = xa + len - 1;
+      // the density noise gets no world seed: its pattern is the same in every world
+      const density = deco.noise ? fractal2(deco.noise, xa + len / 2, W.z + len / 2, { S: 0, z: W.z, ease: W.ease }) : deco.fill;
+      const wanted = len * density;
+      let count = 0;
+      if (wanted >= 1) count = Math.floor(wanted); else if (wanted > 0 && R.unit() <= wanted) count = 1;
+      rec.squares.push([xa, xb, count]);
+      for (let q = 0; q < count; q++) {
+        const x = R.range(xa, xb), y = info.hmap[x - x0], t = { x, y, ok: false, why: "" };
+        rec.tries.push(t);
+        if (y < y0 || y > y1) { t.why = "no ground"; continue; }
+        if (deco.biomes.length && !deco.biomes.includes(BIOMES[Math.max(0, info.bmap[x - x0])].land)) { t.why = "biome"; continue; }
+        if (!deco.on.includes(getNode(st, x, y))) { t.why = "ground"; continue; }
+        if (deco.schem) {
+          const rows = SCHEM[deco.schem], sh = rows.length, sw = rows[0].length;
+          if (y + sh > info.fy1) { t.why = "too tall"; continue; }
+          const mirror = R.range(0, 3) >= 2, left = x - (sw - 1) / 2;
+          for (let r = 0; r < sh; r++) for (let q2 = 0; q2 < sw; q2++) {
+            const ch = rows[r][mirror ? sw - 1 - q2 : q2];
+            if (ch === ".") continue;
+            const px = left + q2, py = y + sh - r, here = getNode(st, px, py);
+            if (!inBuffer(px, py) || (here !== AIR && here !== IGNORE)) continue;       // only into air or unset nodes
+            put(px, py, SCHEM_NODE[ch], PASS.DECO);
+          }
+        } else {
+          const height = deco.hmax > 0 ? R.range(deco.h, deco.hmax) : deco.h;
+          if (y + height > info.fy1) { t.why = "too tall"; continue; }
+          for (let q2 = 1; q2 <= height; q2++) {
+            const here = getNode(st, x, y + q2);
+            if (here !== AIR && here !== IGNORE) break;
+            put(x, y + q2, deco.node, PASS.DECO);
+          }
+        }
+        t.ok = true; rec.placed++;
+      }
+    }
+  });
+  return info;
+}
+
+// Step 9: 4 x 4 mapchunks as a plain function of position, one pixel per node. 0 air, 1 stone, 2 water, 3 tunnel, 4 cavern.
+const WIDE = { n: 320, x0: -112, yTop: 47 };
+function wideView(W) {
+  const n = WIDE.n, kind = new Uint8Array(n * n), field = new Float32Array(n * n), count = [0, 0, 0, 0, 0];
+  for (let xi = 0; xi < n; xi++) {
+    const x = WIDE.x0 + xi, c = colData(W, x);
+    for (let yi = 0; yi < n; yi++) {
+      const y = WIDE.yTop - yi, i = yi * n + xi, t = terrainAt(W, c, y, true, y >= -32);
+      let k = t === STONE ? 1 : t === WATER ? 2 : 0;
+      const amp = cavernAmp(y);
+      if (amp > 0) field[i] = Math.abs(fractal3(NP.cavern, x, y, W.z, W)) * amp;
+      if (k === 1) {
+        if (tunnelValue(W, x, y) > CAVE_WIDTH) k = 3;
+        else if (field[i] > CAVERN_THRESHOLD) k = 4;
+      }
+      kind[i] = k; count[k]++;
+    }
+  }
+  return { kind, field, count };
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Lattice", "Random values on a grid, blended between",
+    "Luanti's noise starts from a grid of points. Each point gets a random value from −1 to 1, computed from its position and a seed, so any chunk can ask for it at any time and get the same answer. Between the points the values are blended, in 2D along a smooth curve by default. This is value noise. The engine called it Perlin noise for years, but Perlin noise stores a slope at each point, not a value, and since version 5.12 the modding API calls it value noise."],
+  ["Octaves", "Octaves: the same noise again, finer and weaker",
+    "One grid gives only broad shapes. So a noise is added up from several octaves: each has half the spacing of the one before and its strength multiplied by a persistence below 1, and each gets its own seed, the noise's seed plus the octave's number. A noise is then described by six numbers: offset, scale, spread, seed, octaves and persistence. Every shape in the following steps comes from noises like this one."],
+  ["Heights", "A height for each column from 2D noises",
+    "Mapgen v7 first gives every column a height. It computes two height noises, a strong “base” and a gentler “alternative”. Where the alternative is higher it wins; elsewhere a third noise mixes the two. A fourth, very slow noise sets the persistence of both, so some regions are rougher than others. Nodes up to the height become stone, and open nodes up to the water level become water."],
+  ["Mountains", "Mountains from a 3D noise that fades with height",
+    "A heightmap can't make overhangs. So mountains are tested node by node: a node above the ground is stone where a 3D noise, minus the node's height divided by a 2D “mountain height” noise, is at least zero. Low down the noise passes the test in many places, higher up it needs ever larger values. Where it passes above a place where it fails, rock hangs over air."],
+  ["Rivers", "River channels where a 2D noise is near zero",
+    "A noise crosses zero along winding lines, and v7 cuts its river channels there. Where a 2D noise is close to zero, the nodes from a few below the water level upwards are left open: wider higher up, with walls roughened by a 3D noise. The channel cuts through hills and mountains alike, and below the water level it fills with water like the sea."],
+  ["Climate", "The biome is the nearest point in heat and humidity",
+    "Two more 2D noises give each column a heat and a humidity, each with a small, fine noise on top that roughens the borders. The game registers its biomes as points in this space, each with a height range. A column's biome is the registered point nearest to its heat and humidity, among those whose range holds the surface. The land is already shaped: the biome only decides what it is made of."],
+  ["Dressing", "The biome dresses the stone",
+    "Each column is scanned from the top down. Under air or water, stone becomes the biome's top node, then a few filler nodes, with a depth that another noise varies, and below them the biome's own kind of stone. Water gets the biome's surface, such as ice. Where the node below is open, the node stays stone, so that soil never hangs over a gap."],
+  ["Tunnels", "Tunnels where the ridges of two 3D noises meet",
+    "Each of two 3D noises is turned into a ridge: 1 where the noise is zero, falling to 0 quickly on both sides. One ridge is a thin, curved sheet through the rock. The ground is carved where the product of both ridges is above the cave width, 0.09. Two sheets meet along winding lines, which gives tunnels. A tunnel that opens to the sky gets the biome's top nodes on its floor."],
+  ["Caverns", "Caverns from a noise that fades in with depth",
+    "Deep down, v7 opens huge caverns: the ground is carved where a 3D noise is far from zero. The noise is multiplied by a factor that is zero at a limit and grows to 1 over a taper below it, so the caverns start small and reach their full size further down. The picture zooms out to 4 × 4 mapchunks, one pixel for each node."],
+  ["Ores", "Ores from the chunk's seed and their place in the list",
+    "The game registers its ores in a list. Each chunk has a “blockseed”, a hash of its corner and the world seed, and each ore seeds its own generator with the blockseed plus its place in the list. A scatter ore drops a number of clusters that follows from the chunk's size, at random places, and replaces only the nodes it is allowed to. Tick the box: when a mod registers one more ore at the front, every ore after it moves."],
+  ["Decorations", "Decorations by density, on the heightmap",
+    "Decorations are a second list, seeded the same way. The chunk is cut into squares, and each square gets a number of tries: its size times a fill ratio or a noise. Each try picks a random column, takes the ground from the heightmap, and places the decoration only on an allowed node in an allowed biome. A simple decoration is a column of one node. A schematic copies a small picture of nodes, such as a tree, into air."],
+  ["Border", "A border of one mapblock to write into",
+    "The chunk isn't generated in a box of its own size. The engine loads a buffer with one more mapblock, 16 nodes, on every side: 112 nodes across. Terrain fills only the chunk, plus one layer above and one below, so that the biome pass can see what lies over the top row. A tree at the edge spreads into the border. The border is saved with the chunk, but it is not marked as generated."],
+  ["Neighbour", "The neighbour fills only what is still unset",
+    "Now the next chunk is generated. Its buffer overlaps the first chunk, so it loads the nodes that are already there, and its terrain writes only into nodes that are still unset. Whatever the first chunk put across the border stays. The ground itself meets without a seam, because every noise is a function of the position in the world. Untick the box to let the neighbour overwrite, and what crossed the border is cut off."],
+];
+const ST = { LATTICE: 0, OCT: 1, HEIGHT: 2, MOUNT: 3, RIVER: 4, CLIMATE: 5, DRESS: 6, TUNNEL: 7, CAVERN: 8, ORE: 9, DECO: 10, BORDER: 11, NEIGH: 12 };
+const DEFAULTS = { seed: "mapgen", step: 1, z: 0, oct: 3, ease: true, mod: false, fill: true, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+const memoStore = new Map();
+function memo(key, make) {
+  if (memoStore.has(key)) return memoStore.get(key);
+  if (memoStore.size > 80) memoStore.clear();
+  const v = make(); memoStore.set(key, v); return v;
+}
+const worldOf = P => ({ S: hashString(P.seed) | 0, z: P.z, ease: P.ease });
+const REGION = [-128, -48, 272, 112];
+const VIEW_CHUNK = { x0: -34, yTop: 49, w: 84, h: 84, px: 4 }, VIEW_BUFFER = { x0: -48, yTop: 63, w: 112, h: 112, px: 3 };
+
+// What the current step shows.
+function derive(P) {
+  const W = worldOf(P), s = P.step, D = { W, s }, key = [P.seed, P.z, P.ease ? 1 : 0].join("|");
+  if (s <= ST.OCT) return D;
+  if (s === ST.CAVERN) { D.wide = memo("wide|" + key, () => wideView(W)); return D; }
+  const mount = s >= ST.MOUNT, rivers = s >= ST.RIVER;
+  const stage = s <= ST.RIVER ? STAGE.TERRAIN : s === ST.CLIMATE ? STAGE.BIOMES : s === ST.DRESS ? STAGE.DRESS : s === ST.TUNNEL ? STAGE.CAVES : s === ST.ORE ? STAGE.ORES : STAGE.DECOS;
+  const neighbour = s === ST.NEIGH, mod = stage >= STAGE.ORES && P.mod;
+  const R = memo(["chunk", key, stage, mount, rivers, mod, neighbour, neighbour && P.fill].join("|"), () => {
+    const st = makeStore(...REGION), info = genChunk(W, st, 0, { stage, mount, rivers, fill: true, mod, id: 1 }), out = { st, info, side: 1, nb: null };
+    // what the chunk wrote outside its own box
+    let layers = 0, deco = 0, left = 0, right = 0;
+    for (let i = 0; i < st.n.length; i++) {
+      if (!st.who[i]) continue;
+      const x = st.x0 + i % st.w, y = st.y0 + Math.floor(i / st.w);
+      if (x >= info.x0 && x <= info.x1 && y >= info.y0 && y <= info.y1) continue;
+      if (st.pass[i] === PASS.DECO) { deco++; if (x < info.x0) left++; if (x > info.x1) right++; } else layers++;
+    }
+    out.layers = layers; out.deco = deco;
+    if (neighbour) {
+      // the neighbour is the side where more crossed the border, in either direction
+      const trySide = side => {
+        const st2 = { ...st, n: st.n.slice(), who: st.who.slice(), pass: st.pass.slice(), kept: st.kept.slice() };
+        const nb = genChunk(W, st2, side, { stage, mount, rivers, fill: P.fill, mod, id: 2 });
+        let back = 0;
+        for (let y = info.y0; y <= info.y1; y++) for (let x = info.x0; x <= info.x1; x++) if (st2.who[at(st2, x, y)] === 2) back++;
+        return { st: st2, nb, back, side };
+      };
+      const r = trySide(1), l = trySide(-1), pick = l.nb.found + l.back > r.nb.found + r.back ? l : r;
+      Object.assign(out, pick);
+    }
+    return out;
+  });
+  Object.assign(D, R);
+  D.V = neighbour ? { ...VIEW_BUFFER, x0: R.side > 0 ? -8 : -88 } : s === ST.BORDER ? VIEW_BUFFER : VIEW_CHUNK;
+  const present = new Set(), V = D.V;
+  for (let y = V.yTop; y > V.yTop - V.h; y--) for (let x = V.x0; x < V.x0 + V.w; x++) present.add(getNode(R.st, x, y));
+  D.present = [...present].sort((a, b) => a - b);
+  return D;
+}
+// Heights and rivers from above, 660 nodes across, for the small map in steps 3 to 5.
+const TOP = { n: 110, scale: 6 };
+function topDown(W) {
+  const n = TOP.n, out = new Int32Array(n * n);
+  for (let zi = 0; zi < n; zi++) for (let xi = 0; xi < n; xi++) {
+    const c = colData({ S: W.S, ease: W.ease, z: 8 + (zi - n / 2) * TOP.scale }, 8 + (xi - n / 2) * TOP.scale);
+    out[zi * n + xi] = Math.abs(c.uw) * 2 <= RIVER_WIDTH ? NODE_COL[WATER] : c.h <= WL ? ramp(SEA_R, (WL - c.h) / 20) : ramp(LAND_R, (c.h - WL) / 26);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#d9d3c4", card: "#ffffff", dim: 1, sky: 0xdfeaf5,
+    accent: "#2b6cb0", on: "#ffffff", ok: "#2f8f4e", warn: "#c0392b", amber: "#b9770e", pink: "#b6328c",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", card: "#22252d", dim: 0.9, sky: 0x2c3644,
+    accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#f0766c", amber: "#e0a13c", pink: "#f083c8",
+  },
+};
+// Lines drawn on top of the nodes are the same in both themes.
+const MAP = { ink: "rgba(20,23,28,.85)", soft: "rgba(20,23,28,.38)", light: "#ffffff", chunk: "#1d5fa6", other: "#c2187f", halo: "rgba(255,255,255,.85)", nb: "#b9770e", nbText: "#8a5a08", ok: "#2f8f4e", bad: "#c0392b" };
+const MAP_DARK = { ink: "#f1f3f5", soft: "rgba(236,240,245,.4)", light: "rgba(12,14,18,.9)", chunk: "#8fc2ff", other: "#ff8fd0", halo: "rgba(12,14,18,.82)", nb: "#f2b544", nbText: "#f2b544", ok: "#6fd596", bad: "#ff8a80" };
+const NOISE_R = [[0, 34, 52, 104], [0.5, 238, 234, 220], [1, 176, 82, 38]];
+const HEAT_R = [[0, 250, 244, 226], [0.35, 244, 196, 120], [0.7, 214, 106, 70], [1, 122, 40, 76]];
+const SEA_R = [[0, 150, 192, 218], [1, 46, 86, 134]];
+const LAND_R = [[0, 132, 172, 110], [0.35, 196, 198, 132], [0.7, 172, 150, 120], [1, 240, 240, 236]];
+const PASS_COL = [0, 0x9a9da3, 0x5aa845, 0xb79be6, 0xf5d21f, 0xe0559a], PASS_NAMES = ["", "Terrain", "Biome", "Tunnels", "Ores", "Decorations"];
+function ramp(stops, t) {
+  t = t <= 0 ? 0 : t >= 1 ? 1 : t;
+  let k = 1; while (k < stops.length - 1 && stops[k][0] < t) k++;
+  const a = stops[k - 1], b = stops[k], u = (t - a[0]) / (b[0] - a[0] || 1);
+  return (Math.round(a[1] + (b[1] - a[1]) * u) << 16) | (Math.round(a[2] + (b[2] - a[2]) * u) << 8) | Math.round(a[3] + (b[3] - a[3]) * u);
+}
+const shadeC = (c, s) => (Math.min(255, Math.round((c >> 16) * s)) << 16) | (Math.min(255, Math.round(((c >> 8) & 255) * s)) << 8) | Math.min(255, Math.round((c & 255) * s));
+const mixC = (a, b, t) => (Math.round((a >> 16) + ((b >> 16) - (a >> 16)) * t) << 16) | (Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t) << 8) | Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
+const css = c => "rgb(" + (c >> 16) + "," + ((c >> 8) & 255) + "," + (c & 255) + ")";
+const biomeC = b => (b.isShore ? mixC(b.col, NODE_COL[SAND], 0.45) : b.col);
+
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+function disc(ctx, x, y, r, fill, stroke, width) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+}
+// A field of w × h cells, drawn as crisp squares at any size. A colour below 0 leaves the cell empty.
+const SCRATCH = {};
+function raster(ctx, w, h, x, y, pw, ph, colourOf) {
+  const key = w + "x" + h, cv = SCRATCH[key] || (SCRATCH[key] = Object.assign(document.createElement("canvas"), { width: w, height: h }));
+  const g = cv.getContext("2d"), img = g.createImageData(w, h), d = img.data;
+  for (let i = 0; i < w * h; i++) {
+    const c = colourOf(i);
+    if (c < 0) continue;
+    d[i * 4] = c >> 16; d[i * 4 + 1] = (c >> 8) & 255; d[i * 4 + 2] = c & 255; d[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, x, y, pw, ph); ctx.restore();
+}
+function hatch(ctx, pal, x, y, w, h) {    // nodes that nothing has written yet
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = pal.card; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.beginPath();
+  for (let k = -h; k < w; k += 7) { ctx.moveTo(x + k, y + h); ctx.lineTo(x + k + h, y); }
+  ctx.stroke(); ctx.restore();
+}
+// A small chart: lines over a range of values. series: [{ v: number[], colour, width, dash }].
+function chart(ctx, pal, x, y, w, h, lo, hi, series, marks) {
+  box(ctx, x, y, w, h, pal.card); frame(ctx, x + 0.5, y + 0.5, w - 1, h - 1, pal.line, 1);
+  const Y = v => y + h - 3 - (clamp(v, lo, hi) - lo) / (hi - lo) * (h - 6);
+  for (const m of marks || []) { seg(ctx, x + 1, Y(m.at), x + w - 1, Y(m.at), m.colour || pal.line, 1, m.dash || [3, 3]); if (m.label) T_(ctx, m.label, x + w - 4, Y(m.at) - 7, { size: 10, color: pal.muted, align: "right" }); }
+  for (const sr of series) {
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.strokeStyle = sr.colour; ctx.lineWidth = sr.width || 1.5; if (sr.dash) ctx.setLineDash(sr.dash); ctx.lineJoin = "round"; ctx.beginPath();
+    sr.v.forEach((v, i) => { const X = x + 2 + i / (sr.v.length - 1) * (w - 4); if (i) ctx.lineTo(X, Y(v)); else ctx.moveTo(X, Y(v)); });
+    ctx.stroke(); ctx.restore();
+  }
+  return Y;
+}
+// The text panel beside the picture: headings, pairs of a name and a value, and short paragraphs.
+function flow(ctx, pal, x, y, w) {
+  const F = { y, x, w };
+  F.h = text => { F.y += 4; T_(ctx, text.toUpperCase(), F.x, F.y + 7, { size: 10.5, bold: true, color: pal.muted, max: F.w }); F.y += 19; };
+  F.kv = (k, v, colour) => {
+    const vw = T_(ctx, String(v), F.x + F.w, F.y + 7, { size: 12, bold: true, color: colour || pal.ink, align: "right" });
+    T_(ctx, k, F.x, F.y + 7, { size: 12, color: pal.ink, max: F.w - vw - 8 }); F.y += 17;
+  };
+  F.p = (text, o) => { F.y = para(ctx, text, F.x, F.y, F.w, { size: 11.5, color: pal.ink, ...(o || {}) }) + 5; };
+  F.row = (colour, text, right) => {      // a swatch, a name and a value on one line
+    box(ctx, F.x, F.y + 2, 10, 10, colour); frame(ctx, F.x + 0.5, F.y + 2.5, 9, 9, pal.line, 1);
+    const vw = right ? T_(ctx, right, F.x + F.w, F.y + 7, { size: 11.5, color: pal.muted, align: "right" }) : 0;
+    T_(ctx, text, F.x + 15, F.y + 7, { size: 11.5, color: pal.ink, max: F.w - vw - 22 }); F.y += 16;
+  };
+  F.gap = n => { F.y += n; };
+  return F;
+}
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace("-", "−"), f2 = v => v.toFixed(2).replace("-", "−"), int = v => String(Math.round(v)).replace("-", "−");
+const span = a => { let lo = Infinity, hi = -Infinity; for (const v of a) { if (v < lo) lo = v; if (v > hi) hi = v; } return [lo, hi]; };
+const hex = n => "0x" + (n >>> 0).toString(16).padStart(8, "0");
+
+function draw(canvas, P, o) {
+  const t0 = performance.now(), D = derive(P), genMs = performance.now() - t0;
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, s = P.step, inside = P.inside, W = D.W;
+  const width = narrow ? 372 : 700, ms = 336, mx = narrow ? 18 : 10, my = 26;
+  const px0 = narrow ? 10 : mx + ms + 14, pw = narrow ? width - 20 : width - px0 - 10;
+  const sky = pal.sky, nodeC = c => (c === AIR ? sky : pal.dim < 1 ? shadeC(NODE_COL[c], pal.dim) : NODE_COL[c]);
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.lineCap = "butt"; ctx.lineJoin = "miter";
+    const status = s <= ST.OCT ? "seen from above" : s === ST.CAVERN ? "4 × 4 mapchunks from the side" : "from the side · slice " + int(P.z);
+    T_(ctx, (narrow ? "" : "One mapchunk · ") + "seed “" + P.seed + "”", 10, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.55 });
+    T_(ctx, status, width - 10, 13, { size: 12, color: pal.muted, align: "right", max: width * 0.4 });
+    const F = flow(ctx, pal, px0, narrow ? my + ms + 22 : my - 2, pw);
+    let M = MAP;                          // lines and labels on the picture: dark on the pale noise maps, by theme on the slices
+    const label = (text, x, y, align, colour) => T_(ctx, text, x, y, { size: 10.5, bold: true, color: colour || M.ink, halo: M.halo, align: align || "left" });
+    const mapFrame = () => frame(ctx, mx - 0.5, my - 0.5, ms + 1, ms + 1, pal.line, 1);
+
+    if (s <= ST.OCT) {
+      // ---- Steps 1 and 2: the base height noise seen from above, 672 nodes across (2 nodes for each pixel) ----
+      const N = ms, X0 = -328, sp = NP.base.sp[0], seed0 = (W.S + NP.base.seed) | 0, k = s === ST.OCT ? P.oct : 1, pers = 0.6;
+      const oct = (x, z, i) => value2(x * (1 << i) / sp, z * (1 << i) / sp, (seed0 + i) | 0, P.ease);
+      const sum = (x, z, n) => { let a = 0, g = 1; for (let i = 0; i < n; i++) { a += g * oct(x, z, i); g *= pers; } return a; };
+      const X = x => mx + (x - X0) / 2, norm = s === ST.OCT ? 1.5 : 1;
+      raster(ctx, N, N, mx, my, N, N, i => { const xi = i % N, zi = (i - xi) / N; return shadeC(ramp(NOISE_R, 0.5 + sum(X0 + xi * 2, X0 + zi * 2, k) / norm / 2), pal.dim); });
+      mapFrame();
+      ctx.save(); ctx.beginPath(); ctx.rect(mx, my, ms, ms); ctx.clip();
+      const grid = (step, colour, w) => { for (let g = Math.ceil(X0 / step) * step; g < X0 + 2 * N; g += step) { seg(ctx, X(g), my, X(g), my + ms, colour, w); seg(ctx, mx, my + (g - X0) / 2, mx + ms, my + (g - X0) / 2, colour, w); } };
+      if (s === ST.LATTICE || inside) grid(sp, MAP.soft, 1);
+      if (s === ST.OCT && inside && k > 1) grid(sp / (1 << (k - 1)), "rgba(20,23,28,.14)", 1);
+      if (s === ST.LATTICE) {
+        for (let gz = Math.ceil(X0 / sp); gz * sp < X0 + 2 * N; gz++) for (let gx = Math.ceil(X0 / sp); gx * sp < X0 + 2 * N; gx++) {
+          const v = lat2(gx, gz, seed0), cx = X(gx * sp), cy = my + (gz * sp - X0) / 2;
+          disc(ctx, cx, cy, 5, css(ramp(NOISE_R, 0.5 + v / 2)), MAP.ink, 1.3);
+          if (inside) label(f2(v), cx + 8, cy - 9);
+        }
+      }
+      // the chunk and the slice of the later steps
+      frame(ctx, X(-32), my + (-32 - X0) / 2, CS / 2, CS / 2, MAP.light, 3); frame(ctx, X(-32), my + (-32 - X0) / 2, CS / 2, CS / 2, MAP.chunk, 1.5);
+      seg(ctx, mx, my + (P.z - X0) / 2, mx + ms, my + (P.z - X0) / 2, MAP.chunk, 1, [5, 4]);
+      label("the mapchunk", X(-32) + CS / 4, my + (-32 - X0) / 2 - 8, "center");
+      label("slice " + int(P.z), mx + ms - 5, my + (P.z - X0) / 2 - 8, "right");
+      ctx.restore();
+      if (s === ST.LATTICE) {
+        F.h("One octave of the base height noise");
+        F.kv("Grid spacing (its “spread”)", sp + " nodes"); F.kv("In the game, unshrunk", NP.base.sp[0] * K + " nodes");
+        F.kv("Value at a grid point", "−1 to 1"); F.kv("Blend between points", P.ease ? "smooth curve" : "straight line");
+        F.gap(4);
+        const cut = [], other = [], n = N;
+        for (let i = 0; i < n; i++) { const x = (X0 + i * 2) / sp; cut.push(value2(x, 0, seed0, P.ease)); other.push(value2(x, 0, seed0, !P.ease)); }
+        const ch = 96, Yc = chart(ctx, pal, px0, F.y, pw, ch, -1.1, 1.1, [{ v: other, colour: pal.muted, width: 1, dash: [3, 3] }, { v: cut, colour: pal.accent, width: 2 }], [{ at: 0 }]);
+        for (let g = Math.ceil(X0 / sp); g * sp < X0 + 2 * n; g++) { const v = lat2(g, 0, seed0), cx = px0 + 2 + (g * sp - X0) / 2 / (n - 1) * (pw - 4); disc(ctx, cx, Yc(v), 4, css(ramp(NOISE_R, 0.5 + v / 2)), pal.ink, 1.2); }
+        F.y += ch + 6;
+        F.p("A cut along the grid row through the middle. The dots are the values at the grid points; the line blends them " + (P.ease ? "along a smooth curve (dashed: straight lines)." : "along straight lines (dashed: the smooth curve)."), { color: pal.muted, size: 11 });
+        F.p("Perlin noise would give each grid point a slope and be zero at every point. This noise gives each point a height: it is value noise.");
+        if (inside) F.p("The numbers on the map are the values at the grid points.", { color: pal.muted, size: 11 });
+      } else {
+        F.h("Octaves 1 to " + k + " of 5");
+        const tw = Math.floor((pw - 4 * 6) / 5), tn = 56;
+        for (let i = 0; i < 5; i++) {
+          const x = px0 + i * (tw + 6), on = i < k;
+          raster(ctx, tn, tn, x, F.y, tw, tw, j => { const xi = j % tn, zi = (j - xi) / tn; return shadeC(ramp(NOISE_R, 0.5 + oct(X0 + xi * 12, X0 + zi * 12, i) * Math.pow(pers, i) / 2), pal.dim * (on ? 1 : 0.55)); });
+          frame(ctx, x - 0.5, F.y - 0.5, tw + 1, tw + 1, on ? pal.accent : pal.line, on ? 2 : 1);
+          T_(ctx, (sp / (1 << i)).toFixed(i > 1 ? 1 : 0).replace(/\.0$/, ""), x + tw / 2, F.y + tw + 9, { size: 10.5, color: on ? pal.ink : pal.muted, bold: on, align: "center" });
+          T_(ctx, "× " + Math.pow(pers, i).toFixed(2), x + tw / 2, F.y + tw + 22, { size: 10.5, color: pal.muted, align: "center" });
+        }
+        F.y += tw + 32;
+        F.p("Each octave: its grid spacing in nodes, and its weight with a persistence of 0.6.", { color: pal.muted, size: 11 });
+        const cut = [], all = [];
+        for (let i = 0; i < N; i++) { cut.push(sum(X0 + i * 2, P.z, k)); all.push(sum(X0 + i * 2, P.z, 5)); }
+        const ch = narrow ? 90 : 78;
+        chart(ctx, pal, px0, F.y, pw, ch, -1.9, 1.9, [{ v: all, colour: pal.muted, width: 1, dash: [3, 3] }, { v: cut, colour: pal.accent, width: 2 }], [{ at: 0 }]);
+        F.y += ch + 6;
+        F.p("The sum along the slice (dashed: all five octaves). Times a scale of " + NP.base.s + ", plus an offset of " + NP.base.o + ", it becomes the base height of step 3.", { color: pal.muted, size: 11 });
+        if (inside) { F.kv("Seed of octave 1", "world + " + NP.base.seed); F.kv("Seed of octave " + k, "world + " + NP.base.seed + " + " + (k - 1)); }
+      }
+      return narrow ? F.y + 6 : Math.max(my + ms + 22, F.y + 4);
+    }
+
+    M = pal.dim < 1 ? MAP_DARK : MAP;
+    if (s === ST.CAVERN) {
+      // ---- Step 9: 4 × 4 mapchunks, one pixel for each node ----
+      const n = WIDE.n, ox = mx + (ms - n) / 2, oy = my + (ms - n) / 2, w = D.wide, cavernC = 0xf0c98a;
+      box(ctx, mx, my, ms, ms, pal.card);
+      raster(ctx, n, n, ox, oy, n, n, i => {
+        const k = w.kind[i];
+        if (inside && (k === 1 || k === 4) && w.field[i] > 0) return shadeC(ramp(HEAT_R, w.field[i] / 1.1), pal.dim);
+        return k === 0 || k === 3 ? sky : k === 2 ? nodeC(WATER) : k === 4 ? shadeC(cavernC, pal.dim) : nodeC(STONE);
+      });
+      mapFrame();
+      for (let g = 80; g < n; g += 80) { seg(ctx, ox + g, oy, ox + g, oy + n, M.soft, 1, [2, 3]); seg(ctx, ox, oy + g, ox + n, oy + g, M.soft, 1, [2, 3]); }
+      frame(ctx, ox + 80, oy, 80, 80, M.light, 3); frame(ctx, ox + 80, oy, 80, 80, M.chunk, 1.5);
+      const yl = oy + (WIDE.yTop - CAVERN_LIMIT) + 1, yf = oy + (WIDE.yTop - (CAVERN_LIMIT - CAVERN_TAPER)) + 1;
+      seg(ctx, ox, yl, ox + n, yl, M.other, 1.5, [6, 4]); seg(ctx, ox, yf, ox + n, yf, M.other, 1, [2, 4]);
+      label("the mapchunk of the other steps", ox + 84, oy + 9);
+      label("cavern limit, " + int(CAVERN_LIMIT), ox + n - 4, yl - 8, "right", M.other); label("full strength, " + int(CAVERN_LIMIT - CAVERN_TAPER), ox + n - 4, yf - 8, "right", M.other);
+      const total = w.count[1] + w.count[3] + w.count[4];
+      F.h("How strong the cavern noise is, by depth");
+      const amp = []; for (let y = WIDE.yTop; y > WIDE.yTop - n; y -= 2) amp.push(Math.max(0, cavernAmp(y)));
+      const ch = 74; chart(ctx, pal, px0, F.y, pw, ch, 0, 1.15, [{ v: amp, colour: pal.pink, width: 2 }], [{ at: CAVERN_THRESHOLD, label: "threshold 0.7" }]);
+      T_(ctx, "top", px0 + 4, F.y + ch - 9, { size: 10, color: pal.muted }); T_(ctx, "deeper →", px0 + pw - 4, F.y + ch - 9, { size: 10, color: pal.muted, align: "right" });
+      F.y += ch + 8;
+      F.kv("Limit · taper (here)", int(CAVERN_LIMIT) + " · " + CAVERN_TAPER + " nodes"); F.kv("Limit · taper (in the game)", int(CAVERN_LIMIT * K) + " · " + CAVERN_TAPER * K + " nodes");
+      F.kv("Carved by tunnels", (total ? (w.count[3] / total * 100).toFixed(1) : 0) + "% of the ground"); F.kv("Carved by caverns", (total ? (w.count[4] / total * 100).toFixed(1) : 0) + "% of the ground");
+      F.gap(3);
+      F.p("A node is carved where |noise| × strength is above 0.7. The tunnels of step 8 run at every depth; caverns begin under the dashed line and are " + (w.count[4] ? "largest at the bottom." : "rare in this slice."), { size: 11.5 });
+      F.p(inside ? "Inside: the ground is coloured by |noise| × strength, from pale (0) to dark (above 1)." : "The chunk of the other steps lies above the limit, so the engine skips this pass there.", { color: pal.muted, size: 11 });
+      return narrow ? F.y + 6 : Math.max(my + ms + 22, F.y + 4);
+    }
+
+    // ---- Every other step: a slice of nodes seen from the side ----
+    const st = D.st, info = D.info, V = D.V, px = V.px;
+    const X = x => mx + (x - V.x0) * px, Y = y => my + (V.yTop - y) * px;      // the top left corner of a node
+    const colOf = x => info.cols[x - info.x0];
+    let colourOf = (x, y, j, c) => nodeC(c);
+    if (s === ST.MOUNT || s === ST.RIVER) colourOf = (x, y, j, c) => {
+      const col = colOf(x);
+      if (!col || y > info.y1 || y < info.y0) return nodeC(c);
+      if (inside && s === ST.MOUNT && y > col.surf) return shadeC(ramp(NOISE_R, 0.5 + mountainValue(W, col, y) / 1.6), pal.dim);
+      if (inside && s === ST.RIVER && Math.abs(col.uw) * 2 <= RIVER_WIDTH) { const v = riverValue(W, col, y); return shadeC(v >= 0.6 ? mixC(nodeC(c), 0xc2187f, 0.55) : mixC(nodeC(c), 0xf5d21f, 0.35), 1); }
+      return c === STONE && y > col.surf ? shadeC(0xb2b4bb, pal.dim) : nodeC(c);
+    };
+    if (s === ST.CLIMATE && inside) colourOf = (x, y, j, c) => {
+      const k = x - info.x0;
+      return c === STONE && y <= info.y1 && y >= info.y0 ? shadeC(biomeC(pickBiome(info.heat[k], info.hum[k], y)), pal.dim) : nodeC(c);
+    };
+    if (s === ST.TUNNEL && inside) colourOf = (x, y, j, c) => {
+      if (y > info.y1 || y < info.y0 - 1 || !(GROUND[c] || st.pass[j] === PASS.CAVE)) return nodeC(c);
+      const v = contour(fractal3(NP.cave1, x, y, W.z, W)) * contour(fractal3(NP.cave2, x, y, W.z, W));
+      return v > CAVE_WIDTH ? sky : shadeC(ramp(HEAT_R, v / CAVE_WIDTH * 0.8), pal.dim);
+    };
+    if (s === ST.BORDER && inside) colourOf = (x, y, j, c) => (c === AIR && st.pass[j] !== PASS.CAVE ? sky : shadeC(mixC(PASS_COL[st.pass[j]], c === AIR ? PASS_COL[3] : NODE_COL[c], 0.25), pal.dim));
+    if (s === ST.NEIGH && inside) colourOf = (x, y, j, c) => mixC(nodeC(c), st.who[j] === 1 ? 0x1d5fa6 : 0xe08a1e, c === AIR ? 0.16 : 0.42);
+    hatch(ctx, pal, mx, my, ms, ms);
+    raster(ctx, V.w, V.h, mx, my, ms, ms, i => {
+      const xi = i % V.w, x = V.x0 + xi, y = V.yTop - (i - xi) / V.w, j = at(st, x, y);
+      return j < 0 || st.n[j] === IGNORE ? -1 : colourOf(x, y, j, st.n[j]);
+    });
+    mapFrame();
+    ctx.save(); ctx.beginPath(); ctx.rect(mx, my, ms, ms); ctx.clip();
+    const chunkBox = (inf, colour) => { frame(ctx, X(inf.x0), Y(inf.y1), CS * px, CS * px, M.light, 3.5); frame(ctx, X(inf.x0), Y(inf.y1), CS * px, CS * px, colour, 1.5); };
+    const nodeRing = (x, y, colour) => { frame(ctx, X(x) - 0.5, Y(y) - 0.5, px + 1, px + 1, M.light, 2.5); frame(ctx, X(x) - 0.5, Y(y) - 0.5, px + 1, px + 1, colour, 1.2); };
+    const line = (vals, colour, w, dash) => {     // a height for each column of the chunk, as a line
+      ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash); ctx.lineJoin = "round"; ctx.beginPath();
+      vals.forEach((v, k) => { const xx = X(info.x0 + k) + px / 2, yy = Y(v) + px; if (k) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); });
+      ctx.stroke(); ctx.restore();
+    };
+    seg(ctx, mx, Y(WL), mx + ms, Y(WL), M.soft, 1, [2, 3]);
+
+    if (s === ST.HEIGHT && inside) {
+      line(info.cols.map(c => c.base), M.light, 3.5); line(info.cols.map(c => c.base), M.chunk, 1.6);
+      line(info.cols.map(c => c.alt), M.light, 3.5); line(info.cols.map(c => c.alt), M.nb, 1.6);
+    }
+    if (s === ST.DRESS && inside) for (const [x, y] of info.forced) nodeRing(x, y, M.other);
+    if (s === ST.ORE && inside) for (const rec of info.ores) for (const [x, y, made] of rec.clusters) {
+      frame(ctx, X(x) - 1, Y(y + rec.ore.size - 1) - 1, rec.ore.size * px + 2, rec.ore.size * px + 2, M.light, 3);
+      frame(ctx, X(x) - 1, Y(y + rec.ore.size - 1) - 1, rec.ore.size * px + 2, rec.ore.size * px + 2, made ? M.ink : M.other, 1.2, made ? null : [2, 2]);
+    }
+    if (s === ST.DECO && inside) {
+      line(Array.from(info.hmap, v => (v < info.y0 ? info.y0 - 1 : v)), M.other, 1.5);
+      for (const rec of info.decos) for (const t of rec.tries) {
+        if (t.y < info.y0) continue;
+        const cx = X(t.x) + px / 2, cy = Y(t.y) - 5;
+        if (t.ok || t.why === "biome") continue;
+        seg(ctx, cx - 3, cy - 3, cx + 3, cy + 3, M.light, 3.5); seg(ctx, cx - 3, cy + 3, cx + 3, cy - 3, M.light, 3.5);
+        seg(ctx, cx - 3, cy - 3, cx + 3, cy + 3, M.bad, 1.6); seg(ctx, cx - 3, cy + 3, cx + 3, cy - 3, M.bad, 1.6);
+      }
+    }
+    if (s === ST.BORDER) {
+      if (inside) for (let g = V.x0; g <= V.x0 + V.w; g += MB) { seg(ctx, X(g), my, X(g), my + ms, M.soft, 1); seg(ctx, mx, my + (g - V.x0) * px, mx + ms, my + (g - V.x0) * px, M.soft, 1); }
+      else for (let i = 0; i < st.n.length; i++) {
+        if (st.pass[i] !== PASS.DECO) continue;
+        const x = st.x0 + i % st.w, y = st.y0 + Math.floor(i / st.w);
+        if (x < info.x0 || x > info.x1 || y > info.y1) nodeRing(x, y, M.other);
+      }
+    }
+    if (s === ST.NEIGH) {
+      const nb = D.nb;
+      frame(ctx, X(nb.fx0), Y(nb.fy1), 112 * px, 112 * px, M.nb, 1.2, [5, 4]);
+      for (let i = 0; i < st.n.length; i++) if (st.kept[i]) nodeRing(st.x0 + i % st.w, st.y0 + Math.floor(i / st.w), st.kept[i] === 1 ? M.ok : M.bad);
+      if (!inside) for (let y = info.y0; y <= info.y1; y++) for (let x = info.x0; x <= info.x1; x++) if (st.who[at(st, x, y)] === 2) nodeRing(x, y, M.nb);
+      chunkBox(nb, M.nb);
+    }
+    chunkBox(info, M.chunk);
+    if (s === ST.NEIGH) {
+      const nb = D.nb, a = X(info.x0 + 40), b = X(nb.x0 + 40);
+      label("first chunk", clamp(a, mx + 40, mx + ms - 40), Y(info.y1) + 10, "center", M.chunk); label("its neighbour", clamp(b, mx + 44, mx + ms - 44), Y(nb.y1) + 10, "center", M.nbText);
+      label("the neighbour's buffer", D.side > 0 ? X(nb.fx0) + 5 : X(nb.fx1 + 1) - 5, Y(nb.fy1) + 9, D.side > 0 ? "left" : "right", M.nbText);
+    } else if (s === ST.BORDER) {
+      label("mapchunk, 80 × 80 nodes", X(info.x0) + 5, Y(info.y1) + 10, "left", M.chunk);
+      label("border: one mapblock, 16 nodes", mx + ms / 2, my + 10, "center");
+      label("extra layer of terrain", X(info.x1) - 3, Y(info.y1 + 1) - 7, "right"); label("extra layer of terrain", X(info.x1) - 3, Y(info.y0 - 1) + px + 8, "right");
+    } else {
+      label("the mapchunk: 80 × 80 nodes", X(info.x0) + 5, Y(info.y1) + 10, "left", M.chunk);
+    }
+    label("water level", mx + ms - 5, Y(WL) - 7, "right");
+    ctx.restore();
+    // a strip under the picture: the biome of each column
+    const strip = s >= ST.CLIMATE && s !== ST.NEIGH;
+    if (strip) {
+      for (let k = 0; k < CS; k++) { const b = info.bmap[k]; if (b < 0) continue; box(ctx, X(info.x0 + k), my + ms + 4, px, 8, css(shadeC(biomeC(BIOMES[b]), pal.dim))); }
+      frame(ctx, X(info.x0) - 0.5, my + ms + 3.5, CS * px + 1, 9, pal.line, 1);
+      if (X(info.x0) - mx > 36) T_(ctx, "biome", X(info.x0) - 4, my + ms + 8.5, { size: 10, color: pal.muted, align: "right" });
+    }
+    const biomesHere = () => { const n = new Map(); for (const b of info.bmap) if (b >= 0) n.set(b, (n.get(b) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1]); };
+    // The small map from above, with a few numbers beside it.
+    const fromAbove = fill => {
+      const tn = TOP.n, size = narrow ? 120 : 112, top = memo("top|" + [P.seed, P.ease ? 1 : 0].join("|"), () => topDown(W));
+      raster(ctx, tn, tn, px0, F.y, size, size, i => shadeC(top[i], pal.dim));
+      frame(ctx, px0 - 0.5, F.y - 0.5, size + 1, size + 1, pal.line, 1);
+      const u = size / (tn * TOP.scale), ax = px0 + size / 2 + (-32 - 8) * u, az = F.y + size / 2 + (-32 - 8) * u;
+      frame(ctx, ax, az, CS * u, CS * u, MAP.light, 3); frame(ctx, ax, az, CS * u, CS * u, MAP.chunk, 1.4);
+      seg(ctx, px0, F.y + size / 2 + (P.z - 8) * u, px0 + size, F.y + size / 2 + (P.z - 8) * u, MAP.chunk, 1, [4, 3]);
+      const G = flow(ctx, pal, px0 + size + 12, F.y - 4, pw - size - 12);
+      G.h("From above, 660 nodes");
+      fill(G);
+      F.y = Math.max(F.y + size + 8, G.y + 4);
+    };
+    const chunkVals = f => info.cols.map(f);
+
+    if (s === ST.HEIGHT) {
+      const [b0, b1] = span(chunkVals(c => c.base)), [a0, a1] = span(chunkVals(c => c.alt)), [s0, s1] = span(chunkVals(c => c.sel)), [h0, h1] = span(chunkVals(c => c.surf));
+      fromAbove(G => { G.kv("Base", int(b0) + " to " + int(b1)); G.kv("Alternative", int(a0) + " to " + int(a1)); G.kv("Mix", f2(s0) + " to " + f2(s1)); G.kv("Persistence", f2(info.cols[40].persist)); G.kv("Height used", int(h0) + " to " + int(h1)); });
+      const ch = narrow ? 96 : 104;
+      chart(ctx, pal, px0, F.y, pw, ch, Math.min(b0, a0, WL - 2) - 2, Math.max(b1, a1) + 2,
+        [{ v: chunkVals(c => c.h), colour: pal.ink, width: 3.4 }, { v: chunkVals(c => c.base), colour: pal.accent, width: 1.4 }, { v: chunkVals(c => c.alt), colour: pal.amber, width: 1.4 }], [{ at: WL, label: "water level" }]);
+      F.y += ch + 6;
+      F.p("Across the chunk: the base height (blue), the alternative (amber) and the height that is used (thick). The mix is the share of the base where it is the higher one.", { color: pal.muted, size: 11 });
+      F.p(inside ? "Inside: both height noises are drawn over the slice." : "The spreads and heights here are a quarter of the game's.", { color: pal.muted, size: 11 });
+    } else if (s === ST.MOUNT) {
+      const [m0, m1] = span(chunkVals(c => c.mh));
+      fromAbove(G => { G.kv("Mountain height", int(m0) + " to " + int(m1)); G.kv("In the game", "256 ± 112"); G.kv("Mountain nodes", num(info.mountN)); G.kv("Hanging over air", num(info.hangN)); });
+      F.p("Stone where: 3D noise − 0.6 − height ÷ mountain height ≥ 0.");
+      F.p("At height 0 the noise must reach 0.6. At the mountain height it must reach 1.6, which it almost never does. In between it decides node by node, so the rock can lean out, arch over and leave holes.", { size: 11.5 });
+      F.p(info.mountN ? (inside ? "Inside: every node above the ground is coloured by the value of the test, blue below zero and red above." : "The lighter stone is what this step added to the heights of step 3.") : "No mountain reaches this slice: move the slice or change the seed.", { color: info.mountN ? pal.muted : pal.warn, size: 11 });
+    } else if (s === ST.RIVER) {
+      const uw = chunkVals(c => Math.abs(c.uw) * 2), inRiver = uw.filter(v => v <= RIVER_WIDTH).length;
+      fromAbove(G => { G.kv("Columns in a channel", inRiver + " of 80"); G.kv("Nodes left open", num(info.riverN)); G.kv("Bed at most", int(WL - 9) + ""); });
+      const ch = narrow ? 84 : 80;
+      chart(ctx, pal, px0, F.y, pw, ch, 0, 0.8, [{ v: uw, colour: pal.accent, width: 2 }], [{ at: RIVER_WIDTH, label: "channel below 0.2" }]);
+      F.y += ch + 6;
+      F.p("Across the chunk: twice the size of the river noise. Where it drops under 0.2, a channel is cut, deepest where the noise is zero.", { color: pal.muted, size: 11 });
+      F.p(inRiver ? (inside ? "Inside: the columns that pass the 2D test are tinted yellow, and the nodes that pass the full test pink." : "On the small map, rivers are the blue lines through the land.") : "No river crosses this slice. The small map shows where they run: move the slice or change the seed.", { color: inRiver ? pal.muted : pal.warn, size: 11 });
+    } else if (s === ST.CLIMATE) {
+      // heat and humidity as a plane: each registered biome owns the part that is nearest to its point
+      const size = narrow ? 150 : 142, vn = 71;
+      raster(ctx, vn, vn, px0, F.y + 4, size, size, i => { const xi = i % vn, yi = (i - xi) / vn; return shadeC(pickBiome(xi / (vn - 1) * 100, 100 - yi / (vn - 1) * 100, 10).col, pal.dim); });
+      frame(ctx, px0 - 0.5, F.y + 3.5, size + 1, size + 1, pal.line, 1);
+      const hx = v => px0 + clamp(v, 0, 100) / 100 * size, hy = v => F.y + 4 + size - clamp(v, 0, 100) / 100 * size;
+      for (let k = 0; k < CS; k += 2) disc(ctx, hx(info.heat[k]), hy(info.hum[k]), 1.6, MAP.other);
+      for (const b of LAND) { disc(ctx, hx(b.heat), hy(b.hum), 3.4, MAP.light, MAP.ink, 1.3); }
+      T_(ctx, "heat →", px0 + size, F.y + size + 13, { size: 10, color: pal.muted, align: "right" }); T_(ctx, "↑ humidity", px0, F.y + size + 13, { size: 10, color: pal.muted });
+      const G = flow(ctx, pal, px0 + size + 12, F.y, pw - size - 12);
+      G.h("Registered biomes");
+      for (const b of LAND) G.row(css(shadeC(b.col, pal.dim)), b.name, int(b.heat) + " · " + int(b.hum));
+      G.gap(4);
+      const [t0, t1_] = span(info.heat), [u0, u1] = span(info.hum);
+      G.kv("Heat here", int(t0) + " to " + int(t1_)); G.kv("Humidity here", int(u0) + " to " + int(u1));
+      F.y = Math.max(F.y + size + 24, G.y + 4);
+      const list = biomesHere();
+      F.p("In this chunk: " + (list.length ? list.map(([b, n]) => BIOMES[b].name + " (" + n + ")").join(", ") : "no surface") + ". The pink dots are its columns; each white dot is a biome's point.", { size: 11.5 });
+      F.p(inside ? "Inside: the stone is coloured by the biome each node would get. At height 3 and below, every biome hands over to its shore biome." : "The strip under the slice shows the biome of each column, taken at its highest surface.", { color: pal.muted, size: 11 });
+    } else if (s === ST.DRESS) {
+      const list = biomesHere().slice(0, 3);
+      for (const [bi, n] of list) {
+        const b = BIOMES[bi];
+        F.h(b.name + " · " + plural(n, "column"));
+        F.row(css(nodeC(b.top)), "Top: " + NODE_NAMES[b.top].toLowerCase(), b.dtop + " deep");
+        F.row(css(nodeC(b.fill)), "Filler: " + NODE_NAMES[b.fill].toLowerCase(), b.dfill + " deep ± noise");
+        F.row(css(nodeC(b.stone)), "Stone: " + NODE_NAMES[b.stone].toLowerCase(), b.wtop !== WATER ? "water top: " + NODE_NAMES[b.wtop].toLowerCase() : "");
+      }
+      F.gap(4);
+      F.kv("Kept as stone over a gap", plural(info.forced.length, "node"));
+      F.p("Only stone that lies under air or water is dressed. The scan counts the nodes it has placed, and starts again at the next open node on the way down, so ledges under an overhang get their own soil.", { size: 11.5 });
+      F.p(inside ? "Inside: the ringed nodes would have been soil, but the node below them is open." : "The game registers these lists. The biomes here are this page's own.", { color: pal.muted, size: 11 });
+    } else if (s === ST.TUNNEL) {
+      const tw = Math.floor((pw - 10) / 2), tn = V.w;
+      const ridge = (P_, col) => { raster(ctx, tn, tn, px0 + col * (tw + 10), F.y, tw, tw, i => { const xi = i % tn, yi = (i - xi) / tn; return shadeC(ramp(HEAT_R, contour(fractal3(P_, V.x0 + xi, V.yTop - yi, W.z, W))), pal.dim); }); frame(ctx, px0 + col * (tw + 10) - 0.5, F.y - 0.5, tw + 1, tw + 1, pal.line, 1); };
+      ridge(NP.cave1, 0); ridge(NP.cave2, 1);
+      T_(ctx, "Ridge of noise 1", px0 + tw / 2, F.y + tw + 9, { size: 10.5, color: pal.muted, align: "center" }); T_(ctx, "Ridge of noise 2", px0 + tw + 10 + tw / 2, F.y + tw + 9, { size: 10.5, color: pal.muted, align: "center" });
+      F.y += tw + 22;
+      F.kv("Nodes carved in this chunk", num(info.carved)); F.kv("Tunnel floors given a surface", num(info.floors));
+      F.p("Dark is where a ridge is high: a sheet, cut by this slice. A tunnel runs where both are dark at once. " + (inside ? "Inside: the ground is coloured by the product of the two." : "A slice shows a tunnel only where it passes through, as a short gap."), { color: pal.muted, size: 11 });
+    } else if (s === ST.ORE) {
+      F.h("Ores, in the order of registration");
+      for (const rec of info.ores) F.row(css(nodeC(rec.ore.node)), (rec.n + 1) + ". " + rec.ore.name, "+" + rec.n + " · " + rec.clusters.length + " clusters · " + rec.nodes + " nodes");
+      F.gap(4);
+      F.kv("Blockseed of this chunk", hex(info.bseed)); F.kv("Seed of ore n", "blockseed + n − 1");
+      F.p("Clusters: the chunk's 6,400 nodes ÷ the ore's scarcity, fewer for an ore with a height limit. A cluster that lands in air, water or soil places nothing.", { size: 11.5 });
+      F.p(P.mod ? "The mod's ore took place 1. Coal, iron and gold each moved one place down the list, so each now draws from another seed and lies somewhere else." : "A chunk's ores stay inside the chunk: clusters never cross its border.", { color: P.mod ? pal.warn : pal.muted, size: 11 });
+      if (inside) F.p("Inside: every cluster is framed, dashed where it placed nothing.", { color: pal.muted, size: 11 });
+    } else if (s === ST.DECO) {
+      F.h("Decorations, in the order of registration");
+      for (const rec of info.decos) {
+        F.row(css(nodeC(rec.deco.schem ? SCHEM_NODE[SCHEM[rec.deco.schem][0].replace(/\./g, "")[0]] : rec.deco.node)), (rec.n + 1) + ". " + rec.deco.name + " (" + rec.deco.where + ")", rec.placed + " of " + rec.tries.length);
+      }
+      F.gap(3);
+      F.p("Right: placed, of the tries made. A try fails on the wrong biome, the wrong ground, or a column without ground.", { color: pal.muted, size: 11 });
+      F.p(P.mod ? "The mod's mushroom took place 1, so every other decoration draws from another seed: the same forest, with every tree somewhere else." : "The density noise of the grass tufts gets no world seed, so its pattern is the same in every world.", { color: P.mod ? pal.warn : pal.ink, size: 11.5 });
+      if (inside) F.p("Inside: the pink line is the heightmap, taken before the tunnels were carved. A red cross is a try that failed on its ground (those that failed on the biome are not drawn).", { color: pal.muted, size: 11 });
+    } else if (s === ST.BORDER) {
+      F.h("The buffer of one mapchunk");
+      F.kv("Buffer", "7 × 7 mapblocks, 112 nodes"); F.kv("Mapchunk", "5 × 5 mapblocks, 80 nodes"); F.kv("Written outside the chunk", plural(D.layers + D.deco, "node"));
+      F.kv("· by the two extra layers", num(D.layers)); F.kv("· by decorations", num(D.deco));
+      F.gap(3);
+      F.p("Hatched nodes are still unset. Terrain, biomes, tunnels and ores keep to the chunk. Decorations are placed on columns of the chunk, but a schematic is copied wherever it reaches inside the buffer.", { size: 11.5 });
+      F.p(D.deco ? "The ringed nodes are parts of decorations that lie outside the chunk." : "In this slice no decoration reaches past the chunk: move the slice or change the seed to see one.", { color: D.deco ? pal.muted : pal.warn, size: 11 });
+      if (inside) { F.gap(2); for (let p = 1; p <= 5; p++) F.row(css(shadeC(PASS_COL[p], pal.dim)), "Written last by: " + PASS_NAMES[p].toLowerCase()); }
+    } else if (s === ST.NEIGH) {
+      const nb = D.nb, edge = D.side > 0 ? info.x1 : info.x0, hA = colOf(edge).surf, hB = nb.cols[D.side > 0 ? 0 : CS - 1].surf;
+      let kept = 0, over = 0; for (let i = 0; i < st.kept.length; i++) { if (st.kept[i] === 1) kept++; else if (st.kept[i] === 2) over++; }
+      F.h("The neighbour to the " + (D.side > 0 ? "right" : "left"));
+      F.kv("Already set in its chunk", plural(nb.found, "node"));
+      F.kv(P.fill ? "Kept" : "Overwritten by its terrain", P.fill ? num(kept) : num(over), P.fill ? pal.ok : pal.warn);
+      F.kv("It wrote into the first chunk", plural(D.back, "node"), D.back ? pal.amber : null);
+      F.kv("Ground at the border", int(hA) + " | " + int(hB));
+      F.gap(3);
+      F.p(nb.found ? (P.fill ? "Green rings: nodes that the first chunk wrote before the neighbour existed. Its terrain left them alone, and its other passes went on around them." : "With the rule switched off, the neighbour's terrain wrote over the red-ringed nodes: what the first chunk put there is cut off at the chunk's edge.") : D.back ? "Nothing from the first chunk had crossed this border in this slice. The neighbour's own plants crossed the other way." : "In this slice nothing crossed this border in either direction. Move the slice or change the seed to see a tree cross.", { size: 11.5, color: nb.found || D.back ? pal.ink : pal.warn });
+      if (D.back) F.p("Amber rings: parts of the neighbour's decorations inside the first chunk. A schematic is copied only into air and unset nodes, so it can't damage what is there.", { size: 11.5 });
+      F.p("Heights, biomes and tunnels come from noise alone and continue across the line. Ores and plants come from each chunk's own blockseed. Because the buffers overlap, two neighbours must never be generated at the same time.", { color: pal.muted, size: 11 });
+      if (inside) F.p("Inside: blue nodes were written last by the first chunk, orange ones by its neighbour.", { color: pal.muted, size: 11 });
+    }
+    return narrow ? F.y + 6 : Math.max(my + ms + 22, F.y + 4);
+  };
+  canvas.width = width; canvas.height = narrow ? 1100 : 388;
+  const height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 260, 1100)); run(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, genMs, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: the finished chunk of one seed.
+function drawMini(canvas, P) {
+  const pal = palette(), D = derive({ ...P, step: ST.DECO }), V = VIEW_CHUNK, size = 150;
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  hatch(ctx, pal, 0, 0, size, size);
+  raster(ctx, V.w, V.h, 0, 0, size, size, i => {
+    const xi = i % V.w, c = getNode(D.st, V.x0 + xi, V.yTop - (i - xi) / V.w);
+    return c === IGNORE ? -1 : c === AIR ? pal.sky : shadeC(NODE_COL[c], pal.dim);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and what is the code's and what is this page's.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, pal = palette(), inside = state.inside;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Sw = (colour, text) => lg.append(legendItem(ctx => { ctx.fillStyle = typeof colour === "number" ? css(colour) : colour; ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.line, 1); }, text));
+  const Grad = (stops, text) => lg.append(legendItem(ctx => { for (let q = 0; q < 14; q++) { ctx.fillStyle = css(ramp(stops, q / 13)); ctx.fillRect(2 + q, 2, 1.2, 14); } frame(ctx, 2.5, 2.5, 13, 13, pal.line, 1); }, text));
+  const Line = (colour, text, dash, w) => lg.append(legendItem(ctx => seg(ctx, 2, 9, 16, 9, colour, w || 2, dash), text));
+  const Hatch = text => lg.append(legendItem(ctx => { hatch(ctx, pal, 2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.line, 1); }, text));
+  const Ring = (colour, text) => lg.append(legendItem(ctx => { box(ctx, 2, 2, 14, 14, css(NODE_COL[LEAVES])); frame(ctx, 5, 5, 8, 8, colour, 1.6); }, text));
+  const nodeC = c => (c === AIR ? pal.sky : NODE_COL[c]);
+  if (s <= ST.OCT) {
+    Grad(NOISE_R, "Noise, −1 to 1"); Line(MAP.chunk, "The mapchunk"); Line(MAP.chunk, "The slice", [4, 3], 1.2);
+    if (s === ST.LATTICE || inside) Line(MAP.soft, "Grid of the first octave", null, 1);
+    if (s === ST.LATTICE) lg.append(legendItem(ctx => disc(ctx, 9, 9, 4.5, css(ramp(NOISE_R, 0.8)), MAP.ink, 1.3), "Value at a grid point"));
+  } else if (s === ST.CAVERN) {
+    Sw(pal.sky, "Air and tunnels"); Sw(NODE_COL[STONE], "Stone"); Sw(NODE_COL[WATER], "Water"); Sw(0xf0c98a, "Cavern"); Line(MAP.other, "Cavern limit", [6, 4], 1.5); Line(MAP.other, "Full strength", [2, 4], 1); Line(MAP.soft, "Mapchunk borders", [2, 3], 1);
+    if (inside) Grad(HEAT_R, "|noise| × strength");
+  } else {
+    for (const c of D.present) { if (c === IGNORE) Hatch("Not set yet"); else Sw(nodeC(c), NODE_NAMES[c]); }
+    Line(MAP.chunk, s === ST.NEIGH ? "First chunk" : "The mapchunk");
+    if (s === ST.MOUNT || s === ST.RIVER) Sw(0xb2b4bb, "Stone of a mountain");
+    if (s === ST.HEIGHT && inside) { Line(MAP.chunk, "Base height", null, 1.6); Line("#b9770e", "Alternative height", null, 1.6); }
+    if (s === ST.MOUNT && inside) Grad(NOISE_R, "Test: below 0 … above");
+    if (s === ST.RIVER && inside) { Sw(mixC(NODE_COL[STONE], 0xf5d21f, 0.35), "Column near zero"); Sw(mixC(pal.sky, 0xc2187f, 0.55), "Node of the channel"); }
+    if (s === ST.CLIMATE) for (const b of LAND) Sw(b.col, b.name);
+    if (s === ST.DRESS && inside) Ring(MAP.other, "Kept as stone");
+    if (s === ST.TUNNEL && inside) Grad(HEAT_R, "Product, 0 to 0.09");
+    if (s === ST.ORE && inside) Ring(MAP.ink, "Cluster");
+    if (s === ST.DECO && inside) { Line(MAP.other, "Heightmap", null, 1.5); Line("#c0392b", "Failed try", null, 1.6); }
+    if (s === ST.BORDER && !inside) Ring(MAP.other, "Decoration outside the chunk");
+    if (s === ST.BORDER && inside) for (let p = 1; p <= 5; p++) Sw(PASS_COL[p], "Pass: " + PASS_NAMES[p].toLowerCase());
+    if (s === ST.NEIGH) { Line("#b9770e", "The neighbour"); Line("#b9770e", "Its buffer", [5, 4], 1.2); Ring(state.fill ? "#2f8f4e" : "#c0392b", state.fill ? "Kept from the first chunk" : "Overwritten"); if (inside) { Sw(mixC(NODE_COL[STONE], 0x1d5fa6, 0.42), "Written by the first"); Sw(mixC(NODE_COL[STONE], 0xe08a1e, 0.42), "Written by the neighbour"); } }
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "What is the code's, what is this page's"));
+  p(["The code's: a value from −1 to 1 at each grid point, from a hash of the point and a seed, and a blend between the points that is smooth by default in 2D. This page's: the hash, and the spread, a quarter of the game's 600 nodes.",
+    "The code's: the spacing halved and the weight multiplied by the persistence for each octave, the seed plus the octave's number, and five octaves for this noise. This page's: the fixed persistence of 0.6 in this picture, where v7 takes it from another noise.",
+    "The code's: the two height noises, the rule that the higher alternative wins, the mix, the persistence from a slow noise, stone up to the height and water up to level 1. This page's: spreads and scales divided by 4.",
+    "The code's: the test, the noise's offset of −0.6, the zero level of 0 and all noise parameters. This page's: the spreads and the mountain height divided by 4, and showing mountains as a step of their own.",
+    "The code's: the width of 0.2, the 2D test, the formula with its 17, 2.5, 7 and 0.6, and water up to the water level. This page's: the spreads divided by 4, which makes the channel narrow for its depth.",
+    "The code's: heat and humidity around 50 ± 50 with blend noises of ± 1.5 over 8 nodes, and the nearest point among the biomes whose height range holds the node. This page's: the seven biomes, their points and their shores.",
+    "The code's: the scan from the top down, top and filler nodes counted from each open node, the filler depth plus a noise, the biome's stone, the water top, and stone over a gap. This page's: the biomes' nodes and depths.",
+    "The code's: the two noises with their spreads of 61 and 67, the ridge, the product against 0.09, only ground carved, one more layer carved below, and the surface on the floor of an open tunnel. This page's: nothing but the hash.",
+    "The code's: |noise| times the smaller of 1 and (limit − height) ÷ taper, against 0.7, after the tunnels. This page's: the limit, the taper and the spreads divided by 4, and the view as a plain function without biomes.",
+    "The code's: the blockseed as a hash of the buffer's lower corner and the world seed, one more for each ore in the list, clusters as size ÷ scarcity, random corners, a chance for each node, and the list of nodes that may be replaced. This page's: the ores, squares for cubes, and the mod.",
+    "The code's: the seed (blockseed + place + 53), the squares, tries as size × fill ratio or noise with a chance below one, a random column, the heightmap, the checks of biome and ground, columns for simple decorations and copies into air for schematics. This page's: the decorations and trees, stretches of columns for squares, and the mod.",
+    "The code's: one mapblock more on every side, terrain one layer above and below, schematics copied wherever they reach inside the buffer. This page's: the rings and the colours of the passes.",
+    "The code's: the neighbour loads what exists, and its terrain skips every node that is set. This page's: the choice of the side where more crossed, and the switch that lets the neighbour overwrite, which the engine doesn't have."][s]);
+  box_.append(el("h3", "Inside"));
+  p(inside ? ["The value of each grid point is written beside it.", "The grid of the first octave and of the last one added are drawn, and the panel shows how the seeds are formed.", "The base and the alternative height are drawn over the slice.",
+    "Every node above the ground is coloured by the value of the mountain test.", "Columns near the zero of the river noise are tinted, and the nodes of the channel are marked.", "The stone is coloured by the biome that each node would get, which shows the shore biomes below height 4.",
+    "Rings mark nodes that stay stone because the node below them is open.", "The ground is coloured by the product of the two ridges; above 0.09 it is carved.", "The ground is coloured by the cavern noise times its strength at that depth.",
+    "Every cluster is framed, dashed where it placed nothing.", "The heightmap is drawn as a line, and tries that failed on their ground are marked with a cross.", "Nodes are coloured by the pass that wrote them last, with the grid of mapblocks.",
+    "Nodes are tinted by the chunk that wrote them last."][s]
+    : "Tick “Show the inside” for the field, the list or the bookkeeping behind this step.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce chunks)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.z = Math.round(numq("z", -32, 47));
+  state.oct = Math.round(numq("oct", 1, 5));
+  state.ease = flag("ease"); state.mod = flag("mod"); state.fill = flag("fill"); state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, z: state.z, oct: state.oct, ease: state.ease ? 1 : 0, mod: state.mod ? 1 : 0, fill: state.fill ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Each grid point gets a random value from its position and a seed, and the values are blended between.",
+  "Finer and weaker copies of the noise are added, each with its own seed.",
+  "Two height noises and a mix give each column a height: stone below, water up to level 1.",
+  "A node is stone where a 3D noise beats its height, so rock can hang over air.",
+  "Where a 2D noise is near zero, a channel is cut down to below the water level.",
+  "Each column takes the biome whose point is nearest to its heat and humidity.",
+  "From the top down, stone under air or water becomes the biome's top and filler nodes.",
+  "The ground is carved where the ridges of two 3D noises are both high.",
+  "A noise times a strength that grows below a limit opens caverns deep down.",
+  "Each ore draws its clusters from the chunk's seed plus its place in the list.",
+  "Each square gets tries by its density; a try needs the right ground and biome.",
+  "The buffer has 16 more nodes on every side, and a tree may reach into them.",
+  "The neighbour's terrain skips every node that is already set.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["ease", "inside"], ["oct", "inside"], ["z", "inside"], ["z", "inside"], ["z", "inside"], ["inside", "z"], ["inside", "z"], ["inside", "z"], ["inside", "z"],
+  ["mod", "inside"], ["mod", "inside"], ["inside", "z"], ["fill", "inside"]];
+const CREDIT = ["Luanti 5.18.1, src/mapgen", "(shrunk; biomes, ores and plants of this page's own)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, gallerySeed = "";
+function drawGallery() {
+  const box_ = $("gallery"), tag = [state.seed, state.z, state.ease, state.mod, themeName()].join("|");
+  if (tag === gallerySeed) return;
+  gallerySeed = tag;
+  box_.textContent = "";
+  const todo = [];
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas"); cv.width = cv.height = 150;
+    todo.push(() => drawMini(cv, { ...state, seed }));
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+  // One chunk at a time, so the page stays responsive while the twelve are generated.
+  const next = () => { if (tag !== gallerySeed || !todo.length) return; todo.shift()(); galleryTimer = setTimeout(next, 10); };
+  next();
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms, genMs } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title, text] = STEPS[s], info = D.info;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const slice = "A slice through one mapchunk of 80 by 80 nodes, seen from the side";
+  const names = info ? [...new Set([...info.bmap].filter(b => b >= 0).map(b => BIOMES[b].name))].join(" and ") || "no biome" : "";
+  const what = [
+    "A map from above, 672 nodes across, of one octave of value noise: a grid of points 150 nodes apart, each with a random value, blended " + (state.ease ? "along a smooth curve" : "along straight lines") + ", with the mapchunk and the slice marked, and a chart of one row of the grid",
+    "A map from above of the first " + state.oct + " of 5 octaves of the base height noise added up, with a small map of each octave and a chart of the sum along the slice",
+    info ? slice + ": stone up to a height between " + int(span(info.cols.map(c => c.surf))[0]) + " and " + int(span(info.cols.map(c => c.surf))[1]) + ", water up to level 1, a small map from above and a chart of the two height noises" : "",
+    info ? slice + ", with " + plural(info.mountN, "node") + " of mountain added above the heights, " + info.hangN + " of them hanging over air" : "",
+    info ? slice + ", with a river channel of " + plural(info.riverN, "node") + " cut where the river noise is near zero, and a chart of that noise across the chunk" : "",
+    info ? slice + " with a strip showing the biome of each column (" + names + "), and a diagram of heat and humidity divided between seven biomes" : "",
+    info ? slice + " with the stone dressed by its biome (" + names + "): top nodes, filler and the biome's stone, and " + plural(info.forced.length, "node") + " kept as stone over a gap" : "",
+    info ? slice + " with " + plural(info.carved, "node") + " carved into tunnels, and two small maps of the ridges of the two cave noises" : "",
+    D.wide ? "A side view of 4 by 4 mapchunks, one pixel for each node: the surface at the top, tunnels at every depth and caverns that open below the limit of " + int(CAVERN_LIMIT) + ", with a chart of the cavern noise's strength by depth" : "",
+    info ? slice + " with " + info.ores.map(r => plural(r.nodes, "node") + " of " + r.ore.name.toLowerCase()).join(", ") + ", and the list of ores with their seeds" : "",
+    info ? slice + " with decorations: " + (info.decos.filter(r => r.placed).map(r => r.placed + " × " + r.deco.name.toLowerCase()).join(", ") || "none placed") + ", and the list of decorations with their tries" : "",
+    info ? "The whole buffer of 112 by 112 nodes around the mapchunk, with the border of 16 unset nodes on every side, the two extra layers of terrain, and " + plural(D.deco, "node") + " of decorations outside the chunk" : "",
+    info && D.nb ? "The border between the first mapchunk and its neighbour to the " + (D.side > 0 ? "right" : "left") + ": " + plural(D.nb.found, "node") + " from the first chunk " + (state.fill ? "kept" : "overwritten") + " by the neighbour, and the ground continuing across the line" : "",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => a <= state.hi && b >= state.lo;
+  $("octLabel").hidden = state.embed && !any(ST.OCT, ST.OCT);
+  $("modLabel").hidden = state.embed && !any(ST.ORE, ST.NEIGH);
+  $("fillLabel").hidden = state.embed && !any(ST.NEIGH, ST.NEIGH);
+  $("seed").value = state.seed;
+  $("z").value = state.z; $("zOut").textContent = int(state.z);
+  $("oct").value = state.oct; $("octOut").textContent = state.oct + " of 5";
+  $("ease").checked = state.ease; $("mod").checked = state.mod; $("fill").checked = state.fill; $("inside").checked = state.inside;
+  $("oct").disabled = s !== ST.OCT; $("mod").disabled = s < ST.ORE; $("fill").disabled = s !== ST.NEIGH;
+  $("budget").textContent = s <= ST.OCT ? "672 × 672 nodes from above · the first of v7's noises" : s === ST.CAVERN ? "320 × 320 nodes from the side · 4 × 4 mapchunks"
+    : "Mapchunk of 80 × 80 nodes, from −32 to 47 · slice " + int(state.z) + " · blockseed " + hex(info.bseed);
+  const f = v => (v < 10 ? v.toFixed(1) : Math.round(v));
+  $("summary").textContent = (genMs > 2 ? "generated in " + f(genMs) + " ms · " : "") + "drawn in " + f(ms) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["alder", "basalt", "cairn", "delta", "esker", "fjord", "gorge", "heath", "isle", "juniper", "karst", "lantern", "moraine", "nook", "oxbow", "plateau", "quarry", "ridge", "scree", "tarn"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("z").addEventListener("input", e => { state.z = parseInt(e.target.value, 10); update(); });
+  $("oct").addEventListener("input", e => { state.oct = parseInt(e.target.value, 10); update(); });
+  for (const id of ["ease", "mod", "fill", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this chunk"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

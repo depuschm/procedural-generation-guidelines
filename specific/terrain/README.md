@@ -35,6 +35,14 @@ Side-view worlds are often built as a stack of layers. A [Starbound](../../examp
 
 Large or infinite worlds are generated in chunks, such as Minecraft's columns of 16×16 blocks. A function of world position gives the same value on both sides of a chunk border, so seams appear only where something is local to a chunk: noise sampled in chunk coordinates, a pass that reads or writes across the border, or meshes of neighbouring chunks built at different levels of detail ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation), [Lengyel, Transvoxel](https://transvoxel.org/)).
 
+What one chunk writes into its neighbours needs a rule too. Luanti generates each mapchunk with a border of one mapblock around it, so that trees and caves can reach across, and fills only the nodes that are still unset, so that what a neighbour wrote survives ([Luanti 5.18.1, mapgen.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen.cpp)):
+
+<div class="demo" data-demo="luanti-mapchunk" data-step="13" data-steps="11-13" markdown>
+
+[Interactive demo: a mapchunk and its neighbour, as in Luanti, steps 11 to 13](../../demos/luanti-mapchunk.html#step=13&steps=11-13)
+
+</div>
+
 Real landscapes are shaped by water. Particle-based hydraulic erosion drops many droplets on a heightmap; each slides downhill, exchanges sediment with the ground and slowly evaporates. Nick McDonald's implementation needs about 200,000 particles for a good result, which took 10 to 20 seconds. Because each droplet's path depends on the terrain around it, erosion is an explicit pass, not something a point function can compute ([McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/)).
 
 Rivers can also come from rainfall without moving any ground. Mapgen4 builds a tree of rivers on its triangle mesh, from each river's mouth at the coast uphill to its springs, then lets the rain on each triangle flow down the tree to the coast, adding up on the way; two rivers can join, but one never splits ([Patel, Mapgen4: river representation](https://simblob.blogspot.com/2018/10/mapgen4-river-representation.html)).

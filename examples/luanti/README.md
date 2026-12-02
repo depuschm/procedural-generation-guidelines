@@ -35,6 +35,12 @@ A note on evidence: this page reads the code at the tag 5.18.1, released on 1 De
 
 The steps below follow the code at 5.18.1, in the order the engine runs them. The first table runs once for a world; the second runs for each mapchunk and is shared by v5, v7, valleys, carpathian, flat and fractal; the third shows how each mapgen shapes its terrain.
 
+<div class="demo" data-demo="luanti-mapchunk" data-step="4" data-steps="1-13" markdown>
+
+[Interactive demo: one mapchunk, from noise to decorations, steps 1 to 13](../../demos/luanti-mapchunk.html#step=4&steps=1-13)
+
+</div>
+
 ### Once per world
 
 | Step | What happens | Technique | Evidence | Source |
