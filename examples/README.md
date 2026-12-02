@@ -58,6 +58,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 ### Sandbox and survival
 
 - [Minecraft](minecraft/README.md) (sandbox, survival): infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed from 2009 to today.
+- [Luanti](luanti/README.md) (voxel game engine, sandbox): the open-source engine formerly called Minetest, with eight map generators that share one pipeline for chunks of 80 nodes, biomes as points in heat and humidity, caves, ores, dungeons and decorations registered as data by each game.
 - [Terraria](terraria/README.md) (action-adventure, sandbox): a finite side-view world built by a long, ordered list of generation passes.
 - [Starbound](starbound/README.md) (action-adventure, sandbox): a universe of wrapping side-view planets addressed by coordinates, caves from noise with one job each, hand-made dungeon parts and quests planned backwards from a goal.
 - [No Man's Sky](no-mans-sky/README.md) (action-adventure, survival): a universe from one seed, with planets generated on demand from noise and voxels, and how updates regenerated it.
@@ -78,6 +79,8 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Into the Breach](into-the-breach/README.md) (turn-based strategy): hand-made 8 × 8 maps with random forests, sand and mission buildings, missions, objectives and enemy species generated for each island under limits, enemy counts from fixed formulas, and every attack shown in advance so that each turn is a puzzle.
 - [Wildermyth](wildermyth/README.md) (tactical role-playing): an overland map of Voronoi tiles, heroes generated with personalities and relationships, story events drawn from a library and cast from the heroes by their traits, heroes who age, change and are scarred, and a legacy that carries them between campaigns.
 - [Screeps](screeps/README.md) (MMO real-time strategy, programming): rooms of 50 × 50 tiles from an open-source generator that copies exits from the neighbours, grows walls with a cellular automaton, checks the open ground with a flood fill and places sources, a controller and a mineral; and a persistent world that grows by sectors.
+- [Freeciv](freeciv/README.md) (turn-based strategy, 4X): the open-source game in the style of Civilization, with six map generators behind one set of settings, land shares set by ranking the heights, islands grown one at a time for fair starts, and start positions scored by what a city could produce.
+- [Mindustry](mindustry/README.md) (tower defense, real-time strategy): an open-source factory game whose planets are subdivided icosahedra, with one noise field for the globe and every sector, sectors made playable by rooms, paths and a flood fill, and enemy bases and waves set by a sector's threat.
 
 ### Action-adventure
 

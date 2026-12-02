@@ -35,6 +35,10 @@ flowchart LR
     g_oolite["Oolite<br/>2004"]
     g_elite_dangerous["Elite Dangerous<br/>2014"]
   end
+  subgraph f_civilization ["Civilization's family"]
+    g_civilization["Civilization<br/>1991"]
+    g_freeciv["Freeciv<br/>1996"]
+  end
   subgraph f_transport_tycoon_deluxe ["Transport Tycoon Deluxe's family"]
     g_transport_tycoon_deluxe["Transport Tycoon Deluxe<br/>1995"]
     g_openttd["OpenTTD<br/>2004"]
@@ -75,6 +79,7 @@ flowchart LR
   end
   subgraph f_minecraft ["Minecraft's family"]
     g_minecraft["Minecraft<br/>2009"]
+    g_luanti["Luanti (Minetest)<br/>2010"]
     g_deep_rock_galactic["Deep Rock Galactic<br/>2018"]
   end
   subgraph f_cataclysm ["Cataclysm's family"]
@@ -120,6 +125,7 @@ flowchart LR
   g_elite -->|sequel| g_frontier_elite_2
   g_frontier_elite_2 -->|sequel| g_frontier_first_encounters
   g_angband -->|influence| g_diablo
+  g_civilization -->|clone| g_freeciv
   g_nethack -->|influence| g_linley_crawl
   g_diablo -->|sequel| g_diablo_2
   g_ultima_online -->|influence| g_star_wars_galaxies
@@ -129,6 +135,7 @@ flowchart LR
   g_diablo -->|influence| g_borderlands
   g_rogue -->|rewrite| g_brogue
   g_left_4_dead -->|sequel| g_left_4_dead_2
+  g_minecraft -->|influence| g_luanti
   g_angband -->|version| g_angband_3_3
   g_borderlands -->|sequel| g_borderlands_2
   g_spelunky -->|influence| g_ftl
@@ -163,7 +170,7 @@ flowchart LR
   g_path_of_exile -->|sequel| g_path_of_exile_2
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_freeciv,g_luanti page
 ```
 
 <!-- /lineage-tree -->
@@ -176,13 +183,14 @@ flowchart LR
 | --- | --- | --- | --- |
 | Rogue's family | 14 | 1980 to 2020 | [Rogue's descendants](rogue/README.md#rogues-descendants) |
 | Elite's family | 5 | 1984 to 2014 | [Elite's family](elite/README.md#elites-family) |
+| Civilization's family | 2 | 1991 to 1996 | [Family](freeciv/README.md#family) |
 | Transport Tycoon Deluxe's family | 2 | 1995 to 2004 | [Family](openttd/README.md#family) |
 | Diablo's family | 8 | 1996 to 2025 | [Diablo's family](diablo/README.md#diablos-family) |
 | Ultima Online's family | 2 | 1997 to 2003 | [Family](ultima-online/README.md#family) |
 | Dwarf Fortress's family | 2 | 2006 to 2013 | [Dwarf Fortress's family](dwarf-fortress/README.md#dwarf-fortresss-family) |
 | Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |
 | Spelunky's family | 8 | 2008 to 2024 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
-| Minecraft's family | 2 | 2009 to 2018 | [Minecraft's family](minecraft/README.md#minecrafts-family) |
+| Minecraft's family | 3 | 2009 to 2018 | [Family](luanti/README.md#family) |
 | Cataclysm's family | 3 | 2010 to 2020 | [Family](cataclysm-dda/README.md#family) |
 | Cube World's family | 2 | 2013 to 2018 | [Family](veloren/README.md#family) |
 | Risk of Rain's family | 3 | 2013 to 2023 | [Family](risk-of-rain-2/README.md#family) |

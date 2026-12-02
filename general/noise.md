@@ -106,6 +106,7 @@ Ridged noise has its crests where the underlying noise crosses zero, so it forms
 | [Starbound](../examples/starbound/README.md) | Cave noise wraps around the planet: the 2D noise is sampled around a circle whose circumference is the world's width, so the caves join without a seam (Developer, 2014) | [Chucklefish, October 27th – Caves](https://playstarbound.com/october-27th-caves/) |
 | [OpenTTD](../examples/openttd/README.md) | Calls its generator TerraGenesis Perlin, but sums octaves of value noise: random values on a lattice, interpolated, drawn from the game's seeded stream | [OpenTTD 15.3, tgp.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tgp.cpp) |
 | [Cataclysm: Dark Days Ahead](../examples/cataclysm-dda/README.md) | Places forests, lakes and the ocean where octaves of simplex noise, sampled at absolute tile positions with the world's seed, pass a threshold, so neighbouring overmaps agree | [Cataclysm: DDA 0.I-1, overmap_noise.cpp](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap_noise.cpp) |
+| [Luanti](../examples/luanti/README.md) | Sums octaves of value noise, which its documentation called Perlin noise until version 5.12 | [Luanti 5.18.1, noise.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/noise.cpp), [Luanti, pull request #15858](https://github.com/luanti-org/luanti/pull/15858) |
 
 ## Tutorials and further reading
 

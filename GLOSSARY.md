@@ -6,6 +6,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 
 | Abbreviation | Meaning | See |
 | --- | --- | --- |
+| 4X | Explore, expand, exploit, exterminate: strategy games in which players build an empire, such as Civilization | [Freeciv](examples/freeciv/README.md), [Mindustry](examples/mindustry/README.md) |
 | ADR | Architecture decision record: a short document that records one significant decision with its context and consequences | [Decisions](docs/decisions/README.md) |
 | AES | Audio Engineering Society: the professional society of audio engineers, which holds conferences and publishes standards | [Sound and music](specific/sound-and-music/README.md) |
 | AIIDE | Artificial Intelligence and Interactive Digital Entertainment: the yearly AAAI conference on AI in games, where much PCG research appears | [Search-based and evolutionary](general/search-based.md) |
@@ -69,6 +70,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | PRNG | Pseudo-random number generator: an algorithm that produces a repeatable sequence of random-looking numbers from a seed | [Randomness and seeds](general/randomness.md) |
 | RNG | Random number generator | [Randomness and seeds](general/randomness.md) |
 | RPG | Role-playing game: a game in which the player develops a character or party, often through levels, skills and equipment | [Examples](examples/README.md) |
+| RTS | Real-time strategy: strategy games in which players act at the same time instead of taking turns | [Mindustry](examples/mindustry/README.md) |
 | SGDL | Strategy Game Description Language: a language for writing the rules of strategy games so that they can be generated | [Game rules and whole games](specific/game-design/README.md) |
 | SWG | Star Wars Galaxies: Sony Online Entertainment's online role-playing game of 2003, designed by Raph Koster after Ultima Online | [Ultima Online](examples/ultima-online/README.md) |
 | SIGGRAPH | The yearly ACM conference on computer graphics and interactive techniques | [Noise](general/noise.md) |

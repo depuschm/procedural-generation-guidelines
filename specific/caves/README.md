@@ -108,6 +108,7 @@ Deep Rock Galactic builds its caves from hand-made room templates instead: each 
 | [Delver](../../examples/delver/README.md) | Digs cave rooms with a random walk, raises and sinks the floor with the distance from the walls, and in 60% of them runs a second walk that turns the rock it crosses into lava or a deeper drop | [Delver Engine, CaveRoom.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/CaveRoom.java) |
 | [Veloren](../../examples/veloren/README.md) | Builds caves as a network of curved tunnels on five levels, between nodes at hashed positions in large cells, and chooses a cave biome for each part by humidity, temperature, depth and minerals | [Veloren 0.18.0, layer/cave.rs](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/world/src/layer/cave.rs) |
 | [Screeps](../../examples/screeps/README.md) | Checks every new room with a flood fill over its open cells, builds it again when they aren't all connected, and switches to another terrain type after 100 failures | [Screeps backend, map.js](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cli/map.js) |
+| [Luanti](../../examples/luanti/README.md) | Carves tunnels where the ridges of two 3D noises meet, fades in large caverns with depth, and adds random-walk caves that reach into neighbouring chunks | [Luanti 5.18.1, cavegen.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/cavegen.cpp) |
 
 ## Tutorials and further reading
 

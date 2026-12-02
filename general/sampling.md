@@ -121,6 +121,7 @@ Factorio places its ore patches region by region with spot noise: candidate poin
 | [FTL](../examples/ftl/README.md) | A sector's beacons lie on a grid of 6 × 4 cells, each with an 80% chance of a beacon at a random spot inside it, linked to their neighbours within a set distance (Wiki) | [FTL Wiki, Sectors](https://ftl.fandom.com/wiki/Sectors) |
 | [Factorio](../examples/factorio/README.md) | Places ore patches and enemy nests with spot noise: the map is cut into square regions, candidate points come from the seed, and points are taken in order of favourability until the region's target amount is reached | [TOGoS, Friday Facts #258](https://factorio.com/blog/post/fff-258), [noise-functions.lua](https://github.com/wube/factorio-data/blob/master/core/prototypes/noise-functions.lua) |
 | [Wildermyth](../examples/wildermyth/README.md) | Builds the overland map's tiles from Poisson-disc points and their Voronoi cells, pushing short borders outwards, and takes each tile's elevation from fractal noise | [Worldwalker, Making Discrete Overland Tiles](http://yonderinglands.blogspot.com/2018/01/making-discrete-overland-tiles.html) |
+| [Mindustry](../examples/mindustry/README.md) | Divides each planet into the cells of a subdivided icosahedron, 10 × 3ⁿ + 2 cells of which 12 are pentagons: 272 sectors on Serpulo and 92 on Erekir | [Mindustry v160.8, PlanetGrid.java](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/graphics/g3d/PlanetGrid.java) |
 
 ## Tutorials and further reading
 

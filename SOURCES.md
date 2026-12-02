@@ -25,7 +25,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 9 | [Ken Perlin, An Image Synthesizer (SIGGRAPH 1985)](https://doi.org/10.1145/325165.325247) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 9 | [Ken Perlin, Improved Noise reference implementation](https://mrl.cs.nyu.edu/~perlin/noise/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 9 | [Ken Perlin, Improving Noise (SIGGRAPH 2002)](https://mrl.cs.nyu.edu/~perlin/paper445.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
-| 9 | [Kniberg, Reinventing Minecraft world generation (Jfokus 2022, video)](https://www.youtube.com/watch?v=ob3VwY4JyzE) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/showcase](general/showcase.md) | 2026-11-29 |
+| 9 | [Kniberg, Reinventing Minecraft world generation (Jfokus 2022, video)](https://www.youtube.com/watch?v=ob3VwY4JyzE) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/showcase](general/showcase.md) | 2026-11-29 |
 | 9 | [Lorensen and Cline, Marching Cubes: A High Resolution 3D Surface Construction Algorithm (SIGGRAPH 1987)](https://doi.org/10.1145/37402.37422) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 9 | [Maxim Gumin, WaveFunctionCollapse (GitHub)](https://github.com/mxgmn/WaveFunctionCollapse) | [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 9 | [Mouret and Clune, Illuminating search spaces by mapping elites (MAP-Elites, arXiv 2015)](https://arxiv.org/abs/1504.04909) | [general/search-based](general/search-based.md) | 2026-11-28 |
@@ -39,7 +39,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1137 sources.
+1188 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -71,9 +71,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Earendel and Genhis, Friday Facts #390 – Noise expressions 2.0](https://factorio.com/blog/post/fff-390) | [examples/factorio](examples/factorio/README.md), [general/density-functions](general/density-functions.md) | 2026-12-01 |
 | 8 | [Earendel, Friday Facts #401 – New terrain, new planet](https://factorio.com/blog/post/fff-401) | [examples/factorio](examples/factorio/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 8 | [Emergent Economies for Role Playing Games](https://ianparberry.com/pubs/econ.pdf) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 8 | [Freeciv map generator at release 3.2.7 (GitHub)](https://github.com/freeciv/freeciv/tree/R3_2_7/server/generator) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 8 | [Garland and Heckbert, Surface Simplification Using Quadric Error Metrics (SIGGRAPH 1997)](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 8 | [Geiss, Generating Complex Procedural Terrains Using the GPU (GPU Gems 3, chapter 1)](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
-| 8 | [Ghost Ship Games, Below Decks at Ghost Ship: Cave generation in Deep Rock Galactic (Steam, 6 September 2024)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/4593196713081471259) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/minecraft](examples/minecraft/README.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
+| 8 | [Ghost Ship Games, Below Decks at Ghost Ship: Cave generation in Deep Rock Galactic (Steam, 6 September 2024)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/4593196713081471259) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 8 | [Gravina, Khalifa, Liapis, Togelius and Yannakakis, Procedural Content Generation through Quality Diversity (IEEE CoG 2019)](https://arxiv.org/abs/1907.04053) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 8 | [Hecker et al., Real-time Motion Retargeting (free copy, Chalmers course page)](https://www.cse.chalmers.se/edu/year/2011/course/TDA361/Advanced%20Computer%20Graphics/027-hecker%20copy.pdf) | [examples/spore](examples/spore/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 8 | [Inigo Quilez, articles](https://iquilezles.org/articles/) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -94,10 +95,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [KdotJPG, OpenSimplex2](https://github.com/KdotJPG/OpenSimplex2) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Ken Perlin, Noise Hardware (SIGGRAPH 2002 course notes)](https://userpages.cs.umbc.edu/olano/s2002c36/ch02.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Lorensen and Cline, Marching Cubes (free copy, Jonathan Shewchuk's course site)](https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
+| 8 | [Luanti 5.18.1, doc/lua_api.md (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/doc/lua_api.md) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 8 | [Luanti 5.18.1, source tree src/mapgen (GitHub)](https://github.com/luanti-org/luanti/tree/5.18.1/src/mapgen) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 8 | [McKendrick, Continuous World Generation in No Man's Sky (GDC 2017)](https://gdcvault.com/play/1024265/Continuous-World-Generation-in-No) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 8 | [Melissa O'Neill, PCG, A Family of Better Random Number Generators](https://www.pcg-random.org/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Michael Booth, The AI Systems of Left 4 Dead (Valve, 2009, slides)](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md), [examples/rimworld](examples/rimworld/README.md), [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [general/randomness](general/randomness.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 8 | [Mikola Lysenko, Meshing in a Minecraft Game (0 FPS, 2012)](https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
+| 8 | [Mindustry v160.8, core/src/mindustry/maps (source folder, GitHub)](https://github.com/Anuken/Mindustry/tree/v160.8/core/src/mindustry/maps) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 8 | [Mindustry v160.8, core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 8 | [Mossmouth, Spelunky Classic (original freeware and source code download)](https://spelunkyworld.com/original.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 8 | [Murray, Building Worlds in No Man's Sky Using Math(s) (GDC 2017, YouTube)](https://www.youtube.com/watch?v=C9RyEiEzMiU) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/showcase](general/showcase.md) | 2026-12-01 |
 | 8 | [Murray, Building Worlds Using Math(s) (GDC Vault)](https://gdcvault.com/play/1024514/Building-Worlds-Using) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -240,6 +245,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Farbrausch, fr_public (GitHub)](https://github.com/farbrausch/fr_public) | [examples/kkrieger](examples/kkrieger/README.md), [specific/meshes](specific/meshes/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Florian Himsl, Binding of Isaac: Room Generation Explained! (video)](https://www.youtube.com/watch?v=1-HIA6-LBJc) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 7 | [FMOD Studio documentation 2.03, Authoring events](https://www.fmod.com/docs/2.03/studio/authoring-events.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 7 | [Freeciv 3.2.7, server/generator/mapgen.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c) | [examples/freeciv](examples/freeciv/README.md), [general/agents](general/agents.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 7 | [Freeciv 3.2.7, server/generator/startpos.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/startpos.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 7 | [FTL Wiki, Sectors](https://ftl.fandom.com/wiki/Sectors) | [examples/ftl](examples/ftl/README.md), [examples/spelunky](examples/spelunky/README.md), [general/sampling](general/sampling.md) | 2026-11-30 |
 | 7 | [Galin, Peytavie, Guérin and Beneš, Authoring Hierarchical Road Networks (Pacific Graphics 2011)](https://www.cs.purdue.edu/homes/bbenes/papers/Galin11CGF.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Gallotta et al., Large Language Models and Games: A Survey and Roadmap (2024)](https://arxiv.org/abs/2402.18659) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
@@ -299,6 +306,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Lengyel, The Transvoxel Algorithm for Voxel Terrain](https://transvoxel.org/) | [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Liu et al., Deep Learning for Procedural Content Generation (2020)](https://arxiv.org/abs/2010.04548) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [LocalThunk, Balatro 1.0.1f patch notes (2024)](https://steamcommunity.com/games/2379780/announcements/detail/4208127528883891676) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 7 | [Luanti 5.18.1, src/mapgen/mapgen.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 7 | [Luanti 5.18.1, src/mapgen/mapgen_v7.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_v7.cpp) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 7 | [Luanti 5.18.1, src/mapgen/mapgen_valleys.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_valleys.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 7 | [Luanti 5.18.1, src/mapgen/mg_biome.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mg_biome.cpp) | [examples/luanti](examples/luanti/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 7 | [Luanti Documentation, Changelog](https://docs.luanti.org/about/changelog/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 7 | [Luanti Documentation, Map generator](https://docs.luanti.org/for-creators/mapgen/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 7 | [Luanti Documentation, Map Generator Evolution](https://docs.luanti.org/about/history/mapgen-evolution/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 7 | [Luo and Reiss, Procedural Music Generation Systems in Games (AES AIMLA 2025, arXiv)](https://arxiv.org/abs/2512.12834) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Making Discrete Overland Tiles](http://yonderinglands.blogspot.com/2018/01/making-discrete-overland-tiles.html) | [examples/wildermyth](examples/wildermyth/README.md), [general/sampling](general/sampling.md) | 2026-12-02 |
 | 7 | [Maxim Gumin, MarkovJunior (GitHub)](https://github.com/mxgmn/MarkovJunior) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -306,11 +320,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Merrell, Schkufza and Koltun, Computer-Generated Residential Building Layouts (2010)](https://paulmerrell.org/floorplan-final.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Mike Bostock, Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Mikola Lysenko, Smooth Voxel Terrain (Part 2) (0 FPS, 2012)](https://0fps.net/2012/07/12/smooth-voxel-terrain-part-2/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
+| 7 | [Mindustry v160.8, core/src/mindustry/game/Waves.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/game/Waves.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 7 | [Mindustry v160.8, core/src/mindustry/maps/generators/BaseGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/generators/BaseGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 7 | [Mindustry v160.8, core/src/mindustry/maps/generators/BasicGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/generators/BasicGenerator.java) | [examples/mindustry](examples/mindustry/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-02 |
+| 7 | [Mindustry v160.8, core/src/mindustry/maps/generators/PlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/generators/PlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 7 | [Mindustry v160.8, core/src/mindustry/maps/planet/ErekirPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/ErekirPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 7 | [Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave) | [specific/caves](specific/caves/README.md) | 2026-11-28 |
 | 7 | [Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 7 | [Minecraft Wiki, Loot table](https://minecraft.wiki/w/Loot_table) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [Minecraft Wiki, Noise router](https://minecraft.wiki/w/Noise_router) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
-| 7 | [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation) | [examples/minecraft](examples/minecraft/README.md), [general/density-functions](general/density-functions.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
+| 7 | [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [general/density-functions](general/density-functions.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Mob spawning](https://minecraft.wiki/w/Mob_spawning) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 7 | [Mojang, Minecraft Java Edition 1.18.2](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-18-2) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 7 | [Mojang, Minecraft Snapshot 21w41a](https://www.minecraft.net/en-us/article/minecraft-snapshot-21w41a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -348,7 +367,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Patch notes 3.30.0](https://www.pathofexile.com/forum/view-thread/4013680) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 7 | [Paul Merrell, Model Synthesis (project page)](https://paulmerrell.org/model-synthesis/) | [general/constraint-solving](general/constraint-solving.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 7 | [PCG book, chapter 11: Mixed-initiative content creation](https://www.pcgbook.com/chapter11.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
-| 7 | [PCG book, chapter 4: Fractals, noise and agents](https://www.pcgbook.com/chapter04.pdf) | [general/agents](general/agents.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
+| 7 | [PCG book, chapter 4: Fractals, noise and agents](https://www.pcgbook.com/chapter04.pdf) | [examples/freeciv](examples/freeciv/README.md), [general/agents](general/agents.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 7 | [PCG Workshop](https://www.pcgworkshop.com/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 7 | [Pelanek, Difficulty Rating of Sudoku Puzzles by a Computational Model (FLAIRS 2011)](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [Persson, Terrain generation, Part 1 (The Word of Notch, 2011, archived)](https://web.archive.org/web/20120129194417/http://notch.tumblr.com/post/3746989361/terrain-generation-part-1) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
@@ -509,6 +528,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Angband Releases: 4.1.0 (official site)](https://rephial.org/release/4.1.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 6 | [Anthony Giovannetti, 'Slay the Spire': Metrics Driven Design and Balance (GDC 2019, video)](https://www.youtube.com/watch?v=7rqfbvnO_H0) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 6 | [Antoun et al., Generating Natural Language Retellings from Prom Week Play Traces (PCG Workshop 2015)](https://www.pcgworkshop.com/archive/antoun2015generating.pdf) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
+| 6 | [Anuken, v8 Build 150 release notes (GitHub, 23 July 2025)](https://github.com/Anuken/Mindustry/releases/tag/v150) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 6 | [Anuken, v8 Build 157.1 release notes (GitHub, 14 April 2026)](https://github.com/Anuken/Mindustry/releases/tag/v157.1) | [examples/mindustry](examples/mindustry/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-02 |
 | 6 | [Azgaar's Fantasy Map Generator](https://azgaar.github.io/Fantasy-Map-Generator/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Balatro Wiki, Blinds and Antes](https://balatrowiki.org/w/Blinds_and_Antes) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 6 | [Balatro Wiki, Booster Packs](https://balatrowiki.org/w/Booster_Packs) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
@@ -697,10 +718,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Finn Brice, Final Approach to 1.0 (Starbound dev blog, 2016)](https://playstarbound.com/final-approach-to-1-0/) | [examples/starbound](examples/starbound/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Florian Himsl, Binding of Isaac Explained! Doors and Room Transitions. (video)](https://www.youtube.com/watch?v=C_a_aOPlsRs) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 6 | [ForgottenArbiter, Correlated Randomness in Slay the Spire (2020)](https://forgottenarbiter.github.io/Correlated-Randomness/) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
+| 6 | [Freeciv 3.2.7, civ2civ3 terrain.ruleset](https://github.com/freeciv/freeciv/blob/R3_2_7/data/civ2civ3/terrain.ruleset) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 6 | [Freeciv 3.2.7, NEWS](https://github.com/freeciv/freeciv/blob/R3_2_7/NEWS) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 6 | [Freeciv 3.2.7, server/generator/fracture_map.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/fracture_map.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 6 | [Freeciv 3.2.7, server/generator/height_map.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/height_map.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 6 | [Freeciv 3.2.7, server/settings.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/settings.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 6 | [FTL Wiki, Beacons](https://ftl.fandom.com/wiki/Beacons) | [examples/ftl](examples/ftl/README.md), [specific/quests](specific/quests/README.md) | 2026-11-30 |
 | 6 | [FTL Wiki, Game patches](https://ftl.fandom.com/wiki/Game_patches) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 6 | [FTL Wiki, Rebel Fleet](https://ftl.fandom.com/wiki/Rebel_Fleet) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 6 | [FTL Wiki, Stores and resources](https://ftl.fandom.com/wiki/Stores_and_resources) | [examples/ftl](examples/ftl/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-30 |
+| 6 | [Gael de Sailly, Valleys Mapgen (Luanti Forums, 2015)](https://forum.luanti.org/viewtopic.php?f=9&t=11430) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 6 | [Game Developer, 2018 (Wiltshire)](https://www.gamedeveloper.com/design/reimagining-failure-in-strategy-game-design-in-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 6 | [Game Developer, 2023](https://www.gamedeveloper.com/design/15-years-later-chet-faliszek-dishes-on-the-making-of-left-4-dead) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [Game Developer, 2024](https://www.gamedeveloper.com/design/how-a-theme-of-a-road-trip-from-hell-would-shape-darkest-dungeon-ii) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
@@ -781,7 +808,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Jason Grinblat, Procedural History in Caves of Qud (Roguelike Celebration 2017, video)](https://www.youtube.com/watch?v=ClGAApZYIvI) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Jason Webb, Morphogenesis Resources (GitHub)](https://github.com/jasonwebb/morphogenesis-resources) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [jbytheway, Support for mutable overmap specials and unhardcode anthills (pull request #51317, 2021)](https://github.com/CleverRaven/Cataclysm-DDA/pull/51317) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
-| 6 | [Jeremy Peel, Making it in Unreal: how Minecraft met Left 4 Dead in the caves of Deep Rock Galactic (PCGamesN, 5 March 2018)](https://www.pcgamesn.com/deep-rock-galactic/deep-rock-galactic-unreal-engine-4) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/minecraft](examples/minecraft/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
+| 6 | [Jeremy Peel, Making it in Unreal: how Minecraft met Left 4 Dead in the caves of Deep Rock Galactic (PCGamesN, 5 March 2018)](https://www.pcgamesn.com/deep-rock-galactic/deep-rock-galactic-unreal-engine-4) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
 | 6 | [Joel Couture, Road to the IGF: Nolla Games' Noita (Game Developer, 2019)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-nolla-games-i-noita-i-) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 6 | [John Harris, How moving from 2D to 3D shaped the design of Risk of Rain 2 (Game Developer, 2019)](https://www.gamedeveloper.com/design/how-moving-from-2d-to-3d-shaped-the-design-of-i-risk-of-rain-2-i-) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [John Harris, Tapping into the potential of procedural generation in Caves of Qud (Game Developer, March 2022)](https://www.gamedeveloper.com/design/tapping-into-the-potential-of-procedural-generation-in-caves-of-qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -812,6 +839,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Khronos Vulkan Tutorial, Foot Placement on Uneven Terrain](https://github.khronos.org/Vulkan-Site/tutorial/latest/Advanced_glTF/Procedural_Animation_IK/04_foot_placement.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Klonan, Friday Facts #445 – The Biters Bite Back](https://factorio.com/blog/post/fff-445) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Kniberg, Minecraft terrain generation in a nutshell (video)](https://www.youtube.com/watch?v=CSa5O6knuwI) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-30 |
+| 6 | [kno10, Rename Perlin noise to (fractal) value noise (pull request #15858, 2025)](https://github.com/luanti-org/luanti/pull/15858) | [examples/luanti](examples/luanti/README.md), [general/noise](general/noise.md) | 2026-12-02 |
 | 6 | [Koster, Did players destroy the UO ecology?](https://www.raphkoster.com/games/snippets/did-players-destroy-the-uo-ecology/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [Koster, SWG's Dynamic World](https://www.raphkoster.com/2015/04/20/swgs-dynamic-world/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 6 | [Koster, The evolution of UO's economy](https://www.raphkoster.com/games/snippets/the-evolution-of-uos-economy/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -830,7 +858,22 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [LineageObj.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Game%20Objects/LineageObj.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [LocalThunk, The Balatro Timeline (2025)](https://localthunk.com/blog/balatro-timeline-3aarh) | [examples/balatro](examples/balatro/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 6 | [Locbones, D2R Data Guide (Corrected)](https://locbones.github.io/D2R_DataGuide/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 6 | [Longturn documentation, Map Generator (Freeciv21)](https://longturn.readthedocs.io/en/stable/Coding/mapgen.html) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 6 | [Love et al., General Game Playing: Game Description Language Specification (Stanford, 2008)](http://ggp.stanford.edu/readings/gdl_spec.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 6 | [Luanti 5.18.1, builtin/settingtypes.txt (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/builtin/settingtypes.txt) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 6 | [Luanti 5.18.1, src/emerge.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/emerge.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 6 | [Luanti 5.18.1, src/mapgen/cavegen.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/cavegen.cpp) | [examples/luanti](examples/luanti/README.md), [specific/caves](specific/caves/README.md) | 2026-12-02 |
+| 6 | [Luanti 5.18.1, src/mapgen/dungeongen.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/dungeongen.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 6 | [Luanti 5.18.1, src/mapgen/mapgen_carpathian.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_carpathian.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 6 | [Luanti 5.18.1, src/mapgen/mapgen_v5.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_v5.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 6 | [Luanti 5.18.1, src/mapgen/mapgen_v6.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_v6.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 6 | [Luanti 5.18.1, src/mapgen/mg_decoration.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mg_decoration.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 6 | [Luanti 5.18.1, src/mapgen/mg_ore.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mg_ore.cpp) | [examples/luanti](examples/luanti/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 6 | [Luanti 5.18.1, src/mapgen/mg_schematic.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mg_schematic.cpp) | [examples/luanti](examples/luanti/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 6 | [Luanti 5.18.1, src/noise.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/noise.cpp) | [examples/luanti](examples/luanti/README.md), [general/noise](general/noise.md) | 2026-12-02 |
+| 6 | [Luanti 5.18.1, src/servermap.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/servermap.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 6 | [Luanti Documentation, Map generator features](https://docs.luanti.org/for-creators/mapgen/features/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 6 | [Luanti issue #9357, Mapgen: Unfinished y-slices with num_emerge_threads > 1 (2020)](https://github.com/luanti-org/luanti/issues/9357) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 6 | [Ludeon, Alpha 16 notes (2016)](https://ludeon.com/blog/2016/12/rimworld-alpha-16-wanderlust-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [Ludeon, Alpha 17 notes (2017)](https://ludeon.com/blog/2017/05/alpha-17-on-the-road-released/) | [examples/rimworld](examples/rimworld/README.md), [general/simulation](general/simulation.md) | 2026-11-30 |
 | 6 | [Ludeon, Alpha 4 notes (2014)](https://ludeon.com/blog/2014/06/alpha-4-giant-centipede-robots-released/) | [examples/rimworld](examples/rimworld/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
@@ -856,6 +899,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Middle-earth: Shadow Preview: Six Big Takeaways](https://gameinformer.com/games/middle-earth_shadow_of_war/b/playstation4/archive/2017/03/12/six-big-takeaways-from-seeing-middle-earth-shadow-of-war-in-action) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 6 | [Mikkel Martin Pedersen, The Beginning of The Endgame (Steam, 11 October 2019)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3033663093810259961) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
 | 6 | [Mikola Lysenko, Ambient occlusion for Minecraft-like worlds (0 FPS, 2013)](https://0fps.net/2013/07/03/ambient-occlusion-for-minecraft-like-worlds/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
+| 6 | [Mindustry v160.8, core/assets/planets/serpulo.json (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/assets/planets/serpulo.json) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 6 | [Mindustry v160.8, core/src/mindustry/ai/BaseRegistry.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/ai/BaseRegistry.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 6 | [Mindustry v160.8, core/src/mindustry/content/Planets.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/content/Planets.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 6 | [Mindustry v160.8, core/src/mindustry/graphics/g3d/PlanetGrid.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/graphics/g3d/PlanetGrid.java) | [examples/mindustry](examples/mindustry/README.md), [general/sampling](general/sampling.md) | 2026-12-02 |
+| 6 | [Mindustry v160.8, core/src/mindustry/maps/SectorSubmissions.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/SectorSubmissions.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 6 | [Mindustry v160.8, core/src/mindustry/type/Planet.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/type/Planet.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 6 | [Mindustry v160.8, core/src/mindustry/type/Sector.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/type/Sector.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 6 | [Minecraft Wiki, Custom world generation](https://minecraft.wiki/w/Custom_world_generation) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/structures](examples/minecraft/structures.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 6 | [Minecraft Wiki, Density function: beardifier](https://minecraft.wiki/w/Density_function#beardifier) | [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 6 | [Minecraft Wiki, Density function: blend_density](https://minecraft.wiki/w/Density_function#blend_density) | [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
@@ -903,6 +953,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Minecraft Wiki, World generation: Structures](https://minecraft.wiki/w/World_generation#Structures) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
 | 6 | [Minecraft Wiki, World seed](https://minecraft.wiki/w/World_seed) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 6 | [Minecraft Wiki, World seed: Overlap between editions](https://minecraft.wiki/w/World_seed#Overlap_between_editions) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
+| 6 | [Minetest Game 5.8.0, mods/default/mapgen.lua (GitHub)](https://github.com/luanti-org/minetest_game/blob/5.8.0/mods/default/mapgen.lua) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 6 | [misode, Data Pack Generators for Minecraft (source repository)](https://github.com/misode/misode.github.io) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 6 | [misode, mcmeta (vanilla Minecraft data per version)](https://github.com/misode/mcmeta) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 6 | [Mojang, Minecraft Snapshot 20w28a](https://www.minecraft.net/en-us/article/minecraft-snapshot-20w28a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
@@ -1183,7 +1234,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1473 sources.
+1548 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1220,6 +1271,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Angband Releases: 3.5.0 (official site)](https://rephial.org/release/3.5.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband Releases: 4.0.0 (official site)](https://rephial.org/release/4.0.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband Releases: 4.1.1 (official site)](https://rephial.org/release/4.1.1) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Anuken, 6.0 Build 105 alpha release notes (GitHub, 15 September 2020)](https://github.com/Anuken/Mindustry/releases/tag/v105) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Anuken, 7.0 Build 136 alpha release notes (GitHub, 16 July 2022)](https://github.com/Anuken/Mindustry/releases/tag/v136) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Anuken, Arc framework at 7445105cd2, Simplex.java (GitHub)](https://github.com/Anuken/Arc/blob/7445105cd2/arc-core/src/arc/util/noise/Simplex.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Anuken, Mindustry releases (GitHub)](https://github.com/Anuken/Mindustry/releases) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Anuken, v8 Build 147 beta release notes (GitHub, 11 April 2025)](https://github.com/Anuken/Mindustry/releases/tag/v147) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Anuken, v8 Build 157 release notes (GitHub, 9 April 2026)](https://github.com/Anuken/Mindustry/releases/tag/v157) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Armagon, July 17th – The challenges of making a microdungeon (Starbound dev blog, 2014)](https://playstarbound.com/july-17th-the-challenges-of-making-a-microdungeon/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Austin Wood, We finally get our first look at Risk of Rain 2 (PC Gamer, 2017)](https://www.pcgamer.com/we-finally-get-our-first-look-at-risk-of-rain-2/) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 5 | [Bad North (official site)](https://www.badnorth.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -1319,6 +1376,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Caves of Qud Wiki, Version history/2022](https://wiki.cavesofqud.com/wiki/Version_history/2022) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Version history/2024](https://wiki.cavesofqud.com/wiki/Version_history/2024) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [CDGMath.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/DS2DEngine/src/CDGMath.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [celeron55, Minetest-c55 (Irrlicht forum, 2010)](https://irrlicht.sourceforge.io/forum/viewtopic.php?p=235937) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 5 | [Chad Cuddigan, Level Editor (Steam discussion, September 2013)](https://steamcommunity.com/app/249630/discussions/1/135514402721397662/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [ChipTone (SFB Games, itch.io)](https://sfbgames.itch.io/chiptone) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Chris Burke, Does Borderlands 3 have too many guns? (GamesRadar+, Official Xbox Magazine interview, 2019)](https://www.gamesradar.com/does-borderlands-3-have-too-many-guns-we-definitely-reached-a-threshold-where-it-doesnt-matter-how-big-the-number-is/) | [examples/borderlands](examples/borderlands/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
@@ -1361,6 +1419,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [cuwo, convert.cpp (loads the alpha's Server.exe)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/convert.cpp) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, tgen.h (terrain generator interface)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/tgen.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Darius Kazemi, Tutorial: Modding Spelunky's Level Generator (2010)](https://www.tinysubversions.com/2010/01/tutorial-modding-spelunkys-level-generator/index.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 5 | [darkpanda, Civ1 Map Generation explained (CivFanatics, 2013)](https://forums.civfanatics.com/threads/civ1-map-generation-explained.498630/) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 5 | [DDA Docs: Mapgen](https://docs.cataclysmdda.org/JSON/MAPGEN.html) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [DDA Docs: Overmap Generation](https://docs.cataclysmdda.org/JSON/OVERMAP.html) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [DEAP (GitHub repository and README)](https://github.com/DEAP/deap) | [general/search-based](general/search-based.md) | 2026-11-28 |
@@ -1452,6 +1511,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Five on Friday, 10 August 2007](https://www.uoguide.com/Five_on_Friday_-_August_10,_2007) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [ForgottenArbiter, Is Every Game of Slay the Spire Winnable? (2020)](https://forgottenarbiter.github.io/Is-Every-Seed-Winnable/) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [ForgottenArbiter, SeedSearch (Slay the Spire seed-search mod)](https://github.com/ForgottenArbiter/SeedSearch) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 5 | [Freeciv 3.2.7, common/map.h](https://github.com/freeciv/freeciv/blob/R3_2_7/common/map.h) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Freeciv 3.2.7, server/gamehand.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/gamehand.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Freeciv 3.2.7, server/generator/mapgen_topology.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen_topology.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Freeciv 3.2.7, server/generator/mapgen_utils.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen_utils.c) | [examples/freeciv](examples/freeciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 5 | [Freeciv 3.2.7, server/generator/temperature_map.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/temperature_map.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Freeciv 3.2.7, server/srv_main.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/srv_main.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [freeciv.org (project news)](https://www.freeciv.org/) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Freeciv21 (Longturn, GitHub)](https://github.com/longturn/freeciv21) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 5 | [Freehold Games, Caves of Qud press kit](https://cavesofqud.com/press-kit/) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-30 |
 | 5 | [Freehold Games, Feature Friday - May 7, 2021 (patch notes)](https://freeholdgames.itch.io/cavesofqud/devlog/251161/feature-friday-may-7-2021) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 5 | [Freehold Games, Feature Friday - November 27, 2020 (patch notes)](https://freeholdgames.itch.io/cavesofqud/devlog/199703/feature-friday-november-27-2020) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -1465,6 +1532,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [FTL Wiki, FTL: Advanced Edition](https://ftl.fandom.com/wiki/FTL:_Advanced_Edition) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, Random Events](https://ftl.fandom.com/wiki/Random_Events) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, RNG](https://ftl.fandom.com/wiki/RNG) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 5 | [Gael de Sailly, valleys_mapgen (GitHub)](https://github.com/gaelysam/valleys_mapgen) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2018](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2018 (Harris)](https://www.gamedeveloper.com/business/how-subset-games-made-the-jump-from-i-ftl-i-to-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2021](https://www.gamedeveloper.com/game-platforms/-i-middle-earth-shadow-of-mordor-i-has-lost-its-online-features-including-vendetta-missions) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
@@ -1548,7 +1616,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Jakobsson, devlog, May 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/061#1202) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Jakobsson, devlog, October 2012](https://candlesign.github.io/Rain-World-Devlog/Pages/008#140) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Jason Grinblat, Markov by Candlelight (Roguelike Celebration 2016, video)](https://www.youtube.com/watch?v=3AjlsTtrfVY) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
-| 5 | [Jason Rochlin, Deep Rock Galactic Game Director Talks Rise From Six Founders to Three Million Players (Game Rant, 17 December 2021)](https://gamerant.com/deep-rock-galactic-interview-ghost-ship-history-player-growth-3-million/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/minecraft](examples/minecraft/README.md) | 2026-11-30 |
+| 5 | [Jason Rochlin, Deep Rock Galactic Game Director Talks Rise From Six Founders to Three Million Players (Game Rant, 17 December 2021)](https://gamerant.com/deep-rock-galactic-interview-ghost-ship-history-player-growth-3-million/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md) | 2026-11-30 |
 | 5 | [Java SE 21 API, SplittableRandom](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SplittableRandom.html) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 5 | [Joel Couture, Road to the IGF: Mega Crit Games' Slay the Spire (Game Developer, 2020)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-mega-crit-games-i-slay-the-spire-i-) | [examples/ftl](examples/ftl/README.md), [examples/slay-the-spire](examples/slay-the-spire/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 5 | [John Keefer, FTL devs on things they would change (Shacknews, 2013)](https://www.shacknews.com/article/78422/ftl-devs-there-are-some-things-we-should-have-done) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
@@ -1592,6 +1660,19 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Locbones, D2R Data Guide: MagicPrefix.txt and MagicSuffix.txt](https://locbones.github.io/D2R_DataGuide/#MagicAffix) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: TreasureClassEx.txt](https://locbones.github.io/D2R_DataGuide/#TreasureClassEx) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Loguidice and Barton, The History of Rogue: Have @ You, You Deadly Zs (Game Developer, 2009)](https://www.gamedeveloper.com/design/the-history-of-rogue-have-you-you-deadly-zs) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 5 | [Luanti 5.18.1 release (GitHub)](https://github.com/luanti-org/luanti/releases/tag/5.18.1) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Luanti 5.18.1, doc/world_format.md (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/doc/world_format.md) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Luanti 5.18.1, src/map_settings_manager.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/map_settings_manager.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Luanti 5.18.1, src/mapgen/mapgen_flat.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_flat.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Luanti 5.18.1, src/mapgen/mapgen_fractal.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_fractal.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Luanti 5.18.1, src/mapgen/treegen.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/treegen.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Luanti Documentation, About Luanti](https://docs.luanti.org/about/luanti/) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md) | 2026-12-02 |
+| 5 | [Luanti Documentation, Custom Lua Mapgen](https://docs.luanti.org/for-creators/mapgen/custom-lua-mapgen/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Luanti Documentation, How to emulate mapgen v6 using a customized mapgen v7](https://docs.luanti.org/for-creators/mapgen/emulate-mapgen-v6-using-a-customized-mapgen-v7/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Luanti Documentation, Luanti Schematic File Format](https://docs.luanti.org/for-creators/luanti-schematic-file-format/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Luanti Documentation, Mapgen memory optimizations](https://docs.luanti.org/for-creators/mapgen/memory-optimizations/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Luanti Modding Book, Lua Voxel Manipulators](https://rubenwardy.com/minetest_modding_book/en/advmap/lvm.html) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Luanti, Introducing Our New Name (Zughy and GreenXenith, 2024)](https://blog.luanti.org/2024/10/13/Introducing-Our-New-Name/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 5 | [Ludeon, Alpha 3 notes (2014)](https://ludeon.com/blog/2014/04/alpha-3-factional-infighting-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [Ludeon, Alpha 6 notes (2014)](https://ludeon.com/blog/2014/08/alpha-6-whole-new-world-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [Ludeon, Alpha 9 notes (2015)](https://ludeon.com/blog/2015/02/rimworld-alpha-9-tales-o-drunkness-released/) | [examples/rimworld](examples/rimworld/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-30 |
@@ -1634,6 +1715,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mikkel Martin Pedersen, Tale of Two Trailers (Ghost Ship Games, Steam, 1 April 2017)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/244725215412523880) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [Mikkel Martin Pedersen, The Challenges of Balancing an Early Access Game (Steam, 13 November 2018)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1723085063977533304) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [Miles (ColePowered Games), Shadows of Doubt DevBlog 27: Populating the Population: Clothing (2021)](https://colepowered.com/shadows-of-doubt-devblog-27/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 5 | [Mindustry 7.0 Build 146, SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v146/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Mindustry v160.8, core/assets/baseparts (GitHub)](https://github.com/Anuken/Mindustry/tree/v160.8/core/assets/baseparts) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Mindustry v160.8, core/src/mindustry/content/SectorPresets.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/content/SectorPresets.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Mindustry v160.8, core/src/mindustry/core/Control.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/core/Control.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Mindustry v160.8, core/src/mindustry/core/World.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/core/World.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Mindustry v160.8, core/src/mindustry/editor/SectorGenerateDialog.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/editor/SectorGenerateDialog.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Mindustry v160.8, core/src/mindustry/game/Difficulty.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/game/Difficulty.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Mindustry v160.8, core/src/mindustry/game/Saves.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/game/Saves.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Mindustry v160.8, core/src/mindustry/game/Universe.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/game/Universe.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Mindustry v160.8, core/src/mindustry/graphics/g3d/MeshBuilder.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/graphics/g3d/MeshBuilder.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Mindustry v160.8, core/src/mindustry/maps/SectorDamage.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/SectorDamage.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Minecraft Wiki, Biome](https://minecraft.wiki/w/Biome) | [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
 | 5 | [Minecraft Wiki, Biome definition (Java Edition)](https://minecraft.wiki/w/Biome_definition_%28Java_Edition%29) | [examples/minecraft/structures](examples/minecraft/structures.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 5 | [Minecraft Wiki, Chunk format](https://minecraft.wiki/w/Chunk_format) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
@@ -2035,6 +2127,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wiki, Stage Coach](https://darkestdungeon.wiki.gg/wiki/Stage_Coach) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Wiki, Stress](https://darkestdungeon.wiki.gg/wiki/Stress_%28Darkest_Dungeon%29) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Wiki, Stress (Darkest Dungeon II)](https://darkestdungeon.wiki.gg/wiki/Stress_%28Darkest_Dungeon_II%29) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Wikinews, Open source game developer Perttu Ahola talks about Minetest with Wikinews (2020)](https://en.wikinews.org/wiki/Open_source_game_developer_Perttu_Ahola_talks_about_Minetest_with_Wikinews) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md) | 2026-12-02 |
 | 5 | [Wikipedia](https://en.wikipedia.org/wiki/Path_of_Exile) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, .kkrieger](https://en.wikipedia.org/wiki/.kkrieger) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -2043,6 +2136,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Brotato](https://en.wikipedia.org/wiki/Brotato) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Cataclysm: Dark Days Ahead](https://en.wikipedia.org/wiki/Cataclysm:_Dark_Days_Ahead) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Caves of Qud](https://en.wikipedia.org/wiki/Caves_of_Qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Civilization (video game)](https://en.wikipedia.org/wiki/Civilization_%28video_game%29) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Civilization II](https://en.wikipedia.org/wiki/Civilization_II) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Cogmind](https://en.wikipedia.org/wiki/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Cube World](https://en.wikipedia.org/wiki/Cube_World) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -2059,11 +2154,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Elite (video game)](https://en.wikipedia.org/wiki/Elite_%28video_game%29) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Enter the Gungeon](https://en.wikipedia.org/wiki/Enter_the_Gungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Factorio](https://en.wikipedia.org/wiki/Factorio) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
+| 5 | [Wikipedia, Freeciv](https://en.wikipedia.org/wiki/Freeciv) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, FTL: Faster Than Light](https://en.wikipedia.org/wiki/FTL:_Faster_Than_Light) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [Wikipedia, Hades (video game)](https://en.wikipedia.org/wiki/Hades_%28video_game%29) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Life-like cellular automaton](https://en.wikipedia.org/wiki/Life-like_cellular_automaton) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Lloyd's algorithm](https://en.wikipedia.org/wiki/Lloyd%27s_algorithm) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Wikipedia, Lotka–Volterra equations](https://en.wikipedia.org/wiki/Lotka%E2%80%93Volterra_equations) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 5 | [Wikipedia, Luanti](https://en.wikipedia.org/wiki/Luanti) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Mindustry](https://en.wikipedia.org/wiki/Mindustry) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Moria (1983 video game)](https://en.wikipedia.org/wiki/Moria_%281983_video_game%29) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, NetHack](https://en.wikipedia.org/wiki/NetHack) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, No Man's Sky](https://en.wikipedia.org/wiki/No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -2146,6 +2244,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Angband Releases: 4.2.1 (official site)](https://rephial.org/release/4.2.1) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Angband Releases: 4.2.3 (official site)](https://rephial.org/release/4.2.3) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [AngbandPlus, the Angband Variant Repository (Nick McConnell)](https://nickmcconnell.github.io/AngbandPlus/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Anuken, Arc framework at 7445105cd2, Ridged.java (GitHub)](https://github.com/Anuken/Arc/blob/7445105cd2/arc-core/src/arc/util/noise/Ridged.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [ApacheThunder, ExpandTheGungeon (mod source code)](https://github.com/ApacheThunder/ExpandTheGungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Attendee's notes, GDC 2017 Part II: Main Conference Notes (blog)](https://blather-rinse-repeat.blogspot.com/2018/11/gdc-2017-part-ii-main-conference-notes.html) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [Balatro Wiki, Erratic Deck](https://balatrowiki.org/w/Erratic_Deck) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
@@ -2242,6 +2341,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Finn Brice, Biomes (Starbound dev blog, 2012)](https://playstarbound.com/biomes/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Finn Brice, Part parameters (Starbound dev blog, 2014)](https://playstarbound.com/part-parameters/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Finn Brice, Procedurally generated guns, pewpew (Starbound dev blog, 2012)](https://playstarbound.com/procedurally-generated-guns-pewpew/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Freeciv 3.2.7, civ1 terrain.ruleset](https://github.com/freeciv/freeciv/blob/R3_2_7/data/civ1/terrain.ruleset) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 4 | [Freeciv 3.2.7, common/extras.c](https://github.com/freeciv/freeciv/blob/R3_2_7/common/extras.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 4 | [Freeciv 3.2.7, server/animals.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/animals.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 4 | [Freeciv 3.2.7, server/generator/mapgen_topology.h](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen_topology.h) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 4 | [Freeciv21, server/generator/startpos.cpp](https://github.com/longturn/freeciv21/blob/master/server/generator/startpos.cpp) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 4 | [Freeciv21, server/generator/temperature_map.cpp](https://github.com/longturn/freeciv21/blob/master/server/generator/temperature_map.cpp) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 4 | [FTL Wiki, Scrap](https://ftl.fandom.com/wiki/Scrap) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [FTL Wiki, Store (event)](https://ftl.fandom.com/wiki/Store) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [FTL: Hyperspace, documentation home](https://ftl-hyperspace.github.io/FTL-Hyperspace/en/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
@@ -2333,6 +2438,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [Kotaku, 2019](https://kotaku.com/the-creators-of-into-the-breach-came-very-close-to-givi-1833498295) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
+| 4 | [Liam Squires-Hand, After years in development v8 of the factory management RTS Mindustry is out (GamingOnLinux, 15 April 2026)](https://www.gamingonlinux.com/2026/04/after-years-in-development-v8-of-the-factory-management-rts-mindustry-is-out/) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [Liam Squires-Hand, First person dungeon-crawler 'Delver' properly open source again (GamingOnLinux, 21 September 2020)](https://www.gamingonlinux.com/2020/09/first-person-dungeon-crawler-delver-properly-open-source-again-pulls-in-lots-of-updates/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [LineageScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/LineageScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [LocalThunk, 2 Million Units Sold + Gameplay Update Announcement (2024)](https://steamcommunity.com/games/2379780/announcements/detail/4363510595754936380) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
@@ -2340,6 +2446,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [LocalThunk, Balatro Demo now available! (2023)](https://steamcommunity.com/games/2379780/announcements/detail/5973509503906551877) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [LocalThunk, Balatro Update 0.8.6c (2023)](https://steamcommunity.com/games/2379780/announcements/detail/7208622092874636937) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [Long Now, Will Wright and Brian Eno: Playing with Time (2006)](https://longnow.org/talks/02006-eno-wright/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Longturn documentation, Controlling the Map Generator](https://longturn.readthedocs.io/en/stable/Manuals/Advanced/map-generator.html) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 4 | [Luanti 5.18.1, src/main.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/main.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 4 | [Luanti 5.18.1, src/server.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/server.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 4 | [Luanti 5.18.1, src/util/numeric.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/util/numeric.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 4 | [Luanti 5.18.1, src/util/string.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/util/string.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 4 | [Ludeon, 1.1 and Royalty released (2020)](https://ludeon.com/blog/2020/02/rimworld-free-update-1-1-and-royalty-expansion-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [Ludeon, Alpha 1 released (2014)](https://ludeon.com/blog/2014/01/alpha-1-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [Ludeon, Announcing update 1.3 and Ideology (2021)](https://ludeon.com/blog/2021/07/announcing-update-1-3-and-the-ideology-expansion/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -2373,6 +2484,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Mega Crit, Slay the Spire: Roadmap, Betas, and Game Difficulty (Steam, 22 November 2017)](https://steamcommunity.com/games/646570/announcements/detail/2921010811520962350) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Meta, Townscaper VR out now](https://www.meta.com/blog/townscaper-vr-out-now-meta-quest-platform/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Miles (ColePowered Games), Shadows of Doubt DevBlog 26: Populating the Population: Sculpting Faces (2021)](https://colepowered.com/shadows-of-doubt-devblog-26-populating-the-population-sculpting-faces/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 4 | [Mindustry 6.0 Build 105, SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v105/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 4 | [Mindustry 6.0 Build 122, SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v122/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 4 | [Mindustry 7.0 Build 136, ErekirPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v136/core/src/mindustry/maps/planet/ErekirPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 4 | [Mindustry 7.0 Build 146, SectorPresets.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v146/core/src/mindustry/content/SectorPresets.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 4 | [Mindustry v160.8, core/src/mindustry/ai/WaveSpawner.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/ai/WaveSpawner.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 4 | [Mindustry v160.8, core/src/mindustry/core/Logic.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/core/Logic.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 4 | [Mindustry v160.8, core/src/mindustry/game/CampaignRules.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/game/CampaignRules.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 4 | [Mindustry v160.8, core/src/mindustry/maps/generators/FileMapGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/generators/FileMapGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 4 | [Mindustry v160.8, core/src/mindustry/maps/planet/AsteroidGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/AsteroidGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 4 | [Mindustry v160.8, core/src/mindustry/ui/dialogs/CampaignRulesDialog.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/ui/dialogs/CampaignRulesDialog.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 4 | [Mindustry v160.8, core/src/mindustry/Vars.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/Vars.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [Minecraft Wiki, Carver definition](https://minecraft.wiki/w/Carver_definition) | [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Java Edition 1.7.2](https://minecraft.wiki/w/Java_Edition_1.7.2) | [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Java Edition 26.1](https://minecraft.wiki/w/Java_Edition_26.1) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
@@ -2533,6 +2655,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Steam, Delver](https://store.steampowered.com/app/249630/Delver/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Steam, Left 4 Dead](https://store.steampowered.com/app/500/Left_4_Dead/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
+| 4 | [Steam, Mindustry (store page)](https://store.steampowered.com/app/1127400/Mindustry/) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [Steam, Screeps: World](https://store.steampowered.com/app/464350/Screeps_World/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 4 | [Steam, Spelunky 2 (store page)](https://store.steampowered.com/app/418530/Spelunky_2/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Steam, Wildermyth](https://store.steampowered.com/app/763890/Wildermyth/) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -2592,6 +2715,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Frontier: Elite II](https://en.wikipedia.org/wiki/Frontier:_Elite_II) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Frontier: First Encounters](https://en.wikipedia.org/wiki/Frontier:_First_Encounters) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Hack (video game)](https://en.wikipedia.org/wiki/Hack_%28video_game%29) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Infiniminer](https://en.wikipedia.org/wiki/Infiniminer) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Into the Breach](https://en.wikipedia.org/wiki/Into_the_Breach) | [examples/ftl](examples/ftl/README.md), [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Left 4 Dead](https://en.wikipedia.org/wiki/Left_4_Dead) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Left 4 Dead 2](https://en.wikipedia.org/wiki/Left_4_Dead_2) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
@@ -2642,6 +2766,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [John Walker, Impressions: Delver Alpha (Rock Paper Shotgun, 10 September 2013)](https://www.rockpapershotgun.com/impressions-delver-alpha) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 3 | [Luanti Documentation, Calinou's Law](https://docs.luanti.org/for-creators/mapgen/calinous-law/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 3 | [Mindustry v160.8, core/src/mindustry/maps/planet/TantrosPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/TantrosPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 3 | [RogueBasin, Brogue CE](https://www.roguebasin.com/index.php/Brogue_Community_Edition) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, FAngband](https://www.roguebasin.com/index.php/FAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, NPPAngband](https://www.roguebasin.com/index.php/NPPAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
