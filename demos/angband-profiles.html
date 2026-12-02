@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A level from a profile: how Angband builds a dungeon level, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #depthLabel, .ckey #visitLabel, .ckey #tunnelLabel, .ckey #wallsLabel, .ckey #passLabel { min-width: 230px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .ckey label output { min-width: 3.2em; }
+  /* All 14 steps in one frame: numbers only, and arrows without words, so the row stays on one line. */
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A level from a profile: how Angband builds a dungeon level, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Angband is a free roguelike that has been maintained by volunteers since 1990, and its source code is open. Every time the player changes level,
+    a new level is generated and the old one is thrown away. The game first picks a <em>profile</em> for the depth, a recipe listed in the data file
+    <a href="https://github.com/angband/angband/blob/4.2.6/lib/gamedata/dungeon_profile.txt">dungeon_profile.txt</a>, and then runs that profile's builder from
+    <a href="https://github.com/angband/angband/blob/4.2.6/src/gen-cave.c">gen-cave.c</a>. This page follows version 4.2.6: the choice of profile, the classic builder with its blocks, rooms, tunnels and veins,
+    the labyrinth and the cavern, and then the stairs, monsters, objects and the two ratings behind the level feeling.
+    <strong>The monsters, objects, room templates and vaults here are this page's own stand-ins</strong>, drawn with plain shapes; the numbers of the method are the game's.
+    Click through the steps, and change the seed and the depth.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A dungeon level"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this level</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="depthLabel"><span class="lx">Dungeon level (depth): 1 is just under the town, 99 and 100 are the quest levels</span><span class="ls">Depth</span> <output id="depthOut"></output>
+      <input type="range" id="depth" min="1" max="100" step="1">
+    </label>
+    <label id="visitLabel"><span class="lx">Which block's visit is shown (step 3); auto takes the first visit that built something other than a simple room</span><span class="ls">Visit</span> <output id="visitOut"></output>
+      <input type="range" id="visit" min="0" max="108" step="1">
+    </label>
+    <label id="tunnelLabel"><span class="lx">How many tunnels of the ring are dug (step 6)</span><span class="ls">Tunnels</span> <output id="tunnelOut"></output>
+      <input type="range" id="tunnel" min="0" max="20" step="1">
+    </label>
+    <label id="wallsLabel"><span class="lx">How far through the shuffled list of walls the labyrinth is (step 8)</span><span class="ls">Walls tested</span> <output id="wallsOut"></output>
+      <input type="range" id="walls" min="0" max="100" step="2">
+    </label>
+    <label id="passLabel"><span class="lx">The cavern's stage (step 9): the random fill, each smoothing pass, small regions filled in, regions joined</span><span class="ls">Stage</span> <output id="passOut"></output>
+      <input type="range" id="pass" min="0" max="8" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the chances at every depth, the order of the visits, the reserved blocks, the ring, the regions, the walks of the veins, the hidden squares)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why profiles?</strong> One generator gives one kind of level, and after a few hours a player knows it. Angband keeps several builders side by side and lets the data decide how often each runs,
+    so most levels are the familiar rooms and corridors, and now and then a labyrinth or a cave breaks the pattern. The builders share their parts: the cavern builder also makes the caves of the rare profiles,
+    and every profile ends with the same placement of stairs, monsters and objects. The repository's page on <a href="../examples/angband/">Angband</a> describes the whole game's generation, with its sources;
+    the <a href="../specific/dungeons/">dungeon guidelines</a> have the rules on rooms, corridors and connectivity.
+  </div>
+
+  <h2 data-full-only>The same depth, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve finished classic levels at the same depth, with their danger and treasure steps (1 is the lowest, 9 the highest). Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/angband/angband/blob/4.2.6/src/gen-cave.c" target="_blank" rel="noopener">Angband 4.2.6 source</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="angband-profiles.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from the open-source code and data of Angband 4.2.6 (developer's source code and official data, read at the tag 4.2.6):
+      <a href="https://github.com/angband/angband/blob/4.2.6/src/generate.c">generate.c</a> for the choice of profile (the labyrinth check, the moria roll, the draw by weight) and the nine steps of each feeling;
+      <a href="https://github.com/angband/angband/blob/4.2.6/lib/gamedata/dungeon_profile.txt">dungeon_profile.txt</a> for the weights and shallowest levels of the profiles, the classic profile's list of rooms with their sizes, levels, rarities and cutoffs, and the numbers of the tunneller and the veins;
+      <a href="https://github.com/angband/angband/blob/4.2.6/src/gen-cave.c">gen-cave.c</a> for the classic builder (blocks, visits, the two rolls), the tunneller and its ring, the pass that joins cut-off regions, the veins, the labyrinth and the cavern;
+      <a href="https://github.com/angband/angband/blob/4.2.6/src/gen-room.c">gen-room.c</a> for the room builders, the blocks a room reserves, how templates and vaults are read and turned, and the chance of a greater vault;
+      <a href="https://github.com/angband/angband/blob/4.2.6/src/gen-util.c">gen-util.c</a> for the stairs, the player's start, rubble, traps and the placing of objects;
+      <a href="https://github.com/angband/angband/blob/4.2.6/src/mon-make.c">mon-make.c</a> for the monster table, its weights, the out-of-depth boost, the best of several draws and the danger rating;
+      <a href="https://github.com/angband/angband/blob/4.2.6/src/obj-make.c">obj-make.c</a> for the object's level boost, the good and great rolls and the 20% of value per level out of depth;
+      <a href="https://github.com/angband/angband/blob/4.2.6/lib/gamedata/constants.txt">constants.txt</a> for the counts (14 monsters, 9 + 3 objects, 3 piles of gold, 2 pits, 1 in 25, 1 in 20, 100 hidden squares and 10 needed);
+      and <a href="https://github.com/angband/angband/blob/4.2.6/lib/gamedata/room_template.txt">room_template.txt</a> and <a href="https://github.com/angband/angband/blob/4.2.6/lib/gamedata/vault.txt">vault.txt</a> for the header comments that explain the symbols, and for the range of vault ratings.
+      The repository's page <a href="../examples/angband/">Angband</a> describes the whole game's generation, with its sources and the evidence for each step.
+      Nothing is copied from the game: this is a new implementation, no map of a template or vault is taken from the game's files, and every shape is drawn by this page.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the monsters and objects are a toy model.</strong> The game draws from its tables of about 600 monster races and several hundred kinds of object. This page has a table of its own: a few nameless races per level from 1 to 100 with rarities from 1 to 5,
+      weighted and drawn as the code does, and objects that have only a level and a value, which grows with the level and is multiplied for good, great and artifact objects. So the ratings and the feeling steps show how the sums work, not what the game would report.
+      The chance that a great object becomes an artifact (1 in 40 here) and that the special roll succeeds are this page's numbers. Groups of monsters, unique monsters, sleep, curses, ego items as such and the kinds of object are left out, and so are the objects in pits and nests.
+      <strong>The templates and vaults are this page's own:</strong> six small templates (two per rating), two lesser vaults, one medium and one greater vault, with ratings of 6 to 30 inside the range of the game's;
+      the game has 500 templates and 162 vaults, and its greater vaults are up to 44 × 66 squares. The symbols are also this page's, modelled on the game's. Pit and nest themes are six nameless ones, and the code that limits a moria level or a lair to a theme of monsters (<a href="https://github.com/angband/angband/blob/4.2.6/src/gen-monster.c">gen-monster.c</a>) is not modelled.
+      <strong>Tunnels run from centre to centre.</strong> In 4.2.6 a tunnel starts and ends at entrances marked on the rooms' walls, and uses the room's centre only when a room has none; it can also leave a room it crosses through another marked entrance.
+      Here every tunnel uses the centres, and the rest of the tunneller (the bends, the pierced walls, the shared corridors, the doors) follows the code.
+      <strong>Rooms:</strong> the inner variations of crossed and large rooms are simplified, lit and dark rooms are not shown, and a "treasure or stairs" square always holds treasure in templates.
+      <strong>Blocks:</strong> as this page reads the code, a room reserves its listed size in blocks plus one more row and one more column, so a simple room takes 2 × 4 blocks; the picture at step 3 shows what is reserved.
+      <strong>Only the classic builder is followed to the end.</strong> The modified and moria builders, where rooms find their own space, and the three rare profiles are described at step 1 but not built;
+      the labyrinth and the cavern are shown without their stairs, monsters and objects. Persistent levels, quest levels' special rules, the town, and the retry of a level that fails are left out.
+      Veins here don't change the walls of vaults.
+      <strong>Feelings:</strong> the game shows a sentence for each step; this page shows the step's number, from 1 (lowest) to 9 (highest), instead of the game's text.
+      <strong>Randomness.</strong> The game uses one WELL1024a stream seeded from the clock, and saves no seed for a level. This page draws everything from the seed and the depth, with a separate stream for each stage, and a normal distribution computed directly instead of the game's table.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact level.
+      See also the sibling demos, <a href="rogue-levels.html">Rogue's nine rooms</a>, <a href="rooms-and-mazes.html">Rooms and mazes</a>
+      and <a href="cellular-automata.html">Caves from cellular automata</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    f: () => next() / 4294967296,
+    below: n => (n <= 1 ? (next(), 0) : next() % n),       // 0 to n - 1
+    r1: n => 1 + R.below(n),                               // 1 to n
+    range: (lo, hi) => lo + R.below(hi - lo + 1),
+    pct: p => R.below(100) < p,
+    oneIn: n => R.below(n) === 0,
+    bool: () => (next() & 1) === 1,
+    normal: (mean, sd) => {                                // rounded normal draw (the game reads a table)
+      const u = Math.max(1e-9, R.f()), v = R.f();
+      return Math.round(mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v));
+    },
+    shuffle: arr => { for (let i = arr.length - 1; i > 0; i--) { const j = R.below(i + 1), t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; },
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The numbers of Angband 4.2.6 (dungeon_profile.txt, constants.txt, generate.c).
+// ---------------------------------------------------------------------------
+const W = 198, H = 66, BS = 11, BR = 6, BC = 18, NCELL = W * H;
+const TUN = { rnd: 10, chg: 30, con: 15, pen: 25, jct: 50 };           // the classic profile's tunnel line
+const STREAM = { den: 5, rng: 2, mag: 3, mc: 90, qua: 2, qc: 40 };     // and its streamer line
+const UNUSUAL = 200, MAX_RARITY = 2, PIT_MAX = 2;
+const MON_MIN = 14, OOD_CHANCE = 25, OOD_AMOUNT = 10, GREAT_OBJ = 20, MAX_OBJ_DEPTH = 100;
+const AMT_ROOM = 9, AMT_ITEM = 3, AMT_GOLD = 3, FEEL_TOTAL = 100, FEEL_NEED = 10;
+
+// The profiles, in the order of the data file. alloc is the weight; lab and moria are chosen by rolls in the code.
+const PROFILES = [
+  { id: "labyrinth", name: "Labyrinth", alloc: 0, min: 13, what: "A perfect maze of single-square corridors." },
+  { id: "moria", name: "Moria", alloc: 0, min: 10, what: "Rough-edged rooms that find their own space; mostly orcs, ogres, trolls and giants." },
+  { id: "cavern", name: "Cavern", alloc: 10, min: 15, what: "A smaller cave from a random fill and smoothing." },
+  { id: "classic", name: "Classic", alloc: 90, min: 1, what: "Rooms on blocks of 11 × 11 squares, joined by tunnels." },
+  { id: "modified", name: "Modified", alloc: 97, min: 1, what: "A level of 75% to 100% of full size where rooms find their own space, until a seventh is floor; more kinds of room and vault." },
+  { id: "lair", name: "Lair", alloc: 1, min: 20, what: "A modified level beside a cavern full of one theme of monsters." },
+  { id: "gauntlet", name: "Gauntlet", alloc: 1, min: 20, what: "Two caverns with a labyrinth between them; the stairs down are on the far side." },
+  { id: "hard centre", name: "Hard centre", alloc: 1, min: 50, what: "A greater vault surrounded by caverns." },
+];
+const isQuest = d => d === 99 || d === 100;
+function labChance(d) {
+  if (d < 13) return 0;
+  return 2 + (d % 3 === 0) + (d % 5 === 0) + (d % 7 === 0) + (d % 11 === 0) + (d % 13 === 0);
+}
+// The exact chance of each profile at a depth.
+function chances(d) {
+  const out = PROFILES.map(() => 0), ix = id => PROFILES.findIndex(p => p.id === id);
+  if (isQuest(d)) { out[ix("classic")] = 1; return out; }
+  const lab = labChance(d) / 100, moria = d >= 10 && d < 40 ? (1 - lab) / 40 : 0, rest = 1 - lab - moria;
+  out[0] = lab; out[1] = moria;
+  const total = PROFILES.reduce((n, p) => n + (p.alloc > 0 && d >= p.min ? p.alloc : 0), 0);
+  PROFILES.forEach((p, i) => { if (p.alloc > 0 && d >= p.min) out[i] = rest * p.alloc / total; });
+  return out;
+}
+// The rolls this seed makes for its level.
+function rollProfile(seed, d) {
+  const R = makeRng(seed + "|" + d + "|profile"), o = { quest: isQuest(d), labChance: labChance(d) };
+  if (o.quest) { o.pick = 3; return o; }
+  if (d >= 13) { o.labRoll = R.below(100); if (o.labRoll < o.labChance) { o.pick = 0; return o; } }
+  if (d >= 10 && d < 40) { o.moriaRoll = R.below(40); if (o.moriaRoll === 0) { o.pick = 1; return o; } }
+  o.total = PROFILES.reduce((n, p) => n + (p.alloc > 0 && d >= p.min ? p.alloc : 0), 0);
+  o.draw = R.below(o.total);
+  let acc = 0;
+  PROFILES.forEach((p, i) => { if (p.alloc > 0 && d >= p.min && o.pick == null) { acc += p.alloc; if (o.draw < acc) o.pick = i; } });
+  return o;
+}
+
+// Terrain and the flags a square carries while the level is built.
+const FE = { GRANITE: 0, FLOOR: 1, PERM: 2, MAGMA: 3, QUARTZ: 4, MAGMA_T: 5, QUARTZ_T: 6, DOOR: 7, RUBBLE: 8, DOWN: 9, UP: 10, TRAP: 11 };
+const FL = { ROOM: 1, OUTER: 2, SOLID: 4, INNER: 8, VAULT: 16 };
+const isWallF = f => f === 0 || (f >= 2 && f <= 6);       // granite, permanent rock and veins
+const isPassF = f => f === 1 || f >= 9;                   // floor, stairs and traps
+
+// The classic profile's list of rooms: nominal height and width, shallowest level, pit, rarity, cutoff.
+const KN = { SIMPLE: 1, OVERLAP: 2, CROSSED: 3, LARGE: 4, CIRCULAR: 5, PIT: 6, NEST: 7, TEMPLATE: 8, LESSER: 9, MEDIUM: 10, GREATER: 11 };
+const KIND_NAME = ["", "Simple room", "Overlapping room", "Crossed room", "Large room", "Circular room", "Monster pit", "Monster nest", "Room template", "Lesser vault", "Medium vault", "Greater vault"];
+const ROOM_LIST = [
+  { name: "Greater vault", k: KN.GREATER, h: 44, w: 66, level: 35, pit: 0, rarity: 0, cutoff: 100 },
+  { name: "Monster pit", k: KN.PIT, h: 11, w: 33, level: 5, pit: 1, rarity: 1, cutoff: 8 },
+  { name: "Monster nest", k: KN.NEST, h: 11, w: 33, level: 5, pit: 1, rarity: 1, cutoff: 16 },
+  { name: "Medium vault", k: KN.MEDIUM, h: 22, w: 33, level: 30, pit: 0, rarity: 2, cutoff: 38 },
+  { name: "Lesser vault", k: KN.LESSER, h: 22, w: 33, level: 20, pit: 0, rarity: 2, cutoff: 55 },
+  { name: "Large room", k: KN.LARGE, h: 11, w: 33, level: 3, pit: 0, rarity: 1, cutoff: 15 },
+  { name: "Crossed room", k: KN.CROSSED, h: 11, w: 33, level: 3, pit: 0, rarity: 1, cutoff: 35 },
+  { name: "Circular room", k: KN.CIRCULAR, h: 22, w: 22, level: 1, pit: 0, rarity: 1, cutoff: 50 },
+  { name: "Overlapping room", k: KN.OVERLAP, h: 11, w: 33, level: 1, pit: 0, rarity: 1, cutoff: 70 },
+  { name: "Template, rating 1", k: KN.TEMPLATE, rating: 1, h: 11, w: 33, level: 1, pit: 0, rarity: 1, cutoff: 95 },
+  { name: "Template, rating 2", k: KN.TEMPLATE, rating: 2, h: 11, w: 33, level: 10, pit: 0, rarity: 1, cutoff: 99 },
+  { name: "Template, rating 3", k: KN.TEMPLATE, rating: 3, h: 11, w: 33, level: 30, pit: 0, rarity: 1, cutoff: 100 },
+  { name: "Simple room", k: KN.SIMPLE, h: 11, w: 33, level: 1, pit: 0, rarity: 0, cutoff: 100 },
+];
+const blocksOf = p => ({ bh: Math.floor(p.h / BS) + (p.h % BS ? 1 : 0) + 1, bw: Math.floor(p.w / BS) + (p.w % BS ? 1 : 0) + 1 });   // one row and one column more than the listed size
+// The chance that a greater vault passes its own roll: 1 in 3 from level 90, times 2/3 for every 10 levels above that.
+function greaterOdds(d) { let num = 1, den = 3; for (let i = 90; i > d; i -= 10) { num *= 2; den *= 3; } return { num, den }; }
+
+// ---------------------------------------------------------------------------
+// This page's own templates and vaults, drawn as text like the game's data files, but not taken from them.
+//   %  outer wall, where a tunnel may enter        #  wall inside the room        .  floor
+//   1 2 3  possible secret doors: one number is chosen, the others become wall
+//   x  optional wall (half the time)   +  secret door   ^  trap (a quarter of the time)   $  treasure
+//   m M G  a monster drawn for up to 5, 11 or 20 levels deeper     o O  an object for up to 3 or 7 levels deeper
+// ---------------------------------------------------------------------------
+const TEMPLATES = [
+  { name: "Two halves", rating: 1, doors: 2, rows: [
+    "%%%%%%%%%%%%%%%",
+    "%......#......%",
+    "%......1......%",
+    "%..x...#...x..%",
+    "%......2......%",
+    "%......#......%",
+    "%%%%%%%%%%%%%%%"] },
+  { name: "Pillared hall", rating: 1, doors: 0, rows: [
+    "%%%%%%%%%%%%%%%%%%%",
+    "%.................%",
+    "%..#..x..#..x..#..%",
+    "%.................%",
+    "%..#..x..#..x..#..%",
+    "%.................%",
+    "%%%%%%%%%%%%%%%%%%%"] },
+  { name: "Closet", rating: 2, doors: 2, rows: [
+    "  %%%%%%%%%%%  ",
+    "%%%.........%%%",
+    "%...#######...%",
+    "%...1..$..2...%",
+    "%...#######...%",
+    "%%%.........%%%",
+    "  %%%%%%%%%%%  "] },
+  { name: "Guard post", rating: 2, doors: 3, rows: [
+    "%%%%%%%%%%%%%%%%%",
+    "%...............%",
+    "%.###1###.#####.%",
+    "%.#..m..#.#.$.3.%",
+    "%.###2###.#####.%",
+    "%...............%",
+    "%%%%%%%%%%%%%%%%%"] },
+  { name: "Treasure cross", rating: 3, doors: 2, rows: [
+    "      %%%%%%%      ",
+    "%%%%%%%.....%%%%%%%",
+    "%......#####......%",
+    "%..^...1$.m2...^..%",
+    "%......#####......%",
+    "%%%%%%%.....%%%%%%%",
+    "      %%%%%%%      "] },
+  { name: "Three cells", rating: 3, doors: 3, rows: [
+    "%%%%%%%%%%%%%%%%%%%%%",
+    "%...................%",
+    "%.##1##.##2##.##3##.%",
+    "%.#.$.#.#.m.#.#.$.#.%",
+    "%.#####.#####.#####.%",
+    "%...................%",
+    "%%%%%%%%%%%%%%%%%%%%%"] },
+];
+const GV_HALF = [
+  ["%%%%%%%%%%%%%%%%%%%%", "%"], ["%...................", "."], ["%.##################", "+"], ["%.#m....^....M....m.", "."],
+  ["%.#.################", "#"], ["%.#.#M...^...m...M..", "."], ["%.#.#.##############", "+"], ["%.#.#.#O.G..$.O..G.$", "O"],
+  ["%.#.#.##############", "#"], ["%.#.#m...^...M...m..", "."], ["%.#.################", "+"], ["%.#M....^....m....M.", "."],
+  ["%.##################", "#"], ["%...................", "."], ["%%%%%%%%%%%%%%%%%%%%", "%"]];
+const VAULTS = [
+  { name: "Strongbox", k: KN.LESSER, rat: 6, rows: [
+    "%%%%%%%%%%%%%",
+    "%...........%",
+    "%.####+####.%",
+    "%.#o.m.m.o#.%",
+    "%.#########.%",
+    "%...........%",
+    "%%%%%%%%%%%%%"] },
+  { name: "Den", k: KN.LESSER, rat: 9, rows: [
+    "%%%%%%%%%%%",
+    "%.........%",
+    "%.###+###.%",
+    "%.#m...m#.%",
+    "%.#.#O#.#.%",
+    "%.#m.^.m#.%",
+    "%.#######.%",
+    "%.........%",
+    "%%%%%%%%%%%"] },
+  { name: "Three chambers", k: KN.MEDIUM, rat: 14, rows: [
+    "%%%%%%%%%%%%%%%%%%%%%",
+    "%...................%",
+    "%.#########+#######.%",
+    "%.#m..+...M...+..m#.%",
+    "%.#.O.#..^.^..#.O.#.%",
+    "%.#m..#...M...#..m#.%",
+    "%.#################.%",
+    "%...................%",
+    "%%%%%%%%%%%%%%%%%%%%%"] },
+  { name: "Rings", k: KN.GREATER, rat: 30, rows: GV_HALF.map(([l, c]) => l + c + [...l].reverse().join("")) },
+];
+for (const t of [...TEMPLATES, ...VAULTS]) { t.wid = t.rows[0].length; t.hgt = t.rows.length; if (t.rows.some(r => r.length !== t.wid)) throw new Error("ragged map: " + t.name); }
+// One reading of a template or vault: mirrored and flipped, a door number chosen, optional walls decided.
+// Returns cells of [x, y, symbol] with the symbols resolved to: % # . + ^ $ m M G o O.
+function resolveMap(t, flipX, flipY, door, walls, trapRoll) {
+  const out = [];
+  for (let y = 0; y < t.hgt; y++) for (let x = 0; x < t.wid; x++) {
+    let ch = t.rows[flipY ? t.hgt - 1 - y : y][flipX ? t.wid - 1 - x : x];
+    if (ch === " ") continue;
+    if (ch >= "1" && ch <= "9") ch = Number(ch) === door ? "+" : "#";
+    else if (ch === "x") ch = walls ? "#" : ".";
+    else if (ch === "^") ch = trapRoll(x, y) ? "^" : ".";
+    out.push([x, y, ch]);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// This page's own monster table: a few nameless races per level, each with a rarity.
+// The weight of a race is the code's: 100 / rarity x (1 + level / 10), both divisions rounded down.
+// ---------------------------------------------------------------------------
+const MON = [];
+for (let lv = 1; lv <= 100; lv++) {
+  const n = lv <= 40 ? 5 : lv <= 70 ? 4 : lv <= 90 ? 3 : 2;
+  for (let j = 0; j < n; j++) {
+    const h = hashString("race|" + lv + "|" + j) % 100, rarity = h < 45 ? 1 : h < 75 ? 2 : h < 90 ? 3 : h < 96 ? 4 : 5;
+    MON.push({ level: lv, rarity, weight: Math.floor(100 / rarity) * (1 + Math.floor(lv / 10)) });
+  }
+}
+const MON_LEVEL_WEIGHT = Array.from({ length: 101 }, (_, lv) => MON.reduce((n, m) => n + (m.level === lv ? m.weight : 0), 0));
+function drawRace(R, top) {
+  let total = 0, n = 0;
+  while (n < MON.length && MON[n].level <= top) total += MON[n++].weight;
+  let v = R.below(total);
+  for (let i = 0; i < n; i++) { v -= MON[i].weight; if (v < 0) return MON[i]; }
+  return MON[0];
+}
+// get_mon_num: the out-of-depth boost, then the best of one, two or three draws.
+function getMonNum(R, genLevel) {
+  let top = clamp(genLevel, 1, 100), boosted = false;
+  if (R.oneIn(OOD_CHANCE)) { top = Math.min(100, top + Math.min(Math.floor(top / 4) + 2, OOD_AMOUNT)); boosted = true; }
+  let race = drawRace(R, top), draws = 1;
+  const p = R.below(100);
+  if (p < 60) { const r2 = drawRace(R, top); if (r2.level > race.level) race = r2; draws = 2; }
+  if (p < 10) { const r3 = drawRace(R, top); if (r3.level > race.level) race = r3; draws = 3; }
+  return { level: race.level, boosted, draws, top };
+}
+// Six nameless themes for pits and nests, each with an average level, chosen as the code chooses: the one whose
+// level, drawn around its average, lands nearest the depth.
+const PIT_AVE = [5, 15, 25, 35, 50, 70];
+function pitTheme(R, d) {
+  let best = 0, dist = 999;
+  PIT_AVE.forEach((ave, i) => { const off = Math.abs(R.normal(ave, 10) - d); if (off < dist) { best = i; dist = off; } });
+  return best;
+}
+
+// This page's toy object: a level, a quality and a value. The rolls are the code's; the values are not.
+const TIER = ["ordinary", "good", "great", "artifact"];
+function makeObject(R, lev, depth, good, great) {
+  let special = false;
+  if (R.oneIn(good ? 10 : 1000)) { if (R.oneIn(4)) special = true; else good = true; }
+  let level = good ? lev + 10 : lev, boosted = false;
+  if (level > 0 && R.oneIn(GREAT_OBJ)) { level = 1 + Math.floor(level * MAX_OBJ_DEPTH / R.r1(MAX_OBJ_DEPTH)); boosted = true; }
+  level = clamp(level, 1, MAX_OBJ_DEPTH);
+  const klevel = Math.max(R.r1(level), R.r1(level));                 // the level of the kind of object: this page's own rule
+  let tier = 0;
+  if (good || R.below(100) < 33 + lev) { tier = 1; if (great || R.below(100) < 30) tier = 2; }
+  if (special || (tier === 2 && R.oneIn(40))) tier = 3;
+  let value = Math.round((5 + klevel * 10) * (0.6 + 0.8 * R.f()));
+  if (tier === 1) value = value * 3 + klevel * 20; else if (tier === 2) value = value * 8 + klevel * 150; else if (tier === 3) value = 5000 + klevel * 800;
+  const ood = Math.max(0, klevel - depth);
+  value += ood * Math.floor(value / 5);                               // 20% more value for each level out of depth
+  return { level, klevel, boosted, tier, value, ood, part: Math.floor(value / 100) * Math.floor(value / 100) };
+}
+// The nine steps of each feeling: 1 is the lowest here, 9 the highest.
+const DANGER_CUTS = [50, 150, 400, 800, 1500, 2500, 4500, 7000];
+const TREASURE_CUTS = [10, 40, 160, 640, 2500, 10000, 40000, 160000];
+const stepOf = (x, cuts) => 1 + cuts.filter(c => x > c).length;
+
+// ---------------------------------------------------------------------------
+// The classic builder.
+// ---------------------------------------------------------------------------
+const cache = new Map();
+function memo(key, make) {
+  if (cache.has(key)) return cache.get(key);
+  const v = make();
+  if (cache.size > 40) cache.delete(cache.keys().next().value);
+  cache.set(key, v);
+  return v;
+}
+function genLevel(seed, depth) {
+  const t0 = performance.now(), key = seed + "|" + depth;
+  const feat = new Uint8Array(NCELL), info = new Uint8Array(NCELL), roomOf = new Uint8Array(NCELL);
+  const at = (x, y) => x + y * W;
+  const L = { seed, depth, feat, info, roomOf, rooms: [], visits: [], taken: new Int16Array(BR * BC).fill(-1), ratingParts: [] };
+  const pend = [];
+  let R = makeRng(key + "|rooms");
+
+  // ---- helpers for room builders ----
+  let cur = 0, vaultFlag = 0;
+  const mark = (x1, y1, x2, y2) => { for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) { const i = at(x, y); info[i] |= FL.ROOM | vaultFlag; roomOf[i] = cur; } };
+  const wallOuter = (x, y) => { const i = at(x, y); feat[i] = FE.GRANITE; info[i] = (info[i] & ~(FL.INNER | FL.SOLID)) | FL.OUTER; };
+  const wallInner = (x, y) => { const i = at(x, y); feat[i] = FE.GRANITE; info[i] = (info[i] & ~(FL.OUTER | FL.SOLID)) | FL.INNER; };
+  const open = (x, y, f) => { const i = at(x, y); feat[i] = f == null ? FE.FLOOR : f; info[i] &= ~(FL.OUTER | FL.INNER | FL.SOLID); };
+  const box = (x1, y1, x2, y2, fn) => { for (let x = x1; x <= x2; x++) { fn(x, y1); fn(x, y2); } for (let y = y1; y <= y2; y++) { fn(x1, y); fn(x2, y); } };
+  const fill = (x1, y1, x2, y2, fn) => { for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) fn(x, y); };
+  const rect = (x1, y1, x2, y2) => { mark(x1 - 1, y1 - 1, x2 + 1, y2 + 1); box(x1 - 1, y1 - 1, x2 + 1, y2 + 1, wallOuter); };
+  const hole = (x1, y1, x2, y2) => {                  // a door in the middle of a random side of a box of inner walls
+    const cx = (x1 + x2) >> 1, cy = (y1 + y2) >> 1, s = R.below(4);
+    open(s === 0 ? cx : s === 1 ? x1 : s === 2 ? cx : x2, s === 0 ? y1 : s === 1 ? cy : s === 2 ? y2 : cy, FE.DOOR);
+  };
+  const monNear = (x, y, n, plus) => { if (n > 0) pend.push({ t: "mnear", x, y, n, plus, room: cur }); };
+  const objNear = (x, y, n, plus) => { if (n > 0) pend.push({ t: "onear", x, y, n, plus: plus || 0, room: cur }); };
+
+  const builders = {
+    [KN.SIMPLE](cx, cy) {
+      const h = 1 + R.r1(4) + R.r1(3), w = 1 + R.r1(11) + R.r1(11);
+      const y1 = cy - (h >> 1), x1 = cx - (w >> 1), y2 = y1 + h - 1, x2 = x1 + w - 1;
+      rect(x1, y1, x2, y2); fill(x1, y1, x2, y2, open);
+      if (R.oneIn(20)) {
+        const ox = (x2 - x1) % 2 === 0 ? 0 : R.below(2), oy = (y2 - y1) % 2 === 0 ? 0 : R.below(2);
+        for (let y = y1 + oy; y <= y2; y += 2) for (let x = x1 + ox; x <= x2; x += 2) wallInner(x, y);
+        return "pillared";
+      }
+      if (R.oneIn(50)) {
+        const ox = (x2 - x1) % 2 === 0 ? 0 : R.below(2), oy = (y2 - y1) % 2 === 0 ? 0 : R.below(2);
+        for (let y = y1 + 2 + oy; y <= y2 - 2; y += 2) { wallInner(x1, y); wallInner(x2, y); }
+        for (let x = x1 + 2 + ox; x <= x2 - 2; x += 2) { wallInner(x, y1); wallInner(x, y2); }
+        return "ragged";
+      }
+      return "";
+    },
+    [KN.OVERLAP](cx, cy) {
+      const a = [R.r1(4), R.r1(11), R.r1(3), R.r1(10)], b = [R.r1(3), R.r1(10), R.r1(4), R.r1(11)];
+      rect(cx - a[1], cy - a[0], cx + a[3], cy + a[2]); rect(cx - b[1], cy - b[0], cx + b[3], cy + b[2]);
+      fill(cx - a[1], cy - a[0], cx + a[3], cy + a[2], open); fill(cx - b[1], cy - b[0], cx + b[3], cy + b[2], open);
+      return "";
+    },
+    [KN.CROSSED](cx, cy) {
+      const dy = R.range(3, 4), dx = R.range(3, 11);
+      rect(cx - 1, cy - dy, cx + 1, cy + dy); rect(cx - dx, cy - 1, cx + dx, cy + 1);
+      fill(cx - 1, cy - dy, cx + 1, cy + dy, open); fill(cx - dx, cy - 1, cx + dx, cy + 1, open);
+      const v = R.r1(4);
+      if (v === 2) { fill(cx - 1, cy - 1, cx + 1, cy + 1, wallInner); return "solid middle"; }
+      if (v === 3) {
+        box(cx - 1, cy - 1, cx + 1, cy + 1, wallInner); hole(cx - 1, cy - 1, cx + 1, cy + 1);
+        pend.push({ t: "obj", x: cx, y: cy, plus: 0, room: cur }); monNear(cx, cy, R.below(2) + 3, 2);
+        return "inner vault";
+      }
+      if (v === 4) {
+        if (R.oneIn(3)) { for (const [ax, ay] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) wallInner(cx + ax, cy + ay); return "pinched"; }
+        if (R.oneIn(3)) { for (const [ax, ay] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) wallInner(cx + ax, cy + ay); return "plus"; }
+        if (R.oneIn(3)) { wallInner(cx, cy); return "pillar"; }
+      }
+      return "";
+    },
+    [KN.LARGE](cx, cy) {
+      const y1 = cy - 4, y2 = cy + 4, x1 = cx - 11, x2 = cx + 11;
+      rect(x1, y1, x2, y2); fill(x1, y1, x2, y2, open);
+      const iy1 = y1 + 2, iy2 = y2 - 2, ix1 = x1 + 2, ix2 = x2 - 2;
+      box(ix1 - 1, iy1 - 1, ix2 + 1, iy2 + 1, wallInner);
+      const v = R.r1(5);
+      if (v === 1) { hole(ix1 - 1, iy1 - 1, ix2 + 1, iy2 + 1); monNear(cx, cy, 1, 2); return "plain inner room"; }
+      if (v === 2) {
+        hole(ix1 - 1, iy1 - 1, ix2 + 1, iy2 + 1);
+        box(cx - 1, cy - 1, cx + 1, cy + 1, wallInner); hole(cx - 1, cy - 1, cx + 1, cy + 1);
+        monNear(cx, cy, R.r1(3) + 2, 2);
+        if (R.pct(80)) pend.push({ t: "obj", x: cx, y: cy, plus: 0, room: cur }); else open(cx, cy, R.bool() ? FE.UP : FE.DOWN);
+        return "nested inner rooms";
+      }
+      if (v === 3) { hole(ix1 - 1, iy1 - 1, ix2 + 1, iy2 + 1); fill(cx - 1, cy - 1, cx + 1, cy + 1, wallInner); return "inner room with a pillar"; }
+      if (v === 4) {
+        hole(ix1 - 1, iy1 - 1, ix2 + 1, iy2 + 1);
+        for (let y = iy1; y <= iy2; y++) for (let x = ix1; x <= ix2; x++) if ((x + y) & 1) wallInner(x, y);
+        monNear(cx - 5, cy, R.r1(3), 2); monNear(cx + 5, cy, R.r1(3), 2); objNear(cx, cy, 3, 0);
+        return "checkerboard";
+      }
+      for (let y = iy1; y <= iy2; y++) wallInner(cx, y);
+      for (let x = ix1; x <= ix2; x++) wallInner(x, cy);
+      const i = R.r1(8);
+      open(cx - i, iy1 - 1, FE.DOOR); open(cx + i, iy2 + 1, FE.DOOR); open(cx, cy - 1, FE.DOOR); open(cx, cy + 1, FE.DOOR);
+      objNear(cx, cy, 2 + R.r1(2), 0);
+      for (const [ax, ay] of [[-5, -1], [5, -1], [-5, 1], [5, 1]]) monNear(cx + ax, cy + ay, R.r1(4), 2);
+      return "four compartments";
+    },
+    [KN.CIRCULAR](cx, cy) {
+      const r = 2 + R.r1(2) + R.r1(3), inC = (x, y) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r + r;
+      for (let y = cy - r - 1; y <= cy + r + 1; y++) for (let x = cx - r - 1; x <= cx + r + 1; x++) {
+        if (inC(x, y)) { mark(x, y, x, y); open(x, y); continue; }
+        let edge = false;
+        for (let ay = -1; ay <= 1 && !edge; ay++) for (let ax = -1; ax <= 1; ax++) if (inC(x + ax, y + ay)) { edge = true; break; }
+        if (edge) { mark(x, y, x, y); wallOuter(x, y); }
+      }
+      if (r - 4 > 0 && R.below(4) < r - 4) {
+        const d = [[0, -1], [0, 1], [-1, 0], [1, 0]][R.below(4)];
+        box(cx - 2, cy - 2, cx + 2, cy + 2, wallInner); open(cx + d[0] * 2, cy + d[1] * 2, FE.DOOR);
+        objNear(cx, cy, R.below(2), 0); monNear(cx, cy, R.below(3), 1);
+        return "middle chamber";
+      }
+      return "";
+    },
+    pitLike(cx, cy, nest) {
+      const sv = nest ? R.below(4) : 0, wd = nest ? 11 + 2 * sv : 15;
+      const y1 = cy - 4, y2 = cy + 4, x1 = cx - (wd >> 1), x2 = cx + (wd >> 1);
+      rect(x1, y1, x2, y2); fill(x1, y1, x2, y2, open);
+      const iy1 = y1 + 2, iy2 = y2 - 2, ix1 = x1 + 2, ix2 = x2 - 2;
+      box(ix1 - 1, iy1 - 1, ix2 + 1, iy2 + 1, wallInner); hole(ix1 - 1, iy1 - 1, ix2 + 1, iy2 + 1);
+      const cells = [];
+      for (let y = iy1; y <= iy2; y++) for (let x = ix1; x <= ix2; x++) {
+        const dx = Math.abs(x - cx), dy = Math.abs(y - cy);
+        // the pit's rings: the weakest on the outside, the strongest in the middle
+        const rank = dy === 2 ? (dx <= 3 ? 0 : 1) : dx === 5 ? 0 : dx === 4 ? 1 : dx === 3 ? 2 : dx === 2 ? 3 : dx === 1 && dy === 1 ? 4 : dx === 0 && dy === 1 ? 5 : dx === 1 ? 6 : 7;
+        cells.push([x, y, rank]);
+      }
+      pend.push({ t: nest ? "nest" : "pit", cells, sv, room: cur });
+      L.pits++;
+      return "";
+    },
+    [KN.PIT](cx, cy) { return builders.pitLike(cx, cy, false); },
+    [KN.NEST](cx, cy) { return builders.pitLike(cx, cy, true); },
+    fromText(t, cx, cy, vault) {
+      // With a centre given by the blocks, the code allows mirrors and half turns only (no quarter turns).
+      const flipX = R.bool(), flipY = R.bool(), door = t.doors ? R.r1(t.doors) : 0, walls = R.oneIn(2);
+      const cells = resolveMap(t, flipX, flipY, door, walls, () => R.oneIn(4));
+      const x0 = cx - (t.wid >> 1), y0 = cy - (t.hgt >> 1);
+      vaultFlag = vault ? FL.VAULT : 0;
+      for (const [tx, ty, ch] of cells) {
+        const x = x0 + tx, y = y0 + ty;
+        mark(x, y, x, y);
+        if (ch === "%") wallOuter(x, y); else if (ch === "#") wallInner(x, y); else if (ch === "+") open(x, y, FE.DOOR); else if (ch === "^") open(x, y, FE.TRAP); else open(x, y);
+        if (ch === "$") pend.push({ t: vault ? "gold" : "obj", x, y, plus: 0, room: cur });
+        else if (ch === "m") pend.push(vault ? { t: "mon", x, y, plus: 5, room: cur } : { t: "mnear", x, y, n: 1, plus: 2, room: cur });
+        else if (ch === "M") pend.push({ t: "mon", x, y, plus: 11, room: cur });
+        else if (ch === "G") pend.push({ t: "mon", x, y, plus: 20, room: cur });
+        else if (ch === "o") pend.push({ t: "obj", x, y, plus: 3, room: cur });
+        else if (ch === "O") pend.push({ t: "obj", x, y, plus: 7, room: cur });
+      }
+      vaultFlag = 0;
+      L.rooms[cur - 1].text = { t, flipX, flipY, door, walls };
+      if (vault) L.ratingParts.push({ room: cur, what: "vault", name: KIND_NAME[t.k], value: t.rat });
+      return t.name;
+    },
+    [KN.TEMPLATE](cx, cy, p) { const pool = TEMPLATES.filter(t => t.rating === p.rating); return builders.fromText(pool[R.below(pool.length)], cx, cy, false); },
+    vault(cx, cy, k) { const pool = VAULTS.filter(v => v.k === k); return builders.fromText(pool[R.below(pool.length)], cx, cy, true); },
+    [KN.LESSER](cx, cy) { return builders.vault(cx, cy, KN.LESSER); },
+    [KN.MEDIUM](cx, cy) { return builders.vault(cx, cy, KN.MEDIUM); },
+    [KN.GREATER](cx, cy) { return builders.vault(cx, cy, KN.GREATER); },
+  };
+  L.pits = 0;
+
+  // ---- one visit per block, in random order ----
+  const tried = new Uint8Array(BR * BC);
+  for (let n = 1; n <= BR * BC; n++) {
+    let j = 0, pick = 0;
+    for (let b = 0; b < BR * BC; b++) if (!tried[b]) { j++; if (R.oneIn(j)) pick = b; }
+    tried[pick] = 1;
+    const by = Math.floor(pick / BC), bx = pick % BC, keyRoll = R.below(100);
+    let rarity = 0;
+    for (let i = 0; i === rarity && i < MAX_RARITY; i++) if (R.below(UNUSUAL) < 50 + Math.floor(depth / 2)) rarity++;
+    const V = { n, bx, by, key: keyRoll, rarity, tries: [], built: -1 };
+    for (let pi = 0; pi < ROOM_LIST.length; pi++) {
+      const p = ROOM_LIST[pi];
+      if (p.rarity > rarity) { V.tries.push("rarity"); continue; }
+      if (p.cutoff <= keyRoll) { V.tries.push("cutoff"); continue; }
+      if (depth < p.level) { V.tries.push("level"); continue; }
+      if (p.pit && L.pits >= PIT_MAX) { V.tries.push("pits"); continue; }
+      const { bh, bw } = blocksOf(p), by2 = by + bh - 1, bx2 = bx + bw - 1;
+      let free = by2 < BR && bx2 < BC;
+      if (free) for (let y = by; y <= by2 && free; y++) for (let x = bx; x <= bx2; x++) if (L.taken[x + y * BC] >= 0) { free = false; break; }
+      if (!free) { V.tries.push(by2 < BR && bx2 < BC ? "blocks" : "edge"); continue; }
+      if (p.k === KN.GREATER) {
+        if (L.rooms.length > 0) { V.tries.push("first"); continue; }
+        const o = greaterOdds(depth);
+        if (R.below(o.den) >= o.num) { V.tries.push("chance"); continue; }
+      }
+      const cx = Math.floor((bx + bx2 + 1) * BS / 2), cy = Math.floor((by + by2 + 1) * BS / 2);
+      L.rooms.push({ k: p.k, name: p.name, cx, cy, bx, by, bw, bh, visit: n, sub: "" });
+      cur = L.rooms.length;
+      L.rooms[cur - 1].sub = builders[p.k](cx, cy, p);
+      for (let y = by; y <= by2; y++) for (let x = bx; x <= bx2; x++) L.taken[x + y * BC] = cur - 1;
+      V.tries.push("built"); V.built = cur - 1; V.profile = pi;
+      break;
+    }
+    L.visits.push(V);
+  }
+  // permanent rock around the edge
+  for (let x = 0; x < W; x++) { feat[at(x, 0)] = FE.PERM; feat[at(x, H - 1)] = FE.PERM; }
+  for (let y = 0; y < H; y++) { feat[at(0, y)] = FE.PERM; feat[at(W - 1, y)] = FE.PERM; }
+  L.base = feat.slice();
+
+  // Every later change to the terrain is logged, so a picture can show the level after any stage.
+  const chg = [];
+  const set = (i, f) => { feat[i] = f; chg.push(i, f); };
+  const inB = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+  const granFlag = (i, fl) => feat[i] === FE.GRANITE && (info[i] & fl) !== 0;
+  const DIRS = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+
+  // ---- the tunneller ----
+  R = makeRng(key + "|tunnels");
+  const n = L.rooms.length, order = L.rooms.map((_, i) => i);
+  for (let i = 0; i < n; i++) { const a = R.below(n), b = R.below(n), t = order[a]; order[a] = order[b]; order[b] = t; }
+  L.ring = order; L.tunnels = []; L.marks = [];
+  const doorSpots = [];
+  const correctDir = (x1, y1, x2, y2) => { let dx = Math.sign(x2 - x1), dy = Math.sign(y2 - y1); if (dx && dy) { if (R.below(100) < 50) dy = 0; else dx = 0; } return [dx, dy]; };
+  const randDir = () => DIRS[R.below(4)];
+  const normalTo = (x, y, inner) => {                       // a way off a wall: into the room, or out of it
+    const c = [];
+    let card = 0;
+    DIRS.forEach((d, k) => {
+      const nx = x + d[0], ny = y + d[1];
+      if (!inB(nx, ny)) return;
+      const i = at(nx, ny);
+      if (feat[i] === FE.PERM || ((info[i] & FL.ROOM) !== 0) !== inner || granFlag(i, FL.OUTER | FL.SOLID | FL.INNER)) return;
+      c.push(d); if (k < 4) card++;
+    });
+    if (c.length > 1 && card > 0) c.length = card;
+    return c.length ? c[R.below(c.length)] : null;
+  };
+  const tunnel = (ax, ay, bx, by) => {
+    let x = ax, y = ay, loops = 0, bend = 0, doorFlag = false, pre = false;
+    const tunn = [], walls = [], T = { from: [ax, ay], to: [bx, by], dug: 0, pierced: 0, doors: 0, pre: false, lost: false };
+    let off = correctDir(x, y, bx, by);
+    const pierce = (px, py) => {
+      walls.push(at(px, py));
+      for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) if (inB(px + k, py + j)) { const i = at(px + k, py + j); if (granFlag(i, FL.OUTER)) info[i] = (info[i] & ~FL.OUTER) | FL.SOLID; }
+    };
+    while (x !== bx || y !== by) {
+      if (loops++ > 2000) { T.lost = true; break; }
+      if (bend === 0) { if (R.below(100) < TUN.chg) { off = correctDir(x, y, bx, by); if (R.below(100) < TUN.rnd) off = randDir(); } } else bend--;
+      let tx = x + off[0], ty = y + off[1];
+      while (!inB(tx, ty)) { off = correctDir(x, y, bx, by); if (R.below(100) < TUN.rnd) off = randDir(); tx = x + off[0]; ty = y + off[1]; }
+      const i = at(tx, ty);
+      if ((feat[i] === FE.PERM && !(info[i] & FL.INNER)) || granFlag(i, FL.SOLID)) continue;
+      if (granFlag(i, FL.OUTER)) {
+        if (tx === bx && ty === by) { x = tx; y = ty; pierce(x, y); continue; }
+        if (Math.abs(bx - tx) <= 1 && Math.abs(by - ty) <= 1 && granFlag(at(bx, by), FL.OUTER)) continue;
+        const nd = normalTo(tx, ty, !(info[at(x, y)] & FL.ROOM));
+        if (!nd) continue;
+        x = tx; y = ty; pierce(x, y); off = nd;
+        if (off[0] && off[1]) {                               // a diagonal step off the wall, then a straight direction again
+          x += off[0]; y += off[1];
+          const k = at(x, y);
+          if (!(info[k] & FL.ROOM) && feat[k] === FE.GRANITE) { tunn.push(k); doorFlag = false; }
+          bend = 0; off = R.below(2) ? [0, off[1]] : [off[0], 0];
+        } else bend = 1;
+      } else if (info[i] & FL.ROOM) { x = tx; y = ty; }       // walk through rooms without changing them
+      else if (feat[i] === FE.GRANITE) { x = tx; y = ty; tunn.push(i); doorFlag = false; }
+      else {                                                  // an existing corridor
+        x = tx; y = ty;
+        if (!doorFlag) { doorSpots.push(i); doorFlag = true; }
+        if (R.below(100) >= TUN.con && (Math.abs(x - ax) > 10 || Math.abs(y - ay) > 10)) { pre = true; break; }
+      }
+    }
+    for (const i of tunn) if (feat[i] !== FE.FLOOR) { set(i, FE.FLOOR); T.dug++; }
+    for (const i of walls) {
+      set(i, FE.FLOOR); T.pierced++;
+      if (R.below(100) < TUN.pen) {
+        const px = i % W, py = Math.floor(i / W);
+        let inn = 0, out = 0;
+        for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) if ((j || k) && inB(px + k, py + j)) { const q = at(px + k, py + j); if (isPassF(feat[q])) { if (info[q] & FL.ROOM) inn++; else out++; } }
+        if (inn && out) { set(i, FE.DOOR); T.doors++; }
+      }
+    }
+    T.pre = pre; T.end = chg.length / 2; T.stop = [x, y];
+    L.tunnels.push(T);
+  };
+  if (n > 0) {
+    let prev = L.rooms[order[n - 1]];
+    for (let i = 0; i < n; i++) { const next = L.rooms[order[i]]; tunnel(next.cx, next.cy, prev.cx, prev.cy); prev = next; }
+  }
+  // doors (and a few traps) beside the places where corridors met
+  const strong = i => isWallF(feat[i]);
+  const corrNext = (x, y) => { let k = 0; for (let d = 0; d < 4; d++) { const i = at(x + DIRS[d][0], y + DIRS[d][1]); if (feat[i] === FE.FLOOR && !(info[i] & FL.ROOM)) k++; } return k; };
+  const doorway = (x, y) => corrNext(x, y) >= 2 && ((strong(at(x, y - 1)) && strong(at(x, y + 1))) || (strong(at(x - 1, y)) && strong(at(x + 1, y))));
+  L.junctionDoors = 0;
+  for (const s of doorSpots) for (const d of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    const x = s % W + d[0], y = Math.floor(s / W) + d[1], i = at(x, y);
+    if (x < 1 || y < 1 || x > W - 2 || y > H - 2 || strong(i) || (info[i] & FL.ROOM) || feat[i] === FE.DOOR || feat[i] === FE.TRAP) continue;
+    if (R.below(100) < TUN.jct && doorway(x, y)) { set(i, FE.DOOR); L.junctionDoors++; }
+    else if (R.below(500) < TUN.jct && doorway(x, y)) set(i, FE.TRAP);
+  }
+  L.junctions = doorSpots.length;
+  L.endTunnels = chg.length / 2;
+
+  // ---- join what is cut off ----
+  const colour = new Int16Array(NCELL), counts = [0];
+  const linked = i => isPassF(feat[i]) || feat[i] === FE.DOOR;
+  for (let s = 0; s < NCELL; s++) {
+    if (colour[s] || !linked(s)) continue;
+    const c = counts.length, q = [s];
+    colour[s] = c; counts.push(0);
+    while (q.length) {
+      const i = q.pop(), x = i % W, y = Math.floor(i / W);
+      counts[c]++;
+      for (const d of DIRS) { const nx = x + d[0], ny = y + d[1]; if (!inB(nx, ny)) continue; const k = at(nx, ny); if (!colour[k] && linked(k)) { colour[k] = c; q.push(k); } }
+    }
+  }
+  L.regions = colour.slice(); L.regionCount = counts.length - 1; L.regionSizes = counts.slice();
+  L.joins = [];
+  for (let left = L.regionCount; left > 1; left--) {
+    const c = counts.findIndex((v, i) => i > 0 && v > 0), prev = new Int32Array(NCELL).fill(-1), q = [];
+    for (let i = 0; i < NCELL; i++) if (colour[i] === c) { q.push(i); prev[i] = i; }
+    let found = -1;
+    for (let h = 0; h < q.length && found < 0; h++) {
+      const i = q[h];
+      if (colour[i] && colour[i] !== c) { found = i; break; }
+      const x = i % W, y = Math.floor(i / W);
+      for (let d = 0; d < 4; d++) { const nx = x + DIRS[d][0], ny = y + DIRS[d][1]; if (!inB(nx, ny)) continue; const k = at(nx, ny); if (prev[k] >= 0 || feat[k] === FE.PERM) continue; prev[k] = i; q.push(k); }
+    }
+    if (found < 0) { counts[c] = 0; continue; }
+    const other = colour[found], path = [];
+    for (let i = found; colour[i] !== c; i = prev[i]) {
+      if (colour[i] > 0) counts[colour[i]]--;
+      counts[c]++; colour[i] = c;
+      if (feat[i] !== FE.PERM && !(info[i] & FL.VAULT) && !linked(i)) { set(i, FE.FLOOR); path.push(i); }
+    }
+    for (let i = 0; i < NCELL; i++) if (colour[i] === other) colour[i] = c;
+    counts[c] += counts[other]; counts[other] = 0;
+    L.joins.push(path);
+  }
+  L.endRepair = chg.length / 2;
+
+  // ---- mineral veins ----
+  R = makeRng(key + "|veins");
+  L.veins = [];
+  const vein = (f, chance) => {
+    let x = Math.floor(W / 2) + R.range(-15, 15), y = Math.floor(H / 2) + R.range(-10, 10);
+    const d = DIRS[R.below(8)], V = { from: [x, y], kind: f, squares: 0, treasure: 0 };
+    for (;;) {
+      for (let k = 0; k < STREAM.den; k++) {
+        const nx = clamp(x + R.range(-STREAM.rng, STREAM.rng), 0, W - 1), ny = clamp(y + R.range(-STREAM.rng, STREAM.rng), 0, H - 1), i = at(nx, ny);
+        if (feat[i] === FE.GRANITE && !(info[i] & FL.VAULT)) { const t = R.oneIn(chance); set(i, t ? f + 2 : f); V.squares++; if (t) V.treasure++; }
+      }
+      x += d[0]; y += d[1];
+      if (!inB(x, y)) break;
+    }
+    V.to = [x - d[0], y - d[1]];
+    L.veins.push(V);
+  };
+  L.veinEnds = [];
+  for (let i = 0; i < STREAM.mag; i++) { vein(FE.MAGMA, STREAM.mc); L.veinEnds.push(chg.length / 2); }
+  for (let i = 0; i < STREAM.qua; i++) { vein(FE.QUARTZ, STREAM.qc); L.veinEnds.push(chg.length / 2); }
+  L.endVeins = chg.length / 2;
+
+  // ---- stairs, rubble, traps and the player ----
+  R = makeRng(key + "|stairs");
+  const occ = new Uint8Array(NCELL);                           // 1 monster, 2 object or gold, 4 player
+  const wallsBeside = (x, y) => { let k = 0; for (let d = 0; d < 4; d++) if (isWallF(feat[at(x + DIRS[d][0], y + DIRS[d][1])])) k++; return k; };
+  const wallsDiag = (x, y) => { let k = 0; for (let d = 4; d < 8; d++) if (isWallF(feat[at(x + DIRS[d][0], y + DIRS[d][1])])) k++; return k; };
+  const scan = () => { const a = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) a.push(at(x, y)); return R.shuffle(a); };
+  L.stairs = [];
+  const minsep = Math.floor(Math.min(W, H) / 4);
+  const stairs = (f, num) => {
+    const avoid = [], cells = scan();
+    let placed = 0;
+    for (let walls = 3; walls >= 0 && placed < num; walls--) for (const i of cells) {
+      if (placed >= num) break;
+      const x = i % W, y = Math.floor(i / W);
+      if (feat[i] !== FE.FLOOR || wallsBeside(x, y) !== walls) continue;
+      if (avoid.some(a => Math.abs(a[0] - x) <= minsep && Math.abs(a[1] - y) <= minsep)) continue;
+      avoid.push([x, y]); set(i, f); L.stairs.push({ x, y, down: f === FE.DOWN, walls }); placed++;
+    }
+  };
+  L.wantDown = R.range(3, 4); L.wantUp = R.range(1, 2);
+  stairs(FE.DOWN, L.wantDown); stairs(FE.UP, L.wantUp);
+  const k3 = Math.max(Math.min(Math.floor(depth / 3), 10), 2);
+  L.k = k3; L.rubble = 0; L.traps = 0;
+  const corridorSpot = () => { for (let t = 0; t < 4000; t++) { const i = at(R.r1(W - 2), R.r1(H - 2)); if (feat[i] === FE.FLOOR && !(info[i] & FL.ROOM)) return i; } return -1; };
+  for (let c = R.r1(k3); c > 0; c--) { const i = corridorSpot(); if (i >= 0) { set(i, FE.RUBBLE); L.rubble++; } }
+  for (let c = Math.floor(R.r1(k3) / 5); c > 0; c--) { const i = corridorSpot(); if (i >= 0) { set(i, FE.TRAP); L.traps++; } }
+  {
+    const cells = scan(), ok = i => feat[i] === FE.FLOOR && !(info[i] & FL.VAULT);
+    let spot = cells.find(i => ok(i) && wallsBeside(i % W, Math.floor(i / W)) === 3 && wallsDiag(i % W, Math.floor(i / W)) === 4), how = "a dead end";
+    if (spot == null) { spot = cells.find(i => ok(i) && wallsBeside(i % W, Math.floor(i / W)) === 2 && wallsDiag(i % W, Math.floor(i / W)) === 4); how = "a corridor"; }
+    for (let w = 6; spot == null && w >= 0; w--) { spot = cells.find(i => ok(i) && wallsBeside(i % W, Math.floor(i / W)) + wallsDiag(i % W, Math.floor(i / W)) === w); how = "an open square"; }
+    if (spot == null) spot = cells[0];
+    L.player = { x: spot % W, y: Math.floor(spot / W), how };
+    set(spot, FE.UP); occ[spot] = 4;                            // "connected stairs": a staircase back under the player
+  }
+  L.endStairs = chg.length / 2;
+  L.chg = Int32Array.from(chg);
+
+  // ---- monsters ----
+  R = makeRng(key + "|monsters");
+  L.mons = []; L.danger = { levels: 0, ood: 0, vaults: 0, pits: 0 };
+  const free = i => (feat[i] === FE.FLOOR || feat[i] === FE.TRAP) && !occ[i];
+  const addMon = (i, m, src) => {
+    occ[i] |= 1;
+    const ood = Math.max(0, m.level - depth);
+    L.danger.levels += m.level * m.level; L.danger.ood += ood * m.level * m.level;
+    L.mons.push({ x: i % W, y: Math.floor(i / W), level: m.level, ood, boosted: !!m.boosted, draws: m.draws || 1, src });
+  };
+  const near = (x, y, r, test) => { for (let t = 0; t < 30; t++) { const nx = x + R.range(-r, r), ny = y + R.range(-r, r); if (nx > 0 && ny > 0 && nx < W - 1 && ny < H - 1 && test(at(nx, ny))) return at(nx, ny); } return -1; };
+  for (const p of pend) {
+    if (p.t === "mon") { if (free(at(p.x, p.y))) addMon(at(p.x, p.y), getMonNum(R, depth + p.plus), "vault"); }
+    else if (p.t === "mnear") for (let c = 0; c < p.n; c++) { const i = near(p.x, p.y, 2, free); if (i >= 0) addMon(i, getMonNum(R, depth + p.plus), "room"); }
+    else if (p.t === "pit" || p.t === "nest") {
+      const theme = pitTheme(R, depth), ave = PIT_AVE[theme], picks = [];
+      for (let c = 0; c < (p.t === "pit" ? 16 : 64); c++) picks.push(getMonNum(R, depth + 10));
+      if (p.t === "pit") { picks.sort((a, b) => a.level - b.level); const what = Array.from({ length: 8 }, (_, c) => picks[c * 2]); for (const [x, y, rank] of p.cells) addMon(at(x, y), what[rank], "pit"); }
+      else for (const [x, y] of p.cells) addMon(at(x, y), picks[R.below(64)], "nest");
+      const value = (p.t === "pit" ? 3 : p.sv) + Math.floor(ave / 20);
+      L.ratingParts.push({ room: p.room, what: p.t, name: p.t === "pit" ? "Monster pit" : "Monster nest", value, ave });
+    }
+  }
+  for (const part of L.ratingParts) { if (part.what === "vault") L.danger.vaults += part.value; else L.danger.pits += part.value; }
+  L.special = L.mons.length;
+  L.wantMons = MON_MIN + R.r1(8) + k3;
+  for (let c = 0; c < L.wantMons; c++) {
+    let spot = -1;
+    for (let t = 0; t < 5000 && spot < 0; t++) { const i = at(R.below(W), R.below(H)); if (free(i) && !(info[i] & FL.VAULT)) spot = i; }
+    if (spot >= 0) addMon(spot, getMonNum(R, depth), "random");
+  }
+  L.dangerSum = L.danger.levels + L.danger.ood + L.danger.vaults + L.danger.pits;
+  L.dangerX = Math.floor(L.dangerSum / depth);
+
+  // ---- objects and gold ----
+  R = makeRng(key + "|objects");
+  L.objs = []; L.gold = []; L.treasureSum = 0;
+  const clean = i => feat[i] === FE.FLOOR && !(occ[i] & 6);
+  const addObj = (i, plus, src) => { const o = makeObject(R, depth + plus, depth, false, false); occ[i] |= 2; L.treasureSum += o.part; L.objs.push({ x: i % W, y: Math.floor(i / W), src, ...o }); };
+  const addGold = i => { occ[i] |= 2; L.gold.push({ x: i % W, y: Math.floor(i / W) }); };
+  for (const p of pend) {
+    if (p.t === "obj") { if (clean(at(p.x, p.y))) addObj(at(p.x, p.y), p.plus, "room"); }
+    else if (p.t === "gold") { if (clean(at(p.x, p.y))) addGold(at(p.x, p.y)); }
+    else if (p.t === "onear") for (let c = 0; c < p.n; c++) { const i = near(p.x, p.y, 3, clean); if (i >= 0) { if (R.pct(75)) addObj(i, p.plus, "room"); else addGold(i); } }
+  }
+  L.specialObjs = L.objs.length;
+  const anywhere = room => { for (let t = 0; t < 6000; t++) { const i = at(R.r1(W - 2), R.r1(H - 2)); if (clean(i) && (!room || (info[i] & FL.ROOM))) return i; } return -1; };
+  L.wantRoom = Math.max(0, R.normal(AMT_ROOM, 3)); L.wantBoth = Math.max(0, R.normal(AMT_ITEM, 3)); L.wantGold = Math.max(0, R.normal(AMT_GOLD, 3));
+  for (let c = 0; c < L.wantRoom; c++) { const i = anywhere(true); if (i >= 0) addObj(i, 0, "floor, in a room"); }
+  for (let c = 0; c < L.wantBoth; c++) { const i = anywhere(false); if (i >= 0) addObj(i, 0, "floor"); }
+  for (let c = 0; c < L.wantGold; c++) { const i = anywhere(false); if (i >= 0) addGold(i); }
+  L.artifact = L.objs.some(o => o.tier === 3);
+  L.treasureX = Math.floor(L.treasureSum / depth);
+  L.treasureStep = Math.max(stepOf(L.treasureX, TREASURE_CUTS), L.artifact ? 5 : 1);
+  L.dangerStep = stepOf(L.dangerX, DANGER_CUTS);
+
+  // ---- the hidden squares of the treasure feeling ----
+  R = makeRng(key + "|feeling");
+  L.feel = [];
+  for (let c = 0; c < FEEL_TOTAL; c++) for (let t = 0; t < 500; t++) { const i = at(R.below(W), R.below(H)); if (isPassF(feat[i]) && !L.feel.includes(i)) { L.feel.push(i); break; } }
+  L.floorCount = feat.reduce((s, f) => s + (isPassF(f) ? 1 : 0), 0);
+  L.ms = performance.now() - t0;
+  return L;
+}
+const level = (seed, depth) => memo("L|" + seed + "|" + depth, () => genLevel(seed, depth));
+// The terrain after the first `upto` logged changes.
+function featAt(L, upto) {
+  const f = L.base.slice(), c = L.chg;
+  for (let j = 0; j < upto; j++) f[c[2 * j]] = c[2 * j + 1];
+  return f;
+}
+
+// ---------------------------------------------------------------------------
+// The labyrinth: a randomized Kruskal's algorithm on single-square cells.
+// ---------------------------------------------------------------------------
+function genLabyrinth(seed, depth) {
+  const R = makeRng(seed + "|" + depth + "|labyrinth");
+  const h = 15 + R.below(Math.floor(depth / 10)) * 2, w = 51 + R.below(Math.floor(depth / 10)) * 2, n = h * w;
+  const lit = R.below(depth) < 25 || R.below(2) < 1, known = lit && R.below(depth) < 25, soft = R.below(depth) < 35 || R.below(3) < 2;
+  const order = R.shuffle(Array.from({ length: n }, (_, i) => i));
+  // the walls that lie between two cells, in shuffled order
+  const walls = order.filter(j => { const x = j % w, y = Math.floor(j / w); return !((x < 1 && y < 1) || (x > w - 2 && y > h - 2)) && x % 2 !== y % 2; });
+  const A = { h, w, n, lit, known, soft, walls, doorSeed: seed + "|" + depth + "|labdoors" };
+  return A;
+}
+// The maze after testing the first k walls: open squares, and the set each cell belongs to.
+function labyrinthAt(A, k) {
+  const { h, w, n } = A, open = new Uint8Array(n), sets = new Int32Array(n).fill(-1);
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { open[x + y * w] = 1; sets[x + y * w] = x + y * w; }
+  let removed = 0, last = -1;
+  for (let c = 0; c < k; c++) {
+    const j = A.walls[c], x = j % w, a = x % 2 === 1 ? j - 1 : j - w, b = x % 2 === 1 ? j + 1 : j + w;
+    if (sets[a] !== sets[b]) { const sa = sets[a], sb = sets[b]; open[j] = 1; sets[j] = sa; removed++; last = j; for (let i = 0; i < n; i++) if (sets[i] === sb) sets[i] = sa; }
+  }
+  const doors = [];
+  if (k >= A.walls.length) {                                  // one door per 100 squares, on corridor squares
+    const R = makeRng(A.doorSeed), cells = R.shuffle(Array.from({ length: n }, (_, i) => i));
+    const isOpen = (x, y) => x >= 0 && y >= 0 && x < w && y < h && open[x + y * w];
+    for (const i of cells) {
+      if (doors.length >= Math.floor(n / 100)) break;
+      const x = i % w, y = Math.floor(i / w);
+      if (!open[i]) continue;
+      const ns = isOpen(x, y - 1) && isOpen(x, y + 1), ew = isOpen(x - 1, y) && isOpen(x + 1, y);
+      if ((ns && !isOpen(x - 1, y) && !isOpen(x + 1, y)) || (ew && !isOpen(x, y - 1) && !isOpen(x, y + 1))) doors.push(i);
+    }
+  }
+  return { open, sets, removed, last, doors, groups: new Set(sets.filter(v => v >= 0)).size };
+}
+
+// ---------------------------------------------------------------------------
+// The cavern: a random fill, a cellular automaton, small regions filled in, the rest joined.
+// ---------------------------------------------------------------------------
+function genCavern(seed, depth) {
+  const R = makeRng(seed + "|" + depth + "|cavern");
+  const h = R.range(Math.floor(H / 2), Math.floor(H * 3 / 4)), w = R.range(Math.floor(W / 2), Math.floor(W * 3 / 4)), size = h * w;
+  const density = R.range(25, 40), times = R.range(3, 6), limit = Math.floor(size / 13);
+  const A = { h, w, size, density, times, limit, tries: 0, stages: [], failed: false };
+  let g;
+  for (let t = 1; t <= 10; t++) {
+    A.tries = t; A.stages = [];
+    g = new Uint8Array(size);
+    for (let count = Math.floor(size * density / 100); count > 0;) { const i = R.r1(w - 2) + R.r1(h - 2) * w; if (!g[i]) { g[i] = 1; count--; } }
+    A.stages.push({ name: "random fill", g: g.slice() });
+    for (let p = 1; p <= times; p++) {
+      const next = g.slice();
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        let open = 0;
+        for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) if ((j || k) && g[x + k + (y + j) * w]) open++;
+        const wallsN = 8 - open;
+        if (wallsN > 5) next[x + y * w] = 0; else if (wallsN < 4) next[x + y * w] = 1;
+      }
+      g = next;
+      A.stages.push({ name: "pass " + p + " of " + times, g: g.slice() });
+    }
+    if (g.reduce((s, v) => s + v, 0) >= limit) break;
+    if (t === 10) A.failed = true;
+  }
+  // regions, joined on four sides only
+  const colour = new Int32Array(size), counts = [0];
+  for (let s = 0; s < size; s++) {
+    if (colour[s] || !g[s]) continue;
+    const c = counts.length, q = [s];
+    colour[s] = c; counts.push(0);
+    while (q.length) { const i = q.pop(); counts[c]++; for (const k of [i - 1, i + 1, i - w, i + w]) if (k >= 0 && k < size && g[k] && !colour[k]) { colour[k] = c; q.push(k); } }
+  }
+  A.regionsBefore = counts.length - 1; A.colourBefore = colour.slice();
+  let small = 0;
+  for (let i = 0; i < size; i++) if (colour[i] && counts[colour[i]] < 9) { g[i] = 0; colour[i] = 0; }
+  for (let c = 1; c < counts.length; c++) if (counts[c] < 9) { counts[c] = 0; small++; }
+  A.small = small; A.regionsLeft = counts.filter(v => v > 0).length;
+  A.stages.push({ name: "small regions filled in", g: g.slice(), colour: colour.slice() });
+  const paths = new Uint8Array(size);
+  for (let left = A.regionsLeft; left > 1; left--) {
+    const c = counts.findIndex((v, i) => i > 0 && v > 0), prev = new Int32Array(size).fill(-1), q = [];
+    for (let i = 0; i < size; i++) if (colour[i] === c) { q.push(i); prev[i] = i; }
+    let found = -1;
+    for (let hd = 0; hd < q.length; hd++) {
+      const i = q[hd];
+      if (colour[i] && colour[i] !== c) { found = i; break; }
+      const x = i % w, y = Math.floor(i / w);
+      for (const [ax, ay] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const nx = x + ax, ny = y + ay; if (nx < 1 || ny < 1 || nx > w - 2 || ny > h - 2) continue; const k = nx + ny * w; if (prev[k] < 0) { prev[k] = i; q.push(k); } }
+    }
+    if (found < 0) { counts[c] = 0; continue; }
+    const other = colour[found];
+    for (let i = found; colour[i] !== c; i = prev[i]) { if (!g[i]) { g[i] = 1; paths[i] = 1; } colour[i] = c; counts[c]++; }
+    for (let i = 0; i < size; i++) if (colour[i] === other) colour[i] = c;
+    counts[c] += counts[other]; counts[other] = 0;
+  }
+  A.stages.push({ name: "regions joined", g: g.slice(), paths });
+  A.floor = g.reduce((s, v) => s + v, 0);
+  return A;
+}
+const labyrinth = (seed, depth) => memo("B|" + seed + "|" + depth, () => genLabyrinth(seed, depth));
+const cavern = (seed, depth) => memo("C|" + seed + "|" + depth, () => genCavern(seed, depth));
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Profile", "A profile for the depth",
+    "Each new level first picks a profile, a recipe with its own builder. From level 13 the game rolls for a labyrinth: 2%, plus 1% for each of 3, 5, 7, 11 and 13 that divides the level number. Between levels 10 and 39 a moria level comes 1 time in 40. Otherwise one profile is drawn by weight: classic 90, modified 97, cavern 10 from level 15, and three rare ones with a weight of 1 each. The next steps follow the classic builder."],
+  ["Blocks", "A map cut into blocks",
+    "The classic builder fills a map of 198 × 66 squares with granite and cuts it into blocks of 11 × 11 squares: 18 across and 6 down. It visits every block once, in random order, and tries to start one room there. The blocks are bookkeeping: a room reserves the blocks it needs, so no two rooms overlap."],
+  ["Rolls", "Two rolls choose the room",
+    "For each block the builder rolls a key from 0 to 99 and a rarity: 1 with a chance of (50 + level ÷ 2) in 200, and 2 if the same roll succeeds again. It walks the profile's list from the top and tries the first room whose rarity is not above the roll and whose cutoff is above the key. That room can still fail: the level is too shallow, its blocks are taken or off the map, or its own roll fails. Then the next room on the list is tried."],
+  ["Rooms", "Rooms of several kinds",
+    "Most visits that build anything end with a simple rectangle, the last entry of the list. The rarer rolls give two overlapping rectangles, a cross, a large room with an inner room, a circle, a room template, a monster pit or nest (at most two a level), or a vault. Each room is built around the centre of the blocks it reserved."],
+  ["Templates", "Templates and vaults drawn as text",
+    "Room templates and vaults are small maps drawn with text symbols in data files. A template marks possible secret doors by number, and one number is chosen; its optional walls appear half the time. The map is also mirrored or turned at random, so one drawing gives many rooms. Templates come in three ratings, the second from level 10 and the third from level 30. Vaults hold monsters and objects from deeper levels and add to the level's danger."],
+  ["Tunnels", "A tunneller joins the rooms in a ring",
+    "The rooms are shuffled, and a tunneller digs from each room to the next and from the last back to the first. At each step it may bend: 30% of the time it turns towards its target, and 1 time in 10 of those it picks a random direction instead. Where it meets a corridor more than 10 squares from its start, it stops 85% of the time and shares that corridor. A quarter of the room walls it breaks get a door."],
+  ["Repair", "Cut-off parts are joined",
+    "A tunnel that stopped early can leave rooms cut off. So a second pass finds every connected region, then joins one region after another to the nearest other region by the shortest path through the rock. Vaults are not dug into, so a vault can still end up closed."],
+  ["Labyrinth", "Another profile: the labyrinth",
+    "A labyrinth is a grid of single-square cells with walls between them, at least 15 rows by 51 columns of squares. The walls are shuffled, and each one is removed if the cells on its two sides are not yet connected: a randomized Kruskal's algorithm, which leaves exactly one path between any two cells. The maze gets one door per 100 squares. Deeper labyrinths are less often lit, known to the player or diggable."],
+  ["Cavern", "Another profile: the cavern",
+    "A cavern starts as a smaller map with 25% to 40% of its squares opened at random. A cellular automaton then smooths it 3 to 6 times: a square with more than five wall neighbours becomes wall, one with fewer than four becomes floor. Regions smaller than nine squares are filled in, and the rest are joined by paths. If less than a thirteenth of the map is floor, the cavern starts again."],
+  ["Veins", "Mineral veins",
+    "Back on the classic level: 3 magma veins and 2 quartz veins are drawn as straight walks from near the centre to the edge of the map. At each step, five squares within two of the walk turn from granite into the mineral. One square in 90 of magma and one in 40 of quartz holds treasure that can be dug out."],
+  ["Stairs", "Stairs and the player",
+    "3 or 4 staircases down and 1 or 2 up go on empty squares with walls on three sides, such as the end of a corridor, and more than 16 squares apart from others of their kind. The player starts on a square of the same sort and, by default, gets a staircase back under their feet. A little rubble and a few traps go in the corridors."],
+  ["Monsters", "Monsters from a table by level",
+    "A classic level gets 14 + 1d8 + k monsters, where k is a third of the level number, at least 2 and at most 10. Each race is drawn from a table of all races up to the level, weighted by 100 ÷ rarity × (1 + level ÷ 10). One time in 25 the level is first raised by a quarter of itself plus 2, at most 10. Then 60% of the time a second race is drawn and the deeper one kept, and 10% of the time a third."],
+  ["Objects", "Objects and gold",
+    "About 9 objects go in rooms, and about 3 objects and 3 piles of gold anywhere. One object in 20 is drawn for a level of 1 + level × 100 ÷ (a number from 1 to 100), often far deeper. An object is good with a chance of 33% plus the level, and a good one is great 30% of the time; ego items and artifacts come from the great ones."],
+  ["Feeling", "Two ratings and the level feeling",
+    "While it places things, the generator keeps two sums. Danger adds each monster's level squared, more when the monster is out of depth, and the ratings of vaults and pits. Treasure adds the square of each object's value ÷ 100. Each sum is divided by the depth and cut into nine steps. The player gets the danger feeling on arrival, and the treasure feeling after seeing 10 of 100 hidden squares scattered over the level."],
+];
+const S = { PROFILE: 0, BLOCKS: 1, ROLLS: 2, ROOMS: 3, TEXT: 4, TUNNELS: 5, REPAIR: 6, LAB: 7, CAVE: 8, VEINS: 9, STAIRS: 10, MONS: 11, OBJS: 12, FEEL: 13 };
+const DEFAULTS = { seed: "angband", step: 1, depth: 30, visit: 0, tunnel: 99, walls: 100, pass: 8, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// Everything one picture needs.
+function model(P) {
+  const L = level(P.seed, P.depth), s = P.step, D = { L, roll: rollProfile(P.seed, P.depth), odds: chances(P.depth) };
+  const builtVisits = L.visits.filter(v => v.built >= 0);
+  const auto = builtVisits.find(v => L.rooms[v.built].k !== KN.SIMPLE) || builtVisits[0] || L.visits[0];
+  D.visit = P.visit > 0 ? L.visits[clamp(P.visit, 1, L.visits.length) - 1] : auto;
+  D.tunnels = clamp(P.tunnel, 0, L.tunnels.length);
+  if (s === S.LAB) { D.lab = labyrinth(P.seed, P.depth); D.labK = Math.round(D.lab.walls.length * clamp(P.walls, 0, 100) / 100); D.labAt = labyrinthAt(D.lab, D.labK); }
+  if (s === S.CAVE) { D.cave = cavern(P.seed, P.depth); D.stage = clamp(P.pass, 0, D.cave.stages.length - 1); }
+  D.counts = KIND_NAME.map((_, k) => L.rooms.filter(r => r.k === k).length);
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#d6d0c0", rock: "#bdb6a4", perm: "#8f8875", wall: "#847c69", floor: "#fdfcf8", corr: "#efe3bf", door: "#9a5b1e",
+    magma: "#a8705c", quartz: "#7f9fb8", vgold: "#e0a800", rubble: "#6d6657", trap: "#c0392b", grid: "rgba(31,35,40,.22)",
+    kind: ["#fdfcf8", "#fdfcf8", "#ffe2a0", "#f3bd78", "#b9dcf5", "#c3e6ba", "#f2a59d", "#eab2dc", "#d5c5f3", "#b1d684", "#86cdbd", "#f08a5d"],
+    prof: ["#8e6bbf", "#a8705c", "#4f9d69", "#2b6cb0", "#5aa2d8", "#c0392b", "#d9620f", "#b6328c"],
+    region: ["#e9a23b", "#5aa2d8", "#b6328c", "#4f9d69", "#8e6bbf", "#c0392b"],
+    up: "#2f8f4e", down: "#b6328c", player: "#1f6fd0", mon: "#7a4b12", ood: "#d0271d", obj: "#2b6cb0", good: "#1a9c8c", great: "#8e44ad", art: "#e0a800", coin: "#c79a00",
+    ok: "#2f8f4e", warn: "#c0392b", accent: "#2b6cb0", on: "#ffffff", bar: "#c9c3b4", feel: "#1a9c8c",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", rock: "#2a2e38", perm: "#14161b", wall: "#59607a", floor: "#cfd3dc", corr: "#a49a78", door: "#f0b46a",
+    magma: "#b0664c", quartz: "#6f93b3", vgold: "#ffd84a", rubble: "#8a8f9c", trap: "#f0766c", grid: "rgba(230,232,235,.2)",
+    kind: ["#cfd3dc", "#cfd3dc", "#e3c06a", "#d99a55", "#7fb6e0", "#8fc98a", "#e98a82", "#d78fc8", "#b3a1e6", "#9cc76a", "#63b8a6", "#f08a5d"],
+    prof: ["#b79af0", "#d08f78", "#62c487", "#6fa8f0", "#8ccbf5", "#f0766c", "#ff9a4d", "#f083c8"],
+    region: ["#ffb347", "#7db4f5", "#f083c8", "#62c487", "#c4a1f5", "#f0766c"],
+    up: "#62c487", down: "#f083c8", player: "#6fb1ff", mon: "#ffb86b", ood: "#ff5b4f", obj: "#7db4f5", good: "#4fd6c4", great: "#c792ea", art: "#ffd84a", coin: "#ffd84a",
+    ok: "#62c487", warn: "#f0766c", accent: "#6fa8f0", on: "#0d1117", bar: "#454b5a", feel: "#4fd6c4",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const rgbCache = new Map();
+function rgb(hex) {
+  let v = rgbCache.get(hex);
+  if (!v) { v = [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]; rgbCache.set(hex, v); }
+  return v;
+}
+const mix = (a, b, t) => [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function ring(ctx, x, y, r, colour, width) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
+function dot(ctx, x, y, r, colour) { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+// A text column for the panel under the picture.
+function flow(ctx, pal, x, y, w) {
+  const F = {
+    x, y, w,
+    h(text) { F.y += F.y > y ? 8 : 0; T_(ctx, text.toUpperCase(), x, F.y + 7, { size: 10.5, bold: true, color: pal.muted, max: w }); F.y += 19; },
+    p(text, o) { F.y = para(ctx, text, x, F.y, w, { size: 12, color: pal.ink, ...(o || {}) }) + 4; },
+    kv(label, value, colour) {
+      const lw = T_(ctx, label, x, F.y + 8, { size: 12, color: pal.muted, max: w * 0.64 });
+      T_(ctx, String(value), x + w, F.y + 8, { size: 12, bold: true, color: colour || pal.ink, align: "right", max: w - lw - 8 }); F.y += 18;
+    },
+    gap(n) { F.y += n; },
+  };
+  return F;
+}
+// A grid of squares, one colour each, drawn without smoothing at any scale.
+function blit(ctx, w, h, colourAt, x, y, sc) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d"), im = g.createImageData(w, h), d = im.data;
+  for (let i = 0; i < w * h; i++) { const col = colourAt(i); d[4 * i] = col[0]; d[4 * i + 1] = col[1]; d[4 * i + 2] = col[2]; d[4 * i + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(c, x, y, w * sc, h * sc); ctx.restore();
+}
+// Markers: stairs, the player, monsters, objects and gold.
+function mark(ctx, pal, k, x, y, r) {
+  ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = pal.bg;
+  const tri = up => { ctx.beginPath(); ctx.moveTo(x, y + (up ? -r : r)); ctx.lineTo(x + r, y + (up ? r * 0.8 : -r * 0.8)); ctx.lineTo(x - r, y + (up ? r * 0.8 : -r * 0.8)); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+  if (k === "up") { ctx.fillStyle = pal.up; tri(true); }
+  else if (k === "down") { ctx.fillStyle = pal.down; tri(false); }
+  else if (k === "player") { ctx.fillStyle = pal.player; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = pal.on; ctx.beginPath(); ctx.arc(x, y, r * 0.35, 0, 7); ctx.fill(); }
+  else if (k === "mon" || k === "ood") { ctx.fillStyle = k === "ood" ? pal.ood : pal.mon; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  else if (k === "coin") { ctx.fillStyle = pal.coin; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  else { ctx.fillStyle = pal[k]; ctx.fillRect(x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7); ctx.strokeRect(x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7); }
+  ctx.restore();
+}
+const TIER_KEY = ["obj", "good", "great", "art"];
+// The classic level. o: feat (terrain to show), visit (only rooms of visits up to this one), kinds (colour floors by kind of room; a Set limits it), stairs, mons, objs.
+function drawLevel(ctx, pal, L, ox, oy, sc, o) {
+  const feat = o.feat, C = { rock: rgb(pal.rock), perm: rgb(pal.perm), wall: rgb(pal.wall), floor: rgb(pal.floor), corr: rgb(pal.corr), door: rgb(pal.door), magma: rgb(pal.magma), quartz: rgb(pal.quartz), vgold: rgb(pal.vgold), rubble: rgb(pal.rubble), trap: rgb(pal.trap) };
+  const kinds = pal.kind.map(rgb), dim = mix(C.floor, C.rock, 0.45);
+  blit(ctx, W, H, i => {
+    const f = feat[i], r = L.roomOf[i];
+    if (r && o.visit != null && L.rooms[r - 1].visit > o.visit) return f === FE.PERM ? C.perm : C.rock;
+    if (f === FE.GRANITE) return L.info[i] & (FL.ROOM | FL.OUTER | FL.INNER | FL.SOLID) ? C.wall : C.rock;
+    if (f === FE.PERM) return C.perm;
+    if (f === FE.DOOR) return C.door;
+    if (f === FE.MAGMA) return C.magma;
+    if (f === FE.QUARTZ) return C.quartz;
+    if (f === FE.MAGMA_T || f === FE.QUARTZ_T) return C.vgold;
+    if (f === FE.RUBBLE) return C.rubble;
+    if (f === FE.TRAP && o.traps) return C.trap;
+    if (!r) return C.corr;
+    if (!o.kinds) return C.floor;
+    const k = L.rooms[r - 1].k;
+    return o.kinds === true || o.kinds.has(k) ? kinds[k] : dim;
+  }, ox, oy, sc);
+  const px = x => ox + (x + 0.5) * sc, py = y => oy + (y + 0.5) * sc, r = sc >= 3 ? 3.4 : 2.6;
+  if (o.objs) {
+    for (const g of L.gold) mark(ctx, pal, "coin", px(g.x), py(g.y), r * 0.95);
+    for (const b of L.objs) mark(ctx, pal, TIER_KEY[b.tier], px(b.x), py(b.y), r * (b.tier ? 1.05 : 0.85));
+  }
+  if (o.mons) for (const m of L.mons) mark(ctx, pal, m.ood ? "ood" : "mon", px(m.x), py(m.y), o.mons === "faint" ? r * 0.55 : r * (m.ood ? 0.95 : 0.75));
+  if (o.stairs) {
+    for (const s of L.stairs) mark(ctx, pal, s.down ? "down" : "up", px(s.x), py(s.y), r * 1.25);
+    mark(ctx, pal, "player", px(L.player.x), py(L.player.y), r * 1.35);
+  }
+}
+function blockGrid(ctx, pal, ox, oy, sc) {
+  for (let i = 0; i <= BC; i++) seg(ctx, Math.round(ox + i * BS * sc) + 0.5, oy, Math.round(ox + i * BS * sc) + 0.5, oy + H * sc, pal.grid, 1);
+  for (let i = 0; i <= BR; i++) seg(ctx, ox, Math.round(oy + i * BS * sc) + 0.5, ox + W * sc, Math.round(oy + i * BS * sc) + 0.5, pal.grid, 1);
+}
+// A template or vault as text, one symbol per cell.
+function drawText(ctx, pal, t, x, y, cw, ch, hot) {
+  setFont(ctx, Math.round(ch * 0.86), false, true);
+  for (let r = 0; r < t.hgt; r++) for (let c = 0; c < t.wid; c++) {
+    const s = t.rows[r][c];
+    if (s === " ") continue;
+    const special = !"%#.".includes(s);
+    if (special) { ctx.fillStyle = pal.line; ctx.fillRect(x + c * cw, y + r * ch, cw, ch); }
+    ctx.fillStyle = s === "." ? pal.muted : pal.ink;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(s, x + c * cw + cw / 2, y + r * ch + ch / 2 + 0.5);
+  }
+}
+// One reading of a template or vault, as squares.
+function drawReading(ctx, pal, t, x, y, px, flipX, flipY, door, walls) {
+  const col = { "%": pal.wall, "#": pal.wall, "+": pal.door, "^": pal.trap };
+  for (const [cx, cy, ch] of resolveMap(t, flipX, flipY, door, walls, (a, b) => (a + b) % 4 === 0)) {
+    ctx.fillStyle = col[ch] || pal.floor; ctx.fillRect(x + cx * px, y + cy * px, px, px);
+    const mx = x + (cx + 0.5) * px, my = y + (cy + 0.5) * px;
+    if (ch === "$") mark(ctx, pal, "coin", mx, my, px * 0.45);
+    else if (ch === "m" || ch === "M" || ch === "G") mark(ctx, pal, ch === "m" ? "mon" : "ood", mx, my, px * (ch === "G" ? 0.5 : 0.38));
+    else if (ch === "o" || ch === "O") mark(ctx, pal, ch === "o" ? "obj" : "good", mx, my, px * 0.42);
+  }
+}
+const pctText = p => (p <= 0 ? "0%" : p < 0.0995 ? (p * 100).toFixed(1) + "%" : Math.round(p * 100) + "%");
+const fmt = n => (n >= 1e6 ? (n / 1e6).toFixed(1) + " million" : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+const WHY = { rarity: "too rare for the roll", cutoff: "cutoff not above key", level: "level too shallow", pits: "two pits already", blocks: "blocks taken", edge: "off the map", first: "not the first room", chance: "its own roll failed", built: "built" };
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, s = P.step, D = model(P), L = D.L, d = P.depth;
+  const width = narrow ? 372 : 700, sc = narrow ? 1.8 : 3, mx = narrow ? 8 : 53, my = 30, mw = W * sc, mh = H * sc;
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const status = [PROFILES[D.roll.pick].name.toLowerCase() + " for this seed", "18 × 6 blocks", "visit " + D.visit.n + " of 108", plural(L.rooms.length, "room"), plural(L.rooms.filter(r => r.text).length, "room") + " from text",
+      D.tunnels + " of " + plural(L.tunnels.length, "tunnel"), plural(L.regionCount, "region"), s === S.LAB ? D.lab.w + " × " + D.lab.h + " squares" : "", s === S.CAVE ? D.cave.w + " × " + D.cave.h + " squares" : "",
+      "3 magma, 2 quartz", plural(L.stairs.length + 1, "staircase"), plural(L.mons.length, "monster"), plural(L.objs.length, "object") + ", " + L.gold.length + " gold", "danger " + L.dangerStep + ", treasure " + L.treasureStep][s];
+    T_(ctx, (narrow ? "" : "A level from a profile · ") + "level " + d + " · seed “" + P.seed + "”", 10, 14, { size: 12, bold: true, color: pal.ink, max: width * 0.6 });
+    T_(ctx, status, width - 10, 14, { size: 12, color: pal.muted, align: "right", max: width * 0.36 });
+    const top = my + mh + 14;
+    const F1 = flow(ctx, pal, narrow ? 10 : 16, top, narrow ? width - 20 : 322);
+    const F2 = narrow ? F1 : flow(ctx, pal, 362, top, 322);
+    const px = x => mx + (x + 0.5) * sc, py = y => my + (y + 0.5) * sc;
+    const edge = () => frame(ctx, mx - 0.5, my - 0.5, mw + 1, mh + 1, pal.line, 1);
+    const blockBox = (bx, by, bw, bh, colour, lw, dash) => frame(ctx, mx + bx * BS * sc + 1, my + by * BS * sc + 1, bw * BS * sc - 2, bh * BS * sc - 2, colour, lw, dash);
+    const all = L.chg.length / 2;
+
+    if (s === S.PROFILE) {
+      const ro = D.roll, order = [0, 1, 3, 4, 2, 5, 6, 7], cx = narrow ? 10 : 16, cw = narrow ? width - 20 : 668;
+      // the chance of each profile at this depth
+      const rowH = narrow ? 21 : 24, bx = cx + 96, bw = cw - 96 - 52, maxP = Math.max(...D.odds);
+      T_(ctx, ("The chance of each profile on level " + d).toUpperCase(), cx, my + 6, { size: 10.5, bold: true, color: pal.muted });
+      order.forEach((pi, r) => {
+        const y = my + 20 + r * rowH, p = D.odds[pi], pick = ro.pick === pi;
+        if (pick) { ctx.fillStyle = pal.line; ctx.fillRect(cx - 4, y, cw + 8, rowH - 2); }
+        T_(ctx, PROFILES[pi].name, cx, y + 10, { size: 12, bold: pick, color: p > 0 ? pal.ink : pal.muted });
+        ctx.fillStyle = pal.bar; ctx.globalAlpha = 0.35; ctx.fillRect(bx, y + 4, bw, rowH - 10); ctx.globalAlpha = 1;
+        if (p > 0) { ctx.fillStyle = pal.prof[pi]; ctx.fillRect(bx, y + 4, Math.max(2, bw * p / maxP), rowH - 10); }
+        T_(ctx, p > 0 ? pctText(p) : d < PROFILES[pi].min ? "from level " + PROFILES[pi].min : "not here", cx + cw, y + 10, { size: 11.5, bold: pick, color: p > 0 ? pal.ink : pal.muted, align: "right" });
+      });
+      const y0 = my + 20 + 8 * rowH + 10;
+      const A = flow(ctx, pal, cx, y0, narrow ? cw : 322), B = narrow ? A : flow(ctx, pal, 362, y0, 322);
+      A.h("The rolls of this seed");
+      if (ro.quest) A.p("Levels 99 and 100 are the quest levels, and a quest level is always classic.");
+      else {
+        A.kv("1. Labyrinth, " + (d < 13 ? "from level 13" : ro.labChance + " in 100"), d < 13 ? "no roll" : "rolled " + ro.labRoll + (ro.pick === 0 ? ": yes" : ": no"), ro.pick === 0 ? pal.ok : null);
+        if (ro.pick !== 0) A.kv("2. Moria, " + (d >= 10 && d < 40 ? "1 in 40" : "levels 10 to 39"), ro.moriaRoll == null ? "no roll" : "rolled " + (ro.moriaRoll + 1) + (ro.pick === 1 ? ": yes" : ": no"), ro.pick === 1 ? pal.ok : null);
+        if (ro.pick > 1) A.kv("3. By weight, " + ro.total + " in all", "drew " + (ro.draw + 1) + ": " + PROFILES[ro.pick].name.toLowerCase(), pal.ok);
+      }
+      A.p("So this seed's level " + d + " is " + (/^[aeiou]/i.test(PROFILES[ro.pick].name) ? "an " : "a ") + PROFILES[ro.pick].name.toLowerCase() + " level. The next steps follow the classic builder at this depth, whatever was rolled here.", { color: pal.muted });
+      if (!P.inside) {
+        B.h("What " + PROFILES[ro.pick].name.toLowerCase() + " builds");
+        B.p(PROFILES[ro.pick].what);
+        B.p("If a builder fails, for example because it can't place the player, the level is thrown away and the profile is drawn again.", { color: pal.muted });
+      } else {
+        B.h("The chances at every depth");
+        const gx = B.x, gy = B.y + 2, gw = narrow ? cw : 320, gh = 74, cwid = gw / 100;
+        for (let lv = 1; lv <= 100; lv++) {
+          const c = chances(lv);
+          let acc = 0;
+          for (const pi of order) { if (c[pi] <= 0) continue; ctx.fillStyle = pal.prof[pi]; ctx.fillRect(gx + (lv - 1) * cwid, gy + acc * gh, Math.ceil(cwid), Math.max(1, c[pi] * gh)); acc += c[pi]; }
+        }
+        const hx = gx + (d - 0.5) * cwid;
+        seg(ctx, hx, gy - 3, hx, gy + gh + 3, pal.ink, 1.5);
+        for (const lv of [1, 13, 40, 50, 99]) T_(ctx, String(lv), gx + (lv - 0.5) * cwid, gy + gh + 10, { size: 9.5, color: pal.muted, align: "center" });
+        B.y = gy + gh + 20;
+        B.p("One column per level from 1 to 100, in the colours of the bars above; the line is level " + d + ".", { color: pal.muted, size: 10.5 });
+      }
+      return Math.max(A.y, B.y) + 6;
+    }
+
+    if (s === S.LAB) {
+      const A = D.lab, at_ = D.labAt, gw = A.w + 2, gh = A.h + 2, k = narrow ? Math.min(356 / gw, 150 / gh) : Math.max(4, Math.min(Math.floor(680 / gw), Math.floor(198 / gh)));
+      const ox = Math.round((width - gw * k) / 2), oy = my, C = { wall: rgb(A.soft ? pal.wall : pal.perm), floor: rgb(pal.floor), perm: rgb(pal.perm), door: rgb(pal.door), hot: rgb(pal.warn) };
+      const groups = pal.region.map(rgb), ids = new Map();
+      const doorSet = new Set(at_.doors);
+      blit(ctx, gw, gh, i => {
+        const x = i % gw - 1, y = Math.floor(i / gw) - 1;
+        if (x < 0 || y < 0 || x >= A.w || y >= A.h) return C.perm;
+        const j = x + y * A.w;
+        if (!at_.open[j]) return C.wall;
+        if (doorSet.has(j)) return C.door;
+        if (j === at_.last && D.labK < A.walls.length) return C.hot;
+        if (!P.inside || at_.groups <= 1) return C.floor;
+        if (!ids.has(at_.sets[j])) ids.set(at_.sets[j], ids.size);
+        return mix(C.floor, groups[ids.get(at_.sets[j]) % groups.length], 0.6);
+      }, ox, oy, k);
+      const yb = oy + gh * k + 14, G1 = flow(ctx, pal, F1.x, yb, F1.w), G2 = narrow ? G1 : flow(ctx, pal, F2.x, yb, F2.w);
+      G1.h("The labyrinth of this seed, level " + d);
+      G1.kv("Squares", A.w + " × " + A.h + " (" + ((A.w + 1) / 2) + " × " + ((A.h + 1) / 2) + " cells)");
+      G1.kv("Walls tested", D.labK + " of " + A.walls.length);
+      G1.kv("Walls removed", at_.removed);
+      G1.kv("Separate groups of cells", at_.groups, at_.groups === 1 ? pal.ok : null);
+      if (D.labK >= A.walls.length) G1.kv("Doors (1 per 100 squares)", at_.doors.length);
+      G2.h("Three rolls, harder with depth");
+      G2.kv("Lit", A.lit ? "yes" : "no: extra good items");
+      G2.kv("Known to the player on arrival", A.known ? "yes" : "no");
+      G2.kv("Walls can be dug", A.soft ? "yes" : "no: extra great items");
+      if (d < 13) G2.p("The game makes labyrinths only from level 13; this one shows what the builder would do.", { color: pal.muted });
+      else if (P.inside) G2.p("Cells of one colour are already connected. A wall between two cells of the same colour stays, which is why no loop can form.", { color: pal.muted });
+      else G2.p("A maze of " + ((A.w + 1) / 2) * ((A.h + 1) / 2) + " cells always removes one wall fewer than it has cells.", { color: pal.muted });
+      return Math.max(G1.y, G2.y) + 6;
+    }
+
+    if (s === S.CAVE) {
+      const A = D.cave, st = A.stages[D.stage], k = narrow ? Math.min(356 / A.w, 150 / A.h) : Math.min(Math.floor(680 / A.w), Math.floor(198 / A.h));
+      const ox = Math.round((width - A.w * k) / 2), oy = my, C = { wall: rgb(pal.wall), floor: rgb(pal.floor), path: rgb(pal.accent), small: rgb(pal.warn) }, groups = pal.region.map(rgb);
+      const prev = D.stage > 0 ? A.stages[D.stage - 1].g : null, ids = new Map(), big = st.colour ? (() => { const n = new Map(); for (const c of st.colour) if (c) n.set(c, (n.get(c) || 0) + 1); return [...n.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]); })() : [];
+      blit(ctx, A.w, A.h, i => {
+        if (st.paths && st.paths[i]) return C.path;
+        if (P.inside && prev && prev[i] !== st.g[i] && !st.paths) return mix(st.g[i] ? C.floor : C.wall, C.small, 0.55);
+        if (!st.g[i]) return C.wall;
+        if (st.colour && big.length > 1) { const r = big.indexOf(st.colour[i]); return r > 0 ? mix(C.floor, groups[(r - 1) % groups.length], 0.6) : C.floor; }
+        return C.floor;
+      }, ox, oy, k);
+      frame(ctx, ox - 0.5, oy - 0.5, A.w * k + 1, A.h * k + 1, pal.line, 1);
+      const yb = oy + A.h * k + 14, G1 = flow(ctx, pal, F1.x, yb, F1.w), G2 = narrow ? G1 : flow(ctx, pal, F2.x, yb, F2.w);
+      const floorNow = st.g.reduce((n, v) => n + v, 0);
+      G1.h("The cavern of this seed, level " + d);
+      G1.kv("Map", A.w + " × " + A.h + " squares");
+      G1.kv("Opened at random", A.density + "%");
+      G1.kv("Smoothing passes", A.times);
+      G1.kv("Stage shown", (D.stage + 1) + " of " + A.stages.length + ": " + st.name);
+      G1.kv("Floor now", floorNow + " squares (" + Math.round(floorNow * 100 / A.size) + "%)");
+      G2.h("Checks after the smoothing");
+      G2.kv("Floor needed (a thirteenth)", A.limit + " squares", A.failed ? pal.warn : pal.ok);
+      G2.kv("Tries", A.tries + " of at most 10");
+      G2.kv("Regions after smoothing", A.regionsBefore);
+      G2.kv("Smaller than 9 squares, filled in", A.small);
+      G2.kv("Joined by paths", Math.max(0, A.regionsLeft - 1) + " of " + A.regionsLeft);
+      if (d < 15) G2.p("The game makes caverns only from level 15; this one shows what the builder would do.", { color: pal.muted });
+      else if (P.inside && prev && !st.paths) G2.p("Tinted squares changed in this stage.", { color: pal.muted });
+      return Math.max(G1.y, G2.y) + 6;
+    }
+
+    // ---- the classic level ----
+    const upto = s <= S.TEXT ? 0 : s === S.TUNNELS ? (D.tunnels >= L.tunnels.length ? L.endTunnels : D.tunnels > 0 ? L.tunnels[D.tunnels - 1].end : 0) : s === S.REPAIR ? L.endRepair : s === S.VEINS ? L.endVeins : all;
+    const feat = s === S.BLOCKS ? null : featAt(L, upto);
+    if (s === S.BLOCKS) {
+      const rock = rgb(pal.rock), perm = rgb(pal.perm);
+      blit(ctx, W, H, i => (L.base[i] === FE.PERM ? perm : rock), mx, my, sc);
+      blockGrid(ctx, pal, mx, my, sc);
+      if (P.inside) for (const v of L.visits) T_(ctx, String(v.n), mx + (v.bx + 0.5) * BS * sc, my + (v.by + 0.5) * BS * sc + 0.5, { size: narrow ? 8 : 10.5, color: v.built >= 0 ? pal.ink : pal.muted, bold: v.built >= 0, align: "center" });
+      const c1 = (50 + Math.floor(d / 2)) / UNUSUAL;
+      F1.h("The classic map");
+      F1.kv("Squares", "198 × 66, all granite");
+      F1.kv("Blocks", "18 × 6, each 11 × 11 squares");
+      F1.kv("Visits", "108, one per block, in random order");
+      F1.kv("Rooms this level will get", L.rooms.length);
+      F2.h("The rarity roll on level " + d);
+      F2.kv("Rarity 0: common rooms only", pctText(1 - c1));
+      F2.kv("Rarity 1 or more", pctText(c1) + " (" + (50 + Math.floor(d / 2)) + " in 200)");
+      F2.kv("Rarity 2: vaults may be tried", pctText(c1 * c1));
+      F2.p(P.inside ? "The numbers are the order of the visits; the bold ones will build a room." : "The lines are the blocks. Nothing is built yet.", { color: pal.muted });
+    } else if (s === S.ROLLS) {
+      const V = D.visit;
+      drawLevel(ctx, pal, L, mx, my, sc, { feat, visit: V.n, kinds: true });
+      blockGrid(ctx, pal, mx, my, sc);
+      if (P.inside) for (const r of L.rooms) if (r.visit <= V.n) blockBox(r.bx, r.by, r.bw, r.bh, pal.accent, 1, [4, 3]);
+      if (V.built >= 0) { const r = L.rooms[V.built]; blockBox(r.bx, r.by, r.bw, r.bh, pal.ok, 2); }
+      frame(ctx, mx + V.bx * BS * sc + 0.5, my + V.by * BS * sc + 0.5, BS * sc, BS * sc, pal.warn, 2.5);
+      F1.h("Visit " + V.n + " of 108");
+      F1.kv("Block", "column " + (V.bx + 1) + ", row " + (V.by + 1));
+      F1.kv("Key (0 to 99)", V.key);
+      F1.kv("Rarity", V.rarity);
+      F1.kv("Result", V.built >= 0 ? L.rooms[V.built].name.toLowerCase() : "no room", V.built >= 0 ? pal.ok : pal.warn);
+      if (V.built >= 0) { const r = L.rooms[V.built]; F1.kv("Blocks reserved", r.bh + " × " + r.bw + " (green frame)"); }
+      F1.p(V.built >= 0 ? "The red frame is the block visited; it is the top left of the room's blocks." : "Nothing on the list could be built here, so this block starts no room.", { color: pal.muted });
+      // the profile's list of rooms
+      const x0 = F2.x, w0 = F2.w, rh = narrow ? 14 : 13.6;
+      F2.h("The classic profile's list, top first");
+      const cols = [0, w0 * 0.4, w0 * 0.48, w0 * 0.57], hy = F2.y + 5;
+      T_(ctx, "room", x0, hy, { size: 9.5, color: pal.muted }); T_(ctx, "lvl", x0 + cols[1], hy, { size: 9.5, color: pal.muted, align: "center" });
+      T_(ctx, "rar", x0 + cols[2], hy, { size: 9.5, color: pal.muted, align: "center" }); T_(ctx, "cut", x0 + cols[3], hy, { size: 9.5, color: pal.muted, align: "center" });
+      T_(ctx, "this visit", x0 + w0, hy, { size: 9.5, color: pal.muted, align: "right" });
+      F2.y += 12;
+      ROOM_LIST.forEach((p, i) => {
+        const y = F2.y + i * rh + rh / 2, res = V.tries[i], on = res === "built", passed = res && res !== "rarity" && res !== "cutoff";
+        if (on) { ctx.fillStyle = pal.line; ctx.fillRect(x0 - 3, y - rh / 2, w0 + 6, rh); }
+        const colr = on ? pal.ink : res ? (passed ? pal.ink : pal.muted) : pal.muted;
+        ctx.fillStyle = pal.kind[p.k]; ctx.fillRect(x0, y - 4, 8, 8); frame(ctx, x0 + 0.5, y - 3.5, 7, 7, pal.muted, 1);
+        T_(ctx, p.name, x0 + 12, y, { size: 10.5, bold: on, color: colr, max: cols[1] - 22 });
+        T_(ctx, String(p.level), x0 + cols[1], y, { size: 10.5, color: colr, align: "center" });
+        T_(ctx, String(p.rarity), x0 + cols[2], y, { size: 10.5, color: colr, align: "center" });
+        T_(ctx, String(p.cutoff), x0 + cols[3], y, { size: 10.5, color: colr, align: "center" });
+        T_(ctx, res ? WHY[res] : "not reached", x0 + w0, y, { size: 10.5, bold: on, color: on ? pal.ok : passed ? pal.warn : pal.muted, align: "right", max: w0 - cols[3] - 16 });
+      });
+      F2.y += ROOM_LIST.length * rh + 4;
+    } else if (s === S.ROOMS) {
+      drawLevel(ctx, pal, L, mx, my, sc, { feat, kinds: true });
+      if (P.inside) { blockGrid(ctx, pal, mx, my, sc); for (const r of L.rooms) { blockBox(r.bx, r.by, r.bw, r.bh, pal.accent, 1, [4, 3]); dot(ctx, px(r.cx), py(r.cy), 2.5, pal.warn); } }
+      F1.h("The rooms of this level");
+      const half = Math.ceil(11 / 2);
+      for (let k = 1; k <= 11; k++) {
+        const col = narrow ? 0 : k > half ? 1 : 0, row = narrow ? k - 1 : (k - 1) % half, x = F1.x + col * (F1.w / 2 + 6), y = F1.y + row * 17 + 8, n = D.counts[k];
+        ctx.fillStyle = pal.kind[k]; ctx.fillRect(x, y - 5, 10, 10); frame(ctx, x + 0.5, y - 4.5, 9, 9, pal.muted, 1);
+        T_(ctx, KIND_NAME[k], x + 15, y, { size: 11.5, color: n ? pal.ink : pal.muted, max: (narrow ? F1.w : F1.w / 2) - 44 });
+        T_(ctx, String(n), x + (narrow ? F1.w : F1.w / 2 - 8), y, { size: 11.5, bold: true, color: n ? pal.ink : pal.muted, align: "right" });
+      }
+      F1.y += (narrow ? 11 : half) * 17 + 6;
+      const used = L.taken.reduce((n, v) => n + (v >= 0 ? 1 : 0), 0), subs = L.rooms.filter(r => r.sub && !r.text).map(r => r.sub);
+      F2.h("The visits");
+      F2.kv("Visits that built a room", L.rooms.length + " of 108");
+      F2.kv("Blocks reserved", used + " of 108");
+      F2.kv("Pits and nests", L.pits + " of at most 2");
+      if (subs.length) F2.p("Variations on this level: " + [...new Set(subs)].join(", ") + ".");
+      F2.p(P.inside ? "Dashed frames are the blocks each room reserved, and the dot is their centre, where the room is built." : "A room takes the blocks of its listed size and one more row and column, so many visits find their blocks taken.", { color: pal.muted });
+    } else if (s === S.TEXT) {
+      const textKinds = new Set([KN.TEMPLATE, KN.LESSER, KN.MEDIUM, KN.GREATER]), mine = L.rooms.filter(r => r.text);
+      drawLevel(ctx, pal, L, mx, my, sc, { feat, kinds: textKinds });
+      for (const r of mine) frame(ctx, mx + (r.cx - (r.text.t.wid >> 1)) * sc - 3, my + (r.cy - (r.text.t.hgt >> 1)) * sc - 3, r.text.t.wid * sc + 6, r.text.t.hgt * sc + 6, r.k === KN.TEMPLATE ? pal.accent : pal.warn, 2);
+      const vaultView = P.inside, shown = mine.find(r => (r.k !== KN.TEMPLATE) === vaultView), t = shown ? shown.text.t : vaultView ? VAULTS[1] : TEMPLATES[3];
+      const cw = Math.min(12, Math.floor((F1.w - 4) / t.wid)), chh = 14;
+      F1.h((vaultView ? "A vault" : "A room template") + ", as text" + (shown ? " (on this level)" : " (not on this level)"));
+      drawText(ctx, pal, t, F1.x, F1.y, cw, chh);
+      F1.y += t.hgt * chh + 6;
+      F1.p(vaultView ? "% outer wall · # wall · + secret door · ^ trap · m M G a monster for up to 5, 11 or 20 levels deeper · o O an object for up to 3 or 7 levels deeper · $ gold"
+        : "% outer wall, where tunnels may enter · # wall · 1 2 3 possible secret doors · x optional wall · $ treasure · m a monster · ^ trap", { color: pal.muted, size: 10.5 });
+      F2.h(shown ? "Two readings: this level's, and another" : "Two readings of it");
+      const pp = Math.max(3, Math.min(7, Math.floor((F2.w - 14) / 2 / t.wid))), ra = shown ? shown.text : { flipX: false, flipY: false, door: 1, walls: true };
+      const rb = { flipX: !ra.flipX, flipY: !ra.flipY, door: t.doors ? (ra.door % t.doors) + 1 : 0, walls: !ra.walls };
+      drawReading(ctx, pal, t, F2.x, F2.y, pp, ra.flipX, ra.flipY, ra.door, ra.walls);
+      drawReading(ctx, pal, t, F2.x + t.wid * pp + 14, F2.y, pp, rb.flipX, rb.flipY, rb.door, rb.walls);
+      F2.y += t.hgt * pp + 6;
+      const o_ = greaterOdds(d);
+      F2.kv("Templates: rating 1, 2, 3", "from levels 1, 10, 30");
+      F2.kv("Lesser and medium vaults", "from levels 20 and 30");
+      F2.kv("Greater vault, first room only", d < 35 ? "from level 35" : "passes " + pctText(o_.num / o_.den) + " of its rolls");
+      F2.kv("Text rooms on this level", mine.length ? mine.length + " (framed on the map)" : "none");
+      if (!narrow) F2.p("The maps here are this page's own, not the game's.", { color: pal.muted, size: 10.5 });
+    } else if (s === S.TUNNELS) {
+      drawLevel(ctx, pal, L, mx, my, sc, { feat });
+      const n = L.tunnels.length, shown = L.tunnels.slice(0, D.tunnels);
+      if (P.inside && n) {
+        ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath();
+        L.ring.forEach((ri, i) => { const r = L.rooms[ri]; if (i) ctx.lineTo(px(r.cx), py(r.cy)); else ctx.moveTo(px(r.cx), py(r.cy)); });
+        ctx.closePath(); ctx.stroke(); ctx.restore();
+        L.ring.forEach((ri, i) => { const r = L.rooms[ri]; dot(ctx, px(r.cx), py(r.cy), 7, pal.accent); T_(ctx, String(i + 1), px(r.cx), py(r.cy) + 0.5, { size: 9, bold: true, color: pal.on, align: "center" }); });
+        for (const t of shown) if (t.pre) ring(ctx, px(t.stop[0]), py(t.stop[1]), 5, pal.warn, 2);
+      }
+      if (D.tunnels > 0 && D.tunnels < n) { const t = L.tunnels[D.tunnels - 1]; seg(ctx, px(t.from[0]), py(t.from[1]), px(t.to[0]), py(t.to[1]), pal.warn, 1.5, [3, 3]); ring(ctx, px(t.from[0]), py(t.from[1]), 5, pal.warn, 2); }
+      const sum = k => shown.reduce((a, t) => a + t[k], 0);
+      F1.h("The ring of tunnels");
+      F1.kv("Tunnels dug", D.tunnels + " of " + n);
+      F1.kv("Squares of corridor dug", sum("dug"));
+      F1.kv("Room walls broken", sum("pierced"));
+      F1.kv("Doors in those walls (25%)", sum("doors"));
+      F1.kv("Stopped at another corridor", shown.filter(t => t.pre).length);
+      if (D.tunnels >= n) F1.kv("Doors beside junctions (50% each)", L.junctionDoors);
+      F2.h("The classic profile's tunnel line");
+      F2.kv("Turn towards the target, per step", TUN.chg + "%");
+      F2.kv("Of those, a random direction", TUN.rnd + "%");
+      F2.kv("Carry on past a far corridor", TUN.con + "%");
+      F2.kv("Door in a broken room wall", TUN.pen + "%");
+      F2.p(P.inside ? "The dashed line is the ring, numbered in the shuffled order; tunnel 1 runs from room 1 to the last room. A red ring is where a tunnel stopped early." : "A tunnel walks through rooms on its way without changing them, and each wall it breaks blocks the squares beside the hole.", { color: pal.muted });
+    } else if (s === S.REPAIR) {
+      const sizes = L.regionSizes, main = sizes.indexOf(Math.max(...sizes.slice(1))), groups = pal.region.map(rgb);
+      drawLevel(ctx, pal, L, mx, my, sc, { feat });
+      if (L.regionCount > 1) {
+        const ids = new Map();
+        ctx.save(); ctx.globalAlpha = P.inside ? 0.85 : 0.6;
+        for (let i = 0; i < NCELL; i++) {
+          const c = L.regions[i];
+          if (!c || c === main) continue;
+          if (!ids.has(c)) ids.set(c, ids.size);
+          ctx.fillStyle = pal.region[ids.get(c) % groups.length]; ctx.fillRect(mx + (i % W) * sc, my + Math.floor(i / W) * sc, sc, sc);
+        }
+        ctx.restore();
+      }
+      ctx.fillStyle = pal.warn;
+      for (const path of L.joins) for (const i of path) ctx.fillRect(mx + (i % W) * sc, my + Math.floor(i / W) * sc, sc, sc);
+      const dug = L.joins.reduce((n, p) => n + p.length, 0);
+      F1.h("Regions after the tunnels");
+      F1.kv("Connected regions", L.regionCount, L.regionCount === 1 ? pal.ok : pal.warn);
+      F1.kv("Paths dug to join them", L.joins.filter(p => p.length).length);
+      F1.kv("Squares dug", dug);
+      F1.kv("Largest region", sizes[main] + " squares");
+      F2.h("How a region is joined");
+      F2.p(L.regionCount === 1 ? "On this level the ring of tunnels left everything in one piece, so the pass had nothing to do. Try other seeds: tunnels that stop early often cut a room off."
+        : "The tinted parts were cut off from the largest region. A search spreads from one region through the rock, four ways at a time, until it touches another region; the red squares are the paths it dug.");
+      if (P.inside) F2.p("Regions are found by flood fill over floors and doors, counting diagonal neighbours as connected. The search goes around permanent rock and may pass through a vault without digging there.", { color: pal.muted });
+    } else if (s === S.VEINS) {
+      drawLevel(ctx, pal, L, mx, my, sc, { feat });
+      if (P.inside) for (const v of L.veins) { seg(ctx, px(v.from[0]), py(v.from[1]), px(v.to[0]), py(v.to[1]), v.kind === FE.MAGMA ? pal.warn : pal.accent, 1.5, [4, 3]); dot(ctx, px(v.from[0]), py(v.from[1]), 3.5, v.kind === FE.MAGMA ? pal.warn : pal.accent); }
+      if (P.inside) frame(ctx, px(W / 2 - 15.5), py(H / 2 - 10.5), 31 * sc, 21 * sc, pal.ink, 1, [2, 3]);
+      const m = L.veins.filter(v => v.kind === FE.MAGMA), q = L.veins.filter(v => v.kind === FE.QUARTZ), tot = (a, k) => a.reduce((n, v) => n + v[k], 0);
+      F1.h("The veins of this level");
+      F1.kv("Magma veins", m.length + ", " + tot(m, "squares") + " squares");
+      F1.kv("with treasure (1 in 90)", tot(m, "treasure"));
+      F1.kv("Quartz veins", q.length + ", " + tot(q, "squares") + " squares");
+      F1.kv("with treasure (1 in 40)", tot(q, "treasure"));
+      F2.h("The classic profile's streamer line");
+      F2.kv("Squares tried at each step", STREAM.den);
+      F2.kv("Within this distance of the walk", STREAM.rng);
+      F2.p(P.inside ? "Each dashed line is one walk, from its dot in the dotted box around the centre, in one of eight directions, to the edge." : "Only granite changes, so a vein also replaces the walls of rooms, but never floors.", { color: pal.muted });
+    } else if (s === S.STAIRS) {
+      drawLevel(ctx, pal, L, mx, my, sc, { feat, stairs: true, traps: true });
+      if (P.inside) for (const st of L.stairs) frame(ctx, px(st.x - 16.5), py(st.y - 16.5), 33 * sc, 33 * sc, st.down ? pal.down : pal.up, 1, [3, 3]);
+      const down = L.stairs.filter(x => x.down), up = L.stairs.filter(x => !x.down), w3 = L.stairs.filter(x => x.walls === 3).length;
+      F1.h("Stairs");
+      F1.kv("Down", down.length + " of " + L.wantDown + " wanted");
+      F1.kv("Up", up.length + " of " + L.wantUp + " wanted, and 1 under the player");
+      F1.kv("On a square with three walls", w3 + " of " + L.stairs.length);
+      F1.kv("Kept apart by", "more than 16 squares each way");
+      F2.h("The player, rubble and traps");
+      F2.kv("The player starts in", L.player.how);
+      F2.kv("Rubble in corridors (1 to k)", L.rubble + ", with k = " + L.k);
+      F2.kv("Traps in corridors", L.traps);
+      F2.p(P.inside ? "Each dashed square is the area a staircase keeps free of others of its kind." : "Stairs down outnumber stairs up, and the manual warns that a level can have no way to a staircase without digging.", { color: pal.muted });
+    } else if (s === S.MONS) {
+      drawLevel(ctx, pal, L, mx, my, sc, { feat, stairs: true, mons: true });
+      const rnd = L.mons.filter(m => m.src === "random"), spec = L.mons.length - rnd.length, top = Math.min(100, d + Math.min(Math.floor(d / 4) + 2, 10));
+      F1.h("The monsters of this level");
+      F1.kv("Placed at random", rnd.length + " = 14 + " + (L.wantMons - MON_MIN - L.k) + " (1d8) + " + L.k + " (k)");
+      F1.kv("In rooms, pits, nests and vaults", spec);
+      F1.kv("Drawn after the 1 in 25 boost", L.mons.filter(m => m.boosted).length);
+      F1.kv("Kept from a second or third draw", L.mons.filter(m => m.draws > 1).length + " of " + L.mons.length + " had one");
+      F1.kv("Deeper than level " + d, L.mons.filter(m => m.ood).length, pal.ood);
+      // the table: weight by level, and where this level's monsters fell
+      F2.h("The table up to level " + top + ", and this level's draws");
+      const gx = F2.x, gy = F2.y + 2, gw = F2.w, gh = 62, maxLv = Math.min(100, Math.max(top, ...L.mons.map(m => m.level)) + 1), bwid = gw / maxLv, maxW = Math.max(...MON_LEVEL_WEIGHT.slice(1, maxLv + 1));
+      for (let lv = 1; lv <= maxLv; lv++) {
+        ctx.fillStyle = lv <= d ? pal.bar : pal.ood; ctx.globalAlpha = lv <= d ? 1 : lv <= top ? 0.45 : 0.15;
+        const hh = MON_LEVEL_WEIGHT[lv] / maxW * gh; ctx.fillRect(gx + (lv - 1) * bwid, gy + gh - hh, Math.max(1, bwid - 0.6), hh);
+      }
+      ctx.globalAlpha = 1;
+      const stack = {};
+      for (const m of P.inside ? L.mons : rnd) { const n = stack[m.level] = (stack[m.level] || 0) + 1; if (n <= 14) dot(ctx, gx + (m.level - 0.5) * bwid, gy + gh - 3 - (n - 1) * 4.2, Math.min(2.2, bwid / 2), m.ood ? pal.ood : pal.mon); }
+      seg(ctx, gx, gy + gh + 0.5, gx + gw, gy + gh + 0.5, pal.muted, 1);
+      for (const lv of [1, d, top]) if (lv <= maxLv) T_(ctx, String(lv), gx + (lv - 0.5) * bwid, gy + gh + 10, { size: 9.5, color: pal.muted, align: "center" });
+      F2.y = gy + gh + 20;
+      F2.p("Bars: the weight of all races of each level, in this page's own table. Dots: " + (P.inside ? "every monster of the level, also those of rooms and vaults." : "the monsters placed at random.") + " Red is deeper than the level.", { color: pal.muted, size: 10.5 });
+    } else if (s === S.OBJS) {
+      drawLevel(ctx, pal, L, mx, my, sc, { feat, stairs: true, mons: "faint", objs: true });
+      const fl = L.objs.slice(L.specialObjs), n = k => L.objs.filter(b => b.tier === k).length, best = L.objs.reduce((a, b) => (b.value > (a ? a.value : -1) ? b : a), null);
+      F1.h("The objects of this level");
+      F1.kv("In rooms (about 9)", fl.filter(b => b.src !== "floor").length);
+      F1.kv("Anywhere (about 3)", fl.filter(b => b.src === "floor").length);
+      F1.kv("Placed by rooms and vaults", L.specialObjs);
+      F1.kv("Piles of gold (about 3)", L.gold.length);
+      F1.kv("Drawn after the 1 in 20 level boost", L.objs.filter(b => b.boosted).length);
+      F2.h("Quality, in this page's toy model");
+      F2.kv("Ordinary", n(0)); F2.kv("Good (" + Math.min(100, 33 + d) + "% on level " + d + ")", n(1), pal.good); F2.kv("Great (30% of the good)", n(2), pal.great); F2.kv("Artifacts", n(3), n(3) ? pal.art : null);
+      if (best) F2.kv("Most valuable", TIER[best.tier] + ", kind of level " + best.klevel + ", worth " + fmt(best.value));
+      if (P.inside) F2.p("An object's kind has a level of its own. When that is deeper than the level, the object counts 20% more value for each level of difference.", { color: pal.muted, size: 10.5 });
+    } else if (s === S.FEEL) {
+      drawLevel(ctx, pal, L, mx, my, sc, { feat, stairs: true, mons: true, objs: true });
+      if (P.inside) for (const i of L.feel) { ctx.fillStyle = pal.feel; ctx.fillRect(mx + (i % W) * sc - 0.5, my + Math.floor(i / W) * sc - 0.5, sc + 1, sc + 1); }
+      const meter = (F, cuts, x, step, colour) => {
+        const y = F.y + 4, wd = F.w, cell = wd / 9;
+        for (let k = 1; k <= 9; k++) {
+          ctx.fillStyle = k <= step ? colour : pal.bar; ctx.globalAlpha = k <= step ? 0.35 + 0.65 * k / 9 : 0.4; ctx.fillRect(F.x + (k - 1) * cell, y, cell - 2, 16); ctx.globalAlpha = 1;
+          T_(ctx, String(k), F.x + (k - 0.5) * cell - 1, y + 8.5, { size: 10.5, bold: k === step, color: k === step ? pal.on : pal.ink, align: "center" });
+          if (k < 9) T_(ctx, cuts[k - 1] >= 1000 ? cuts[k - 1] / 1000 + "k" : String(cuts[k - 1]), F.x + k * cell - 1, y + 25, { size: 8.5, color: pal.muted, align: "center" });
+        }
+        if (step) frame(ctx, F.x + (step - 1) * cell - 1, y - 1, cell, 18, pal.ink, 1.5);
+        F.y = y + 36;
+      };
+      F1.h("Danger: step " + L.dangerStep + " of 9");
+      F1.kv("Monsters' levels squared", fmt(L.danger.levels));
+      F1.kv("Extra for " + plural(L.mons.filter(m => m.ood).length, "monster") + " out of depth", fmt(L.danger.ood));
+      F1.kv("Ratings of vaults, pits and nests", L.danger.vaults + L.danger.pits);
+      F1.kv("Sum ÷ depth " + d, fmt(L.dangerX));
+      meter(F1, DANGER_CUTS, L.dangerX, L.dangerStep, pal.ood);
+      F2.h("Treasure: step " + L.treasureStep + " of 9");
+      F2.kv("Sum of (value ÷ 100)², " + plural(L.objs.length, "object"), fmt(L.treasureSum));
+      F2.kv("Sum ÷ depth " + d, fmt(L.treasureX));
+      F2.kv("An artifact gives at least step 5", L.artifact ? "yes, one is here" : "none here", L.artifact ? pal.art : null);
+      F2.kv("Shown after seeing", P.inside ? "10 of the 100 marked squares" : "10 of 100 hidden squares");
+      meter(F2, TREASURE_CUTS, L.treasureX, L.treasureStep, pal.great);
+    }
+    edge();
+    return Math.max(F1.y, F2.y) + 6;
+  };
+  canvas.width = width; canvas.height = narrow ? 1100 : 450;
+  const height = run(canvas.getContext("2d"));
+  if (narrow || height > 450) { canvas.height = Math.ceil(clamp(height, 260, 1100)); run(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: one finished classic level.
+function drawMini(canvas, P) {
+  const pal = palette(), L = level(P.seed, P.depth);
+  canvas.width = 200; canvas.height = 86;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 200, 86);
+  drawLevel(ctx, pal, L, 1, 1, 1, { feat: featAt(L, L.chg.length / 2) });
+  for (const s of L.stairs) { ctx.fillStyle = s.down ? pal.down : pal.up; ctx.fillRect(s.x, s.y, 3, 3); }
+  for (const m of L.mons) if (m.ood) { ctx.fillStyle = pal.ood; ctx.fillRect(m.x, m.y, 2, 2); }
+  T_(ctx, plural(L.rooms.length, "room") + " · danger " + L.dangerStep + " · treasure " + L.treasureStep, 100, 77, { size: 10.5, color: pal.ink, align: "center", max: 194 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, L = D.L;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Tile = (key, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = typeof key === "function" ? key(pal) : pal[key]; ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.muted, 1); }, text));
+  const Mark = (k, text, r) => lg.append(legendItem((ctx, pal) => mark(ctx, pal, k, 9, 9, r || 5), text));
+  const Frame = (key, text, dash, width) => lg.append(legendItem((ctx, pal) => frame(ctx, 3, 3, 12, 12, pal[key], width || 2, dash), text));
+  const map = () => { Tile("rock", "Granite"); Tile("wall", "Room wall"); Tile("floor", "Room floor"); };
+  if (s === S.PROFILE) [0, 1, 3, 4, 2, 5, 6, 7].forEach(pi => Tile(pal => pal.prof[pi], PROFILES[pi].name));
+  else if (s === S.BLOCKS) { Tile("rock", "Granite"); Tile("perm", "Permanent rock"); Frame("muted", "Block of 11 × 11", null, 1); }
+  else if (s === S.ROLLS) { map(); Frame("warn", "Block visited"); Frame("ok", "Blocks it reserved"); if (P.inside) Frame("accent", "Reserved earlier", [4, 3], 1); }
+  else if (s === S.ROOMS) { for (let k = 2; k <= 11; k++) if (D.counts[k]) Tile(pal => pal.kind[k], KIND_NAME[k]); Tile("floor", "Simple room"); Tile("wall", "Room wall"); Tile("door", "Door"); }
+  else if (s === S.TEXT) { Tile(pal => pal.kind[KN.TEMPLATE], "Room template"); Tile(pal => pal.kind[KN.LESSER], "Lesser vault"); Tile(pal => pal.kind[KN.MEDIUM], "Medium vault"); Tile(pal => pal.kind[KN.GREATER], "Greater vault"); Tile("door", "Secret door"); Tile("trap", "Trap"); Mark("coin", "Treasure or gold"); Mark("mon", "Monster", 4); Mark("ood", "Deeper monster"); Mark("obj", "Object"); }
+  else if (s === S.TUNNELS || s === S.REPAIR) { map(); Tile("corr", "Corridor"); Tile("door", "Door"); if (s === S.REPAIR) { Tile(pal => pal.region[0], "Cut-off region"); Tile("warn", "Path dug"); } else if (P.inside) lg.append(legendItem((ctx, pal) => ring(ctx, 9, 9, 5, pal.warn, 2), "Stopped early")); }
+  else if (s === S.LAB) { Tile(pal => (D.lab.soft ? pal.wall : pal.perm), D.lab.soft ? "Wall (can be dug)" : "Wall (permanent)"); Tile("floor", "Cell or opened wall"); Tile("door", "Door"); Tile("warn", "Wall just removed"); }
+  else if (s === S.CAVE) { Tile("wall", "Rock"); Tile("floor", "Floor"); Tile(pal => pal.region[0], "Separate region"); Tile("accent", "Path dug"); }
+  else if (s === S.VEINS) { map(); Tile("corr", "Corridor"); Tile("magma", "Magma"); Tile("quartz", "Quartz"); Tile("vgold", "Vein with treasure"); }
+  else {
+    Tile("floor", "Room floor"); Tile("corr", "Corridor"); Mark("down", "Stairs down"); Mark("up", "Stairs up"); Mark("player", "Player");
+    if (s === S.STAIRS) { Tile("rubble", "Rubble"); Tile("trap", "Trap"); }
+    if (s >= S.MONS) { Mark("mon", "Monster", 4); Mark("ood", "Deeper than the level"); }
+    if (s >= S.OBJS) { Mark("obj", "Object", 4); Mark("good", "Good"); Mark("great", "Great"); Mark("art", "Artifact"); Mark("coin", "Gold"); }
+    if (s === S.FEEL && P.inside) Tile("feel", "Hidden square");
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This level"));
+  p("Seed “" + P.seed + "”, level " + P.depth + ": the profile rolled is " + PROFILES[D.roll.pick].name.toLowerCase() + ". The classic builder gives " + plural(L.rooms.length, "room") + " joined by " + plural(L.tunnels.length, "tunnel") +
+    ", " + plural(L.stairs.length + 1, "staircase") + ", " + plural(L.mons.length, "monster") + " and " + plural(L.objs.length, "object") + ".");
+  p("Danger step " + L.dangerStep + " and treasure step " + L.treasureStep + " of 9. The monsters, objects, templates and vaults are this page's own stand-ins, not the game's.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(["The chart shows the chance of each profile on every level from 1 to 100. The steps at levels 13, 15, 20, 40 and 50 are where profiles start or stop.",
+    "Each block is picked with the same chance among those not yet visited. A bold number is a visit that built a room; most visits find their blocks already taken.",
+    "Dashed frames are the blocks reserved before this visit. The table shows, for every room on the list, why it was skipped or failed.",
+    "Dashed frames are the blocks each room reserved. The room is built around the centre of those blocks, which is why rooms sit on the lines between blocks.",
+    "With the inside shown, the panel shows a vault instead of a room template. Vaults mark their squares so that no random monster is placed there.",
+    "The dashed line is the ring in the shuffled order. On this page a tunnel runs between the centres of the rooms; the game uses entrances marked on the walls.",
+    "Regions are found by flood fill. The level has " + plural(L.regionCount, "region") + " after the tunnels.",
+    "Cells of the same colour are connected. The walls are tested in one shuffled order, and only a wall between two different colours is removed.",
+    "Tinted squares changed in the stage shown. The new map is computed from a copy, so the order of the squares doesn't matter.",
+    "Each vein starts in the dotted box, 15 squares to each side of the centre and 10 above and below, and walks in one of eight directions.",
+    "The dashed squares show the distance of 16 squares that stairs of one kind keep from each other.",
+    "With the inside shown, the chart also has the monsters that rooms, pits, nests and vaults placed, which are drawn for deeper levels.",
+    "An object's value counts 20% more for each level its kind is out of depth, before it is squared for the treasure rating.",
+    "The marked squares are the 100 hidden ones. Walking over or seeing 10 of them gives the treasure feeling."][s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce levels)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.depth = Math.round(numq("depth", 1, 100));
+  state.visit = Math.round(numq("visit", 0, 108));
+  state.tunnel = Math.round(numq("tunnel", 0, 99));
+  state.walls = Math.round(numq("walls", 0, 100));
+  state.pass = Math.round(numq("pass", 0, 8));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, depth: state.depth, visit: state.visit, tunnel: state.tunnel, walls: state.walls, pass: state.pass, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "A labyrinth roll, a moria roll, then a draw by weight; the rest follows the classic builder.",
+  "198 × 66 squares of granite in 18 × 6 blocks, each visited once in random order.",
+  "A key and a rarity pick the first room on the list that can be built there.",
+  "Mostly simple rectangles; rarer rolls give crosses, circles, templates, pits and vaults.",
+  "One number's secret doors, optional walls half the time, mirrored or turned at random.",
+  "Each room to the next in a shuffled ring; a tunnel may stop at a corridor it meets.",
+  "Every cut-off region is joined to its nearest neighbour through the rock.",
+  "Shuffled walls come down only between cells that are not yet connected.",
+  "A random fill, 3 to 6 smoothing passes, then small regions go and the rest are joined.",
+  "3 magma and 2 quartz walks from near the centre to the edge, some with treasure.",
+  "Stairs go where three walls meet, far apart; the player starts on a staircase back.",
+  "14 + 1d8 + k draws from a weighted table; 1 in 25 reaches deeper.",
+  "About 9 in rooms, 3 anywhere and 3 piles of gold; 1 in 20 is drawn for a deeper level.",
+  "Two sums, each divided by the depth and cut into nine steps.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["depth", "inside"], ["inside", "seed"], ["visit", "inside"], ["seed", "inside"], ["inside", "depth"], ["tunnel", "inside"], ["seed", "inside"], ["walls", "inside"],
+  ["pass", "inside"], ["inside", "seed"], ["inside", "seed"], ["depth", "inside"], ["depth", "seed"], ["depth", "inside"]];
+const CREDIT = ["Angband 4.2.6 source", "(developers' code and data)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const L = D.L, s = state.step, d = state.depth, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const map = "A map of 198 by 66 squares with " + plural(L.rooms.length, "room");
+  const what = [
+    "A bar chart of the chance of each of eight profiles on level " + d + ", and the rolls of this seed, which give " + PROFILES[D.roll.pick].name.toLowerCase(),
+    "A map of 198 by 66 squares of granite, cut into 18 by 6 blocks",
+    map.replace(plural(L.rooms.length, "room"), "the rooms built up to visit " + D.visit.n + " of 108") + ", the block visited framed, and the profile's list of rooms with the result of each for this visit",
+    map + ", coloured by kind, and a count of each kind",
+    map + ", the " + plural(L.rooms.filter(r => r.text).length, "room") + " made from text framed, and a template or vault shown as text with two readings of it",
+    map + " and " + D.tunnels + " of " + plural(L.tunnels.length, "tunnel") + " dug between them in a ring",
+    map + " and their corridors; " + plural(L.regionCount, "connected region") + " after the tunnels, joined by " + plural(L.joins.filter(p => p.length).length, "path"),
+    s === S.LAB ? "A labyrinth of " + D.lab.w + " by " + D.lab.h + " squares with " + D.labAt.removed + " walls removed and " + plural(D.labAt.groups, "separate group") + " of cells" : "",
+    s === S.CAVE ? "A cavern of " + D.cave.w + " by " + D.cave.h + " squares at stage " + (D.stage + 1) + " of " + D.cave.stages.length + ", " + D.cave.stages[D.stage].name : "",
+    map + ", corridors, and 3 magma and 2 quartz veins across the map",
+    map + ", " + plural(L.stairs.filter(x => x.down).length, "staircase") + " down, " + L.stairs.filter(x => !x.down).length + " up and the player's start",
+    map + " and " + plural(L.mons.length, "monster") + ", " + L.mons.filter(m => m.ood).length + " of them deeper than the level, and a chart of the monster table by level",
+    map + ", " + plural(L.objs.length, "object") + " and " + plural(L.gold.length, "pile") + " of gold",
+    map + " with its monsters and objects, and two meters: danger at step " + L.dangerStep + " of 9 and treasure at step " + L.treasureStep + " of 9",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", level " + d + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => a <= state.hi && b >= state.lo;
+  $("visitLabel").hidden = state.embed && !any(S.ROLLS, S.ROLLS);
+  $("tunnelLabel").hidden = state.embed && !any(S.TUNNELS, S.TUNNELS);
+  $("wallsLabel").hidden = state.embed && !any(S.LAB, S.LAB);
+  $("passLabel").hidden = state.embed && !any(S.CAVE, S.CAVE);
+  $("seed").value = state.seed;
+  $("depth").value = d; $("depthOut").textContent = "level " + d;
+  $("visit").value = state.visit; $("visitOut").textContent = state.visit === 0 ? "auto: " + D.visit.n : state.visit + " of 108";
+  $("tunnel").max = L.tunnels.length; $("tunnel").value = D.tunnels; $("tunnelOut").textContent = D.tunnels + " of " + L.tunnels.length;
+  $("walls").value = state.walls; $("wallsOut").textContent = state.walls + "%";
+  const cav = D.cave || cavern(state.seed, d), stage = clamp(state.pass, 0, cav.stages.length - 1);
+  $("pass").max = cav.stages.length - 1; $("pass").value = stage; $("passOut").textContent = cav.stages[stage].name;
+  $("inside").checked = state.inside;
+  $("visit").disabled = s !== S.ROLLS; $("tunnel").disabled = s !== S.TUNNELS; $("walls").disabled = s !== S.LAB; $("pass").disabled = s !== S.CAVE;
+  $("budget").textContent = "level " + d + " · " + plural(L.rooms.length, "room") + " · " + plural(L.mons.length, "monster") + " · " + plural(L.objs.length, "object") + " · danger " + L.dangerStep + " · treasure " + L.treasureStep;
+  $("summary").textContent = "generated in " + (L.ms < 10 ? L.ms.toFixed(1) : Math.round(L.ms)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["depth", "visit", "tunnel", "walls", "pass"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this level"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

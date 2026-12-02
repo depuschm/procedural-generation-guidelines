@@ -59,6 +59,14 @@ These steps follow the order in which a run is generated, from the world seed to
 
 So the robots, items (apart from the Scrap Engine's parts since Beta 12), machines, prefabs, encounters, layout plans and the rules of the world are hand-made. The world's links, the layout of every procedural map, its furniture, and which encounters and objects appear where change with the seed. When Ge sorted the map types in 2019, static, mixed and procedural types were about equally common, with slightly more mixed ones; counted by maps in a world rather than by types, the procedural and mixed maps are each at least twice as many as the static ones ([Ge, Static or Procedural?](https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-static-procedural/)).
 
+The demo below follows steps 5 to 12 and the caves of step 8 from Ge's posts. Where the posts give no numbers, such as the chances of the tunnelers, the sizes of rooms and the weights of compositions, its values are its own: a plan, prefabs first, tunnelers that dig from the exits, rooms, junctions and offspring, the tests of the bare layout, the routes and each room's seclusion, furnishing and encounters, and caves from a rule on random cells.
+
+<div class="demo" data-demo="cogmind-tunnelers" data-step="4" data-steps="1-14" markdown>
+
+[Interactive demo: tunnelers that dig from planned exits, steps 1 to 14](../../demos/cogmind-tunnelers.html#step=4&steps=1-14)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

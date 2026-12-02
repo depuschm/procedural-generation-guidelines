@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunnelers that dig from planned exits: how Cogmind lays out a map, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #planLabel, .ckey #digLabel, .ckey #roomLabel, .ckey #visitsLabel { min-width: 230px; }
+  .ckey label output { min-width: 3.2em; }
+  /* All 14 steps in one frame: numbers only, and arrows without words, so the row stays on one line. */
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Tunnelers that dig from planned exits: how Cogmind lays out a map, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Cogmind (Josh Ge, Grid Sage Games) is a science-fiction roguelike whose maps are dug by agents that Ge calls “tunnelers”. Its code is not public, but Ge has described the method
+    in a long series of posts: a hand-sketched plan fixes where the entrances and exits go, prefabs are placed first, tunnelers dig out from the exits until they meet, and an analysis
+    of the bare layout decides whether the map is kept and where content goes
+    (<a href="https://www.gridsagegames.com/blog/2014/06/mapgen-tunneling-algorithm/">Mapgen: Tunneling Algorithm</a>,
+    <a href="https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-procedural-layouts/">Procedural Layouts</a>).
+    This page follows those descriptions on a map of 100 × 100 cells. <strong>The posts name the parameters but rarely their values</strong>, so the plans, the prefab, the chances and the limits here
+    are this page's own, and each step says so. The last two steps show Cogmind's caves, made by a cellular automaton applied to random cells, for comparison. Click through the steps and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A map dug by tunnelers"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="planLabel"><span class="lx">Layout plan: let the seed pick one of the four, or set one (steps 1 to 12)</span><span class="ls">Plan</span> <output id="planOut"></output>
+      <input type="range" id="plan" min="0" max="4" step="1">
+    </label>
+    <label id="digLabel"><span class="lx">How much of the digging is shown (steps 4 to 6)</span><span class="ls">Digging</span> <output id="digOut"></output>
+      <input type="range" id="dig" min="0" max="100" step="2">
+    </label>
+    <label id="roomLabel"><span class="lx">Which room or hall is shown close up (steps 11 and 12); auto picks a telling one</span><span class="ls">Close-up</span> <output id="roomOut"></output>
+      <input type="range" id="room" min="0" max="10" step="1">
+    </label>
+    <label id="visitsLabel"><span class="lx">Caves: how many random cells the rule visits, as a multiple of the grid's cells (steps 13 and 14)</span><span class="ls">Visits</span> <output id="visitsOut"></output>
+      <input type="range" id="visits" min="0" max="5" step="0.25">
+    </label>
+    <label class="check" id="guidedLabel"><input type="checkbox" id="guided"> <span class="lx">Caves: guided generation, inside a winding band (steps 13 and 14)</span><span class="ls">Guided shape</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the plan's numbers, the rolls, which tunneler dug what, the records, the distance fields, the weights and the pool)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why start at the exits?</strong> In Cogmind, reaching an exit is the main reward: it heals the player, shakes off pursuers and leads towards the surface. So the position of the exits matters most for balance,
+    and Ge fixes it first, by hand, instead of looking for good places in a finished map. Because the tunnelers start at the exits and dig towards each other, the corridors that join two exits are
+    seldom direct. The same analysis that tests the map then tells later passes which rooms lie off those routes. The repository's notes on
+    <a href="../general/agents/">digging agents</a> and on <a href="../specific/dungeons/#validation-and-retries">validation and retries</a> have the rules this method illustrates.
+  </div>
+
+  <h2 data-full-only>The same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve finished layouts with the same plan setting. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.gridsagegames.com/blog/2014/06/mapgen-tunneling-algorithm/" target="_blank" rel="noopener">Josh Ge's blog</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="cogmind-tunnelers.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all posts by Josh Ge on the Grid Sage Games development blog (developer's own descriptions; Cogmind's code is not public):
+      <a href="https://www.gridsagegames.com/blog/2014/06/mapgen-tunneling-algorithm/">Mapgen: Tunneling Algorithm</a> (June 2014) for the tunnelers and their parameters, the idea that they change their settings as they move,
+      corridors three cells wide, rooms along the sides, junctions where a tunneler turns or changes width, halls, and maps of up to 200 × 200 cells;
+      <a href="https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-procedural-layouts/">Roguelike Level Design Addendum: Procedural Layouts</a> (March 2019) for the hand-sketched plans with exit areas, directions, filler tunnelers,
+      fixed and optional barriers and prefab spaces, tunnelers working backwards from the points of interest, the tests a layout must pass, and the layout tool's views of routes, seclusion, hidden corridors and open cells;
+      <a href="https://www.gridsagegames.com/blog/2014/07/dungeon-prefabs/">Dungeon Prefabs</a> (July 2014) and
+      <a href="https://www.gridsagegames.com/blog/2017/01/map-prefabs-in-depth/">Map Prefabs, in Depth</a> (January 2017) for prefabs placed before any digging at a random offset, their area closed to the generator, the marked cell where a tunneler of a given width starts,
+      and for encounters: chosen first by weights written as words, limited per map and by groups that exclude each other and by a room's doors, then set into a room large enough, turned to face the door, mirrored, with the rest of the room filled in, a widened door or the front wall removed;
+      <a href="https://www.gridsagegames.com/blog/2014/07/dungeon-metrics/">Dungeon Metrics</a> (July 2014) for the requirements, the records kept while digging, the shortest paths between exits, seclusion and cave connectedness;
+      <a href="https://www.gridsagegames.com/blog/2014/07/furnishing-athe-dungeon/">Furnishing a/the Dungeon</a> (July 2014) for the six compositions, stockpiles of 3 to 9 items of 1 to 3 kinds, the inner rectangle, the array of machines, the limits per map, halls from the largest down, and the later passes for terminals and single items;
+      <a href="https://www.gridsagegames.com/blog/2015/05/map-composition/">Map Composition</a> (May 2015) for how the systems combine and the four kinds of encounter;
+      and <a href="https://www.gridsagegames.com/blog/2014/06/mapgen-cellular-automata/">Mapgen: Cellular Automata</a> (June 2014) for the rule applied to random cells, the number of visits as a setting, the smoothing pass, guided generation, and tunnels between caves in several phases, sometimes wider between large caves.
+      The repository's page <a href="../examples/cogmind/">Cogmind</a> describes the whole game's generation, with its sources and the evidence for each step.
+      Nothing is copied from the game or the posts: this is a new implementation, and every shape is drawn by this page.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the values are this page's.</strong> The posts give few numbers: corridors three cells wide as the standard (and prefab tunnelers of width 2 or 3), map sizes, 3 to 9 items of 1 to 3 kinds in a stockpile, and the example requirements of the 2014 post.
+      Everything else is this page's own choice: the four plans, the 9 × 7 prefab, every chance (turning, rooms, junctions, halls, a changed width, hidden corridors, the 50% of an optional barrier), room and hall sizes, each offspring's 30 to 80 steps,
+      the test thresholds, the composition weights and limits, the encounter pool with its weights, and for the caves the 48% of cells opened at the start and the rule of 5 or more and 3 or fewer rock neighbours.
+      <strong>How tunnelers branch.</strong> The posts say that a map is seeded with one or more tunnelers and that they change their own settings; they don't say how new tunnelers arise during digging. Here a junction can leave offspring, and a tunneler that opens a hall leaves offspring on its other sides.
+      That a tunneler out of steps ends in a room where one fits, and that the entrance for this visit is one of the plan's points drawn at random, are also this page's rules.
+      <strong>Seclusion's wording.</strong> The 2014 post says that rooms below the map's average seclusion are left unshaded; the 2019 post says the shaded rooms are those with a “below average distance” to the routes while describing the same picture, darker with distance. This page follows the 2014 wording.
+      <strong>One size, one map type.</strong> The map is 100 × 100 cells, the size of the 2012 prototype's maps, so that it fits the picture; the game's largest are 200 × 200, and its two dozen map types each have their own settings.
+      Even-width corridors, padding as a setting, the randomly placed extra exit, prefabs of up to 100 × 100 cells and several prefabs on one map are left out.
+      <strong>Content is only sketched.</strong> Machines, stockpiles, terminals and items are plain shapes without types, depth doesn't matter, and robots are not placed at all.
+      The posts don't say how furnishing and encounters share rooms; here encounters take the rooms whose composition was “nothing”. A prefab's own definition file, with its random choices for each letter, is not modelled:
+      the marks inside a prefab are a fixed pattern by kind. Encounters limited per world or by depth are left out, since this page has one map.
+      <strong>Caves.</strong> The posts leave the neighbour rule and the tunnelling to the reader, so this page uses a common rule and digs each tunnel along a shortest way through the rock, which has no U-bends;
+      the ratio of cave-spawned to branching corridors is reduced to a chance of an extra tunnel for caves with one link, a tunnel is two cells wide when both caves have 70 cells or more, and caves under 10 cells are filled in.
+      Connectedness counts the different caves within two tunnels, without the cave itself. Mines, with their rectangular rooms, and prefabs set into cave walls are not shown.
+      <strong>Tries.</strong> The posts say some maps fail dozens of times and name no limit; this page stops after 40 tries and shows the last layout.
+      <strong>Randomness.</strong> The game gives each map a seed of its own from the world seed. This page draws everything from the seed in the address, with a separate stream for each try, for furnishing, for encounters and for the caves.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact map.
+      See also the sibling demos, <a href="rooms-and-mazes.html">Rooms and mazes</a>, <a href="brogue-levels.html">Brogue's rooms, loops and lakes</a>
+      and <a href="cellular-automata.html">Caves from cellular automata</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    f: () => next() / 4294967296,
+    below: n => (n <= 1 ? (next(), 0) : next() % n),
+    range: (a, b) => a + (b <= a ? (next(), 0) : next() % (b - a + 1)),
+    chance: p => next() / 4294967296 < p,
+    pick: arr => arr[arr.length <= 1 ? (next(), 0) : next() % arr.length],
+    shuffle: arr => { for (let i = arr.length - 1; i > 0; i--) { const j = next() % (i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; },
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The map: 100 x 100 cells (the size of the 2012 prototype's maps; the game's largest are 200 x 200).
+// ---------------------------------------------------------------------------
+const W = 100, H = 100, CELLS = W * H;
+const C = { ROCK: 0, CORR: 1, ROOM: 2, DOOR: 3, JUNC: 4, HALL: 5, HID: 6, HDOOR: 7, PFLOOR: 8, PWALL: 9 };
+const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], DIRNAME = ["east", "south", "west", "north"], ARROW = ["→", "↓", "←", "↑"];
+const isOpenT = t => t === C.CORR || t === C.JUNC || t === C.HALL;                    // what a tunneler may run into and join
+const isWalk = t => t === C.CORR || t === C.ROOM || t === C.DOOR || t === C.JUNC || t === C.HALL || t === C.PFLOOR;   // open without a hidden door
+const isRoomish = t => t === C.ROOM || t === C.DOOR || t === C.PFLOOR || t === C.PWALL || t === C.HID || t === C.HDOOR;
+
+// The layout plans: this page's own four sketches, in the spirit of the plans Ge draws for each map type.
+// access: an area in which a guaranteed entrance or exit lands, with the directions its tunneler may take.
+// fill: a tunneler that only fills space. fixed / optional: barriers nothing may cross. prefab: space for a branch exit.
+const E_ = 0, S_ = 1, W_ = 2, N_ = 3;
+const PLANS = [
+  { name: "Four corners",
+    access: [{ x: 5, y: 5, w: 13, h: 13, dirs: [E_, S_] }, { x: 82, y: 5, w: 13, h: 13, dirs: [W_, S_] }, { x: 5, y: 82, w: 13, h: 13, dirs: [E_, N_] }, { x: 82, y: 82, w: 13, h: 13, dirs: [W_, N_] }],
+    fill: [{ x: 50, y: 58, dirs: [E_, W_, S_] }],
+    fixed: [], optional: [[20, 40, 42, 40], [64, 56, 64, 80]],
+    prefab: { x: 38, y: 4, w: 24, h: 12, face: S_ } },
+  { name: "West to east",
+    access: [{ x: 4, y: 42, w: 12, h: 16, dirs: [E_] }, { x: 82, y: 5, w: 13, h: 13, dirs: [W_, S_] }, { x: 82, y: 82, w: 13, h: 13, dirs: [W_, N_] }],
+    fill: [{ x: 56, y: 24, dirs: [W_, S_] }, { x: 56, y: 76, dirs: [W_, N_] }],
+    fixed: [[28, 32, 28, 68]], optional: [[50, 50, 78, 50]],
+    prefab: { x: 5, y: 80, w: 20, h: 14, face: E_ } },
+  { name: "Three sides",
+    access: [{ x: 42, y: 4, w: 16, h: 12, dirs: [S_] }, { x: 5, y: 82, w: 13, h: 13, dirs: [E_, N_] }, { x: 82, y: 82, w: 13, h: 13, dirs: [W_, N_] }],
+    fill: [{ x: 22, y: 44, dirs: [E_, S_, N_] }],
+    fixed: [[34, 30, 66, 30]], optional: [[50, 54, 50, 80]],
+    prefab: { x: 83, y: 38, w: 12, h: 22, face: W_ } },
+  { name: "Around the bend",
+    access: [{ x: 5, y: 5, w: 13, h: 13, dirs: [E_, S_] }, { x: 82, y: 5, w: 13, h: 13, dirs: [W_, S_] }, { x: 82, y: 82, w: 13, h: 13, dirs: [W_, N_] }],
+    fill: [{ x: 26, y: 54, dirs: [E_, S_, N_] }, { x: 76, y: 50, dirs: [W_] }],
+    fixed: [[38, 38, 62, 38], [62, 38, 62, 62]], optional: [[18, 68, 44, 68]],
+    prefab: { x: 5, y: 80, w: 22, h: 14, face: N_ } },
+];
+const BAR = 2;                 // a barrier's thickness in cells (own)
+const PREFAB_W = 9, PREFAB_D = 7;   // the branch exit's prefab: 9 wide, 7 deep, drawn facing south (own)
+
+// Settings of this page (the posts name the parameters, not their values, except the corridor widths).
+const SET = {
+  optional: 0.5,               // chance that an optional barrier is used
+  mainTurn: [0.03, 0.07], childTurn: [0.04, 0.10],
+  mainRoom: [0.06, 0.11], childRoom: [0.09, 0.17],
+  minRun: 7,                   // steps between two turns
+  branch: 0.06,               // chance per step of a junction with offspring
+  spawnAtTurn: 0.6,            // chance that a turn leaves offspring going the old way
+  mutate: 0.35,                // chance that a tunneler changes its width at a junction
+  hall: 0.012, maxHalls: 3,
+  childLife: [30, 80],
+  maxTunnelers: 80, maxTicks: 700,
+  hidden: 0.55, hiddenReach: 7,
+  tries: 40,                   // this page's cap on thrown-away maps (the posts name none)
+};
+// The requirements a bare layout must meet (the kinds of test are from the posts, the numbers are this page's).
+const REQ = { openMin: 0.24, openMax: 0.46, rooms: 22, exitDist: 75, hallMax: 240, hiddenMin: 2, hiddenMax: 14 };
+
+function genPlan(R, planPick) {
+  const pi = planPick > 0 ? planPick - 1 : R.below(PLANS.length), plan = PLANS[pi];
+  if (planPick > 0) R.below(PLANS.length);
+  const block = new Uint8Array(CELLS);   // 1 barrier, 2 a prefab's area
+  const access = plan.access.map((a, i) => {
+    const x = a.x + 1 + R.below(a.w - 2), y = a.y + 1 + R.below(a.h - 2), dir = R.pick(a.dirs);
+    return { i, x, y, dir, area: a, kind: "main" };
+  });
+  const entrance = R.below(access.length);
+  access.forEach((a, i) => { a.entrance = i === entrance; });
+  const fill = plan.fill.map(f => ({ x: f.x + R.range(-3, 3), y: f.y + R.range(-3, 3), dir: R.pick(f.dirs), dirs: f.dirs }));
+  const barriers = [];
+  for (const b of plan.fixed) barriers.push({ seg: b, fixed: true, used: true });
+  for (const b of plan.optional) { const roll = R.f(); barriers.push({ seg: b, fixed: false, used: roll < SET.optional, roll }); }
+  for (const b of barriers) if (b.used) {
+    const [x1, y1, x2, y2] = b.seg;
+    for (let y = y1; y <= y2 + (x1 === x2 ? 0 : BAR - 1); y++) for (let x = x1; x <= x2 + (x1 === x2 ? BAR - 1 : 0); x++) block[y * W + x] = 1;
+  }
+  // The prefab: placed first, at a random offset inside its space, turned so that its front faces into the map.
+  const sp = plan.prefab, face = sp.face, turned = face === E_ || face === W_;
+  const pw = turned ? PREFAB_D : PREFAB_W, ph = turned ? PREFAB_W : PREFAB_D;
+  const px = sp.x + 1 + R.below(sp.w - pw - 1), py = sp.y + 1 + R.below(sp.h - ph - 1);
+  const prefab = { x: px, y: py, w: pw, h: ph, face, space: sp, dx: px - sp.x, dy: py - sp.y };
+  // the opening (3 cells) in the middle of the front, and the cell where a tunneler of width 3 starts
+  const mx = px + (pw >> 1), my = py + (ph >> 1);
+  prefab.start = face === S_ ? { x: mx, y: py + ph } : face === N_ ? { x: mx, y: py - 1 } : face === E_ ? { x: px + pw, y: my } : { x: px - 1, y: my };
+  prefab.exit = face === S_ ? { x: mx, y: py + 1 } : face === N_ ? { x: mx, y: py + ph - 2 } : face === E_ ? { x: px + 1, y: my } : { x: px + pw - 2, y: my };
+  return { pi, plan, access, entrance, fill, barriers, block, prefab };
+}
+
+// One whole try: plan, prefab, tunnelers, hidden corridors, records and tests.
+function genTry(seedText, planPick) {
+  const R = makeRng(seedText);
+  const P = genPlan(R, planPick), { block, prefab } = P;
+  const g = new Uint8Array(CELLS), age = new Uint16Array(CELLS), own = new Uint8Array(CELLS);
+  const rooms = [], juncs = [], halls = [], tun = [], meets = [];
+  let tick = 0;
+  const inMap = (x, y) => x >= 1 && y >= 1 && x < W - 1 && y < H - 1;
+  const free = (x, y) => inMap(x, y) && block[y * W + x] === 0;
+  const dig = (x, y, type, id) => { const i = y * W + x; if (g[i] === C.ROCK) { g[i] = type; age[i] = tick; own[i] = id + 1; } };
+
+  // --- the prefab goes in before anything is dug; its area, with one cell around it, is closed to digging
+  for (let y = prefab.y - 1; y <= prefab.y + prefab.h; y++) for (let x = prefab.x - 1; x <= prefab.x + prefab.w; x++) if (x >= 0 && y >= 0 && x < W && y < H) block[y * W + x] = 2;
+  for (let y = prefab.y; y < prefab.y + prefab.h; y++) for (let x = prefab.x; x < prefab.x + prefab.w; x++) {
+    const edge = x === prefab.x || y === prefab.y || x === prefab.x + prefab.w - 1 || y === prefab.y + prefab.h - 1;
+    g[y * W + x] = edge ? C.PWALL : C.PFLOOR;
+  }
+  { // two pillars inside, and the opening in the front wall
+    const f = prefab.face, sx = prefab.start.x - DX[f], sy = prefab.start.y - DY[f], p = (f + 1) & 3;
+    for (let i = -1; i <= 1; i++) { const ix = sx + DX[p] * i, iy = sy + DY[p] * i; g[iy * W + ix] = C.PFLOOR; block[(iy + DY[f]) * W + ix + DX[f]] = 0; }
+    for (const s of [-2, 2]) { const ix = prefab.exit.x + DX[p] * s + DX[f] * 2, iy = prefab.exit.y + DY[p] * s + DY[f] * 2; g[iy * W + ix] = C.PWALL; }
+  }
+
+  function newTunneler(o) {
+    const t = { id: tun.length, parent: -1, gen: 0, kind: "child", w: 3, speed: 1, steps: 0, since: 0, sinceRoom: [0, 0], gap: [3, 3], status: "dig", born: tick, log: [], widths: [], made: { rooms: 0, juncs: 0, kids: 0 }, ...o };
+    t.widths.push(t.w); t.x0 = t.x; t.y0 = t.y; t.dir0 = t.dir;
+    tun.push(t);
+    return t;
+  }
+  const strip = (cx, cy, d, w, fn) => { const p = (d + 1) & 3, h = (w - 1) >> 1; for (let i = -h; i <= h; i++) fn(cx + DX[p] * i, cy + DY[p] * i, i); };
+
+  // May a tunneler of width w, standing at (x, y), dig one cell further in direction d?
+  function look(x, y, d, w) {
+    const p = (d + 1) & 3, h = (w - 1) >> 1, nx = x + DX[d], ny = y + DY[d];
+    let meet = false;
+    for (let i = -h - 1; i <= h + 1; i++) {
+      const cx = nx + DX[p] * i, cy = ny + DY[p] * i, inner = Math.abs(i) <= h;
+      if (inner) {
+        if (!free(cx, cy)) return "no";
+        const t = g[cy * W + cx];
+        if (isRoomish(t)) return "no";
+        if (isOpenT(t)) meet = true;
+        const ax = cx + DX[d], ay = cy + DY[d];                 // keep a wall in front of rooms
+        if (ax >= 0 && ay >= 0 && ax < W && ay < H && isRoomish(g[ay * W + ax])) return "no";
+      } else if (cx >= 0 && cy >= 0 && cx < W && cy < H) {
+        const t = g[cy * W + cx];
+        if (isRoomish(t)) return "no";
+        if (isOpenT(t)) meet = true;                            // running into the side of another corridor
+      }
+    }
+    return meet ? "meet" : "ok";
+  }
+  // A rectangle of rock that may be dug, with one cell of rock around it.
+  function rockRect(x, y, w, h) {
+    for (let yy = y - 1; yy <= y + h; yy++) for (let xx = x - 1; xx <= x + w; xx++) {
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) return false;
+      if (g[yy * W + xx] !== C.ROCK) return false;
+      const inner = xx >= x && yy >= y && xx < x + w && yy < y + h;
+      if (inner ? !free(xx, yy) : block[yy * W + xx] === 2) return false;
+    }
+    return true;
+  }
+  function addRoom(t, x, y, w, h, door, face) {
+    const cut = w >= 6 && h >= 5 && R.chance(0.25);
+    let n = 0;
+    for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) {
+      const corner = (xx === x || xx === x + w - 1) && (yy === y || yy === y + h - 1);
+      const nearDoor = Math.abs(xx - door.x) + Math.abs(yy - door.y) <= 2;
+      if (cut && corner && !nearDoor) continue;
+      dig(xx, yy, C.ROOM, t.id); n++;
+    }
+    dig(door.x, door.y, C.DOOR, t.id);
+    const r = { id: rooms.length, x, y, w, h, door: { x: door.x, y: door.y, face }, tick, by: t.id, cut, cells: n, doors: 1, hidden: 0 };
+    rooms.push(r); t.made.rooms++;
+    return r;
+  }
+  // A room beside the corridor: its door is in the corridor's wall, at the tunneler's position.
+  function sideRoom(t, side) {
+    const p = (t.dir + (side ? 3 : 1)) & 3, h = (t.w - 1) >> 1;
+    const a = R.range(4, 9), b = R.range(3, 7), off = R.range(1, a - 2);
+    const doorX = t.x + DX[p] * (h + 1), doorY = t.y + DY[p] * (h + 1);
+    // the room's corner cells along the corridor (a) and away from it (b)
+    const ax = doorX + DX[p] - DX[t.dir] * off, ay = doorY + DY[p] - DY[t.dir] * off;
+    const bx = ax + DX[t.dir] * (a - 1) + DX[p] * (b - 1), by = ay + DY[t.dir] * (a - 1) + DY[p] * (b - 1);
+    const x = Math.min(ax, bx), y = Math.min(ay, by), w = Math.abs(bx - ax) + 1, hh = Math.abs(by - ay) + 1;
+    if (!free(doorX, doorY) || g[doorY * W + doorX] !== C.ROCK) return false;
+    if (!rockRect(x, y, w, hh)) return false;
+    addRoom(t, x, y, w, hh, { x: doorX, y: doorY }, p);
+    t.sinceRoom[side] = 0; t.gap[side] = (a - off) + 2;
+    return true;
+  }
+  // A room at the end of a corridor, so that a tunneler that runs out of steps doesn't leave a bare dead end.
+  function endRoom(t) {
+    const d = t.dir, p = (d + 1) & 3, a = R.range(4, 8), b = R.range(4, 7), off = R.range(1, a - 2);
+    const doorX = t.x + DX[d], doorY = t.y + DY[d];
+    const ax = doorX + DX[d] - DX[p] * off, ay = doorY + DY[d] - DY[p] * off;
+    const bx = ax + DX[p] * (a - 1) + DX[d] * (b - 1), by = ay + DY[p] * (a - 1) + DY[d] * (b - 1);
+    const x = Math.min(ax, bx), y = Math.min(ay, by), w = Math.abs(bx - ax) + 1, hh = Math.abs(by - ay) + 1;
+    if (!free(doorX, doorY) || g[doorY * W + doorX] !== C.ROCK) return false;
+    if (!rockRect(x, y, w, hh)) return false;
+    addRoom(t, x, y, w, hh, { x: doorX, y: doorY }, d);
+    return true;
+  }
+  // A junction: a square two cells wider than the corridor, around the tunneler.
+  function junction(t, w) {
+    const hj = ((w - 1) >> 1) + 1;
+    for (let yy = t.y - hj - 1; yy <= t.y + hj + 1; yy++) for (let xx = t.x - hj - 1; xx <= t.x + hj + 1; xx++) {
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) return null;
+      const inner = Math.abs(xx - t.x) <= hj && Math.abs(yy - t.y) <= hj, c = g[yy * W + xx];
+      if (isRoomish(c)) return null;
+      if (inner && !free(xx, yy)) return null;
+    }
+    for (let yy = t.y - hj; yy <= t.y + hj; yy++) for (let xx = t.x - hj; xx <= t.x + hj; xx++) {
+      const i = yy * W + xx;
+      if (g[i] === C.ROCK) { g[i] = C.JUNC; age[i] = tick; own[i] = t.id + 1; } else if (g[i] === C.CORR && own[i] === t.id + 1) g[i] = C.JUNC;
+    }
+    const j = { id: juncs.length, x: t.x, y: t.y, r: hj, tick, by: t.id, why: "" };
+    juncs.push(j); t.made.juncs++;
+    return j;
+  }
+  function child(t, x, y, d, w) {
+    if (tun.length >= SET.maxTunnelers) return null;
+    const c = newTunneler({ parent: t.id, gen: t.gen + 1, kind: "child", x, y, dir: d, w, speed: 1,
+      turn: SET.childTurn[0] + R.f() * (SET.childTurn[1] - SET.childTurn[0]), room: SET.childRoom[0] + R.f() * (SET.childRoom[1] - SET.childRoom[0]),
+      life: R.range(SET.childLife[0], SET.childLife[1]) });
+    c.log.push([tick, x, y, d, w]);
+    t.made.kids++;
+    return c;
+  }
+  const newWidth = w => (w <= 1 ? 3 : w >= 5 ? 3 : R.chance(0.5) ? w + 2 : w - 2);
+  // Turn left or right, with a junction where one fits; may change width and leave offspring.
+  function turn(t, forced) {
+    const order = R.chance(0.5) ? [1, 3] : [3, 1];
+    const w2 = !forced && R.chance(SET.mutate) ? newWidth(t.w) : t.w;
+    for (const k of order) {
+      const nd = (t.dir + k) & 3;
+      for (const w of w2 === t.w ? [t.w] : [w2, t.w]) {
+        const hj = ((Math.max(w, t.w) - 1) >> 1) + 1;
+        // would a junction fit, and can the new corridor leave it?
+        const sx = t.x + DX[nd] * hj, sy = t.y + DY[nd] * hj;
+        if (look(sx, sy, nd, w) === "no" || look(sx + DX[nd], sy + DY[nd], nd, w) === "no") continue;
+        const old = t.dir, j = junction(t, Math.max(w, t.w));
+        if (j) {
+          j.why = w !== t.w ? "turn, width " + t.w + " to " + w : "turn";
+          if (R.chance(SET.spawnAtTurn)) {            // offspring that goes on the old way, or the opposite way
+            const cd = R.chance(0.7) ? old : (nd + 2) & 3, cx = t.x + DX[cd] * hj, cy = t.y + DY[cd] * hj;
+            if (look(cx, cy, cd, t.w) === "ok") child(t, cx, cy, cd, t.w);
+          }
+          t.x = sx; t.y = sy;
+        } else { const h = (t.w - 1) >> 1; if (look(t.x + DX[nd] * h, t.y + DY[nd] * h, nd, t.w) === "no") continue; t.x += DX[nd] * h; t.y += DY[nd] * h; }
+        t.dir = nd; t.since = 0; t.sinceRoom = [0, 0]; t.gap = [3, 3];
+        if (j && w !== t.w) { t.w = w; t.widths.push(w); }
+        return true;
+      }
+    }
+    return false;
+  }
+  // A hall: a large open area in front of the tunneler, which ends there; offspring leave through the other sides.
+  function hall(t) {
+    const d = t.dir, p = (d + 1) & 3, depth = R.range(8, 15), breadth = R.range(9, 18), off = R.range(3, breadth - 4);
+    const ox = t.x + DX[d] * 2, oy = t.y + DY[d] * 2;
+    const at = (k, s) => [ox + DX[d] * k + DX[p] * s, oy + DY[d] * k + DY[p] * s];
+    const [ax, ay] = at(0, -off), [bx, by] = at(depth - 1, breadth - 1 - off);
+    const x = Math.min(ax, bx), y = Math.min(ay, by), w = Math.abs(bx - ax) + 1, h = Math.abs(by - ay) + 1;
+    if (!rockRect(x, y, w, h)) return false;
+    for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) dig(xx, yy, C.HALL, t.id);
+    strip(t.x + DX[d], t.y + DY[d], d, t.w, (cx, cy) => dig(cx, cy, C.CORR, t.id));
+    halls.push({ id: halls.length, x, y, w, h, tick, by: t.id, cells: w * h });
+    const outs = [[d, at(depth - 1, 0)], [p, at(R.range(2, depth - 3), breadth - 1 - off)], [(p + 2) & 3, at(R.range(2, depth - 3), -off)]];
+    outs.forEach(([cd, [cx, cy]], n) => {
+      if (n > 0 && !R.chance(0.8)) return;
+      if (look(cx, cy, cd, 3) === "ok") { const c = child(t, cx, cy, cd, 3); if (c) c.life += 30; }
+    });
+    return true;
+  }
+  function stepTunneler(t) {
+    if (t.status !== "dig") return;
+    // out of steps: end in a room where one fits
+    if (t.steps >= t.life) { t.status = endRoom(t) ? "room" : "end"; t.endTick = tick; return; }
+    let want = t.since >= SET.minRun && R.chance(t.turn);
+    { const far = ((t.w - 1) >> 1) + 4; if (!inMap(t.x + DX[t.dir] * far, t.y + DY[t.dir] * far)) want = true; }   // turn before the map's edge
+    let v = look(t.x, t.y, t.dir, t.w);
+    if (v === "no" || want) {
+      let turned = turn(t, v === "no");
+      if (!turned && v === "no") {                  // no room to turn here: back up along its own corridor and try again
+        const bx = t.x, by = t.y, d = t.dir;
+        for (let k = 1; k <= Math.min(8, t.since - 1) && !turned; k++) { t.x = bx - DX[d] * k; t.y = by - DY[d] * k; turned = turn(t, true); }
+        if (!turned) { t.x = bx; t.y = by; }
+      }
+      if (turned) v = look(t.x, t.y, t.dir, t.w);
+      if (v === "no") { t.status = (t.steps > 3 && endRoom(t)) ? "room" : "blocked"; t.endTick = tick; return; }
+    }
+    if (v === "ok" && t.since >= 5 && halls.length < SET.maxHalls && t.gen <= 1 && t.steps > 12 && R.chance(SET.hall) && hall(t)) { t.status = "hall"; t.endTick = tick; return; }
+    t.x += DX[t.dir]; t.y += DY[t.dir]; t.steps++; t.since++; t.sinceRoom[0]++; t.sinceRoom[1]++;
+    strip(t.x, t.y, t.dir, t.w, (x, y) => dig(x, y, C.CORR, t.id));
+    if (v === "meet") { t.status = "met"; t.endTick = tick; meets.push({ x: t.x, y: t.y, tick, by: t.id }); return; }
+    // rooms along both sides
+    for (const side of [0, 1]) if (t.sinceRoom[side] >= t.gap[side] && R.chance(t.room)) sideRoom(t, side);
+    // a junction that leaves offspring to one side or both
+    if (t.since >= SET.minRun && R.chance(SET.branch) && tun.length < SET.maxTunnelers) {
+      const w2 = R.chance(SET.mutate) ? newWidth(t.w) : t.w, wj = Math.max(w2, t.w), hj = ((wj - 1) >> 1) + 1;
+      if (look(t.x + DX[t.dir] * hj, t.y + DY[t.dir] * hj, t.dir, w2) !== "no") {
+        const j = junction(t, wj);
+        if (j) {
+          j.why = w2 !== t.w ? "width " + t.w + " to " + w2 : "offspring";
+          const sides = R.chance(0.3) ? [1, 3] : [R.chance(0.5) ? 1 : 3];
+          for (const k of sides) { const cd = (t.dir + k) & 3, cx = t.x + DX[cd] * hj, cy = t.y + DY[cd] * hj; if (look(cx, cy, cd, 3) === "ok") child(t, cx, cy, cd, t.w === 5 ? 3 : t.w); }
+          t.x += DX[t.dir] * hj; t.y += DY[t.dir] * hj; t.since = 0; t.sinceRoom = [0, 0]; t.gap = [2, 2];
+          if (w2 !== t.w) { t.w = w2; t.widths.push(w2); }
+        }
+      }
+    }
+  }
+
+  // --- the first tunnelers: one from each guaranteed entrance or exit, the fillers, and the prefab's own
+  const mainParams = () => ({ turn: SET.mainTurn[0] + R.f() * (SET.mainTurn[1] - SET.mainTurn[0]), room: SET.mainRoom[0] + R.f() * (SET.mainRoom[1] - SET.mainRoom[0]), life: 9999 });
+  for (const a of P.access) newTunneler({ kind: "access", x: a.x, y: a.y, dir: a.dir, w: R.chance(0.25) ? 5 : 3, speed: R.chance(0.5) ? 2 : 1, ...mainParams() });
+  for (const f of P.fill) newTunneler({ kind: "fill", x: f.x, y: f.y, dir: f.dir, w: 3, speed: 1, ...mainParams() });
+  newTunneler({ kind: "prefab", x: prefab.start.x - DX[prefab.face], y: prefab.start.y - DY[prefab.face], dir: prefab.face, w: 3, speed: 1, ...mainParams() });
+  // the first cells: a small pad under each exit and filler, so the start is visible and joined to its corridor
+  tun.forEach(t => { if (t.kind !== "prefab") for (let yy = -1; yy <= 1; yy++) for (let xx = -1; xx <= 1; xx++) if (free(t.x + xx, t.y + yy)) dig(t.x + xx, t.y + yy, C.CORR, t.id); if (t.kind !== "prefab") { t.x += DX[t.dir]; t.y += DY[t.dir]; } t.log.push([0, t.x, t.y, t.dir, t.w]); });
+
+  while (tick < SET.maxTicks) {
+    tick++;
+    const active = tun.filter(t => t.status === "dig");
+    if (!active.length) break;
+    for (const t of active) { for (let k = 0; k < t.speed; k++) stepTunneler(t); t.log.push([tick, t.x, t.y, t.dir, t.w]); }
+  }
+  const ticks = tick;
+  tun.forEach(t => { if (t.endTick == null) t.endTick = ticks; });
+
+  // --- hidden corridors: one cell wide, from a room straight through the rock to another room
+  tick = ticks + 1;
+  const hidden = [];
+  const roomAt = new Int16Array(CELLS).fill(-1);
+  for (const r of rooms) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (g[y * W + x] === C.ROOM) roomAt[y * W + x] = r.id;
+  for (const r of R.shuffle(rooms.slice())) {
+    if (r.hidden >= 1) continue;
+    for (const d of R.shuffle([0, 1, 2, 3])) {
+      if (d === ((r.door.face + 2) & 3)) continue;                          // not through the wall with the door
+      const along = DX[d] === 0 ? r.w : r.h, k = R.range(1, along - 2);
+      let x = DX[d] === 0 ? r.x + k : (d === E_ ? r.x + r.w - 1 : r.x), y = DY[d] === 0 ? r.y + k : (d === S_ ? r.y + r.h - 1 : r.y);
+      if (g[y * W + x] !== C.ROOM) continue;
+      const cells = []; let hit = -1;
+      for (let n = 0; n <= SET.hiddenReach; n++) {
+        x += DX[d]; y += DY[d];
+        if (!inMap(x, y)) break;
+        const c = g[y * W + x];
+        if (c === C.ROOM) { hit = roomAt[y * W + x]; break; }
+        if (c !== C.ROCK || block[y * W + x]) break;
+        const p = (d + 1) & 3, s1 = g[(y + DY[p]) * W + x + DX[p]], s2 = g[(y - DY[p]) * W + x - DX[p]];
+        if ((s1 !== C.ROCK && !(s1 === C.ROOM && (n === 0))) || (s2 !== C.ROCK && !(s2 === C.ROOM && n === 0))) { if (s1 !== C.ROCK && s1 !== C.ROOM || s2 !== C.ROCK && s2 !== C.ROOM) break; }
+        cells.push([x, y]);
+      }
+      if (hit < 0 || hit === r.id || !cells.length || rooms[hit].hidden >= 2) continue;
+      if (!R.chance(SET.hidden)) continue;
+      cells.forEach(([cx, cy], n) => { const i = cy * W + cx; g[i] = n === 0 || n === cells.length - 1 ? C.HDOOR : C.HID; age[i] = tick; });
+      hidden.push({ a: r.id, b: hit, cells });
+      r.hidden++; rooms[hit].hidden++;
+      break;
+    }
+  }
+
+  const T = { P, g, age, own, rooms, juncs, halls, tun, meets, hidden, ticks, block };
+  analyse(T);
+  return T;
+}
+
+// Breadth-first distances over open cells, in eight directions without cutting corners. Hidden doors are closed.
+const N8 = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
+function bfs(g, sources, parent) {
+  const dist = new Int32Array(CELLS).fill(-1), q = new Int32Array(CELLS);
+  let qh = 0, qt = 0;
+  for (const s of sources) if (dist[s] < 0) { dist[s] = 0; q[qt++] = s; }
+  while (qh < qt) {
+    const i = q[qh++], x = i % W, y = (i / W) | 0, d = dist[i] + 1;
+    for (let k = 0; k < 8; k++) {
+      const nx = x + N8[k][0], ny = y + N8[k][1];
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const j = ny * W + nx;
+      if (dist[j] >= 0 || !isWalk(g[j])) continue;
+      if (k >= 4 && (!isWalk(g[y * W + nx]) || !isWalk(g[ny * W + x]))) continue;
+      dist[j] = d; if (parent) parent[j] = i; q[qt++] = j;
+    }
+  }
+  return dist;
+}
+
+// Records, requirements and the two analyses: the shortest paths between the exits, and each room's seclusion.
+function analyse(T) {
+  const { g, P, rooms, halls, hidden } = T;
+  const points = P.access.map(a => ({ x: a.x, y: a.y, kind: a.entrance ? "entrance" : "exit", main: true }));
+  points.push({ x: P.prefab.exit.x, y: P.prefab.exit.y, kind: "branch", main: false });
+  let open = 0;
+  for (let i = 0; i < CELLS; i++) if (g[i] !== C.ROCK && g[i] !== C.PWALL) open++;
+  const ent = points[P.entrance], fromEnt = bfs(g, [ent.y * W + ent.x]);
+  points.forEach(p => { p.dist = fromEnt[p.y * W + p.x]; });
+  const route = new Uint8Array(CELLS), paths = [];
+  for (let a = 0; a < points.length; a++) {
+    const parent = new Int32Array(CELLS).fill(-1), d = bfs(g, [points[a].y * W + points[a].x], parent);
+    for (let b = a + 1; b < points.length; b++) {
+      let i = points[b].y * W + points[b].x;
+      if (d[i] < 0) continue;
+      const cells = [];
+      while (i >= 0) { cells.push(i); route[i] = 1; i = parent[i]; }
+      paths.push({ a, b, cells, len: cells.length - 1 });
+    }
+  }
+  const src = []; for (let i = 0; i < CELLS; i++) if (route[i]) src.push(i);
+  const fromRoute = src.length ? bfs(g, src) : new Int32Array(CELLS).fill(-1);
+  let sum = 0, n = 0, max = 0;
+  for (const r of rooms) { r.secl = fromRoute[r.door.y * W + r.door.x]; if (r.secl >= 0) { sum += r.secl; n++; max = Math.max(max, r.secl); } }
+  const avg = n ? sum / n : 0;
+  for (const j of T.juncs) { j.onRoute = false; for (let yy = j.y - j.r; yy <= j.y + j.r && !j.onRoute; yy++) for (let xx = j.x - j.r; xx <= j.x + j.r; xx++) if (route[yy * W + xx]) { j.onRoute = true; break; } }
+  const mains = points.filter(p => p.main && p.kind === "exit");
+  const reach = points.every(p => p.dist >= 0), minDist = Math.min(...mains.map(p => (p.dist < 0 ? Infinity : p.dist)));
+  const bigHall = halls.reduce((m, h) => Math.max(m, h.cells), 0), share = open / CELLS;
+  const tests = [
+    { name: "Every exit reachable", value: reach ? "yes" : points.filter(p => p.dist < 0).length + " cut off", ok: reach },
+    { name: "Nearest main exit", value: reach ? minDist + " steps" : "—", need: "≥ " + REQ.exitDist, ok: reach && minDist >= REQ.exitDist },
+    { name: "Open cells", value: Math.round(share * 100) + "%", need: Math.round(REQ.openMin * 100) + "–" + Math.round(REQ.openMax * 100) + "%", ok: share >= REQ.openMin && share <= REQ.openMax },
+    { name: "Rooms", value: String(rooms.length), need: "≥ " + REQ.rooms, ok: rooms.length >= REQ.rooms },
+    { name: "Largest hall", value: bigHall ? bigHall + " cells" : "none", need: "≤ " + REQ.hallMax, ok: bigHall <= REQ.hallMax },
+    { name: "Hidden corridors", value: String(hidden.length), need: REQ.hiddenMin + "–" + REQ.hiddenMax, ok: hidden.length >= REQ.hiddenMin && hidden.length <= REQ.hiddenMax },
+  ];
+  Object.assign(T, { points, open, share, fromEnt, route, paths, fromRoute, avgSecl: avg, maxSecl: max, tests, ok: tests.every(t => t.ok), failed: tests.filter(t => !t.ok).map(t => t.name) });
+}
+
+// Generate and test: a layout that misses a requirement is thrown away and another is generated.
+function genMap(seed, planPick) {
+  const t0 = performance.now(), tries = [];
+  let T = null;
+  for (let n = 1; n <= SET.tries; n++) {
+    T = genTry(seed + "#try" + n, planPick);
+    tries.push({ n, plan: T.P.pi, ok: T.ok, failed: T.failed, values: T.tests.map(t => t.value), oks: T.tests.map(t => t.ok) });
+    if (T.ok) break;
+  }
+  T.tries = tries; T.n = tries.length;
+  T.ms = typeof performance !== "undefined" ? performance.now() - t0 : 0;
+  return T;
+}
+
+// ---------------------------------------------------------------------------
+// Furnishing: every room and hall picks a composition; then terminals at junctions on the routes, and single items.
+// The six compositions, 3 to 9 items of 1 to 3 kinds in a stockpile, halls from the largest down and rooms in
+// random order are from the posts; the weights and limits are this page's.
+// ---------------------------------------------------------------------------
+const COMPS = [
+  ["Interactive machine, machines, stockpiles", 12, 1, 1, 1],
+  ["Interactive machine and machines", 12, 1, 1, 0],
+  ["Machines and stockpiles", 10, 0, 1, 1],
+  ["Machines only", 14, 0, 1, 0],
+  ["Stockpiles only", 12, 0, 0, 1],
+  ["Nothing", 40, 0, 0, 0],
+];
+const LIMIT = { im: 8, piles: 12, items: 16 };
+function weighted(R, list, weight) {
+  let total = 0; for (const e of list) total += weight(e);
+  let roll = R.f() * total;
+  for (const e of list) { roll -= weight(e); if (roll < 0) return e; }
+  return list[list.length - 1];
+}
+function furnish(T, seed) {
+  const R = makeRng(seed + "#furnish"), { g } = T, objs = [], occ = new Uint8Array(CELLS);
+  const areas = [...T.halls.slice().sort((a, b) => b.cells - a.cells).map(h => ({ kind: "hall", ref: h })), ...R.shuffle(T.rooms.slice()).map(r => ({ kind: "room", ref: r }))];
+  const count = { im: 0, piles: 0 }, tally = COMPS.map(() => 0);
+  const floorAt = (x, y) => x >= 0 && y >= 0 && x < W && y < H && (g[y * W + x] === C.ROOM || g[y * W + x] === C.HALL);
+  const clear = (x, y, w, h) => {                       // floor, and nothing within one cell
+    for (let yy = y - 1; yy <= y + h; yy++) for (let xx = x - 1; xx <= x + w; xx++) {
+      const inner = xx >= x && yy >= y && xx < x + w && yy < y + h;
+      if (inner && !floorAt(xx, yy)) return false;
+      if (xx >= 0 && yy >= 0 && xx < W && yy < H && occ[yy * W + xx]) return false;
+    }
+    return true;
+  };
+  const nearWay = (x, y, w, h) => {                     // would it stand beside a door or an opening?
+    for (let yy = y - 1; yy <= y + h; yy++) for (let xx = x - 1; xx <= x + w; xx++) {
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+      const c = g[yy * W + xx];
+      if (c === C.DOOR || c === C.HDOOR || c === C.CORR || c === C.JUNC) return true;
+    }
+    return false;
+  };
+  const put = o => { objs.push(o); for (let yy = o.y; yy < o.y + o.h; yy++) for (let xx = o.x; xx < o.x + o.w; xx++) occ[yy * W + xx] = 1; return o; };
+  for (const a of areas) {
+    const r = a.ref, comp = weighted(R, COMPS, c => c[1]), ci = COMPS.indexOf(comp);
+    a.comp = ci; a.objs = []; a.skipped = [];
+    const ix = r.x + 1, iy = r.y + 1, iw = r.w - 2, ih = r.h - 2;
+    a.inner = { x: ix, y: iy, w: iw, h: ih };
+    // a spot on the edge of the inner rectangle, with a chance to be pushed back against the wall
+    const edgeSpot = (w, h) => {
+      for (let n = 0; n < 14; n++) {
+        if (iw < w || ih < h) return null;
+        const side = R.below(4);
+        let x = ix + R.below(iw - w + 1), y = iy + R.below(ih - h + 1);
+        if (side === 0) y = iy; else if (side === 1) x = ix + iw - w; else if (side === 2) y = iy + ih - h; else x = ix;
+        if (!clear(x, y, w, h)) continue;
+        if (R.chance(0.5)) {
+          const px = x + (side === 1 ? 1 : side === 3 ? -1 : 0), py = y + (side === 2 ? 1 : side === 0 ? -1 : 0);
+          if (clear(px, py, w, h) && !nearWay(px, py, w, h)) return { x: px, y: py, w, h, pushed: true };
+        }
+        return { x, y, w, h, pushed: false };
+      }
+      return null;
+    };
+    if (comp[2]) {
+      if (count.im >= LIMIT.im) a.skipped.push("interactive machine: the map's limit is reached");
+      else { const s = edgeSpot(2, 2) || edgeSpot(2, 1) || edgeSpot(1, 1); if (s) { a.objs.push(put({ kind: "im", ...s, type: R.below(4) })); count.im++; } }
+    }
+    if (comp[4]) {
+      const n = R.range(1, 2);
+      for (let k = 0; k < n; k++) {
+        if (count.piles >= LIMIT.piles) { a.skipped.push("stockpile: the map's limit is reached"); break; }
+        const items = R.range(3, 9), kinds = R.range(1, 3), w = Math.min(items, 3), h = Math.ceil(items / 3);
+        const s = R.chance(0.5) ? edgeSpot(w, h) || edgeSpot(h, w) : edgeSpot(h, w) || edgeSpot(w, h);
+        if (s) { a.objs.push(put({ kind: "pile", ...s, items, kinds })); count.piles++; }
+      }
+    }
+    if (comp[3]) {
+      const ms = a.kind === "hall" ? 3 : (iw >= 5 && ih >= 5 ? 2 : iw >= 2 && ih >= 2 ? 2 : 1), pitch = ms + 1, type = R.below(4);
+      const x0 = ix + R.below(Math.max(1, Math.min(pitch, iw - ms + 1))), y0 = iy + R.below(Math.max(1, Math.min(pitch, ih - ms + 1)));
+      for (let y = y0; y + ms <= iy + ih; y += pitch) for (let x = x0; x + ms <= ix + iw; x += pitch) {
+        if (clear(x, y, ms, ms)) a.objs.push(put({ kind: "m", x, y, w: ms, h: ms, type })); else a.gaps = (a.gaps || 0) + 1;
+      }
+    }
+    tally[ci]++;
+  }
+  const comp = new Int8Array(T.rooms.length);
+  areas.forEach(a => { if (a.kind === "room") comp[a.ref.id] = a.comp; });
+  // later passes: terminals at junctions on the main routes, and single items, better ones further from the routes
+  const terminals = [];
+  for (const j of T.juncs) if (j.onRoute && R.chance(0.85)) { const x = j.x - j.r, y = j.y - j.r; if (g[y * W + x] === C.JUNC && !occ[y * W + x]) { terminals.push({ x, y, j: j.id }); occ[y * W + x] = 1; } }
+  const items = [];
+  if (T.rooms.length) for (let n = 0; n < LIMIT.items; n++) {
+    const rating = 1 + R.below(5), cand = [];
+    for (let k = 0; k < 4; k++) { const r = R.pick(T.rooms), x = r.x + R.below(r.w), y = r.y + R.below(r.h); if (floorAt(x, y) && !occ[y * W + x]) cand.push({ x, y, room: r.id, secl: r.secl }); }
+    if (!cand.length) continue;
+    cand.sort((a, b) => a.secl - b.secl);
+    const it = cand[Math.min(cand.length - 1, Math.round((rating - 1) / 4 * (cand.length - 1)))];
+    occ[it.y * W + it.x] = 1; items.push({ ...it, rating });
+  }
+  return { areas, objs, comp, tally, count, terminals, items, occ };
+}
+
+// ---------------------------------------------------------------------------
+// Encounters: hand-made content chosen first, then given a room. The four kinds, the limits, the weights written as
+// words and the ways a prefab is set into a room are from the posts; this pool and its numbers are this page's.
+// ---------------------------------------------------------------------------
+const CATS = ["Fluff", "Reward", "Risk for a reward", "Danger"];
+const WORDS = { common: 100, uncommon: 40, rare: 12 };
+const ENC = [
+  { name: "Debris", cat: 0, weight: "common", max: 0, doors: 0, prefabs: [] },
+  { name: "Scrap heap", cat: 0, weight: "uncommon", max: 3, doors: 0, prefabs: [[4, 3], [3, 2]] },
+  { name: "Parts cache", cat: 1, weight: "common", max: 4, doors: 1, prefabs: [[5, 4], [4, 3]] },
+  { name: "Supply alcove", cat: 1, weight: "uncommon", max: 2, doors: 1, prefabs: [[6, 3], [4, 3]], cubby: true },
+  { name: "Stranded helper", cat: 1, weight: "rare", max: 1, doors: 1, prefabs: [[5, 5], [4, 4]], group: "story" },
+  { name: "Guarded cache", cat: 2, weight: "uncommon", max: 2, doors: 1, prefabs: [[7, 5], [5, 4]], wide: true },
+  { name: "Sealed vault", cat: 2, weight: "rare", max: 1, doors: 1, prefabs: [[6, 6], [5, 5]], group: "story" },
+  { name: "Patrol post", cat: 3, weight: "common", max: 3, doors: 0, prefabs: [] },
+  { name: "Ambush", cat: 3, weight: "uncommon", max: 2, doors: 1, prefabs: [[5, 4], [4, 4]] },
+];
+const ENC_SHARE = 0.75;      // encounters tried per room that furnishing left empty (own)
+function encounters(T, F, seed) {
+  const R = makeRng(seed + "#encounters"), { g } = T;
+  const free = R.shuffle(T.rooms.filter(r => F.comp[r.id] === 5)), taken = new Set();
+  const want = Math.round(free.length * ENC_SHARE), count = {}, groups = {}, placed = [], dropped = [], over = new Uint8Array(CELLS);
+  for (let n = 0; n < want; n++) {
+    const pool = ENC.filter(e => (!e.max || (count[e.name] || 0) < e.max) && !(e.group && groups[e.group] && groups[e.group] !== e.name));
+    const e = weighted(R, pool, x => WORDS[x.weight]);
+    let done = null, looked = 0;
+    for (const r of free) {
+      if (taken.has(r.id)) continue;
+      looked++;
+      const doors = 1 + r.hidden;
+      if (e.doors === 1 && doors !== 1) continue;
+      const f = r.door.face, upright = f === N_ || f === S_;
+      if (!e.prefabs.length) { done = { e, room: r, variant: "none", rect: { x: r.x, y: r.y, w: r.w, h: r.h }, face: (f + 2) & 3, flip: false, filled: 0, pick: -1 }; break; }
+      if (e.doors === 1) {
+        // enclosed room: the prefab is turned so that its front, drawn facing south, faces the room's only door
+        const fits = e.prefabs.map((p, i) => ({ i, fw: upright ? p[0] : p[1], fh: upright ? p[1] : p[0] })).filter(p => p.fw <= r.w && p.fh <= r.h);
+        if (!fits.length) continue;
+        const p = R.pick(fits), flip = R.chance(0.5), keepOpen = R.chance(0.2);
+        let x, y;
+        if (upright) { const lo = Math.max(r.x, r.door.x - p.fw + 1), hi = Math.min(r.x + r.w - p.fw, r.door.x); x = R.range(lo, hi); y = f === S_ ? r.y : r.y + r.h - p.fh; }
+        else { const lo = Math.max(r.y, r.door.y - p.fh + 1), hi = Math.min(r.y + r.h - p.fh, r.door.y); y = R.range(lo, hi); x = f === E_ ? r.x : r.x + r.w - p.fw; }
+        let filled = 0;
+        if (!keepOpen) for (let yy = r.y; yy < r.y + r.h; yy++) for (let xx = r.x; xx < r.x + r.w; xx++) {
+          if (xx >= x && yy >= y && xx < x + p.fw && yy < y + p.fh) continue;
+          if (g[yy * W + xx] === C.ROOM) { over[yy * W + xx] = 1; filled++; }
+        }
+        let variant = "enclosed";
+        if (e.cubby || e.wide) {                       // the front wall taken away, or the door widened to three cells
+          const q = (f + 1) & 3;
+          for (let k = -p.fw - p.fh; k <= p.fw + p.fh; k++) {
+            const wx = r.door.x + DX[q] * k, wy = r.door.y + DY[q] * k;
+            const inSpan = upright ? wx >= x && wx < x + p.fw : wy >= y && wy < y + p.fh;
+            if (!inSpan || (e.wide && Math.abs(k) > 1)) continue;
+            const bx = wx - DX[f], by = wy - DY[f];                       // the cell on the corridor's side must be open
+            if (g[wy * W + wx] === C.ROCK && bx >= 0 && by >= 0 && bx < W && by < H && isOpenT(g[by * W + bx])) over[wy * W + wx] = 2;
+          }
+          variant = e.cubby ? "cubby" : "wide";
+        }
+        done = { e, room: r, variant, rect: { x, y, w: p.fw, h: p.fh }, face: (f + 2) & 3, flip, filled, keepOpen, pick: p.i };
+      } else {
+        // accessible room: the prefab only decorates the room, anywhere inside, and all its edges stay open
+        const fits = [];
+        e.prefabs.forEach((p, i) => { if (p[0] <= r.w - 2 && p[1] <= r.h - 2) fits.push({ i, fw: p[0], fh: p[1] }); if (p[1] <= r.w - 2 && p[0] <= r.h - 2) fits.push({ i, fw: p[1], fh: p[0] }); });
+        if (!fits.length) continue;
+        const p = R.pick(fits), x = r.x + 1 + R.below(r.w - 1 - p.fw), y = r.y + 1 + R.below(r.h - 1 - p.fh);
+        done = { e, room: r, variant: "accessible", rect: { x, y, w: p.fw, h: p.fh }, face: R.below(4), flip: R.chance(0.5), filled: 0, pick: p.i };
+      }
+      break;
+    }
+    if (!done) { dropped.push({ e, looked }); continue; }
+    done.looked = looked;
+    taken.add(done.room.id); count[e.name] = (count[e.name] || 0) + 1; if (e.group) groups[e.group] = e.name;
+    // what the prefab holds, as marks: [u, v, kind] from its front left corner
+    const marks = [], { w: rw, h: rh } = done.rect, up = done.face === N_ || done.face === S_, fw = up ? rw : rh, fh = up ? rh : rw;
+    if (e.cat === 0) for (let k = 0; k < Math.max(3, (fw * fh) >> 2); k++) marks.push([R.below(fw), R.below(fh), "debris"]);
+    if (e.cat === 1 || e.cat === 2) for (let u = 1; u < fw - 1; u += 2) marks.push([u, fh - 1 - (fh > 3 ? 1 : 0), "item"]);
+    if (e.cat === 2) { marks.push([0, 0, "robot"]); if (fw > 3) marks.push([fw - 1, 0, "robot"]); }
+    if (e.cat === 3) for (let u = 0; u < fw; u += 2) marks.push([u, Math.min(fh - 1, 1), "robot"]);
+    if (e.name === "Stranded helper") marks.push([fw >> 1, fh >> 1, "ally"]);
+    done.marks = marks.map(([u, v, kind]) => {
+      if (done.flip) u = fw - 1 - u;
+      const { x, y } = done.rect, d = done.face;       // front = the side the door is on
+      const cx = d === S_ ? x + u : d === N_ ? x + rw - 1 - u : d === E_ ? x + rw - 1 - v : x + v;
+      const cy = d === S_ ? y + rh - 1 - v : d === N_ ? y + v : d === E_ ? y + u : y + rh - 1 - u;
+      return { x: cx, y: cy, kind };
+    });
+    placed.push(done);
+  }
+  const byCat = CATS.map((_, i) => placed.filter(p => p.e.cat === i).length);
+  return { placed, dropped, over, want, free: free.length, byCat, count };
+}
+
+// ---------------------------------------------------------------------------
+// Caves, for comparison: a cellular automaton applied to cells picked at random, then separate caves joined by tunnels.
+// The idea of random cells, the number of visits as a setting, the smoothing pass, the guiding shape, the tunnels
+// and the connectedness measure are from the posts; the rule and every number are this page's.
+// ---------------------------------------------------------------------------
+const CAVE = { fill: 0.48, minCave: 10, wide: 70, loops: 0.25, loopReach: 16 };
+function genCaves(seed, visits, guided) {
+  const t0 = performance.now();
+  const R = makeRng(seed + "#caves"), g = new Uint8Array(CELLS), shape = new Uint8Array(CELLS), seen = new Uint8Array(CELLS);
+  const phase = R.f() * 6.283, amp = 16 + R.f() * 8, half = 18 + R.below(4);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const c = 50 + amp * Math.sin(x / W * 6.283 * 0.85 + phase);
+    shape[y * W + x] = !guided || Math.abs(y - c) <= half ? 1 : 0;
+  }
+  for (let i = 0; i < CELLS; i++) g[i] = shape[i] && R.chance(CAVE.fill) ? 1 : 0;      // 1 open, 0 rock
+  const walls = (x, y) => { let n = 0; for (let k = 0; k < 8; k++) { const nx = x + N8[k][0], ny = y + N8[k][1]; if (nx < 0 || ny < 0 || nx >= W || ny >= H || !g[ny * W + nx]) n++; } return n; };
+  const n = Math.round(visits * CELLS);
+  for (let k = 0; k < n; k++) {                         // the rule, on one random cell at a time, in place
+    const x = 1 + R.below(W - 2), y = 1 + R.below(H - 2), i = y * W + x;
+    if (seen[i] < 255) seen[i]++;
+    if (!shape[i]) continue;
+    const w = walls(x, y);
+    if (w >= 5) g[i] = 0; else if (w <= 3) g[i] = 1;
+  }
+  const rough = g.slice();
+  { // one smoothing pass over the whole grid at once
+    const next = g.slice();
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!shape[i]) continue; const w = walls(x, y); next[i] = w >= 5 ? 0 : w <= 3 ? 1 : g[i]; }
+    g.set(next);
+  }
+  const smooth = g.slice();
+  let openSmooth = 0; for (let i = 0; i < CELLS; i++) openSmooth += g[i];
+  // caves by flood fill; the smallest are filled in
+  const lab = new Int16Array(CELLS).fill(-1), caves = [], q = new Int32Array(CELLS);
+  for (let s = 0; s < CELLS; s++) {
+    if (!g[s] || lab[s] >= 0) continue;
+    let qh = 0, qt = 0, sx = 0, sy = 0; const id = caves.length; q[qt++] = s; lab[s] = id;
+    while (qh < qt) { const i = q[qh++], x = i % W, y = (i / W) | 0; sx += x; sy += y; for (let k = 0; k < 4; k++) { const j = (y + DY[k]) * W + x + DX[k]; if (g[j] && lab[j] < 0) { lab[j] = id; q[qt++] = j; } } }
+    if (qt < CAVE.minCave) { for (let k = 0; k < qt; k++) { g[q[k]] = 0; lab[q[k]] = -1; } continue; }
+    caves.push({ id, cells: qt, cx: sx / qt, cy: sy / qt, links: new Set(), first: s });
+  }
+  // relabel after the removals (ids stay dense because removed ones were never pushed)
+  const tunnels = [], tun = new Uint8Array(CELLS);
+  const comp = caves.map((_, i) => i), find = a => { while (comp[a] !== a) a = comp[a] = comp[comp[a]]; return a; };
+  // a tunnel from a set of caves through the rock to the nearest cave that passes the test
+  const dist = new Int32Array(CELLS), par = new Int32Array(CELLS);
+  function reach(fromIds, ok, limit, cross) {
+    dist.fill(-1); let qh = 0, qt = 0;
+    const from = new Set(fromIds);
+    for (let i = 0; i < CELLS; i++) if (lab[i] >= 0 && from.has(lab[i])) { dist[i] = 0; par[i] = -1; q[qt++] = i; }
+    while (qh < qt) {
+      const i = q[qh++], x = i % W, y = (i / W) | 0;
+      if (limit && dist[i] >= limit) continue;
+      for (let k = 0; k < 4; k++) {
+        const nx = x + DX[k], ny = y + DY[k];
+        if (nx < 1 || ny < 1 || nx >= W - 1 || ny >= H - 1) continue;
+        const j = ny * W + nx;
+        if (dist[j] >= 0) continue;
+        if (lab[j] >= 0) { if (!from.has(lab[j]) && ok(lab[j])) { const cells = []; let c = i; while (c >= 0 && lab[c] < 0) { cells.push(c); c = par[c]; } return { to: lab[j], from: c >= 0 ? lab[c] : fromIds[0], cells }; } continue; }
+        if (tun[j] && !cross) continue;
+        dist[j] = dist[i] + 1; par[j] = i; q[qt++] = j;
+      }
+    }
+    return null;
+  }
+  function digTunnel(t, phase_) {
+    const a = caves[t.from], b = caves[t.to], wide = a.cells >= CAVE.wide && b.cells >= CAVE.wide;
+    for (const c of t.cells) { tun[c] = 1; if (wide) { const x = c % W, y = (c / W) | 0; if (x + 1 < W - 1 && lab[c + 1] < 0) tun[c + 1] = 1; if (y + 1 < H - 1 && lab[c + W] < 0) tun[c + W] = 1; } }
+    a.links.add(b.id); b.links.add(a.id); comp[find(a.id)] = find(b.id);
+    tunnels.push({ a: a.id, b: b.id, len: t.cells.length, wide, phase: phase_ });
+  }
+  for (const c of caves) if (!c.links.size) { const t = reach([c.id], () => true, 0, false) || reach([c.id], () => true, 0, true); if (t) digTunnel(t, 1); }     // phase 1: every cave to its nearest
+  for (let guard = 0; guard < caves.length; guard++) {                                                              // phase 2: until all are joined
+    const roots = new Map(); caves.forEach(c => { const r = find(c.id); roots.set(r, (roots.get(r) || 0) + c.cells); });
+    if (roots.size <= 1) break;
+    let small = -1, best = Infinity; roots.forEach((size, r) => { if (size < best) { best = size; small = r; } });
+    const ids = caves.filter(c => find(c.id) === small).map(c => c.id);
+    const t = reach(ids, id => find(id) !== small, 0, false) || reach(ids, id => find(id) !== small, 0, true);
+    if (!t) break;
+    digTunnel(t, 2);
+  }
+  for (const c of caves) if (c.links.size === 1 && R.chance(CAVE.loops)) { const t = reach([c.id], id => !c.links.has(id), CAVE.loopReach, false); if (t) digTunnel(t, 3); }   // phase 3: a few loops
+  // connectedness: the caves a cave is joined to, plus the caves those are joined to
+  let maxConn = 0, minConn = 99, open = 0;
+  for (const c of caves) { const s = new Set(); c.links.forEach(a => { s.add(a); caves[a].links.forEach(b => s.add(b)); }); s.delete(c.id); c.conn = s.size; maxConn = Math.max(maxConn, c.conn); minConn = Math.min(minConn, c.conn); }
+  for (let i = 0; i < CELLS; i++) if (g[i] || tun[i]) open++;
+  // an entrance and an exit: the least connected cave, and the cave furthest from it among the less connected half
+  let ent = -1, exit = -1;
+  if (caves.length > 1) {
+    const sorted = caves.slice().sort((a, b) => a.conn - b.conn || a.id - b.id), a = sorted[0];
+    let far = -1;
+    for (const b of sorted.slice(1, Math.max(2, Math.ceil(caves.length / 2)))) { const d = (a.cx - b.cx) ** 2 + (a.cy - b.cy) ** 2; if (d > far) { far = d; exit = b.id; } }
+    ent = a.id;
+  }
+  const joined = new Set(caves.map(c => find(c.id))).size <= 1;
+  return { g, rough, smooth, openSmooth, shape, seen, lab, caves, tunnels, tun, open, share: open / CELLS, maxConn, minConn: caves.length ? minConn : 0, ent, exit, joined, visits: n, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// The model for the current settings (cached, so stepping doesn't generate again)
+// ---------------------------------------------------------------------------
+const cache = new Map();
+function memo(key, make) {
+  if (!cache.has(key)) { if (cache.size > 60) cache.clear(); cache.set(key, make()); }
+  return cache.get(key);
+}
+function model(P) {
+  const T = memo("map|" + P.plan + "|" + P.seed, () => genMap(P.seed, P.plan));
+  const D = { T, K: Math.round(P.dig / 100 * T.ticks), list: [], pick: 0, sel: null };
+  if (P.step === S.FURNISH || P.step === S.ENC) {
+    D.F = memo("fur|" + P.plan + "|" + P.seed, () => furnish(T, P.seed));
+    D.E = memo("enc|" + P.plan + "|" + P.seed, () => encounters(T, D.F, P.seed));
+    const score = a => (a.objs.some(o => o.kind === "im") ? 4 : 0) + (a.objs.some(o => o.kind === "pile") ? 2 : 0) + (a.objs.some(o => o.kind === "m") ? 2 : 0) + (a.kind === "room" ? 1 : 0) + Math.min(a.objs.length, 6) * 0.1;
+    D.list = P.step === S.FURNISH ? D.F.areas.filter(a => a.objs.length) : D.E.placed;
+    const auto = P.step === S.FURNISH ? D.list.slice().sort((a, b) => score(b) - score(a))[0]
+      : D.list.find(p => p.variant === "enclosed" && p.filled > 0) || D.list.find(p => p.variant !== "none") || D.list[0];
+    D.pick = clamp(P.room, 0, D.list.length);
+    D.sel = D.pick ? D.list[D.pick - 1] : auto || null;
+  }
+  if (P.step >= S.CAVES) D.Cv = memo("cave|" + P.visits + "|" + (P.guided ? 1 : 0) + "|" + P.seed, () => genCaves(P.seed, P.visits, P.guided));
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Plan", "A plan sketched by hand",
+    "Each map type has a few layout plans, which Josh Ge sketches by hand and stores as numbers. A plan marks the areas where the guaranteed entrances and exits go, far apart, with the directions their tunnelers may take; tunnelers that only fill space; barriers that nothing may cross, some fixed and some optional; and space for a prefab that leads to a branch. The generator picks one plan at random, and the player isn't told which. The four plans here are this page's own."],
+  ["Exits", "Exits shifted, barriers rolled",
+    "The generator rolls what the plan leaves open. Each entrance or exit lands at a random spot in its area, its tunneler takes one of the allowed directions, and each optional barrier is used or left out. One of the points is where the player arrives; the others are the exits the player is looking for. The 50% chance of an optional barrier is this page's."],
+  ["Prefab", "Prefabs go in first",
+    "Before anything is dug, the generator goes down the map type's list of features and places its prefabs: here one hand-made exit to a branch, at a random offset inside the space the plan leaves for it. Its area is closed to digging. One marked cell on its front says that a tunneler three cells wide starts there, so the random map comes to the prefab instead of running over it. The prefab is this page's own drawing."],
+  ["Tunnelers", "Tunnelers dig from the exits",
+    "Now the map is dug out of solid rock. A tunneler starts at every entrance and exit, at each filler point and at the prefab's marked cell. Each has its own settings: width, direction, speed, a chance to turn and a chance to build rooms. Corridors are three cells wide as a rule, because most fights happen at range. Move the slider to watch them dig."],
+  ["Rooms", "Rooms dug along the sides",
+    "As a tunneler moves, it tries to dig rooms along its sides, each with a door in the corridor's wall and rock all around. Every room is recorded as it is dug: where it is, how large, and which way its door faces. Later passes read that list, so nothing has to be found again by looking at the map."],
+  ["Junctions", "Junctions, new widths and offspring",
+    "A tunneler can build a junction where it turns or changes its width, and its settings change as it goes: corridors grow and shrink two cells at a time. That keeps a large map from looking the same everywhere. On this page a junction can also leave a new tunneler that digs off another way. The posts don't say how Cogmind's tunnelers branch, so that rule is this page's."],
+  ["Meeting", "Digging until they meet",
+    "Tunnelers dig until they run into each other's corridors. That joins the parts dug from different exits, and makes the routes between exits long and winding. Some tunnelers spill into a large open area, a hall. Last, hidden corridors one cell wide link a few rooms: they are usually the only direct links between rooms."],
+  ["Tests", "The bare layout is tested",
+    "Before any content is added, the layout is tested. Every exit must be reachable from the entrance, which also shows that the tunnelers met. The exits must be far enough from the entrance, and the share of open cells, the number of rooms, the size of open areas and the number of hidden corridors must be in range. A map that fails is thrown away and another is generated. The kinds of test are Ge's; the numbers, and the limit of 40 tries, are this page's."],
+  ["Routes", "The shortest paths between the exits",
+    "The analysis finds the shortest path between every pair of entrances and exits. These are the routes a player who knew the map would take. They are drawn as dots, as in Ge's own layout tool."],
+  ["Seclusion", "Each room's seclusion",
+    "From each room's door, the analysis measures the distance to the nearest point on those routes: the room's seclusion. Rooms above the map's average are shaded, darker the further away they are. A secluded room is more likely to hold something valuable, a reward for going out of the way."],
+  ["Furnishing", "Rooms and halls pick a composition",
+    "Each room and hall picks a composition, with weights set by the map type: an interactive machine, other machines, one or two stockpiles of 3 to 9 items, a mix of these, or nothing. Halls are filled from the largest down. The interactive machine goes first, on the edge of an inner rectangle, and an array of other machines fills what is left. Later passes put terminals at junctions on the main routes and single items anywhere, better ones in more secluded rooms."],
+  ["Encounters", "Encounters find a room",
+    "Encounters add hand-made content. An encounter is chosen first, by its weight and its limits, and then a room is found for it: one large enough for one of its prefabs, with a single door if it asks for one. The prefab is turned so that its front faces the door and sometimes mirrored, and the rest of the room is filled with rock again. On this page encounters take the rooms that furnishing left empty, and the pool is the page's own."],
+  ["Caves", "Caves from a rule on random cells",
+    "Caves use another method, shown here for comparison. Random cells are opened, and then a neighbour rule is applied, not to the whole grid at once but to one cell picked at random at a time: a cell with many rock neighbours turns to rock, one with few opens. How many cells are visited is a setting, and a smoothing pass follows. Guided generation keeps the caves inside a shape, here a winding band, so that the map leads one way."],
+  ["Cave links", "Caves joined by tunnels and rated",
+    "A flood fill finds the separate caves. They are kept and joined by tunnels, dug in phases, so each cave can count as a room. A cave's connectedness is the number of caves it is joined to, plus the caves those are joined to. Poorly connected caves suit exits, loot and secrets, and well-connected ones get most of the enemy activity."],
+];
+const S = { PLAN: 0, EXITS: 1, PREFAB: 2, DIG: 3, ROOMS: 4, JUNC: 5, MEET: 6, TEST: 7, ROUTES: 8, SECL: 9, FURNISH: 10, ENC: 11, CAVES: 12, CLINK: 13 };
+const DEFAULTS = { seed: "depths", step: 1, plan: 0, dig: 36, room: 0, visits: 3, guided: true, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#e0dbce", rock: "#c2bcac", grid: "rgba(0,0,0,.10)",
+    cell: { 1: "#fbfaf5", 2: "#ffe7b0", 3: "#9a6a36", 4: "#b7d9f2", 5: "#f3c07c", 6: "#3f7fd0", 7: "#1f4f9c", 8: "#e3d4f2", 9: "#6a5a80" },
+    mono: "#f1eee5", dim: "#ddd8cb", barrier: "#7b756a", earth: "#a8a190", area: "#c79a00", areaFill: "rgba(224,176,0,.22)", filler: "#8a5a2b",
+    entrance: "#2f8f4e", exit: "#b6328c", branch: "#d9620f", route: "#178a4a", secl: "178,34,34", head: "#1f2328",
+    im: "#2b6cb0", machine: "#6f7785", pile: "#c79a00", item: "#b08a00",
+    cat: ["#77818f", "#2f8f4e", "#c9900a", "#c0392b"], heat: [[232, 241, 251], [31, 79, 156]], conn: [[110, 104, 92], [255, 244, 200]],
+    cave: "#efe6cf", tunnel: "#d9620f",
+    tun: ["#2b6cb0", "#d9620f", "#2f8f4e", "#b6328c", "#8a5a2b", "#7a52c7", "#0f8b8d", "#c0392b", "#5f6f1f", "#44566c"],
+    ok: "#2f8f4e", warn: "#c0392b", accent: "#2b6cb0", on: "#ffffff",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", rock: "#2b2f39", grid: "rgba(255,255,255,.09)",
+    cell: { 1: "#9aa1ae", 2: "#d2b266", 3: "#f1c48c", 4: "#5f9fd0", 5: "#c98a4a", 6: "#6fa8f0", 7: "#b9d6fb", 8: "#8f7ab0", 9: "#d9c9f2" },
+    mono: "#767d8c", dim: "#4a505d", barrier: "#0e0f13", earth: "#474c59", area: "#ffd84a", areaFill: "rgba(255,216,74,.16)", filler: "#d6a36c",
+    entrance: "#62c487", exit: "#f083c8", branch: "#ff9a4d", route: "#5fe08f", secl: "255,96,82", head: "#ffffff",
+    im: "#6fa8f0", machine: "#c3c9d4", pile: "#ffd84a", item: "#ffd84a",
+    cat: ["#aab2c0", "#62c487", "#ffc857", "#f0766c"], heat: [[44, 58, 80], [156, 198, 255]], conn: [[70, 66, 58], [255, 236, 170]],
+    cave: "#a9a08a", tunnel: "#ff9a4d",
+    tun: ["#6fa8f0", "#ff9a4d", "#62c487", "#f083c8", "#d6a36c", "#b79cf5", "#4fd0d2", "#f0766c", "#b5c95a", "#9fb0c8"],
+    ok: "#62c487", warn: "#f0766c", accent: "#6fa8f0", on: "#0d1117",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function ring(ctx, x, y, r, colour, width) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
+function disc(ctx, x, y, r, colour) { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function tri(ctx, x, y, d, r, colour, edge) {     // a triangle pointing in direction d
+  const fx = DX[d], fy = DY[d], sx = -fy, sy = fx;
+  ctx.beginPath(); ctx.moveTo(x + fx * r, y + fy * r); ctx.lineTo(x - fx * r * 0.7 + sx * r * 0.85, y - fy * r * 0.7 + sy * r * 0.85); ctx.lineTo(x - fx * r * 0.7 - sx * r * 0.85, y - fy * r * 0.7 - sy * r * 0.85); ctx.closePath();
+  ctx.fillStyle = colour; ctx.fill();
+  if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.stroke(); }
+}
+function arrow(ctx, x, y, d, len, colour, width) {
+  const ex = x + DX[d] * len, ey = y + DY[d] * len;
+  seg(ctx, x, y, ex, ey, colour, width || 2);
+  tri(ctx, ex, ey, d, 4 + (width || 2), colour);
+}
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T_(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+const mix = (a, b, t) => "rgb(" + Math.round(a[0] + (b[0] - a[0]) * t) + "," + Math.round(a[1] + (b[1] - a[1]) * t) + "," + Math.round(a[2] + (b[2] - a[2]) * t) + ")";
+// A text column for the panel beside (or under) the picture.
+function flow(ctx, pal, x, y, w) {
+  const F = {
+    x, y, w,
+    h(text) { F.y += F.y > y ? 8 : 0; T_(ctx, text.toUpperCase(), x, F.y + 7, { size: 10.5, bold: true, color: pal.muted, max: w }); F.y += 19; },
+    p(text, o) { F.y = para(ctx, text, x, F.y, w, { size: 11.5, color: pal.ink, ...(o || {}) }) + 4; },
+    kv(label, value, colour) {
+      const lw = T_(ctx, label, x, F.y + 7, { size: 11.5, color: pal.muted, max: w * 0.66 });
+      T_(ctx, String(value), x + w, F.y + 7, { size: 11.5, bold: true, color: colour || pal.ink, align: "right", max: w - lw - 8 }); F.y += 17;
+    },
+    row(cols, o) {          // cols: [text, x offset, align, colour, bold]
+      for (const [text, dx, align, colour, bold, max] of cols) T_(ctx, String(text), x + dx, F.y + 7, { size: (o && o.size) || 10.5, color: colour || pal.ink, align: align || "left", bold, mono: o && o.mono, max: max || w });
+      F.y += (o && o.lh) || 15;
+    },
+    gap(n) { F.y += n; },
+  };
+  return F;
+}
+const mark = {
+  entrance(ctx, pal, x, y, r) { disc(ctx, x, y, r + 1.5, pal.on); disc(ctx, x, y, r, pal.entrance); disc(ctx, x, y, r * 0.38, pal.on); },
+  exit(ctx, pal, x, y, r) { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillStyle = pal.on; ctx.fillRect(-r - 1, -r - 1, 2 * r + 2, 2 * r + 2); ctx.fillStyle = pal.exit; ctx.fillRect(-r + 0.5, -r + 0.5, 2 * r - 1, 2 * r - 1); ctx.restore(); },
+  branch(ctx, pal, x, y, r) { ctx.fillStyle = pal.on; ctx.fillRect(x - r - 1, y - r - 1, 2 * r + 2, 2 * r + 2); ctx.fillStyle = pal.branch; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); },
+};
+const tunColour = (pal, id) => pal.tun[id % pal.tun.length];
+
+// The map's cells. o.upto: only what was dug by that tick. o.mono: open or closed only. o.byTun: coloured by tunneler.
+// o.only: a set of cell types drawn in full colour, the rest dimmed.
+function drawCells(ctx, pal, T, ox, oy, px, o) {
+  o = o || {};
+  const { g, age, own, block } = T, upto = o.upto == null ? 1e9 : o.upto;
+  ctx.fillStyle = pal.rock; ctx.fillRect(ox, oy, W * px, H * px);
+  for (let i = 0; i < CELLS; i++) {
+    let c = g[i], colour;
+    if (block[i] === 1) colour = pal.barrier;
+    else if (c === C.PWALL || c === C.PFLOOR) colour = pal.cell[c];
+    else if (!c || age[i] > upto) { if (o.over && o.over[i] === 2) colour = pal.cell[C.ROOM]; else continue; }
+    else if (o.over && o.over[i] === 1) colour = pal.earth;
+    else if (o.mono) colour = c === C.HID || c === C.HDOOR ? (o.hidden ? pal.cell[c] : null) : pal.mono;
+    else if (o.byTun && own[i]) colour = c === C.DOOR ? pal.cell[c] : tunColour(pal, own[i] - 1);
+    else if (o.only && !o.only.has(c)) colour = pal.dim;
+    else colour = pal.cell[c];
+    if (!colour) continue;
+    ctx.fillStyle = colour; ctx.fillRect(ox + (i % W) * px, oy + ((i / W) | 0) * px, px, px);
+  }
+  frame(ctx, ox - 0.5, oy - 0.5, W * px + 1, H * px + 1, pal.line, 1);
+}
+function drawPoints(ctx, pal, T, ox, oy, px, r) {
+  for (const p of T.points) mark[p.kind](ctx, pal, ox + (p.x + 0.5) * px, oy + (p.y + 0.5) * px, r || 5);
+}
+// A plan as a sketch. o.rolled: with this try's exits, directions and barriers. o.thumb: without labels.
+function drawPlan(ctx, pal, Pn, ox, oy, px, o) {
+  o = o || {};
+  const plan = Pn.plan || Pn, X = x => ox + x * px, Y = y => oy + y * px, lab = (s, x, y, align) => { if (!o.thumb) T_(ctx, s, X(x), Y(y), { size: 10, color: pal.ink, align: align || "left" }); };
+  ctx.fillStyle = pal.rock; ctx.fillRect(ox, oy, W * px, H * px);
+  frame(ctx, ox - 0.5, oy - 0.5, W * px + 1, H * px + 1, pal.line, 1);
+  const bar = (b, used, fixed) => {
+    const [x1, y1, x2, y2] = b, w = (x1 === x2 ? BAR : x2 - x1 + 1) * px, h = (x1 === x2 ? y2 - y1 + 1 : BAR) * px;
+    if (used) { ctx.fillStyle = pal.barrier; ctx.globalAlpha = fixed ? 1 : 0.6; ctx.fillRect(X(x1), Y(y1), w, h); ctx.globalAlpha = 1; }
+    if (!fixed) frame(ctx, X(x1) - 0.5, Y(y1) - 0.5, w + 1, h + 1, pal.barrier, 1, o.thumb ? null : [4, 3]);
+  };
+  if (o.rolled) Pn.barriers.forEach(b => bar(b.seg, b.used, b.fixed)); else { plan.fixed.forEach(b => bar(b, true, true)); plan.optional.forEach(b => bar(b, true, false)); }
+  const sp = plan.prefab;
+  frame(ctx, X(sp.x) + 0.5, Y(sp.y) + 0.5, sp.w * px - 1, sp.h * px - 1, pal.branch, o.thumb ? 1 : 1.5, o.thumb ? null : [5, 3]);
+  plan.access.forEach((a, i) => {
+    ctx.fillStyle = pal.areaFill; ctx.fillRect(X(a.x), Y(a.y), a.w * px, a.h * px);
+    frame(ctx, X(a.x) + 0.5, Y(a.y) + 0.5, a.w * px - 1, a.h * px - 1, pal.area, o.thumb ? 1 : 1.5);
+    const cx = X(a.x + a.w / 2), cy = Y(a.y + a.h / 2);
+    if (!o.rolled) for (const d of a.dirs) { if (o.thumb) seg(ctx, cx, cy, cx + DX[d] * 9 * px, cy + DY[d] * 9 * px, pal.area, 1.5); else arrow(ctx, cx, cy, d, 11 * px, pal.area, 2); }
+  });
+  plan.fill.forEach(f => {
+    const cx = X(f.x + 0.5), cy = Y(f.y + 0.5);
+    if (!o.rolled) for (const d of f.dirs) seg(ctx, cx, cy, cx + DX[d] * 7 * px, cy + DY[d] * 7 * px, pal.muted, o.thumb ? 1 : 2);
+    if (!o.rolled) { ctx.fillStyle = pal.filler; ctx.fillRect(cx - 1.5 * px, cy - 1.5 * px, 3 * px, 3 * px); }
+  });
+  if (o.thumb) return;
+  if (o.rolled) {
+    Pn.fill.forEach(f => { const cx = X(f.x + 0.5), cy = Y(f.y + 0.5); arrow(ctx, cx, cy, f.dir, 8 * px, pal.filler, 2); ctx.fillStyle = pal.filler; ctx.fillRect(cx - 1.5 * px, cy - 1.5 * px, 3 * px, 3 * px); });
+    Pn.access.forEach((a, i) => { const cx = X(a.x + 0.5), cy = Y(a.y + 0.5); arrow(ctx, cx, cy, a.dir, 9 * px, a.entrance ? pal.entrance : pal.exit, 2.5); mark[a.entrance ? "entrance" : "exit"](ctx, pal, cx, cy, 5.5); });
+  }
+  // labels
+  const a0 = plan.access[0];
+  lab(o.rolled ? "" : "entrance or exit area", a0.x, a0.y + a0.h + 2.5);
+  if (sp.x > 60) lab("space for a prefab", sp.x + sp.w, sp.y + sp.h + 2.5, "right"); else lab("space for a prefab", sp.x, sp.y + sp.h + 2.5);
+  if (!o.rolled && plan.fill[0]) lab("filler", plan.fill[0].x + 3, plan.fill[0].y - 3);
+  const b0 = plan.optional[0]; if (b0) lab(o.rolled ? "optional barrier: " + (Pn.barriers.find(b => !b.fixed).used ? "used" : "left out") : "optional barrier", b0[0], b0[1] - 2.5);
+  const f0 = plan.fixed[0]; if (f0) lab("fixed barrier", f0[0] + (f0[0] === f0[2] ? 3.5 : 0), f0[1] + (f0[0] === f0[2] ? 3 : 5));
+}
+// The furniture: interactive machines, other machines, stockpiles, terminals at junctions and single items.
+function drawObjs(ctx, pal, F, X, Y, s, big) {
+  for (const o of F.objs) {
+    const x = X(o.x), y = Y(o.y), w = o.w * s, h = o.h * s;
+    if (o.kind === "im") { ctx.fillStyle = pal.im; ctx.fillRect(x + 0.5, y + 0.5, w - 1, h - 1); if (big) { ctx.fillStyle = pal.on; ctx.fillRect(x + w * 0.3, y + h * 0.3, w * 0.4, h * 0.4); } }
+    else if (o.kind === "m") { ctx.fillStyle = pal.machine; ctx.fillRect(x + 0.5, y + 0.5, w - 1, h - 1); if (big) { frame(ctx, x + 3.5, y + 3.5, w - 7, h - 7, pal.bg, 1); if (o.type & 1) seg(ctx, x + 3, y + h / 2, x + w - 3, y + h / 2, pal.bg, 1); if (o.type & 2) seg(ctx, x + w / 2, y + 3, x + w / 2, y + h - 3, pal.bg, 1); } }
+    else if (o.kind === "pile") { let n = 0; for (let yy = 0; yy < o.h; yy++) for (let xx = 0; xx < o.w; xx++) if (n++ < o.items) disc(ctx, x + (xx + 0.5) * s, y + (yy + 0.5) * s, Math.max(1.3, s * 0.3), pal.pile); }
+  }
+  for (const t of F.terminals) { const x = X(t.x) + s / 2, y = Y(t.y) + s / 2, r = Math.max(2.5, s * 0.55); ctx.fillStyle = pal.im; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fill(); }
+  for (const it of F.items) { const x = X(it.x) + s / 2, y = Y(it.y) + s / 2; ring(ctx, x, y, Math.max(1.5, s * 0.32), pal.item, big ? 2 : 1.2); if (big) T_(ctx, String(it.rating), x, y + 0.5, { size: Math.min(10, s - 2), bold: true, color: pal.ink, align: "center" }); }
+}
+// A close-up of a rectangle of the map, with a margin; returns how to place things on it.
+function drawZoom(ctx, pal, T, rect, bx, by, bw, bh, o) {
+  o = o || {};
+  const m = o.margin == null ? 2 : o.margin, x0 = Math.max(0, rect.x - m), y0 = Math.max(0, rect.y - m), x1 = Math.min(W, rect.x + rect.w + m), y1 = Math.min(H, rect.y + rect.h + m);
+  const cols = x1 - x0, rows = y1 - y0, s = clamp(Math.floor(Math.min(bw / cols, bh / rows)), 3, 16), ox = bx + Math.floor((bw - cols * s) / 2);
+  const X = x => ox + (x - x0) * s, Y = y => by + (y - y0) * s;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = y * W + x, c = o.bare && T.g[i] !== C.PWALL && T.g[i] !== C.PFLOOR ? 0 : T.g[i];
+    let colour = T.block[i] === 1 ? pal.barrier : c ? pal.cell[c] : pal.rock;
+    if (o.over && o.over[i] === 1) colour = pal.earth; else if (o.over && o.over[i] === 2) colour = pal.cell[C.ROOM];
+    ctx.fillStyle = colour; ctx.fillRect(X(x), Y(y), s, s);
+    if (o.over && o.over[i] === 1 && s >= 8) { seg(ctx, X(x) + 2, Y(y) + s - 2, X(x) + s - 2, Y(y) + 2, pal.rock, 1); }
+  }
+  if (s >= 7) { ctx.save(); ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath(); for (let x = x0; x <= x1; x++) { ctx.moveTo(X(x) + 0.5, by); ctx.lineTo(X(x) + 0.5, by + rows * s); } for (let y = y0; y <= y1; y++) { ctx.moveTo(ox, Y(y) + 0.5); ctx.lineTo(ox + cols * s, Y(y) + 0.5); } ctx.stroke(); ctx.restore(); }
+  frame(ctx, ox - 0.5, by - 0.5, cols * s + 1, rows * s + 1, pal.line, 1);
+  return { X, Y, s, bottom: by + rows * s, ox, w: cols * s };
+}
+function drawEncounter(ctx, pal, p, X, Y, s, big) {
+  const r = p.rect, colour = pal.cat[p.e.cat];
+  frame(ctx, X(r.x) + 1, Y(r.y) + 1, r.w * s - 2, r.h * s - 2, colour, big ? 2.5 : 2);
+  if (!big) return;
+  if (p.variant !== "none" && p.variant !== "accessible") {          // the prefab's front: the side its door is on
+    const d = p.face, x1 = d === E_ ? X(r.x + r.w) - 2 : X(r.x) + 2, y1 = d === S_ ? Y(r.y + r.h) - 2 : Y(r.y) + 2;
+    const x2 = d === W_ ? x1 : X(r.x + r.w) - 2, y2 = d === N_ ? y1 : Y(r.y + r.h) - 2;
+    if (d === E_ || d === W_) seg(ctx, x1, Y(r.y) + 2, x1, y2, colour, 5); else seg(ctx, X(r.x) + 2, y1, x2, y1, colour, 5);
+  }
+  for (const m of p.marks) {
+    const x = X(m.x) + s / 2, y = Y(m.y) + s / 2;
+    if (m.kind === "item") disc(ctx, x, y, s * 0.3, pal.pile);
+    else if (m.kind === "robot") tri(ctx, x, y, N_, s * 0.4, pal.warn);
+    else if (m.kind === "ally") tri(ctx, x, y, N_, s * 0.4, pal.ok);
+    else { ctx.fillStyle = pal.machine; ctx.fillRect(x - 1.5, y - 1.5, 3, 3); ctx.fillRect(x + 2, y + 1, 2, 2); }
+  }
+}
+
+const dirWord = d => DIRNAME[d];
+const kindWord = { access: "exit", fill: "filler", prefab: "prefab", child: "offspring" };
+const pct = x => Math.round(x * 100) + "%";
+const statusWord = { met: "met a corridor", blocked: "blocked", room: "ended in a room", end: "out of steps", hall: "opened a hall", dig: "digging" };
+const pointName = (T, i) => { const p = T.points[i]; if (p.kind === "entrance") return "Entrance"; if (p.kind === "branch") return "Branch exit"; let n = 0; for (let k = 0; k <= i; k++) if (T.points[k].kind === "exit") n++; return "Exit " + n; };
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, s = P.step, D = model(P), { T, K } = D, Pn = T.P;
+  const width = narrow ? 372 : 700, px = narrow ? 3 : 4, mapS = W * px, mx = narrow ? 36 : 12, my = 30;
+  const panelX = narrow ? 10 : mx + mapS + 14, panelW = narrow ? width - 20 : width - panelX - 10;
+  const X = x => mx + x * px, Y = y => my + y * px;
+  const digStep = s >= S.DIG && s <= S.JUNC, upto = digStep ? K : 1e9;
+  const alive = t => t.born <= upto && (t.endTick > upto || (t.status === "dig" && upto >= T.ticks));
+  const headOf = t => { let e = t.log[0]; for (const l of t.log) { if (l[0] <= upto) e = l; else break; } return e; };
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const Cv = D.Cv;
+    const status = [
+      "plan " + (Pn.pi + 1) + " of " + PLANS.length, plural(Pn.access.length, "main point") + ", 1 branch exit", "prefab 9 × 7", "tick " + Math.min(K, T.ticks) + " of " + T.ticks, "tick " + Math.min(K, T.ticks) + " of " + T.ticks, "tick " + Math.min(K, T.ticks) + " of " + T.ticks,
+      plural(T.tun.length, "tunneler"), "try " + T.n + (T.ok ? " kept" : " of " + SET.tries), plural(T.paths.length, "path"), "average " + T.avgSecl.toFixed(0) + " steps",
+      D.F ? plural(D.F.objs.length, "object") : "", D.E ? plural(D.E.placed.length, "encounter") : "", Cv ? plural(Cv.caves.length, "cave") : "", Cv ? plural(Cv.tunnels.length, "tunnel") : ""][s];
+    T_(ctx, (narrow ? "" : (s >= S.CAVES ? "Caves, for comparison" : "Tunnelers from planned exits") + " · ") + "seed “" + P.seed + "”", 10, 14, { size: 12, bold: true, color: pal.ink, max: width * 0.62 });
+    T_(ctx, status, width - 10, 14, { size: 12, color: pal.muted, align: "right", max: width * 0.34 });
+    const F = flow(ctx, pal, panelX, narrow ? my + mapS + 14 : my, panelW);
+    const heads = (ids) => { for (const t of T.tun) if (alive(t)) { const e = headOf(t), x = X(e[1] + 0.5), y = Y(e[2] + 0.5); tri(ctx, x, y, e[3], px * 1.9, P.inside ? tunColour(pal, t.id) : pal.head, pal.on); if (ids) pill(ctx, "T" + (t.id + 1), x + 7, y - 8, pal.bg, pal.ink, "left", 9); } };
+    const roomLabel = (r, text, colour) => T_(ctx, text, X(r.x + r.w / 2), Y(r.y + r.h / 2) + 0.5, { size: 9, bold: true, color: colour || pal.ink, align: "center" });
+
+    if (s === S.PLAN) {
+      drawPlan(ctx, pal, Pn, mx, my, px, {});
+      F.h("Plan " + (Pn.pi + 1) + " of " + PLANS.length + ": " + Pn.plan.name);
+      const ts = Math.floor((panelW - 18) / 4), tpx = ts / W;
+      PLANS.forEach((pl, i) => {
+        const tx = panelX + i * (ts + 6);
+        drawPlan(ctx, pal, pl, tx, F.y, tpx, { thumb: true });
+        if (i === Pn.pi) frame(ctx, tx - 1.5, F.y - 1.5, ts + 3, ts + 3, pal.accent, 2.5);
+        T_(ctx, String(i + 1), tx + ts / 2, F.y + ts + 9, { size: 10.5, bold: i === Pn.pi, color: i === Pn.pi ? pal.accent : pal.muted, align: "center" });
+      });
+      F.y += ts + 22;
+      F.p(P.plan ? "Plan " + P.plan + " is set with the slider." : "The seed picked plan " + (Pn.pi + 1) + ". A map that fails its tests may come back with another plan.");
+      F.kv("Entrance or exit areas", Pn.plan.access.length); F.kv("Filler tunnelers", Pn.plan.fill.length);
+      F.kv("Barriers, fixed and optional", Pn.plan.fixed.length + " and " + Pn.plan.optional.length); F.kv("Spaces for a prefab", 1);
+      if (P.inside) {
+        F.h("The plan as numbers");
+        Pn.plan.access.forEach((a, i) => F.row([["area " + (i + 1), 0, "left", pal.muted], ["x " + a.x + "–" + (a.x + a.w - 1) + ", y " + a.y + "–" + (a.y + a.h - 1), 52], [a.dirs.map(d => ARROW[d]).join(" "), panelW, "right"]]));
+        Pn.plan.fill.forEach((f, i) => F.row([["filler " + (i + 1), 0, "left", pal.muted], ["x " + f.x + ", y " + f.y + " ± 3", 52], [f.dirs.map(d => ARROW[d]).join(" "), panelW, "right"]]));
+        [...Pn.plan.fixed.map(b => ["fixed", b]), ...Pn.plan.optional.map(b => ["optional", b])].forEach(([k, b]) => F.row([[k, 0, "left", pal.muted], ["(" + b[0] + ", " + b[1] + ") to (" + b[2] + ", " + b[3] + ")", 52]]));
+        const sp = Pn.plan.prefab; F.row([["prefab", 0, "left", pal.muted], ["x " + sp.x + "–" + (sp.x + sp.w - 1) + ", y " + sp.y + "–" + (sp.y + sp.h - 1), 52], ["front " + ARROW[sp.face], panelW, "right"]]);
+      } else F.p("Yellow areas hold a guaranteed entrance or exit, and the arrows are the ways its tunneler may set off. Brown squares are tunnelers that only fill space.", { color: pal.muted });
+    } else if (s === S.EXITS) {
+      drawPlan(ctx, pal, Pn, mx, my, px, { rolled: true });
+      F.h("What this try rolled");
+      Pn.access.forEach((a, i) => { const nm = pointName(T, i); F.row([[nm, 0, "left", a.entrance ? pal.entrance : pal.exit, true], ["(" + a.x + ", " + a.y + ")", 92], ["heads " + dirWord(a.dir), panelW, "right"]], { size: 11.5, lh: 17 }); if (P.inside) F.row([["", 0], ["+" + (a.x - a.area.x) + ", +" + (a.y - a.area.y) + " in its area of " + a.area.w + " × " + a.area.h, 92, "left", pal.muted], [a.area.dirs.length > 1 ? "1 of " + a.area.dirs.length + " ways" : "only way", panelW, "right", pal.muted]]); });
+      Pn.fill.forEach((f, i) => F.row([["Filler " + (i + 1), 0, "left", pal.filler, true], ["(" + f.x + ", " + f.y + ")", 92], ["heads " + dirWord(f.dir), panelW, "right"]], { size: 11.5, lh: 17 }));
+      F.gap(4);
+      Pn.barriers.forEach((b, i) => F.kv(b.fixed ? "Fixed barrier" : "Optional barrier" + (P.inside ? ", rolled " + b.roll.toFixed(2) : ""), b.fixed ? "always there" : b.used ? "used" : "left out", b.fixed ? pal.ink : b.used ? pal.ok : pal.muted));
+      const e = Pn.access[Pn.entrance], ds = Pn.access.filter(a => !a.entrance).map(a => Math.round(Math.hypot(a.x - e.x, a.y - e.y)));
+      F.gap(4); F.kv("Entrance to the exits, straight", ds.join(", ") + " cells");
+      F.p(P.inside ? "An optional barrier is used when its roll is under 0.5. The offsets say where each point landed inside its area." : "The circle is where the player arrives on this visit. Diamonds are the exits to other main maps. They stay far apart because the plan keeps their areas apart.", { color: pal.muted });
+    } else if (s === S.PREFAB) {
+      drawCells(ctx, pal, T, mx, my, px, { upto: -1 });
+      const pf = Pn.prefab, sp = pf.space;
+      frame(ctx, X(sp.x) + 0.5, Y(sp.y) + 0.5, sp.w * px - 1, sp.h * px - 1, pal.branch, 1.5, [5, 3]);
+      if (P.inside) { ctx.save(); ctx.strokeStyle = pal.warn; ctx.lineWidth = 1; ctx.beginPath(); ctx.rect(X(pf.x - 1), Y(pf.y - 1), (pf.w + 2) * px, (pf.h + 2) * px); ctx.clip(); for (let k = -200; k < 200; k += 5) { ctx.moveTo(X(pf.x - 1) + k, Y(pf.y - 1)); ctx.lineTo(X(pf.x - 1) + k + 80, Y(pf.y - 1) + 80); } ctx.stroke(); ctx.restore(); frame(ctx, X(pf.x - 1) + 0.5, Y(pf.y - 1) + 0.5, (pf.w + 2) * px - 1, (pf.h + 2) * px - 1, pal.warn, 1.5); }
+      arrow(ctx, X(pf.start.x + 0.5), Y(pf.start.y + 0.5), pf.face, 7 * px, pal.accent, 2.5);
+      Pn.access.forEach(a => mark[a.entrance ? "entrance" : "exit"](ctx, pal, X(a.x + 0.5), Y(a.y + 0.5), 5));
+      mark.branch(ctx, pal, X(pf.exit.x + 0.5), Y(pf.exit.y + 0.5), 4);
+      F.h("The prefab, close up");
+      const Z = drawZoom(ctx, pal, T, { x: pf.x, y: pf.y, w: pf.w, h: pf.h }, panelX, F.y, panelW, 150, { margin: 3, bare: true });
+      mark.branch(ctx, pal, Z.X(pf.exit.x + 0.5), Z.Y(pf.exit.y + 0.5), Z.s * 0.36);
+      { const cx = Z.X(pf.start.x + 0.5), cy = Z.Y(pf.start.y + 0.5); disc(ctx, cx, cy, Z.s * 0.48, pal.accent); T_(ctx, "3", cx, cy + 0.5, { size: Math.min(11, Z.s - 2), bold: true, color: pal.on, align: "center" }); arrow(ctx, cx + DX[pf.face] * Z.s * 0.6, cy + DY[pf.face] * Z.s * 0.6, pf.face, Z.s * 1.5, pal.accent, 2); }
+      F.y = Z.bottom + 8;
+      F.kv("Prefab", PREFAB_W + " × " + PREFAB_D + ", front faces " + dirWord(pf.face));
+      F.kv("Space in the plan", sp.w + " × " + sp.h + " cells");
+      F.kv("Offset inside its space", "+" + pf.dx + ", +" + pf.dy);
+      F.kv("Its tunneler", "width 3, heads " + dirWord(pf.face));
+      if (P.inside) {
+        F.h("The feature list, in order");
+        F.row([["1", 0, "left", pal.muted], ["prefab: branch exit · no digging · offset " + pf.dx + ", " + pf.dy, 14]]);
+        Pn.barriers.filter(b => b.used).forEach((b, i) => F.row([[String(i + 2), 0, "left", pal.muted], ["barrier (" + b.seg[0] + ", " + b.seg[1] + ") to (" + b.seg[2] + ", " + b.seg[3] + ") · no digging", 14]]));
+        F.p("The hatched frame is closed to tunnelers and rooms: the prefab and one cell around it.", { color: pal.muted });
+      } else F.p("The square is the exit to a branch. The numbered cell is where a tunneler of that width will start when digging begins.", { color: pal.muted });
+    } else if (digStep) {
+      const only = s === S.ROOMS ? new Set([C.ROOM, C.DOOR]) : s === S.JUNC ? new Set([C.JUNC]) : null;
+      drawCells(ctx, pal, T, mx, my, px, { upto, byTun: P.inside && s !== S.ROOMS, only });
+      drawPoints(ctx, pal, T, mx, my, px, 4.5);
+      const rooms = T.rooms.filter(r => r.tick <= upto), juncs = T.juncs.filter(j => j.tick <= upto), born = T.tun.filter(t => t.born <= upto), act = born.filter(alive);
+      if (s === S.JUNC) for (const j of juncs) frame(ctx, X(j.x - j.r) - 0.5, Y(j.y - j.r) - 0.5, (2 * j.r + 1) * px + 1, (2 * j.r + 1) * px + 1, pal.accent, 1.5);
+      if (s === S.ROOMS && P.inside) for (const r of rooms) roomLabel(r, String(r.id + 1));
+      heads(P.inside && s !== S.ROOMS);
+      if (s === S.DIG) {
+        F.h("Tunnelers at tick " + Math.min(K, T.ticks) + " of " + T.ticks);
+        F.row([["", 0], ["from", 30, "left", pal.muted], ["width", 96, "right", pal.muted], ["way", 124, "right", pal.muted], ["speed", 162, "right", pal.muted], ["turn", 200, "right", pal.muted], ["rooms", panelW, "right", pal.muted]]);
+        const rows = (P.inside ? born : act).slice(0, narrow ? 10 : P.inside ? 15 : 13);
+        for (const t of rows) {
+          const e = headOf(t), on = alive(t), col = on ? pal.ink : pal.muted;
+          ctx.fillStyle = P.inside ? tunColour(pal, t.id) : on ? pal.head : pal.muted; ctx.fillRect(panelX, F.y + 3, 4, 9);
+          F.row([["T" + (t.id + 1), 8, "left", col, true], [kindWord[t.kind], 30, "left", col], [e[4], 96, "right", col], [on ? ARROW[e[3]] : "·", 124, "right", col], [t.speed, 162, "right", col], [pct(t.turn), 200, "right", col], [on ? pct(t.room) : statusWord[t.status], panelW, "right", on ? col : pal.muted, false, on ? 60 : 96]]);
+        }
+        const more = (P.inside ? born : act).length - rows.length; if (more > 0) F.row([["… and " + more + " more", 8, "left", pal.muted]]);
+        F.gap(4); F.kv("Digging now", act.length); F.kv("Stopped", born.length - act.length);
+        F.p(P.inside ? "Each corridor has the colour of the tunneler that dug it. Speed is cells per tick; turn and rooms are chances per cell." : "Triangles are the tunnelers. Speed is cells per tick; turn and rooms are chances per cell dug.", { color: pal.muted });
+      } else if (s === S.ROOMS) {
+        F.h("Rooms recorded by tick " + Math.min(K, T.ticks));
+        F.kv("Rooms so far", rooms.length + " of " + T.rooms.length);
+        F.kv("Cells in them", rooms.reduce((n, r) => n + r.cells, 0));
+        F.h("The newest records");
+        const show = rooms.slice(-(narrow ? 8 : P.inside ? 14 : 12)).reverse();
+        F.row([["room", 0, "left", pal.muted], ["size", 40, "left", pal.muted], [P.inside ? "at" : "door faces", 84, "left", pal.muted], ["by", 176, "left", pal.muted], ["tick", panelW, "right", pal.muted]]);
+        for (const r of show) F.row([[r.id + 1, 0, "left", pal.ink, true], [r.w + " × " + r.h, 40], [P.inside ? "(" + r.x + ", " + r.y + ") door " + ARROW[(r.door.face + 2) & 3] : dirWord((r.door.face + 2) & 3) + (r.cut ? ", corners cut" : ""), 84], ["T" + (r.by + 1), 176], [r.tick, panelW, "right"]]);
+        if (!rooms.length) F.p("No room yet: move the slider on.", { color: pal.muted });
+        F.p("A door faces the corridor it opens on. A room is only dug where a full ring of rock stays around it.", { color: pal.muted });
+      } else {
+        F.h("Junctions by tick " + Math.min(K, T.ticks));
+        F.kv("Junctions so far", juncs.length + " of " + T.juncs.length);
+        F.kv("Tunnelers so far", born.length + ", " + born.filter(t => t.parent >= 0).length + " of them offspring");
+        F.kv("Widths in use", [...new Set(born.map(t => headOf(t)[4]))].sort().join(", ") + " cells");
+        F.h("The newest junctions");
+        F.row([["by", 0, "left", pal.muted], ["what happened", 34, "left", pal.muted], ["tick", panelW, "right", pal.muted]]);
+        for (const j of juncs.slice(-(narrow ? 6 : 7)).reverse()) F.row([["T" + (j.by + 1), 0, "left", pal.ink, true], [j.why, 34], [j.tick, panelW, "right"]]);
+        const fam = born.filter(t => born.some(c => c.parent === t.id)).slice(0, narrow ? 5 : P.inside ? 7 : 5);
+        if (fam.length) { F.h("Offspring"); for (const t of fam) F.row([["T" + (t.id + 1), 0, "left", P.inside ? tunColour(pal, t.id) : pal.ink, true], ["→ " + born.filter(c => c.parent === t.id).map(c => "T" + (c.id + 1)).join(", "), 34, "left", pal.ink, false, panelW - 34]]); }
+        F.p("Framed squares are junctions, two cells wider than the corridor that built them.", { color: pal.muted });
+      }
+    } else if (s === S.MEET) {
+      drawCells(ctx, pal, T, mx, my, px, { byTun: P.inside });
+      for (const h of T.halls) frame(ctx, X(h.x) - 1, Y(h.y) - 1, h.w * px + 2, h.h * px + 2, pal.branch, 2);
+      for (const m of T.meets) ring(ctx, X(m.x + 0.5), Y(m.y + 0.5), 5, pal.accent, 1.5);
+      drawPoints(ctx, pal, T, mx, my, px, 4.5);
+      const by = k => T.tun.filter(t => t.status === k).length;
+      F.h("How " + plural(T.tun.length, "tunneler") + " ended");
+      F.kv("Ran into another corridor", by("met"), pal.accent); F.kv("Blocked, no way to turn", by("blocked")); F.kv("Out of steps, ended in a room", by("room")); F.kv("Out of steps, dead end", by("end")); F.kv("Opened a hall", by("hall"));
+      F.h("What was dug");
+      F.kv("Ticks", T.ticks); F.kv("Open cells", pct(T.share)); F.kv("Rooms", T.rooms.length); F.kv("Junctions", T.juncs.length);
+      F.kv("Halls", T.halls.length ? T.halls.map(h => h.w + " × " + h.h).join(", ") : "none"); F.kv("Hidden corridors", T.hidden.length);
+      F.p(P.inside ? "Each colour is one tunneler's work. A ring marks where a tunneler ran into a corridor that was already there." : "A ring marks where a tunneler ran into a corridor that was already there. Blue cells are hidden corridors between rooms.", { color: pal.muted });
+    } else if (s === S.TEST) {
+      drawCells(ctx, pal, T, mx, my, px, {});
+      drawPoints(ctx, pal, T, mx, my, px, 5);
+      F.h("Try " + T.n + ": " + (T.ok ? "kept" : "kept at this page's limit"));
+      F.row([["test", 0, "left", pal.muted], ["this map", panelW - 70, "right", pal.muted], ["needed", panelW - 16, "right", pal.muted]]);
+      for (const t of T.tests) F.row([[t.name, 0, "left", pal.ink, false, panelW - 130], [t.value, panelW - 70, "right", pal.ink, true], [t.need || "yes", panelW - 16, "right", pal.muted], [t.ok ? "✓" : "✗", panelW, "right", t.ok ? pal.ok : pal.warn, true]], { size: 11, lh: 16 });
+      F.h(T.n === 1 ? "No map thrown away" : plural(T.n - 1, "map") + " thrown away first");
+      const maxRows = narrow ? 8 : P.inside ? 9 : 10, list = T.tries.length > maxRows ? T.tries.slice(-maxRows) : T.tries;
+      if (list.length < T.tries.length) F.row([["… " + (T.tries.length - list.length) + " earlier tries", 0, "left", pal.muted]]);
+      for (const t of list) {
+        const why = t.ok ? "passed every test" : P.inside ? t.values.map((v, i) => (t.oks[i] ? "" : ["cut off", "exit at " + v, "open " + v, v + " rooms", "hall " + v, v + " hidden"][i])).filter(Boolean).join(", ") : ({ "Every exit reachable": "an exit can't be reached", "Nearest main exit": "an exit too near", "Open cells": "open cells out of range", "Rooms": "too few rooms", "Largest hall": "a hall too large", "Hidden corridors": "hidden corridors out of range" })[t.failed[0]] + (t.failed.length > 1 ? " +" + (t.failed.length - 1) : "");
+        F.row([[t.n, 0, "left", pal.ink, true], ["plan " + (t.plan + 1), 22, "left", pal.muted], [why, 70, "left", t.ok ? pal.ok : pal.ink, false, panelW - 86], [t.ok ? "✓" : "✗", panelW, "right", t.ok ? pal.ok : pal.warn, true]]);
+      }
+      F.p("The tests run on the bare layout, before any content is loaded, so a thrown-away map costs little.", { color: pal.muted });
+    } else if (s === S.ROUTES || s === S.SECL) {
+      drawCells(ctx, pal, T, mx, my, px, { mono: true });
+      if (P.inside) {
+        const field = s === S.ROUTES ? T.fromEnt : T.fromRoute; let max = 1; for (let i = 0; i < CELLS; i++) if (field[i] > max) max = field[i];
+        for (let i = 0; i < CELLS; i++) if (field[i] >= 0) { ctx.fillStyle = mix(pal.heat[0], pal.heat[1], field[i] / max); ctx.fillRect(X(i % W), Y((i / W) | 0), px, px); }
+      }
+      if (s === S.SECL) for (const r of T.rooms) if (r.secl > T.avgSecl) {
+        const a = 0.22 + 0.7 * (r.secl - T.avgSecl) / Math.max(1, T.maxSecl - T.avgSecl);
+        ctx.fillStyle = "rgba(" + pal.secl + "," + a.toFixed(2) + ")";
+        for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (T.g[y * W + x] === C.ROOM && !P.inside) ctx.fillRect(X(x), Y(y), px, px);
+        if (P.inside) frame(ctx, X(r.x) + 0.5, Y(r.y) + 0.5, r.w * px - 1, r.h * px - 1, "rgb(" + pal.secl + ")", 1.5);
+      }
+      for (const p of T.paths) p.cells.forEach((c, k) => { if (k % 3 === 0) disc(ctx, X(c % W) + px / 2, Y((c / W) | 0) + px / 2, s === S.SECL ? 1.3 : 1.8, pal.route); });
+      if (s === S.SECL && P.inside) for (const r of T.rooms) if (r.w * px >= 14) roomLabel(r, String(r.secl), r.secl > T.avgSecl ? "rgb(" + pal.secl + ")" : pal.ink);
+      drawPoints(ctx, pal, T, mx, my, px, 5);
+      if (s === S.ROUTES) {
+        F.h("Shortest paths, in steps");
+        for (const p of T.paths) F.row([[pointName(T, p.a), 0, "left", pal.ink], ["to " + pointName(T, p.b).toLowerCase(), 88], [p.len, panelW, "right", pal.ink, true]], { size: 11.5, lh: 17 });
+        const all = T.route.reduce((n, v) => n + v, 0);
+        F.gap(4); F.kv("Cells on a route", all); F.kv("Share of the open cells", pct(all / T.open));
+        F.kv("Junctions on a route", T.juncs.filter(j => j.onRoute).length + " of " + T.juncs.length);
+        F.p(P.inside ? "The shading is the distance from the entrance, which the search fills in cell by cell: pale near, dark far. Hidden doors count as closed." : "A step may go straight or diagonally. Hidden doors count as closed, because the player has to find them first.", { color: pal.muted });
+      } else {
+        const above = T.rooms.filter(r => r.secl > T.avgSecl);
+        F.h("Seclusion of " + plural(T.rooms.length, "room"));
+        F.kv("Average, in steps", T.avgSecl.toFixed(1)); F.kv("Largest", T.maxSecl); F.kv("Rooms above the average", above.length);
+        F.h("The most secluded rooms");
+        F.row([["room", 0, "left", pal.muted], ["size", 44, "left", pal.muted], ["steps from a route", panelW, "right", pal.muted]]);
+        for (const r of T.rooms.slice().sort((a, b) => b.secl - a.secl).slice(0, narrow ? 6 : 8)) F.row([[r.id + 1, 0, "left", pal.ink, true], [r.w + " × " + r.h, 44], [r.secl, panelW, "right", "rgb(" + pal.secl + ")", true]]);
+        F.p(P.inside ? "The shading is every open cell's distance from the nearest route. A room's number is that distance at its door; framed rooms are above the average." : "Only rooms above the average are shaded, as in Ge's tool. Later passes read these numbers: the further a room, the better what it may hold.", { color: pal.muted });
+      }
+    } else if (s === S.FURNISH || s === S.ENC) {
+      const Fz = D.F, E = D.E, sel = D.sel;
+      drawCells(ctx, pal, T, mx, my, px, { over: s === S.ENC ? E.over : null });
+      if (s === S.FURNISH) { if (P.inside) for (const a of Fz.areas) if (a.inner.w > 0 && a.inner.h > 0 && a.comp < 5) frame(ctx, X(a.inner.x) + 0.5, Y(a.inner.y) + 0.5, a.inner.w * px - 1, a.inner.h * px - 1, pal.accent, 1, [2, 2]); drawObjs(ctx, pal, Fz, X, Y, px, false); }
+      else for (const p of E.placed) drawEncounter(ctx, pal, p, X, Y, px, false);
+      drawPoints(ctx, pal, T, mx, my, px, 4);
+      const rect = sel ? (s === S.FURNISH ? sel.ref : sel.room) : null;
+      if (rect) frame(ctx, X(rect.x) - 2.5, Y(rect.y) - 2.5, rect.w * px + 5, rect.h * px + 5, pal.accent, 2);
+      if (s === S.FURNISH) {
+        if (sel) {
+          F.h((sel.kind === "hall" ? "Hall" : "Room " + (sel.ref.id + 1)) + ", close up");
+          const Z = drawZoom(ctx, pal, T, rect, panelX, F.y, panelW, 124, { margin: 1 });
+          if (P.inside && sel.inner.w > 0) frame(ctx, Z.X(sel.inner.x) + 0.5, Z.Y(sel.inner.y) + 0.5, sel.inner.w * Z.s - 1, sel.inner.h * Z.s - 1, pal.accent, 1.5, [4, 3]);
+          drawObjs(ctx, pal, { objs: sel.objs, terminals: [], items: Fz.items.filter(i => sel.kind === "room" && i.room === sel.ref.id) }, Z.X, Z.Y, Z.s, true);
+          F.y = Z.bottom + 6;
+          F.p(COMPS[sel.comp][0] + ": " + [plural(sel.objs.filter(o => o.kind === "im").length, "interactive machine"), plural(sel.objs.filter(o => o.kind === "m").length, "other machine"), sel.objs.filter(o => o.kind === "pile").map(o => "a stockpile of " + o.items + " in " + plural(o.kinds, "kind")).join(", ")].filter(x => x && !x.startsWith("0 ")).join(", ") + ".");
+        }
+        F.h("Compositions picked" + (P.inside ? ", with weights" : ""));
+        COMPS.forEach((c, i) => F.row([[c[0], 0, "left", pal.ink, false, panelW - 60], [P.inside ? c[1] + "%" : "", panelW - 30, "right", pal.muted], [Fz.tally[i], panelW, "right", pal.ink, true]]));
+        F.gap(3);
+        F.kv("Interactive machines", Fz.count.im + " of at most " + LIMIT.im, pal.im); F.kv("Stockpiles", Fz.count.piles + " of at most " + LIMIT.piles);
+        F.kv("Terminals at junctions", Fz.terminals.length, pal.im); F.kv("Single items", Fz.items.length);
+        if (!narrow && F.y < 400) F.p(P.inside ? "The dashed frame is the inner rectangle that machines are set out in." : "Blue is interactive, grey other machines, dots are stockpiles.", { color: pal.muted });
+      } else {
+        if (sel) {
+          F.h(sel.e.name + " in room " + (sel.room.id + 1));
+          const Z = drawZoom(ctx, pal, T, sel.room, panelX, F.y, panelW, P.inside && !narrow ? 100 : 150, { margin: 2, over: E.over });
+          drawEncounter(ctx, pal, sel, Z.X, Z.Y, Z.s, true);
+          F.y = Z.bottom + 6;
+          F.kv("Kind, and weight", CATS[sel.e.cat] + ", " + sel.e.weight, pal.cat[sel.e.cat]);
+          const how = sel.variant === "none" ? "no prefab: its content fits any room" : sel.variant === "accessible" ? "decorates the room, edges left open" : "front turned " + dirWord(sel.face) + (sel.flip ? ", mirrored" : "");
+          F.kv(sel.variant === "none" ? "Prefab" : "Prefab " + sel.rect.w + " × " + sel.rect.h, how);
+          if (sel.variant !== "none" && sel.variant !== "accessible") F.kv(sel.variant === "cubby" ? "Front wall" : sel.variant === "wide" ? "Door" : "Rest of the room", sel.variant === "cubby" ? "taken away, an open alcove" : sel.variant === "wide" ? "widened" : sel.keepOpen ? "left open" : sel.filled ? plural(sel.filled, "cell") + " filled with rock" : "nothing to fill");
+        } else F.p("No encounter found a room on this map.");
+        if (P.inside) {
+          F.h("The pool");
+          F.row([["encounter", 0, "left", pal.muted], ["weight", 120, "left", pal.muted], ["limit", 190, "right", pal.muted], ["doors", 226, "right", pal.muted], ["here", panelW, "right", pal.muted]]);
+          for (const e of ENC) { ctx.fillStyle = pal.cat[e.cat]; ctx.fillRect(panelX, F.y + 3, 4, 9); F.row([[e.name + (e.group ? " *" : ""), 8, "left", pal.ink, false, 108], [e.weight, 120], [e.max || "–", 190, "right"], [e.doors || "any", 226, "right"], [E.count[e.name] || 0, panelW, "right", pal.ink, true]]); }
+          F.row([["* only one of these two on a map", 8, "left", pal.muted]]);
+        } else {
+          F.h(plural(E.placed.length, "encounter") + " in " + plural(E.free, "free room"));
+          CATS.forEach((c, i) => { ctx.fillStyle = pal.cat[i]; ctx.fillRect(panelX, F.y + 3, 10, 10); F.row([[c, 16], [E.byCat[i], panelW, "right", pal.ink, true]], { size: 11.5, lh: 17 }); });
+          F.kv("Chosen, but no room fitted", E.dropped.length);
+          if (!narrow && F.y < 396) F.p("The thick edge is the prefab's front, which faces the door. Hatched cells were room and are rock again.", { color: pal.muted });
+        }
+      }
+    } else {
+      // caves
+      const grid = Cv.g;
+      ctx.fillStyle = pal.rock; ctx.fillRect(mx, my, mapS, mapS);
+      const cell = (i, colour) => { ctx.fillStyle = colour; ctx.fillRect(X(i % W), Y((i / W) | 0), px, px); };
+      if (s === S.CAVES) {
+        for (let i = 0; i < CELLS; i++) {
+          if (Cv.smooth[i]) cell(i, pal.cave);
+          if (!P.inside || !Cv.shape[i]) continue;
+          if (Cv.rough[i] !== Cv.smooth[i]) cell(i, pal.tunnel);
+          else if (!Cv.seen[i]) { ctx.fillStyle = pal.accent; ctx.fillRect(X(i % W) + 1, Y((i / W) | 0) + 1, px - 2, px - 2); }
+        }
+      } else {
+        for (let i = 0; i < CELLS; i++) { const l = Cv.lab[i]; if (l >= 0) cell(i, mix(pal.conn[0], pal.conn[1], Cv.maxConn > Cv.minConn ? (Cv.caves[l].conn - Cv.minConn) / (Cv.maxConn - Cv.minConn) : 1)); else if (Cv.tun[i]) cell(i, pal.tunnel); }
+        if (P.inside) { for (const t of Cv.tunnels) { const a = Cv.caves[t.a], b = Cv.caves[t.b]; seg(ctx, X(a.cx + 0.5), Y(a.cy + 0.5), X(b.cx + 0.5), Y(b.cy + 0.5), pal.accent, 1.2); } for (const c of Cv.caves) pill(ctx, String(c.conn), X(c.cx + 0.5), Y(c.cy + 0.5), pal.bg, pal.ink, "center", 9); }
+        if (Cv.ent >= 0) { const a = Cv.caves[Cv.ent], b = Cv.caves[Cv.exit]; mark.entrance(ctx, pal, X(a.cx + 0.5), Y(a.cy + 0.5) + (P.inside ? 13 : 0), 5); mark.exit(ctx, pal, X(b.cx + 0.5), Y(b.cy + 0.5) + (P.inside ? 13 : 0), 5); }
+      }
+      if (P.guided) { ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.beginPath(); for (let x = 1; x < W - 1; x++) { let top = -1, bot = -1; for (let y = 1; y < H - 1; y++) if (Cv.shape[y * W + x]) { if (top < 0) top = y; bot = y; } if (top >= 0) { ctx.moveTo(X(x), Y(top)); ctx.lineTo(X(x + 1), Y(top)); ctx.moveTo(X(x), Y(bot + 1)); ctx.lineTo(X(x + 1), Y(bot + 1)); } } ctx.stroke(); ctx.restore(); }
+      frame(ctx, mx - 0.5, my - 0.5, mapS + 1, mapS + 1, pal.line, 1);
+      if (s === S.CAVES) {
+        F.h("The rule on random cells");
+        F.kv("Cells opened at the start", pct(CAVE.fill) + (P.guided ? " of the band" : "")); F.kv("Cells visited", P.visits + " × the grid = " + Cv.visits);
+        F.kv("Rock if it has", "5 or more rock neighbours"); F.kv("Open if it has", "3 or fewer"); F.kv("Then", "one smoothing pass");
+        F.h("What came out");
+        F.kv("Open cells", pct(Cv.openSmooth / CELLS)); F.kv("Caves of " + CAVE.minCave + " cells or more", Cv.caves.length); F.kv("Largest cave", Math.max(0, ...Cv.caves.map(c => c.cells)) + " cells");
+        F.kv("Shape", P.guided ? "guided: a winding band" : "the whole square");
+        F.p(P.inside ? "Cells with a blue dot were never visited, so they kept their first roll until the smoothing pass. Orange cells are the ones that pass changed." : "With few visits the caves stay rough and spiky; with many, the rule has reached nearly every cell and they are round. The dashed line is the guiding shape.", { color: pal.muted });
+        F.p("The rule's numbers and the 48% are this page's; the posts give none.", { color: pal.muted });
+      } else {
+        const ph = k => Cv.tunnels.filter(t => t.phase === k).length;
+        F.h(plural(Cv.caves.length, "cave") + " found by flood fill");
+        F.kv("Tunnels, each cave to its nearest", ph(1)); F.kv("Tunnels until all are joined", ph(2)); F.kv("Tunnels for loops", ph(3));
+        F.kv("Two cells wide", Cv.tunnels.filter(t => t.wide).length); F.kv("All caves joined", Cv.joined ? "yes" : "no", Cv.joined ? pal.ok : pal.warn);
+        F.h("Connectedness");
+        F.kv("Best connected cave", Cv.maxConn); F.kv("Least connected cave", Cv.minConn);
+        const gx = panelX, gw = panelW, gy = F.y + 4; for (let k = 0; k < gw; k++) { ctx.fillStyle = mix(pal.conn[0], pal.conn[1], k / gw); ctx.fillRect(gx + k, gy, 1, 9); }
+        T_(ctx, String(Cv.minConn), gx, gy + 18, { size: 10, color: pal.muted }); T_(ctx, Cv.maxConn + " caves within two tunnels", gx + gw, gy + 18, { size: 10, color: pal.muted, align: "right" }); F.y = gy + 30;
+        F.p(P.inside ? "Each number counts the caves within two tunnels of that cave. The lines are the tunnels, as a graph." : "Bright caves are well connected and dark ones lie at the edges. The entrance and exit here go to two poorly connected caves far apart.", { color: pal.muted });
+      }
+    }
+    return narrow ? F.y + 6 : Math.max(my + mapS + 12, F.y + 6);
+  };
+  canvas.width = width; canvas.height = narrow ? 1100 : 450;
+  const height = run(canvas.getContext("2d"));
+  if (narrow || height > 450) { canvas.height = Math.ceil(clamp(height, 260, 1100)); run(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: one finished map.
+function drawMini(canvas, P) {
+  const pal = palette(), T = memo("map|" + P.plan + "|" + P.seed, () => genMap(P.seed, P.plan));
+  canvas.width = 200; canvas.height = 222;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 200, 222);
+  drawCells(ctx, pal, T, 0, 0, 2, {});
+  drawPoints(ctx, pal, T, 0, 0, 2, 3.5);
+  T_(ctx, "plan " + (T.P.pi + 1) + " · " + plural(T.n, "try", "tries") + " · " + plural(T.rooms.length, "room"), 100, 211, { size: 12, color: pal.ink, align: "center", max: 194 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, { T } = D, Pn = T.P;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Sw = (colour, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = typeof colour === "function" ? colour(pal) : colour; ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.line, 1); }, text));
+  const Cell = (code, text) => Sw(pal => (code ? pal.cell[code] : pal.rock), text);
+  const Mark = (k, text) => lg.append(legendItem((ctx, pal) => mark[k](ctx, pal, 9, 9, 5), text));
+  const Frame = (key, text, dash, fill) => lg.append(legendItem((ctx, pal) => { if (fill) { ctx.fillStyle = pal[fill]; ctx.fillRect(3, 3, 12, 12); } frame(ctx, 3, 3, 12, 12, typeof key === "function" ? key(pal) : pal[key], 2, dash); }, text));
+  const Head = text => lg.append(legendItem((ctx, pal) => tri(ctx, 9, 9, E_, 6, pal.head, pal.on), text));
+  const Dot = (key, text, r) => lg.append(legendItem((ctx, pal) => disc(ctx, 9, 9, r || 3, pal[key]), text));
+  const points = () => { Mark("entrance", "Entrance"); Mark("exit", "Exit to a main map"); Mark("branch", "Exit to a branch"); };
+  if (s === S.PLAN) { Frame("area", "Entrance or exit area", null, "areaFill"); Sw(pal => pal.filler, "Filler tunneler"); Sw(pal => pal.barrier, "Barrier"); Frame("barrier", "Optional barrier", [3, 2]); Frame("branch", "Space for a prefab", [3, 2]); }
+  else if (s === S.EXITS) { Mark("entrance", "Entrance"); Mark("exit", "Exit to a main map"); Sw(pal => pal.filler, "Filler tunneler"); Frame("area", "Its area", null, "areaFill"); Sw(pal => pal.barrier, "Barrier in use"); Frame("barrier", "Barrier left out", [3, 2]); }
+  else if (s === S.PREFAB) { Cell(C.PWALL, "Prefab wall"); Cell(C.PFLOOR, "Prefab floor"); Mark("branch", "Exit to a branch"); Dot("accent", "Tunneler starts here", 5); Frame("branch", "Space in the plan", [3, 2]); Sw(pal => pal.barrier, "Barrier"); Mark("entrance", "Entrance"); Mark("exit", "Exit to a main map"); }
+  else if (s <= S.MEET) {
+    Cell(0, "Rock"); Cell(C.CORR, "Corridor"); Cell(C.ROOM, "Room"); Cell(C.DOOR, "Door"); Cell(C.JUNC, "Junction");
+    if (s === S.MEET) { Cell(C.HALL, "Hall"); Cell(C.HID, "Hidden corridor"); lg.append(legendItem((ctx, pal) => ring(ctx, 9, 9, 5.5, pal.accent, 2), "Tunnelers met")); } else Head("Tunneler");
+    Cell(C.PFLOOR, "Prefab"); Sw(pal => pal.barrier, "Barrier"); points();
+  } else if (s === S.TEST) { Cell(0, "Rock"); Cell(C.CORR, "Corridor"); Cell(C.ROOM, "Room"); Cell(C.JUNC, "Junction"); Cell(C.HALL, "Hall"); Cell(C.HID, "Hidden corridor"); points(); }
+  else if (s === S.ROUTES || s === S.SECL) { Sw(pal => pal.mono, "Open cell"); Cell(0, "Rock"); Dot("route", "Shortest path", 2.5); if (s === S.SECL) Sw(pal => "rgba(" + pal.secl + ",.75)", "Secluded room"); points(); }
+  else if (s === S.FURNISH) { Sw(pal => pal.im, "Interactive machine"); Sw(pal => pal.machine, "Other machine"); Dot("pile", "Stockpile item", 3); lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.im; ctx.beginPath(); ctx.moveTo(9, 3); ctx.lineTo(15, 9); ctx.lineTo(9, 15); ctx.lineTo(3, 9); ctx.closePath(); ctx.fill(); }, "Terminal at a junction")); lg.append(legendItem((ctx, pal) => ring(ctx, 9, 9, 4, pal.item, 2), "Single item (1 to 5)")); Frame("accent", "Shown close up"); }
+  else if (s === S.ENC) { CATS.forEach((c, i) => Frame(pal => pal.cat[i], c)); Sw(pal => pal.earth, "Filled with rock again"); Dot("pile", "Item", 3.5); lg.append(legendItem((ctx, pal) => tri(ctx, 9, 10, N_, 6, pal.warn), "Robot")); Frame("accent", "Shown close up"); }
+  else if (s === S.CAVES) { Sw(pal => pal.cave, "Open"); Cell(0, "Rock"); Frame("accent", "Guiding shape", [3, 2]); }
+  else { Sw(pal => mix(pal.conn[0], pal.conn[1], 1), "Well connected cave"); Sw(pal => mix(pal.conn[0], pal.conn[1], 0.15), "Poorly connected cave"); Sw(pal => pal.tunnel, "Tunnel"); Mark("entrance", "Entrance"); Mark("exit", "Exit"); }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  if (s >= S.CAVES) {
+    const Cv = D.Cv;
+    box_.append(el("h3", "These caves"));
+    p("Seed “" + P.seed + "”: " + plural(Cv.caves.length, "cave") + " after visiting " + Cv.visits + " random cells, " + pct(Cv.share) + " of the map open, joined by " + plural(Cv.tunnels.length, "tunnel") + ". Generated in " + (Cv.ms < 10 ? Cv.ms.toFixed(1) : Math.round(Cv.ms)) + " ms.");
+    p("This is a separate map from the complex of the earlier steps: in Cogmind, caves are found only in branches.");
+  } else {
+    box_.append(el("h3", "This map"));
+    p("Seed “" + P.seed + "”: plan " + (Pn.pi + 1) + " (" + Pn.plan.name + "), " + plural(T.tun.length, "tunneler") + ", " + plural(T.rooms.length, "room") + ", " + plural(T.juncs.length, "junction") + ", " + plural(T.halls.length, "hall") + " and " + plural(T.hidden.length, "hidden corridor") + " on " + W + " × " + H + " cells, " + pct(T.share) + " of them open.");
+    p(T.ok ? "It is try " + T.n + ": " + (T.n === 1 ? "the first layout passed every test." : plural(T.n - 1, "layout") + " failed a test and " + (T.n === 2 ? "was" : "were") + " thrown away.") : "No layout passed in " + SET.tries + " tries, this page's limit, so the last one is shown.");
+  }
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  p([
+    "The plan is only numbers: rectangles for the areas and the prefab's space, points for the fillers, and line ends for the barriers, each with the directions that are allowed.",
+    "Every roll comes from this try's own random stream, so a thrown-away map and the next one differ from the first roll on.",
+    "The prefab's cells are written into the map before the first tunneler moves, and its area is marked as closed. The tunneler's start is part of the prefab's own data.",
+    "Every tunneler is a small record: where it is, which way it faces, and its settings. Each tick, every live tunneler digs as many cells as its speed.",
+    "The list of rooms is the generator's own record, written at the moment each room is dug. The numbers on the map are positions in that list.",
+    "A junction's record says which tunneler built it and why. Offspring take their parent's width, or 3 when the parent is 5 wide, and have a limited number of steps.",
+    "The colours show which tunneler dug what. A map where two colours never touch has parts that aren't joined, and the next step's test catches it.",
+    "Each row is one whole map that was generated and measured. Only the first failed test would be needed to throw it away; the table shows all of them.",
+    "The search spreads from the entrance one step at a time. The same search, run from each exit, gives the paths.",
+    "One search, started from every cell on a route at once, gives every open cell its distance to the nearest route.",
+    "Halls come first, from the largest down, then the rooms in random order. When the map's limit on interactive machines or stockpiles is reached, later areas go without.",
+    "An encounter that finds no room is dropped. Choosing the encounter first puts game balance before the best use of space.",
+    "The rule is applied in place, so a cell visited later already sees its neighbours' new state. That is the difference from the usual automaton, which updates the whole grid at once.",
+    "The caves and tunnels form a graph. Connectedness looks two tunnels out, because the number of direct links alone says little.",
+  ][s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce maps)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.plan = Math.round(numq("plan", 0, PLANS.length));
+  state.dig = Math.round(numq("dig", 0, 100));
+  state.room = Math.round(numq("room", 0, 99));
+  state.visits = Math.round(numq("visits", 0, 5) * 4) / 4;
+  state.guided = flag("guided");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, plan: state.plan, dig: state.dig, room: state.room, visits: state.visits, guided: state.guided ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "A hand-made sketch says where exits, tunnelers, barriers and a prefab may go.",
+  "Each exit lands at a random spot in its area, and optional barriers are rolled.",
+  "A hand-made exit goes in before any digging, with a start for a tunneler of its own.",
+  "A tunneler starts at every exit, each with its own width, speed and chances.",
+  "Rooms are dug beside the corridor and recorded as they are dug.",
+  "Tunnelers change their settings as they go; here a junction can leave a new one.",
+  "Corridors dug from different exits run into each other; hidden corridors link rooms.",
+  "A layout that misses a requirement is thrown away, before any content is added.",
+  "The routes a player who knew the map would take, drawn as dots.",
+  "The further a room's door is from those routes, the darker it is shaded.",
+  "A weighted pick decides what each room and hall holds.",
+  "The encounter is chosen first; then a room is found and its prefab turned to the door.",
+  "The neighbour rule is applied to one random cell at a time, inside a guiding shape.",
+  "Separate caves are kept and joined; brighter caves are better connected.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["plan", "seed"], ["seed", "inside"], ["seed", "inside"], ["dig", "inside"], ["dig", "inside"], ["dig", "inside"], ["seed", "inside"], ["seed", "inside"],
+  ["seed", "inside"], ["inside", "seed"], ["room", "inside"], ["room", "inside"], ["visits", "guided"], ["visits", "inside"]];
+const CREDIT = ["Josh Ge's blog", "(Grid Sage Games, 2014 to 2019)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const { T, K } = D, Pn = T.P, s = state.step, [, title, text] = STEPS[s], Cv = D.Cv;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const map = "A map of " + W + " by " + H + " cells", sofar = map + " at tick " + Math.min(K, T.ticks) + " of " + T.ticks + " of the digging";
+  const what = [
+    "A sketch of layout plan " + (Pn.pi + 1) + " of " + PLANS.length + ", " + Pn.plan.name + ": " + plural(Pn.plan.access.length, "area") + " for entrances and exits, " + plural(Pn.plan.fill.length, "filler tunneler") + ", " + plural(Pn.plan.fixed.length + Pn.plan.optional.length, "barrier") + " and a space for a prefab",
+    "The plan with this try's rolls: an entrance and " + plural(Pn.access.length - 1, "exit") + " placed in their areas with the direction each tunneler takes, and " + plural(Pn.barriers.filter(b => b.used).length, "barrier") + " in use",
+    map + " of solid rock with one prefab placed in its space, a branch exit inside it and the cell where its tunneler starts",
+    sofar + ", with " + plural(T.tun.filter(t => t.born <= K && t.endTick > K).length, "tunneler") + " digging corridors from the exits",
+    sofar + ", with the " + plural(T.rooms.filter(r => r.tick <= K).length, "room") + " dug so far highlighted",
+    sofar + ", with the " + plural(T.juncs.filter(j => j.tick <= K).length, "junction") + " built so far framed",
+    map + " fully dug by " + plural(T.tun.length, "tunneler") + ": " + plural(T.rooms.length, "room") + ", " + plural(T.halls.length, "hall") + ", " + plural(T.hidden.length, "hidden corridor") + ", and rings where tunnelers met",
+    "The finished layout and a table of its tests; it is try " + T.n + ", and " + plural(T.n - (T.ok ? 1 : 0), "layout") + " failed",
+    "The layout in one colour with dots along the " + plural(T.paths.length, "shortest path") + " between the entrance and the exits",
+    "The layout with the " + plural(T.rooms.filter(r => r.secl > T.avgSecl).length, "room") + " that lie further than average from the routes shaded, darker when further",
+    D.F ? "The layout furnished with " + D.F.count.im + " interactive machines, " + D.F.objs.filter(o => o.kind === "m").length + " other machines, " + plural(D.F.count.piles, "stockpile") + ", " + plural(D.F.terminals.length, "terminal") + " at junctions and " + plural(D.F.items.length, "single item") + ", with one area shown close up" : "",
+    D.E ? "The layout with " + plural(D.E.placed.length, "encounter") + " set into rooms, framed by kind, and one room shown close up" : "",
+    Cv ? "A cave map of " + W + " by " + H + " cells after the rule visited " + Cv.visits + " random cells: " + plural(Cv.caves.length, "separate cave") + (state.guided ? " inside a winding band" : "") : "",
+    Cv ? "The caves joined by " + plural(Cv.tunnels.length, "tunnel") + " and shaded by connectedness, with an entrance and an exit in poorly connected caves" : "",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => a <= state.hi && b >= state.lo, digStep = s >= S.DIG && s <= S.JUNC, roomStep = s === S.FURNISH || s === S.ENC;
+  $("planLabel").hidden = state.embed && !any(S.PLAN, S.ENC);
+  $("digLabel").hidden = state.embed && !any(S.DIG, S.JUNC);
+  $("roomLabel").hidden = state.embed && !any(S.FURNISH, S.ENC);
+  $("visitsLabel").hidden = $("guidedLabel").hidden = state.embed && !any(S.CAVES, S.CLINK);
+  $("seed").value = state.seed;
+  $("plan").value = state.plan; $("planOut").textContent = state.plan ? state.plan + ": " + PLANS[state.plan - 1].name : "the seed picks: " + (Pn.pi + 1);
+  $("dig").value = state.dig; $("digOut").textContent = state.dig + "%";
+  $("room").max = Math.max(1, D.list.length); $("room").value = D.pick;
+  $("roomOut").textContent = !roomStep ? "–" : !D.sel ? "none" : (D.pick ? D.pick + " of " + D.list.length : "auto") + ": " + (s === S.FURNISH ? (D.sel.kind === "hall" ? "a hall" : "room " + (D.sel.ref.id + 1)) : "room " + (D.sel.room.id + 1));
+  $("visits").value = state.visits; $("visitsOut").textContent = state.visits + " × the grid";
+  $("guided").checked = state.guided; $("inside").checked = state.inside;
+  $("plan").disabled = s >= S.CAVES; $("dig").disabled = !digStep; $("room").disabled = !roomStep || !D.list.length; $("visits").disabled = $("guided").disabled = s < S.CAVES;
+  $("budget").textContent = s >= S.CAVES ? plural(Cv.caves.length, "cave") + " · " + plural(Cv.tunnels.length, "tunnel") + " · " + pct(Cv.share) + " open"
+    : "plan " + (Pn.pi + 1) + " · try " + T.n + " · " + plural(T.tun.length, "tunneler") + " · " + plural(T.rooms.length, "room") + " · " + pct(T.share) + " open";
+  const gms = s >= S.CAVES ? Cv.ms : T.ms;
+  $("summary").textContent = "generated in " + (gms < 10 ? gms.toFixed(1) : Math.round(gms)) + " ms" + (s < S.CAVES && T.n > 1 ? " (" + T.n + " tries)" : "") + " · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["anvil", "basalt", "cinder", "cobalt", "ember", "ferrite", "flint", "gantry", "girder", "lattice", "magnet", "piston", "quartz", "rivet", "slag", "solder", "vent"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["plan", "dig", "room", "visits"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("guided").addEventListener("change", e => { state.guided = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
