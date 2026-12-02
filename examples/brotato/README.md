@@ -60,6 +60,14 @@ The steps follow a run in the order the game plays it, from the choices before t
 
 So, in Brotato, the waves, enemies, items, weapons and characters are made by hand, and so are the chances. The tier of every offer, whether a slot holds an item or a weapon, which item or weapon it is, the crates and the upgrades are drawn during the run, from pools that depend on the character, the map, the Danger level and what the player owns. The [loot demo](../../demos/loot-tables.html) shows the related idea of rarity rolls and item levels in the style of Diablo II.
 
+The demo below follows steps 9 to 17 with the wiki's formulas and items, weapons and characters of its own: the tiers and their chances by wave, Luck under the caps, one roll per offer, the four slots, an item from the character's pool, a weapon from one of three pools (the wiki's numbers for 1.1.10, or Update 1.2's), prices, rerolls and locks, crates, the fallback for an empty pool, and a run of 20 shops. The player who buys is a toy.
+
+<div class="demo" data-demo="brotato-shop" data-step="3" data-steps="1-11" markdown>
+
+[Interactive demo: a shop that follows the wave and your Luck, steps 1 to 11](../../demos/brotato-shop.html#step=3&steps=1-11)
+
+</div>
+
 ### Danger levels
 
 Each Danger level keeps what the levels below it add. The sliders in the options are separate.

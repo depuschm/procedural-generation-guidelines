@@ -40,6 +40,14 @@ Part systems build an item from slots. Borderlands' artists design "bits and par
 
 Drop tables and item pools decide what appears at all. Minecraft's loot tables are data files with pools, weighted entries, conditions and nested tables ([Minecraft Wiki, Loot table](https://minecraft.wiki/w/Loot_table)). The Binding of Isaac keeps a pool for each kind of room and lowers an item's weight, or removes it, once the player has seen it ([Isaac Wiki, Item Pool](https://bindingofisaacrebirth.wiki.gg/wiki/Item_Pool)). Hearthstone publishes the average chance of each rarity, and adds a guarantee that ends a long run of bad luck ([Blizzard Support, Hearthstone Shop](https://us.support.blizzard.com/en/help/article/32545)).
 
+The chance of each rarity can also follow the player's progress rather than the source. Brotato rolls the tier of every shop offer from the wave number: each tier opens at a set wave, gains a fixed chance each wave up to a cap, and the player's Luck multiplies those chances, still under the caps ([Brotato Wiki, Shop](https://brotato.wiki.spellsandguns.com/Shop), Wiki).
+
+<div class="demo" data-demo="brotato-shop" data-step="2" data-steps="1-3" markdown>
+
+[Interactive demo: a shop that follows the wave and your Luck, steps 1 to 3](../../demos/brotato-shop.html#step=2&steps=1-3)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
