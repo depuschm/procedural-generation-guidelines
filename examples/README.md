@@ -33,6 +33,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Diablo](diablo/README.md) (action RPG): sixteen dungeon levels from four stage generators, each level rebuilt from its seed on every visit, and loot from item levels, affixes and item seeds.
 - [Borderlands](borderlands/README.md) (action role-playing, first-person shooter): guns built from weighted parts for each slot, by manufacturer, rarity and level, with names from their parts, from 2009 to Borderlands 4.
 - [Path of Exile](path-of-exile/README.md) (action role-playing): items whose modifiers are filtered by item level and base-type tags and drawn by weight, one per group, in tiers; currency items that reroll them in place of gold; and areas laid out from graphs of tiles or rooms.
+- [Darkest Dungeon](darkest-dungeon/README.md) (role-playing, roguelike): expedition maps of rooms and corridors built from a few settings for each length, quest type and region, weighted curios and encounters, heroes whose quirks and afflictions build a history, and the sequel's regions of nodes and roads.
 - [Realm of the Mad God](realm-of-the-mad-god/README.md) (MMORPG, bullet hell, roguelike): island maps from Voronoi polygons, and the line of map generators that followed them.
 - [Cube World](cube-world/README.md) (action RPG): voxel worlds of regions and zones, pieced together from the developer's posts and reverse engineering, with what isn't documented.
 

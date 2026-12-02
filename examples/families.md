@@ -78,6 +78,10 @@ flowchart LR
     g_shadow_of_mordor["Middle-earth: Shadow of Mordor<br/>2014"]
     g_shadow_of_war["Middle-earth: Shadow of War<br/>2017"]
   end
+  subgraph f_darkest_dungeon ["Darkest Dungeon's family"]
+    g_darkest_dungeon["Darkest Dungeon<br/>2015"]
+    g_darkest_dungeon_2["Darkest Dungeon II<br/>2021"]
+  end
   subgraph f_watch_dogs_2 ["Watch Dogs 2's family"]
     g_watch_dogs_2["Watch Dogs 2<br/>2016"]
     g_watch_dogs_legion["Watch Dogs: Legion<br/>2020"]
@@ -118,10 +122,11 @@ flowchart LR
   g_rogue_legacy -->|sequel| g_rogue_legacy_2
   g_watch_dogs_2 -->|sequel| g_watch_dogs_legion
   g_left_4_dead -->|spiritual successor| g_back_4_blood
+  g_darkest_dungeon -->|sequel| g_darkest_dungeon_2
   g_path_of_exile -->|sequel| g_path_of_exile_2
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon page
 ```
 
 <!-- /lineage-tree -->
@@ -142,6 +147,7 @@ flowchart LR
 | Minecraft's family | 2 | 2009 to 2018 | [Minecraft's family](minecraft/README.md#minecrafts-family) |
 | Rogue Legacy's family | 2 | 2013 to 2020 | [Family](rogue-legacy/README.md#family) |
 | Middle-earth: Shadow of Mordor's family | 2 | 2014 to 2017 | [Family](shadow-of-mordor/README.md#family) |
+| Darkest Dungeon's family | 2 | 2015 to 2021 | [Family](darkest-dungeon/README.md#family) |
 | Watch Dogs 2's family | 2 | 2016 to 2020 | [Family](watch-dogs-legion/README.md#family) |
 
 <!-- /lineage-families -->

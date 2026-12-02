@@ -108,6 +108,7 @@ NAV_ICONS = {
     "rogue-legacy": "lucide/door-open",
     "watch-dogs-legion": "lucide/users-round",
     "into-the-breach": "lucide/shield",
+    "darkest-dungeon": "lucide/flame-kindling",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",

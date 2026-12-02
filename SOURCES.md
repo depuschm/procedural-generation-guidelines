@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-937 sources.
+947 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -109,6 +109,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Red Blob Games, Introduction to the A* Algorithm (breadth-first search, flood fill)](https://www.redblobgames.com/pathfinding/a-star/introduction.html) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-11-28 |
 | 8 | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 8 | [Red Blob Games, Mapgen2 Procedural Island Map Generator](https://www.redblobgames.com/maps/mapgen2/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
+| 8 | [Red Hook, Modding Guide](https://steamcommunity.com/sharedfiles/filedetails/?id=819597757) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 8 | [Runions, Lane and Prusinkiewicz, Modeling Trees with a Space Colonization Algorithm (2007)](https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf) | [general/simulation](general/simulation.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 8 | [Sean Barrett, Herringbone Tiles (2011)](https://nothings.org/gamedev/herringbone/herringbone_tiles.html) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 8 | [Shaker, Liapis, Togelius, Lopes and Bidarra, Constructive generation methods for dungeons and levels (PCG book, chapter 3)](https://www.pcgbook.com/chapter03.pdf) | [examples/rogue](examples/rogue/README.md), [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
@@ -216,6 +217,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Gamasutra, How RimWorld fleshes out the Dwarf Fortress formula (2016)](https://www.gamedeveloper.com/design/how-i-rimworld-i-fleshes-out-the-i-dwarf-fortress-i-formula) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/rimworld](examples/rimworld/README.md), [specific/quests](specific/quests/README.md) | 2026-11-30 |
 | 7 | [Game Developer, 2018](https://www.gamedeveloper.com/design/devs-weigh-in-on-the-best-ways-to-use-but-not-abuse-procedural-generation) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 7 | [Gatys, Ecker and Bethge, Texture Synthesis Using Convolutional Neural Networks (2015)](https://arxiv.org/abs/1505.07376) | [specific/textures](specific/textures/README.md) | 2026-11-30 |
+| 7 | [GDC, Evolving Worlds from Chaos](https://www.youtube.com/watch?v=9j3I3owY8a8) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 7 | [Geijtenbeek, van de Panne and van der Stappen, Flexible Muscle-Based Locomotion for Bipedal Creatures (SIGGRAPH Asia 2013)](https://www.goatstream.com/research/papers/SA2013/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Gonzalez Vivo and Lowe, The Book of Shaders](https://thebookofshaders.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Grinblat and Bucklew, Subverting Historical Cause & Effect: Generation of Mythic Biographies in Caves of Qud (FDG 2017)](https://pcgworkshop.com/archive/grinblat2017subverting.pdf) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/grammars](general/grammars.md), [general/simulation](general/simulation.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
@@ -348,6 +350,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Shiffman, The Nature of Code](https://natureofcode.com/) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Shiffman, The Nature of Code, chapter 7: Cellular Automata](https://natureofcode.com/cellular-automata/) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 7 | [Short and Adams (eds.), Procedural Generation in Game Design (CRC Press)](https://www.routledge.com/Procedural-Generation-in-Game-Design/Short-Adams/p/book/9781498799195) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 7 | [Sigman and Bourassa, 2015](https://www.gamedeveloper.com/design/game-design-deep-dive-i-darkest-dungeon-s-i-affliction-system) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 7 | [Silc Renew, Inverse Kinematics Returns to Godot 4.6 (Godot Engine, 2025)](https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Simon Clavet, Motion Matching and The Road to Next-Gen Animation (GDC 2016)](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -511,6 +514,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Dan_GGG, Procedural Level Generation Bug (2017)](https://www.pathofexile.com/forum/view-thread/1998012) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
 | 6 | [Darius Kazemi, Spelunky Generator Lessons, part 2](https://tinysubversions.com/spelunkyGen2/) | [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 6 | [Darius Kazemi, Spelunky's Procedural Space (2009)](https://tinysubversions.com/2009/09/spelunkys-procedural-space/index.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 6 | [Darkest Dungeon Radiant Public Beta](https://steamcommunity.com/games/262060/announcements/detail/514936412775434339) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 6 | [Dave Crooks, Q&A: The guns and dungeons of Enter the Gungeon (Game Developer, April 2016)](https://www.gamedeveloper.com/design/q-a-the-guns-and-dungeons-of-i-enter-the-gungeon-i-) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 6 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 1 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/05/10/anything-but-sports-the-making-of-ftl-chapter-1-of-4/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 6 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 4 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/08/10/anything-but-sports-the-making-of-ftl-chapter-4-of-4/) | [examples/ftl](examples/ftl/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
@@ -581,6 +585,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [FTL Wiki, Stores and resources](https://ftl.fandom.com/wiki/Stores_and_resources) | [examples/ftl](examples/ftl/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-30 |
 | 6 | [Game Developer, 2018 (Wiltshire)](https://www.gamedeveloper.com/design/reimagining-failure-in-strategy-game-design-in-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 6 | [Game Developer, 2023](https://www.gamedeveloper.com/design/15-years-later-chet-faliszek-dishes-on-the-making-of-left-4-dead) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
+| 6 | [Game Developer, 2024](https://www.gamedeveloper.com/design/how-a-theme-of-a-road-trip-from-hell-would-shape-darkest-dungeon-ii) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 6 | [Game Developer, How Slay the Spire's devs use data to balance their roguelike deck-builder (2018)](https://www.gamedeveloper.com/design/how-i-slay-the-spire-i-s-devs-use-data-to-balance-their-roguelike-deck-builder) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 6 | [Game Informer, See How Much Borderlands Changed By Reading Our Original 2007 Cover Story (2017)](https://gameinformer.com/b/features/archive/2017/09/07/see-how-much-borderlands-changed-by-reading-our-original-2007-cover-story) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 6 | [Game Informer, The Technology Behind The Elder Scrolls V: Skyrim (January 2011)](https://gameinformer.com/games/the_elder_scrolls_v_skyrim/b/xbox360/archive/2011/01/17/the-technology-behind-elder-scrolls-v-skyrim) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
@@ -966,6 +971,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Watabou, TownGeneratorOS (source of the Medieval Fantasy City Generator, GPL-3.0)](https://github.com/watabou/TownGeneratorOS) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 6 | [Watch Dogs: Legion and the Player Attention System](https://toronto.ubisoft.com/watch-dogs-legion-and-the-player-attention-system/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 6 | [Wichman, A Brief History of Rogue (1997)](https://wichman.org/roguehistory.html) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 6 | [Wiki, Affliction](https://darkestdungeon.wiki.gg/wiki/Affliction) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 6 | [Wiki, Dungeon Map](https://darkestdungeon.wiki.gg/wiki/Dungeon_Map) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 6 | [Wiki, Expeditions](https://darkestdungeon.wiki.gg/wiki/Expeditions) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 6 | [Wiki, Locations (Darkest Dungeon II)](https://darkestdungeon.wiki.gg/wiki/Locations_%28Darkest_Dungeon_II%29) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 6 | [Wiki, Relationships](https://darkestdungeon.wiki.gg/wiki/Relationships) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 6 | [Wilson, End-game Maps (2012)](https://www.pathofexile.com/forum/view-thread/55194) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Wilson, Rethinking Gold as a Currency](https://www.pathofexile.com/forum/view-thread/55102) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [Wollay, Cube World City Screenshots (2012; copy of a deleted blog post on devtrackers.gg)](https://devtrackers.gg/cube-world/p/c2ca6a4a-cube-world-city-screenshots) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -981,7 +991,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1037 sources.
+1069 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1189,6 +1199,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [GamesRadar+, Faliszek interview 2009, page 3](https://www.gamesradar.com/left-4-dead-2-dev-interview/3/) | [examples/left-4-dead](examples/left-4-dead/README.md), [specific/items](specific/items/README.md) | 2026-12-01 |
 | 5 | [GDC 2021 report: how the generated missions of a Watch Dogs with no main character work](https://www.4gamer.net/games/464/G046433/20210721106/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 5 | [GDC Vault](https://gdcvault.com/play/1020541/Rogue-Legacy-Design-Postmortem-Budget) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [GDC Vault](https://gdcvault.com/play/1023089/Darkest-Dungeon-A-Design) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [GDC Vault summary](https://www.gdcvault.com/play/1025150/Helping-Players-Hate-or-Love) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [GDC Vault, Classic Game Postmortem: Diablo (session summary)](https://gdcvault.com/play/1023469/Classic-Game-Postmortem) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [GDC Vault, Procedural Grass in 'Ghost of Tsushima' (session page, GDC 2021)](https://gdcvault.com/play/1027214/Advanced-Graphics-Summit-Procedural-Grass) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-30 |
@@ -1410,10 +1421,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Oskar Stalberg, Townscaper web demo](https://oskarstalberg.com/Townscaper/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Patch notes, 0.1.1](https://www.cellardoorgames.com/roguelegacy2-patch/v011) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Patch notes, 0.6.1](https://www.cellardoorgames.com/roguelegacy2-patch/v061) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [Patch notes, August 2015](https://steamcommunity.com/games/262060/announcements/detail/61149626065351897) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Patch notes, August 2018](https://steamcommunity.com/games/262060/announcements/detail/1714070254233703961) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Patch notes, March 2015](https://steamcommunity.com/games/262060/announcements/detail/208629832874409407) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Patch notes, May 2016](https://steamcommunity.com/games/262060/announcements/detail/826787025747526743) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Patch notes, Radiant release](https://steamcommunity.com/games/262060/announcements/detail/514936758243293747) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [PC Gamer, 2014 interview](https://www.pcgamer.com/shadow-of-mordor-interview/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, 2015](https://www.pcgamer.com/shadow-of-mordors-nemesis-system-inspired-by-multiplayer-sports/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 5 | [PC Gamer, 2016](https://www.pcgamer.com/how-darkest-dungeon-got-inspiration-from-band-of-brothers-and-aliens/) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [PC Gamer, 2017](https://www.pcgamer.com/middle-earth-shadow-of-war-will-import-your-worst-shadow-of-mordor-nemesis/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, 2021](https://www.pcgamer.com/dan-abnett-wrote-all-the-orc-dialogue-in-both-mordor-games-and-has-never-recovered/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 5 | [PC Gamer, 2021](https://www.pcgamer.com/darkest-dungeon-2-charts-a-new-path-through-terror-in-a-roguelike-road-trip-to-save-humanity/) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [PC Gamer, 2025](https://www.pcgamer.com/gaming-industry/shadow-of-mordors-beloved-nemesis-system-exists-because-the-publisher-threw-a-tantrum-about-second-hand-sales/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, Dwarf Fortress creator on how he's 42% towards simulating existence (2016)](https://www.pcgamer.com/dwarf-fortress-creator-on-how-hes-42-towards-simulating-existence/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [PC Gamer, The making of Path of Exile (2019)](https://www.pcgamer.com/the-making-of-path-of-exile/) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -1447,6 +1465,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [RealmEye wiki, Maps of the Realm](https://www.realmeye.com/wiki/maps-of-the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [RealmEye wiki, The Realm](https://www.realmeye.com/wiki/the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [Red Blob Games, BFS for dungeon generation](https://www.redblobgames.com/x/2043-bfs-dungeons/) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 5 | [Red Hook, Town Events update, 2016](https://steamcommunity.com/games/262060/announcements/detail/833540384449479783) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [RePoE](https://github.com/repoe-fork/repoe) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [RimWorld Wiki, AI Storytellers](https://rimworldwiki.com/wiki/AI_Storytellers) | [examples/rimworld](examples/rimworld/README.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 5 | [RimWorld Wiki, AI Storytellers: New colonist events](https://rimworldwiki.com/wiki/AI_Storytellers#New_colonist_events) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
@@ -1571,6 +1590,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Thompson, Watch Dogs 2, 2020](https://www.gamedeveloper.com/design/how-spreadsheets-power-civilian-ai-in-watch-dogs-2) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [TOGoS, Friday Facts #207 – Lua noise specification](https://factorio.com/blog/post/fff-207) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Tommy Thompson, Unexplored's Secret: 'Cyclic Dungeon Generation'](https://www.gamedeveloper.com/design/unexplored-s-secret-cyclic-dungeon-generation-) | [examples/unexplored](examples/unexplored/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
+| 5 | [Town Events](https://darkestdungeon.wiki.gg/wiki/Town_Events) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Tulleken, Poisson Disk Sampling (Dev.Mag, 2008)](http://devmag.org.za/2009/05/03/poisson-disk-sampling/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Umoria (dungeons-of-moria, GitHub)](https://github.com/dungeons-of-moria/umoria) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Umoria 5.7.15, src/config.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/config.cpp) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -1594,7 +1614,18 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Watabou, TownGeneratorOS: Slum.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Slum.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watabou, TownGeneratorOS: Ward.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Ward.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watch Dogs: Legion \| The Design and Tech Behind Play As Anyone](https://www.youtube.com/watch?v=mMFqK7dn5Wo) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 5 | [Wiki, Curios](https://darkestdungeon.wiki.gg/wiki/Curios) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 5 | [Wiki, Flame](https://darkestdungeon.wiki.gg/wiki/Flame) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Wiki, Fortress](https://shadowofwar.fandom.com/wiki/Fortress) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 5 | [Wiki, Inn](https://darkestdungeon.wiki.gg/wiki/Inn) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Wiki, Loathing](https://darkestdungeon.wiki.gg/wiki/Loathing) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Wiki, Quirks](https://darkestdungeon.wiki.gg/wiki/Quirks_%28Darkest_Dungeon%29) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Wiki, Quirks (Darkest Dungeon II)](https://darkestdungeon.wiki.gg/wiki/Quirks_%28Darkest_Dungeon_II%29) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Wiki, Scouting](https://darkestdungeon.wiki.gg/wiki/Scouting) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Wiki, Secret Room](https://darkestdungeon.wiki.gg/wiki/Secret_Room) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Wiki, Stage Coach](https://darkestdungeon.wiki.gg/wiki/Stage_Coach) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Wiki, Stress](https://darkestdungeon.wiki.gg/wiki/Stress_%28Darkest_Dungeon%29) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Wiki, Stress (Darkest Dungeon II)](https://darkestdungeon.wiki.gg/wiki/Stress_%28Darkest_Dungeon_II%29) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Wikipedia](https://en.wikipedia.org/wiki/Path_of_Exile) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Borderlands (video game)](https://en.wikipedia.org/wiki/Borderlands_%28video_game%29) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
@@ -1602,6 +1633,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Cogmind](https://en.wikipedia.org/wiki/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Cube World](https://en.wikipedia.org/wiki/Cube_World) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 5 | [Wikipedia, Darkest Dungeon](https://en.wikipedia.org/wiki/Darkest_Dungeon) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Darkest Dungeon II](https://en.wikipedia.org/wiki/Darkest_Dungeon_II) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Dead Cells](https://en.wikipedia.org/wiki/Dead_Cells) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Deep Rock Galactic](https://en.wikipedia.org/wiki/Deep_Rock_Galactic) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [Wikipedia, Demon's Souls](https://en.wikipedia.org/wiki/Demon%27s_Souls) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
@@ -1743,6 +1776,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [FTL Wiki, Store (event)](https://ftl.fandom.com/wiki/Store) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [FTL: Hyperspace, documentation home](https://ftl-hyperspace.github.io/FTL-Hyperspace/en/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [FTL: Hyperspace, Features](https://ftl-hyperspace.github.io/FTL-Hyperspace/en/features/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 4 | [Game Developer, 2015](https://www.gamedeveloper.com/business/-i-darkest-dungeon-i-designing-for-despair-and-kicking-you-when-you-re-down) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [Game Developer, 2018 (Francis)](https://www.gamedeveloper.com/design/-i-into-the-breach-s-i-designers-explain-how-to-follow-up-from-a-hit-game) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Game Developer, 2019](https://www.gamedeveloper.com/design/behind-the-mashed-up-roguelike-charm-of-i-twinfold-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Game Developer, 7 design lessons from the history of Diablo (Holly Green, 2023)](https://www.gamedeveloper.com/design/7-design-lessons-from-the-history-of-diablo) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
@@ -1864,12 +1898,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [NetHack Wiki, Random number generator](https://nethackwiki.com/wiki/Random_number_generator) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 4 | [Nick Breckon, Borderlands E3 Impressions: Style, and Substance (Shacknews, 2009)](https://www.shacknews.com/article/59038/borderlands-e3-impressions-style-and) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Nintendo, Middle-earth: Shadow Bundle](https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Middle-earth-Shadow-Bundle-3205382.html) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 4 | [NME, 2021](https://www.nme.com/features/darkest-dungeon-2-how-redhook-studios-are-reinventing-their-roguelike-classic-3085987) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [NME, Left 4 Dead veterans reveal AI Director 2.0 (2021)](https://www.nme.com/news/left-4-dead-veterans-reveal-ai-director-2-0-3097693) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [No Man's Sky Wiki, Procedural generation](https://nomanssky.fandom.com/wiki/Procedural_generation) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [Noita Wiki, Nightmare mode](https://noita.wiki.gg/wiki/Nightmare_mode) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 4 | [Official Deep Rock Galactic Wiki, Hazard Bonus](https://deeprockgalactic.wiki.gg/wiki/Hazard_Bonus) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 4 | [Official Enter the Gungeon Wiki, Unused and Cut Content/Misc](https://enterthegungeon.wiki.gg/wiki/Unused_and_Cut_Content/Misc) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Orteil, Nested](https://orteil.dashnet.org/nested) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 4 | [Patch notes, February 2015](https://steamcommunity.com/games/262060/announcements/detail/177102103675810437) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 4 | [Patch notes, March 2016](https://steamcommunity.com/games/262060/announcements/detail/863934655014445309) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 4 | [Patch notes, May 2015](https://steamcommunity.com/games/262060/announcements/detail/209761440192663452) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 4 | [Patch notes, October 2015](https://steamcommunity.com/games/262060/announcements/detail/53272764485654907) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [Patryk Ferenc, cyclic-dungeon-generation-model](https://github.com/patrykferenc/cyclic-dungeon-generation-model) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [PC Gamer, 2016](https://www.pcgamer.com/why-hasnt-anyone-copied-shadow-of-mordors-nemesis-system/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [PC Gamer, 2024](https://www.pcgamer.com/games/roguelike/the-developer-of-rogue-legacy-has-officially-released-its-source-code-in-the-pursuit-of-sharing-knowledge/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -1889,6 +1928,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Puck on itch.io](https://gamesbypuck.itch.io/puck) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Raw Fury, Patch notes v. 1.2.0](https://steamcommunity.com/games/1291340/announcements/detail/3681176566165200444) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Raw Fury, Patch notes v.1.20](https://steamcommunity.com/games/1291340/announcements/detail/3668793570632610486) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 4 | [Release notes, January 2016](https://steamcommunity.com/games/262060/announcements/detail/719815027017428490) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [RimWorld Wiki, Modding Tutorials/GrammarResolver](https://rimworldwiki.com/wiki/Modding_Tutorials/GrammarResolver) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [RimWorld Wiki, Modding Tutorials/Quests](https://rimworldwiki.com/wiki/Modding_Tutorials/Quests) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [RimWorld Wiki, Scenario system](https://rimworldwiki.com/wiki/Scenario_system) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -1909,6 +1949,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [RootMotion, Final IK](https://www.root-motion.com/final-ik.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 4 | [Rouli, Spore's .png format (illustrated) (2008)](http://www.rouli.net/2008/08/spores-png-format-illustrated.html) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [RPGFan, David Brevik Interview (Dave Yeager, 2014)](https://www.rpgfan.com/feature/david-brevik-interview/) | [examples/angband](examples/angband/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 4 | [Ruin or Redemption: The Making of 'Darkest Dungeon II'](https://gdcvault.com/play/1034208/Ruin-or-Redemption-The-Making) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [Ruud Schouten, Procedural Item Generation (analysis of Borderlands and Path of Exile)](https://ruudschouten.github.io/post/procedural-item-generation/) | [examples/borderlands](examples/borderlands/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Shacknews, 2013](https://www.shacknews.com/article/80415/cellar-doors-teddy-lee-discusses-rogue-legacy-and-making-failure) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -1955,6 +1996,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wes Fenlon, Unexplored weaves personal roguelike stories with clever random generation (PC Gamer, 2017)](https://www.pcgamer.com/unexplored-weaves-personal-roguelike-stories-with-clever-random-generation/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Wiki, Permadeath](https://watchdogs.fandom.com/wiki/Permadeath) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Wiki, Recruitment](https://watchdogs.fandom.com/wiki/Recruitment) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 4 | [Wiki, Road Battle](https://darkestdungeon.wiki.gg/wiki/Road_Battle) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Borderlands 2](https://en.wikipedia.org/wiki/Borderlands_2) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Borderlands 3](https://en.wikipedia.org/wiki/Borderlands_3) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Borderlands 4](https://en.wikipedia.org/wiki/Borderlands_4) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
