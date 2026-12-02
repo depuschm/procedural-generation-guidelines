@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A map from value noise and a histogram: how OpenTTD generates a map, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey label output { min-width: 3.2em; }
+  /* This demo: eleven settings, so "More" lays them out in columns across the frame. */
+  .cmore .cwide { grid-column: 1 / -1; }
+  .cmore .cwide h4 { margin-top: 0; }
+  .cmore .cwide .controls { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 22px; align-items: end; }
+  .ckey #growLabel, .ckey #layoutLabel, .ckey #terrLabel, .ckey #seaLabel { min-width: 230px; }
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A map from value noise and a histogram: how OpenTTD generates a map, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    OpenTTD, the open-source transport game, makes a new map for every game. Its default terrain generator, TerraGenesis Perlin, adds octaves of value noise,
+    reads the sea level from a histogram of the heights and the highest peak from a table, repairs edges and slopes, and reshapes the land with a curve for the climate.
+    Rivers then run down from springs near the hilltops, and each town is grown by a random walk along its own roads.
+    This page follows the game's source code at release 15.3, mainly
+    <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tgp.cpp">tgp.cpp</a>,
+    <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/landscape.cpp">landscape.cpp</a> and
+    <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp">town_cmd.cpp</a>, on a map of 128 × 128 tiles, the second smallest size the game offers.
+    The tables and rules are the game's; the code, the random numbers and the picture are this page's own, in plain colours seen from above.
+    Click through the steps, change the seed, and move the settings.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A generated map of 128 by 128 tiles"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="passLabel"><span class="lx">Passes of noise added so far (step 2)</span><span class="ls">Passes</span> <output id="passOut"></output>
+      <input type="range" id="pass" min="2" max="7" step="1">
+    </label>
+    <label id="smoothLabel"><span class="lx">Smoothness: how fast the offsets shrink from pass to pass, and the slope limit</span><span class="ls">Smoothness</span> <output id="smoothOut"></output>
+      <input type="range" id="smooth" min="0" max="3" step="1">
+    </label>
+    <label id="seaLabel"><span class="lx">Sea level: the share of the map that should be under water</span><span class="ls">Sea level</span> <output id="seaOut"></output>
+      <input type="range" id="sea" min="0" max="3" step="1">
+    </label>
+    <label id="terrLabel"><span class="lx">Terrain type, and the highest level it gives on this map</span><span class="ls">Terrain</span> <output id="terrOut"></output>
+      <input type="range" id="terr" min="0" max="4" step="1">
+    </label>
+    <label id="climateLabel"><span class="lx">Climate: it chooses the curve, and snow or desert</span><span class="ls">Climate</span> <output id="climateOut"></output>
+      <input type="range" id="climate" min="0" max="2" step="1">
+    </label>
+    <label id="varietyLabel"><span class="lx">Variety distribution: off, or from large cells (very low) to small ones</span><span class="ls">Variety</span> <output id="varietyOut"></output>
+      <input type="range" id="variety" min="0" max="5" step="1">
+    </label>
+    <label id="riversLabel"><span class="lx">Rivers: how many springs the map asks for</span><span class="ls">Rivers</span> <output id="riversOut"></output>
+      <input type="range" id="rivers" min="0" max="3" step="1">
+    </label>
+    <label id="layoutLabel"><span class="lx">Road layout of the towns</span><span class="ls">Layout</span> <output id="layoutOut"></output>
+      <input type="range" id="layout" min="0" max="4" step="1">
+    </label>
+    <label id="growLabel"><span class="lx">Calls of the growth routine for the first town (step 14)</span><span class="ls">Calls</span> <output id="growOut"></output>
+      <input type="range" id="grow" min="0" max="100" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="edges"> <span class="lx">Water on all four edges (otherwise each edge is water or open by the seed)</span><span class="ls">Water on all edges</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the offsets of one pass, running totals, what a step changed, the searches and the walks)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Settings that players understand, turned into thresholds by counting.</strong> A player asks for “low” sea or 40% snow, not for a noise threshold.
+    The generator doesn't guess which threshold gives that share: it counts the heights it actually made and reads the level off the histogram, so the setting holds for every seed.
+    The noise underneath is plain: random values on a lattice, added in octaves. The repository's pages on
+    <a href="../general/noise/">noise</a> and <a href="../specific/terrain/">terrain</a> have the rules on octaves, redistribution curves and sea levels, and its page on
+    <a href="../examples/openttd/">OpenTTD</a> describes the whole generator, with the towns, industries and trees that follow.
+  </div>
+
+  <h2 data-full-only>The same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve whole maps with the settings above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tgp.cpp" target="_blank" rel="noopener">OpenTTD 15.3 source code</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="openttd-tgp.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from the source code of OpenTTD at release 15.3 (OpenTTD Team, GPL 2.0; developer's source code):
+      <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tgp.cpp">tgp.cpp</a> for the passes of noise and their amplitudes, the table of highest levels, the sea level from a histogram,
+      the bands along water edges, the slope limit, the softened coasts, the curve of each climate and the variety distribution;
+      <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/heightmap.cpp">heightmap.cpp</a> for the sweeps that keep tile corners within one level and turn lowered tiles to rocks;
+      <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/water_cmd.cpp">water_cmd.cpp</a> for sea and shore at level 0;
+      <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/landscape.cpp">landscape.cpp</a> for the snow line and the desert line from a coverage, desert and rainforest, the tests for a spring,
+      the search for lower ground, lakes and wetlands;
+      <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/pathfinder/yapf/yapf_river_builder.cpp">yapf_river_builder.cpp</a> for the river's path with random costs and its widening;
+      <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp">town_cmd.cpp</a> for the number of towns, the tests of a site, the budget, the walk along the roads, the rules of each layout and the zones;
+      <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tile_map.h">tile_map.h</a> for the hash behind the “random” layout;
+      <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/map_func.h">map_func.h</a> for scaling counts by the map's area and its share of land;
+      <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/genworld.cpp">genworld.cpp</a> for the order of the steps;
+      and the settings tables <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/table/settings/world_settings.ini">world_settings.ini</a> and
+      <a href="https://github.com/OpenTTD/OpenTTD/blob/15.3/src/table/settings/economy_settings.ini">economy_settings.ini</a> for the defaults.
+      The OpenTTD wiki's <a href="https://wiki.openttd.org/en/Manual/New%20game">New game</a> page (community wiki) explains why the highest level depends on the map's size, and how a coverage becomes a snow line;
+      Wikipedia's <a href="https://en.wikipedia.org/wiki/Value_noise">Value noise</a> explains how value noise differs from Perlin noise, with which it is often confused.
+      The repository's page <a href="../examples/openttd/">OpenTTD</a> describes the whole generator, with its sources and the evidence for each step.
+      The method is described from the code, but nothing is copied from it except the numbers of its tables: this is a new implementation, and no graphics of the game are used.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the name.</strong> The game's help text and the comments in tgp.cpp call the generator Perlin noise; the code adds random values on lattices, which is value noise.
+      The long comment at the top of tgp.cpp also describes an older version, with six octaves and heights from 0 to 15; this page follows the code.
+      <strong>One map size.</strong> The map is always 128 × 128 tiles. On maps of 256 tiles and more the game has coarser passes too, which it skips unless the height cap is large enough; they are not shown.
+      Custom heights and custom sea levels are left out, and so is toyland, which uses the temperate curve.
+      <strong>Settings.</strong> This page starts with “hilly”, “smooth”, a low sea, sub-arctic and a low variety so that every step shows something. The game's own defaults are flat, smooth, a very low sea, temperate and no variety.
+      “Water on all four edges” stands for the game's choice of edges; choosing single edges is left out.
+      <strong>Random numbers.</strong> The game draws everything from one seeded stream, in order, with its own generator. This page uses a small generator of its own and a separate stream for each stage,
+      so a setting changes its own stage and the ones after it, never the noise before it. The noise of the coast uses a hash of this page's own.
+      <strong>The first two steps</strong> draw straight blends between the lattice points. The generator itself only stores the points and fills in the rest during the next pass, with the same result.
+      <strong>Tiles.</strong> This page keeps the extra row and column of height points, has no void tiles on the map's border, and calls every sloped tile that touches level 0 a shore, where the game has a further test for some slopes.
+      <strong>Snow and desert.</strong> Snow is drawn on every tile whose lowest corner reaches the snow line. Desert and rainforest are set directly from the rule of the square;
+      the game runs its tile loop for 256 ticks in between, and river tiles remove desert around them, which this page skips.
+      <strong>Rivers.</strong> The search, the tests, the limits and the random costs are the game's. The order in which the tiles of a square are visited is this page's, and so is the order among equal costs in the path search.
+      A wide river spreads only onto neighbouring tiles that already fit; the game also reshapes the banks. A sea that is too small to end a river in is filled in by raising its corners.
+      Wetlands with trees are counted but drawn like the others.
+      <strong>Towns.</strong> The number of towns is the “normal” setting. Rough land and rock patches, which the game scatters before the towns, are left out, and towns have no names.
+      A house here is always one tile and is built wherever the walk asks for one; the game draws it by weight from the houses allowed in the zone and the climate, some of which take two or four tiles, and may find none that fits.
+      A house keeps the colour of the zone it was built in. The walk's own test of the slope under a new road is the game's, but the command that builds the road accepts any tile that is not steep, where the game also checks foundations.
+      Towns here never level the land, which the game does one time in six, and build no bridges or tunnels. The distance to water for a town moved to the coast is this page's own measure.
+      <strong>The comparison of layouts</strong> is this page's device: the game grows each town once. The other three views use the same site, budget and random numbers; the grids move the centre onto their grid.
+      <strong>Left out:</strong> the Original generator and maps from images, industries, lighthouses and transmitters, trees, and everything that happens during play.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact map.
+      See also the sibling demos, <a href="rainfall-and-rivers.html">Rain and rivers from one wind</a>, where rivers follow the drainage of every region instead of a search from a spring,
+      <a href="terrain-pipeline.html">A world from one function</a>, where the noise is a function of position instead of a stream of random numbers,
+      and <a href="hydraulic-erosion.html">Raindrops that move the ground</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32: a separate stream for each stage of the generator
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    below: n => (n <= 1 ? 0 : Math.floor(next() / 4294967296 * n)),   // 0 to n - 1
+    chance: (a_, b_) => R.below(b_) < a_,                              // a times in b
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The map: 128 x 128 tiles, the second smallest size the game offers, so 129 x 129 height points.
+// Heights are fixed-point numbers as in tgp.cpp: integers with four bits for the fraction (16 = one level).
+// The tables below are the settings tables of tgp.cpp at release 15.3.
+// ---------------------------------------------------------------------------
+const N = 128, D = N + 1, FP = 16;
+const SIZES = [64, 128, 256, 512, 1024, 2048, 4096], SIZE_COL = 1;
+// Amplitude of each pass (1024 = one fixed-point unit of 1/16 level times 64), by smoothness, from the coarsest of the seven passes to the finest.
+const AMPL = [
+  [16000, 5600, 1968, 688, 240, 16, 16],
+  [24000, 12800, 6400, 2700, 1024, 128, 16],
+  [32000, 19200, 12800, 8000, 3200, 256, 64],
+  [48000, 24000, 19200, 16000, 8000, 512, 320],
+];
+// Highest level by terrain type (rows) and the map's shorter side (columns, 64 to 4,096).
+const CAP = [
+  [3, 3, 3, 3, 4, 5, 7],
+  [5, 7, 8, 9, 14, 19, 31],
+  [8, 9, 10, 15, 23, 37, 61],
+  [10, 11, 17, 19, 49, 63, 73],
+  [12, 19, 25, 31, 67, 75, 87],
+];
+const WATER = [70, 170, 270, 420];      // wanted share of water, in parts of 1,024
+const SMOOTH_NAMES = ["very smooth", "smooth", "rough", "very rough"];
+const TERR_NAMES = ["very flat", "flat", "hilly", "mountainous", "alpinist"];
+const SEA_NAMES = ["very low", "low", "medium", "high"];
+const CLIMATES = ["temperate", "sub-arctic", "sub-tropical"];
+const VARIETY_NAMES = ["off", "very low", "low", "medium", "high", "very high"];
+const RIVER_NAMES = ["none", "few", "medium", "many"];
+const LAYOUTS = ["original", "better roads", "2 × 2 grid", "3 × 3 grid", "random"];
+const SNOW_COVER = 40, DESERT_COVER = 50;   // the defaults of the settings
+const MIN_RIVER = 16, ROUTE_RANDOM = 5;     // the defaults: minimum river length, river route randomness
+const PASSES = 7;
+
+const memoStore = new Map();
+function memo(key, make) {
+  if (memoStore.has(key)) return memoStore.get(key);
+  if (memoStore.size > 60) memoStore.clear();
+  const v = make(); memoStore.set(key, v); return v;
+}
+
+// --- Passes of noise: random values on a lattice, then halve the spacing, average, add smaller offsets. ---
+function genNoise(seed, smooth) {
+  const R = makeRng(seed + "|noise"), h = new Int32Array(D * D), passes = [];
+  const offset = amp => (R.below(2 * amp + 1) - amp) >> 6;      // from -amp to +amp, in sixteenths of a level
+  for (let k = 0; k < PASSES; k++) {
+    const amp = AMPL[smooth][k], s = 1 << (PASSES - 1 - k), off = new Int16Array(D * D);
+    if (k > 0) {
+      for (let y = 0; y <= N; y += 2 * s) for (let x = 0; x <= N - 2 * s; x += 2 * s)
+        h[x + s + y * D] = Math.trunc((h[x + y * D] + h[x + 2 * s + y * D]) / 2);
+      for (let y = 0; y <= N - 2 * s; y += 2 * s) for (let x = 0; x <= N; x += s)
+        h[x + (y + s) * D] = Math.trunc((h[x + y * D] + h[x + (y + 2 * s) * D]) / 2);
+    }
+    for (let y = 0; y <= N; y += s) for (let x = 0; x <= N; x += s) { const o = offset(amp); off[x + y * D] = o; h[x + y * D] += o; }
+    passes.push({ step: s, amp, h: h.slice(), off });
+  }
+  return { h, passes };
+}
+
+// A lattice value from a position, the seed and a small prime, for the noise of the coast (a hash of this page's own).
+function latticeValue(ix, iy, prime, seedInt) {
+  let n = (ix + Math.imul(iy, prime) + seedInt) | 0;
+  n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); n ^= n >>> 15;
+  return 1 - (n >>> 0) / 2147483648;
+}
+function coastNoise(x, y, p, prime, seedInt) {       // six octaves of value noise, persistence p
+  let total = 0;
+  for (let i = 0; i < 6; i++) {
+    const fx = x * (1 << i) / 64, fy = y * (1 << i) / 64, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
+    const a = latticeValue(ix, iy, prime, seedInt), b = latticeValue(ix + 1, iy, prime, seedInt);
+    const c = latticeValue(ix, iy + 1, prime, seedInt), d = latticeValue(ix + 1, iy + 1, prime, seedInt);
+    const i1 = a + tx * (b - a), i2 = c + tx * (d - c);
+    total += (i1 + ty * (i2 - i1)) * Math.pow(p, i);
+  }
+  return total;
+}
+function smoothSlopes(h, dh) {          // a sweep forwards and one backwards: at most dh above the lower of two neighbours
+  for (let y = 0; y <= N; y++) for (let x = 0; x <= N; x++) {
+    const m = Math.min(h[(x > 0 ? x - 1 : x) + y * D], h[x + (y > 0 ? y - 1 : y) * D]) + dh;
+    if (h[x + y * D] > m) h[x + y * D] = m;
+  }
+  for (let y = N; y >= 0; y--) for (let x = N; x >= 0; x--) {
+    const m = Math.min(h[(x < N ? x + 1 : x) + y * D], h[x + (y < N ? y + 1 : y) * D]) + dh;
+    if (h[x + y * D] > m) h[x + y * D] = m;
+  }
+}
+function climateCurve(f, climate) {     // a height from 0 to 1 above the sea, reshaped for the climate
+  if (climate === 1) {                  // sub-arctic: more land in the top quarter
+    if (f >= 0.75) return 1 - (1 - f) / 2;
+    return 0.5 * (Math.sin((2 * f / 0.75 - 1) * Math.PI / 2) + 1) * 0.875;
+  }
+  if (climate === 2) {                  // sub-tropical: half of the land in the lowest quarter
+    if (f <= 0.5) return f / 2;
+    return 0.5 * (0.75 * Math.sin((2 * (f - 0.5) / 0.5 - 1) * Math.PI / 2) + 1.25);
+  }
+  return 0.5 * (Math.sin((2 * f - 1) * Math.PI / 2) + 1);      // temperate and toyland: an S-shaped sine curve
+}
+// The four curves of the variety distribution: pairs of (height in, height out) as shares of the range above the sea.
+const VARIETY_CURVES = [
+  [[0, 0], [0.8, 0.13], [1, 0.4]],
+  [[0, 0], [0.53, 0.13], [0.8, 0.27], [1, 0.6]],
+  [[0, 0], [0.53, 0.27], [0.8, 0.57], [1, 0.8]],
+  [[0, 0], [0.4, 0.3], [0.7, 0.8], [0.92, 0.99], [1, 0.99]],
+];
+const EDGE_NAMES = ["left", "right", "top", "bottom"];
+
+// --- From raw noise to a height map: sea level, height cap, edges, slopes, coasts, climate curve, variety. ---
+function genLand(seed, P) {
+  const noise = memo("n|" + seed + "|" + P.smooth, () => genNoise(seed, P.smooth));
+  const L = { noise }, h = noise.h.slice(), seedInt = hashString(seed) | 0;
+  const cap = CAP[P.terr][SIZE_COL], top = cap * FP;
+  // Sea level: count heights into a histogram and raise the water until enough points are under it.
+  let mn = h[0], mx = h[0];
+  for (let i = 0; i < h.length; i++) { if (h[i] < mn) mn = h[i]; if (h[i] > mx) mx = h[i]; }
+  const hist = new Int32Array(mx - mn + 1);
+  for (let i = 0; i < h.length; i++) hist[h[i] - mn]++;
+  const wanted = Math.floor(WATER[P.sea] * N * N / 1024);
+  let level = mn, under = 0;
+  for (; level < mx; level++) { under += hist[level - mn]; if (under >= wanted) break; }
+  L.raw = { h: noise.h, mn, mx, hist, level, wanted, under };
+  // The land above is rescaled to run from level 1 to just under the cap.
+  const span = Math.max(1, mx - level);
+  for (let i = 0; i < h.length; i++) h[i] = clamp(Math.trunc(top * (h[i] - level) / span) + FP, 0, top - 1);
+  L.cap = cap; L.top = top; L.scaled = h.slice();
+  // Edges that must be water: a band of changing width is lowered to the sea.
+  const R = makeRng(seed + "|edges");
+  const borders = P.edges ? 15 : R.below(16);         // bits: left, right, top, bottom
+  const band = [new Float32Array(D), new Float32Array(D), new Float32Array(D), new Float32Array(D)], margin = 4;
+  const cn = (x, y, p, prime) => coastNoise(x, y, p, prime, seedInt);
+  for (let y = 0; y <= N; y++) {
+    if (borders & 1) {
+      let m = Math.abs((cn(N - y, y, 0.9, 53) + 0.25) * 5 + (cn(y, y, 0.35, 179) + 1) * 12); m = Math.max(m, margin - m); band[0][y] = m;
+      for (let x = 0; x < m && x <= N; x++) h[x + y * D] = 0;
+    }
+    if (borders & 2) {
+      let m = Math.abs((cn(N - y, y, 0.85, 101) + 0.3) * 6 + (cn(y, y, 0.45, 67) + 0.75) * 8); m = Math.max(m, margin - m); band[1][y] = m;
+      for (let x = N; x > N - 1 - m && x >= 0; x--) h[x + y * D] = 0;
+    }
+  }
+  for (let x = 0; x <= N; x++) {
+    if (borders & 4) {
+      let m = Math.abs((cn(x, N >> 1, 0.9, 167) + 0.4) * 5 + (cn(x, Math.trunc(N / 3), 0.4, 211) + 0.7) * 9); m = Math.max(m, margin - m); band[2][x] = m;
+      for (let y = 0; y < m && y <= N; y++) h[x + y * D] = 0;
+    }
+    if (borders & 8) {
+      let m = Math.abs((cn(x, Math.trunc(N / 3), 0.85, 71) + 0.25) * 6 + (cn(x, Math.trunc(N / 3), 0.35, 193) + 0.75) * 12); m = Math.max(m, margin - m); band[3][x] = m;
+      for (let y = N; y > N - 1 - m && y >= 0; y--) h[x + y * D] = 0;
+    }
+  }
+  L.borders = borders; L.band = band; L.coast = h.slice();
+  // Slopes: a point may be only a little higher than its lower neighbour. Coasts: walking in from a water edge, the land rises slowly.
+  const dh = 7 + 3 * P.smooth;
+  smoothSlopes(h, dh);
+  const valid = (x, y) => x >= 0 && x < N && y >= 0 && y < N;
+  const soften = (x, y, dx, dy) => {
+    let ed = 0;
+    for (; valid(x, y) && ed < 35; x += dx, y += dy, ed++) {
+      if (h[x + y * D] >= FP) break;
+      if (valid(x + dy, y + dx) && h[x + dy + (y + dx) * D] > 0) break;
+      if (valid(x - dy, y - dx) && h[x - dy + (y - dx) * D] > 0) break;
+    }
+    let prev = FP;
+    for (let depth = 0; valid(x, y) && depth <= 35; depth++, x += dx, y += dy) {
+      const v = Math.min(h[x + y * D], prev + 4 + depth);
+      h[x + y * D] = v; prev = v;
+    }
+  };
+  for (let x = 0; x < N; x++) { if (borders & 4) soften(x, 0, 0, 1); if (borders & 8) soften(x, N - 1, 0, -1); }
+  for (let y = 0; y < N; y++) { if (borders & 1) soften(0, y, 1, 0); if (borders & 2) soften(N - 1, y, -1, 0); }
+  smoothSlopes(h, dh);
+  L.dh = dh; L.smooth = h.slice();
+  // The curve of the climate, on every point above the sea.
+  for (let i = 0; i < h.length; i++) {
+    if (h[i] < FP) continue;
+    const f = climateCurve((h[i] - FP) / (top - FP), P.climate);
+    h[i] = clamp(Math.trunc(f * (top - FP) + FP), 0, top - 1);
+  }
+  L.sine = h.slice();
+  // Variety distribution: a coarse grid of cells, each with one of four curves, blended between cells.
+  L.cells = null;
+  if (P.variety > 0) {
+    const RV = makeRng(seed + "|variety"), mh = top - FP, sx = clamp(1 << P.variety, 1, 128), sy = sx;
+    const cells = new Uint8Array(sx * sy);
+    for (let i = 0; i < cells.length; i++) cells[i] = RV.below(4);
+    const curves = VARIETY_CURVES.map(c => c.map(([a, b]) => [Math.trunc(a * mh), Math.trunc(b * mh)]));
+    const ease = f => { let r = 2 * f - 1; r = Math.sin(r * Math.PI / 2); r = Math.sin(r * Math.PI / 2); return 0.5 * (r + 1); };
+    const through = (c, v) => {
+      for (let i = 0; i < c.length - 1; i++) if (v >= c[i][0] && v < c[i + 1][0]) return c[i][1] + Math.trunc((v - c[i][0]) * (c[i + 1][1] - c[i][1]) / (c[i + 1][0] - c[i][0]));
+      return c[c.length - 1][1];
+    };
+    for (let x = 0; x < N; x++) {
+      const fx = sx * x / N + 1; let x1 = Math.floor(fx), x2 = x1; const xr = ease(fx - x1); x1--; if (x2 >= sx) x2--;
+      for (let y = 0; y < N; y++) {
+        const fy = sy * y / N + 1; let y1 = Math.floor(fy), y2 = y1; const yr = ease(fy - y1); y1--; if (y2 >= sy) y2--;
+        if (h[x + y * D] < FP) continue;
+        const v = h[x + y * D] - FP;
+        const a = through(curves[cells[x1 + sx * y1]], v), b = through(curves[cells[x1 + sx * y2]], v);
+        const c = through(curves[cells[x2 + sx * y1]], v), d = through(curves[cells[x2 + sx * y2]], v);
+        h[x + y * D] = Math.trunc((a * (1 - yr) + b * yr) * (1 - xr) + (c * (1 - yr) + d * yr) * xr) + FP;
+      }
+    }
+    L.cells = { sx, sy, cells };
+  }
+  L.h = h;
+  return L;
+}
+
+// ---------------------------------------------------------------------------
+// The tile map. A tile has four corners: (x, y), (x + 1, y), (x, y + 1) and (x + 1, y + 1), each a whole level.
+// Slope bits: 1 = the corner at (x + 1, y) is raised, 2 = (x + 1, y + 1), 4 = (x, y + 1), 8 = (x, y).
+// ---------------------------------------------------------------------------
+const SEA = 1, SHORE = 2, RIVER = 3, LAKE = 4, MARSH = 5;
+const DX = [-1, 0, 1, 0], DY = [0, 1, 0, -1];         // four directions, each the reverse of the one two further on
+const BIT = [8, 4, 2, 1];                             // the road bit that leaves a tile in each direction
+const ROAD_X = 10, ROAD_Y = 5, ROAD_ALL = 15;
+function squareOffsets(d) {                           // the tiles of a d x d square around a centre, nearest rings first
+  const lo = -((d - 1) >> 1), hi = d >> 1, out = [];
+  for (let dy = lo; dy <= hi; dy++) for (let dx = lo; dx <= hi; dx++) out.push([dx, dy]);
+  const ring = o => Math.max(Math.abs(o[0]), Math.abs(o[1]));
+  return out.sort((a, b) => ring(a) - ring(b) || a[1] - b[1] || a[0] - b[0]);
+}
+const SQUARES = {};
+const square = d => SQUARES[d] || (SQUARES[d] = squareOffsets(d));
+const DESERT_OFFSETS = [];                            // a square of about 11 x 11 with rounded sides
+for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++)
+  if ((Math.abs(dx) <= 5 && Math.abs(dy) <= 5) || (Math.abs(dx) <= 3 && Math.abs(dy) === 6) || (Math.abs(dy) <= 3 && Math.abs(dx) === 6)) DESERT_OFFSETS.push([dx, dy]);
+
+function makeWorld(corner) {
+  const W = { corner, zmin: new Uint8Array(N * N), zmax: new Uint8Array(N * N), slope: new Uint8Array(N * N), water: new Uint8Array(N * N),
+    rough: new Uint8Array(N * N), zone: new Uint8Array(N * N), road: new Uint8Array(N * N), owner: new Int16Array(N * N).fill(-1), house: new Uint8Array(N * N) };
+  W.refresh = t => {
+    const x = t % N, y = (t - x) / N, a = corner[x + y * D], b = corner[x + 1 + y * D], c = corner[x + (y + 1) * D], d = corner[x + 1 + (y + 1) * D];
+    const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+    W.zmin[t] = lo; W.zmax[t] = hi;
+    W.slope[t] = hi - lo >= 2 ? 16 | (a > lo ? 8 : 0) | (b > lo ? 1 : 0) | (c > lo ? 4 : 0) | (d > lo ? 2 : 0) : (a > lo ? 8 : 0) | (b > lo ? 1 : 0) | (c > lo ? 4 : 0) | (d > lo ? 2 : 0);
+    if (W.water[t] === SEA || W.water[t] === SHORE || W.water[t] === 0) W.water[t] = lo === 0 ? (hi === 0 ? SEA : SHORE) : 0;
+  };
+  for (let t = 0; t < N * N; t++) W.refresh(t);
+  return W;
+}
+const inMap = (x, y) => x >= 0 && x < N && y >= 0 && y < N;
+const manhattan = (a, b) => Math.abs(a % N - b % N) + Math.abs(((a / N) | 0) - ((b / N) | 0));
+const edgeDistance = t => { const x = t % N, y = (t / N) | 0; return Math.min(x, y, N - 1 - x, N - 1 - y); };
+const isInclined = s => s === 3 || s === 6 || s === 9 || s === 12;
+const wet = (W, t) => W.water[t] === SEA || W.water[t] === RIVER || W.water[t] === LAKE || W.water[t] === MARSH;   // open water; a shore is not
+
+// --- Whole levels on the tile corners, at most one level between neighbours; then snow, desert and rainforest. ---
+function genTiles(seed, P) {
+  const L = memo("l|" + seed + "|" + [P.smooth, P.sea, P.terr, P.edges, P.climate, P.variety].join(","), () => genLand(seed, P));
+  const R = makeRng(seed + "|levels"), corner = new Uint8Array(D * D), limit = Math.max(30, L.cap + 15);
+  for (let i = 0; i < corner.length; i++) corner[i] = clamp(L.h[i] >> 4, 0, L.cap);
+  const before = corner.slice(), rock = new Uint8Array(N * N);
+  let lowered = 0;
+  const fix = (x, y, cur) => {
+    if (corner[x + y * D] >= cur + 2) {
+      corner[x + y * D] = cur + 1; lowered++;
+      if (x > 0 && y > 0 && x < N && y < N && R.below(limit) <= cur) rock[x + y * N] = 1;      // a lowered tile may become rocks, more often high up
+    }
+  };
+  for (let y = 0; y <= N; y++) for (let x = 0; x <= N; x++) {
+    let cur = 255;
+    if (x > 0) cur = corner[x - 1 + y * D];
+    if (y > 0 && corner[x + (y - 1) * D] < cur) cur = corner[x + (y - 1) * D];
+    fix(x, y, cur);
+  }
+  for (let y = N; y >= 0; y--) for (let x = N; x >= 0; x--) {
+    let cur = 255;
+    if (x < N) cur = corner[x + 1 + y * D];
+    if (y < N && corner[x + (y + 1) * D] < cur) cur = corner[x + (y + 1) * D];
+    fix(x, y, cur);
+  }
+  const W = makeWorld(corner);
+  W.L = L; W.before = before; W.rock = rock; W.lowered = lowered; W.cap = L.cap;
+  let seaTiles = 0, maxLevel = 0; for (let t = 0; t < N * N; t++) { if (W.water[t]) seaTiles++; if (W.zmax[t] > maxLevel) maxLevel = W.zmax[t]; }
+  W.seaTiles = seaTiles; W.maxLevel = maxLevel;
+  // A line from a coverage: the height that leaves closest to the wanted share of the land above it.
+  const th = t => corner[t % N + ((t / N) | 0) * D];       // a tile's height is that of its first corner
+  const histogram = new Int32Array(L.cap + 2), edges = new Int32Array(L.cap + 2);
+  for (let t = 0; t < N * N; t++) {
+    const hh = th(t), x = t % N, y = (t / N) | 0; histogram[hh]++;
+    for (let d = 0; d < 4; d++) if (inMap(x + DX[d], y + DY[d]) && th(t + DX[d] + DY[d] * N) < hh) edges[hh]++;
+  }
+  const land = N * N - histogram[0];
+  const coverageLine = (coverage, mult) => {
+    const goal = Math.floor(land * coverage / 100); let best = land, bestH = 255, current = 0;
+    for (let hh = L.cap + 1; hh > 0; hh--) {
+      current += histogram[hh]; let score = goal - current;
+      if (mult && hh > 1) score -= (edges[1] + edges[hh]) * mult;
+      if (Math.abs(score) < Math.abs(best)) { best = score; bestH = hh; }
+    }
+    return bestH;
+  };
+  W.histogram = histogram; W.land = land; W.th = th;
+  W.snowLine = P.climate === 1 ? Math.max(coverageLine(SNOW_COVER, 0), 2) : 0;
+  W.desertLine = P.climate === 2 ? coverageLine(100 - DESERT_COVER, 4) : 0;
+  if (P.climate === 2) {
+    const desert = new Uint8Array(N * N);
+    for (let t = 0; t < N * N; t++) {
+      const x = t % N, y = (t / N) | 0; let ok = true;
+      for (const [dx, dy] of DESERT_OFFSETS) { if (!inMap(x + dx, y + dy)) continue; const u = x + dx + (y + dy) * N; if (!(th(u) < W.desertLine && !W.water[u])) { ok = false; break; } }
+      if (ok) desert[t] = 1;
+    }
+    for (let t = 0; t < N * N; t++) {
+      if (desert[t]) { W.zone[t] = 1; continue; }
+      const x = t % N, y = (t / N) | 0; let ok = true;
+      for (const [dx, dy] of DESERT_OFFSETS) if (inMap(x + dx, y + dy) && desert[x + dx + (y + dy) * N]) { ok = false; break; }
+      if (ok) W.zone[t] = 2;
+    }
+  }
+  let above = 0, desertTiles = 0, forestTiles = 0;
+  for (let t = 0; t < N * N; t++) { if (W.snowLine && th(t) >= W.snowLine && th(t) > 0) above++; if (W.zone[t] === 1) desertTiles++; if (W.zone[t] === 2 && !W.water[t]) forestTiles++; }
+  W.snowTiles = above; W.desertTiles = desertTiles; W.forestTiles = forestTiles;
+  return W;
+}
+
+// --- Rivers: springs near hilltops, a search for lower flat ground, and a least-cost path with random costs. ---
+function isSpring(W, t, P, far) {
+  if (W.slope[t] !== 0 || wet(W, t)) return 0;
+  if (P.climate === 2 && W.zone[t] !== 2) return 0;
+  const x = t % N, y = (t / N) | 0, ref = W.zmin[t]; let higher = 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inMap(x + dx, y + dy) && W.zmax[t + dx + dy * N] > ref) higher++;
+  if (higher < 4) return 0;
+  return far[t] > ref + 2 ? 2 : 1;          // 2: something within 16 tiles is more than two levels higher, so this is not near a hilltop
+}
+function genRivers(seed, P) {
+  const base = memo("t|" + seed + "|" + [P.smooth, P.sea, P.terr, P.edges, P.climate, P.variety].join(","), () => genTiles(seed, P));
+  const W = makeWorld(base.corner.slice());
+  Object.assign(W, { L: base.L, before: base.before, rock: base.rock, lowered: base.lowered, cap: base.cap, seaTiles: base.seaTiles, histogram: base.histogram, land: base.land,
+    snowLine: base.snowLine, desertLine: base.desertLine, snowTiles: base.snowTiles, desertTiles: base.desertTiles, forestTiles: base.forestTiles, zone: base.zone });
+  W.th = t => W.corner[t % N + ((t / N) | 0) * D];
+  const R = makeRng(seed + "|rivers");
+  // The highest tile within 16 tiles, for the hilltop test.
+  const rowMax = new Uint8Array(N * N), far = new Uint8Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let m = 0; for (let k = Math.max(0, x - 16); k <= Math.min(N - 1, x + 16); k++) if (W.zmax[k + y * N] > m) m = W.zmax[k + y * N]; rowMax[x + y * N] = m; }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let m = 0; for (let k = Math.max(0, y - 16); k <= Math.min(N - 1, y + 16); k++) if (rowMax[x + k * N] > m) m = rowMax[x + k * N]; far[x + y * N] = m; }
+  const candidates = new Uint8Array(N * N); let nCand = 0;
+  for (let t = 0; t < N * N; t++) { candidates[t] = isSpring(W, t, P, far); if (candidates[t] === 1) nCand++; }
+  W.candidates = candidates; W.nCand = nCand; W.rivers = []; W.marks = new Uint8Array(N * N); W.riverId = new Int8Array(N * N).fill(-1);
+  const flowsDown = (a, b) => {
+    const sb = W.slope[b], sa = W.slope[a];
+    if (sb !== 0 && !isInclined(sb)) return false;
+    if (W.zmin[b] > W.zmin[a]) return false;
+    if (sb === sa && W.zmin[b] < W.zmin[a]) return true;
+    return sb === 0 || sa === 0;
+  };
+  const makeRiver = (t, kind, rec) => { if (!wet(W, t)) { W.water[t] = kind; W.riverId[t] = rec.id; rec.tiles++; } };
+  const terminusTile = (t, hh) => W.th(t) === hh && W.slope[t] === 0 && !(P.climate === 2 && W.zone[t] === 1);
+  const seaLimit = Math.min(Math.floor(2 * Math.sqrt(N * N)), 1024);
+  function countSea(start) {             // the connected flat sea around a tile, up to the limit; or that it touches the map edge
+    const seen = new Set(), stack = [start];
+    while (stack.length) {
+      const t = stack.pop();
+      if (seen.has(t) || W.water[t] !== SEA) continue;
+      if (edgeDistance(t) <= 1) return { edge: true, seen };
+      seen.add(t);
+      if (seen.size > seaLimit) return { edge: false, seen };
+      const x = t % N, y = (t / N) | 0;
+      for (let d = 0; d < 4; d++) if (inMap(x + DX[d], y + DY[d])) stack.push(t + DX[d] + DY[d] * N);
+    }
+    return { edge: false, seen };
+  }
+  function buildRiver(begin, end, spring, main, rec) {    // least-cost path; each step costs 1 plus a random 0 to 4
+    const best = new Map(), closed = new Set(), heap = [];
+    const push = n => { heap.push(n); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p].est < n.est || (heap[p].est === n.est && heap[p].seq < n.seq)) break; heap[i] = heap[p]; i = p; } heap[i] = n; };
+    const pop = () => {
+      const topNode = heap[0], last = heap.pop();
+      if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; const less = (a, b) => a.est < b.est || (a.est === b.est && a.seq < b.seq); if (c + 1 < heap.length && less(heap[c + 1], heap[c])) c++; if (!less(heap[c], last)) break; heap[i] = heap[c]; i = c; } heap[i] = last; }
+      return topNode;
+    };
+    let seq = 0, goal = null;
+    push({ t: begin, cost: 0, est: manhattan(begin, end), parent: null, seq: seq++ });
+    while (heap.length) {
+      const n = pop();
+      if (closed.has(n.t)) continue;
+      if (n.t === end) { goal = n; break; }
+      closed.add(n.t);
+      const x = n.t % N, y = (n.t / N) | 0;
+      for (let d = 0; d < 4; d++) {
+        if (!inMap(x + DX[d], y + DY[d])) continue;
+        const u = n.t + DX[d] + DY[d] * N;
+        if (closed.has(u) || !flowsDown(n.t, u)) continue;
+        const cost = n.cost + 1 + R.below(ROUTE_RANDOM), est = cost + manhattan(end, u);
+        if (best.has(u) && best.get(u) <= est) continue;
+        best.set(u, est); push({ t: u, cost, est, parent: n, seq: seq++ });
+      }
+    }
+    if (!goal) return;
+    const path = [];
+    for (let n = goal; n; n = n.parent) { path.push(n.t); makeRiver(n.t, RIVER, rec); }
+    rec.paths.push(path);
+    if (!main) return;
+    for (const c of path) {                 // a river that reaches the sea grows wider with the distance from its spring
+      const diameter = Math.min(3, Math.floor(manhattan(spring, c) / Math.floor(MIN_RIVER * 4 / 3)) + 1);
+      if (diameter <= 1) continue;
+      const cx = c % N, cy = (c / N) | 0;
+      for (const [dx, dy] of square(diameter)) {
+        if (!inMap(cx + dx, cy + dy)) continue;
+        const u = c + dx + dy * N;
+        if (wet(W, u) || W.zmax[u] === 0 || W.zmax[u] > W.zmax[c]) continue;
+        if (W.slope[u] === 0 || (isInclined(W.slope[u]) && W.slope[u] === W.slope[c])) { makeRiver(u, RIVER, rec); rec.widened++; }
+      }
+    }
+  }
+  function flow(spring, begin, minLen, rec) {
+    if (wet(W, begin)) { rec.mouth = begin; return [manhattan(spring, begin) > minLen, W.zmin[begin] === 0]; }
+    const hb = W.th(begin), marks = new Set([begin]), queue = [begin];
+    let found = false, end = begin;
+    for (let i = 0; i < queue.length; i++) {
+      end = queue[i];
+      if (W.slope[end] === 0 && (W.zmin[end] < hb || (W.zmin[end] === hb && wet(W, end)))) {
+        if (W.water[end] === SEA) {
+          const sea = countSea(end);
+          if (sea.edge || sea.seen.size > seaLimit) { found = true; break; }
+          for (const s of sea.seen) {          // a sea too small to end in is filled in, and the search goes on
+            const x = s % N, y = (s / N) | 0;
+            W.corner[x + y * D] = Math.max(1, W.corner[x + y * D]); W.corner[x + 1 + y * D] = Math.max(1, W.corner[x + 1 + y * D]);
+            W.corner[x + (y + 1) * D] = Math.max(1, W.corner[x + (y + 1) * D]); W.corner[x + 1 + (y + 1) * D] = Math.max(1, W.corner[x + 1 + (y + 1) * D]);
+          }
+          for (const s of sea.seen) { const x = s % N, y = (s / N) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inMap(x + dx, y + dy)) W.refresh(s + dx + dy * N); }
+          rec.filled += sea.seen.size; W.filled += sea.seen.size;
+        } else { found = true; break; }
+      }
+      const x = end % N, y = (end / N) | 0;
+      for (let d = 0; d < 4; d++) {
+        if (!inMap(x + DX[d], y + DY[d])) continue;
+        const u = end + DX[d] + DY[d] * N;
+        if (!marks.has(u) && flowsDown(end, u)) { marks.add(u); queue.push(u); }
+      }
+    }
+    rec.searched.push(queue);
+    let main = false;
+    if (found) {
+      [found, main] = flow(spring, end, minLen, rec);
+    } else if (queue.length > 32) {
+      const centre = queue[R.below(queue.length)];
+      if (manhattan(spring, centre) > minLen && centre !== begin && !(P.climate === 2 && W.zone[centre] === 1) && W.slope[centre] === 0 && W.th(centre) === hb) {
+        const cx = centre % N, cy = (centre / N) | 0;
+        if (R.chance(1, 3)) {              // a lake of 3 to 10 tiles across
+          makeRiver(centre, LAKE, rec);
+          const diameter = R.below(8) + 3;
+          for (let loop = 0; loop < 2; loop++) for (const [dx, dy] of square(diameter)) {
+            if (!inMap(cx + dx, cy + dy)) continue;
+            const u = centre + dx + dy * N;
+            if (!terminusTile(u, hb)) continue;
+            for (let d = 0; d < 4; d++) if (inMap(cx + dx + DX[d], cy + dy + DY[d]) && wet(W, u + DX[d] + DY[d] * N)) { makeRiver(u, LAKE, rec); break; }
+          }
+          rec.ends = "a lake";
+        } else {                           // a wetland: a rough circle of ground with pools, half of them with trees
+          makeRiver(centre, MARSH, rec);
+          const diameter = Math.max(manhattan(centre, begin), 16), radius = diameter >> 1, trees = R.chance(1, 2);
+          for (const [dx, dy] of square(diameter)) {
+            if (!inMap(cx + dx, cy + dy)) continue;
+            const u = centre + dx + dy * N;
+            if (!terminusTile(u, hb)) continue;
+            if (dx * dx + dy * dy > radius * radius && R.chance(3, 4)) continue;
+            if (R.chance(1, 3)) makeRiver(u, MARSH, rec); else if (!W.water[u]) W.rough[u] = trees ? 2 : 1;
+          }
+          rec.ends = trees ? "a wetland with trees" : "a wetland";
+        }
+        end = centre; found = true; rec.mouth = centre;
+      }
+    }
+    if (found) { rec.joints.push(end); buildRiver(begin, end, spring, main, rec); }
+    return [found, main];
+  }
+  W.filled = 0;
+  const wells = P.rivers ? Math.ceil((4 << P.rivers) * (N * N / 4096) / 16) : 0, long = wells ? Math.max(1, Math.floor(wells / 10)) : 0;
+  const ring8 = square(8);
+  for (let w = 0; w < wells; w++) {
+    const isLong = w < long, minLen = isLong ? MIN_RIVER * 4 : MIN_RIVER, maxTries = isLong ? 512 : 128;
+    const rec = { id: W.rivers.length, long: isLong, minLen, tries: 0, ok: false, spring: -1, sea: false, ends: "", paths: [], searched: [], joints: [], tiles: 0, widened: 0, filled: 0, failed: [] };
+    for (let tries = 0; tries < maxTries && !rec.ok; tries++) {
+      rec.tries++;
+      const t0 = R.below(N * N), x0 = t0 % N, y0 = (t0 / N) | 0;
+      for (const [dx, dy] of ring8) {
+        if (!inMap(x0 + dx, y0 + dy)) continue;
+        const t = t0 + dx + dy * N;
+        if (isSpring(W, t, P, far) !== 1) continue;
+        const attempt = { id: rec.id, paths: [], searched: [], joints: [], tiles: 0, widened: 0, filled: 0, ends: "", mouth: t };
+        const [ok, main] = flow(t, t, minLen, attempt);
+        if (ok) { Object.assign(rec, attempt, { ok: true, spring: t, sea: main }); if (!rec.ends) rec.ends = main ? "the sea" : "another river or a lake"; }
+        else if (rec.failed.length < 40) rec.failed.push(t);
+        break;
+      }
+    }
+    if (rec.ok) for (const q of rec.searched) for (const t of q) W.marks[t] = 1;
+    W.rivers.push(rec);
+  }
+  W.base = base;
+  return W;
+}
+
+// --- Towns: a site found by random tries, then grown by the rule that also grows towns during play. ---
+// Squared radius of each of the five zones, from the edge to the centre, by the number of houses divided by four.
+const ZONE_RADIUS = [[4, 0, 0, 0, 0], [16, 0, 0, 0, 0], [25, 0, 0, 0, 0], [36, 0, 0, 0, 0], [49, 0, 4, 0, 0], [64, 0, 4, 0, 0], [64, 0, 9, 0, 1], [64, 0, 9, 0, 4],
+  [64, 0, 16, 0, 4], [81, 0, 16, 0, 4], [81, 0, 16, 0, 4], [81, 0, 25, 0, 9], [81, 36, 25, 0, 9], [81, 36, 25, 16, 9], [81, 49, 0, 25, 9], [81, 64, 0, 25, 9],
+  [81, 64, 0, 36, 9], [81, 64, 0, 36, 16], [100, 81, 0, 49, 16], [100, 81, 0, 49, 25], [121, 81, 0, 49, 25], [121, 81, 0, 49, 25], [121, 81, 0, 49, 36]];
+const START_OFFSETS = [[-1, 0], [1, 1], [1, -1], [-1, -1], [-1, 0], [0, 2], [2, 0], [0, -2], [-1, -1], [-2, 2], [2, 2], [2, -2], [0, 0]];
+const tileHash = (x, y) => (((x >> 4) ^ (x >> 6) ^ (y >> 4)) - (y >> 6)) >>> 0;       // the "random" layout: a hash of the position, without the seed
+const alignToGrid = (x, y, layout) => layout === 2 ? [x - x % 3, y - y % 3] : layout === 3 ? [x & ~3, y & ~3] : [x, y];
+function zoneRadii(houses) {
+  if (houses < 92) return ZONE_RADIUS[houses >> 2];
+  const mass = houses >> 3; return [mass * 15 - 40, mass * 9 - 15, 0, mass * 5 - 5, mass * 3 + 5];
+}
+// Grow one town on the world W. Returns the town, with a log of what every call of the growth routine did.
+function growNewTown(W, id, cx, cy, layoutSetting, city, budget, R) {
+  const layout = layoutSetting === 4 ? tileHash(cx, cy) % 4 : layoutSetting;
+  const T = { id, x: cx, y: cy, xy: cx + cy * N, layout, city, budget, houses: 0, count: budget, radii: zoneRadii(budget), log: [], touched: [], roads: 0 };
+  const grid = layout >= 2, period = layout === 2 ? 3 : 4;
+  let entry = null;
+  const clearLand = t => !W.water[t] && !W.road[t] && !W.house[t];
+  const buildRoad = (t, bits) => {
+    if (W.water[t] || W.house[t] || (W.slope[t] & 16)) return false;
+    if (!W.road[t]) { T.touched.push(t); T.roads++; W.owner[t] = id; }
+    W.road[t] |= bits; entry.changes.push({ t, road: W.road[t] });
+    return true;
+  };
+  const zoneOf = t => { const dx = t % N - cx, dy = ((t / N) | 0) - cy, dist = dx * dx + dy * dy; let z = 0; for (let i = 0; i < 5; i++) if (dist < T.radii[i]) z = i; return z; };
+  const houseAllowed = t => { if (!grid) return true; const gx = t % N - cx, gy = ((t / N) | 0) - cy; return gx % period !== 0 && gy % period !== 0; };
+  const buildHouse = t => {
+    if (!houseAllowed(t) || !clearLand(t) || (W.slope[t] & 16) || edgeDistance(t) === 0) return false;
+    const zone = zoneOf(t);
+    W.house[t] = zone + 1; W.owner[t] = id; T.touched.push(t); T.houses++; T.count++; T.radii = zoneRadii(T.count);
+    entry.changes.push({ t, house: zone + 1 });
+    return true;
+  };
+  const step = (t, d) => { const x = t % N + DX[d], y = ((t / N) | 0) + DY[d]; return inMap(x, y) ? x + y * N : -1; };
+  const parallelRoad = (t, d, mult) => {              // is there a road parallel to this one, one or two tiles to either side?
+    const side = [(d + 1) & 3, (d + 3) & 3], back = d ^ 2, x = t % N, y = (t / N) | 0;
+    for (let pos = 4; pos < (mult + 1) * 4; pos++) {
+      const s = side[(pos & 1) ? 0 : 1], k = pos >> 2;
+      let ux = x + DX[s] * k, uy = y + DY[s] * k;
+      if (pos & 2) { ux += DX[back]; uy += DY[back]; }
+      if (inMap(ux, uy) && (W.road[ux + uy * N] & BIT[(pos & 2) ? d : back])) return true;
+    }
+    return false;
+  };
+  const roadAllowed = (t, d) => {
+    if (t < 0 || edgeDistance(t) === 0) return false;
+    if (!W.road[t] && !clearLand(t)) return false;
+    const ret = !parallelRoad(t, d, layout === 0 ? 1 : 2), s = W.slope[t];
+    if (s === 0) return ret;
+    const along = (d === 1 || d === 3) ? (s === 9 || s === 6) : (s === 12 || s === 3);     // a slope that rises along the road
+    if (!along) return R.chance(1, 8) && R.chance(1, 3) ? ret : false;
+    return ret;
+  };
+  const gridRoad = (t, d) => {
+    const gx = t % N - cx, gy = ((t / N) | 0) - cy; let bits = 0;
+    if (gx % period === 0) bits |= ROAD_Y;
+    if (gy % period === 0) bits |= ROAD_X;
+    if (bits !== ROAD_ALL) return bits;
+    const s = W.slope[t];
+    const template = (s & 16) ? 0 : ({ 1: 3, 3: 7, 2: 6, 6: 14, 4: 12, 12: 13, 8: 9, 9: 11 })[s] || ROAD_ALL;
+    return (BIT[d ^ 2] & template) ? template : BIT[d] | BIT[d ^ 2];
+  };
+  const tidy = (t, bits) => {                         // drop the ends that would point at a house or at open water
+    for (let d = 0; d < 4; d++) {
+      if (!(bits & BIT[d])) continue;
+      const u = step(t, d);
+      if (u < 0 || W.house[u] || wet(W, u)) bits ^= BIT[d];
+    }
+    return bits;
+  };
+  const extraHouse = t => {                           // fill a tile that has houses on three sides
+    if (t < 0 || edgeDistance(t) === 0) return false;
+    let n = 0;
+    for (let d = 0; d < 4; d++) { const u = step(t, d); if (u >= 0 && W.house[u]) n++; if (n >= 3) return buildHouse(t); }
+    return false;
+  };
+  const SUCCEED = 1, STOP = 2, CONTINUE = 3;
+  function growInTile(t, cur, target) {
+    let bits = 0;
+    if (cur === 0) {                                  // an empty tile: may a road go here?
+      if (grid) { bits = gridRoad(t, target); if (!bits) return STOP; }
+      else {
+        if (!roadAllowed(t, target)) return STOP;
+        const source = target ^ 2;
+        if (R.chance(1, 4)) do target = R.below(4); while (target === source);
+        if (!roadAllowed(step(t, target), target)) {
+          if (target !== (source ^ 2)) return STOP;
+          const a = step(t, (target + 1) & 3), b = step(t, (target + 3) & 3);
+          if (!(a >= 0 && W.house[a]) && !(b >= 0 && W.house[b])) return STOP;
+        }
+        bits = BIT[target] | BIT[source];
+      }
+    } else if (target < 4 && !(cur & BIT[target ^ 2])) {     // a road that doesn't yet join the tile we came from
+      bits = grid ? gridRoad(t, target) : BIT[target ^ 2];
+    } else {                                          // on a road: look to one side for a house or a new branch
+      let allowHouse = true, ht;
+      target = R.below(4);
+      const tb = BIT[target];
+      if (cur & tb) {
+        if ((cur & ROAD_X) !== tb) return CONTINUE;
+        const corner = ({ 9: [1, 1], 6: [-1, -1], 12: [1, -1], 3: [-1, 1] })[cur];      // a bend: the tile in its inner corner
+        if (!corner) return CONTINUE;
+        const x = t % N + corner[0], y = ((t / N) | 0) + corner[1];
+        ht = inMap(x, y) ? x + y * N : -1; target = 4;
+      } else ht = step(t, target);
+      if (ht < 0 || W.water[ht]) return CONTINUE;
+      let result = CONTINUE;
+      if (target !== 4) {
+        if ((layout === 3 || layout === 1) && extraHouse(step(ht, target))) result = SUCCEED;
+        if (grid) { bits = gridRoad(t, target); allowHouse = (bits & tb) === 0; }
+        else { bits = tb; allowHouse = !roadAllowed(ht, target) || R.chance(6, 10); }
+      }
+      if (allowHouse) {
+        if (!W.house[ht] && buildHouse(ht)) result = SUCCEED;
+        return result;
+      }
+    }
+    if (W.water[t]) return STOP;
+    bits = tidy(t, bits);
+    if (!bits) return STOP;
+    return buildRoad(t, bits) ? SUCCEED : STOP;
+  }
+  const canFollow = (t, d) => { const u = step(t, d); if (u < 0 || W.water[u]) return false; if (W.road[u]) return true; return !W.house[u]; };
+  function growAtRoad(t) {
+    let target = 4, iterations = 10 + Math.floor(T.count * (layout === 1 ? 2 : grid ? 1 : 4) / 9);
+    do {
+      let cur = W.road[t];
+      entry.walk.push(t);
+      const r = growInTile(t, cur, target);
+      if (r === SUCCEED) return true;
+      if (r === STOP) iterations = 0;
+      if (target < 4) cur &= ~BIT[target ^ 2];
+      if (!cur) return false;
+      do {
+        if (!cur) return false;
+        let tb;
+        do { target = R.below(4); tb = BIT[target]; } while (!(cur & tb));
+        cur &= ~tb;
+      } while (!canFollow(t, target));
+      t = step(t, target);
+      if (W.road[t] && W.owner[t] !== id) return false;        // never build on another town's roads
+    } while (--iterations >= 0);
+    return false;
+  }
+  function grow() {
+    let x = cx, y = cy;
+    for (const [dx, dy] of START_OFFSETS) {
+      if (inMap(x, y) && W.road[x + y * N]) return growAtRoad(x + y * N);
+      x += dx; y += dy;
+    }
+    x = cx; y = cy;
+    for (const [dx, dy] of START_OFFSETS) {             // no road yet: one random piece of road, straight half of the time
+      if (inMap(x, y)) {
+        const t = x + y * N;
+        if (!W.house[t] && W.slope[t] === 0 && clearLand(t)) {
+          const a = R.below(4); let b = R.below(4); if (a === b) b ^= 2;
+          buildRoad(t, (1 << a) | (1 << b)); return true;
+        }
+      }
+      x += dx; y += dy;
+    }
+    return false;
+  }
+  for (let i = 0; i < budget * 4; i++) { entry = { changes: [], walk: [], ok: false }; entry.ok = grow(); T.log.push(entry); }
+  T.genRadii = T.radii.slice(); T.count -= budget; T.finalRadii = zoneRadii(T.houses);
+  return T;
+}
+function removeTown(W, T) { for (const t of T.touched) { W.road[t] = 0; W.house[t] = 0; W.owner[t] = -1; } }
+const TOWN_COUNTS = [5, 11, 23, 46], TOWN_SETTING = 2;      // the default number of towns is "normal": 23 on a map of 256 x 256
+function genTowns(seed, P) {
+  const rv = memo("r|" + seed + "|" + [P.smooth, P.sea, P.terr, P.edges, P.climate, P.variety, P.rivers].join(","), () => genRivers(seed, P));
+  const W = Object.assign({}, rv, { road: new Uint8Array(N * N), owner: new Int16Array(N * N).fill(-1), house: new Uint8Array(N * N) });
+  const R = makeRng(seed + "|towns"), towns = [], tries = [];
+  let landTiles = 0; for (let t = 0; t < N * N; t++) if (!W.water[t]) landTiles++;
+  // The distance from every tile to the nearest water, for towns that are moved from the sea to the coast.
+  const dist = new Int16Array(N * N).fill(-1), queue = [];
+  for (let t = 0; t < N * N; t++) if (W.water[t]) { dist[t] = 0; queue.push(t); }
+  for (let i = 0; i < queue.length; i++) { const t = queue[i], x = t % N, y = (t / N) | 0; for (let d = 0; d < 4; d++) if (inMap(x + DX[d], y + DY[d]) && dist[t + DX[d] + DY[d] * N] < 0) { dist[t + DX[d] + DY[d] * N] = dist[t] + 1; queue.push(t + DX[d] + DY[d] * N); } }
+  const clear = t => !W.water[t] && !W.road[t] && !W.house[t];
+  const sq5 = square(5);
+  const placeable = t => {
+    if (edgeDistance(t) < 12) return "edge";
+    for (const T of towns) if (manhattan(t, T.xy) < 20) return "town";
+    if (!clear(t) || W.slope[t] !== 0) return "ground";
+    let n = 0; const x = t % N, y = (t / N) | 0, hh = W.zmin[t];
+    for (const [dx, dy] of sq5) { if (n === 12) break; const u = t + dx + dy * N; if (!inMap(x + dx, y + dy) || !clear(u) || W.rough[u]) continue; if (W.zmax[u] <= hh + 1 && W.zmin[u] >= hh - 1) n++; }
+    return n < 12 ? "room" : "";
+  };
+  const coastal = (t, layout) => {
+    const x = t % N, y = (t / N) | 0;
+    for (const [dx, dy] of square(40)) {
+      if (!inMap(x + dx, y + dy) || !clear(t + dx + dy * N)) continue;
+      const c = t + dx + dy * N, cx = c % N, cy = (c / N) | 0; let bestT = -1, bestD = 0;
+      for (const [ex, ey] of square(10)) {
+        if (!inMap(cx + ex, cy + ey)) continue;
+        const u = c + ex + ey * N, [ax, ay] = alignToGrid(cx + ex, cy + ey, layout);
+        if (!clear(u) || W.slope[u] !== 0 || ax !== cx + ex || ay !== cy + ey || placeable(u)) continue;
+        if (dist[u] > bestD) { bestD = dist[u]; bestT = u; }
+      }
+      return bestT;
+    }
+    return -1;
+  };
+  const create = (attempts, city, record) => {
+    for (let a = 0; a < attempts; a++) {
+      const r = R.below(N * N), [ax, ay] = alignToGrid(r % N, (r / N) | 0, P.layout); let t = ax + ay * N, moved = false;
+      if (W.water[t]) { const c = coastal(t, P.layout); if (c < 0) { if (record) tries.push({ t, why: "water" }); continue; } if (record) tries.push({ t, why: "moved", to: c }); t = c; moved = true; }
+      else { const why = placeable(t); if (why) { if (record) tries.push({ t, why }); continue; } }
+      const budget = (R.below(16) + 8) * (city ? 2 : 1), before = { road: W.road.slice(), owner: W.owner.slice(), house: W.house.slice() };
+      const T = growNewTown(W, towns.length, t % N, (t / N) | 0, P.layout, city, budget, makeRng(seed + "|grow|" + towns.length + "|" + t));
+      if (T.houses > 0) { T.before = before; T.moved = moved; if (record) tries.push({ t, why: "", town: towns.length }); towns.push(T); return true; }
+      removeTown(W, T);
+      if (record) tries.push({ t, why: "empty" });
+    }
+    return false;
+  };
+  const extra = R.below(8), wanted = Math.max(1, Math.floor((Math.ceil(TOWN_COUNTS[TOWN_SETTING] * (N * N / 4096) / 16) + extra) * landTiles / (N * N)));
+  const cityOffset = R.below(4);
+  for (let i = 0; i < wanted; i++) create(20, (cityOffset + towns.length) % 4 === 0, true);
+  let lastTry = false;
+  if (!towns.length) { lastTry = true; create(10000, true, false); }
+  W.towns = towns; W.tries = tries; W.wantedTowns = wanted; W.landTiles = landTiles; W.lastTry = lastTry; W.rv = rv;
+  return W;
+}
+// The first town's site, grown under each of the four layouts, for the comparison.
+function genLayouts(seed, P, W) {
+  const T0 = W.towns[0];
+  if (!T0) return [];
+  return [0, 1, 2, 3].map(layout => {
+    const V = Object.assign({}, W, { road: T0.before.road.slice(), owner: T0.before.owner.slice(), house: T0.before.house.slice() });
+    const [ax, ay] = alignToGrid(T0.x, T0.y, layout);
+    const T = growNewTown(V, 0, ax, ay, layout, T0.city, T0.budget, makeRng(seed + "|grow|0|" + T0.xy));
+    return { V, T };
+  });
+}
+function generate(P) {
+  const t0 = performance.now();
+  const key = [P.seed, P.smooth, P.sea, P.terr, P.edges, P.climate, P.variety, P.rivers, P.layout].join("|");
+  const W = memo("w|" + key, () => genTowns(P.seed, P));
+  return { W, L: W.L, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Lattice", "Random values on a coarse lattice",
+    "TerraGenesis Perlin, OpenTTD's default terrain generator, keeps a grid of heights one point larger than the map. It starts by giving a random value to every 64th point: nine values on this map of 128 × 128 tiles. Despite the name, this is value noise: random heights on a lattice with straight blends between them, where Perlin noise would put random slopes. Each value is the next number of the seeded stream, not a hash of the position."],
+  ["Octaves", "Halve the spacing, average, add smaller offsets",
+    "Each further pass halves the spacing. A new point takes the average of its two neighbours, and then every point of the lattice gets a random offset, smaller than in the pass before. Seven passes reach every point of this map. A table gives the size of the offsets for each smoothness setting: on “very smooth” they shrink fast, on “very rough” the fine passes stay large."],
+  ["Sea level", "Sea level from a histogram",
+    "The amount of sea is a setting: 7, 17, 26 or 41% of the map. The generator counts how many points have each height, then raises the water through that histogram until enough points are below it. So the setting is met whatever shape the noise happens to have."],
+  ["Height cap", "A highest peak by terrain type and map size",
+    "The land above the water is rescaled to run from level 1 to a highest level. A table gives that level by the terrain type and by the map's shorter side, because a tall mountain would cover a small map in slopes: “hilly” means a cap of 9 on this map and of 61 on the largest. The heights stay just under the cap."],
+  ["Edges", "Edges lowered to the sea in a ragged band",
+    "Each map edge that must be water is cut down to sea level in a band whose width changes along the edge. The width comes from a second noise of six octaves, which hashes the position with the seed and a small prime. By default each edge is water or open by chance. The cut goes straight through whatever land was there."],
+  ["Slopes", "Slopes limited, coasts softened",
+    "Two sweeps over the grid, one forwards and one backwards, limit how much higher a point may be than its lower neighbour: a little less than one level on the smooth settings. Then the generator walks inland from every water edge and lets the land rise only slowly for up to 35 tiles, so the cut edges become gentle coasts."],
+  ["Climate", "A curve for each climate",
+    "Every height above the sea goes through a curve chosen by the climate. Temperate and toyland use an S-shaped sine curve, which moves land towards the bottom and the top of the range. Sub-arctic puts more land in the top quarter, where the snow will lie. Sub-tropical presses half of the land into the lowest quarter, for desert."],
+  ["Variety", "Variety: a different curve for each part of the map",
+    "With variety distribution on, a coarse grid gives every cell one of four curves, from low plains to mountain ranges. Each point's height goes through the curves of the cells around it, blended with a smooth weight, so one part of the map is flat and another mountainous. The setting chooses the size of the cells. In the game it is off by default."],
+  ["Tiles", "Whole levels on the tile corners",
+    "The heights go onto the corners of the tiles as whole levels. Two more sweeps make sure that no corner is more than one level above its lower neighbours, because a tile can't be steeper; a tile lowered here may turn into rocks, more often high up. Every tile at height 0 becomes sea or shore."],
+  ["Snow, desert", "A snow line or a desert line from a coverage",
+    "The same counting sets the climate's line. In sub-arctic, the snow line is the level that leaves closest to 40% of the land above it. In sub-tropical, a desert line comes from 50% in the same way; a tile becomes desert when every tile in a square of about 11 × 11 around it is below the line and dry, and rainforest when no desert lies in that square. Temperate has neither."],
+  ["Springs", "Springs near the hilltops",
+    "Rivers start at springs. A spring is looked for around a random tile: it must be flat and dry, with at least four higher tiles around it, and with nothing within 16 tiles more than two levels above it, which puts it near a hilltop. In sub-tropical maps it must also lie in rainforest. A tenth of the rivers, at least one, must become four times as long as the others."],
+  ["Rivers", "Rivers search for lower ground",
+    "From the spring, a breadth-first search spreads over tiles that water could flow to, level or downhill, until it finds a flat tile lower than where it started; the river continues from there, down to the sea. Each stretch is laid by a least-cost path whose steps cost 1 plus a random 0 to 4, so rivers wind but never climb. Where the search finds no way down, the river ends in a lake or a wetland. A river that would be too short is not built."],
+  ["Town sites", "Town sites by random tries",
+    "For each town, up to 20 random tiles are tried. A site must be at least 12 tiles from the edge and 20 from every other town, on flat clear land, with half of the 5 × 5 square around it buildable and within one level. A tile in the water sends the search to the nearest coast. A town that grows no house is deleted, and the next tile is tried."],
+  ["Growth", "A town grown by a walk along its own roads",
+    "A new town gets a budget of 8 to 23 houses, twice that for a city, and the routine that grows towns during play is called four times per house. Each call starts at the centre and walks along the town's own roads, choosing a random way at each tile. At each step it may extend a road end, build a road on an empty tile, or build a house beside the road. Drag the slider to replay the calls."],
+  ["Layouts", "One site, four road layouts",
+    "The road layout sets the rules of the walk. “Original” and “better roads” allow a new road only if no parallel road lies within one or two tiles, and turn at random one time in four. The 2 × 2 and 3 × 3 grids allow roads only on every third or fourth line from the centre, and houses only between them. “Random” picks one of the four from a hash of the centre's position, without the seed."],
+  ["Whole map", "The whole map",
+    "Put together: octaves of value noise, a sea level and a height cap from a histogram and a table, edges and slopes repaired, a curve for the climate, and then rivers and towns placed by random tries that are tested and repeated. The game goes on to industries, objects and trees in the same way."],
+];
+const S = { LATTICE: 0, OCTAVES: 1, SEA: 2, CAP: 3, EDGES: 4, SLOPES: 5, CLIMATE: 6, VARIETY: 7, TILES: 8, LINES: 9, SPRINGS: 10, RIVERS: 11, SITES: 12, GROWTH: 13, LAYOUTS: 14, WHOLE: 15 };
+const DEFAULTS = { seed: "harbour", step: 1, pass: 4, smooth: 1, sea: 1, terr: 2, edges: false, climate: 1, variety: 2, rivers: 2, layout: 0, grow: 100, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#dcd7ca", card: "#fffdf7", accent: "#2b6cb0", on: "#ffffff", warn: "#c0392b", ok: "#2f8f4e",
+    hot: "#d9480f", mark: "#111418", halo: "rgba(255,255,255,.85)", road: "#3a3d44", soft: "rgba(43,108,176,.16)", water: "#3b78b8" },
+  dark: { bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", card: "#22252d", accent: "#6fa8f0", on: "#0d1117", warn: "#f0766c", ok: "#62c487",
+    hot: "#ff9a4d", mark: "#f4f5f7", halo: "rgba(13,17,23,.8)", road: "#2a2c33", soft: "rgba(111,168,240,.2)", water: "#4a8acb" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const hex = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+function ramp(stops) {                    // a colour table of 256 entries from [position, colour] pairs
+  const out = new Uint8Array(768);
+  for (let i = 0; i < 256; i++) {
+    const f = i / 255; let k = 0; while (k < stops.length - 2 && f > stops[k + 1][0]) k++;
+    const a = hex(stops[k][1]), b = hex(stops[k + 1][1]), u = clamp((f - stops[k][0]) / (stops[k + 1][0] - stops[k][0]), 0, 1);
+    for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(a[c] + (b[c] - a[c]) * u);
+  }
+  return out;
+}
+const LAND = ramp([[0, "#3f8f4f"], [0.3, "#7db860"], [0.55, "#d6cf7a"], [0.8, "#b08a5a"], [1, "#8f7868"]]);
+const RAW = ramp([[0, "#1f3f7a"], [0.5, "#ece8d8"], [1, "#7a3f1f"]]);
+const C = { sea: hex("#3b78b8"), deep: hex("#27578f"), shore: hex("#9cc3dc"), river: hex("#2f8fe8"), marsh: hex("#3fa39a"), rough: hex("#6f8050"), rock: hex("#6d6a66"),
+  snow: hex("#f4f6f8"), desert: hex("#e6d08a"), forest: hex("#2f7d46"), road: hex("#34363c") };
+const ZONE = ["#f4e6a6", "#f0c56c", "#e8974c", "#d96241", "#a83a5c"], ZONE_NAMES = ["edge", "outskirts", "outer suburb", "inner suburb", "centre"];
+const ZONE_RGB = ZONE.map(hex);
+const CURVE_COLOURS = ["#2f8fe8", "#2f8f4e", "#c98a1a", "#b8433a"], CURVE_NAMES = ["low plains", "lowlands", "hills", "mountain ranges"];
+const css = c => "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.lineWidth = 3; ctx.strokeStyle = o.halo; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  const size = o.size || 12, lh = Math.round(size * 1.38);
+  setFont(ctx, size, o.bold);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, size, o.bold); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width) {
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+  ctx.restore();
+}
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T_(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+const num = n => n.toLocaleString("en-US");
+const pct = (a, b) => (b ? Math.round(1000 * a / b) / 10 : 0) + "%";
+const lev = v => (v / FP).toFixed(1);
+
+// --- Pictures of the map: one pixel per height point or tile, scaled up without smoothing. ---
+const scratch = document.createElement("canvas"); scratch.width = N; scratch.height = N;
+function paint(fn) {                      // fn(x, y) gives [r, g, b]
+  const g = scratch.getContext("2d"), img = g.createImageData(N, N), d = img.data;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const c = fn(x, y), i = (x + y * N) * 4;
+    d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  return scratch;
+}
+function blit(ctx, x, y, size) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(scratch, 0, 0, N, N, x, y, size, size); ctx.restore(); }
+const lut = (table, f) => { const i = clamp(Math.round(f * 255), 0, 255) * 3; return [table[i], table[i + 1], table[i + 2]]; };
+function latticeAt(arr, s, x, y) {        // the blend between the lattice points of spacing s
+  const x0 = Math.floor(x / s) * s, y0 = Math.floor(y / s) * s, tx = (x - x0) / s, ty = (y - y0) / s;
+  const a = arr[x0 + y0 * D], b = arr[x0 + s + y0 * D], c = arr[x0 + (y0 + s) * D], d = arr[x0 + s + (y0 + s) * D];
+  const i1 = a + tx * (b - a), i2 = c + tx * (d - c);
+  return i1 + ty * (i2 - i1);
+}
+const rawRange = smooth => AMPL[smooth].reduce((a, b) => a + (b >> 6), 0) * 0.5;
+function fixedPixel(h, top, x, y, relief) {
+  const v = h[x + y * D];
+  if (v < FP) return C.sea;
+  const c = lut(LAND, (v - FP) / (top - FP));
+  if (!relief) return c;
+  const f = 1 + clamp((h[x + 1 + (y + 1) * D] - v) / 60, -0.22, 0.22);
+  return [c[0] * f, c[1] * f, c[2] * f];
+}
+// The colour of a tile. o: zones (snow, desert and rainforest), towns (roads and houses).
+function tilePixel(W, t, o) {
+  const w = W.water[t];
+  if (w === SEA) return C.sea;
+  if (w === SHORE) return C.shore;
+  if (w === RIVER || w === LAKE) return C.river;
+  if (w === MARSH) return C.marsh;
+  if (o.towns) { if (W.road[t]) return C.road; if (W.house[t]) return ZONE_RGB[W.house[t] - 1]; }
+  const x = t % N, y = (t / N) | 0, a = W.corner[x + y * D], d = W.corner[x + 1 + (y + 1) * D];
+  let c = lut(LAND, W.cap > 1 ? (a - 1) / (W.cap - 1) : 0);
+  if (o.zones) {
+    if (W.snowLine && W.zmin[t] >= W.snowLine) c = mix(c, C.snow, 0.86);
+    else if (W.zone[t] === 1) c = mix(c, C.desert, 0.8);
+    else if (W.zone[t] === 2) c = mix(c, C.forest, 0.6);
+  }
+  if (W.rough[t]) c = mix(c, C.rough, 0.7);
+  if (W.rock[t]) c = mix(c, C.rock, 0.75);
+  const f = 1 + clamp((d - a) * 0.13, -0.2, 0.2);
+  return [c[0] * f, c[1] * f, c[2] * f];
+}
+const paintTiles = (W, o) => paint((x, y) => tilePixel(W, x + y * N, o));
+
+// A chart box with series of 129 values along the dashed row of the map.
+function profile(ctx, pal, x, y, w, h, series, o) {
+  ctx.fillStyle = pal.card; ctx.fillRect(x, y, w, h); frame(ctx, x + 0.5, y + 0.5, w - 1, h - 1, pal.line);
+  const lo = o.lo, hi = o.hi === o.lo ? o.lo + 1 : o.hi, py = v => y + h - 4 - (v - lo) / (hi - lo) * (h - 8), px = i => x + 3 + i / N * (w - 6);
+  for (const l of o.lines || []) { seg(ctx, x + 1, py(l.v), x + w - 1, py(l.v), l.color, 1, l.dash); if (l.label) T_(ctx, l.label, x + w - 4, py(l.v) - 6, { size: 10, color: l.color, align: "right" }); }
+  for (const s of series) {
+    ctx.save(); ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 1.5; ctx.lineJoin = "round"; ctx.beginPath();
+    for (let i = 0; i <= N; i += s.every || 1) { const X = px(i), Y = py(s.v(i)); if (i) { if (s.stairs) ctx.lineTo(X, py(s.v(i - 1))); ctx.lineTo(X, Y); } else ctx.moveTo(X, Y); }
+    ctx.stroke(); ctx.restore();
+    if (s.dots) for (let i = 0; i <= N; i += s.dots) disc(ctx, px(i), py(s.v(i)), 2.4, s.color);
+  }
+}
+// A plot of curves from (0, 0) to (1, 1).
+function curvePlot(ctx, pal, x, y, size, curves) {
+  ctx.fillStyle = pal.card; ctx.fillRect(x, y, size, size); frame(ctx, x + 0.5, y + 0.5, size - 1, size - 1, pal.line);
+  seg(ctx, x, y + size, x + size, y, pal.line, 1, [3, 3]);
+  for (const c of curves) {
+    ctx.save(); ctx.strokeStyle = c.color; ctx.lineWidth = c.width || 1.5; ctx.beginPath();
+    for (let i = 0; i <= 100; i++) { const X = x + i / 100 * size, Y = y + size - c.f(i / 100) * size; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
+    ctx.stroke(); ctx.restore();
+  }
+}
+function bars(ctx, pal, x, y, w, h, counts, colourOf, o) {      // a histogram with vertical bars
+  ctx.fillStyle = pal.card; ctx.fillRect(x, y, w, h); frame(ctx, x + 0.5, y + 0.5, w - 1, h - 1, pal.line);
+  let top = 1; for (const c of counts) if (c > top) top = c;
+  const bw = (w - 6) / counts.length;
+  for (let i = 0; i < counts.length; i++) { const bh = counts[i] / top * (h - 8); ctx.fillStyle = colourOf(i); ctx.fillRect(x + 3 + i * bw, y + h - 3 - bh, Math.max(1, bw - (bw > 3 ? 1 : 0)), bh); }
+  if (o && o.cumulative) {
+    let total = 0, run = 0; for (const c of counts) total += c;
+    ctx.save(); ctx.strokeStyle = pal.hot; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + 3, y + h - 3);
+    for (let i = 0; i < counts.length; i++) { run += counts[i]; ctx.lineTo(x + 3 + (i + 1) * bw, y + h - 3 - run / total * (h - 8)); }
+    ctx.stroke(); ctx.restore();
+  }
+}
+const varietyCurve = (k, f) => { const c = VARIETY_CURVES[k]; for (let i = 0; i < c.length - 1; i++) if (f >= c[i][0] && f <= c[i + 1][0]) return c[i][1] + (f - c[i][0]) * (c[i + 1][1] - c[i][1]) / (c[i + 1][0] - c[i][0]); return c[c.length - 1][1]; };
+
+// A close view of a town: tiles, roads as lines, houses as squares coloured by zone.
+function drawZoom(ctx, pal, V, x0, y0, tiles, px, ox, oy, o) {
+  for (let ty = 0; ty < tiles; ty++) for (let tx = 0; tx < tiles; tx++) {
+    const x = x0 + tx, y = y0 + ty;
+    if (!inMap(x, y)) { ctx.fillStyle = pal.bg; ctx.fillRect(ox + tx * px, oy + ty * px, px, px); continue; }
+    ctx.fillStyle = css(tilePixel(V, x + y * N, { zones: true }).map(Math.round)); ctx.fillRect(ox + tx * px, oy + ty * px, px + 0.5, px + 0.5);
+  }
+  ctx.save(); ctx.strokeStyle = "rgba(0,0,0,.09)"; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 0; i <= tiles; i++) { ctx.moveTo(ox + i * px + 0.5, oy); ctx.lineTo(ox + i * px + 0.5, oy + tiles * px); ctx.moveTo(ox, oy + i * px + 0.5); ctx.lineTo(ox + tiles * px, oy + i * px + 0.5); }
+  ctx.stroke(); ctx.restore();
+  const T = o.town, cxp = ox + (T.x - x0 + 0.5) * px, cyp = oy + (T.y - y0 + 0.5) * px;
+  ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, tiles * px, tiles * px); ctx.clip();
+  if (o.inside && T.layout >= 2) {          // the lines of the grid on which roads may run
+    const period = T.layout === 2 ? 3 : 4;
+    for (let i = 0; i < tiles; i++) {
+      if ((x0 + i - T.x) % period === 0) seg(ctx, ox + (i + 0.5) * px, oy, ox + (i + 0.5) * px, oy + tiles * px, pal.halo, 1.5, [2, 4]);
+      if ((y0 + i - T.y) % period === 0) seg(ctx, ox, oy + (i + 0.5) * px, ox + tiles * px, oy + (i + 0.5) * px, pal.halo, 1.5, [2, 4]);
+    }
+  }
+  for (let ty = 0; ty < tiles; ty++) for (let tx = 0; tx < tiles; tx++) {
+    const x = x0 + tx, y = y0 + ty; if (!inMap(x, y)) continue;
+    const t = x + y * N, cx = ox + (tx + 0.5) * px, cy = oy + (ty + 0.5) * px;
+    if (V.road[t]) {
+      ctx.fillStyle = css(C.road); const wd = Math.max(2, px * 0.36);
+      ctx.fillRect(cx - wd / 2, cy - wd / 2, wd, wd);
+      for (let d = 0; d < 4; d++) if (V.road[t] & BIT[d]) ctx.fillRect(Math.min(cx, cx + DX[d] * px / 2) - (DX[d] ? 0 : wd / 2), Math.min(cy, cy + DY[d] * px / 2) - (DY[d] ? 0 : wd / 2), DX[d] ? px / 2 + 0.5 : wd, DY[d] ? px / 2 + 0.5 : wd);
+    } else if (V.house[t]) {
+      const m = Math.max(1, px * 0.14);
+      ctx.fillStyle = ZONE[V.house[t] - 1]; ctx.fillRect(cx - px / 2 + m, cy - px / 2 + m, px - 2 * m, px - 2 * m);
+      frame(ctx, cx - px / 2 + m + 0.5, cy - px / 2 + m + 0.5, px - 2 * m - 1, px - 2 * m - 1, "rgba(0,0,0,.55)", 1);
+    }
+  }
+  if (o.inside) for (let z = 0; z < 5; z++) { const r2 = (o.radii || T.finalRadii)[z]; if (r2) { ctx.save(); ctx.strokeStyle = ZONE[z]; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(cxp, cyp, Math.sqrt(r2) * px, 0, 7); ctx.stroke(); ctx.restore(); } }
+  if (o.entry) {                            // this call of the growth routine: its walk and what it built
+    const E = o.entry, P_ = t => [ox + (t % N - x0 + 0.5) * px, oy + (((t / N) | 0) - y0 + 0.5) * px];
+    if (E.walk.length) {
+      for (const colour of [pal.halo, pal.hot]) {
+        ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = colour === pal.hot ? 2 : 4.5; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.beginPath();
+        E.walk.forEach((t, i) => { const [X, Y] = P_(t); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+        ctx.stroke(); ctx.restore();
+      }
+      const [sx, sy] = P_(E.walk[0]); disc(ctx, sx, sy, 3.5, pal.hot, pal.halo, 1.5);
+    }
+    for (const c of E.changes) { const [X, Y] = P_(c.t); frame(ctx, X - px / 2 - 1, Y - px / 2 - 1, px + 2, px + 2, pal.halo, 4); frame(ctx, X - px / 2 - 1, Y - px / 2 - 1, px + 2, px + 2, pal.hot, 2); }
+  }
+  ctx.save(); ctx.strokeStyle = pal.mark; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cxp - 5, cyp); ctx.lineTo(cxp + 5, cyp); ctx.moveTo(cxp, cyp - 5); ctx.lineTo(cxp, cyp + 5); ctx.stroke(); ctx.restore();
+  ctx.restore();
+}
+// The town's roads and houses after the first k calls of the growth routine.
+function townAfter(W, T, k) {
+  const V = Object.assign({}, W, { road: T.before.road.slice(), house: T.before.house.slice() });
+  for (let i = 0; i < k; i++) for (const c of T.log[i].changes) { if (c.road) V.road[c.t] = c.road; else V.house[c.t] = c.house; }
+  return V;
+}
+const growCalls = T => Math.round(state.grow / 100 * T.log.length);
+const layoutName = T => LAYOUTS[T.layout];
+
+const ROW = 64;                           // the row of the map that the profiles follow
+const TRY_WORDS = [["", "site accepted"], ["moved", "in the water: moved to the coast"], ["water", "in the water: no spot on the coast"], ["edge", "less than 12 tiles from the edge"],
+  ["town", "less than 20 tiles from a town"], ["ground", "not flat, clear land"], ["room", "too little level room around"], ["empty", "no house grew: town deleted"]];
+const TRY_COLOURS = { "": "#2f8f4e", moved: "#2b6cb0", water: "#7b828d", edge: "#b8860b", town: "#9a4fc0", ground: "#c0392b", room: "#d9480f", empty: "#111418" };
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), G = generate(P), W = G.W, L = W.L, RV = W.rv, B = RV.base, s = P.step, narrow = o.narrow;
+  const MX = 12, MY = 34, MS = 384, K = MS / N, PX = narrow ? 12 : 410, PW = narrow ? 384 : 278, PY = narrow ? MY + MS + 36 : 12, top = L.top, cap = L.cap;
+  const info = {};
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    let y = PY, title = "", legend = "land", dashed = false;
+    const H = text => { y += y > PY ? 6 : 0; T_(ctx, text, PX, y + 8, { size: 12.5, bold: true, color: pal.ink, max: PW }); y += 21; };
+    const Pp = (text, o2) => { y = para(ctx, text, PX, y, PW, { size: 11.5, color: pal.muted, ...(o2 || {}) }) + 5; };
+    const mapXY = t => [MX + (t % N + 0.5) * K, MY + (((t / N) | 0) + 0.5) * K];
+    const marker = (t, label, colour) => { const [X, Y] = mapXY(t); disc(ctx, X, Y, 6.5, null, pal.halo, 4); disc(ctx, X, Y, 6.5, null, colour, 2); if (label) T_(ctx, label, X + 9, Y - 8, { size: 11, bold: true, color: pal.mark, halo: pal.halo }); };
+    const contours = (h, fn) => (x, y_) => { const c = fn(x, y_), i = x + y_ * D, a = h[i] >> 4; return (a !== (h[i + 1] >> 4) || a !== (h[i + D] >> 4)) ? [c[0] * 0.7, c[1] * 0.7, c[2] * 0.7] : c; };
+    const rowOf = h => i => h[i + ROW * D] / FP;
+    const seaLine = { v: 1, color: pal.water, label: "sea", dash: [4, 3] };
+    const share = h => { let n = 0; for (let i = 0; i < h.length; i++) if (h[i] < FP) n++; return n / h.length; };
+
+    if (s === S.LATTICE || s === S.OCTAVES) {
+      const k = s === S.LATTICE ? 0 : P.pass - 1, ps = L.noise.passes[k], range = rawRange(P.smooth), own = s === S.OCTAVES && P.inside, a16 = Math.max(1, ps.amp >> 6);
+      paint(own ? (x, y_) => lut(RAW, latticeAt(ps.off, ps.step, x, y_) / a16 * 0.4 + 0.5) : (x, y_) => lut(RAW, latticeAt(ps.h, ps.step, x, y_) / range * 0.5 + 0.5));
+      blit(ctx, MX, MY, MS);
+      if (ps.step >= 16) for (let yy = 0; yy <= N; yy += ps.step) for (let xx = 0; xx <= N; xx += ps.step) {
+        const v = (own ? ps.off : ps.h)[xx + yy * D], X = clamp(MX + xx * K, MX + 3, MX + MS - 3), Y = clamp(MY + yy * K, MY + 3, MY + MS - 3);
+        disc(ctx, X, Y, ps.step >= 32 ? 5 : 3, css(lut(RAW, own ? v / a16 * 0.5 + 0.5 : v / range * 0.5 + 0.5)), pal.mark, 1.2);
+        if (ps.step >= 32 && (P.inside || s === S.LATTICE)) T_(ctx, (v > 0 ? "+" : "") + lev(v), X + (xx === N ? -8 : 8), Y + (yy === 0 ? 11 : -11), { size: 11, bold: true, color: pal.mark, halo: pal.halo, align: xx === N ? "right" : "left" });
+      }
+      title = own ? "Pass " + (k + 1) + " alone: its offsets, every " + plural(ps.step, "tile") : "After pass " + (k + 1) + " of 7: a value every " + plural(ps.step, "tile") + (ps.step > 1 ? ", blended between" : "");
+      legend = "raw"; dashed = true;
+      H("Offsets of the seven passes");
+      for (let i = 0; i < PASSES; i++) {
+        const amp = AMPL[P.smooth][i], colour = i === k ? pal.accent : i < k ? pal.muted : pal.line, bw = (PW - 150) * amp / AMPL[P.smooth][0];
+        T_(ctx, "every " + (1 << (6 - i)), PX, y + 7, { size: 11, color: i <= k ? pal.ink : pal.muted, bold: i === k });
+        ctx.fillStyle = colour; ctx.fillRect(PX + 58, y + 2, Math.max(1.5, bw), 10);
+        T_(ctx, "± " + (amp / 1024 < 1 ? (amp / 1024).toFixed(2) : (amp / 1024).toFixed(1)) + " levels", PX + PW, y + 7, { size: 11, color: i <= k ? pal.ink : pal.muted, align: "right", bold: i === k });
+        y += 16;
+      }
+      y += 3; Pp("Smoothness “" + SMOOTH_NAMES[P.smooth] + "”. The numbers are the table's, before the heights are rescaled.");
+      H("Profile along the dashed line");
+      let lo = 0, hi = 0; for (const q of L.noise.passes) for (let i = 0; i <= N; i += q.step) { const v = q.h[i + ROW * D] / FP; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      const series = [];
+      if (k > 0) { const pv = L.noise.passes[k - 1]; series.push({ v: i => latticeAt(pv.h, pv.step, Math.min(i, N - 1), ROW) / FP, color: pal.muted, width: 1, every: 1 }); }
+      series.push({ v: i => (i === N ? ps.h[N + ROW * D] : latticeAt(ps.h, ps.step, i, ROW)) / FP, color: pal.accent, width: 1.8, dots: ps.step >= 8 ? ps.step : 0 });
+      profile(ctx, pal, PX, y, PW, 96, series, { lo: lo - 1, hi: hi + 1, lines: [{ v: 0, color: pal.line }] }); y += 102;
+      Pp(k > 0 ? "Grey: the pass before. Blue: with this pass's offsets added." : "Blue: straight blends between the first values.");
+      info.label = "Heights after pass " + (k + 1) + " of 7 of the value noise, with a value every " + plural(ps.step, "tile");
+    } else if (s === S.SEA) {
+      const R_ = L.raw;
+      paint((x, y_) => { const v = R_.h[x + y_ * D]; return v <= R_.level ? mix(C.sea, C.deep, clamp((R_.level - v) / Math.max(1, R_.level - R_.mn), 0, 1)) : lut(LAND, (v - R_.level) / Math.max(1, R_.mx - R_.level)); });
+      blit(ctx, MX, MY, MS);
+      title = "The water rises until " + pct(WATER[P.sea], 1024) + " of the points are under it";
+      H("How many points have each height");
+      const nb = 64, counts = new Array(nb).fill(0), w_ = (R_.mx - R_.mn + 1) / nb;
+      for (let v = R_.mn; v <= R_.mx; v++) counts[Math.min(nb - 1, Math.floor((v - R_.mn) / w_))] += R_.hist[v - R_.mn];
+      const cut = (R_.level - R_.mn + 1) / w_;
+      bars(ctx, pal, PX, y, PW, 130, counts, i => (i + 0.5 < cut ? pal.water : "#7db860"), { cumulative: P.inside });
+      const lx = PX + 3 + cut * (PW - 6) / nb; seg(ctx, lx, y + 2, lx, y + 128, pal.mark, 1.5, [4, 3]);
+      T_(ctx, "sea level", lx + (cut > nb * 0.6 ? -5 : 5), y + 11, { size: 11, bold: true, color: pal.ink, align: cut > nb * 0.6 ? "right" : "left" });
+      y += 134; T_(ctx, "low", PX, y + 5, { size: 10.5, color: pal.muted }); T_(ctx, "raw height", PX + PW / 2, y + 5, { size: 10.5, color: pal.muted, align: "center" }); T_(ctx, "high", PX + PW, y + 5, { size: 10.5, color: pal.muted, align: "right" }); y += 18;
+      Pp("Sea level “" + SEA_NAMES[P.sea] + "”: " + WATER[P.sea] + " parts in 1,024 of the map's " + num(N * N) + " tiles, so " + num(R_.wanted) + " points.", { color: pal.ink });
+      Pp("The water stops at the first height with at least that many points at or under it: " + num(R_.under) + ".");
+      if (P.inside) Pp("Orange: the running total that the generator compares with the wanted number.");
+      info.label = "The raw heights with the lowest " + pct(WATER[P.sea], 1024) + " under water, and a histogram of heights with the sea level marked";
+    } else if (s === S.CAP) {
+      const px_ = (x, y_) => fixedPixel(L.scaled, top, x, y_, true);
+      paint(P.inside ? contours(L.scaled, px_) : px_); blit(ctx, MX, MY, MS);
+      title = "Rescaled: level 1 at the water, just under level " + cap + " at the top"; dashed = true;
+      H("Highest level, by terrain type and map side");
+      const cw = (PW - 78) / 7;
+      SIZES.forEach((sz, c) => T_(ctx, sz >= 1024 ? (sz / 1024) + "k" : String(sz), PX + 78 + (c + 0.5) * cw, y + 7, { size: 10.5, color: c === SIZE_COL ? pal.ink : pal.muted, bold: c === SIZE_COL, align: "center" }));
+      y += 16;
+      ctx.fillStyle = pal.soft; ctx.fillRect(PX + 78 + SIZE_COL * cw, y - 1, cw, 5 * 17 + 1); ctx.fillRect(PX, y + P.terr * 17 - 1, PW, 17);
+      CAP.forEach((row, r) => {
+        T_(ctx, TERR_NAMES[r], PX + 3, y + 8, { size: 11, color: r === P.terr ? pal.ink : pal.muted, bold: r === P.terr });
+        row.forEach((v, c) => T_(ctx, String(v), PX + 78 + (c + 0.5) * cw, y + 8, { size: 11, color: r === P.terr && c === SIZE_COL ? pal.accent : r === P.terr || c === SIZE_COL ? pal.ink : pal.muted, bold: r === P.terr && c === SIZE_COL, align: "center" }));
+        y += 17;
+      });
+      y += 4; Pp("This map is 128 tiles on a side, so “" + TERR_NAMES[P.terr] + "” means a cap of " + cap + ". The heights stay just under the cap, so the highest tiles reach level " + (cap - 1) + ".", { color: pal.ink });
+      H("Profile along the dashed line, in levels");
+      profile(ctx, pal, PX, y, PW, 96, [{ v: rowOf(L.scaled), color: pal.accent, width: 1.6 }], { lo: 0, hi: cap + 0.8, lines: [seaLine, { v: cap, color: pal.muted, label: "cap " + cap, dash: [2, 3] }] }); y += 102;
+      Pp("Now " + pct(share(L.scaled), 1) + " of the points are below level 1, and will be sea." + (P.inside ? " The dark lines on the map are the whole levels." : ""));
+      info.label = "The height map rescaled from sea level to a cap of " + cap + " levels, and the table of caps by terrain type and map size";
+    } else if (s === S.EDGES) {
+      const px_ = (x, y_) => { const c = fixedPixel(L.coast, top, x, y_, true); return P.inside && L.scaled[x + y_ * D] >= FP && L.coast[x + y_ * D] === 0 ? mix(c, hex(pal.hot), 0.6) : c; };
+      paint(px_); blit(ctx, MX, MY, MS);
+      const names = EDGE_NAMES.filter((e, i) => L.borders & (1 << i));
+      title = names.length ? "Water edges: " + names.join(", ") + (P.edges ? "" : " (drawn from the seed)") : "On this seed no edge has to be water";
+      H("The four edges");
+      EDGE_NAMES.forEach((name, e) => {
+        const on = L.borders & (1 << e);
+        T_(ctx, name, PX, y + 13, { size: 11.5, color: pal.ink, bold: true }); T_(ctx, on ? "water" : "open", PX + 50, y + 13, { size: 11.5, color: on ? pal.water : pal.muted });
+        const bx = PX + 96, bw = PW - 96;
+        ctx.fillStyle = pal.card; ctx.fillRect(bx, y, bw, 26); frame(ctx, bx + 0.5, y + 0.5, bw - 1, 25, pal.line);
+        if (on) {
+          let lo = 99, hi = 0; ctx.fillStyle = pal.water; ctx.beginPath(); ctx.moveTo(bx + 2, y + 24);
+          for (let i = 0; i <= N; i++) { const m = Math.min(40, L.band[e][i]); lo = Math.min(lo, m); hi = Math.max(hi, m); ctx.lineTo(bx + 2 + i / N * (bw - 4), y + 24 - m / 40 * 22); }
+          ctx.lineTo(bx + bw - 2, y + 24); ctx.closePath(); ctx.fill();
+          T_(ctx, Math.floor(lo) + " to " + Math.ceil(hi) + " tiles", bx + bw - 5, y + 8, { size: 10.5, color: pal.ink, align: "right", halo: pal.card });
+        }
+        y += 31;
+      });
+      y += 2; Pp("Each strip is the width of the band along one edge: two noises added, one slow and one fast.");
+      Pp("Under water before the cut: " + pct(share(L.scaled), 1) + " of the points. After: " + pct(share(L.coast), 1) + ".", { color: pal.ink });
+      Pp(P.inside ? "Orange: land that the bands removed." : "The sea-level setting counts only the first figure; water edges come on top.");
+      info.label = "The height map with a band of changing width lowered to the sea along " + (names.length ? "the " + names.join(", ") + " edge" + (names.length > 1 ? "s" : "") : "no edge");
+    } else if (s === S.SLOPES) {
+      let lowered = 0; for (let i = 0; i < L.smooth.length; i++) if (L.smooth[i] < L.coast[i]) lowered++;
+      const px_ = (x, y_) => { const c = fixedPixel(L.smooth, top, x, y_, true), d = L.coast[x + y_ * D] - L.smooth[x + y_ * D]; return P.inside && d > 0 ? mix(c, hex(pal.hot), clamp(0.25 + d / 40, 0, 0.85)) : c; };
+      paint(px_); blit(ctx, MX, MY, MS);
+      title = "After the slope limit and the coast softening"; dashed = true;
+      H("Profile along the dashed line");
+      profile(ctx, pal, PX, y, PW, 130, [{ v: rowOf(L.coast), color: pal.muted, width: 1 }, { v: rowOf(L.smooth), color: pal.accent, width: 1.8 }], { lo: 0, hi: cap, lines: [seaLine] }); y += 136;
+      Pp("Grey: before. Blue: after.");
+      Pp("Slope limit on “" + SMOOTH_NAMES[P.smooth] + "”: a point may be at most " + L.dh + "/16 of a level above the lower of two neighbours.", { color: pal.ink });
+      Pp("Coasts: from a water edge inland, the land may rise 4/16 of a level on the first tile, 5/16 on the next, then 6/16 and so on, for 35 tiles.", { color: pal.ink });
+      Pp(num(lowered) + " of " + num(D * D) + " points were lowered." + (P.inside ? " Orange on the map: by how much." : ""));
+      info.label = "The height map after the slope limit and the softened coasts, with a profile before and after; " + num(lowered) + " points were lowered";
+    } else if (s === S.CLIMATE) {
+      const px_ = (x, y_) => { const c = fixedPixel(L.sine, top, x, y_, true), d = L.sine[x + y_ * D] - L.smooth[x + y_ * D]; return !P.inside || !d ? c : d > 0 ? mix(c, [255, 255, 255], clamp(d / 40, 0, 0.7)) : mix(c, [70, 30, 110], clamp(-d / 40, 0, 0.7)); };
+      paint(px_); blit(ctx, MX, MY, MS);
+      title = "After the " + CLIMATES[P.climate] + " curve";
+      H("Height in, height out");
+      const size = 140;
+      curvePlot(ctx, pal, PX, y, size, [0, 1, 2].filter(c => c !== P.climate).map(c => ({ f: f => climateCurve(f, c), color: pal.muted, width: 1 })).concat([{ f: f => climateCurve(f, P.climate), color: pal.accent, width: 2.4 }]));
+      CLIMATES.forEach((name, c) => { const yy = y + 12 + c * 19; seg(ctx, PX + size + 10, yy, PX + size + 30, yy, c === P.climate ? pal.accent : pal.muted, c === P.climate ? 2.4 : 1); T_(ctx, name, PX + size + 36, yy, { size: 11.5, color: c === P.climate ? pal.ink : pal.muted, bold: c === P.climate, max: PW - size - 36 }); });
+      para(ctx, "Left to right: the height before, from the sea to the cap. Bottom to top: the height after.", PX + size + 10, y + 66, PW - size - 10, { size: 11, color: pal.muted });
+      y += size + 6;
+      H("Land by height, before and after");
+      for (const [arr, label] of [[L.smooth, "before"], [L.sine, "after"]]) {
+        const counts = new Array(32).fill(0); for (let i = 0; i < arr.length; i++) if (arr[i] >= FP) counts[Math.min(31, Math.floor((arr[i] - FP) / (top - FP) * 32))]++;
+        bars(ctx, pal, PX, y, PW, 50, counts, i => css(lut(LAND, (i + 0.5) / 32)));
+        T_(ctx, label, PX + PW - 6, y + 10, { size: 11, bold: true, color: pal.ink, align: "right", halo: pal.card }); y += 54;
+      }
+      T_(ctx, "level 1", PX, y + 5, { size: 10.5, color: pal.muted }); T_(ctx, "level " + cap, PX + PW, y + 5, { size: 10.5, color: pal.muted, align: "right" }); y += 16;
+      if (P.inside) Pp("On the map: white where the curve raised the land, purple where it lowered it.");
+      info.label = "The height map after the " + CLIMATES[P.climate] + " curve, the three curves, and histograms of the land's heights before and after";
+    } else if (s === S.VARIETY) {
+      paint((x, y_) => fixedPixel(L.h, top, x, y_, true)); blit(ctx, MX, MY, MS);
+      const cells = L.cells;
+      if (cells && P.inside) {
+        const cs = MS / cells.sx;
+        for (let i = 1; i < cells.sx; i++) { seg(ctx, MX + i * cs, MY, MX + i * cs, MY + MS, pal.halo, 1); seg(ctx, MX, MY + i * cs, MX + MS, MY + i * cs, pal.halo, 1); }
+        if (cells.sx <= 16) for (let cy = 0; cy < cells.sy; cy++) for (let cx = 0; cx < cells.sx; cx++) pill(ctx, String(cells.cells[cx + cy * cells.sx] + 1), MX + (cx + 0.5) * cs, MY + (cy + 0.5) * cs, CURVE_COLOURS[cells.cells[cx + cy * cells.sx]], "#fff", "center", cells.sx > 8 ? 10 : 12);
+        else for (let cy = 0; cy < cells.sy; cy++) for (let cx = 0; cx < cells.sx; cx++) disc(ctx, MX + (cx + 0.5) * cs, MY + (cy + 0.5) * cs, 3, CURVE_COLOURS[cells.cells[cx + cy * cells.sx]], pal.halo, 1);
+      }
+      title = cells ? "Variety “" + VARIETY_NAMES[P.variety] + "”: " + cells.sx + " × " + cells.sy + " cells, four curves" : "Variety is off: this step changes nothing"; dashed = true;
+      H("The four curves");
+      const size = 120;
+      curvePlot(ctx, pal, PX, y, size, [0, 1, 2, 3].map(k => ({ f: f => varietyCurve(k, f), color: CURVE_COLOURS[k], width: 2 })));
+      CURVE_NAMES.forEach((name, k) => { const yy = y + 12 + k * 19; pill(ctx, String(k + 1), PX + size + 10, yy, CURVE_COLOURS[k], "#fff"); T_(ctx, name, PX + size + 34, yy, { size: 11.5, color: pal.ink, max: PW - size - 34 }); });
+      para(ctx, "The names are this page's.", PX + size + 10, y + 86, PW - size - 10, { size: 11, color: pal.muted });
+      y += size + 6;
+      H("Profile along the dashed line");
+      profile(ctx, pal, PX, y, PW, 100, [{ v: rowOf(L.sine), color: pal.muted, width: 1 }, { v: rowOf(L.h), color: pal.accent, width: 1.8 }], { lo: 0, hi: cap, lines: [seaLine] }); y += 106;
+      Pp(cells ? "Grey: before. Blue: after. Each point blends the curve of its own cell with those of the next cells to the right and below." + (P.inside ? " The numbers on the map are each cell's curve." : "") : "Choose a variety setting to see the cells.");
+      info.label = cells ? "The height map after the variety distribution, with a grid of " + cells.sx + " by " + cells.sy + " cells that each use one of four curves" : "The height map, unchanged because variety distribution is off";
+    } else if (s === S.TILES) {
+      paintTiles(B, {}); blit(ctx, MX, MY, MS);
+      if (P.inside) for (let i = 0; i < B.corner.length; i++) if (B.before[i] !== B.corner[i]) { ctx.fillStyle = pal.hot; ctx.fillRect(MX + (i % D) * K - 1.5, MY + ((i / D) | 0) * K - 1.5, 3, 3); }
+      let rocks = 0; for (let t = 0; t < N * N; t++) rocks += B.rock[t];
+      title = "Whole levels: sea, shore, and land up to level " + B.maxLevel; dashed = true;
+      H("Profile along the dashed line");
+      profile(ctx, pal, PX, y, PW, 130, [{ v: rowOf(L.h), color: pal.muted, width: 1 }, { v: i => B.corner[i + ROW * D], color: pal.accent, width: 1.8, stairs: true }], { lo: 0, hi: cap, lines: [{ v: 1, color: pal.line }] }); y += 136;
+      Pp("Grey: the height map. Blue: the corners of the tiles, in whole levels.");
+      Pp(plural(B.lowered, "corner") + " lowered so that no step is more than one level; " + plural(rocks, "tile") + " turned to rocks.", { color: pal.ink });
+      Pp("Sea and shore: " + pct(B.seaTiles, N * N) + " of the tiles. The sea-level setting asked for " + pct(WATER[P.sea], 1024) + (L.borders ? ", and the water edges added to it." : "."), { color: pal.ink });
+      if (P.inside) Pp("Orange dots: the corners that were lowered.");
+      info.label = "The tile map in whole levels, with sea and shore at level 0 and land up to level " + B.maxLevel + "; " + plural(B.lowered, "corner") + " lowered";
+    } else if (s === S.LINES) {
+      paintTiles(B, { zones: true }); blit(ctx, MX, MY, MS);
+      const line = B.snowLine || B.desertLine;
+      if (P.inside && line) for (let t = 0; t < N * N; t++) { const x = t % N, y_ = (t / N) | 0; if (B.th(t) >= line && ((x > 0 && B.th(t - 1) < line) || (y_ > 0 && B.th(t - N) < line) || (x < N - 1 && B.th(t + 1) < line) || (y_ < N - 1 && B.th(t + N) < line))) { ctx.fillStyle = pal.hot; ctx.fillRect(MX + x * K, MY + y_ * K, K, K); } }
+      title = P.climate === 1 ? "Snow from level " + B.snowLine + " up" : P.climate === 2 ? "Desert below level " + B.desertLine + ", rainforest away from it" : "Temperate: no snow line and no desert";
+      H("Land tiles by height");
+      const rh = Math.min(16, Math.floor(250 / cap)); let most = 1, aboveN = 0, belowN = 0;
+      for (let l = 1; l <= cap; l++) { most = Math.max(most, B.histogram[l]); if (line && l >= line) aboveN += B.histogram[l]; else belowN += B.histogram[l]; }
+      for (let l = cap; l >= 1; l--) {
+        const snow = B.snowLine && l >= B.snowLine, sand = B.desertLine && l < B.desertLine, bw = (PW - 84) * B.histogram[l] / most;
+        T_(ctx, String(l), PX + 14, y + rh / 2, { size: Math.min(11, rh), color: pal.muted, align: "right" });
+        ctx.fillStyle = snow ? css(C.snow) : sand ? css(C.desert) : css(lut(LAND, cap > 1 ? (l - 1) / (cap - 1) : 0)); ctx.fillRect(PX + 20, y + 1, Math.max(1, bw), rh - 2); frame(ctx, PX + 20.5, y + 1.5, Math.max(1, bw) - 1, rh - 3, pal.muted, 0.6);
+        T_(ctx, num(B.histogram[l]), PX + PW, y + rh / 2, { size: Math.min(11, rh), color: pal.muted, align: "right" });
+        if (line && l === line) { seg(ctx, PX, y + rh, PX + PW - 40, y + rh, pal.hot, 1.5, [5, 3]); }
+        y += rh;
+      }
+      y += 6;
+      if (P.climate === 1) { Pp("Snow coverage 40%: the snow line is the level that leaves closest to 40% of the land above it, and never below level 2.", { color: pal.ink }); Pp("Level " + B.snowLine + " and up hold " + pct(aboveN, B.land) + " of the " + num(B.land) + " land tiles."); }
+      else if (P.climate === 2) { Pp("Desert coverage 50%: the line is chosen so that about half of the land lies below it, after an estimate of the rainforest that grows in from water and from higher ground.", { color: pal.ink }); Pp("Below level " + B.desertLine + " lie " + pct(belowN, B.land) + " of the land tiles. Desert: " + pct(B.desertTiles, B.land) + ". Rainforest: " + pct(B.forestTiles, B.land) + "."); }
+      else Pp("Temperate and toyland have no line. Choose sub-arctic or sub-tropical to see one.", { color: pal.ink });
+      if (P.inside && line) Pp("Orange on the map: the tiles along the line.");
+      info.label = P.climate === 1 ? "The tile map with snow from level " + B.snowLine + " up, and a chart of land tiles by level" : P.climate === 2 ? "The tile map with desert below level " + B.desertLine + " and rainforest away from the desert, and a chart of land tiles by level" : "The tile map of a temperate climate, which has no snow line or desert line, and a chart of land tiles by level";
+    } else if (s === S.SPRINGS || s === S.RIVERS) {
+      const rivers = s === S.RIVERS, V = rivers ? RV : B; let failing = 0;
+      paintTiles(V, { zones: true }); blit(ctx, MX, MY, MS);
+      if (rivers && P.inside) { ctx.save(); ctx.globalAlpha = 0.4; ctx.fillStyle = pal.hot; for (let t = 0; t < N * N; t++) if (RV.marks[t] && !wet(RV, t)) ctx.fillRect(MX + (t % N) * K, MY + ((t / N) | 0) * K, K, K); ctx.restore(); }
+      if (!rivers) for (let t = 0; t < N * N; t++) {
+        const c = RV.candidates[t]; if (c === 2) failing++;
+        if (c === 1 || (c === 2 && P.inside)) { const X = MX + (t % N) * K, Y = MY + ((t / N) | 0) * K; ctx.fillStyle = c === 1 ? pal.mark : pal.hot; ctx.fillRect(X - 1, Y - 1, K + 2, K + 2); ctx.fillStyle = c === 1 ? "#ffffff" : pal.hot; ctx.fillRect(X, Y, K, K); }
+      }
+      if (rivers) for (const r of RV.rivers) { if (!r.ok) continue; if (P.inside) for (const j of r.joints) { const [X, Y] = mapXY(j); disc(ctx, X, Y, 2.6, pal.mark, pal.halo, 1); } marker(r.spring, String(r.id + 1), pal.mark); }
+      const built = RV.rivers.filter(r => r.ok).length, wells = RV.rivers.length, long = RV.rivers.filter(r => r.long).length;
+      if (!rivers) {
+        title = num(RV.nCand) + " tiles could be a spring";
+        H("A spring must be");
+        for (const b of ["flat and dry,", "with at least four higher tiles among the eight around it,", "with no tile within 16 tiles that is more than two levels higher" + (P.climate === 2 ? "," : "."), ...(P.climate === 2 ? ["and in rainforest."] : [])]) { disc(ctx, PX + 4, y + 8, 2, pal.ink); y = para(ctx, b, PX + 13, y, PW - 13, { size: 11.5, color: pal.ink }) + 3; }
+        y += 4; Pp("White on the map: the " + num(RV.nCand) + " tiles of " + num(N * N) + " that pass." + (P.inside ? " Orange: " + num(failing) + " flat tiles with higher neighbours that are not near a hilltop." : ""));
+        H("How a spring is found");
+        Pp("A random tile is drawn, and the first tile that passes in the 8 × 8 square around it is the spring. If there is none, or its river fails, that was one try.");
+        H("Rivers wanted");
+        Pp(wells ? "Rivers “" + RIVER_NAMES[P.rivers] + "”: " + wells + " on a map of this size. " + plural(long, "river") + " must end more than 64 tiles from the spring, with up to 512 tries; the others more than 16 tiles, with up to 128 tries each." : "Rivers are off.", { color: pal.ink });
+        info.label = "The tile map with the " + num(RV.nCand) + " tiles that could be a spring marked in white, near the hilltops";
+      } else {
+        title = wells ? built + " of " + plural(wells, "river") + " built" : "Rivers are off";
+        H("Rivers");
+        for (const r of RV.rivers) {
+          pill(ctx, String(r.id + 1), PX, y + 8, r.ok ? pal.accent : pal.muted, pal.on);
+          T_(ctx, (r.long ? "Long" : "Short") + " (more than " + r.minLen + " tiles): " + (r.ok ? "built on try " + r.tries : "not built"), PX + 24, y + 8, { size: 11.5, color: pal.ink, bold: true, max: PW - 24 }); y += 16;
+          T_(ctx, r.ok ? num(r.tiles) + " tiles of water · ends in " + r.ends + (r.widened ? " · widened" : "") : "no spring led far enough in " + r.tries + " tries", PX + 24, y + 7, { size: 11, color: pal.muted, max: PW - 24 }); y += 19;
+        }
+        if (!wells) Pp("Choose a rivers setting to see them.");
+        if (RV.filled) Pp(plural(RV.filled, "tile") + " of sea too small to end a river in were filled in.");
+        Pp("A ring marks each spring. A river that reaches the sea grows to two and three tiles wide with the distance from its spring.");
+        if (P.inside) Pp("Orange: every tile the searches of the built rivers covered. Dots: where each stretch ended and the next search began.");
+        info.label = "The tile map with " + built + " of " + plural(wells, "river") + " built from springs near the hilltops down to the sea, a lake or a wetland";
+      }
+    } else if (s === S.SITES || s === S.WHOLE) {
+      paintTiles(W, { zones: true, towns: true }); blit(ctx, MX, MY, MS);
+      const houses = W.towns.reduce((a, T) => a + T.houses, 0), built = RV.rivers.filter(r => r.ok).length;
+      if (s === S.SITES) {
+        if (P.inside) {
+          frame(ctx, MX + 12 * K, MY + 12 * K, MS - 24 * K, MS - 24 * K, pal.halo, 3); frame(ctx, MX + 12 * K, MY + 12 * K, MS - 24 * K, MS - 24 * K, TRY_COLOURS.edge, 1.5, [5, 4]);
+          ctx.save(); ctx.beginPath(); ctx.rect(MX, MY, MS, MS); ctx.clip();
+          for (const T of W.towns) { const [X, Y] = mapXY(T.xy), r = 20 * K; ctx.strokeStyle = TRY_COLOURS.town; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(X - r, Y); ctx.lineTo(X, Y - r); ctx.lineTo(X + r, Y); ctx.lineTo(X, Y + r); ctx.closePath(); ctx.stroke(); }
+          ctx.restore();
+        }
+        for (const tr of W.tries) {
+          const [X, Y] = mapXY(tr.t), colour = P.inside ? TRY_COLOURS[tr.why] : pal.mark;
+          if (tr.why === "") continue;
+          if (tr.why === "moved") { const [X2, Y2] = mapXY(tr.to); seg(ctx, X, Y, X2, Y2, pal.halo, 3.5); seg(ctx, X, Y, X2, Y2, P.inside ? colour : pal.mark, 1.5, [3, 3]); disc(ctx, X, Y, 2.5, P.inside ? colour : pal.mark, pal.halo, 1); continue; }
+          for (const [c, wdt] of [[pal.halo, 4], [colour, 1.8]]) { seg(ctx, X - 4, Y - 4, X + 4, Y + 4, c, wdt); seg(ctx, X - 4, Y + 4, X + 4, Y - 4, c, wdt); }
+        }
+        W.towns.forEach((T, i) => marker(T.xy, String(i + 1) + (T.city ? " city" : ""), pal.mark));
+        title = plural(W.towns.length, "town") + " from " + plural(W.tries.length, "try", "tries");
+        H("What each try gave");
+        for (const [why, words] of TRY_WORDS) {
+          const n = W.tries.filter(tr => tr.why === why).length, colour = P.inside ? TRY_COLOURS[why] : pal.ink;
+          if (why === "") disc(ctx, PX + 7, y + 8, 5, null, pal.ink, 2); else if (why === "moved") { seg(ctx, PX + 1, y + 8, PX + 13, y + 8, colour, 1.5, [3, 3]); } else { seg(ctx, PX + 3, y + 4, PX + 11, y + 12, colour, 1.8); seg(ctx, PX + 3, y + 12, PX + 11, y + 4, colour, 1.8); }
+          T_(ctx, words, PX + 22, y + 8, { size: 11.5, color: n ? pal.ink : pal.muted, max: PW - 50 }); T_(ctx, String(n), PX + PW, y + 8, { size: 11.5, color: n ? pal.ink : pal.muted, bold: true, align: "right" }); y += 18;
+        }
+        y += 4;
+        Pp("Towns “normal”: 6 on a map of this size, plus a random 0 to 7, times the share of land (" + pct(W.landTiles, N * N) + "): " + W.wantedTowns + " wanted, each with up to 20 tries.", { color: pal.ink });
+        Pp("Every fourth town is a city, counted from a random start." + (W.lastTry ? " No town could be made, so one last town got 10,000 tries." : ""));
+        if (P.inside) Pp("Dashed: the 12 tiles along the edge, and 20 tiles around each town, where no site is accepted.");
+        info.label = "The map with " + plural(W.towns.length, "town") + " placed after " + plural(W.tries.length, "try", "tries") + ", the rejected tiles marked with crosses";
+      } else {
+        if (P.inside) { W.towns.forEach((T, i) => marker(T.xy, String(i + 1), pal.mark)); for (const r of RV.rivers) if (r.ok) { const [X, Y] = mapXY(r.spring); disc(ctx, X, Y, 3, "#ffffff", pal.mark, 1.2); } }
+        title = "128 × 128 tiles from the seed “" + P.seed + "”";
+        H("This map");
+        for (const line of ["Terrain “" + TERR_NAMES[P.terr] + "”, " + SMOOTH_NAMES[P.smooth] + ": a cap of " + cap + ", land up to level " + B.maxLevel + ".",
+          "Sea and shore: " + pct(B.seaTiles, N * N) + " of the tiles (setting “" + SEA_NAMES[P.sea] + "”, " + (L.borders ? "water on " + plural(EDGE_NAMES.filter((e, i) => L.borders & (1 << i)).length, "edge") : "no water edge") + ").",
+          P.climate === 1 ? "Sub-arctic: snow from level " + B.snowLine + " up." : P.climate === 2 ? "Sub-tropical: desert below level " + B.desertLine + ", " + pct(B.desertTiles, B.land) + " of the land." : "Temperate: no snow and no desert.",
+          "Variety: " + VARIETY_NAMES[P.variety] + ".",
+          "Rivers: " + built + " of " + RV.rivers.length + " built.",
+          plural(W.towns.length, "town") + " with " + plural(houses, "house") + ", layout “" + LAYOUTS[P.layout] + "”."]) { disc(ctx, PX + 4, y + 8, 2, pal.ink); y = para(ctx, line, PX + 13, y, PW - 13, { size: 11.5, color: pal.ink }) + 4; }
+        y += 4;
+        Pp("Not on this map: rough land, rock patches, industries, lighthouses, transmitters, trees and town names, which the game adds with the same kind of random tries.");
+        if (P.inside) Pp("Rings: the towns. White dots: the springs.");
+        info.label = "The whole map: land up to level " + B.maxLevel + ", " + pct(B.seaTiles, N * N) + " sea and shore, " + plural(built, "river") + " and " + plural(W.towns.length, "town");
+      }
+    } else if (s === S.GROWTH) {
+      const T = W.towns[0];
+      if (!T) { ctx.fillStyle = pal.card; ctx.fillRect(MX, MY, MS, MS); para(ctx, "No town could be made on this map. Try another seed or a lower sea level.", MX + 20, MY + 20, MS - 40, { size: 13, color: pal.ink }); title = "No town"; info.label = "No town could be made on this map"; }
+      else {
+        const k = growCalls(T), V = townAfter(W, T, k), Z = 32, px = MS / Z, x0 = clamp(T.x - 16, 0, N - Z), y0 = clamp(T.y - 16, 0, N - Z), E = k > 0 ? T.log[k - 1] : null;
+        let hs = 0, rs = 0; for (let t = 0; t < N * N; t++) { if (V.house[t] && W.owner[t] === 0) hs++; if (V.road[t] && W.owner[t] === 0) rs++; }
+        drawZoom(ctx, pal, V, x0, y0, Z, px, MX, MY, { town: T, inside: P.inside, entry: (P.inside || k < T.log.length) ? E : null, radii: T.genRadii });
+        title = "Town 1, layout “" + layoutName(T) + "”: after call " + k + " of " + T.log.length; legend = "zones";
+        H("Town 1" + (T.city ? ", a city" : ""));
+        Pp("Budget: " + T.budget + " houses" + (T.city ? " (doubled for a city)" : "") + ", so the growth routine is called " + T.log.length + " times.", { color: pal.ink });
+        Pp("After " + plural(k, "call") + ": " + plural(hs, "house") + " and " + plural(rs, "road tile") + ".", { color: pal.ink });
+        if (E) { const what = E.changes.length ? E.changes.map(c => c.house ? "built a house" : "built or joined a road").join(" and ") : "built nothing"; Pp("Call " + k + (E.walk.length ? " walked over " + plural(E.walk.length, "tile") + " and " + what + "." : " found no road near the centre and " + (E.changes.length ? "laid the first piece." : "could not lay one."))); }
+        else Pp("Nothing yet: only the site, marked with a cross.");
+        Pp("A walk lasts at most 10 steps plus a share of the town's houses, which count the budget while the town is made.");
+        H("On the whole map");
+        const ms = narrow ? 110 : 96; paintTiles(W, { zones: true, towns: true }); blit(ctx, PX, y, ms); frame(ctx, PX + 0.5, y + 0.5, ms - 1, ms - 1, pal.line);
+        frame(ctx, PX + x0 / N * ms, y + y0 / N * ms, Z / N * ms, Z / N * ms, pal.halo, 3); frame(ctx, PX + x0 / N * ms, y + y0 / N * ms, Z / N * ms, Z / N * ms, pal.hot, 1.5);
+        para(ctx, (P.inside || k < T.log.length ? "Orange line: this call's walk, from the dot. Orange frame: what it built. " : "") + (P.inside ? "Dashed circles: the town's zones, sized as if the budget's houses already stood." + (T.layout >= 2 ? " Dotted: the grid lines for roads." : "") : "Houses are coloured by zone, from the edge to the centre."), PX + ms + 10, y, PW - ms - 10, { size: 11, color: pal.muted });
+        y += ms + 6;
+        info.label = "A close view of the first town after " + plural(k, "call") + " of its growth routine: " + plural(hs, "house") + " and " + plural(rs, "road tile") + ", layout " + layoutName(T);
+        info.town = { k, hs, rs };
+      }
+    } else if (s === S.LAYOUTS) {
+      const T0 = W.towns[0];
+      if (!T0) { ctx.fillStyle = pal.card; ctx.fillRect(MX, MY, MS, MS); para(ctx, "No town could be made on this map. Try another seed or a lower sea level.", MX + 20, MY + 20, MS - 40, { size: 13, color: pal.ink }); title = "No town"; info.label = "No town could be made on this map"; }
+      else {
+        const views = memo("v|" + [P.seed, P.smooth, P.sea, P.terr, P.edges, P.climate, P.variety, P.rivers, P.layout].join("|"), () => genLayouts(P.seed, P, W)), Z = 26, px = 7, gap = MS - 2 * Z * px;
+        views.forEach(({ V, T }, i) => {
+          const ox = MX + (i % 2) * (Z * px + gap), oy = MY + (i >> 1) * (Z * px + gap);
+          drawZoom(ctx, pal, V, clamp(T0.x - 13, 0, N - Z), clamp(T0.y - 13, 0, N - Z), Z, px, ox, oy, { town: T, inside: P.inside, radii: T.genRadii });
+          frame(ctx, ox + 0.5, oy + 0.5, Z * px - 1, Z * px - 1, i === T0.layout ? pal.hot : pal.line, i === T0.layout ? 2 : 1);
+          pill(ctx, LAYOUTS[i] + " · " + T.houses + " houses", ox + 5, oy + 12, pal.halo, pal.mark, "left", 11);
+        });
+        title = "Town 1's site under each of the four layouts"; legend = "zones";
+        H("The rules of each layout");
+        for (const [name, text] of [["Original", "a new road needs a gap of one tile to any parallel road. Beside a road, a house 60% of the time, otherwise a branch."], ["Better roads", "the gap is two tiles, walks are half as long, and a tile with houses on three sides is filled."],
+          ["2 × 2 grid", "roads only on every third line from the centre, houses only between them. Walks are a quarter as long."], ["3 × 3 grid", "every fourth line, and tiles with houses on three sides are filled."]]) {
+          y = para(ctx, name + ": " + text, PX, y, PW, { size: 11.5, color: pal.ink }) + 5;
+        }
+        H("“Random” is a hash of the place");
+        const hx = tileHash(T0.x, T0.y);
+        Pp("Town 1 stands at (" + T0.x + ", " + T0.y + "). The hash uses each coordinate divided by 16 and by 64, so it gives " + num(hx) + (hx > 1e9 ? " (a subtraction wrapped around below zero)" : "") + ", and that number mod 4 picks “" + LAYOUTS[hx % 4] + "”: the same on every map, and for every centre in the same block of 16 tiles.");
+        Pp("Framed in orange: the layout this map uses." + (P.inside ? " Dashed circles: the zones. Dotted: the grid lines." : ""));
+        info.label = "Four close views of the first town's site grown under the original, better roads, 2 by 2 grid and 3 by 3 grid layouts: " + views.map(v => v.T.houses + " houses").join(", ");
+      }
+    }
+    // The title above the picture, the dashed row, and the key under it.
+    T_(ctx, title, MX, 20, { size: 13, bold: true, color: pal.ink, max: (narrow ? 384 : MS) });
+    if (dashed) { const Y = MY + (ROW + 0.5) * K; seg(ctx, MX, Y, MX + MS, Y, pal.halo, 3); seg(ctx, MX, Y, MX + MS, Y, pal.mark, 1.2, [6, 4]); }
+    frame(ctx, MX - 0.5, MY - 0.5, MS + 1, MS + 1, pal.line);
+    const ky = MY + MS + 15;
+    if (legend === "zones") { let x = MX; T_(ctx, "Houses by zone:", x, ky, { size: 11, color: pal.muted }); x += 92; ZONE_NAMES.forEach((name, z) => { if (z === 1 || z === 3) return; ctx.fillStyle = ZONE[z]; ctx.fillRect(x, ky - 6, 12, 12); frame(ctx, x + 0.5, ky - 5.5, 11, 11, "rgba(0,0,0,.55)"); x += 16; x += T_(ctx, name, x, ky, { size: 11, color: pal.ink }) + 10; }); }
+    else {
+      const table = legend === "raw" ? RAW : LAND, gx = MX + (legend === "raw" ? 30 : 84), gw = 150;
+      if (legend === "land") { ctx.fillStyle = css(C.sea); ctx.fillRect(MX, ky - 6, 12, 12); T_(ctx, "sea", MX + 16, ky, { size: 11, color: pal.ink }); T_(ctx, "low", gx - 6, ky, { size: 11, color: pal.muted, align: "right" }); } else T_(ctx, "low", MX, ky, { size: 11, color: pal.muted });
+      for (let i = 0; i < gw; i++) { ctx.fillStyle = css(lut(table, i / (gw - 1))); ctx.fillRect(gx + i, ky - 6, 1.5, 12); }
+      T_(ctx, legend === "raw" ? "high" : "high (cap " + cap + ")", gx + gw + 6, ky, { size: 11, color: pal.muted });
+    }
+    return Math.max(y, narrow ? 0 : MY + MS + 26);
+  };
+  canvas.width = narrow ? 408 : 700; canvas.height = narrow ? 1100 : 450;
+  let bottom = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(bottom + 10, 460, 1400)); bottom = run(canvas.getContext("2d")); }
+  return { G, info, ms: performance.now() - t1, bottom };
+}
+// Gallery: the whole map, small.
+function drawMini(canvas, P) {
+  const { W } = generate(P);
+  canvas.width = 160; canvas.height = 160;
+  paintTiles(W, { zones: true, towns: true }); blit(canvas.getContext("2d"), 0, 0, 160);
+  return W;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the map in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(colour, text, round) {
+  const li = el("li"), sw = el("span", null, "sw" + (round ? " round" : ""));
+  sw.style.background = colour; li.append(sw, el("span", text));
+  return li;
+}
+const INSIDE_NOTES = [
+  "The first nine values are written beside their points, in levels.",
+  "The picture shows this pass's offsets alone, before they are added to the passes before.",
+  "The histogram gets the running total that the generator compares with the wanted number of points.",
+  "Dark lines on the map mark the whole levels.",
+  "Orange marks the land that the bands along the water edges removed.",
+  "Orange marks the points that the slope limit and the coasts lowered, darker for more.",
+  "White marks land that the curve raised, purple land that it lowered.",
+  "The grid of cells is drawn on the map, each with the number of its curve.",
+  "Orange dots mark the tile corners that were lowered to keep every step to one level.",
+  "Orange marks the tiles along the snow line or the desert line.",
+  "Orange marks flat tiles with higher neighbours that fail the hilltop test.",
+  "Orange marks every tile that the searches of the built rivers covered, and dots mark where each stretch ended.",
+  "The crosses are coloured by the reason a try failed, and the dashed lines show where no site is accepted.",
+  "The picture shows the walk of the current call, the zones as dashed circles, and the grid lines of a grid layout.",
+  "The four views get the zones as dashed circles and the grid lines of the grid layouts.",
+  "Rings mark the towns and white dots the springs.",
+];
+function renderSide(R_) {
+  const box_ = $("side"), s = state.step, W = R_.G.W, L = W.L, B = W.rv.base, pal = palette();
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), land = "linear-gradient(90deg, #3f8f4f, #7db860, #d6cf7a, #b08a5a, #8f7868)";
+  if (s <= S.OCTAVES) { lg.append(chip("linear-gradient(90deg, #1f3f7a, #ece8d8, #7a3f1f)", "Low to high"), chip(pal.card, "Lattice point", true)); }
+  else if (s <= S.VARIETY) { lg.append(chip(css(C.sea), "Under water"), chip(land, "Land, low to high")); }
+  else if (s === S.GROWTH || s === S.LAYOUTS) { lg.append(chip(css(C.road), "Road")); ZONE_NAMES.forEach((name, z) => lg.append(chip(ZONE[z], "House: " + name))); lg.append(chip(css(C.river), "River"), chip(css(C.sea), "Sea")); }
+  else {
+    lg.append(chip(css(C.sea), "Sea"), chip(css(C.shore), "Shore"), chip(land, "Land, low to high"), chip(css(C.rock), "Rocks"));
+    if (s >= S.LINES && state.climate === 1) lg.append(chip(css(C.snow), "Snow"));
+    if (s >= S.LINES && state.climate === 2) lg.append(chip(css(C.desert), "Desert"), chip(css(C.forest), "Rainforest"));
+    if (s === S.SPRINGS) lg.append(chip("#ffffff", "Could be a spring"));
+    if (s >= S.RIVERS) lg.append(chip(css(C.river), "River or lake"), chip(css(C.marsh), "Wetland pool"), chip(css(C.rough), "Wetland ground"));
+    if (s >= S.SITES) lg.append(chip(css(C.road), "Road"), chip(ZONE[2], "House"));
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This map"));
+  p("Seed “" + state.seed + "”: 128 × 128 tiles, “" + TERR_NAMES[state.terr] + "” and “" + SMOOTH_NAMES[state.smooth] + "”, " + CLIMATES[state.climate] + ", sea level “" + SEA_NAMES[state.sea] + "”, variety “" + VARIETY_NAMES[state.variety] + "”.");
+  p("Height cap " + L.cap + ", land up to level " + B.maxLevel + "; " + pct(B.seaTiles, N * N) + " sea and shore; " + W.rv.rivers.filter(r => r.ok).length + " of " + plural(W.rv.rivers.length, "river") + " built; " + plural(W.towns.length, "town") + " with " + plural(W.towns.reduce((a, T) => a + T.houses, 0), "house") + ".");
+  p("Plain colours seen from above: nothing here is drawn as the game draws it.");
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(INSIDE_NOTES[s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce maps)
+// ---------------------------------------------------------------------------
+const RANGES = { pass: [2, 7], smooth: [0, 3], sea: [0, 3], terr: [0, 4], climate: [0, 2], variety: [0, 5], rivers: [0, 3], layout: [0, 4], grow: [0, 100] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) state[k] = Math.round(numq(k, RANGES[k][0], RANGES[k][1]));
+  state.edges = flag("edges");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in RANGES) q.set(k, state[k]);
+  q.set("edges", state.edges ? 1 : 0); q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Nine random values on this map; value noise, though the generator is called Perlin.",
+  "New points average their neighbours, then every point gets a smaller random offset.",
+  "The water rises through the histogram until enough points are under it.",
+  "A table gives the highest level: small maps get lower mountains.",
+  "A second noise sets how wide the band of sea is along each water edge.",
+  "Two sweeps cap the rise per tile, and coasts climb slowly from the edge.",
+  "Sub-arctic lifts land for snow; sub-tropical presses it down for desert.",
+  "A coarse grid picks one of four curves for each part of the map.",
+  "No corner may be more than one level above its lower neighbours.",
+  "The line is the level that leaves the wanted share of land above or below it.",
+  "Flat, dry, with higher tiles around, and nothing much higher within 16 tiles.",
+  "A search finds lower flat ground; a path with random costs lays the river.",
+  "Up to 20 random tiles per town, each tested for edge, neighbours and room.",
+  "Each call walks the town's roads and adds one road piece or one house.",
+  "The same site and the same random numbers under each layout's rules.",
+  "Noise, a histogram, tables and curves, then rivers and towns by random tries.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "smooth"], ["pass", "smooth"], ["sea", "inside"], ["terr", "inside"], ["edges", "inside"], ["smooth", "inside"], ["climate", "inside"], ["variety", "inside"],
+  ["terr", "inside"], ["climate", "inside"], ["seed", "inside"], ["rivers", "inside"], ["seed", "inside"], ["grow", "layout"], ["seed", "inside"], ["seed", "climate"]];
+const CREDIT = ["OpenTTD 15.3", "source code"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text and the numbers under the picture on the left, the legend and the inside on the right, the settings below
+  const left = mk_("div"), right = mk_("div"), wide = mk_("div", "cwide");
+  left.append(explain, document.querySelector(".meta"));
+  right.append($("side"));
+  wide.append(mk_("h4", "", "Settings"), controls);        // eleven settings: across the whole width, in columns
+  more.append(left, right, wide);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {                    // one map per tick, so the page stays responsive
+  const box_ = $("gallery");
+  box_.textContent = "";
+  let i = 1;
+  const one = () => {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+    if (++i <= 12) galleryTimer = setTimeout(one, 0);
+  };
+  one();
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 560;
+const OUT = { pass: v => v + " of 7", smooth: v => SMOOTH_NAMES[v], sea: v => SEA_NAMES[v] + " · " + pct(WATER[v], 1024), terr: v => TERR_NAMES[v] + " · " + CAP[v][SIZE_COL], climate: v => CLIMATES[v],
+  variety: v => VARIETY_NAMES[v], rivers: v => RIVER_NAMES[v], layout: v => LAYOUTS[v], grow: v => v + "%" };
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const R_ = draw(view, state, { narrow: state.narrow }), W = R_.G.W, B = W.rv.base;
+  renderSide(R_);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", R_.info.label + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  for (const k in RANGES) { $(k).value = state[k]; $(k + "Out").textContent = OUT[k](state[k]); }
+  if (W.towns[0]) $("growOut").textContent = growCalls(W.towns[0]) + " of " + W.towns[0].log.length;
+  $("edges").checked = state.edges; $("inside").checked = state.inside;
+  $("budget").textContent = "land up to level " + B.maxLevel + " · " + pct(B.seaTiles, N * N) + " sea and shore · " + W.rv.rivers.filter(r => r.ok).length + " of " + plural(W.rv.rivers.length, "river") + " · " + plural(W.towns.length, "town");
+  $("summary").textContent = "generated in " + (R_.G.ms < 10 ? R_.G.ms.toFixed(1) : Math.round(R_.G.ms)) + " ms · drawn in " + (R_.ms < 10 ? R_.ms.toFixed(1) : Math.round(R_.ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["anchor", "beacon", "bridge", "canal", "depot", "ferry", "harbour", "junction", "meadow", "orchard", "quarry", "ridge", "signal", "tunnel", "viaduct", "wharf"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("edges").addEventListener("change", e => { state.edges = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

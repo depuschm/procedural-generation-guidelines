@@ -30,6 +30,14 @@ A simulation-based generator starts from a rough state, such as a heightmap made
 
 **Thermal erosion and tectonics.** Thermal erosion moves material from a cell to its lower neighbours wherever the slope is steeper than the talus angle, which leaves slopes at exactly that angle and almost no flat ground. Olsen turned the rule around: his fast erosion moves material only where the slope is gentle, which gives flat areas separated by steep slopes, and erodes a 512 × 512 map in under 2 seconds ([Olsen](https://web.mit.edu/cesium/Public/terrain.pdf)). At the scale of mountain ranges, Cordonnier et al. let a painted uplift map raise the crust while the stream power equation erodes it along the paths that water takes, so ridges, valleys and river networks form together ([Cordonnier et al.](https://www.cs.purdue.edu/homes/bbenes/papers/Cordonier16CGF.pdf)).
 
+Veloren runs the same equation over its whole map before play, and solves it from the coast upstream so that long time steps stay stable ([Veloren 0.18.0, sim/erosion.rs](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/world/src/sim/erosion.rs)):
+
+<div class="demo" data-demo="veloren-erosion" data-step="7" data-steps="3-9" markdown>
+
+[Interactive demo: rivers that carve the land, as in Veloren, steps 3 to 9](../demos/veloren-erosion.html#step=7&steps=3-9)
+
+</div>
+
 **Climate, wind and rain.** Mapgen4 blows one wind across the whole map. It sorts the regions along the wind direction and visits them in that order; each region takes moisture from its upwind neighbours and gains some from evaporation, but can hold no more than one minus its elevation, so what a mountain forces out falls as rain on its windward side and leaves a rain shadow behind it. River flow follows the rainfall, so rain on a mountain can feed a river that crosses a desert. Patel considered a fluid simulation of the wind and chose the straight-line version, which is fast but leaves artifacts, such as moisture slipping through a mountain pass into a desert ([Patel, Mapgen4: rainfall](https://simblob.blogspot.com/2018/09/mapgen4-rainfall.html)). Dwarf Fortress adjusts rainfall for rain shadows and orographic precipitation only after the elevations are final, then resets temperatures from elevation, rainfall and the cooling of forests ([Adams, Q&A (2019)](https://www.gamedeveloper.com/design/q-a-dissecting-the-development-of-i-dwarf-fortress-i-with-creator-tarn-adams), [Dwarf Fortress](../examples/dwarf-fortress/README.md)). Red Blob Games sketches the physical idea behind both: rising air cools and can hold less water, and what it can't hold falls as rain ([Red Blob Games, Climate](https://www.redblobgames.com/maps/terrain-from-noise/#climate)).
 
 <div class="demo" data-demo="rainfall-and-rivers" data-step="5" data-steps="2-5" markdown>
