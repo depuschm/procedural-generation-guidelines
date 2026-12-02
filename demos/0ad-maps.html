@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A map from placers, painters and constraints: how a 0 A.D. random map script works, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: nowrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"], select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  input:disabled { opacity: .55; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 3.2em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"], .ckey select { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; min-height: 30px; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #triesLabel, .ckey #retryLabel, .ckey #playersLabel { min-width: 230px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A map from placers, painters and constraints: how a 0 A.D. random map script works, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    0 A.D. (Wildfire Games) is a free, open-source real-time strategy game. Each of its random maps is a JavaScript program that builds a new map when a game starts.
+    The program is short, because a shared library does the work: <em>placers</em> make shapes, <em>painters</em> fill them, <em>constraints</em> say where they may go,
+    and every random choice comes from one seeded generator. This page follows the script of the Mainland map,
+    <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/mainland.js">mainland.js</a> of Release 28, on a small map of 192 × 192 tiles,
+    with three biomes of its own and plain shapes for everything. Click through the steps, change the seed, the number of players or their placement.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A round random map of 192 by 192 tiles"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (a whole number up to 4,294,967,295 is used as it is; any other text is turned into one)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="playersLabel"><span class="lx">Players: mines and food are scaled to this number</span><span class="ls">Players</span> <output id="playersOut"></output>
+      <input type="range" id="players" min="2" max="6" step="1">
+    </label>
+    <label id="patternLabel"><span class="lx">Player placement, one of the five patterns of the game setup</span><span class="ls">Placement</span>
+      <select id="pattern">
+        <option value="circle">Circle</option>
+        <option value="river">River (two lines)</option>
+        <option value="lines">Grouped lines</option>
+        <option value="stronghold">Stronghold</option>
+        <option value="random">Random group</option>
+      </select>
+    </label>
+    <label id="biomeLabel"><span class="lx">Biome (three small biomes of this page's own)</span><span class="ls">Biome</span>
+      <select id="biome">
+        <option value="meadow">Meadow</option>
+        <option value="dryland">Dry plain</option>
+        <option value="moor">Cold moor</option>
+      </select>
+    </label>
+    <label id="triesLabel"><span class="lx">Tries of the hills shown, one random centre at a time (step 7)</span><span class="ls">Tries shown</span> <output id="triesOut"></output>
+      <input type="range" id="tries" min="0" max="1" step="1">
+    </label>
+    <label id="retryLabel"><span class="lx">Retry factor of the hills: failed tries allowed for each hill asked for (the library's default is 10)</span><span class="ls">Retry factor</span> <output id="retryOut"></output>
+      <input type="range" id="retry" min="0" max="20" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the generator's state, the rays and circles of the placers, distances, keep-out zones, failed tries, tile classes)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Fair by construction and by rules, not by symmetry.</strong> Nothing on this map is mirrored. Every player gets the same base at the same distances, placed by the same function;
+    hills, forests and animals keep a set distance from every base; mines keep further away and apart from each other; and the amounts of metal, stone and food grow with the number of players.
+    Between those rules the map is random, which is why two bases never look alike. The last step counts what lies near each base, so you can see how far that goes.
+    The repository's page on <a href="../examples/0-ad/">0 A.D.</a> has the whole game, with the other kinds of map and what the developers have said about fairness,
+    and the pages on <a href="../general/taxonomy/#generate-and-test">generate and test</a> and <a href="../general/randomness/#techniques">seeds and randomness</a> have the rules.
+  </div>
+
+  <h2 data-full-only>The same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve finished maps with the same players, placement and biome. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/mainland.js" target="_blank" rel="noopener">0 A.D.'s mainland.js and its rmgen library</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="0ad-maps.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from Release 28 of 0 A.D. (tag <code>v0.28.0</code>; Wildfire Games; developer's source code):
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/mainland.js">mainland.js</a> for the order of the script and its numbers;
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/source/graphics/MapGenerator.cpp">MapGenerator.cpp</a> for the frozen settings and the seeded replacement of <code>Math.random</code>;
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/RandomMap.js">RandomMap.js</a> for the round map, its border and random positions;
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/library.js">library.js</a> for <code>createAreas</code>, <code>createObjectGroups</code> and the retry factor;
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/placer/centered/ClumpPlacer.js">ClumpPlacer.js</a> and
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/placer/centered/ChainPlacer.js">ChainPlacer.js</a> for the two shapes;
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/painter/LayeredPainter.js">LayeredPainter.js</a>,
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/painter/SmoothElevationPainter.js">SmoothElevationPainter.js</a> and
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/Terrain.js">Terrain.js</a> for the painters;
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/Constraint.js">Constraint.js</a>,
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/TileClass.js">TileClass.js</a>,
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/Object.js">Object.js</a> and
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/Group.js">Group.js</a> for constraints and groups of objects;
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen-common/player.js">player.js</a> for the placements and the bases;
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen-common/gaia_terrain.js">gaia_terrain.js</a> and
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen-common/gaia_entities.js">gaia_entities.js</a> for bumps, hills, patches, forests, balanced mines and food; and
+      <a href="https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmbiome/generic/temperate.json">temperate.json</a> for the shape of a biome file.
+      The generator is rand48 of the <a href="https://www.boost.org/doc/libs/1_83_0/doc/html/boost/random/rand48.html">Boost library</a>.
+      The repository's page <a href="../examples/0-ad/">0 A.D.</a> describes the whole game's generation, with its sources and the evidence for each step.
+      Nothing is copied from the game: this is a new implementation that follows the method the code describes, with biomes, colours and shapes of the page's own. 0 A.D.'s code is under the GPL 2.0 licence.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the seed.</strong> The game's seed is a whole number from 0 to 4,294,967,295. A seed of that form is used as it is; any other text is hashed to such a number by this page.
+      The page uses rand48's formula and one stream for the whole script, as the game does, but it doesn't make the game's maps: the biomes and starting units are its own, and parts of the script are left out, so the stream is consumed differently.
+      <strong>The map.</strong> One size only, Small (192 tiles), with two teams split in halves; the game has seven sizes and any teams. Heights are kept per tile, not per tile corner, with the painter's blend and smoothing done on tiles.
+      <strong>Biomes.</strong> The three biomes, their colours, animals and tree counts are this page's own; only their form follows the game's files (roles for textures and objects, tree counts with a share for forests, and a function that varies the biome, here a choice between two sets of ground colours and two pairs of forest trees).
+      <strong>Players.</strong> All five placements follow the code. For the river and the random group the code tries every order of the positions to keep allies close; so does the page, in an order of its own. If the random group gives up, after 500 new starts, the page falls back to a circle, as the <code>rmgen2</code> library does; Mainland's script has no fallback.
+      Starting units are three rows of the page's own (5, 4 and 1), and walls are left out.
+      <strong>Hills or mountains.</strong> Mainland tosses a coin between flat hills and cone-shaped mountains. The page tosses the coin and shows the result with "Show the inside", but makes hills either way.
+      <strong>The retry factor</strong> slider changes the hills only; every other call keeps the number in the code (10 for areas, 100 and 50 for mines, and exactly as many tries as groups for food and single trees).
+      <strong>Order.</strong> The script makes the dirt and grass patches before the mines; the page generates them in that order but shows them at the last step, with the single trees.
+      <strong>Left out:</strong> decorative props, nomad starts, treasures, the environment (sun, water, fog), the progress numbers the script yields, and the conversion of the finished map to 16-bit heights.
+      <strong>Small points of the code that the page keeps:</strong> placers test tiles against the square grid, not the round map, so shapes can run under the border; a group redraws its random size on every pass of its loop, so "5 to 7" animals are more often 5 than 7;
+      the first circle of a chain can be a single tile, because a circle of radius 1 covers only its centre; and a tile painted with a plain texture keeps its tree.
+      <strong>This page's own additions:</strong> the tape of the first random numbers and the count per part of the script, the measured shares of trees at the edge and inside a forest, and the count of what lies within 45 tiles of each base at the last step.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact map.
+      See also the sibling demos, <a href="freeciv-islands.html">Fair islands and scored starts</a>, where fairness comes from scoring and copying instead,
+      <a href="factorio-ores.html">Ore patches from spot noise</a> and <a href="sampling-and-voronoi.html">Points, cells and a map graph</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// The game replaces Math.random in the script's sandbox with rand48 seeded from the settings, and so does this page.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+const TAU = Math.PI * 2;
+// The game's seed is a whole number from 0 to 2^32 - 1; any other text is hashed to one.
+const seedNumber = text => (/^\d{1,10}$/.test(text) && Number(text) <= 4294967295 ? Number(text) : hashString(text));
+// rand48: x <- (25214903917 x + 11) mod 2^48, starting from seed * 2^16 + 0x330E; a draw is the top 31 bits.
+// The 48 bits are kept as two halves of 24 bits, so that every product stays exact in a double.
+function makeRand48(seed) {
+  let hi = seed >>> 8, lo = ((seed & 255) << 16) | 0x330E;
+  const R = { n: 0, first: [] };
+  R.f = () => {                         // what the script sees as Math.random(): 0 up to 1
+    const p = lo * 0xECE66D + 0xB, carry = Math.floor(p / 16777216);
+    hi = (hi * 0xECE66D + lo * 0x5DE + carry) % 16777216;
+    lo = p % 16777216;
+    const out = hi * 128 + (lo >>> 17);
+    if (R.n < 48) R.first.push([hi, lo, out / 2147483648]);
+    R.n++;
+    return out / 2147483648;
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The map: Small, 192 x 192 tiles, round. A number "by map size" runs from its value at 128 tiles to its value at 512.
+// ---------------------------------------------------------------------------
+const SIZE = 192, NN = SIZE * SIZE, CEN = SIZE / 2, EDGE = 3;
+const sc = (a, b) => a + (b - a) * (SIZE - 128) / (512 - 128);
+const TEX = { main: 0, floor1: 1, floor2: 2, cliff: 3, hill: 4, road: 5, roadWild: 6, tier1: 7, tier2: 8, tier3: 9, tier4: 10 };
+const ST = { SEED: 0, BIOME: 1, PLAYERS: 2, BASES: 3, PLACER: 4, PAINTER: 5, RULES: 6, FORESTS: 7, MINES: 8, FOOD: 9, MAP: 10 };
+// Three small biomes of this page's own, in the form of the game's biome files: roles, not names, and counts.
+// "grounds" and "pairs" are what the biome's own function chooses between.
+const BIOMES = {
+  meadow: { title: "Meadow",
+    grounds: [{ main: "#8fb35a", tiers: ["#a4b565", "#b3a86c", "#a48d5a", "#79aa4c"] }, { main: "#9ab562", tiers: ["#adb56c", "#b9a770", "#a98f5e", "#86b054"] }],
+    floor1: "#6c8c44", floor2: "#5e8340", cliff: "#857f70", hill: "#aaa78c", road: "#cdb98f", roadWild: "#bcae84",
+    pairs: [["#2c6a2e", "#3d7c38"], ["#356f26", "#4a8433"]], pines: ["#1e5744", "#2b6650"], fruitTree: "#4f9a2e",
+    animal1: "deer", animal2: "sheep", trees: { min: 1000, max: 3000, forest: 0.7 } },
+  dryland: { title: "Dry plain",
+    grounds: [{ main: "#d8c489", tiers: ["#d1b878", "#c6a86a", "#b6935a", "#c7bf78"] }, { main: "#dcc893", tiers: ["#d4bd80", "#c9ad72", "#b99861", "#cbc481"] }],
+    floor1: "#b6a464", floor2: "#a8995b", cliff: "#9c7c5c", hill: "#c4a77c", road: "#e8dab2", roadWild: "#dccb9c",
+    pairs: [["#667a36", "#7a8a44"], ["#5c7a3e", "#72904c"]], pines: ["#586a30", "#74803e"], fruitTree: "#4c8a48",
+    animal1: "gazelle", animal2: "goat", trees: { min: 400, max: 1500, forest: 0.5 } },
+  moor: { title: "Cold moor",
+    grounds: [{ main: "#a8b59f", tiers: ["#b4bdad", "#c4cbc1", "#d9ddd7", "#95a88a"] }, { main: "#a2b3a4", tiers: ["#b0bcb1", "#c2cbc6", "#d8dedb", "#90a691"] }],
+    floor1: "#7e927d", floor2: "#718a77", cliff: "#72757b", hill: "#9b9ea2", road: "#beb8a7", roadWild: "#b0ad9e",
+    pairs: [["#2e5c4f", "#3a6a58"], ["#2a5a44", "#3c6c50"]], pines: ["#234a45", "#2d594b"], fruitTree: "#56805c",
+    animal1: "elk", animal2: "hare", trees: { min: 800, max: 2500, forest: 0.8 } },
+};
+const PATTERNS = { circle: "Circle", river: "River", lines: "Grouped lines", stronghold: "Stronghold", random: "Random group" };
+// Starting units of this page's own: rows of 5, 4 and 1 around the centre building.
+const START_ROWS = [5, 4, 1];
+
+// A tile class is a grid with one bit per tile. Beside the bits, this page keeps for every tile the squared distance
+// to the nearest member (up to "cap" tiles away), so that "no member within r tiles" is one comparison.
+function tileClass(cap) {
+  const has = new Uint8Array(NN), d2 = new Uint16Array(NN).fill(65535);
+  return { has, d2, cap, count: 0,
+    add(x, y) {
+      if (x < 0 || y < 0 || x >= SIZE || y >= SIZE || has[y * SIZE + x]) return;
+      has[y * SIZE + x] = 1; this.count++;
+      const x0 = Math.max(0, x - cap), x1 = Math.min(SIZE - 1, x + cap), y0 = Math.max(0, y - cap), y1 = Math.min(SIZE - 1, y + cap);
+      for (let yy = y0; yy <= y1; yy++) {
+        const dy2 = (yy - y) * (yy - y);
+        for (let xx = x0, k = yy * SIZE + x0; xx <= x1; xx++, k++) { const d = dy2 + (xx - x) * (xx - x); if (d < d2[k]) d2[k] = d; }
+      }
+    } };
+}
+// avoid(class, distance, class, distance, ...): allowed where no tile of a class lies within its distance.
+function avoid(...list) {
+  const rules = [];
+  for (let i = 0; i < list.length; i += 2) rules.push([list[i].d2, list[i + 1] * list[i + 1]]);
+  return (x, y) => { const k = y * SIZE + x; for (const [d2, r2] of rules) if (d2[k] <= r2) return false; return true; };
+}
+const anywhere = () => true;
+const WORK = new Int32Array(NN), IN_AREA = new Uint8Array(NN), SEEN = new Uint8Array(NN), DIST = new Uint16Array(NN);
+
+function generate(P) {
+  const t0 = performance.now();
+  const seedInt = seedNumber(P.seed), R = makeRand48(seedInt), n = P.players, B = BIOMES[P.biome];
+  const rf = (a, b) => a + R.f() * (b - a), ri = (a, b) => Math.floor(a + R.f() * (b + 1 - a)), ang = () => rf(0, TAU);
+  const pick = list => list[Math.floor(list.length * R.f())];
+  const tex = new Uint8Array(NN), texStage = new Uint8Array(NN), tree = new Uint8Array(NN), treeStage = new Uint8Array(NN);
+  const height = new Float32Array(NN).fill(3), hStage = new Uint8Array(NN), band = new Uint8Array(NN);
+  const ents = [], spans = [];
+  let stage = ST.BIOME;
+  const mark = (label, part) => spans.push({ label, part, at: R.n });
+  const cls = { player: tileClass(23), hill: tileClass(15), forest: tileClass(18), dirt: tileClass(5), rock: tileClass(30), metal: tileClass(30), food: tileClass(20), base: tileClass(4) };
+  // Round map: a position is valid when its rounded distance from the centre is inside the disc; the outer 3 tiles can't be entered.
+  const passable = (px, py) => Math.round(Math.hypot(px - CEN, py - CEN)) < CEN - EDGE - 1;
+  const randomCoordinate = pass => {      // uniform on the disc: the radius is the square root of a uniform number
+    const r = (CEN - (pass ? EDGE : 0)) * Math.sqrt(rf(0, 1)), a = ang();
+    return [CEN + Math.floor(r * Math.cos(a)), CEN + Math.floor(-r * Math.sin(a))];
+  };
+
+  // ---- The biome: data, plus the two choices of its own function ----
+  mark("biome", "Biome and players");
+  const groundNo = Math.floor(2 * R.f()), pairNo = Math.floor(2 * R.f()), ground = B.grounds[groundNo];
+  const colors = {
+    tex: [ground.main, B.floor1, B.floor2, B.cliff, B.hill, B.road, B.roadWild, ...ground.tiers],
+    tree: [null, B.pairs[pairNo][0], B.pairs[pairNo][1], B.fruitTree, B.pines[0], B.pines[1]],
+  };
+
+  // ---- Terrains and painters ----
+  // A terrain is a texture, a texture that carries a tree, or a list from which one is drawn for every tile.
+  const place = (t, k) => {
+    while (Array.isArray(t)) t = pick(t);
+    if (typeof t === "object") {
+      const x = k % SIZE, y = (k - x) / SIZE;
+      if (passable(x, y)) { tree[k] = t.tree; treeStage[k] = stage; ang(); }     // the tree replaces the tile's tree and gets a random angle
+      t = t.tex;
+    }
+    tex[k] = t; texStage[k] = stage;        // a plain texture leaves a tree standing
+  };
+  // Breadth-first from the tiles just outside an area: every tile of the area in visiting order, DIST = 1 on its border.
+  const fromBorder = points => {
+    for (const k of points) IN_AREA[k] = 1;
+    const queue = [], order = [];
+    const each = (k, f) => { const x = k % SIZE, y = (k - x) / SIZE; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < SIZE && ny < SIZE) f(ny * SIZE + nx); } };
+    for (const k of points) each(k, j => { if (!IN_AREA[j] && !SEEN[j]) { SEEN[j] = 1; DIST[j] = 0; queue.push(j); } });
+    for (let q = 0; q < queue.length; q++) {
+      const k = queue[q], d = DIST[k];
+      if (IN_AREA[k]) order.push(k);
+      each(k, j => { if (IN_AREA[j] && !SEEN[j]) { SEEN[j] = 1; DIST[j] = d + 1; queue.push(j); } });
+    }
+    for (const k of queue) SEEN[k] = 0;
+    for (const k of points) IN_AREA[k] = 0;
+    return order;
+  };
+  // Layered painter: terrains from the border inwards, each as wide as its width; the last one fills the rest.
+  const paintLayered = (points, terrains, widths) => {
+    for (const k of fromBorder(points)) {
+      const d = DIST[k];
+      band[k] = Math.min(255, d);
+      let i = 0, w = 0;
+      for (; i < widths.length; i++) { w += widths[i]; if (w >= d) break; }
+      place(terrains[i], k);
+    }
+  };
+  // Smooth elevation painter, on tiles: full change from "blend" tiles inside the border, less nearer to it, then averaged with the neighbours.
+  const paintElevation = (points, set, elevation, blend) => {
+    const next = new Map();
+    for (const k of fromBorder(points)) {
+      const d = DIST[k], a = d <= blend ? (d - 1) / blend : 1;
+      next.set(k, (set ? (1 - a) * height[k] : height[k]) + a * elevation);
+      R.f();                                // the painter draws a number for its optional roughness, even when that is 0
+    }
+    const out = [];
+    for (const [k, h] of next) {
+      const x = k % SIZE, y = (k - x) / SIZE; let sum = 0, cnt = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < SIZE && ny < SIZE) { const j = ny * SIZE + nx; sum += next.has(j) ? next.get(j) : height[j]; cnt++; } }
+      out.push([k, (h + sum / cnt) / 2]);
+    }
+    for (const [k, h] of out) { height[k] = h; hStage[k] = stage; }
+  };
+  const paintClass = (points, tc) => { for (const k of points) tc.add(k % SIZE, (k / SIZE) | 0); };
+
+  // ---- Placers ----
+  // Chain placer: circles of random size, each centred on a random tile of the edge of the shape so far.
+  const chain = (cx, cy, minR, maxR, circles, failFraction, allows, trace) => {
+    if (cx < 0 || cy < 0 || cx >= SIZE || cy >= SIZE || !allows(cx, cy)) return null;
+    const points = [], edges = [cy * SIZE + cx], ci = trace ? [] : null, rings = trace ? [] : null;
+    let failed = 0, count = 0;
+    minR = Math.min(maxR, Math.max(minR, 1));
+    for (let i = 0; i < circles; i++) {
+      const at = pick(edges), px = at % SIZE, py = (at - px) / SIZE, r = ri(minR, maxR), r2 = r * r;
+      const x0 = Math.max(0, px - r), x1 = Math.min(SIZE - 1, px + r), y0 = Math.max(0, py - r), y1 = Math.min(SIZE - 1, py + r);
+      if (rings) rings.push([px, py, r]);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        if ((x - px) * (x - px) + (y - py) * (y - py) >= r2) continue;
+        count++;
+        if (!allows(x, y)) { failed++; continue; }
+        const k = y * SIZE + x, st = WORK[k];           // 0: outside, 1: inside, 2 and more: on the edge, at edges[st - 2]
+        if (st === 0) { points.push(k); if (ci) ci.push(i); WORK[k] = 1; }
+        else if (st >= 2) { edges.splice(st - 2, 1); WORK[k] = 1; for (let e = st - 2; e < edges.length; e++) WORK[edges[e]]--; }
+      }
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const k = y * SIZE + x;
+        if (WORK[k] !== 1) continue;
+        if ((x > 0 && !WORK[k - 1]) || (y > 0 && !WORK[k - SIZE]) || (x < SIZE - 1 && !WORK[k + 1]) || (y < SIZE - 1 && !WORK[k + SIZE])) { edges.push(k); WORK[k] = edges.length + 1; }
+      }
+    }
+    for (const k of points) WORK[k] = 0;
+    return { ok: !(failed > count * failFraction), points, failed, count, ci, rings, cx, cy };
+  };
+  // Clump placer: a rough circle. Rays leave the centre; the length of each follows a smooth curve through random control points.
+  const clump = (cx, cy, size, coherence, smoothness, failFraction, allows) => {
+    if (cx < 0 || cy < 0 || cx >= SIZE || cy >= SIZE || !allows(cx, cy)) return null;
+    const radius = Math.sqrt(size / Math.PI), perim = 4 * radius * TAU, steps = Math.ceil(perim);
+    let ctrl = 1 + Math.floor(1 / Math.max(smoothness, 1 / steps));
+    if (ctrl > radius * TAU) ctrl = Math.floor(radius * TAU) + 1;
+    const vals = [], noise = [], lens = [], points = [], span = perim / ctrl;
+    for (let i = 0; i < ctrl; i++) vals.push(rf(0, 2));
+    for (let i = 0; i < steps; i++) {       // a cardinal spline (tension 1) through the control values, around the loop
+      const c = Math.min(ctrl - 1, Math.max(0, Math.ceil(i / span) - 1)), t = (i - c * span) / span;
+      const p0 = vals[(c + ctrl - 1) % ctrl], p1 = vals[c], p2 = vals[(c + 1) % ctrl], p3 = vals[(c + 2) % ctrl];
+      noise.push((((p3 - p2 + p1 - p0) * t + (2 * p0 - 2 * p1 + p2 - p3)) * t + (p2 - p0)) * t + p1);
+    }
+    let failed = 0, count = 0;
+    for (let s = 0; s < steps; s++) {
+      const a = TAU * s / perim, ux = -Math.sin(a), uy = Math.cos(a), len = Math.ceil(radius * (1 + (1 - coherence) * noise[s]));
+      lens.push(len); count += len;
+      let px = cx, py = cy;
+      for (let j = 0; j < len; j++, px += ux, py += uy) {
+        const x = Math.floor(px), y = Math.floor(py);
+        if (x >= 0 && y >= 0 && x < SIZE && y < SIZE && allows(x, y)) { const k = y * SIZE + x; if (!WORK[k]) { WORK[k] = 1; points.push(k); } }
+        else failed++;
+      }
+    }
+    for (const k of points) WORK[k] = 0;
+    return { ok: !(failed > count * failFraction), points, failed, count, cx, cy, radius, perim, steps, ctrl, vals, noise, lens, size, coherence, smoothness };
+  };
+  // createAreas: random centres until enough areas are placed, or until more than amount x retry tries have failed.
+  const areas = (make, amount, retry) => {
+    const got = []; let bad = 0;
+    while (got.length < amount && bad <= amount * retry) { const [x, y] = randomCoordinate(false), a = make(x, y); if (a) got.push(a); else bad++; }
+    return { got, bad, tries: got.length + bad };
+  };
+
+  // ---- Objects and groups ----
+  // An object puts its entities at random distances and angles around a centre; all its entities share about 30 retries.
+  const objPlace = (o, cx, cy, others, allows) => {
+    const out = []; let retries = 0;
+    for (let i = 0; i < ri(o.min, o.max); i++) for (;;) {      // the size is drawn again on every pass, as in the code
+      const d = rf(o.minD, o.maxD), a = ang(), x = cx + 0.5 + d * Math.cos(a), y = cy + 0.5 + d * Math.sin(a);
+      const far = e => (e.x - x) * (e.x - x) + (e.y - y) * (e.y - y) >= 1;
+      if (passable(x, y) && (!others || (out.every(far) && others.every(far))) && allows(Math.floor(x), Math.floor(y))) { out.push({ kind: o.kind, x, y }); rf(0, TAU); break; }
+      if (retries++ > 30) return null;
+    }
+    return out;
+  };
+  // A group places all its objects or none, and marks the tiles of its entities with a tile class.
+  const group = (objects, avoidSelf, tc, cx, cy, allows, owner) => {
+    let all = []; const others = avoidSelf ? [] : null;
+    for (const o of objects) { const got = objPlace(o, cx, cy, others, allows); if (!got) return null; all = all.concat(got); if (others) others.push(...got); }
+    for (const e of all) { ents.push({ kind: e.kind, x: e.x, y: e.y, owner: owner || 0, stage }); if (tc) tc.add(Math.floor(e.x), Math.floor(e.y)); }
+    return all;
+  };
+  // createObjectGroups: the same loop as createAreas. In its older form every try counts, so there are exactly "amount" tries.
+  const groups = (objects, tc, allows, amount, retry, everyTryCounts, fails) => {
+    let got = 0, bad = 0, tries = 0;
+    while ((everyTryCounts ? tries : got) < amount && (everyTryCounts || bad <= amount * retry)) {
+      const [x, y] = randomCoordinate(true); tries++;
+      if (group(objects, true, tc, x, y, allows)) got++; else { bad++; if (fails && fails.length < 400) fails.push([x, y]); }
+    }
+    return { asked: amount, got, bad, tries };
+  };
+
+  // ---- Players: one of the five placements of the game setup ----
+  stage = ST.PLAYERS;
+  mark("placement", "Biome and players");
+  const ids = Array.from({ length: n }, (_, i) => i + 1), teamOf = id => (id <= Math.ceil(n / 2) ? 0 : 1);
+  const teams = [ids.filter(id => teamOf(id) === 0), ids.filter(id => teamOf(id) === 1)];
+  const shuffle = list => { const out = [list[0]]; for (let i = 1; i < list.length; i++) { const j = ri(0, i); out[i] = out[j]; out[j] = list[i]; } return out; };
+  // Give the positions to the players so that allies are close: every order is tried, and the shortest total wins.
+  const groupByArea = (list, spots) => {
+    const who = shuffle(list).sort((a, b) => teamOf(a) - teamOf(b)), pts = shuffle(spots);
+    let best = Infinity, bestOrder = null, orders = 0;
+    const score = order => { let total = 0, run = 0, size = 0; for (let i = 1; i < who.length; i++) { size++; if (teamOf(who[i - 1]) === teamOf(who[i])) run += Math.hypot(order[i][0] - order[i - 1][0], order[i][1] - order[i - 1][1]); else { total += run / size; run = 0; size = 0; } } return size ? total + run / size : total; };
+    const permute = (head, rest) => { if (!rest.length) { orders++; const sc_ = score(head); if (sc_ < best) { best = sc_; bestOrder = head; } return; } rest.forEach((p, i) => permute(head.concat([p]), rest.filter((_, j) => j !== i))); };
+    permute([], pts);
+    return { order: who, pos: bestOrder, orders };
+  };
+  const start = ang(), D = 0.35 * SIZE, GD = 0.1 * SIZE, guide = { pattern: P.pattern, start, D };
+  let order = ids, pos = [];
+  const circle = () => { order = ids; pos = ids.map((_, i) => { const a = start + TAU * i / n; return [Math.round(CEN + D * Math.cos(a)), Math.round(CEN + D * Math.sin(a))]; }); };
+  if (P.pattern === "river") {
+    const spots = ids.map((_, i) => {
+      const even = i % 2 === 0, nEven = n % 2 === 0, add = nEven || even ? (i + 1) % 2 : 0, div = nEven ? 0 : even ? 1 : -1;
+      const x = D * (i % 2) + (SIZE - D) / 2 - CEN, y = SIZE * (((i - 1 + add) / 2 + 1) / ((n + div) / 2 + 1)) - CEN;
+      return [Math.round(CEN + x * Math.cos(start) + y * Math.sin(start)), Math.round(CEN - x * Math.sin(start) + y * Math.cos(start))];
+    });
+    const g = groupByArea(ids, spots); order = g.order; pos = g.pos; guide.orders = g.orders;
+  } else if (P.pattern === "lines") {
+    const across = 2 * n / teams.length, reach = SIZE * (across === 2 ? 0.45 : 0.66 - 0.01 * across), gap = GD * (3 - 0.225 * across);
+    order = []; guide.rays = [];
+    teams.forEach((team, i) => {
+      const first = D + team.length * gap > reach ? reach - team.length * gap : D, a = start + (i + 1) * TAU / teams.length;
+      guide.rays.push(a);
+      team.forEach((id, p) => { order.push(id); pos.push([Math.round(CEN + (first + p * gap) * Math.cos(a)), Math.round(CEN + (first + p * gap) * Math.sin(a))]); });
+    });
+  } else if (P.pattern === "stronghold") {
+    const gap = GD * 1.4, radii = teams.map(team => (team.length === 1 ? 0 : gap / 2 / Math.sin(Math.PI / team.length)));
+    const between = (D * TAU - 2 * radii.reduce((a, b) => a + b, 0)) / radii.length;
+    order = []; guide.holds = [];
+    let a = start;
+    teams.forEach((team, i) => {
+      a += (between + radii[(i + radii.length - 1) % radii.length] + radii[i]) / D;
+      const tx = CEN + D * 0.8 * Math.cos(a), ty = CEN + D * 0.8 * Math.sin(a);
+      guide.holds.push([tx, ty, radii[i]]);
+      team.forEach((id, p) => { const b = start + (p + 1) * TAU / team.length; order.push(id); pos.push([Math.round(tx + radii[i] * Math.cos(b)), Math.round(ty + radii[i] * Math.sin(b))]); });
+    });
+  } else if (P.pattern === "random") {
+    // Random points, a quarter of the map apart and away from the edge. After 500 rejected points, start again;
+    // every 25 new starts, the distance shrinks a little; after 500 new starts, give up.
+    let min2 = (0.25 * SIZE) * (0.25 * SIZE), spots = [], attempts = 0, resets = 0, failed = false;
+    const reach = CEN - 0.08 * SIZE; guide.rejected = []; guide.reach = reach;
+    for (let i = 0; i < n; i++) {
+      const k = Math.floor(NN * R.f()), x = k % SIZE, y = (k - x) / SIZE;
+      if (spots.some(s => (s[0] - x) * (s[0] - x) + (s[1] - y) * (s[1] - y) < min2) || (x - CEN) * (x - CEN) + (y - CEN) * (y - CEN) > reach * reach) {
+        if (!resets && guide.rejected.length < 300) guide.rejected.push([x, y]);
+        i--;
+        if (++attempts > 500) { spots = []; i = -1; attempts = 0; resets++; if (resets % 25 === 0) min2 *= 0.95; if (resets === 500) { failed = true; break; } }
+        continue;
+      }
+      spots[i] = [x, y];
+    }
+    guide.resets = resets; guide.minDist = Math.sqrt(min2); guide.failed = failed;
+    if (failed) circle(); else { const g = groupByArea(ids, spots); order = g.order; pos = g.pos; guide.orders = g.orders; }
+  } else circle();
+  const players = order.map((id, i) => ({ id, team: teamOf(id), x: pos[i][0], y: pos[i][1], tries: {} }));
+
+  // ---- Bases: the same for every player, by the same function; only the angles are random ----
+  stage = ST.BASES;
+  const ORIENT = -Math.PI / 4, baseAllows = avoid(cls.base, 4);
+  for (const pl of players) {
+    const bx = pl.x, by = pl.y, part = "Bases";
+    ents.push({ kind: "cc", x: bx + 0.5, y: by + 0.5, owner: pl.id, stage });
+    START_ROWS.forEach((count, j0) => {       // rows of units around the centre, all turned by the same angle
+      const a = ORIENT - Math.PI * (1 - (j0 + 1) / 2);
+      for (let u = 0; u < count; u++) { const s = 2 * (-u + (count - 1) / 2); ents.push({ kind: "unit", x: bx + 0.5 + 6 * Math.cos(a) + s * Math.cos(a), y: by + 0.5 + 6 * Math.sin(a) - s * Math.sin(a), owner: pl.id, stage }); }
+    });
+    for (let y = by - 5; y <= by + 5; y++) for (let x = bx - 5; x <= bx + 5; x++) if ((x - bx) * (x - bx) + (y - by) * (y - by) <= 25) cls.player.add(x, y);
+    mark("base " + pl.id + ": road patch", part);
+    pl.patch = clump(bx, by, Math.floor(Math.PI * (sc(15, 25) / 3) ** 2), 0.6, 0.3, Infinity, anywhere);
+    paintLayered(pl.patch.points, [TEX.roadWild, TEX.road], [1]);
+    mark("base " + pl.id + ": trees", part);
+    for (let t = 1; t <= 30; t++) {
+      const d = rf(11, 13), a = ang();
+      pl.tries.trees = t;
+      if (group([{ kind: "tree", min: 5, max: 5, minD: 0, maxD: 5 }], false, cls.base, Math.round(bx + d * Math.sin(a)), Math.round(by + d * Math.cos(a)), baseAllows)) break;
+    }
+    mark("base " + pl.id + ": mines", part);
+    const between = rf(Math.PI / 6, Math.PI / 3);
+    for (let t = 1; t <= 75; t++) {
+      const a0 = ang(), spots = [0, 1].map(i => { const a = a0 + between * (i + 0.5); return [Math.round(bx + 12 * Math.sin(a)), Math.round(by + 12 * Math.cos(a))]; });
+      pl.tries.mines = t;
+      if (!spots.every(([x, y]) => passable(x, y) && baseAllows(x, y))) continue;
+      spots.forEach(([x, y], i) => group([{ kind: i ? "stoneL" : "metalL", min: 1, max: 1, minD: 0, maxD: 0 }], true, cls.base, x, y, anywhere));
+      pl.between = between;
+      break;
+    }
+    mark("base " + pl.id + ": berries", part);
+    for (let t = 1; t <= 30; t++) {
+      const a = ang();
+      pl.tries.berries = t;
+      if (group([{ kind: "bush", min: 5, max: 5, minD: 1, maxD: 3 }], true, cls.base, Math.round(bx + 12 * Math.sin(a)), Math.round(by + 12 * Math.cos(a)), baseAllows)) break;
+    }
+    mark("base " + pl.id + ": animals", part);
+    pl.tries.animals = 0;
+    for (let g = 0; g < 2; g++) for (let t = 1; t <= 30; t++) {
+      const a = ang();
+      pl.tries.animals++;
+      if (group([{ kind: "chicken", min: 5, max: 5, minD: 0, maxD: 2 }], true, cls.base, Math.round(bx + 9 * Math.sin(a)), Math.round(by + 9 * Math.cos(a)), baseAllows)) break;
+    }
+  }
+
+  // ---- Bumps, then hills (or mountains, on a coin toss: this page makes hills either way) ----
+  stage = ST.RULES;
+  mark("bumps", "Bumps");
+  const bumpAllows = avoid(cls.player, 20);
+  const bumps = areas((x, y) => { const s = chain(x, y, 1, Math.floor(sc(4, 6)), Math.floor(sc(2, 5)), 0, bumpAllows); if (!s || !s.ok) return null; paintElevation(s.points, false, 2, 2); return s; }, sc(100, 200), 10);
+  mark("hills", "Hills");
+  const coin = R.f() < 0.5, hills = [], hillTries = [], hillAllows = avoid(cls.player, 20, cls.hill, 15), hillAmount = sc(3, 15);
+  const hillRun = areas((x, y) => {
+    const s = chain(x, y, 1, Math.floor(sc(4, 6)), Math.floor(sc(16, 40)), 0.5, hillAllows, true);
+    hillTries.push({ x, y, ok: !!(s && s.ok), why: !s ? "centre" : s.ok ? "" : "shape", failed: s ? s.failed : 0, count: s ? s.count : 0, points: s && !s.ok ? s.points : null, before: hills.length });
+    if (!s || !s.ok) return null;
+    paintLayered(s.points, [TEX.cliff, TEX.cliff, TEX.hill], [1, 2]);
+    s.dist = s.points.map(k => band[k]);
+    s.before = s.points.map(k => height[k]);
+    paintElevation(s.points, true, 18, 2);
+    paintClass(s.points, cls.hill);
+    hills.push(s);
+    return s;
+  }, hillAmount, P.retry);
+
+  // ---- Forests: the biome's budget of trees sets how many circles each forest is made of ----
+  stage = ST.FORESTS;
+  mark("forests", "Forests");
+  const treeTotal = sc(B.trees.min, B.trees.max), forestTrees = treeTotal * B.trees.forest, singleTrees = treeTotal * (1 - B.trees.forest);
+  const forestCount = sc(8, 36), forestCircles = forestTrees / forestCount, forests = [], forestFails = [];
+  const forestAllows = avoid(cls.player, 20, cls.forest, 18, cls.hill, 0);
+  const mix1 = [{ tex: TEX.floor2, tree: 1 }, { tex: TEX.floor2, tree: 2 }, TEX.floor2], mix2 = [{ tex: TEX.floor1, tree: 4 }, { tex: TEX.floor1, tree: 5 }, TEX.floor1];
+  const kinds = [{ border: [TEX.floor2, TEX.main, mix1], inside: [TEX.floor2, mix1] }, { border: [TEX.floor1, TEX.main, mix2], inside: [TEX.floor1, mix2] }];
+  const forestRuns = kinds.map((kind, v) => areas((x, y) => {
+    const s = chain(x, y, 1, Math.floor(sc(3, 5)), forestCircles, 0.5, forestAllows, forests.length < 1);
+    if (!s || !s.ok) { if (forestFails.length < 400) forestFails.push([x, y, s ? 1 : 0]); return null; }
+    paintLayered(s.points, [kind.border, kind.inside], [2]);
+    paintClass(s.points, cls.forest);
+    s.kind = v; s.stat = [0, 0, 0, 0];      // tiles and trees of the edge band, tiles and trees inside (where trees can stand)
+    for (const k of s.points) { if (!passable(k % SIZE, (k / SIZE) | 0)) continue; const inner = band[k] > 2 ? 2 : 0; s.stat[inner]++; if (tree[k] && treeStage[k] === stage) s.stat[inner + 1]++; }
+    forests.push(s);
+    return s;
+  }, forestCount, 10));
+
+  // ---- Patches of dirt and grass (made here, as in the script, but shown at the last step) ----
+  stage = ST.MAP;
+  mark("ground patches", "Ground patches");
+  const patchAllows = avoid(cls.forest, 0, cls.hill, 0, cls.dirt, 5, cls.player, 12), patchCount = sc(15, 45), patchR = Math.floor(sc(3, 5));
+  let patches = 0;
+  const T7 = TEX.tier1, layers = [[TEX.main, T7], [T7, T7 + 1], [T7 + 1, T7 + 2]];
+  for (const size of [sc(3, 6), sc(5, 10), sc(8, 21)])
+    patches += areas((x, y) => { const s = chain(x, y, 1, patchR, size, 0.5, patchAllows); if (!s || !s.ok) return null; paintLayered(s.points, layers, [1, 1]); paintClass(s.points, cls.dirt); return s; }, patchCount, 10).got.length;
+  for (const size of [sc(2, 4), sc(3, 7), sc(5, 15)])
+    patches += areas((x, y) => { const s = chain(x, y, 1, patchR, size, 0.5, patchAllows); if (!s || !s.ok) return null; for (const k of s.points) place(TEX.tier4, k); paintClass(s.points, cls.dirt); return s; }, patchCount, 10).got.length;
+
+  // ---- Balanced mines: the number of large mines grows with the number of players ----
+  stage = ST.MINES;
+  const fromBases = sc(20, 35), bigApart = sc(25, 50), smallApart = sc(18, 35);
+  const balanced = (name, tc, extra, want) => {
+    const counts = want.map(c => Math.round(c * rf(0.95, 1.05)));
+    const L = name + "L", S = name + "S", base = [cls.forest, 1, cls.player, fromBases, cls.hill, 1, ...extra];
+    return { want, counts, runs: [
+      groups([{ kind: L, min: 1, max: 1, minD: 0, maxD: 1 }], tc, avoid(tc, bigApart, ...base), counts[0], 100),
+      groups([{ kind: S, min: 2, max: 3, minD: 0, maxD: 2 }], tc, avoid(tc, smallApart, ...base), counts[1], 50),
+      groups([{ kind: S, min: 1, max: 2, minD: 0, maxD: 2 }], tc, avoid(tc, 5, ...base), counts[2], 50)] };
+  };
+  mark("metal mines", "Mines");
+  const metal = balanced("metal", cls.metal, [], [Math.max(sc(1, 9), n * 1.8 - 0.8), sc(4, 12), sc(1, 8)]);
+  mark("stone mines", "Mines");
+  const stone = balanced("stone", cls.rock, [cls.metal, 10], [Math.max(sc(1, 9), n * 1.25), sc(1, 8), sc(1, 8)]);
+
+  // ---- Food: three groups per player of each kind, with exactly that many tries ----
+  stage = ST.FOOD;
+  mark("food", "Food");
+  const foodFails = [], foodBase = [cls.forest, 0, cls.player, 20, cls.hill, 1, cls.metal, 4, cls.rock, 4];
+  const food = [
+    groups([{ kind: "animal1", min: 5, max: 7, minD: 0, maxD: 4 }], cls.food, avoid(...foodBase, cls.food, 20), 3 * n, 50, true, foodFails),
+    groups([{ kind: "animal2", min: 2, max: 3, minD: 0, maxD: 2 }], cls.food, avoid(...foodBase, cls.food, 20), 3 * n, 50, true, foodFails),
+    groups([{ kind: "bush", min: 5, max: 7, minD: 0, maxD: 4 }], cls.food, avoid(...foodBase, cls.food, 10), 3 * n, 50, true, foodFails)];
+
+  // ---- Single trees, away from forests and from each other ----
+  stage = ST.MAP;
+  mark("single trees", "Single trees");
+  const singleAllows = avoid(cls.forest, 8, cls.hill, 1, cls.player, 12, cls.metal, 6, cls.rock, 6, cls.food, 1);
+  const singles = { asked: 0, got: 0 };
+  for (const kind of ["tree1", "tree2", "tree4", "tree3"]) { const run = groups([{ kind, min: 1, max: 1, minD: 0, maxD: 3 }], cls.forest, singleAllows, Math.floor(singleTrees / 4), 5, true); singles.asked += run.asked; singles.got += run.got; }
+  mark("end", "");
+
+  // ---- Numbers for the panels ----
+  const parts = [];
+  for (let i = 0; i + 1 < spans.length; i++) { const s = spans[i], used = spans[i + 1].at - s.at; s.used = used; const p = parts.find(q => q.name === s.part); if (p) p.used += used; else parts.push({ name: s.part, used }); }
+  let forestTiles = 0, treeTiles = 0;
+  const edge = [0, 0, 0, 0];
+  for (const f of forests) { forestTiles += f.points.length; for (let i = 0; i < 4; i++) edge[i] += f.stat[i]; }
+  for (let k = 0; k < NN; k++) if (tree[k]) treeTiles++;
+  // This page's own count: what lies within 45 tiles of each base, the base's own resources left out.
+  for (const pl of players) {
+    const near = (x, y) => (x - pl.x) * (x - pl.x) + (y - pl.y) * (y - pl.y) <= 45 * 45;
+    pl.near = { trees: 0, metal: 0, stone: 0, food: 0 };
+    for (let k = 0; k < NN; k++) if (tree[k] && near(k % SIZE, (k / SIZE) | 0)) pl.near.trees++;
+    for (const e of ents) {
+      if (e.stage <= ST.BASES || !near(e.x, e.y)) continue;
+      if (e.kind.startsWith("tree")) pl.near.trees++;
+      else if (e.kind.startsWith("metal")) pl.near.metal++;
+      else if (e.kind.startsWith("stone")) pl.near.stone++;
+      else pl.near.food++;
+    }
+  }
+  return { P, seedInt, n, biome: B, groundNo, pairNo, colors, tex, texStage, tree, treeStage, height, hStage, band, ents, cls, players, guide, teams,
+    bumps, coin, hills, hillTries, hillRun, hillAmount, forests, forestRuns, forestFails, forestCount, forestCircles, treeTotal, forestTrees, singleTrees, forestTiles, treeTiles, edge,
+    patches, metal, stone, fromBases, bigApart, smallApart, food, foodFails, singles, spans, parts, draws: R.n, first: R.first, ms: performance.now() - t0, fresh: true };
+}
+const MEMO = new Map();
+function genMap(P) {
+  const key = [P.seed, P.players, P.pattern, P.biome, P.retry].join("\u0001");
+  let G = MEMO.get(key);
+  if (G) { G.fresh = false; return G; }
+  if (MEMO.size > 30) MEMO.clear();
+  G = generate(P); MEMO.set(key, G);
+  return G;
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Seed", "A sandbox with a seeded Math.random",
+    "A random map is a script, run in a sandbox of its own when the game starts. Before it runs, the engine freezes the settings and replaces Math.random with a generator seeded from them, so every random choice of the script and its library comes from one stream. The same settings give the same map on every player's computer, and nothing else is sent."],
+  ["Biome", "A biome kept as data",
+    "The script never names a texture, a tree or an animal. It asks for roles, such as the main ground or the first forest tree, and a biome file fills them in, together with the number of trees for each map size. A biome may add a small function that varies it; here it chooses between two sets of ground colours and two pairs of forest trees."],
+  ["Players", "Players in a regular pattern",
+    "The players come first, in the pattern chosen in the game setup: equal angles on a circle, two lines, one line per team, a stronghold per team, or random points that keep a quarter of the map apart. The patterns are plain geometry from a random starting angle; only the random group needs retries."],
+  ["Bases", "The same base for every player",
+    "One function builds every base: the centre building and rows of units turned by the same angle, a patch of road, then 5 trees, a metal and a stone mine, berries and two groups of chickens, each at a fixed distance. Only the angles are random, and each resource keeps 4 tiles from the others. So the bases are equal by construction, without being mirror images."],
+  ["Placer", "A placer makes a shape",
+    "Everything else on the map is an area or a group of objects. A placer turns a centre into a set of tiles. The clump placer makes a rough circle whose radius follows a smooth random curve; the chain placer joins circles of random size, each centred on the edge of the shape so far. A placer knows nothing about what the shape is for."],
+  ["Painter", "A painter fills it",
+    "Painters change the tiles of an area: a texture chosen by the distance from the border, a height that is blended in over a few tiles, or a bit in a tile class. A hill is one shape with all three. A forest is the same kind of shape painted with other textures, so a new feature is a new combination, not new code."],
+  ["Rules", "Constraints, and generate and test",
+    "Constraints say where a shape may go: a hill keeps 20 tiles from every base and 15 from other hills. The library picks a random centre, lets the placer try, and drops the shape if too many of its tiles break the rules. It stops when enough hills are placed, or when the failed tries pass the number asked for times the retry factor."],
+  ["Forests", "Forests as clumps, thinner at the edge",
+    "The biome gives a budget of trees for the map's size, and a share of it goes to forests. Each forest is a chain of circles, as many as its share of the budget, painted with a random mix: floor, open ground and trees in a band of two tiles at the edge, floor and trees inside. So the budget sets the size of the forests, not an exact number of trees."],
+  ["Mines", "Mines scaled to the number of players",
+    "Mines are groups of objects placed the same way as areas. First come large metal mines, far apart: the larger of a number for the map's size and 1.8 per player minus 0.8. Then come groups of two or three small mines, also apart, and a few groups almost anywhere. Stone follows with fewer mines, and all keep away from the bases."],
+  ["Food", "Food per player, with one try each",
+    "Animals and berries are asked for per player: three herds of each animal and three groups of bushes for each. These calls make exactly as many tries as the number they ask for, and a try that lands in a forest, near a base or near other food isn't repeated. So fewer groups may appear than were asked for."],
+  ["Map", "The finished map",
+    "Patches of dirt and grass vary the ground, and single trees fill the gaps, away from forests and from each other. The script returns the map: a texture for every tile, heights and a list of objects. Fairness came from the same base for everyone and from rules about distance, not from symmetry, so the land around the bases still differs."],
+];
+const DEFAULTS = { seed: "candle", step: 1, players: 4, pattern: "circle", biome: "meadow", retry: 10, tries: 999, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#d5d0c2", card: "#fffdf7", edge: "#1f2328",
+    ok: "#2f8f4e", warn: "#c0392b", accent: "#2b6cb0", on: "#ffffff", soft: "rgba(43,108,176,.14)", zone: [192, 57, 43, 84], area: "rgba(43,108,176,.55)",
+    metal: "#e0a526", stone: "#e4e4e0", bush: "#c2378a", chicken: "#f6e27a", animal1: "#8a5226", animal2: "#fbf7ea",
+    players: ["#2f6fd6", "#d23c3c", "#8e44ad", "#e67e22", "#0f9d9d", "#e64980"],
+    spans: ["#2b6cb0", "#b9772a", "#2f8f4e", "#8e44ad", "#0f9d9d", "#c0392b", "#676e79"],
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", card: "#22252d", edge: "#0d1117",
+    ok: "#62c487", warn: "#f0766c", accent: "#6fa8f0", on: "#0d1117", soft: "rgba(111,168,240,.16)", zone: [240, 118, 108, 92], area: "rgba(111,168,240,.6)",
+    metal: "#f0bd3e", stone: "#e8e8e4", bush: "#e85fae", chicken: "#f6e27a", animal1: "#a8693a", animal2: "#fbf7ea",
+    players: ["#5a93f0", "#ee6060", "#b07be0", "#f2994a", "#35c2c2", "#f06fa0"],
+    spans: ["#6fa8f0", "#e0a85a", "#62c487", "#b794f4", "#4fd1c5", "#f0766c", "#a2a9b3"],
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const tone = (c, to, t) => [0, 1, 2].map(i => Math.round(c[i] + (to[i] - c[i]) * t));
+const css = c => "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+const pack = c => ((255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
+const fmt = x => Math.round(x).toLocaleString("en-US");
+const one = x => (Math.round(x * 10) / 10).toString();
+const pct = x => Math.round(x * 100) + "%";
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold, o.mono); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width, dash) {
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, fill, stroke, width) {
+  ctx.save(); ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.stroke(); }
+  ctx.restore();
+}
+function arrow(ctx, x1, y1, x2, y2, colour, width) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 7;
+  seg(ctx, x1, y1, x2 - 3 * Math.cos(a), y2 - 3 * Math.sin(a), colour, width || 2);
+  poly(ctx, [[x2, y2], [x2 - h * Math.cos(a - 0.5), y2 - h * Math.sin(a - 0.5)], [x2 - h * Math.cos(a + 0.5), y2 - h * Math.sin(a + 0.5)]], colour);
+}
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T_(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+function cross(ctx, x, y, r, colour, width) { seg(ctx, x - r, y - r, x + r, y + r, colour, width || 1.5); seg(ctx, x - r, y + r, x + r, y - r, colour, width || 1.5); }
+// A text column for the panel beside (or under) the picture.
+function flow(ctx, pal, x, y, w) {
+  const F = {
+    x, y, w,
+    h(text) { F.y += F.y > y ? 7 : 0; T_(ctx, text.toUpperCase(), x, F.y + 7, { size: 10.5, bold: true, color: pal.muted, max: w }); F.y += 18; },
+    p(text, o) { F.y = para(ctx, text, x, F.y, w, { size: 11.5, color: pal.ink, ...(o || {}) }) + 4; },
+    kv(label, value, colour) {
+      setFont(ctx, 11.5, true);
+      const vw = Math.min(ctx.measureText(String(value)).width, w * 0.62);
+      T_(ctx, label, x, F.y + 7, { size: 11.5, color: pal.muted, max: w - vw - 8 });
+      T_(ctx, String(value), x + w, F.y + 7, { size: 11.5, bold: true, color: colour || pal.ink, align: "right", max: w * 0.62 }); F.y += 16;
+    },
+    gap(n) { F.y += n; },
+  };
+  return F;
+}
+
+// The marks of the objects, in plain shapes. "u" scales them: 1 on the whole map, more in a close view.
+function drawEnt(ctx, pal, G, e, x, y, u) {
+  const k = e.kind, hex = r => [0, 1, 2, 3, 4, 5].map(i => [x + r * Math.cos(i * Math.PI / 3), y + r * Math.sin(i * Math.PI / 3)]);
+  if (k === "cc") { ctx.fillStyle = pal.players[e.owner - 1]; ctx.fillRect(x - 4.5 * u, y - 4.5 * u, 9 * u, 9 * u); frame(ctx, x - 4.5 * u, y - 4.5 * u, 9 * u, 9 * u, pal.edge, 1); }
+  else if (k === "unit") disc(ctx, x, y, 1.2 * u, pal.players[e.owner - 1], pal.edge, 0.5);
+  else if (k.startsWith("tree")) disc(ctx, x, y, 1.35 * u, G.colors.tree[+k.slice(4) || 1]);
+  else if (k === "metalL") poly(ctx, hex(4.4 * u), pal.metal, pal.edge, 1);
+  else if (k === "metalS") poly(ctx, hex(2.7 * u), pal.metal, pal.edge, 0.8);
+  else if (k === "stoneL") poly(ctx, [[x, y - 4.8 * u], [x + 4.8 * u, y], [x, y + 4.8 * u], [x - 4.8 * u, y]], pal.stone, pal.edge, 1);
+  else if (k === "stoneS") poly(ctx, [[x, y - 3 * u], [x + 3 * u, y], [x, y + 3 * u], [x - 3 * u, y]], pal.stone, pal.edge, 0.8);
+  else if (k === "bush") disc(ctx, x, y, 1.5 * u, pal.bush, pal.edge, 0.4);
+  else if (k === "chicken") disc(ctx, x, y, 1.15 * u, pal.chicken, pal.edge, 0.5);
+  else if (k === "animal1") disc(ctx, x, y, 1.7 * u, pal.animal1, pal.animal2, 0.6);
+  else if (k === "animal2") disc(ctx, x, y, 1.5 * u, pal.animal2, pal.edge, 0.6);
+}
+// The colour of a tile as the map stood after a step: its texture if it was painted by then, lighter where the ground was raised.
+function tileColours(G, dark) {
+  const key = dark ? "tcD" : "tcL";
+  if (!G[key]) G[key] = { tex: G.colors.tex.map(h => (dark ? tone(rgb(h), [0, 0, 0], 0.2) : rgb(h))), tree: G.colors.tree.map(h => h && (dark ? tone(rgb(h), [0, 0, 0], 0.12) : rgb(h))) };
+  return G[key];
+}
+function tileRGB(G, k, upto, dark, hidden) {
+  const C = tileColours(G, dark), id = G.texStage[k] <= upto && !(hidden && hidden[k]) ? G.tex[k] : TEX.main;
+  let c = C.tex[id];
+  if (id !== TEX.cliff && id !== TEX.hill && G.hStage[k] && G.hStage[k] <= upto && G.height[k] > 3 && G.tex[k] !== TEX.cliff && G.tex[k] !== TEX.hill) c = tone(c, [255, 255, 255], clamp((G.height[k] - 3) * 0.05, 0, 0.16));
+  return c;
+}
+// The whole map at 4 pixels a tile, drawn once for each step and theme and then scaled to the picture.
+function mapImage(G, upto, dark, hidden, hiddenKey) {
+  const key = upto + "/" + dark + "/" + (hiddenKey || "");
+  G.img = G.img || new Map();
+  if (G.img.has(key)) return G.img.get(key);
+  if (G.img.size > 5) G.img.clear();
+  const S4 = SIZE * 4, cv = document.createElement("canvas");
+  cv.width = cv.height = S4;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(S4, S4), px = new Uint32Array(img.data.buffer), C = tileColours(G, dark);
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    const dx = x + 0.5 - CEN, dy = y + 0.5 - CEN, r2 = dx * dx + dy * dy;
+    if (r2 >= CEN * CEN) continue;                       // outside the round map
+    const k = y * SIZE + x;
+    let c = tileRGB(G, k, upto, dark, hidden);
+    const rim = r2 > (CEN - EDGE) * (CEN - EDGE);
+    if (rim) c = tone(c, [0, 0, 0], 0.32);              // the outer 3 tiles can't be entered
+    const v = pack(c), row = y * 4 * S4 + x * 4;
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) px[row + j * S4 + i] = v;
+    if (G.tree[k] && G.treeStage[k] <= upto) { const t = pack(C.tree[G.tree[k]]); for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) px[row + j * S4 + i] = t; }
+  }
+  ctx.putImageData(img, 0, 0);
+  G.img.set(key, cv);
+  return cv;
+}
+// A translucent layer over the map: one colour for every tile that passes a test.
+function overlayImage(test) {
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = SIZE;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(SIZE, SIZE), px = new Uint32Array(img.data.buffer);
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    const dx = x + 0.5 - CEN, dy = y + 0.5 - CEN;
+    if (dx * dx + dy * dy >= CEN * CEN) continue;
+    const c = test(y * SIZE + x, x, y);
+    if (c) px[y * SIZE + x] = ((c[3] << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
+  }
+  ctx.putImageData(img, 0, 0);
+  return cv;
+}
+const CLASS_TINT = { player: [47, 111, 214], hill: [120, 120, 130], forest: [20, 110, 60], dirt: [176, 128, 60], metal: [224, 165, 38], rock: [235, 235, 230], food: [194, 55, 138] };
+const CLASS_NAME = { player: "clPlayer", hill: "clHill", forest: "clForest", dirt: "clDirt", metal: "clMetal", rock: "clRock", food: "clFood" };
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), dark = themeName() === "dark", narrow = !!o.narrow, s = P.step, G = genMap(P), n = G.n;
+  const W = narrow ? clamp(Math.round(o.width || 358), 300, 520) : 700;
+  const MX = 8, MY = 8, MS = narrow ? W - 16 : 434, PX = narrow ? 10 : 456, PW = narrow ? W - 20 : 236, t = MS / SIZE;
+  const X = x => MX + x * t, Y = y => MY + y * t, U = narrow ? 0.85 : 1;
+  const info = {};
+  const tries = G.hillTries, shown = clamp(P.tries, 0, tries.length), placedNow = tries.slice(0, shown).filter(a => a.ok).length;
+
+  // ---- The whole map, as it stood after a step ----
+  const mapAt = (ctx, upto, hidden, hiddenKey) => {
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(mapImage(G, upto, dark, hidden, hiddenKey), MX, MY, MS, MS);
+    disc(ctx, MX + MS / 2, MY + MS / 2, MS / 2 - 0.5, null, pal.muted, 1);
+  };
+  const overlay = (ctx, test) => { ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(overlayImage(test), MX, MY, MS, MS); ctx.restore(); };
+  const entsAt = (ctx, upto, big) => { for (const e of G.ents) if (e.stage <= upto) drawEnt(ctx, pal, G, e, X(e.x), Y(e.y), U * (big && big(e) ? 1.35 : 1)); };
+  const labels = ctx => { for (const p of G.players) T_(ctx, String(p.id), X(p.x + 0.5), Y(p.y + 0.5) + 0.5, { size: 8.5 * U, bold: true, color: "#ffffff", align: "center" }); };
+  const ring = (ctx, x, y, r, colour, dash, width) => disc(ctx, X(x), Y(y), r * t, null, colour, width || 1, dash);
+  const clipMap = (ctx, f) => { ctx.save(); ctx.beginPath(); ctx.arc(MX + MS / 2, MY + MS / 2, MS / 2, 0, 7); ctx.clip(); f(); ctx.restore(); };
+  // A close view of part of the map: tiles as squares of z pixels around a centre, with a callback for what goes on top.
+  const zoom = (ctx, x0, y0, w, h, cx, cy, z, colour, top) => {
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+    ctx.fillStyle = pal.card; ctx.fillRect(x0, y0, w, h);
+    const TX = x => x0 + w / 2 + (x - cx) * z, TY = y => y0 + h / 2 + (y - cy) * z;
+    const ax = Math.max(0, Math.floor(cx - w / 2 / z)), bx = Math.min(SIZE - 1, Math.ceil(cx + w / 2 / z)), ay = Math.max(0, Math.floor(cy - h / 2 / z)), by = Math.min(SIZE - 1, Math.ceil(cy + h / 2 / z));
+    for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) {
+      if ((x + 0.5 - CEN) ** 2 + (y + 0.5 - CEN) ** 2 >= CEN * CEN) continue;
+      const c = colour(y * SIZE + x, x, y);
+      if (c) { ctx.fillStyle = c; ctx.fillRect(Math.floor(TX(x)), Math.floor(TY(y)), Math.ceil(z), Math.ceil(z)); }
+    }
+    if (top) top(TX, TY, { ax, bx, ay, by });
+    ctx.restore();
+    frame(ctx, x0 + 0.5, y0 + 0.5, w - 1, h - 1, pal.line, 1);
+  };
+  const ground = upto => k => css(tileRGB(G, k, upto, dark));
+  const box = points => { let ax = SIZE, bx = 0, ay = SIZE, by = 0; for (const k of points) { const x = k % SIZE, y = (k / SIZE) | 0; ax = Math.min(ax, x); bx = Math.max(bx, x); ay = Math.min(ay, y); by = Math.max(by, y); } return { cx: (ax + bx + 1) / 2, cy: (ay + by + 1) / 2, w: bx - ax + 1, h: by - ay + 1 }; };
+  const caption = (ctx, text, x, y, w) => T_(ctx, text, x, y, { size: 11, bold: true, color: pal.ink, max: w });
+  const shape = G.hills[0] || G.forests[0] || null;       // the area used as the example of steps 5 and 6
+
+  // ------------------------------------------------------------------ step 1: the seed
+  const seedStage = ctx => {
+    const gap = 22, cw = narrow ? MS : (MS - gap) / 2, ch = 94;
+    const card = (x, y, title, rows) => {
+      ctx.fillStyle = pal.card; ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 6); ctx.fill();
+      ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.stroke();
+      T_(ctx, title, x + 8, y + 12, { size: 11, bold: true, color: pal.ink, max: cw - 16 });
+      rows.forEach(([a, b], i) => { T_(ctx, a, x + 8, y + 30 + i * 14.5, { size: 10.5, color: pal.muted }); T_(ctx, b, x + cw - 8, y + 30 + i * 14.5, { size: 10.5, mono: true, color: pal.ink, align: "right", max: cw - 78 }); });
+    };
+    card(MX, MY, "Game setup: the settings, frozen", [["Seed", String(G.seedInt)], ["Size", "192 tiles (Small)"], ["Players", n + ", in 2 teams"], ["Placement", PATTERNS[P.pattern]], ["Biome", G.biome.title]]);
+    const x2 = narrow ? MX : MX + cw + gap, y2 = narrow ? MY + ch + gap : MY;
+    if (narrow) arrow(ctx, MX + cw / 2, MY + ch + 3, MX + cw / 2, y2 - 3, pal.accent, 2); else arrow(ctx, MX + cw + 3, MY + ch / 2, x2 - 3, MY + ch / 2, pal.accent, 2);
+    card(x2, y2, "The script's sandbox", [["Math.random", "rand48(seed)"], ["May load", "maps/random only"], ["Memory", "96 MiB"], ["Settings", "read-only"], ["Returns", "the map"]]);
+    let y = y2 + ch + 14;
+    caption(ctx, "The first 48 numbers the script draws, and what uses them", MX, y, MS); y += 12;
+    const cols = narrow ? 8 : 12, cellW = MS / cols, rowH = 26, spanAt = i => { let j = 0; while (j + 1 < G.spans.length - 1 && G.spans[j + 1].at <= i) j++; return j; };
+    const used = [];
+    G.first.forEach(([, , v], i) => {
+      const j = spanAt(i), cx = MX + (i % cols) * cellW, cy = y + Math.floor(i / cols) * rowH, col = pal.spans[j % pal.spans.length];
+      if (!used.includes(j)) used.push(j);
+      ctx.fillStyle = pal.card; ctx.fillRect(cx + 1, cy + 1, cellW - 2, rowH - 2);
+      ctx.globalAlpha = 0.42; ctx.fillStyle = col; ctx.fillRect(cx + 1, cy + 1 + (rowH - 2) * (1 - v), cellW - 2, (rowH - 2) * v); ctx.globalAlpha = 1;
+      ctx.fillStyle = col; ctx.fillRect(cx + 1, cy + rowH - 3, cellW - 2, 2);
+      T_(ctx, v.toFixed(2).slice(1), cx + cellW / 2, cy + rowH / 2 - 1, { size: 10, mono: true, color: pal.ink, align: "center" });
+    });
+    y += Math.ceil(48 / cols) * rowH + 13;
+    let cxp = MX;
+    for (const j of used) {
+      const sp = G.spans[j], text = sp.label + " · " + (sp.used > 48 ? "…" : sp.used);
+      setFont(ctx, 10, true);
+      const w = ctx.measureText(text).width + 10;
+      if (cxp + w > MX + MS) { cxp = MX; y += 19; }
+      cxp += pill(ctx, text, cxp, y, pal.spans[j % pal.spans.length], pal.on, "left", 10) + 5;
+    }
+    y += 22;
+    if (P.inside) {
+      caption(ctx, "Inside: x ← (25214903917 · x + 11) mod 2⁴⁸; a draw is ⌊x / 2¹⁷⌋ / 2³¹", MX, y, MS); y += 15;
+      const hex = (hi, lo) => (hi.toString(16).padStart(6, "0") + lo.toString(16).padStart(6, "0")).toUpperCase(), rows = narrow ? 6 : 7;
+      T_(ctx, "x₀ = seed · 2¹⁶ + 0x330E", MX, y, { size: 10.5, mono: true, color: pal.muted, max: MS }); y += 14;
+      for (let i = 0; i < rows; i++) {
+        const [hi, lo, v] = G.first[i];
+        T_(ctx, "x" + String.fromCharCode(0x2081 + i) + " = " + hex(hi, lo) + "  →  " + v.toFixed(6), MX, y, { size: 10.5, mono: true, color: pal.ink, max: MS * 0.62 });
+        T_(ctx, G.spans[spanAt(i)].label, MX + MS, y, { size: 10.5, color: pal.spans[spanAt(i) % pal.spans.length], bold: true, align: "right", max: MS * 0.36 });
+        y += 14;
+      }
+    } else {
+      caption(ctx, "Random numbers drawn by each part of the script (" + fmt(G.draws) + " in all)", MX, y, MS); y += 12;
+      const max = Math.max(...G.parts.map(p => p.used)), lw = 104, bw = MS - lw - 52;
+      for (const p of G.parts) {
+        T_(ctx, p.name, MX, y + 5, { size: 10.5, color: pal.muted, max: lw - 4 });
+        ctx.fillStyle = pal.accent; ctx.fillRect(MX + lw, y + 1, Math.max(1, bw * p.used / max), 8);
+        T_(ctx, fmt(p.used), MX + lw + Math.max(1, bw * p.used / max) + 5, y + 5, { size: 10.5, color: pal.ink, mono: true });
+        y += 12.5;
+      }
+    }
+    return y + 4;
+  };
+  const seedPanel = F => {
+    F.h("This map");
+    F.kv("Seed in the address", P.seed);
+    F.kv("Seed the script gets", String(G.seedInt));
+    F.kv("Numbers drawn", fmt(G.draws));
+    F.h("One stream for everything");
+    F.p("The engine freezes the settings and swaps Math.random for a generator seeded from them. The script and its library then draw every choice from that one stream.");
+    F.p("In a multiplayer game each computer runs the script itself, so the same settings must give the same map.");
+    F.p("The stream is shared: add a player, and every number drawn after the bases lands somewhere else.");
+  };
+
+  // ------------------------------------------------------------------ step 2: the biome
+  const biomeStage = ctx => {
+    const lw = narrow ? 86 : 112, cw = (MS - lw) / 3, keys = Object.keys(BIOMES), rh = narrow ? 27 : 29, top = MY + 26, sw = narrow ? 13 : 15;
+    const dot = (x, y, c) => disc(ctx, x, y, sw / 2 - 1, c, pal.edge, 0.6), sq = (x, y, c, picked) => { ctx.fillStyle = c; ctx.fillRect(x - sw / 2, y - sw / 2, sw, sw); frame(ctx, x - sw / 2 + 0.5, y - sw / 2 + 0.5, sw - 1, sw - 1, picked ? pal.ink : pal.line, picked ? 2 : 1); };
+    const text = (x, y, s_, me) => T_(ctx, s_, x, y, { size: narrow ? 10 : 11, color: pal.ink, bold: me, align: "center", max: cw - 6 });
+    const rows = [
+      ["Main ground", (b, x, y, me) => b.grounds.forEach((g, i) => sq(x + (i - 0.5) * (sw + 5), y, g.main, me && i === G.groundNo))],
+      ["Forest floors", (b, x, y) => [b.floor1, b.floor2].forEach((c, i) => sq(x + (i - 0.5) * (sw + 5), y, c))],
+      ["Cliff, hilltop", (b, x, y) => [b.cliff, b.hill].forEach((c, i) => sq(x + (i - 0.5) * (sw + 5), y, c))],
+      ["Roads", (b, x, y) => [b.roadWild, b.road].forEach((c, i) => sq(x + (i - 0.5) * (sw + 5), y, c))],
+      ["Dirt and grass", (b, x, y, me) => b.grounds[me ? G.groundNo : 0].tiers.forEach((c, i) => sq(x + (i - 1.5) * (sw + 3), y, c))],
+      ["Forest trees", (b, x, y, me) => [...b.pairs[me ? G.pairNo : 0], ...b.pines].forEach((c, i) => dot(x + (i - 1.5) * (sw + 3), y, c))],
+      ["Single tree", (b, x, y) => dot(x, y, b.fruitTree)],
+      ["Animals to hunt", (b, x, y, me) => text(x, y, b.animal1 + ", " + b.animal2, me)],
+      ["Fruit", (b, x, y) => dot(x, y, pal.bush)],
+      ["Mines", (b, x, y) => { drawEnt(ctx, pal, G, { kind: "metalL" }, x - 9, y, 1.2); drawEnt(ctx, pal, G, { kind: "stoneL" }, x + 9, y, 1.2); }],
+      ["Trees, by size", (b, x, y, me) => text(x, y, fmt(b.trees.min) + " to " + fmt(b.trees.max), me)],
+      ["Share in forests", (b, x, y, me) => text(x, y, pct(b.trees.forest), me)],
+      ["At 192 tiles", (b, x, y, me) => text(x, y, fmt(sc(b.trees.min, b.trees.max)) + " trees", me)],
+    ];
+    const sel = keys.indexOf(P.biome), bottom = top + rows.length * rh;
+    ctx.fillStyle = pal.soft; ctx.fillRect(MX + lw + sel * cw, MY, cw, bottom - MY + 4);
+    frame(ctx, MX + lw + sel * cw + 0.5, MY + 0.5, cw - 1, bottom - MY + 3, pal.accent, 1.5);
+    T_(ctx, "Role", MX, MY + 13, { size: 10.5, bold: true, color: pal.muted });
+    keys.forEach((key, i) => T_(ctx, BIOMES[key].title, MX + lw + (i + 0.5) * cw, MY + 13, { size: 12, bold: true, color: i === sel ? pal.accent : pal.ink, align: "center", max: cw - 6 }));
+    rows.forEach(([name, cell], r) => {
+      const y = top + r * rh + rh / 2;
+      seg(ctx, MX, top + r * rh, MX + MS, top + r * rh, pal.line, 1);
+      T_(ctx, name, MX, y, { size: narrow ? 10.5 : 11.5, color: pal.muted, max: lw - 4 });
+      keys.forEach((key, i) => cell(BIOMES[key], MX + lw + (i + 0.5) * cw, y, i === sel));
+    });
+    return bottom + 8;
+  };
+  const biomePanel = F => {
+    F.h("Roles, not names");
+    F.p("The script asks for a role: the main ground, the first forest floor, the main animal to hunt. The biome fills the roles in, so one script serves every biome.");
+    F.h("What its function chose");
+    F.kv("Ground colours", "set " + "AB"[G.groundNo] + " of 2");
+    F.kv("Forest trees", "pair " + (G.pairNo + 1) + " of 2");
+    F.p("A biome may come with a function that varies it. Here it drew these two choices from the seed.");
+    F.h("Trees on this map");
+    F.kv("Budget at 192 tiles", fmt(G.treeTotal));
+    F.kv("For forests, " + pct(G.biome.trees.forest), fmt(G.forestTrees));
+    F.kv("Single trees", fmt(G.singleTrees));
+    F.p("The budget runs from the first number on the smallest map to the second on the largest.");
+  };
+
+  // ------------------------------------------------------------------ step 3: the players
+  const playerMarks = ctx => {
+    for (const p of G.players) {
+      const x = X(p.x + 0.5), y = Y(p.y + 0.5), r = 10 * U;
+      disc(ctx, x, y, r, pal.players[p.id - 1], pal.edge, 1.2);
+      T_(ctx, String(p.id), x, y + 0.5, { size: 11.5 * U, bold: true, color: "#ffffff", align: "center" });
+      pill(ctx, "AB"[p.team], x + r - 1, y + r - 1, pal.card, pal.ink, "left", 9);
+    }
+  };
+  const playersStage = ctx => {
+    mapAt(ctx, ST.PLAYERS);
+    const g = G.guide, c = CEN, a0 = g.start, dash = [5, 4];
+    clipMap(ctx, () => {
+      if (g.rejected) for (const [x, y] of (P.inside ? g.rejected : [])) cross(ctx, X(x + 0.5), Y(y + 0.5), 2.4, pal.warn, 1.2);
+      if (g.failed || P.pattern === "circle") {
+        ring(ctx, c, c, g.D, pal.ink, dash, 1.2);
+        for (const p of G.players) seg(ctx, X(c), Y(c), X(p.x + 0.5), Y(p.y + 0.5), pal.ink, 1);
+        seg(ctx, X(c), Y(c), X(c + 26), Y(c), pal.muted, 1, [2, 3]);
+        ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(c), Y(c), 20 * t, 0, a0); ctx.stroke(); ctx.restore();
+      } else if (P.pattern === "river") {
+        const dx = Math.sin(a0), dy = Math.cos(a0), ox = Math.cos(a0), oy = -Math.sin(a0);
+        for (const f of [-0.5, 0.5]) seg(ctx, X(c + ox * g.D * f - dx * 96), Y(c + oy * g.D * f - dy * 96), X(c + ox * g.D * f + dx * 96), Y(c + oy * g.D * f + dy * 96), pal.ink, 1.2, dash);
+        seg(ctx, X(c - dx * 96), Y(c - dy * 96), X(c + dx * 96), Y(c + dy * 96), pal.accent, 2, [2, 4]);
+      } else if (P.pattern === "lines") {
+        for (const a of g.rays) seg(ctx, X(c), Y(c), X(c + 94 * Math.cos(a)), Y(c + 94 * Math.sin(a)), pal.ink, 1.2, dash);
+      } else if (P.pattern === "stronghold") {
+        ring(ctx, c, c, g.D * 0.8, pal.ink, dash, 1.2);
+        for (const [x, y, r] of g.holds) { ring(ctx, x, y, Math.max(r, 2), pal.accent, null, 1.5); seg(ctx, X(c), Y(c), X(x), Y(y), pal.ink, 1); }
+      } else if (P.pattern === "random") {
+        ring(ctx, c, c, g.reach, pal.ink, dash, 1.2);
+        for (const p of G.players) ring(ctx, p.x + 0.5, p.y + 0.5, g.minDist / 2, pal.accent, null, 1.3);
+      }
+      disc(ctx, X(c), Y(c), 2.5, pal.ink);
+    });
+    playerMarks(ctx);
+    return MY + MS;
+  };
+  const deg = a => Math.round((((a * 180 / Math.PI) % 360) + 360) % 360) + "°";
+  const playersPanel = F => {
+    const g = G.guide, pattern = g.failed ? "circle" : P.pattern;
+    F.h(PATTERNS[P.pattern] + (g.failed ? " (failed: circle)" : ""));
+    F.p({
+      circle: "Equal angles on a circle, 35% of the map's width from the centre, starting at a random angle. The players keep the order of the setup's slots.",
+      river: "Two parallel lines across a random direction. Every order of the positions is tried, and the one that keeps allies closest wins, so a team gets one side.",
+      lines: "Each team stands on its own line out from the centre, at equal angles from a random start.",
+      stronghold: "Each team stands close together on a small ring around a point of its own, with equal room between the strongholds.",
+      random: "Random tiles, at least a quarter of the map's width apart and away from the edge. A tile that fails is drawn again: the circles show half that distance, so they may touch but not overlap.",
+    }[pattern]);
+    F.kv("Starting angle", deg(g.start));
+    if (pattern === "circle") { F.kv("Distance from the centre", one(g.D) + " tiles"); F.kv("Angle between neighbours", one(360 / n) + "°"); }
+    if (pattern === "river") { F.kv("Between the lines", one(g.D) + " tiles"); F.kv("Orders tried", fmt(g.orders)); }
+    if (pattern === "stronghold") F.kv("Ring of a team of " + G.teams[0].length, one(g.holds[0][2]) + " tiles");
+    if (pattern === "random") { F.kv("Least distance", one(g.minDist) + " tiles"); F.kv("Rejected tiles", (g.resets ? "over 500, " + g.resets + " restarts" : String(g.rejected.length))); F.kv("Orders tried", fmt(g.orders)); }
+    F.h("Players (two teams, A and B)");
+    for (const p of G.players) F.kv("Player " + p.id + ", team " + "AB"[p.team], "tile " + p.x + ", " + p.y, pal.players[p.id - 1]);
+    if (n <= 4) F.p("The script only receives the list of positions. Everything after this step is the same for every pattern.");
+  };
+
+  // ------------------------------------------------------------------ step 4: the bases
+  const basesStage = ctx => {
+    mapAt(ctx, ST.BASES);
+    clipMap(ctx, () => { for (const p of G.players) ring(ctx, p.x + 0.5, p.y + 0.5, 12, pal.ink, [3, 3], 1); });
+    entsAt(ctx, ST.BASES); labels(ctx);
+    return MY + MS;
+  };
+  const basesPanel = (F, ctx) => {
+    F.h("Every base, in close view");
+    const cols = narrow ? Math.min(n, 3) : 2, cell = Math.floor((PW - (cols - 1) * 6) / cols), z = Math.max(2, Math.floor(cell / 34)), y0 = F.y;
+    G.players.forEach((p, i) => {
+      const x = F.x + (i % cols) * (cell + 6), y = y0 + Math.floor(i / cols) * (cell + 6);
+      zoom(ctx, x, y, cell, cell, p.x + 0.5, p.y + 0.5, z, k => (P.inside && G.cls.base.d2[k] <= 16 ? css(tone(tileRGB(G, k, ST.BASES, dark), pal.zone, 0.45)) : css(tileRGB(G, k, ST.BASES, dark))), (TX, TY) => {
+        for (const r of [9, 12]) disc(ctx, TX(p.x + 0.5), TY(p.y + 0.5), r * z, null, pal.ink, 0.8, [3, 3]);
+        for (const e of G.ents) if (e.stage <= ST.BASES && Math.abs(e.x - p.x) < 24 && Math.abs(e.y - p.y) < 24) drawEnt(ctx, pal, G, e, TX(e.x), TY(e.y), z / 2.6);
+      });
+      pill(ctx, "Player " + p.id, x + 4, y + 11, pal.players[p.id - 1], "#ffffff", "left", 9.5);
+      if (P.inside) T_(ctx, "tries " + [p.tries.trees, p.tries.mines, p.tries.berries, p.tries.animals].join(" · "), x + cell - 4, y + cell - 8, { size: 9.5, bold: true, color: pal.ink, align: "right" });
+    });
+    F.y = y0 + Math.ceil(n / cols) * (cell + 6) + 2;
+    if (n <= 4 || narrow) {
+      F.p("Rings at 9 and 12 tiles: chickens on the inner one, mines and berries on the outer one, trees at 11 to 13. Only the angles differ.");
+      if (P.inside) F.p("Red: within 4 tiles of a base resource, where the next one can't go. Tries: trees, mines, berries, animals."); else if (n <= 2 || narrow) F.p("Each resource keeps 4 tiles from the others and gets up to 30 tries, the pair of mines 75.");
+    }
+  };
+
+  // ------------------------------------------------------------------ step 5: the placers
+  const placerStage = ctx => {
+    const gap = 14, half = (MS - gap) / 2, xA = MX, xB = MX + half + gap, top = MY + 18, c = G.players[0].patch, low = top + half + 22, lowH = MY + MS - low;
+    caption(ctx, "Clump placer: the road under base " + G.players[0].id, xA, MY + 8, half);
+    caption(ctx, shape ? "Chain placer: " + (G.hills[0] ? "the first hill" : "the first forest") : "Chain placer", xB, MY + 8, half);
+    const zA = Math.floor(half / 30);
+    zoom(ctx, xA, top, half, half, c.cx + 0.5, c.cy + 0.5, zA, k => css(tileColours(G, dark).tex[TEX.main]), (TX, TY) => {
+      ctx.fillStyle = pal.area; for (const k of c.points) ctx.fillRect(Math.floor(TX(k % SIZE)), Math.floor(TY((k / SIZE) | 0)), zA - 1, zA - 1);
+      if (P.inside) c.lens.forEach((len, i) => { if (i % 3) return; const a = TAU * i / c.perim; seg(ctx, TX(c.cx), TY(c.cy), TX(c.cx - Math.sin(a) * len), TY(c.cy + Math.cos(a) * len), pal.ink, 0.5); disc(ctx, TX(c.cx - Math.sin(a) * len), TY(c.cy + Math.cos(a) * len), 1.3, pal.ink); });
+      disc(ctx, TX(c.cx), TY(c.cy), c.radius * zA, null, pal.ink, 1.2, [4, 3]);
+      disc(ctx, TX(c.cx), TY(c.cy), 2.5, pal.ink);
+    });
+    // The curve that the rays follow, with its control values
+    T_(ctx, "Ray length ÷ radius, around the shape", xA, low - 9, { size: 10.5, color: pal.muted, max: half });
+    const hi = 1 + (1 - c.coherence) * 2.3, py = v => low + lowH - 4 - (lowH - 10) * v / hi, pxs = i => xA + 2 + (half - 4) * i / c.steps;
+    ctx.fillStyle = pal.card; ctx.fillRect(xA, low, half, lowH); frame(ctx, xA + 0.5, low + 0.5, half - 1, lowH - 1, pal.line, 1);
+    seg(ctx, xA, py(1), xA + half, py(1), pal.ink, 1, [4, 3]);
+    T_(ctx, "1: a plain circle", xA + half - 4, py(1) + 8, { size: 9.5, color: pal.muted, align: "right" });
+    ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.beginPath();
+    c.noise.forEach((v, i) => { const y = py(1 + (1 - c.coherence) * v); if (i) ctx.lineTo(pxs(i), y); else ctx.moveTo(pxs(i), y); });
+    ctx.stroke(); ctx.restore();
+    c.vals.forEach((v, i) => disc(ctx, pxs(i * c.perim / c.ctrl), py(1 + (1 - c.coherence) * v), 3.5, pal.card, pal.accent, 2));
+    // The chain: tiles shaded by the circle that added them
+    if (shape) {
+      const b = box(shape.points), ext = Math.max(b.w, b.h) + 4, zB = clamp(Math.floor(half / ext), 2, 9), last = shape.rings.length - 1;
+      const at = new Map(); shape.points.forEach((k, i) => at.set(k, shape.ci[i]));
+      const tint = i => css(tone(rgb(dark ? "#3d6a99" : "#bcd5ee"), rgb(dark ? "#b9d6f7" : "#1f4f86"), last ? i / last : 0));
+      zoom(ctx, xB, top, half, half, b.cx, b.cy, zB, k => (at.has(k) ? tint(at.get(k)) : css(tileColours(G, dark).tex[TEX.main])), (TX, TY) => {
+        if (P.inside) shape.rings.forEach(([x, y, r], i) => { disc(ctx, TX(x + 0.5), TY(y + 0.5), Math.max(r - 0.5, 0.5) * zB, null, pal.ink, 0.8); disc(ctx, TX(x + 0.5), TY(y + 0.5), 1.6, pal.ink); });
+        disc(ctx, TX(shape.cx + 0.5), TY(shape.cy + 0.5), 2.5, pal.ink);
+      });
+      T_(ctx, "After 1, 4, 10 and all " + shape.rings.length + " circles", xB, low - 9, { size: 10.5, color: pal.muted, max: half });
+      const fw = (half - 6) / 2, fh = (lowH - 6) / 2, zF = Math.max(1, Math.min(fw, fh) / (Math.max(b.w, b.h) + 2));
+      [1, 4, 10, shape.rings.length].forEach((upto, f) => {
+        const fx = xB + (f % 2) * (fw + 6), fy = low + Math.floor(f / 2) * (fh + 6);
+        ctx.fillStyle = pal.card; ctx.fillRect(fx, fy, fw, fh); frame(ctx, fx + 0.5, fy + 0.5, fw - 1, fh - 1, pal.line, 1);
+        ctx.fillStyle = pal.accent;
+        shape.points.forEach((k, i) => { if (shape.ci[i] < upto) ctx.fillRect(fx + fw / 2 + (k % SIZE - b.cx) * zF, fy + fh / 2 + (((k / SIZE) | 0) - b.cy) * zF, zF + 0.3, zF + 0.3); });
+      });
+    }
+    return MY + MS;
+  };
+  const placerPanel = F => {
+    const c = G.players[0].patch;
+    F.h("Clump placer");
+    F.p("Rays leave the centre. Each is as long as the radius of a circle with the wanted area, times a smooth curve through a few random values.");
+    F.kv("Size asked, tiles got", c.size + ", " + c.points.length);
+    F.kv("Coherence " + c.coherence + ": pull up to", "× " + one(1 + (1 - c.coherence) * 2));
+    F.kv("Smoothness " + c.smoothness + ": values", String(c.ctrl));
+    F.h("Chain placer");
+    F.p("Circles of random size, each centred on a random tile of the edge of the shape so far. More circles give a larger, more ragged shape.");
+    if (shape) { F.kv("Circles, radius", shape.rings.length + ", " + (G.hills[0] ? "1 to 4" : "1 to 3")); F.kv("Got", shape.points.length + " tiles"); }
+    F.p("Both test every tile against the constraints, and give up when too large a share fails.");
+  };
+
+  // ------------------------------------------------------------------ step 6: the painters
+  const painterStage = ctx => {
+    if (!shape) { T_(ctx, "No hill or forest was placed on this map.", MX, MY + 20, { size: 12, color: pal.ink }); return MY + 40; }
+    const gap = 14, half = (MS - gap) / 2, cellH = (MS - gap - 36) / 2, b = box(shape.points), z = clamp(Math.floor(Math.min(half, cellH) / (Math.max(b.w, b.h) + 5)), 2, 10);
+    const member = new Map(); shape.points.forEach((k, i) => member.set(k, i));
+    const isHill = !!G.hills[0], C = tileColours(G, dark), base = css(C.tex[TEX.main]);
+    const cells = [
+      ["1. The placer's area", k => base, (TX, TY) => { ctx.fillStyle = pal.area; for (const k of shape.points) ctx.fillRect(Math.floor(TX(k % SIZE)), Math.floor(TY((k / SIZE) | 0)), z - (z > 3 ? 1 : 0), z - (z > 3 ? 1 : 0)); }],
+      ["2. Layered painter: textures", k => (member.has(k) ? css(C.tex[G.tex[k]]) : base), (TX, TY) => {
+        for (const k of shape.points) {
+          const x = k % SIZE, y = (k / SIZE) | 0;
+          if (G.tree[k] && !isHill) disc(ctx, TX(x + 0.5), TY(y + 0.5), z * 0.36, css(C.tree[G.tree[k]]));
+          if (P.inside && isHill) { const d = shape.dist[member.get(k)]; if (z >= 9) T_(ctx, String(d), TX(x + 0.5), TY(y + 0.5) + 0.5, { size: 8, color: d > 3 ? pal.edge : "#ffffff", align: "center" }); else if (d === 1) { ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(TX(x), TY(y), z, z); } }
+        }
+      }],
+      ["3. Elevation painter: height", k => (member.has(k) || G.height[k] > 3.05 ? css(tone(rgb(dark ? "#2b3440" : "#dfe6ee"), rgb(dark ? "#e6edf5" : "#27405c"), clamp((G.height[k] - 3) / 15, 0, 1))) : css(rgb(dark ? "#2b3440" : "#dfe6ee"))), (TX, TY) => {
+        if (P.inside && z >= 9 && isHill) for (const k of shape.points) T_(ctx, String(Math.round(G.height[k])), TX(k % SIZE + 0.5), TY(((k / SIZE) | 0) + 0.5) + 0.5, { size: 7.5, color: G.height[k] > 10 ? (dark ? "#0d1117" : "#ffffff") : pal.ink, align: "center" });
+      }],
+      ["4. Class painter: one bit a tile", k => {
+        if (member.has(k)) return pal.ink;
+        const x = k % SIZE, y = (k / SIZE) | 0; let near = false;
+        if (isHill) for (const j of shape.points) { const dx = j % SIZE - x, dy = ((j / SIZE) | 0) - y; if (dx * dx + dy * dy <= 225) { near = true; break; } }
+        return near ? css(tone(rgb(pal.card), pal.zone, 0.4)) : pal.card;
+      }, null],
+    ];
+    cells.forEach(([title, colour, top], i) => {
+      const x = MX + (i % 2) * (half + gap), y = MY + Math.floor(i / 2) * (cellH + 18 + gap);
+      caption(ctx, title, x, y + 8, half);
+      zoom(ctx, x, y + 18, half, cellH, b.cx, b.cy, i === 3 && isHill ? Math.max(2, Math.floor(Math.min(half, cellH) / (Math.max(b.w, b.h) + 36))) : z, colour, top);
+    });
+    return MY + MS;
+  };
+  const painterPanel = F => {
+    const isHill = !!G.hills[0];
+    F.h("One area, three painters");
+    F.p("A painter changes the tiles of an area and knows nothing about its shape.");
+    F.p(isHill ? "The layered painter picks a texture by the distance from the border: one tile of cliff, two more of cliff, then the hilltop." : "The layered painter picks a texture by the distance from the border: a band of two tiles, then the inside.");
+    F.p(isHill ? "The elevation painter sets the height to 18 m, less near the border, and smooths it. The pale spots around are bumps, raised by 2 m." : "This map has no hill, so the example is a forest, which has no height of its own.");
+    F.p("The class painter sets the area's bit on each tile. Constraints read these bits" + (isHill ? ": the red band is the 15 tiles that the next hill must keep away." : "."));
+    F.h("A texture can carry a tree");
+    F.p("A forest is painted with lists such as “floor” and “floor with a tree”, and one entry is drawn for every tile. The tree belongs to the tile.");
+  };
+
+  // ------------------------------------------------------------------ step 7: constraints, and generate and test
+  const rulesStage = ctx => {
+    const hidden = new Uint8Array(NN); G.hills.forEach((h, i) => { if (i >= placedNow) for (const k of h.points) hidden[k] = 1; });
+    mapAt(ctx, ST.RULES, hidden, "h" + placedNow);
+    const near = tileClass(15); G.hills.slice(0, placedNow).forEach(h => { for (const k of h.points) near.add(k % SIZE, (k / SIZE) | 0); });
+    overlay(ctx, k => (G.cls.player.d2[k] <= 400 || near.d2[k] <= 225 ? pal.zone : null));
+    entsAt(ctx, ST.BASES); labels(ctx);
+    clipMap(ctx, () => {
+      tries.slice(0, shown).forEach((a, i) => {
+        const x = X(a.x + 0.5), y = Y(a.y + 0.5), now = i === shown - 1;
+        if (a.points && (now || P.inside)) { ctx.fillStyle = pal.warn; ctx.globalAlpha = now ? 0.75 : 0.4; for (const k of a.points) ctx.fillRect(X(k % SIZE), Y((k / SIZE) | 0), t + 0.3, t + 0.3); ctx.globalAlpha = 1; }
+        if (a.ok) disc(ctx, x, y, 3.2, pal.ok, "#ffffff", 1.2); else { cross(ctx, x, y, 4, "#ffffff", 3.4); cross(ctx, x, y, 3.6, pal.warn, 1.8); }
+        if (now) disc(ctx, x, y, 9, null, pal.ink, 1.6);
+        if (P.inside || now) T_(ctx, String(i + 1), x + 6, y - 7, { size: 9.5, bold: true, color: pal.ink });
+      });
+    });
+    return MY + MS;
+  };
+  const rulesPanel = F => {
+    const amount = Math.ceil(G.hillAmount), limit = Math.floor(G.hillAmount * P.retry), bad = shown - placedNow, done = shown === tries.length;
+    F.h("Hills: generate and test");
+    F.kv("Asked for (3 to 15 by size)", String(amount));
+    F.kv("Placed so far", placedNow + " of " + amount, placedNow >= amount ? pal.ok : null);
+    F.kv("Failed tries so far", bad + ", limit " + limit, bad > limit ? pal.warn : null);
+    F.kv("Tries shown", shown + " of " + tries.length);
+    if (shown) {
+      const a = tries[shown - 1];
+      F.h("Try " + shown);
+      F.p(a.ok ? "Placed: hill " + placedNow + ". Its tiles join the hills' class, so the red area grows by 15 tiles around it."
+        : a.why === "centre" ? "The centre fell in the red area, so the placer refused at once."
+        : "The centre was free, but " + pct(a.failed / Math.max(1, a.count)) + " of the shape's tiles broke the rules (more than half), so it was dropped.", { color: a.ok ? pal.ok : pal.warn });
+      if (done) F.p(G.hills.length >= amount ? "Enough hills: the loop stops." : "Too many failures: the loop stops with " + plural(G.hills.length, "hill") + ".");
+    } else F.p("No try yet: move the slider to add random centres one at a time.");
+    F.h("The constraints");
+    F.p("Red: where a hill's tiles may not be now, 20 tiles from every base and 15 from the hills placed so far. A shape may lose up to half its tiles to the rules.");
+    F.kv("Bumps before them", G.bumps.got.length + " placed, " + G.bumps.bad + " failed");
+    if (P.inside) F.kv("Coin for hills or mountains", G.coin ? "hills" : "mountains (shown as hills)");
+  };
+
+  // ------------------------------------------------------------------ step 8: forests
+  const failMarks = (ctx, list) => clipMap(ctx, () => { for (const [x, y] of list) cross(ctx, X(x + 0.5), Y(y + 0.5), 2.2, pal.warn, 1.1); });
+  const forestsStage = ctx => {
+    mapAt(ctx, ST.FORESTS);
+    if (P.inside) { overlay(ctx, k => (G.cls.player.d2[k] <= 400 ? pal.zone : null)); failMarks(ctx, G.forestFails); }
+    entsAt(ctx, ST.BASES); labels(ctx);
+    return MY + MS;
+  };
+  const forestsPanel = (F, ctx) => {
+    const f = G.forests[0], e = G.edge, tried = Math.ceil(G.forestCount), fails = G.forestRuns.reduce((a, r) => a + r.bad, 0);
+    F.h("From a budget to forests");
+    F.kv("Trees for this map", fmt(G.treeTotal));
+    F.kv("For forests, " + pct(G.biome.trees.forest), fmt(G.forestTrees));
+    F.kv("Forests asked for", tried + " of each of 2 kinds");
+    F.kv("Circles in each", Math.ceil(G.forestCircles) + ", radius 1 to 3");
+    F.kv("Placed", G.forests.length + " (" + fails + " failed tries)");
+    F.kv("Tiles with a tree", fmt(e[1] + e[3]));
+    if (f) {
+      F.h("One forest, in close view");
+      const b = box(f.points), h = narrow ? 150 : 132, z = clamp(Math.floor(Math.min(PW / (b.w + 3), h / (b.h + 3))), 2, 7), C = tileColours(G, dark), member = new Set(f.points);
+      zoom(ctx, F.x, F.y, PW, h, b.cx, b.cy, z, k => { const c = tileRGB(G, k, ST.FORESTS, dark); return css(P.inside && member.has(k) && G.band[k] <= 2 ? tone(c, [255, 255, 255], 0.38) : c); }, (TX, TY, v) => {
+        for (let y = v.ay; y <= v.by; y++) for (let x = v.ax; x <= v.bx; x++) { const k = y * SIZE + x; if (G.tree[k] && G.treeStage[k] <= ST.FORESTS) disc(ctx, TX(x + 0.5), TY(y + 0.5), z * 0.38, css(C.tree[G.tree[k]])); }
+      });
+      F.y += h + 6;
+    }
+    F.kv("Tiles with a tree: edge band", e[0] ? pct(e[1] / e[0]) : "–");
+    F.kv("Tiles with a tree: inside", e[2] ? pct(e[3] / e[2]) : "–");
+    F.p(P.inside ? "The edge band of 2 tiles is shown paler. Red: within 20 tiles of a base; crosses: failed tries." : "Edge: floor, open ground or the tree mix. Inside: floor or the tree mix.");
+  };
+
+  // ------------------------------------------------------------------ step 9: mines
+  const minesStage = ctx => {
+    mapAt(ctx, ST.MINES);
+    if (P.inside) {
+      overlay(ctx, k => (G.cls.player.d2[k] <= G.fromBases * G.fromBases ? pal.zone : null));
+      clipMap(ctx, () => { for (const e of G.ents) if (e.stage === ST.MINES && e.kind.endsWith("L")) ring(ctx, e.x, e.y, G.bigApart, e.kind === "metalL" ? pal.metal : pal.stone, [4, 3], 1.4); });
+    }
+    entsAt(ctx, ST.MINES, e => e.stage === ST.MINES); labels(ctx);
+    return MY + MS;
+  };
+  const minesPanel = (F, ctx) => {
+    const row = (label, run) => F.kv(label, run.got + " of " + run.asked, run.got < run.asked ? pal.warn : null);
+    F.h("Metal for " + n + " players: placed, of asked");
+    F.p("Large mines: the larger of " + one(sc(1, 9)) + " (map size) and 1.8 × " + n + " − 0.8 = " + one(1.8 * n - 0.8) + ", give or take 5%.", { color: pal.muted, size: 11 });
+    row("Large mines", G.metal.runs[0]); row("Groups of 2 to 3 small", G.metal.runs[1]); row("Loose groups of 1 to 2 small", G.metal.runs[2]);
+    F.h("Stone");
+    F.p("Large mines: the larger of " + one(sc(1, 9)) + " and 1.25 × " + n + " = " + one(1.25 * n) + ".", { color: pal.muted, size: 11 });
+    row("Large mines", G.stone.runs[0]); row("Groups of 2 to 3 small", G.stone.runs[1]); row("Loose groups of 1 to 2 small", G.stone.runs[2]);
+    F.h("Large mines asked for, by players");
+    const y0 = F.y, h = 62, bw = PW / 5, max = 10;
+    for (let p = 2; p <= 6; p++) {
+      const m = Math.max(sc(1, 9), 1.8 * p - 0.8), st = Math.max(sc(1, 9), 1.25 * p), x = F.x + (p - 2) * bw, me = p === n;
+      if (me) { ctx.fillStyle = pal.soft; ctx.fillRect(x, y0, bw - 2, h + 14); }
+      ctx.fillStyle = pal.metal; ctx.fillRect(x + 6, y0 + h - h * m / max, (bw - 16) / 2, h * m / max); frame(ctx, x + 6.5, y0 + h - h * m / max + 0.5, (bw - 16) / 2 - 1, h * m / max - 1, pal.edge, 0.6);
+      ctx.fillStyle = pal.stone; ctx.fillRect(x + 6 + (bw - 16) / 2 + 2, y0 + h - h * st / max, (bw - 16) / 2, h * st / max); frame(ctx, x + 6.5 + (bw - 16) / 2 + 2, y0 + h - h * st / max + 0.5, (bw - 16) / 2 - 1, h * st / max - 1, pal.edge, 0.6);
+      T_(ctx, String(p), x + bw / 2 - 1, y0 + h + 7, { size: 10.5, bold: me, color: me ? pal.accent : pal.muted, align: "center" });
+    }
+    F.y = y0 + h + 18;
+    F.p("Large mines keep " + Math.round(G.bigApart) + " tiles apart, groups " + Math.round(G.smallApart) + ", and all keep " + one(G.fromBases) + " from the bases" + (P.inside ? " (red)." : "."));
+  };
+
+  // ------------------------------------------------------------------ step 10: food
+  const foodStage = ctx => {
+    mapAt(ctx, ST.FOOD);
+    if (P.inside) { overlay(ctx, k => (G.cls.player.d2[k] <= 400 ? pal.zone : null)); failMarks(ctx, G.foodFails); }
+    entsAt(ctx, ST.FOOD, e => e.stage === ST.FOOD); labels(ctx);
+    return MY + MS;
+  };
+  const foodPanel = (F, ctx) => {
+    const names = ["Herds of " + G.biome.animal1 + " (5 to 7)", "Herds of " + G.biome.animal2 + " (2 to 3)", "Groups of berry bushes (5 to 7)"], cols = [pal.animal1, pal.animal2, pal.bush];
+    F.h("Three groups per player, of each");
+    G.food.forEach((run, i) => {
+      const y = F.y, w = PW - 70;
+      T_(ctx, names[i], F.x, y + 7, { size: 11.5, color: pal.muted, max: PW });
+      ctx.fillStyle = pal.line; ctx.fillRect(F.x, y + 17, w, 9);
+      ctx.fillStyle = cols[i]; ctx.fillRect(F.x, y + 17, w * run.got / run.asked, 9); frame(ctx, F.x + 0.5, y + 17.5, w - 1, 8, pal.muted, 0.6);
+      T_(ctx, run.got + " of " + run.asked, F.x + PW, y + 21.5, { size: 11.5, bold: true, color: run.got < run.asked ? pal.warn : pal.ink, align: "right" });
+      F.y += 33;
+    });
+    F.h("One try each");
+    F.p("Each call asks for 3 × " + n + " = " + 3 * n + " groups and makes exactly " + 3 * n + " tries. A try fails in a forest, within 20 tiles of a base, or within 20 tiles of other food (10 for bushes), and isn't repeated.");
+    F.p("So the number asked for grows with the players, but the number placed depends on the room that is left.");
+    F.p(P.inside ? "Crosses: the " + G.foodFails.length + " tries that failed. Red: within 20 tiles of a base." : "A group draws its size again on every pass of its loop, so 5 comes up more often than 7.");
+  };
+
+  // ------------------------------------------------------------------ step 11: the finished map
+  const mapStage = ctx => {
+    mapAt(ctx, ST.MAP);
+    if (P.inside) overlay(ctx, k => { for (const name of ["player", "hill", "metal", "rock", "food", "forest", "dirt"]) if (G.cls[name].has[k]) return [...CLASS_TINT[name], 215]; return [20, 22, 28, 150]; });
+    entsAt(ctx, ST.MAP); labels(ctx);
+    return MY + MS;
+  };
+  const mapPanel = (F, ctx) => {
+    const count = f => G.ents.filter(f).length, runs = [...G.metal.runs, ...G.stone.runs];
+    F.h("On this map");
+    F.kv("Hills, forests, patches", G.hills.length + ", " + G.forests.length + ", " + G.patches);
+    F.kv("Trees: in forests, single", fmt(G.edge[1] + G.edge[3]) + ", " + G.singles.got);
+    F.kv("Single trees asked for", String(G.singles.asked));
+    F.kv("Mines: large, small", count(e => e.stage === ST.MINES && e.kind.endsWith("L")) + ", " + count(e => e.stage === ST.MINES && e.kind.endsWith("S")));
+    F.kv("Herds and bush groups", G.food.reduce((a, r) => a + r.got, 0) + " of " + G.food.reduce((a, r) => a + r.asked, 0));
+    if (P.inside) {
+      F.h("Inside: the tile classes");
+      const y0 = F.y; let i = 0;
+      for (const name of Object.keys(CLASS_TINT)) { const x = F.x + (i % 2) * (PW / 2), y = y0 + Math.floor(i / 2) * 15; ctx.fillStyle = css(CLASS_TINT[name]); ctx.fillRect(x, y + 2, 10, 10); frame(ctx, x + 0.5, y + 2.5, 9, 9, pal.muted, 0.6); T_(ctx, CLASS_NAME[name] + " " + fmt(G.cls[name].count), x + 15, y + 7.5, { size: 10.5, color: pal.ink, max: PW / 2 - 18 }); i++; }
+      F.y = y0 + Math.ceil(i / 2) * 15 + 3;
+      F.p("One bit per tile for each class. Every constraint of the script was a question about these grids.");
+    }
+    F.h("Within 45 tiles of each base");
+    const colsX = [0.36, 0.52, 0.68, 0.84, 1].map(f => F.x + PW * f), heads = ["trees", "metal", "stone", "food"];
+    heads.forEach((hname, i) => T_(ctx, hname, colsX[i + 1], F.y + 6, { size: 10.5, color: pal.muted, align: "right" }));
+    F.y += 15;
+    for (const p of G.players) {
+      disc(ctx, F.x + 5, F.y + 7, 4.5, pal.players[p.id - 1], pal.edge, 0.8);
+      T_(ctx, "Player " + p.id, F.x + 14, F.y + 7, { size: 11, color: pal.ink });
+      heads.forEach((hname, i) => T_(ctx, String(p.near[hname]), colsX[i + 1], F.y + 7, { size: 11, bold: true, color: pal.ink, align: "right" }));
+      F.y += 15;
+    }
+    F.gap(3);
+    if (n <= 4 || narrow || !P.inside) F.p("This page's own count of objects, the base's own resources left out. The rules make the bases equal; they don't make the land around them equal.", { color: pal.muted, size: 11 });
+  };
+
+  const stages = [seedStage, biomeStage, playersStage, basesStage, placerStage, painterStage, rulesStage, forestsStage, minesStage, foodStage, mapStage];
+  const panels = [seedPanel, biomePanel, playersPanel, basesPanel, placerPanel, painterPanel, rulesPanel, forestsPanel, minesPanel, foodPanel, mapPanel];
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const bottom = stages[s](ctx);
+    const F = flow(ctx, pal, PX, narrow ? bottom + 12 : 10, PW);
+    panels[s](F, ctx);
+    info.panelBottom = F.y;
+    return narrow ? F.y + 8 : 450;
+  };
+  canvas.width = W; canvas.height = narrow ? 1400 : 450;
+  let height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 260, 1400)); height = run(canvas.getContext("2d")); }
+  return { G, info, shown, placedNow, ms: performance.now() - t1 };
+}
+// Gallery: a finished map, one pixel a tile, scaled to the thumbnail.
+function drawMini(canvas, P) {
+  const pal = palette(), dark = themeName() === "dark", G = generate(P), C = tileColours(G, dark);
+  canvas.width = 160; canvas.height = 160;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 160, 160);
+  const im = overlayImage((k, x, y) => { const c = G.tree[k] ? C.tree[G.tree[k]] : tileRGB(G, k, ST.MAP, dark); return [c[0], c[1], c[2], 255]; });
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(im, 4, 4, 152, 152);
+  const z = 152 / SIZE;
+  for (const e of G.ents) if (e.kind === "cc" || e.kind.endsWith("L") || (e.kind.endsWith("S") && e.stage === ST.MINES)) drawEnt(ctx, pal, G, e, 4 + e.x * z, 4 + e.y * z, e.kind === "cc" ? 0.7 : 0.6);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the map in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, G = D.G, dark = themeName() === "dark", C = tileColours(G, dark);
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Sq = (c, text, extra) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = typeof c === "string" ? c : css(c); ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.muted, 1); if (extra) extra(ctx, pal); }, text));
+  const Mk = (kind, text, owner) => lg.append(legendItem((ctx, pal) => drawEnt(ctx, pal, G, { kind, owner: owner || 1 }, 9, 9, kind === "cc" ? 1.2 : kind.length > 6 || kind === "bush" || kind === "unit" ? 2.4 : 1.25), text));
+  const zoneRGB = pal => "rgba(" + pal.zone[0] + "," + pal.zone[1] + "," + pal.zone[2] + ",.45)";
+  if (s === ST.SEED) { Sq(palette().spans[0], "Who used a number"); }
+  else if (s === ST.BIOME) { Sq(C.tex[TEX.main], "A texture"); lg.append(legendItem((ctx, pal) => disc(ctx, 9, 9, 5.5, css(C.tree[1]), pal.edge, 0.6), "A tree or bush")); Mk("metalL", "Metal mine"); Mk("stoneL", "Stone mine"); }
+  else {
+    Sq(C.tex[TEX.main], "Main ground");
+    if (s >= ST.BASES) { Sq(C.tex[TEX.road], "Road patch"); Mk("cc", "Centre of a base"); Mk("unit", "Starting unit"); Mk("tree1", "Tree"); Mk("metalL", "Metal mine"); Mk("stoneL", "Stone mine"); Mk("bush", "Berry bush"); Mk("chicken", "Chicken"); }
+    if (s === ST.PLAYERS) lg.append(legendItem((ctx, pal) => { disc(ctx, 9, 9, 6.5, pal.players[0], pal.edge, 1); T_(ctx, "1", 9, 9.5, { size: 8, bold: true, color: "#fff", align: "center" }); }, "Player"));
+    if (s === ST.PLACER || s === ST.PAINTER) Sq(palette().area, "Tiles of the area");
+    if (s >= ST.PAINTER) { Sq(C.tex[TEX.cliff], "Cliff"); Sq(C.tex[TEX.hill], "Hilltop"); }
+    if (s >= ST.FORESTS) { Sq(C.tex[TEX.floor2], "Forest floor", (ctx) => { ctx.fillStyle = css(C.tree[1]); ctx.fillRect(4, 4, 4, 4); ctx.fillRect(10, 9, 4, 4); }); }
+    if (s >= ST.MINES) { Mk("metalS", "Small metal mine"); Mk("stoneS", "Small stone mine"); }
+    if (s >= ST.FOOD) { Mk("animal1", "Herd: " + G.biome.animal1); Mk("animal2", "Herd: " + G.biome.animal2); }
+    if (s === ST.MAP) { Sq(C.tex[TEX.tier2], "Dirt patch"); Sq(C.tex[TEX.tier4], "Grass patch"); }
+    if (s === ST.RULES || (state.inside && (s === ST.FORESTS || s === ST.MINES || s === ST.FOOD || s === ST.BASES))) Sq(zoneRGB(palette()), "Keep-out zone");
+    if (s === ST.RULES) { lg.append(legendItem((ctx, pal) => disc(ctx, 9, 9, 4, pal.ok, "#fff", 1), "Try that placed a hill")); lg.append(legendItem((ctx, pal) => cross(ctx, 9, 9, 4, pal.warn, 2), "Failed try")); }
+    else if (state.inside && (s === ST.FORESTS || s === ST.FOOD)) lg.append(legendItem((ctx, pal) => cross(ctx, 9, 9, 4, pal.warn, 2), "Failed try"));
+    Sq(tone(C.tex[TEX.main], [0, 0, 0], 0.32), "Border, can't be entered");
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This map"));
+  p("Seed “" + state.seed + "” (the script gets " + G.seedInt + "), " + G.n + " players in " + PATTERNS[state.pattern].toLowerCase() + " placement, biome " + G.biome.title + ", 192 × 192 tiles, round.");
+  p(plural(G.hills.length, "hill") + " after " + plural(G.hillTries.length, "try", "tries") + ", " + plural(G.forests.length, "forest") + " with " + fmt(G.edge[1] + G.edge[3]) + " trees, "
+    + G.metal.runs.reduce((a, r) => a + r.got, 0) + " metal and " + G.stone.runs.reduce((a, r) => a + r.got, 0) + " stone groups, " + G.food.reduce((a, r) => a + r.got, 0) + " of " + G.food.reduce((a, r) => a + r.asked, 0) + " food groups, "
+    + G.singles.got + " single trees; " + fmt(G.draws) + " random numbers.");
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(["The 48-bit state of the generator before each of the first draws, in hexadecimal, and the number the script sees.",
+    "The inside adds nothing at this step: the table is the data.",
+    "With random-group placement, crosses mark the tiles that were drawn and rejected before the first restart.",
+    "The tiles within 4 tiles of a base resource, where the next resource can't go, and the number of tries each resource needed.",
+    "Every third ray of the clump placer, with its end, and every circle of the chain placer with its centre. The tiles of the chain are shaded from the first circle (pale) to the last (dark).",
+    "The distance of each tile from the border, which the layered painter reads, and the height of each tile in metres (numbers where the tiles are large enough).",
+    "Every try is numbered, and every shape that was dropped is shown, not only the current one. The panel also gives the coin toss between hills and mountains.",
+    "The edge band of the forest in close view, the keep-out zones of the bases, and a cross for every failed try.",
+    "The keep-out zones of the bases, and a ring around every large mine at the distance the next large mine of its kind must keep.",
+    "A cross for every try that failed, and the keep-out zones of the bases.",
+    "The tile classes, one colour each: the bit grids that every constraint of the script read."][s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce maps)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.players = Math.round(numq("players", 2, 6));
+  state.pattern = PATTERNS[q.get("pattern")] ? q.get("pattern") : DEFAULTS.pattern;
+  state.biome = BIOMES[q.get("biome")] ? q.get("biome") : DEFAULTS.biome;
+  state.retry = Math.round(numq("retry", 0, 20));
+  state.tries = Math.round(numq("tries", 0, 999));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, players: state.players, pattern: state.pattern, biome: state.biome, retry: state.retry, tries: state.tries, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The engine seeds the script's only source of randomness, so the settings fix the map.",
+  "The script asks for roles; a biome file fills them in.",
+  "Plain geometry from a random starting angle, in the pattern chosen in the setup.",
+  "One function builds every base at fixed distances; only the angles are random.",
+  "A rough circle from rays, or a chain of circles grown from its own edge.",
+  "Textures by distance from the border, a blended height, and a bit in a tile class.",
+  "A random centre, a shape, a test against the keep-out zones; failures count towards a limit.",
+  "A chain of circles sized by the tree budget, with a thinner mix in a band at the edge.",
+  "Large metal mines: 1.8 per player minus 0.8, kept far apart and away from the bases.",
+  "Three groups per player are asked for; a failed try isn't repeated.",
+  "Equal bases and rules about distance, not symmetry: the land around the bases differs.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["biome", "seed"], ["pattern", "players"], ["players", "inside"], ["seed", "inside"], ["inside", "seed"], ["tries", "retry"], ["biome", "inside"], ["players", "inside"], ["players", "inside"], ["inside", "seed"]];
+const CREDIT = ["0 A.D.'s mainland.js", "and its rmgen library"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const key = [state.seed, state.players, state.pattern, state.biome, state.retry, themeName()].join("/");
+  if (key === galleryKey) return;             // the gallery shows finished maps: steps and the inside don't change it
+  galleryKey = key;
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.tries = 999; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const D = draw(view, state, { narrow: state.narrow, width: view.parentElement.clientWidth }), { G, ms } = D;
+  renderSide(D);
+  const s = state.step, [, title, text] = STEPS[s], map = "A round map of 192 by 192 tiles with " + G.n + " bases";
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const what = [
+    "The settings of a game and the sandbox of the map script, the first 48 random numbers the script draws with what uses each, and " + (state.inside ? "the first states of the generator" : "the count of random numbers for each part of the script"),
+    "A table of three biomes by role, with the biome " + G.biome.title + " selected: colours for the ground, forest floors, cliffs and roads, trees, animals, and the number of trees by map size",
+    "A round map of 192 by 192 tiles with " + G.n + " players placed in the " + PATTERNS[state.pattern].toLowerCase() + " pattern, and the lines the pattern is built from",
+    map + ", each with a patch of road, units, trees, two mines, berries and chickens at the same distances, and a close view of every base",
+    "Two shapes in close view: a rough circle made of rays from a centre, with the curve its radius follows, and a chain of " + (D.G.hills[0] ? D.G.hills[0].rings.length : 0) + " circles shown as it grows",
+    "One hill in four close views: the tiles of its area, their textures by distance from the border, their height, and the bits of its tile class",
+    map + ", the areas where a hill can't go in red, and " + D.shown + " of " + G.hillTries.length + " tries for hills: " + D.placedNow + " placed, " + (D.shown - D.placedNow) + " failed",
+    map + " and " + G.forests.length + " forests, with a close view of one forest and the share of tiles with a tree at its edge and inside",
+    map + ", forests, and mines of metal and stone: " + G.metal.runs[0].got + " large metal mines for " + G.n + " players, with a chart of the number by players",
+    map + ", forests, mines, and herds of animals and groups of berry bushes: " + G.food.reduce((a, r) => a + r.got, 0) + " placed of " + G.food.reduce((a, r) => a + r.asked, 0) + " asked for",
+    "The finished round map with " + G.n + " bases, hills, forests, patches of dirt and grass, mines, animals and single trees, and a table of what lies near each base",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("players").value = state.players; $("playersOut").textContent = String(state.players);
+  $("pattern").value = state.pattern; $("biome").value = state.biome;
+  $("retry").value = state.retry; $("retryOut").textContent = "× " + state.retry;
+  $("tries").max = G.hillTries.length; $("tries").value = D.shown; $("triesOut").textContent = D.shown + " of " + G.hillTries.length;
+  $("inside").checked = state.inside;
+  $("budget").textContent = G.n + " players · " + PATTERNS[state.pattern] + " · " + G.biome.title + " · " + plural(G.hills.length, "hill") + " · " + plural(G.forests.length, "forest") + " · " + fmt(G.draws) + " random numbers";
+  $("summary").textContent = (G.fresh ? "generated in " + Math.round(G.ms) + " ms · " : "") + "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount, panelBottom: D.info.panelBottom };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    state.tries = 999;
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; state.tries = 999; update(); });
+  $("players").addEventListener("input", e => { state.players = parseFloat(e.target.value); state.tries = 999; update(); });
+  $("retry").addEventListener("input", e => { state.retry = parseFloat(e.target.value); state.tries = 999; update(); });
+  // The far right of the slider means "all the tries", however many there are.
+  $("tries").addEventListener("input", e => { const v = parseFloat(e.target.value); state.tries = v >= parseFloat(e.target.max) ? 999 : v; update(); });
+  for (const id of ["pattern", "biome"]) $(id).addEventListener("change", e => { state[id] = e.target.value; state.tries = 999; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  let lastWidth = 0;
+  window.addEventListener("resize", () => { const w = view.parentElement.clientWidth; if (isNarrow() !== state.narrow || (state.narrow && w !== lastWidth)) { lastWidth = w; update(); } });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

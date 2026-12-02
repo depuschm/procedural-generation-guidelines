@@ -55,6 +55,14 @@ The variables need not be cells of a grid. Watch Dogs: Legion fills in a person'
 
 </div>
 
+Constraints can also say only where things may go. A 0 A.D. map script makes each area with a placer, fills it with a painter, and keeps it only where its constraints allow, such as 20 tiles from every base, trying again a set number of times ([0 A.D. Release 28, library.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/library.js)):
+
+<div class="demo" data-demo="0ad-maps" data-step="7" data-steps="5-8" markdown>
+
+[Interactive demo: a map from placers, painters and constraints, as in 0 A.D., steps 5 to 8](../demos/0ad-maps.html#step=7&steps=5-8)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

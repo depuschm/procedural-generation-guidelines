@@ -33,6 +33,14 @@ Side-view worlds are often built as a stack of layers. A [Starbound](../../examp
 
 </div>
 
+A map for several players must also be fair ([`TERR-15`](#TERR-15), [`TERR-16`](#TERR-16)). Freeciv scores every tile by what a city there could produce, totals the scores for each island before it gives out islands, and relaxes its threshold step by step until every player has a start; its fair islands generator instead copies one island for every player ([Freeciv 3.2.7, startpos.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/startpos.c), [mapgen.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c)):
+
+<div class="demo" data-demo="freeciv-islands" data-step="12" data-steps="10-16" markdown>
+
+[Interactive demo: fair islands and scored starts, as in Freeciv, steps 10 to 16](../../demos/freeciv-islands.html#step=12&steps=10-16)
+
+</div>
+
 Large or infinite worlds are generated in chunks, such as Minecraft's columns of 16×16 blocks. A function of world position gives the same value on both sides of a chunk border, so seams appear only where something is local to a chunk: noise sampled in chunk coordinates, a pass that reads or writes across the border, or meshes of neighbouring chunks built at different levels of detail ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation), [Lengyel, Transvoxel](https://transvoxel.org/)).
 
 What one chunk writes into its neighbours needs a rule too. Luanti generates each mapchunk with a border of one mapblock around it, so that trees and caves can reach across, and fills only the nodes that are still unset, so that what a neighbour wrote survives ([Luanti 5.18.1, mapgen.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen.cpp)):

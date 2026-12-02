@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fair islands and scored starts: how Freeciv generates a map, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey label output { min-width: 3.2em; }
+  .cmore .cwide { grid-column: 1 / -1; }
+  .cmore .cwide h4 { margin-top: 0; }
+  .cmore .cwide .controls { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 22px; align-items: end; }
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+  .ckey #pickLabel { min-width: 250px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Fair islands and scored starts: how Freeciv generates a map, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Freeciv, the open-source strategy game, makes a new map for every game, and many players have to share it fairly.
+    Its RANDOM generator blurs random heights, ranks them so that a setting such as “30% land” becomes a threshold, sorts the land into temperature classes,
+    asks the ruleset for terrains by their properties, and lets rivers walk by a list of preferences.
+    Then it scores every tile by what a city there could produce, adds up the score of each island, and places the players on the best tiles, far enough apart.
+    Its FAIR generator goes further: every player gets a copy of the same island.
+    This page follows the game's source code at release 3.2.7, mainly
+    <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c">mapgen.c</a>,
+    <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/height_map.c">height_map.c</a>,
+    <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen_utils.c">mapgen_utils.c</a> and
+    <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/startpos.c">startpos.c</a>, on a small map of 60 × 36 square tiles.
+    The rules and numbers are the game's; the code, the random numbers and the picture are this page's own, in plain colours.
+    Click through the steps, change the seed, and move the settings.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="430" role="img" aria-label="A generated map of 60 by 36 tiles"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="blurLabel"><span class="lx">Blur passes over the random heights (the game makes 2 on a map of this size)</span><span class="ls">Blur</span> <output id="blurOut"></output>
+      <input type="range" id="blur" min="1" max="4" step="1">
+    </label>
+    <label id="landLabel"><span class="lx">Landmass: the share of the map that should be land</span><span class="ls">Land</span> <output id="landOut"></output>
+      <input type="range" id="land" min="15" max="60" step="5">
+    </label>
+    <label id="tempLabel"><span class="lx">Temperature: it moves the class thresholds and the size of the poles</span><span class="ls">Temperature</span> <output id="tempOut"></output>
+      <input type="range" id="temp" min="0" max="100" step="5">
+    </label>
+    <label id="steepLabel"><span class="lx">Steepness: the share of the land above the mountain level</span><span class="ls">Steepness</span> <output id="steepOut"></output>
+      <input type="range" id="steep" min="0" max="100" step="5">
+    </label>
+    <label id="wetLabel"><span class="lx">Wetness: more forest, swamp and rivers, less desert</span><span class="ls">Wetness</span> <output id="wetOut"></output>
+      <input type="range" id="wet" min="0" max="100" step="5">
+    </label>
+    <label id="playersLabel"><span class="lx">Players who need a start position</span><span class="ls">Players</span> <output id="playersOut"></output>
+      <input type="range" id="players" min="2" max="8" step="1">
+    </label>
+    <label id="pickLabel"><span class="lx">The request whose table step 8 shows</span><span class="ls">Request</span> <output id="pickOut"></output>
+      <input type="range" id="pick" min="0" max="9" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (histograms, what a step changed, one river move's tests, zones around the starts, how the island grew)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Fair by measuring, or fair by construction.</strong> The usual generators make any map and then measure it: a score for every tile, a total for every island,
+    a threshold that starts at the best tenth and gives way 5% at a time. That tolerates any map, but two players never get quite the same. FAIR turns it round:
+    it builds one island, with its start, terrain, rivers and resources, and stamps a turned or mirrored copy for every player, so nobody can have a better home.
+    The price is a map that looks made. The repository's pages on <a href="../specific/terrain/">terrain</a> and <a href="../general/sampling/">sampling</a> have the rules,
+    and its page on <a href="../examples/freeciv/">Freeciv</a> describes all six generators and where the documentation and the code differ.
+  </div>
+
+  <h2 data-full-only>The same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve whole maps from the RANDOM generator with the settings above, with the start positions. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c" target="_blank" rel="noopener">Freeciv 3.2.7 source code</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="freeciv-islands.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from the source code of Freeciv at release 3.2.7 (The Freeciv Project, GPL 2.0 or later; developer's source code), unless they say otherwise:
+      <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/height_map.c">height_map.c</a> for the random heights, the lowered poles and the test for a flat area;
+      <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen_utils.c">mapgen_utils.c</a> for the five-weight blur, the ranking and the choice of a terrain by its properties;
+      <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c">mapgen.c</a> for the order of the steps, the sea level, the terrain shares, hills and mountains, the patches, the rivers and their nine tests,
+      and the whole FAIR generator;
+      <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/temperature_map.c">temperature_map.c</a>,
+      <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen_topology.c">mapgen_topology.c</a> and
+      <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen_topology.h">mapgen_topology.h</a> for the temperature classes, their thresholds and the size of the poles;
+      <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/startpos.c">startpos.c</a> for the tile values, the scores, the islands' totals, the players per island, the distances and the falling threshold;
+      and the default ruleset's <a href="https://github.com/freeciv/freeciv/blob/R3_2_7/data/civ2civ3/terrain.ruleset">civ2civ3 terrain.ruleset</a> (official data) for the terrains, their properties and outputs, the “Starter” flag and the size of a lake.
+      The Freeciv21 developers' <a href="https://longturn.readthedocs.io/en/stable/Coding/mapgen.html">Map Generator</a> page (analysis of a fork with the same start-position code) has a table of tile values.
+      The repository's page <a href="../examples/freeciv/">Freeciv</a> describes the whole generator, with its sources and the evidence for each step.
+      The method is described from the code, but nothing is copied from it except its numbers: this is a new implementation, and no graphics of the game are used.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the tile-value test.</strong> The Freeciv21 page says a tile's value becomes zero when more tiles around it are worse than better; the code of both does the opposite, and this page follows the code.
+      It also says starts are four tiles apart; the code refuses a distance under five, divided by the current threshold.
+      <strong>The comment on fair island sets</strong> in startpos.c is about the modes with a fixed number of players per island, which this page doesn't show; it shows the “variable” mode, the default for RANDOM.
+      <strong>A small map.</strong> The map has 60 × 36 tiles, about half the game's default, and wraps east to west. On so small a map the lowered rows at the poles are a larger share than in the game, so a little less land is left than the setting asks for; the page shows both numbers.
+      Hexagonal and isometric tiles are left out.
+      <strong>Random numbers.</strong> The game draws the map from one seeded stream with its own generator, and the start positions from the game's stream. This page uses a small generator of its own, with a separate stream for the heights, the land, the starts and the fair islands.
+      Where the game tries random tiles and then searches the whole map, this page draws one of the tiles that qualify, which gives the same distribution.
+      <strong>Tile values.</strong> The game works them out through its rules for effects, roads, irrigation and mines. This page uses a fixed table: its own sums from the civ2civ3 terrain file for most terrains, the Freeciv21 table's value for tundra, and one more for a river. Resources are left out, so no tile stands out the way a special does in the game.
+      <strong>Sea.</strong> The first depth follows the code; the later smoothing of depths is replaced by “shallow next to land”. Sea ice is left out, as civ2civ3 has no frozen sea: the poles become glacier.
+      <strong>Rivers.</strong> The game gives up after 32,767 tries and eases its rules for springs at fixed shares of that; this page uses 3,000 tries and the same shares. Only one kind of river exists here.
+      <strong>Start positions.</strong> Only the “variable” mode is shown. Huts, the test for enough land within reach (off in civ2civ3), teams and the matching of players to positions are left out. When the threshold falls below 10 the game tries another mode or a new map; this page stops and says so.
+      <strong>FAIR.</strong> One player per island. Resources and huts, which the game places on the island before copying it, are left out, and so is the placement of teams. The sea around an island is drawn as shallow sea, which is what its random depth always gives in civ2civ3.
+      When the islands don't fit after ten rounds the game falls back to the ISLAND generator; this page shows the last round and says so.
+      <strong>Left out:</strong> the FRACTAL, FRACTURE and ISLAND generators, scenarios, resources, huts, animals and everything that happens during play. The “request with no match” in step 8 is this page's own example of the fallback; civ2civ3 never needs it.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact map.
+      See also the sibling demos, <a href="rainfall-and-rivers.html">Rain and rivers from one wind</a>, where rivers follow the flow of water down a real slope,
+      <a href="openttd-tgp.html">A map from value noise and a histogram</a>, another strategy game that turns a setting into a threshold by counting,
+      and <a href="sampling-and-voronoi.html">Points, cells and a map graph</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32: a separate stream for each stage of the generator
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  return { below: n => (n <= 1 ? 0 : Math.floor(next() / 4294967296 * n)) };   // 0 to n - 1
+}
+
+// ---------------------------------------------------------------------------
+// The map: 60 x 36 square tiles that wrap east to west, with a pole at the top and at the bottom.
+// The rules and numbers below follow Freeciv 3.2.7 (server/generator); the code is this page's own.
+// ---------------------------------------------------------------------------
+const W = 60, H = 36, NT = W * H;
+const SIZE = 2, SQ = 1;                 // the map's size in thousands of tiles, and its square root (at least 1)
+const X = t => t % W, Y = t => (t / W) | 0;
+const at = (x, y) => (y < 0 || y >= H) ? -1 : (((x % W) + W) % W) + y * W;
+const D4 = [[0, -1], [1, 0], [0, 1], [-1, 0]], DIRN = ["north", "east", "south", "west"];
+const D8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+const NB4 = [], NB8 = [];
+for (let t = 0; t < NT; t++) {
+  NB4.push(D4.map(d => at(X(t) + d[0], Y(t) + d[1])));                       // -1 where the map ends
+  NB8.push(D8.map(d => at(X(t) + d[0], Y(t) + d[1])).filter(i => i >= 0));
+}
+const wrapDx = (a, b) => { const d = Math.abs(X(a) - X(b)); return Math.min(d, W - d); };
+const realDist = (a, b) => Math.max(wrapDx(a, b), Math.abs(Y(a) - Y(b)));
+const CITY = [];                        // a city's reach: the 21 tiles within a squared distance of 5
+for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dy * dy <= 5) CITY.push([dx, dy]);
+const COLAT = y => 1000 - Math.abs(Math.round(1000 - 2000 * y / (H - 1)));  // 0 at a pole, 1,000 at the equator
+
+// The land terrains of the default ruleset (civ2civ3), in the ruleset's order, with their mapgen properties.
+// "value" is what start positions count for a tile (see the footer for how it was worked out).
+const TERR = [
+  { name: "Deep sea", c: "#2b5c96", value: 3 },
+  { name: "Sea", c: "#4a86c5", value: 3 },
+  { name: "Lake", c: "#7dbbe4", value: 4 },
+  { name: "Glacier", ab: "Glac", c: "#e4edf5", value: 0, p: { frozen: 100 } },
+  { name: "Desert", ab: "Des", c: "#e6d291", value: 2, p: { dry: 100, tropical: 50, temperate: 20 } },
+  { name: "Forest", ab: "For", c: "#3d8a4d", value: 3, starter: true, p: { cold: 20, wet: 20, foliage: 50, temperate: 50 } },
+  { name: "Grassland", sh: "Grass", ab: "Gras", c: "#93c96b", value: 3, starter: true, p: { green: 50, temperate: 50 } },
+  { name: "Hills", ab: "Hill", c: "#b89c5e", value: 3, starter: true, p: { green: 50, mountainous: 30 } },
+  { name: "Jungle", ab: "Jun", c: "#1e6b55", value: 2, p: { foliage: 50, tropical: 50, wet: 50 } },
+  { name: "Mountains", sh: "Mount.", ab: "Mnt", c: "#8b807c", value: 2, p: { mountainous: 70 } },
+  { name: "Plains", ab: "Pla", c: "#cdd277", value: 3, starter: true, p: { green: 50, temperate: 50 } },
+  { name: "Swamp", ab: "Swa", c: "#5e8f88", value: 1, p: { wet: 100, tropical: 10, temperate: 10, cold: 10 } },
+  { name: "Tundra", ab: "Tun", c: "#bcc2b1", value: 1, p: { cold: 50 } },
+];
+const TR = { DEEP: 0, SEA: 1, LAKE: 2, GLACIER: 3, DESERT: 4, FOREST: 5, GRASS: 6, HILLS: 7, JUNGLE: 8, MOUNT: 9, PLAINS: 10, SWAMP: 11, TUNDRA: 12 };
+const LAND_IDS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], STARTERS = LAND_IDS.filter(i => TERR[i].starter);
+const prop = (id, k) => (id >= 3 && TERR[id].p[k]) || 0;
+const LAKE_MAX = 14;                    // civ2civ3: a sea this small that touches one continent becomes a lake
+
+// A terrain by its properties: a target (also the weight), one property to prefer and one to avoid.
+function pickTable(target, prefer, avoid) {
+  let sum = 0;
+  const list = LAND_IDS.map(id => {
+    const out = avoid && prop(id, avoid) > 0 ? "avoid" : prefer && prop(id, prefer) === 0 ? "prefer" : "";
+    const w = out ? 0 : target ? prop(id, target) : 1;
+    sum += w;
+    return { id, w, out };
+  });
+  return { list, sum };
+}
+function pickPlan(target, prefer, avoid) {       // the request that finally gives a terrain, and what was dropped on the way
+  const dropped = [];
+  for (;;) {
+    const tb = pickTable(target, prefer, avoid);
+    if (tb.sum > 0) return { target, prefer, avoid, dropped, ...tb };
+    if (prefer) { dropped.push("the preference"); prefer = null; }
+    else if (avoid) { dropped.push("the property to avoid"); avoid = null; }
+    else { dropped.push("the target"); target = null; }
+  }
+}
+function pickTerrain(R, target, prefer, avoid) {
+  const tb = pickPlan(target, prefer, avoid);
+  let r = R.below(tb.sum);
+  for (const e of tb.list) { if (r < e.w) return e.id; r -= e.w; }
+  return TR.GRASS;
+}
+
+// The blur: five weights along every row, then along every column. Rows wrap; above and below the map it reads zero.
+const BLUR = [0.13, 0.19, 0.37, 0.19, 0.13];
+function smoothMap(map) {
+  const tmp = new Int32Array(NT);
+  for (let t = 0; t < NT; t++) {
+    let n = 0; const x = X(t), row = Y(t) * W;
+    for (let i = -2; i <= 2; i++) n += BLUR[i + 2] * map[row + ((x + i + W) % W)];
+    tmp[t] = Math.trunc(n);
+  }
+  for (let t = 0; t < NT; t++) {
+    let n = 0; const x = X(t), y = Y(t);
+    for (let i = -2; i <= 2; i++) { const yy = y + i; if (yy >= 0 && yy < H) n += BLUR[i + 2] * tmp[x + yy * W]; }
+    map[t] = Math.trunc(n);
+  }
+}
+// Replace every value by its rank, spread evenly from lo to hi (only the tiles of the mask, if there is one).
+function rankMap(map, lo, hi, mask) {
+  const vals = [];
+  for (let t = 0; t < NT; t++) if (!mask || mask[t]) vals.push(map[t]);
+  if (!vals.length) return;
+  vals.sort((a, b) => a - b);
+  const upTo = new Map();
+  vals.forEach((v, i) => upTo.set(v, i + 1));           // how many tiles have this value or less
+  for (let t = 0; t < NT; t++) if (!mask || mask[t]) map[t] = lo + Math.floor(upTo.get(map[t]) * (hi - lo) / vals.length);
+}
+// Thresholds on the colatitude that the temperature setting moves, and the size of the polar ice.
+function climate(temp) {
+  const cold = Math.max(0, Math.floor(1000 * (420 - temp * 6) / 700));
+  const trop = Math.min(900, Math.floor(1000 * (1001 - temp * 10) / 700));
+  const ice = Math.floor((Math.max(0, Math.floor(100 * cold / 3) - 1000) + 1000 * SQ) / (100 * SQ));
+  return { cold, trop, ice, dryMin: Math.floor(1000 * (7300 - temp * 18) / 10000), dryMax: Math.floor(1000 * (7300 + temp * 17) / 10000), poles: Math.min(cold, 2 * ice) > 0 };
+}
+const classOf = (v, cl) => v >= cl.trop ? 3 : v >= cl.cold ? 2 : v >= 2 * cl.ice ? 1 : 0;      // 0 frozen, 1 cold, 2 temperate, 3 tropical
+function dummyClasses(cl) {             // before there is land: the ranked colatitude alone
+  const m = new Int32Array(NT);
+  for (let t = 0; t < NT; t++) m[t] = COLAT(Y(t));
+  rankMap(m, 0, 1000);
+  return Int8Array.from(m, v => classOf(v, cl));
+}
+// The settings as shares of the land, in percent ("the old parameters").
+function terrainShares(P, cl) {
+  const polar = Math.trunc(2 * cl.ice * P.land / 1000);
+  const mf = (100 - polar - 30 * 0.8) / 10000, f = (100 - polar - P.steep * 0.8) / 10000;
+  const mountain = Math.trunc(mf * P.steep * 90);
+  let forest = Math.trunc(f * (P.wet * 40 + 700));
+  const jungle = Math.trunc(forest * (1000 - cl.trop) / 2000);
+  forest -= jungle;
+  return { mountain, forest, jungle, river: Math.trunc((100 - polar) * (3 + Math.trunc(P.wet / 12)) / 100),
+    swamp: Math.trunc(f * Math.max(0, P.wet * 12 - 150 + P.temp * 10)), desert: Math.trunc(f * Math.max(0, P.temp * 15 - 250 + (100 - P.wet) * 10)) };
+}
+
+const memoStore = new Map();
+function memo(key, make) {
+  if (memoStore.has(key)) return memoStore.get(key);
+  if (memoStore.size > 40) memoStore.delete(memoStore.keys().next().value);
+  const v = make(); memoStore.set(key, v); return v;
+}
+
+// --- RANDOM: a random height for every tile, blurred, then ranked. ---
+function genHeights(seed, blur) {
+  const R = makeRng(seed + "|heights"), map = new Int32Array(NT);
+  for (let t = 0; t < NT; t++) map[t] = R.below(1000 * blur);
+  const raw = map.slice();
+  for (let i = 0; i < blur; i++) smoothMap(map);
+  const blurred = map.slice();
+  rankMap(map, 0, 1000);
+  return { raw, blurred, ranked: map, top: 1000 * blur };
+}
+
+// Number the continents: land tiles that touch, also at a corner.
+function continents(isLand) {
+  const cont = new Int32Array(NT), sizes = [0];
+  for (let s = 0; s < NT; s++) {
+    if (!isLand(s) || cont[s]) continue;
+    const id = sizes.length, stack = [s]; let n = 0;
+    cont[s] = id;
+    while (stack.length) { const t = stack.pop(); n++; for (const q of NB8[t]) if (isLand(q) && !cont[q]) { cont[q] = id; stack.push(q); } }
+    sizes.push(n);
+  }
+  return { cont, sizes };
+}
+
+// --- From ranked heights to a map: sea level, temperature, relief, terrain, rivers. ---
+const KINDS = ["forest", "jungle", "swamp", "desert"];
+const RIVER_TESTS = ["into itself", "river square", "highland", "far from sea", "far from river", "highland near", "not swamp", "no swamp near", "height"];
+const RIVER_TRIES = 3000;
+function genLand(seed, P) {
+  const Hm = memo("h|" + seed + "|" + P.blur, () => genHeights(seed, P.blur));
+  const R = makeRng(seed + "|land"), cl = climate(P.temp), sh = terrainShares(P, cl);
+  const shore = Math.floor(1000 * (100 - P.land) / 100), h0 = Hm.ranked;
+  const dcls = dummyClasses(cl);
+
+  // Lower the heights near the poles; rows within a city's reach of the top and bottom edge get 0.
+  const hn = h0.slice(), lowered = new Uint8Array(NT);
+  if (cl.poles) for (let t = 0; t < NT; t++) {
+    const c = COLAT(Y(t)), edge = Y(t) < 2 || Y(t) >= H - 2;
+    if (c <= 2.5 * cl.ice) {
+      let f = edge ? 0 : c / (2.5 * cl.ice);              // flatpoles 100: a straight ramp down to the pole
+      if (c >= 2 * cl.ice) f = Math.min(f, 0.1);          // separatepoles: a low band just outside the ice
+      hn[t] = Math.trunc(hn[t] * f); lowered[t] = 1;
+    } else if (edge) { hn[t] = 0; lowered[t] = 1; }
+  }
+  const sea = new Uint8Array(NT), deep = new Uint8Array(NT);
+  let ranksAbove = 0, landFirst = 0;
+  for (let t = 0; t < NT; t++) { if (h0[t] >= shore) ranksAbove++; if (hn[t] < shore) sea[t] = 1; else landFirst++; }
+  for (let t = 0; t < NT; t++) if (sea[t]) {
+    let depth = Math.trunc((shore - hn[t]) * 100 / Math.max(1, shore)), ocean = 0, land = 0;
+    for (const q of NB8[t]) { if (hn[q] < shore) ocean++; else { land++; break; } }
+    depth = Math.min(100, depth + Math.trunc(30 * (ocean - land) / Math.max(1, ocean + land)));
+    deep[t] = depth > 52 ? 1 : 0;
+  }
+  const sea0 = sea.slice();
+  // The heights again without the lowering (as far as it can be undone), for everything that follows.
+  const h = new Int32Array(NT);
+  for (let t = 0; t < NT; t++) h[t] = lowered[t] ? (hn[t] === 0 ? 0 : h0[t]) : hn[t];
+
+  // Temperature: the colatitude, up to 30% colder on high land; ranked; cut into four classes.
+  const trRaw = new Int32Array(NT);
+  for (let t = 0; t < NT; t++) trRaw[t] = Math.trunc(COLAT(Y(t)) * (1 - 0.3 * Math.max(0, h[t] - shore) / Math.max(1, 1000 - shore)));
+  const tr = trRaw.slice(); rankMap(tr, 0, 1000);
+  const cls = Int8Array.from(tr, v => classOf(v, cl)), clsCount = [0, 0, 0, 0];
+  for (let t = 0; t < NT; t++) clsCount[cls[t]]++;
+  const nearFrozen = t => NB8[t].some(q => cls[q] === 0);
+
+  // Land at the poles: frozen tiles, and 2 in 10 cold tiles beside them, unless a continent touches them.
+  const first = continents(t => !sea[t]), polarLand = new Uint8Array(NT);
+  if (cl.poles) for (let t = 0; t < NT; t++) {
+    const apart = () => !NB8[t].some(q => first.cont[q] > 0);
+    if ((cls[t] === 0 && apart()) || (cls[t] === 1 && R.below(10) > 7 && nearFrozen(t) && apart())) { polarLand[t] = 1; sea[t] = 0; first.cont[t] = 0; }
+  }
+  const terr = new Int8Array(NT).fill(-1), placed = new Uint8Array(NT);
+  for (let t = 0; t < NT; t++) if (sea[t]) { terr[t] = deep[t] ? TR.DEEP : TR.SEA; placed[t] = 1; }
+
+  // Hills and mountains: above the mountain level (with gaps), or the top of a flat area.
+  const mlevel = Math.trunc((1000 - shore) * (100 - P.steep) / 100) + shore, slack = Math.trunc((1000 - mlevel) / 5);
+  const tooHigh = t => { if (h[t] + slack < mlevel) return false; for (const q of NB8[t]) if (h[q] + slack < mlevel) return false; return true; };
+  const tooFlat = t => {
+    let higher = 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const q = at(X(t) + dx, Y(t) + dy); if (q < 0) continue;
+      if (h[q] > mlevel) return false;
+      if (h[q] > h[t]) { if (Math.abs(dx) + Math.abs(dy) === 1) return false; if (++higher > 2) return false; }
+    }
+    return (mlevel - shore) * higher <= (h[t] - shore) * 4;
+  };
+  const relief = new Uint8Array(NT), rl = { above: 0, made: 0, skipped: 0, flat: 0 };   // 1 above the level, 2 flat top, 3 skipped
+  for (let t = 0; t < NT; t++) {
+    if (placed[t]) continue;
+    const above = mlevel < h[t];
+    if (above) rl.above++;
+    const byHeight = above && (R.below(10) > 5 || !tooHigh(t));
+    if (!byHeight && !tooFlat(t)) { if (above) { relief[t] = 3; rl.skipped++; } continue; }
+    relief[t] = byHeight ? 1 : 2; rl.made++; if (!byHeight) rl.flat++;
+    terr[t] = cls[t] >= 2 ? pickTerrain(R, "mountainous", R.below(10) < 4 ? null : "green", null)      // warm zones lean to hills
+      : pickTerrain(R, "mountainous", null, R.below(10) < 8 ? "green" : null);                         // cold zones lean to mountains
+    placed[t] = 1;
+  }
+
+  // Forest, jungle, swamp and desert in patches; plains, grassland and tundra on what is left.
+  const low = Math.trunc(4 * sh.swamp * (1000 - shore) / 100) + shore, LUNIT = Math.max(1, Math.trunc(SIZE * 1000 / (30 * SQ)));
+  const isSea = t => terr[t] >= 0 && terr[t] <= 2;
+  const dry = t => { const c = COLAT(Y(t)); if (c > cl.dryMax || c <= cl.dryMin) return false; let n = 0; for (const q of NB8[t]) if (isSea(q)) n++; return Math.trunc(n * 100 / NB8[t].length) <= 35; };
+  const wetOk = { all: () => true, dry, ndry: t => !dry(t) }, miscOk = { none: () => true, low: t => h[t] < low, nlow: t => h[t] >= low };
+  const tempOk = { nfrozen: t => cls[t] > 0, tropical: t => cls[t] === 3, hot: t => cls[t] >= 2, all: () => true };
+  const randomTile = ok => { const c = []; for (let t = 0; t < NT; t++) if (ok(t)) c.push(t); return c.length ? c[R.below(c.length)] : -1; };
+  let total = 0; for (let t = 0; t < NT; t++) if (!placed[t]) total++;
+  const share = k => Math.trunc(total * sh[k] / Math.max(1, 100 - sh.mountain));
+  const count = { forest: share("forest"), jungle: share("jungle"), swamp: share("swamp"), desert: share("desert"), altDesert: 0 };
+  count.plains = total - count.forest - count.desert - count.swamp - count.jungle;
+  const wanted = { ...count }, made = { forest: 0, jungle: 0, swamp: 0, desert: 0 }, patchOf = new Int8Array(NT).fill(-1), seeds = [], filled = new Uint8Array(NT);
+  const grow = (t, diff, id, key, kind, wc, tc, mc) => {
+    if (count[key] <= 0) return;
+    terr[t] = id; placed[t] = 1; count[key]--; made[KINDS[kind]]++; patchOf[t] = kind;
+    for (const q of NB4[t]) {
+      if (q < 0) continue;
+      const delta = Math.trunc(Math.abs(COLAT(Y(q)) - COLAT(Y(t))) / LUNIT) + Math.abs(h[q] - h[t]);
+      if (!placed[q] && tempOk[tc](q) && wetOk[wc](q) && miscOk[mc](q) && delta < diff && R.below(10) > 4) grow(q, diff - 1 - delta, id, key, kind, wc, tc, mc);
+    }
+  };
+  const one = (key, alt, kind, target, prefer, avoid, wc, tc, mc, weight) => {
+    if (count[key] <= 0) return;
+    const t = randomTile(q => !placed[q] && tempOk[tc](q) && wetOk[wc](q) && miscOk[mc](q));
+    if (t >= 0) { seeds.push({ t, kind }); grow(t, weight, pickTerrain(R, target, prefer, avoid), key, kind, wc, tc, mc); }
+    else { count[alt] += count[key]; count[key] = 0; }      // no tile fits: the rest goes to another kind
+  };
+  const plain = t => {
+    terr[t] = cls[t] === 0 ? pickTerrain(R, "frozen", null, "mountainous") : cls[t] === 1 ? pickTerrain(R, "cold", null, "mountainous") : pickTerrain(R, "temperate", "green", "mountainous");
+    placed[t] = 1; filled[t] = 1; count.plains--;
+  };
+  let guard = 0;
+  do {
+    one("forest", "plains", 0, "foliage", "temperate", "tropical", "all", "nfrozen", "none", 60);
+    one("jungle", "forest", 1, "foliage", "tropical", "cold", "all", "tropical", "none", 50);
+    one("swamp", "forest", 2, "wet", null, "foliage", "ndry", "hot", "low", 50);
+    one("desert", "altDesert", 3, "dry", "tropical", "cold", "dry", "nfrozen", "nlow", 80);
+    one("altDesert", "plains", 3, "dry", "tropical", "wet", "all", "nfrozen", "nlow", 40);
+    if (count.plains > 0) { const t = randomTile(q => !placed[q]); if (t >= 0) plain(t); else count.plains = 0; }
+  } while ((count.forest > 0 || count.jungle > 0 || count.desert > 0 || count.altDesert > 0 || count.plains > 0 || count.swamp > 0) && ++guard < 4 * NT);
+  for (let t = 0; t < NT; t++) if (!placed[t]) plain(t);
+  const terr0 = terr.slice();
+
+  // Rivers: a spring, then one tile at a time; nine tests in a row narrow the four directions.
+  const riv = new Uint8Array(NT), rivers = [], failed = [];
+  const card = (t, f) => { let n = 0, tot = 0; for (const q of NB4[t]) if (q >= 0) { tot++; if (f(q)) n++; } return [n, tot]; };
+  const rivNear = t => card(t, q => riv[q])[0];
+  const pctNear = (t, f) => { const [n, tot] = card(t, f); return Math.trunc(n * 100 / tot); };
+  const sum8 = (t, k) => { let s = 0; for (const q of NB8[t]) s += prop(terr[q], k); return s; };
+  const INF = 100000;
+  const riverWanted = Math.trunc(sh.river * NT * P.land / 5325);
+  let riverLen = 0, tries = 0, springs = 0;
+  const walk = start => {
+    const blocked = new Uint8Array(NT), tiles = [], moves = [];
+    const tests = [
+      q => (blocked[q] || NB4[q].every(a => a < 0 || blocked[a])) ? 1 : 0,
+      q => rivNear(q) > 1 ? 1 : 0,
+      q => prop(terr[q], "mountainous"),
+      q => 100 - pctNear(q, isSea),
+      q => 100 - pctNear(q, a => riv[a]),
+      q => sum8(q, "mountainous"),
+      q => INF - prop(terr[q], "wet"),
+      q => INF - sum8(q, "wet"),
+      q => h[q],
+    ];
+    for (let t = start; ;) {
+      tiles.push(t);
+      if (rivNear(t) > 0 || pctNear(t, isSea) > 0 || (prop(terr[t], "frozen") > 0 && COLAT(Y(t)) < 0.8 * cl.cold)) return { ok: true, tiles, moves };
+      const alive = NB4[t].map(q => q >= 0), rec = { t, vals: [], alive: [alive.slice()], cut: 0 };
+      for (let f = 0; f < tests.length; f++) {
+        const v = NB4[t].map((q, d) => alive[d] ? tests[f](q) : null), best = Math.min(...v.filter(a => a !== null));
+        rec.vals.push(v);
+        if (best > 0 && f < 2) { moves.push(rec); return { ok: false, tiles, moves }; }      // the first two tests can end the river
+        let cut = false;
+        for (let d = 0; d < 4; d++) if (alive[d] && v[d] !== best) { alive[d] = false; cut = true; }
+        if (cut) rec.cut++;
+        rec.alive.push(alive.slice());
+      }
+      const left = [0, 1, 2, 3].filter(d => alive[d]);
+      if (!left.length) { moves.push(rec); return { ok: false, tiles, moves }; }
+      rec.dir = left[R.below(left.length)]; rec.byChance = left.length > 1;
+      moves.push(rec);
+      blocked[t] = 1; for (const q of NB4[t]) if (q >= 0) blocked[q] = 1;
+      t = NB4[t][rec.dir];
+    }
+  };
+  while (riverLen < riverWanted && tries < RIVER_TRIES) {
+    const t = randomTile(q => !isSea(q) && !riv[q] && cls[q] > 0 && h[q] >= low);
+    if (t < 0) break;
+    const late = share_ => tries >= RIVER_TRIES / 10 * share_;
+    if (rivNear(t) + card(t, isSea)[0] <= 1 && (pctNear(t, q => prop(terr[q], "mountainous") > 0) < 90 || late(5))
+      && (prop(terr[t], "mountainous") === 0 || late(6)) && (prop(terr[t], "frozen") === 0 || late(8)) && (prop(terr[t], "dry") === 0 || late(9))) {
+      springs++;
+      const rv = walk(t);
+      if (rv.ok) { for (const q of rv.tiles) { riv[q] = 1; riverLen++; } rivers.push(rv); } else failed.push(rv);
+    }
+    tries++;
+  }
+
+  // Islands of one tile become sea; shallow sea lines the coasts; small enclosed seas become lakes.
+  const tiny = new Uint8Array(NT);
+  for (let t = 0; t < NT; t++) if (!isSea(t) && prop(terr[t], "frozen") === 0 && NB8[t].every(isSea)) tiny[t] = 1;
+  for (let t = 0; t < NT; t++) if (tiny[t]) { terr[t] = TR.SEA; riv[t] = 0; }
+  for (let t = 0; t < NT; t++) if (isSea(t)) terr[t] = (!deep[t] || NB8[t].some(q => !isSea(q))) ? TR.SEA : TR.DEEP;
+  const C = continents(t => !isSea(t)), seas = continents(isSea);
+  const around = seas.sizes.map(() => 0);                   // the one continent around each sea, or -1 for several
+  for (let t = 0; t < NT; t++) if (isSea(t)) for (const q of NB8[t]) if (!isSea(q)) { const s = seas.cont[t]; if (around[s] === 0) around[s] = C.cont[q]; else if (around[s] !== C.cont[q]) around[s] = -1; }
+  let lakes = 0;
+  seas.sizes.forEach((n, s) => { if (s && n <= LAKE_MAX && around[s] > 0) lakes++; });
+  for (let t = 0; t < NT; t++) if (isSea(t)) { const s = seas.cont[t]; if (seas.sizes[s] <= LAKE_MAX && around[s] > 0) terr[t] = TR.LAKE; }
+  let landTiles = 0, ice = 0; for (let t = 0; t < NT; t++) if (!isSea(t)) { landTiles++; if (terr[t] === TR.GLACIER) ice++; }
+  // The river move that shows the tests best: the one where most tests removed a direction.
+  let show = null;
+  for (const rv of rivers) for (const m of rv.moves) if (m.dir !== undefined && (!show || m.cut > show.cut)) show = m;
+  return { Hm, cl, sh, shore, h0, hn, h, lowered, sea0, deep, ranksAbove, landFirst, dcls, trRaw, tr, cls, clsCount, polarLand, mlevel, relief, rl, low, wanted, made, patchOf, seeds, filled, terr0,
+    terr, riv, rivers, failed, riverWanted, riverLen, tries, springs, show, tiny, cont: C.cont, sizes: C.sizes, lakes, landTiles, ice, isSea };
+}
+
+// --- Start positions: a value for every tile, a score, a total for every island, and a falling threshold. ---
+function genStarts(seed, P, L) {
+  const R = makeRng(seed + "|game"), n = P.players, terr = L.terr;
+  const val = new Int32Array(NT), kept = new Uint8Array(NT), score = new Int32Array(NT);
+  for (let t = 0; t < NT; t++) val[t] = TERR[terr[t]].value + (L.riv[t] ? 1 : 0);
+  for (let t = 0; t < NT; t++) {            // keep a value only where more tiles in a city's reach are worse than better
+    let worse = 0, better = 0;
+    for (const [dx, dy] of CITY) { const q = at(X(t) + dx, Y(t) + dy); if (q < 0) continue; if (val[t] > val[q]) worse++; else if (val[t] < val[q]) better++; }
+    if (worse > better) { kept[t] = 1; score[t] = 100 * val[t]; }
+  }
+  smoothMap(score);
+  const starter = Uint8Array.from(terr, id => TERR[id].starter ? 1 : 0);
+  const islands = L.sizes.map((size, id) => ({ id, size, goodies: 0, starters: 0, total: 0 })).slice(1);
+  let total = 0, scored = 0;
+  for (let t = 0; t < NT; t++) { if (!starter[t]) score[t] = 0; else { islands[L.cont[t] - 1].goodies += score[t]; total += score[t]; if (score[t] > 0) scored++; } }
+  rankMap(score, 0, 1000, starter);
+  islands.sort((a, b) => b.goodies - a.goodies || a.id - b.id);
+  const perPlayer = Math.trunc(total * 0.65 / n);
+  let toPlace = n;
+  for (const is of islands) if (toPlace > 0) { is.starters = is.total = Math.max(1, Math.trunc(is.goodies / Math.max(1, perPlayer))); toPlace -= is.total; }
+  const byId = new Map(islands.map((is, i) => [is.id, is])); islands.forEach((is, i) => { is.rank = i + 1; });
+  const starts = [], events = [];
+  let thr = 900, ok = true;
+  const valid = t => {
+    if (score[t] < thr || !starter[t]) return false;
+    const is = byId.get(L.cont[t]);
+    if (!is || is.starters === 0 || L.dcls[t] < 2) return false;                 // the island needs nobody; or a cold zone
+    for (const s of starts) {
+      const d = Math.trunc(realDist(t, s.t) * 1000 / thr);
+      if ((L.cont[t] === L.cont[s.t] && d <= Math.sqrt(Math.trunc(is.size / is.total))) || d < 5) return false;
+    }
+    return true;
+  };
+  while (starts.length < n) {
+    const c = []; for (let t = 0; t < NT; t++) if (valid(t)) c.push(t);
+    if (!events.length || events[events.length - 1].thr !== thr) events.push({ thr, placed: 0, open: c.length });
+    if (c.length) { const t = c[R.below(c.length)]; byId.get(L.cont[t]).starters--; starts.push({ t, thr }); events[events.length - 1].placed++; }
+    else { thr = Math.trunc(thr * 0.95); if (thr <= 10) { ok = false; break; } }
+  }
+  return { val, kept, score, starter, islands, total, scored, perPlayer, starts, events, ok, thr };
+}
+
+// --- FAIR: one island, grown in the middle of an empty map, and a turned or mirrored copy for every player. ---
+const F_SET = 1, F_SEA = 2, F_START = 4;
+function genFair(seed, P) {
+  const R = makeRng(seed + "|fair"), cl = climate(P.temp), sh = terrainShares(P, cl), n = P.players, dcls = dummyClasses(cl);
+  const polar = new Uint8Array(NT); let ice = 0;
+  if (cl.poles) for (let t = 0; t < NT; t++) if (dcls[t] === 0 || (dcls[t] === 1 && R.below(10) > 7 && NB8[t].some(q => dcls[q] === 0))) { polar[t] = 1; ice++; }
+  const playerLand = Math.trunc((NT * P.land - ice) / (n * 100));
+  let m1 = Math.max(2, Math.trunc(playerLand * 7 / 10)), m2 = Math.max(2, Math.trunc(playerLand * 2 / 10)), m3 = Math.max(2, Math.trunc(playerLand / 10));
+  const CX = W >> 1, CY = H >> 1;
+
+  function island(size, nStarts) {
+    const ring = nStarts > 0 ? 2 : 1, ringSq = nStarts > 0 ? 5 : 2;
+    const border = t => Y(t) < ring || Y(t) >= H - ring;
+    const flags = new Uint8Array(NT), terr = new Int8Array(NT).fill(-1), riv = new Uint8Array(NT), tiles = [at(CX, CY)];
+    size = clamp(size, Math.max(1, nStarts), 1000);
+    const core = Math.trunc(size * 2 / 5);
+    flags[tiles[0]] = F_SET;
+    let guard = 0;
+    while (tiles.length < core && guard++ < 100000) {           // the core: all free neighbours of random land tiles
+      const p = tiles[R.below(tiles.length)];
+      for (const q of NB8[p]) { if (border(q) || flags[q]) continue; flags[q] = F_SET; tiles.push(q); if (tiles.length === core) break; }
+    }
+    while (tiles.length < size && guard++ < 200000) {           // the shore: one tile at a time, beside the newer tiles
+      const p = tiles[tiles.length - R.below(core) - 1], q = NB4[p][R.below(4)];
+      if (q < 0 || border(q) || flags[q]) continue;
+      flags[q] = F_SET; tiles.push(q);
+    }
+    const starts = [];
+    while (starts.length < nStarts) { const p = tiles[R.below(Math.max(1, tiles.length - core))]; if (!(flags[p] & F_START)) { flags[p] |= F_START; starts.push(p); } }
+    const kinds = [["temperate", "green", "mountainous"], ["foliage", "temperate", null], ["dry", "temperate", "green"], ["mountainous", "green", null], ["mountainous", null, "green"], ["wet", "temperate", "foliage"]];
+    const cnt = [tiles.length - nStarts, Math.trunc((sh.forest + sh.jungle) * tiles.length / 100), Math.trunc(sh.desert * tiles.length / 100), Math.trunc(sh.mountain * tiles.length / 150), Math.trunc(sh.mountain * tiles.length / 300), Math.trunc(sh.swamp * tiles.length / 100)];
+    const dealt = cnt.slice(1);
+    let j = 0;
+    for (const p of tiles) {
+      if (flags[p] & F_START) { terr[p] = STARTERS[R.below(STARTERS.length)]; continue; }
+      if (cnt[j] === 0 || R.below(100) < 70) { do { j = R.below(6); } while (cnt[j] === 0); }     // 70 times in 100 a new kind is drawn
+      terr[p] = pickTerrain(R, ...kinds[j]); cnt[j]--;
+    }
+    for (const p of tiles) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {      // sea around the island
+      if (dx * dx + dy * dy > ringSq) continue;
+      const q = at(X(p) + dx, Y(p) + dy);
+      if (q >= 0 && !flags[q]) { flags[q] = F_SEA | (nStarts > 0 ? F_SET : 0); terr[q] = TR.SEA; }
+    }
+    // Short rivers: one tile beside a river, or two tiles that end at the coast or at a river.
+    const tries = Math.trunc(sh.river * tiles.length * 16 / 200), isSea = q => q >= 0 && (flags[q] & F_SEA);
+    for (let i = 0; i < tries; i++) {
+      const p = tiles[R.below(tiles.length)];
+      if (riv[p]) continue;
+      let near = 0, joins = false, coast = false;
+      for (const q of NB8[p]) { if (isSea(q)) { coast = true; break; } if (riv[q]) { near++; if (NB4[p].includes(q)) joins = true; } }
+      if (coast || near > 1 || (near === 1 && !joins)) continue;
+      if (joins) { riv[p] = 1; continue; }
+      let end = -1, found = 0;
+      for (let d = 0; d < 4; d++) {
+        const q = NB4[p][d];
+        if (q < 0 || terr[q] < 3) continue;
+        let rn = 0, jn = false, sea = false;
+        for (const a of NB8[q]) { if (a === p) continue; const cardinal = NB4[q].includes(a); if (isSea(a)) { if (cardinal) sea = true; } else if (riv[a]) { rn++; if (cardinal) jn = true; } }
+        if (rn > 1 && !jn) continue;
+        if ((sea || jn) && R.below(++found) === 0) end = q;
+      }
+      if (end >= 0) { riv[p] = 1; riv[end] = 1; }
+    }
+    const list = [];
+    for (let t = 0; t < NT; t++) if (flags[t]) list.push({ dx: X(t) - CX, dy: Y(t) - CY, f: flags[t], terr: terr[t], riv: riv[t], order: -1 });
+    return { size: tiles.length, core, tiles, starts, flags, terr, riv, list, dealt };
+  }
+  const GEO = [(v) => { v[0] = -v[0]; }, (v) => { v[1] = -v[1]; }, (v) => { const z = v[0]; v[0] = v[1]; v[1] = z; }];
+  const target = (e, tx, ty, geo) => { const v = [e.dx, e.dy]; for (let g = 0; g < 3; g++) if (geo[g]) GEO[g](v); return at(tx + v[0], ty + v[1]); };
+  function copy(M, isl, tx, ty, geo, owner) {
+    for (const e of isl.list) {
+      const q = target(e, tx, ty, geo);
+      if (q < 0) return false;                                               // off the map
+      if (M.flags[q] & F_SET) { if ((e.f & F_SET) || !(M.flags[q] & F_SEA) || !(e.f & F_SEA)) return false; }      // taken; only sea may overlap sea
+      else if ((M.flags[q] & F_SEA) && !(e.f & F_SEA)) return false;         // sea is wanted here
+    }
+    const land = [];
+    for (const e of isl.list) {
+      const q = target(e, tx, ty, geo);
+      M.flags[q] |= e.f;
+      if (e.terr >= 0) { M.terr[q] = e.terr; M.riv[q] = e.riv; }
+      if (e.terr >= 3) { land.push(q); M.owner[q] = owner; }
+      if (e.f & F_START) M.starts.push(q);
+    }
+    return land;
+  }
+  function place(M, isl, owner) {              // random turn and mirror; 10 random places, then every place from a random one
+    const geo = [R.below(100) < 50, R.below(100) < 50, R.below(100) < 50];
+    let tries = 0;
+    for (let i = 0; i < 10; i++) { const r = R.below(NT); tries++; const land = copy(M, isl, X(r), Y(r), geo, owner); if (land) return { geo, tries, tx: X(r), ty: Y(r), land }; }
+    const r = R.below(NT);
+    for (let i = (r + 1) % NT; i !== r; i = (i + 1) % NT) { tries++; const land = copy(M, isl, X(i), Y(i), geo, owner); if (land) return { geo, tries, tx: X(i), ty: Y(i), land }; }
+    return null;
+  }
+  let result = null;
+  for (let round = 1; round <= 10; round++) {
+    const M = { flags: new Uint8Array(NT), terr: new Int8Array(NT).fill(-1), riv: new Uint8Array(NT), owner: new Int8Array(NT).fill(-1), starts: [] };
+    for (let t = 0; t < NT; t++) if (polar[t]) { M.flags[t] |= F_SET; M.terr[t] = TR.GLACIER; for (const q of NB8[t]) if (!polar[q]) M.flags[q] |= F_SEA; }
+    const main = island(m1, 1), copies = [], smalls = [];
+    let done = true, missing = "";
+    for (let i = 0; i < n && done; i++) { const c = place(M, main, i); if (c) copies.push(c); else { done = false; missing = "copy " + (i + 1) + " of the main island"; } }
+    for (const [mass, label] of [[m2, "20%"], [m3, "10%"]]) for (let i = 0; i < n && done; i++) {
+      const isl = island(mass, 0), c = place(M, isl, n + smalls.length);
+      if (c) smalls.push({ ...c, label, size: isl.size }); else { done = false; missing = "a small island of " + label; }
+    }
+    result = { ok: done, round, missing, M, main, copies, smalls, m1, m2, m3, playerLand, polar, ice, sh };
+    if (done) break;
+    m1 = Math.max(2, Math.trunc(m1 * 99 / 100)); m2 = Math.max(2, Math.trunc(m2 * 99 / 100)); m3 = Math.max(2, Math.trunc(m3 * 99 / 100));
+  }
+  const terr = result.M.terr.slice();
+  for (let t = 0; t < NT; t++) if (terr[t] < 0) terr[t] = TR.DEEP;
+  result.terr = terr;
+  return result;
+}
+
+function generate(P) {
+  const t0 = performance.now();
+  const key = [P.seed, P.blur, P.land, P.temp, P.steep, P.wet].join("|");
+  const L = memo("l|" + key, () => genLand(P.seed, P));
+  const S = memo("s|" + key + "|" + P.players, () => genStarts(P.seed, P, L));
+  const F = P.step >= 14 ? memo("f|" + [P.seed, P.land, P.temp, P.steep, P.wet, P.players].join("|"), () => genFair(P.seed, P)) : null;
+  return { L, S, F, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Random", "A random height for every tile",
+    "Freeciv's RANDOM generator starts with no shape at all: every tile gets a random height, each the next number of the seeded stream. The numbers run from 0 to 1,000 for each blur pass that will follow. This page's map has 60 × 36 square tiles and wraps east to west, like the game's default map, which is about twice as large."],
+  ["Blur", "Blurred along the rows, then the columns",
+    "The map is blurred with a small filter of five weights, first along every row and then along every column. The number of passes is 1 plus the square root of the map's thousands of tiles, rounded down: 2 here and on the default map, 4 on a map of about 16,000 tiles. Above and below the map, where it doesn't wrap, the filter reads zero, so the land keeps away from those edges. More passes give fewer, larger landmasses."],
+  ["Ranks", "Heights replaced by their ranks",
+    "After the blur, most heights lie close to the middle. The generator replaces every height by its rank, spread evenly from 0 to 1,000: a histogram equalisation. The shapes stay the same, but now “the lowest 70% of the tiles” is simply “every tile below 700”. Every height-map generator in Freeciv ends this way."],
+  ["Sea level", "A share of land becomes a sea level",
+    "The landmass setting is a percentage, and the ranks turn it into a threshold: with 30% land, every tile below 700 is sea. Before that, heights near the poles are lowered towards zero, and the rows beside the top and bottom edges are set to zero, so that continents don't join the ice or run off the map. That takes land away, and more of it on a small map like this one, where the three rows at each pole are lowered."],
+  ["Temperature", "Four temperature classes from ranked temperatures",
+    "A tile's temperature starts as its distance from the nearest pole, and is made up to 30% colder on high land. These values are ranked like the heights, then cut into frozen, cold, temperate and tropical at thresholds that the temperature setting moves. So each class covers a share of the map that the settings fix. Frozen tiles become polar land, and so do 2 in 10 cold tiles beside them, unless a continent touches them."],
+  ["Relief", "Hills and mountains above a level",
+    "The mountain level is the height above which “steepness” percent of the land lies. A tile above it becomes a hill or a mountain, but only 4 times in 10 when all its neighbours are high too, so that highlands have gaps. The top of a flat area, with no high ground within two tiles, can also become one, which breaks up the plains. Warm zones lean to hills, cold zones to mountains."],
+  ["Patches", "Forest, jungle, swamp and desert in patches",
+    "The settings give each kind a number of tiles: wetness adds forest and swamp, temperature adds swamp and desert. In turn, each kind picks a random free tile that meets its conditions: jungle in the tropics, swamp on warm, low land, desert in a dry band away from the sea. A patch grows from that tile into its four neighbours, each with a chance of one half, on a budget that a change in height or latitude uses up faster. When no tile fits, the kind's remaining tiles go to another kind."],
+  ["Properties", "The rest filled in; every terrain picked by its properties",
+    "The generator never names a terrain. It asks the ruleset for one by properties: a target such as “foliage”, which is also the weight, one property to prefer and one to avoid. The tiles left over are filled by the same call: something temperate and green, something cold, or something frozen. If no terrain fits, it drops the preference, then the property to avoid, then the target, so a mod with terrains of its own still gets a map."],
+  ["Rivers", "Rivers as walks with ordered preferences",
+    "Freeciv's map is flat, so a river can't simply run downhill. It starts at a random spring and moves one tile at a time, north, east, south or west. Nine tests in a row narrow the choice. The first two forbid running back into itself and squares of river tiles, and end the river if no direction passes. Then it avoids hills and mountains, prefers tiles near the sea, near other rivers and in swamps, and at last the lowest height; chance decides what is left. It ends at the sea or at another river."],
+  ["Tile values", "Every tile scored by what a city could produce",
+    "Start positions are found after the map is made, and drawn from the game's own random stream, not the map's. First every tile gets a value: its food, shields and trade, plus half of the best gain from irrigation or a mine, with a road where the first workers could build one. Grassland and forest are worth 3 and swamp 1; a river adds trade."],
+  ["Scores", "The local best, blurred, then ranked",
+    "A tile keeps its value only if, within a city's reach, more tiles are worse than better; otherwise it drops to 0. The values are then blurred with the same five weights as the heights, so a score tells of a neighbourhood, not a tile. Only terrains that the ruleset marks “Starter” keep a score (grassland, plains, forest and hills in the default ruleset), and these scores are ranked from 0 to 1,000."],
+  ["Islands", "Each island totalled, and players given out by value",
+    "The scores of each continent are added up before the ranking, and the continents are sorted by their totals. In the “variable” mode, the default for this generator, one player's share is 65% of all the value divided by the number of players. Going down the list, each continent gets one player for every share it holds, and at least one, until every player has a place."],
+  ["Best tenth", "Starts on the best tenth, kept apart",
+    "Players are placed one by one on random tiles with a score of at least 900 of 1,000: the best tenth of the starter tiles. The tile must lie on a continent that still needs players, and outside the cold zones. Two starts must be at least five tiles apart, and on a shared continent further apart than the square root of its tiles per player."],
+  ["Relaxed", "The threshold relaxed step by step",
+    "When no tile qualifies, the threshold drops by 5% and the search goes on: 900, 855, 812 and so on. The distances are divided by the threshold, so they shrink with it. Below 10 the mode fails, and the server tries another mode and then a new map. So the first players start on the best tiles, and the last ones take what is left."],
+  ["One island", "FAIR: one island grown from the middle",
+    "The fair islands generator takes another road to fairness: it makes one island and gives every player a copy. A player's land is the map's land share divided by the players, and the main island gets 70% of it. It grows on an empty map: first 40% of its tiles as a compact core, then the rest one tile at a time beside the newer tiles, which gives a ragged shore. The start goes on a random tile among the first 60%, and terrain is dealt out in the order the tiles were added."],
+  ["Copies", "A copy for every player, turned and mirrored",
+    "Each copy is flipped east to west, flipped north to south and has its axes swapped, each with a chance of one half. It is tried at 10 random places, then at every place on the map, and fits where its land and its ring of sea meet no land or sea already taken; the rings of two islands may overlap. Each player also gets two smaller islands, of 20% and 10% of a player's land, each made anew. If anything doesn't fit, the map starts again with all islands 1% smaller."],
+];
+const S = { RANDOM: 0, BLUR: 1, RANKS: 2, SEA: 3, TEMP: 4, RELIEF: 5, PATCHES: 6, PROPS: 7, RIVERS: 8, VALUES: 9, SCORES: 10, ISLANDS: 11, BEST: 12, RELAX: 13, FAIR1: 14, FAIR2: 15 };
+const PICKS = [
+  ["forest patch", "foliage", "temperate", "tropical"], ["jungle patch", "foliage", "tropical", "cold"], ["swamp patch", "wet", null, "foliage"], ["desert patch", "dry", "tropical", "cold"],
+  ["fill, temperate or tropical", "temperate", "green", "mountainous"], ["fill, cold", "cold", null, "mountainous"], ["fill, frozen", "frozen", null, "mountainous"],
+  ["high ground, warm, 6 in 10", "mountainous", "green", null], ["high ground, cold, 8 in 10", "mountainous", null, "green"], ["no match: an example", "dry", "cold", null],
+];
+const DEFAULTS = { seed: "archipelago", step: 1, blur: 2, land: 30, temp: 50, steep: 30, wet: 50, players: 5, pick: 0, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#dcd7ca", card: "#fffdf7", accent: "#2b6cb0", warn: "#c0392b", ok: "#2f8f4e", hot: "#d9480f", halo: "rgba(255,255,255,.85)", veil: "rgba(247,245,239,.55)" },
+  dark: { bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", card: "#22252d", accent: "#6fa8f0", warn: "#f0766c", ok: "#62c487", hot: "#ff9a4d", halo: "rgba(13,17,23,.8)", veil: "rgba(26,28,34,.55)" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const hex = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+function ramp(stops) {                    // 256 colours from [position, colour] pairs
+  const out = [];
+  for (let i = 0; i < 256; i++) {
+    const f = i / 255; let k = 0; while (k < stops.length - 2 && f > stops[k + 1][0]) k++;
+    const a = hex(stops[k][1]), b = hex(stops[k + 1][1]), u = clamp((f - stops[k][0]) / (stops[k + 1][0] - stops[k][0]), 0, 1);
+    out.push("rgb(" + a.map((v, c) => Math.round(v + (b[c] - v) * u)).join(",") + ")");
+  }
+  return out;
+}
+const lut = (table, f) => table[clamp(Math.round(f * 255), 0, 255)];
+const RAW = ramp([[0, "#17335f"], [0.5, "#efe9d6"], [1, "#7b4a22"]]);
+const LANDR = ramp([[0, "#8fc56c"], [0.5, "#d8cf7c"], [1, "#8d6e58"]]);
+const TEMPR = ramp([[0, "#eef3f8"], [0.2, "#9fb9da"], [0.6, "#a6d07e"], [1, "#e2953f"]]);
+const SCORE = ramp([[0, "#f4efdc"], [0.5, "#e9bd55"], [0.8, "#d46a3a"], [1, "#8a2755"]]);
+const CLS = ["#eef3f8", "#9fb9da", "#a6d07e", "#e2953f"], CLS_SEA = ["#c5d6e8", "#7fa3cf", "#6f9fc0", "#8a97a8"], CLS_NAMES = ["frozen", "cold", "temperate", "tropical"];
+const VALC = ["#f4f1e8", "#f3d98f", "#e9a85c", "#cf6a4a", "#9c3d54", "#6d2a5e"];
+const ISLC = ["#e69f00", "#56b4e9", "#009e73", "#f0e442", "#d55e00", "#cc79a7", "#4f7fd0", "#a3a23a"];
+const UNK = "#d9dcc3", ICE = "#e4edf5", GREY = "#b4b6ab", RIVER = "#1668d8", SEA_SOFT = "#a9c4de", DEEP_SOFT = "#93b2d3";
+
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.lineWidth = 3; ctx.strokeStyle = o.halo; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  const size = o.size || 12, lh = Math.round(size * 1.38);
+  setFont(ctx, size, o.bold);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, size, o.bold); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width) {
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+  ctx.restore();
+}
+const num = n => n.toLocaleString("en-US");
+const pct = (a, b) => (b ? Math.round(1000 * a / b) / 10 : 0) + "%";
+const GEO_WORDS = ["flipped east–west", "flipped north–south", "axes swapped"];
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), G = generate(P), L = G.L, St = G.S, F = G.F, s = P.step, narrow = o.narrow, inside = P.inside;
+  const K = narrow ? 6 : 8, MX = narrow ? 24 : 10, MY = 28, MW = W * K, MH = H * K, CW = narrow ? 408 : 700, PX = narrow ? 8 : 10, PW = CW - 2 * PX;
+  const info = {};
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const tx = t => MX + X(t) * K, ty = t => MY + Y(t) * K, cx = t => tx(t) + K / 2, cy = t => ty(t) + K / 2;
+    const cell = (t, c) => { ctx.fillStyle = c; ctx.fillRect(tx(t), ty(t), K, K); };
+    const paintAll = fn => { for (let t = 0; t < NT; t++) cell(t, fn(t)); };
+    const glyph = (t, id) => {             // a small mark on hills and mountains, so they don't depend on colour alone
+      if (K < 8) return;
+      const x = tx(t), y = ty(t);
+      if (id === TR.MOUNT) { ctx.fillStyle = "rgba(40,34,32,.5)"; ctx.beginPath(); ctx.moveTo(x + 1.5, y + K - 2); ctx.lineTo(x + K / 2, y + 2); ctx.lineTo(x + K - 1.5, y + K - 2); ctx.fill(); }
+      else if (id === TR.HILLS) { ctx.fillStyle = "rgba(70,52,20,.38)"; ctx.beginPath(); ctx.arc(x + K / 2, y + K - 2.5, 3.2, Math.PI, 0); ctx.fill(); }
+    };
+    const terrain = ids => { for (let t = 0; t < NT; t++) { const id = ids(t); cell(t, id === -1 ? UNK : id === -2 ? ICE : TERR[id].c); if (id >= 0) glyph(t, id); } };
+    const rivers = (riv, isSea, colour) => {      // half a stroke towards every neighbour that is river or sea
+      ctx.save(); ctx.strokeStyle = colour || RIVER; ctx.lineWidth = K >= 8 ? 2.8 : 1.8; ctx.lineCap = "round"; ctx.beginPath();
+      for (let t = 0; t < NT; t++) {
+        if (!riv[t]) continue;
+        ctx.moveTo(cx(t), cy(t)); ctx.lineTo(cx(t), cy(t));
+        let links = 0, mouth = -1;
+        NB4[t].forEach((q, d) => { if (q < 0) return; if (riv[q]) { links++; ctx.moveTo(cx(t), cy(t)); ctx.lineTo(cx(t) + D4[d][0] * K / 2, cy(t) + D4[d][1] * K / 2); } else if (mouth < 0 && isSea(q)) mouth = d; });
+        if (links <= 1 && mouth >= 0) { ctx.moveTo(cx(t), cy(t)); ctx.lineTo(cx(t) + D4[mouth][0] * K / 2, cy(t) + D4[mouth][1] * K / 2); }     // one mouth, at an end of the river
+      }
+      ctx.stroke(); ctx.restore();
+    };
+    const outline = (inSet, colour, width) => {   // the border of a set of tiles
+      ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1.5; ctx.beginPath();
+      for (let t = 0; t < NT; t++) {
+        if (!inSet(t)) continue;
+        const x = tx(t), y = ty(t);
+        NB4[t].forEach((q, d) => {
+          if (q >= 0 && inSet(q)) return;
+          if (d === 0) { ctx.moveTo(x, y); ctx.lineTo(x + K, y); } else if (d === 1) { ctx.moveTo(x + K, y); ctx.lineTo(x + K, y + K); }
+          else if (d === 2) { ctx.moveTo(x, y + K); ctx.lineTo(x + K, y + K); } else { ctx.moveTo(x, y); ctx.lineTo(x, y + K); }
+        });
+      }
+      ctx.stroke(); ctx.restore();
+    };
+    const veil = keep => { ctx.fillStyle = pal.veil; for (let t = 0; t < NT; t++) if (!keep(t)) ctx.fillRect(tx(t), ty(t), K, K); };
+    const dot = (t, fill, stroke, r) => disc(ctx, cx(t), cy(t), r || (K >= 8 ? 2.6 : 1.8), fill, stroke, 1);
+    const marker = (t, label, fill) => {
+      disc(ctx, cx(t), cy(t), narrow ? 6 : 7, fill || "#ffffff", "#111418", 1.6);
+      T_(ctx, String(label), cx(t), cy(t) + 0.5, { size: narrow ? 8.5 : 10, bold: true, color: "#111418", align: "center" });
+    };
+    const tag = (t, text) => T_(ctx, text, cx(t) + (narrow ? 8 : 10), cy(t) - (narrow ? 7 : 9), { size: narrow ? 9 : 10.5, bold: true, color: "#111418", halo: "rgba(255,255,255,.9)" });
+    const zone = (t, r, colour) => {       // the square of tiles within r of a tile, across the east-west seam
+      ctx.save(); ctx.fillStyle = colour; ctx.beginPath(); ctx.rect(MX, MY, MW, MH); ctx.clip();
+      const y0 = Math.max(0, Y(t) - r), y1 = Math.min(H - 1, Y(t) + r);
+      for (const shift of [-W, 0, W]) ctx.fillRect(MX + (X(t) - r + shift) * K, MY + y0 * K, (2 * r + 1) * K, (y1 - y0 + 1) * K);
+      ctx.restore();
+    };
+    const centre = tiles => {             // the tile of a set nearest to its middle, with the seam taken into account
+      let sx = 0, sy = 0; const x0 = X(tiles[0]);
+      const rel = t => ((X(t) - x0 + W + (W >> 1)) % W) - (W >> 1);
+      for (const t of tiles) { sx += rel(t); sy += Y(t); }
+      sx /= tiles.length; sy /= tiles.length;
+      let best = tiles[0], bd = 1e9;
+      for (const t of tiles) { const d = (rel(t) - sx) ** 2 + (Y(t) - sy) ** 2; if (d < bd) { bd = d; best = t; } }
+      return best;
+    };
+    const seaColour = (t, terr) => terr[t] === TR.DEEP ? DEEP_SOFT : terr[t] === TR.LAKE ? "#b7d7ee" : SEA_SOFT;
+
+    // --- pieces under the map: a legend that wraps, then blocks side by side (stacked on a phone) ---
+    const legend = (items, y) => {        // beside the map, one entry per line; on a phone under it, in a row that wraps
+      if (!narrow) {
+        const x = MX + MW + 14, w = CW - PX - x;
+        y = MY + 8;
+        for (const it of items) {
+          const sw = it.ramp ? 40 : 11;
+          if (it.ramp) { for (let i = 0; i < sw; i++) { ctx.fillStyle = lut(it.ramp, i / (sw - 1)); ctx.fillRect(x + i, y - 5.5, 1.5, 11); } }
+          else if (it.line) seg(ctx, x, y, x + sw, y, it.line, 2.8);
+          else if (it.ring) disc(ctx, x + 5.5, y, 4.5, it.c || null, it.c ? it.ring : pal.ink, 1.5);
+          else { ctx.fillStyle = it.c; ctx.fillRect(x, y - 5.5, sw, 11); frame(ctx, x + 0.5, y - 5, sw - 1, 10, "rgba(0,0,0,.35)"); }
+          y = para(ctx, it.s, x + sw + 6, y - 7, w - sw - 6, { size: 10.5, color: pal.ink }) + 10;
+        }
+        return MY + MH + 6;
+      }
+      let x = PX;
+      for (const it of items) {
+        setFont(ctx, 10.5);
+        const sw = it.ramp ? 60 : 11, w = sw + 4 + ctx.measureText(it.s).width;
+        if (x + w > PX + PW && x > PX) { x = PX; y += 16; }
+        if (it.ramp) { for (let i = 0; i < sw; i++) { ctx.fillStyle = lut(it.ramp, i / (sw - 1)); ctx.fillRect(x + i, y - 5.5, 1.5, 11); } }
+        else if (it.line) { seg(ctx, x, y, x + sw, y, it.line, 2.8); }
+        else if (it.ring) { disc(ctx, x + 5.5, y, 4.5, it.c || null, it.c ? it.ring : pal.ink, 1.5); }
+        else { ctx.fillStyle = it.c; ctx.fillRect(x, y - 5.5, sw, 11); frame(ctx, x + 0.5, y - 5, sw - 1, 10, "rgba(0,0,0,.35)"); }
+        T_(ctx, it.s, x + sw + 4, y, { size: 10.5, color: pal.ink });
+        x += w + 12;
+      }
+      return y + 12;
+    };
+    const text = parts => (x, y, w) => { for (const p of parts) y = para(ctx, p, x, y, w, { size: 11.5, color: pal.muted }) + 3; return y; };
+    const hist = (vals, lo, hi, title, markAt, colour) => (x, y, w) => {
+      const nb = clamp(Math.floor(w / 5), 12, 40), counts = new Array(nb).fill(0), hh = 46;
+      for (const v of vals) counts[clamp(Math.floor((v - lo) / (hi - lo) * nb), 0, nb - 1)]++;
+      const mx = Math.max(1, ...counts), bw = w / nb;
+      T_(ctx, title, x, y + 7, { size: 10.5, bold: true, color: pal.ink, max: w });
+      counts.forEach((c, i) => { ctx.fillStyle = markAt !== undefined && lo + (i + 0.5) / nb * (hi - lo) < markAt ? TERR[TR.SEA].c : (colour || pal.accent); ctx.fillRect(x + i * bw, y + 16 + hh - c / mx * hh, Math.max(1, bw - 1), c / mx * hh); });
+      seg(ctx, x, y + 16.5 + hh, x + w, y + 16.5 + hh, pal.muted, 1);
+      T_(ctx, num(lo), x, y + 26 + hh, { size: 10, color: pal.muted }); T_(ctx, num(hi), x + w, y + 26 + hh, { size: 10, color: pal.muted, align: "right" });
+      return y + 32 + hh;
+    };
+    const grid = (label, cols, rows, labelW) => (x, y, w) => {
+      const lw = labelW || (narrow ? 84 : 150), cw = (w - lw) / cols.length, rh = 14.5, fs = narrow ? 10 : 10.5;
+      T_(ctx, label, x, y + 7, { size: fs, bold: true, color: pal.ink, max: lw - 6 });
+      cols.forEach((c, i) => T_(ctx, c, x + lw + cw * (i + 0.5), y + 7, { size: fs, bold: true, color: pal.ink, align: "center", max: cw - 2 }));
+      seg(ctx, x, y + rh + 0.5, x + w, y + rh + 0.5, pal.line, 1);
+      rows.forEach((r, j) => {
+        const yy = y + rh * (j + 1) + 8.5;
+        T_(ctx, r.label, x, yy, { size: fs, color: r.off ? pal.warn : pal.muted, max: lw - 6 });
+        r.cells.forEach((c, i) => {
+          if (c == null || c === "") return;
+          const q = typeof c === "object" ? c : { s: String(c) }, xx = x + lw + cw * (i + 0.5);
+          const wd = T_(ctx, q.s, xx, yy, { size: fs, bold: q.bold, color: q.out ? pal.warn : q.dim ? pal.muted : pal.ink, align: "center", max: cw - 2 });
+          if (q.out) seg(ctx, xx - wd / 2 - 1, yy, xx + wd / 2 + 1, yy, pal.warn, 1.2);
+        });
+      });
+      return y + rh * (rows.length + 1) + 4;
+    };
+    const blocksAt = (blocks, y) => {
+      if (narrow) { for (const b of blocks) y = b.draw(PX, y, PW) + 10; return y; }
+      const gap = 20, fixed = blocks.reduce((a, b) => a + (b.w || 0), 0), flex = blocks.filter(b => !b.w).length, fw = flex ? (PW - fixed - gap * (blocks.length - 1)) / flex : 0;
+      let x = PX, bottom = y;
+      for (const b of blocks) { const w = b.w || fw; bottom = Math.max(bottom, b.draw(x, y, w)); x += w + gap; }
+      return bottom;
+    };
+
+    let title = "", items = [], blocks = [];
+    const landItems = ids => ids.map(id => ({ c: TERR[id].c, s: TERR[id].name.toLowerCase() }));
+    const seaItem = { c: TERR[TR.SEA].c, s: "sea" }, riverItem = { line: RIVER, s: "river" };
+    const landShare = pct(L.landTiles - L.ice, NT);
+
+    if (s === S.RANDOM || s === S.BLUR || s === S.RANKS) {
+      const Hm = L.Hm, src = s === S.RANDOM ? Hm.raw : s === S.BLUR ? Hm.blurred : Hm.ranked, top = s === S.RANKS ? 1000 : Hm.top;
+      paintAll(t => lut(RAW, src[t] / top));
+      items = [{ ramp: RAW, s: "height, 0 to " + num(s === S.RANKS ? 1000 : Hm.top - 1) }];
+      let lo = 1e9, hi = -1e9; for (const v of Hm.blurred) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      if (s === S.RANDOM) {
+        title = "Every tile: a random height";
+        blocks = [{ draw: text([num(NT) + " tiles, each with the next number of the seeded stream, from 0 to " + num(Hm.top - 1) + ": 1,000 for each of the " + plural(P.blur, "blur pass", "blur passes") + " to come. No tile knows about its neighbours yet."]) }];
+        if (inside) blocks.push({ w: narrow ? 0 : 300, draw: hist(Hm.raw, 0, Hm.top, "Tiles by height: every height is as likely") });
+        info.label = "A map of " + W + " by " + H + " tiles with a random height on every tile";
+      } else if (s === S.BLUR) {
+        title = "After " + plural(P.blur, "blur pass", "blur passes") + ": heights from " + num(lo) + " to " + num(hi);
+        blocks = [{ w: narrow ? 0 : 150, draw: (x, y, w) => {
+          T_(ctx, "The five weights", x, y + 7, { size: 10.5, bold: true, color: pal.ink });
+          BLUR.forEach((wt, i) => { const bw = Math.min(26, w / 5 - 4), bx = x + i * (bw + 4), bh = wt / 0.37 * 40; ctx.fillStyle = pal.accent; ctx.fillRect(bx, y + 58 - bh, bw, bh); T_(ctx, wt.toFixed(2).slice(1), bx + bw / 2, y + 68, { size: 10, color: pal.muted, align: "center" }); });
+          return y + 78;
+        } }, { draw: text(["Each tile becomes a weighted sum of five tiles in its row, then of five in its column. Above and below the map the filter reads zero, which pulls the top and bottom rows down. The picture keeps the scale of step 1, so it turns pale."]) }];
+        if (inside) blocks.push({ w: narrow ? 0 : 200, draw: hist(Hm.blurred, 0, Hm.top, "Tiles by height: a hump") });
+        info.label = "The heights after " + plural(P.blur, "blur pass", "blur passes") + ", between " + lo + " and " + hi;
+      } else {
+        title = "Ranks: the same shapes, spread evenly from 0 to 1,000";
+        blocks = [{ w: narrow ? 0 : 190, draw: hist(Hm.blurred, lo, hi + 1, "Before: the blurred heights") }, { w: narrow ? 0 : 190, draw: hist(Hm.ranked, 0, 1001, "After: their ranks") }];
+        if (inside) blocks.push({ draw: (x, y, w) => {       // the lookup from height to rank
+          const pw = Math.min(w, 150), ph = 58;
+          T_(ctx, "Height → rank", x, y + 7, { size: 10.5, bold: true, color: pal.ink });
+          frame(ctx, x + 0.5, y + 16.5, pw, ph, pal.line);
+          const pairs = Array.from(Hm.blurred, (v, t) => [v, Hm.ranked[t]]).sort((a, b) => a[0] - b[0]);
+          ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.8; ctx.beginPath();
+          pairs.forEach((p, i) => { const X_ = x + (p[0] - lo) / Math.max(1, hi - lo) * pw, Y_ = y + 16 + ph - p[1] / 1000 * ph; if (i) ctx.lineTo(X_, Y_); else ctx.moveTo(X_, Y_); });
+          ctx.stroke(); ctx.restore();
+          return y + 20 + ph;
+        } });
+        else blocks.push({ draw: text(["A tile's new height is the share of tiles at or below its old one, times 1,000. Crowded heights are pulled apart, so the picture gets its contrast back."]) });
+        info.label = "The heights replaced by their ranks from 0 to 1,000";
+      }
+    } else if (s === S.SEA) {
+      title = "Land setting " + P.land + "%: sea below rank " + L.shore;
+      paintAll(t => L.sea0[t] ? TERR[L.deep[t] ? TR.DEEP : TR.SEA].c : lut(LANDR, (L.hn[t] - L.shore) / Math.max(1, 1000 - L.shore)));
+      let lost = 0;
+      for (let t = 0; t < NT; t++) if (L.lowered[t] && L.h0[t] >= L.shore && L.sea0[t]) { lost++; if (inside) { cell(t, pal.hot); } }
+      if (inside) { ctx.save(); ctx.globalAlpha = 0.22; for (let t = 0; t < NT; t++) if (L.lowered[t] && !(L.h0[t] >= L.shore && L.sea0[t])) cell(t, "#000000"); ctx.restore(); }
+      items = [{ c: TERR[TR.DEEP].c, s: "deep sea" }, seaItem, { ramp: LANDR, s: "land, low to high" }];
+      if (inside) items.push({ c: pal.hot, s: "land lost to the lowering" }, { c: "rgba(0,0,0,.4)", s: "lowered rows" });
+      blocks = [{ w: narrow ? 0 : 250, draw: (x, y, w) => {
+        T_(ctx, "Ranks from 0 to 1,000", x, y + 7, { size: 10.5, bold: true, color: pal.ink });
+        const sx = x + w * L.shore / 1000;
+        ctx.fillStyle = TERR[TR.SEA].c; ctx.fillRect(x, y + 18, sx - x, 16); for (let i = 0; i < x + w - sx; i++) { ctx.fillStyle = lut(LANDR, i / Math.max(1, x + w - sx)); ctx.fillRect(sx + i, y + 18, 1.5, 16); }
+        seg(ctx, sx, y + 14, sx, y + 40, pal.ink, 2);
+        T_(ctx, "sea level " + L.shore, clamp(sx, x + 36, x + w - 36), y + 49, { size: 10.5, bold: true, color: pal.ink, align: "center" });
+        T_(ctx, (100 - P.land) + "% of the tiles", x, y + 64, { size: 10, color: pal.muted }); T_(ctx, P.land + "%", x + w, y + 64, { size: 10, color: pal.muted, align: "right" });
+        return y + 72;
+      } }, { draw: text([num(L.ranksAbove) + " tiles (" + pct(L.ranksAbove, NT) + ") rank at " + L.shore + " or more. " + (L.cl.poles ? "Lowering the three rows at each pole first takes " + num(lost) + " of them away, so " + num(L.landFirst) + " tiles (" + pct(L.landFirst, NT) + ") are land. The game's default map is about twice this size and loses a smaller share." : "At this temperature the map has no poles, so nothing is lowered and all of them are land.")]) }];
+      info.label = "Sea and land: " + pct(L.landFirst, NT) + " of the tiles are above the sea level " + L.shore;
+    } else if (s === S.TEMP) {
+      title = "Temperature classes at temperature " + P.temp;
+      if (inside) paintAll(t => lut(TEMPR, L.trRaw[t] / 1000));
+      else paintAll(t => L.polarLand[t] ? ICE : (L.sea0[t] ? CLS_SEA : CLS)[L.cls[t]]);
+      outline(t => !L.sea0[t] || L.polarLand[t], "rgba(20,24,30,.55)", 1);
+      items = inside ? [{ ramp: TEMPR, s: "temperature before ranking, pole to equator" }] : CLS_NAMES.map((n_, i) => ({ c: CLS[i], s: n_ })).concat([{ c: CLS_SEA[2], s: "the same classes at sea (darker)" }]);
+      const cuts = L.cl.poles ? [2 * L.cl.ice, L.cl.cold, L.cl.trop] : [0, 0, L.cl.trop];
+      blocks = [{ w: narrow ? 0 : 300, draw: (x, y, w) => {
+        T_(ctx, "Ranked temperature, 0 to 1,000", x, y + 7, { size: 10.5, bold: true, color: pal.ink });
+        const edges = [0, ...cuts, 1000];
+        for (let i = 0; i < 4; i++) { const a = x + w * edges[i] / 1000, b = x + w * edges[i + 1] / 1000; if (b <= a) continue; ctx.fillStyle = CLS[i]; ctx.fillRect(a, y + 18, b - a, 16); frame(ctx, a + 0.5, y + 18.5, b - a - 1, 15, "rgba(0,0,0,.35)"); if (b - a > 34) T_(ctx, pct(L.clsCount[i], NT), (a + b) / 2, y + 26.5, { size: 10, bold: true, color: "#111418", align: "center" }); }
+        cuts.forEach((c, i) => { if (c > 0 && c < 1000) T_(ctx, String(c), x + w * c / 1000, y + 43 + (i === 1 && cuts[1] - cuts[0] < 90 ? 11 : 0), { size: 10, color: pal.muted, align: "center" }); });
+        T_(ctx, (L.cl.poles ? "frozen < " + cuts[0] + " ≤ cold < " + cuts[1] + " ≤ " : "") + "temperate < " + cuts[2] + " ≤ tropical", x, y + 68, { size: 10, color: pal.muted, max: w });
+        return y + 76;
+      } }, { draw: text([L.cl.poles ? "The thresholds come from the temperature setting and, for the ice, from the map's size. Because the temperatures are ranked first, a threshold of " + cuts[2] + " means that the warmest " + pct(1000 - cuts[2], 1000) + " of the tiles are tropical, wherever the land happens to be." : "At this temperature the cold threshold is 0: the map has no frozen or cold zone and no poles.", inside ? "High land is cooler than the sea beside it, so mountains reach into the next class." : ""].filter(Boolean)) }];
+      info.label = "Four temperature classes: " + CLS_NAMES.map((n_, i) => pct(L.clsCount[i], NT) + " " + n_).join(", ");
+    } else if (s === S.RELIEF || s === S.PATCHES || s === S.PROPS) {
+      const shown = t => L.sea0[t] && !L.polarLand[t] ? L.terr0[t] : (s === S.PROPS || L.relief[t] === 1 || L.relief[t] === 2 || (s === S.PATCHES && L.patchOf[t] >= 0)) ? L.terr0[t] : L.polarLand[t] ? -2 : -1;
+      terrain(shown);
+      if (s === S.RELIEF) {
+        title = "Hills and mountains: " + P.steep + "% of the height range above the sea";
+        if (inside) for (let t = 0; t < NT; t++) { if (L.relief[t] === 3) dot(t, pal.hot, "#111418"); else if (L.relief[t] === 2) dot(t, null, "#111418", K >= 8 ? 3.6 : 2.4); }
+        items = [seaItem, { c: UNK, s: "land without terrain yet" }, { c: ICE, s: "polar land" }, ...landItems([TR.HILLS, TR.MOUNT])];
+        if (inside) items.push({ ring: "#111418", c: pal.hot, s: "above the level, left out" }, { ring: "#111418", s: "top of a flat area" });
+        blocks = [{ draw: text(["Mountain level: rank " + L.mlevel + ", " + (100 - P.steep) + "% of the way from the sea level (" + L.shore + ") to 1,000. " + num(L.rl.above) + " land tiles lie above it. " + num(L.rl.made - L.rl.flat) + " of them became hills or mountains, and " + num(L.rl.skipped) + " were left out because all their neighbours are high too."]) },
+          { draw: text([num(L.rl.flat) + " more are the tops of flat areas: no higher tile beside them, and at most two within two tiles. In temperate and tropical zones 6 picks in 10 ask for something green, which gives hills; in cold zones 8 in 10 avoid green, which gives mountains."]) }];
+        info.label = num(L.rl.made) + " hills and mountains above the mountain level " + L.mlevel + " and on flat tops";
+      } else if (s === S.PATCHES) {
+        title = "Patches grown from random tiles that meet each kind's conditions";
+        if (inside) {
+          for (const y of [0, 1]) for (const c of [L.cl.dryMin, L.cl.dryMax]) { const row = (y ? 2000 - c : c) * (H - 1) / 2000 + 0.5, Y_ = MY + row * K; seg(ctx, MX, Y_, MX + MW, Y_, pal.halo, 3); seg(ctx, MX, Y_, MX + MW, Y_, "#7a4a12", 1.4, [6, 4]); }
+          for (const sd of L.seeds) dot(sd.t, "#ffffff", "#111418", K >= 8 ? 2 : 1.5);
+        }
+        items = [seaItem, { c: UNK, s: "not placed yet" }, ...landItems([TR.HILLS, TR.MOUNT, TR.FOREST, TR.JUNGLE, TR.SWAMP, TR.DESERT])];
+        if (inside) items.push({ ring: "#111418", c: "#ffffff", s: "first tile of a patch" }, { line: "#7a4a12", s: "dry band" });
+        const nPatch = k => L.seeds.filter(sd => sd.kind === k).length;
+        blocks = [{ w: narrow ? 0 : 380, draw: grid("At wetness " + P.wet, ["Forest", "Jungle", "Swamp", "Desert"], [
+          { label: "share of the land", cells: KINDS.map(k => L.sh[k] + "%") }, { label: "tiles wanted", cells: KINDS.map(k => L.wanted[k]) },
+          { label: "tiles placed", cells: KINDS.map(k => ({ s: String(L.made[k]), bold: true })) }, { label: "patches", cells: KINDS.map((k, i) => nPatch(i)) }], narrow ? 100 : 130) },
+          { draw: text(["Each turn of the loop starts one patch of each kind and puts one plain tile down (hidden here until the next step). A kind that finds no tile hands its remaining tiles on: jungle and swamp to forest, forest and desert to the plains."]) }];
+        info.label = "Patches of forest, jungle, swamp and desert: " + KINDS.map(k => L.made[k] + " " + k).join(", ");
+      } else {
+        const pk = PICKS[P.pick], plan = pickPlan(pk[1], pk[2], pk[3]), first = pickTable(pk[1], pk[2], pk[3]);
+        title = "Request: " + pk[0] + (plan.dropped.length ? ". Nothing fits, so it drops " + plan.dropped.join(" and ") : "");
+        if (inside) veil(t => L.filled[t]);
+        items = [seaItem, ...landItems(LAND_IDS)];
+        const cellOf = (e, k, kind) => { const v = prop(e.id, k); return kind === "avoid" ? (v > 0 ? { s: String(v), out: true } : { s: "·", dim: true }) : kind === "prefer" ? (v > 0 ? String(v) : { s: "0", out: true }) : (v > 0 ? String(v) : { s: "·", dim: true }); };
+        const rows = [{ label: "target: " + pk[1], cells: first.list.map(e => cellOf(e, pk[1], "target")) }];
+        if (pk[2]) rows.push({ label: "prefer: " + pk[2] + (plan.prefer ? "" : " (dropped)"), off: !plan.prefer, cells: first.list.map(e => cellOf(e, pk[2], "prefer")) });
+        if (pk[3]) rows.push({ label: "avoid: " + pk[3] + (plan.avoid ? "" : " (dropped)"), off: !plan.avoid, cells: first.list.map(e => cellOf(e, pk[3], "avoid")) });
+        rows.push({ label: "chance", cells: plan.list.map(e => e.w ? { s: Math.round(100 * e.w / plan.sum) + "%", bold: true } : { s: "–", dim: true }) });
+        blocks = [{ draw: grid(pk[0], LAND_IDS.map(id => narrow ? TERR[id].ab : TERR[id].sh || TERR[id].name), rows, narrow ? 104 : 150) }];
+        const win = plan.list.filter(e => e.w).map(e => TERR[e.id].name.toLowerCase() + " " + Math.round(100 * e.w / plan.sum) + "%");
+        info.label = "All land has a terrain. Request “" + pk[0] + "” gives " + win.join(", ");
+      }
+    } else if (s === S.RIVERS) {
+      title = plural(L.rivers.length, "river") + ", " + L.riverLen + " river tiles of " + L.riverWanted + " wanted";
+      terrain(t => L.terr[t]);
+      if (inside) { const bad = new Uint8Array(NT); for (const rv of L.failed) for (const t of rv.tiles) bad[t] = 1; rivers(bad, () => false, pal.hot); }
+      rivers(L.riv, L.isSea);
+      if (inside) { for (const rv of L.rivers) dot(rv.tiles[0], "#ffffff", "#111418"); if (L.show) disc(ctx, cx(L.show.t), cy(L.show.t), K * 0.9, null, "#111418", 2); }
+      items = [seaItem, { c: TERR[TR.LAKE].c, s: "lake" }, riverItem, ...landItems(LAND_IDS)];
+      if (inside) items = [riverItem, { line: pal.hot, s: "river given up" }, { ring: "#111418", c: "#ffffff", s: "spring" }, { ring: "#111418", s: "the move in the table" }];
+      const m = L.show;
+      if (inside && m) {
+        const cols = narrow ? ["1", "2", "3", "4", "5", "6", "7", "8", "9"] : ["1 itself", "2 square", "3 high", "4 sea", "5 river", "6 high near", "7 swamp", "8 swamps", "9 height"];
+        const rows = [0, 1, 2, 3].map(d => ({ label: DIRN[d] + (m.dir === d ? " ← taken" : ""), cells: m.vals.map((v, f) => v[d] === null ? null : { s: v[d] >= 99000 ? "∞" + (v[d] < 100000 ? "−" + (100000 - v[d]) : "") : String(v[d]), out: !m.alive[f + 1][d], bold: m.alive[f + 1][d] }) }));
+        blocks = [{ draw: grid(narrow ? "Tests 1 to 9" : "Lower is better", cols, rows, narrow ? 84 : 100) }];
+        if (narrow) blocks.push({ draw: text(["Lower is better. 1 into itself, 2 square of river tiles, 3 highland, 4 far from the sea, 5 far from a river, 6 highland near, 7 not a swamp, 8 no swamps near, 9 height."]) });
+      } else {
+        blocks = [{ draw: text(["The tests, in order: 1 not into itself, 2 no square of river tiles (these two can end the river); 3 not onto hills or mountains; 4 towards the sea; 5 towards a river; 6 away from high ground; 7 into a swamp; 8 towards swamps; 9 the lowest height. Each test keeps only the directions with the best result."]) },
+          { w: narrow ? 0 : 250, draw: text([plural(L.springs, "spring") + " tried: " + plural(L.rivers.length, "river") + " reached the sea or another river, " + (L.failed.length ? L.failed.length + " ran into " + (L.failed.length === 1 ? "itself and was" : "themselves and were") + " given up. " : "none had to be given up. ") + (L.lakes ? plural(L.lakes, "small sea") + " became " + (L.lakes === 1 ? "a lake." : "lakes.") : "")]) }];
+      }
+      info.label = L.rivers.length + " rivers with " + L.riverLen + " tiles; land " + landShare + " in " + plural(L.sizes.length - 1, "continent");
+    } else if (s === S.VALUES || s === S.SCORES || s === S.ISLANDS) {
+      const isSea = L.isSea, placedIslands = St.islands.filter(is => is.total > 0);
+      if (s === S.VALUES) {
+        title = "What a city could get from each tile";
+        paintAll(t => isSea(t) ? seaColour(t, L.terr) : VALC[clamp(St.val[t], 0, 5)]);
+        rivers(L.riv, isSea, "rgba(22,104,216,.55)");
+        if (inside && !narrow) for (let t = 0; t < NT; t++) if (!isSea(t)) T_(ctx, String(St.val[t]), cx(t), cy(t) + 0.5, { size: 7.5, bold: true, color: St.val[t] >= 3 ? "#ffffff" : "#3a2f1a", align: "center" });
+        items = [0, 1, 2, 3, 4].map(v => ({ c: VALC[v], s: "value " + v })).concat([{ c: SEA_SOFT, s: "sea (counts 3)" }, riverItem]);
+        const ids = [...LAND_IDS, TR.SEA, TR.LAKE], OUT_ = { 3: "0/0/0", 4: "0/1/0", 5: "1/2/0", 6: "2/0/0", 7: "1/1/0", 8: "1/1/0", 9: "0/1/0", 10: "1/1/0", 11: "1/0/0", 12: "1/0/0", 1: "1/0/2", 2: "2/0/2" }, GAIN = { 4: 1, 6: 1, 7: 1, 9: 1, 10: 1 };
+        blocks = [{ draw: grid("civ2civ3 terrain", ids.map(id => narrow ? (TERR[id].ab || TERR[id].name) : TERR[id].sh || TERR[id].name), [
+          { label: narrow ? "food/shield/trade" : "food / shields / trade", cells: ids.map(id => OUT_[id]) }, { label: narrow ? "half best gain" : "half the best gain", cells: ids.map(id => GAIN[id] ? "+1" : { s: "·", dim: true }) },
+          { label: "value", cells: ids.map(id => ({ s: String(TERR[id].value), bold: true })) }, { label: "with a river", cells: ids.map(id => id >= 3 ? String(TERR[id].value + 1) : null) }], narrow ? 92 : 136) }];
+        info.label = "Tile values from 0 to 5 on every land tile";
+      } else if (s === S.SCORES) {
+        title = "Scores: the local best, blurred, on starter terrains, ranked";
+        paintAll(t => isSea(t) ? seaColour(t, L.terr) : St.starter[t] ? lut(SCORE, St.score[t] / 1000) : GREY);
+        let keptN = 0, landN = 0; for (let t = 0; t < NT; t++) if (!isSea(t)) { landN++; if (St.kept[t]) { keptN++; if (inside) dot(t, "#ffffff", "#111418", K >= 8 ? 2.2 : 1.6); } }
+        items = [{ ramp: SCORE, s: "score, 0 to 1,000" }, { c: GREY, s: "not a starter terrain" }, { c: SEA_SOFT, s: "sea" }];
+        if (inside) items.push({ ring: "#111418", c: "#ffffff", s: "kept its value before the blur" });
+        let nine = 0, st = 0; for (let t = 0; t < NT; t++) if (St.starter[t]) { st++; if (St.score[t] >= 900) nine++; }
+        blocks = [{ draw: text(["Of " + num(landN) + " land tiles, " + num(keptN) + " keep their value: within the 21 tiles of a city's reach, more are worse than better. The rest count 0. Then the blur spreads each kept value over its neighbours."]) },
+          { draw: text([num(st) + " tiles have a starter terrain; their scores are ranked from 0 to 1,000. " + num(nine) + " of them score 900 or more: the tiles where the first players may start."]) }];
+        info.label = "A score from 0 to 1,000 on " + st + " tiles with a starter terrain";
+      } else {
+        title = "Islands by total value; one share is " + num(St.perPlayer) + " (65% of " + num(St.total) + " ÷ " + P.players + ")";
+        const colourOf = new Map(placedIslands.map((is, i) => [is.id, ISLC[i % ISLC.length]]));
+        paintAll(t => isSea(t) ? seaColour(t, L.terr) : inside ? (St.starter[t] ? lut(SCORE, St.score[t] / 1000) : GREY) : (colourOf.get(L.cont[t]) || GREY));
+        for (const is of placedIslands) outline(t => L.cont[t] === is.id, inside ? colourOf.get(is.id) : "rgba(20,24,30,.7)", inside ? 2.5 : 1.2);
+        const byCont = new Map(); for (let t = 0; t < NT; t++) if (!isSea(t)) { if (!byCont.has(L.cont[t])) byCont.set(L.cont[t], []); byCont.get(L.cont[t]).push(t); }
+        for (const is of placedIslands) marker(centre(byCont.get(is.id)), is.rank, colourOf.get(is.id));
+        items = [{ c: ISLC[0], s: "an island that gets players, numbered by value" }, { c: GREY, s: inside ? "not a starter terrain" : "an island that gets none" }];
+        if (inside) items.unshift({ ramp: SCORE, s: "score" });
+        const top = St.islands.slice(0, narrow ? 6 : 9);
+        blocks = [{ draw: grid("Island", top.map(is => "#" + is.rank), [
+          { label: "tiles", cells: top.map(is => is.size) }, { label: "total value", cells: top.map(is => num(is.goodies)) },
+          { label: "shares held", cells: top.map(is => (is.goodies / Math.max(1, St.perPlayer)).toFixed(1)) }, { label: "players", cells: top.map(is => is.total ? { s: String(is.total), bold: true } : { s: "–", dim: true }) }], narrow ? 84 : 110) }];
+        info.label = plural(L.sizes.length - 1, "continent") + "; " + placedIslands.map(is => "island " + is.rank + " gets " + plural(is.total, "player")).join(", ");
+      }
+    } else if (s === S.BEST || s === S.RELAX) {
+      const isSea = L.isSea, firstN = St.events[0] ? St.events[0].placed : 0, shownStarts = s === S.BEST ? St.starts.slice(0, firstN) : St.starts, thrNow = s === S.BEST ? 900 : St.thr;
+      terrain(t => L.terr[t]); rivers(L.riv, isSea, "rgba(22,104,216,.6)");
+      veil(t => St.starter[t] && St.score[t] >= thrNow);
+      outline(t => St.starter[t] && St.score[t] >= thrNow, "#111418", 1);
+      if (inside) { const r = Math.ceil(5 * thrNow / 1000) - 1; for (const st of shownStarts) zone(st.t, r, themeName() === "dark" ? "rgba(255,154,77,.3)" : "rgba(217,72,15,.25)"); }
+      shownStarts.forEach((st, i) => { marker(st.t, i + 1); if (s === S.RELAX && inside) tag(st.t, String(st.thr)); });
+      items = [{ c: TERR[TR.GRASS].c, s: "tiles scoring " + thrNow + " or more (the rest is veiled)" }, { ring: "#111418", c: "#ffffff", s: "start position, in the order placed" }];
+      if (inside) items.push({ c: themeName() === "dark" ? "rgba(255,154,77,.5)" : "rgba(217,72,15,.4)", s: "too close for another start" });
+      if (s === S.BEST) {
+        title = "Threshold 900: " + firstN + " of " + plural(P.players, "player") + " placed";
+        let nine = 0; for (let t = 0; t < NT; t++) if (St.starter[t] && St.score[t] >= 900) nine++;
+        blocks = [{ draw: text([num(nine) + " tiles score 900 or more. A random one that passes the tests takes each player in turn: on an island that still needs players, outside the cold zones, and far enough from the starts so far."]) },
+          { draw: text([firstN >= P.players ? "All " + P.players + " players found a place among the best tenth." : "After " + plural(firstN, "start") + " no tile of the best tenth passes any more: the islands that have such tiles are full, or the free tiles are too close to a start. " + plural(P.players - firstN, "player") + " still " + (P.players - firstN === 1 ? "needs" : "need") + " a place."]) }];
+        info.label = firstN + " of " + P.players + " start positions placed at the threshold 900";
+      } else {
+        title = St.ok ? "All " + P.players + " players placed; the threshold fell to " + St.thr : "The threshold fell below 10: this mode fails";
+        const ev = St.events, wide = !narrow;
+        blocks = [{ w: narrow ? 0 : 330, draw: (x, y, w) => {
+          T_(ctx, "Threshold at each try, and the starts placed there", x, y + 7, { size: 10.5, bold: true, color: pal.ink, max: w });
+          const n = ev.length, bw = Math.min(34, w / Math.max(1, n)), hh = 34, base = y + 30 + hh, every = bw >= 24 ? 1 : Math.ceil(24 / bw);
+          ev.forEach((e, i) => { const bx = x + i * bw, bh = e.thr / 900 * hh; ctx.fillStyle = e.placed ? pal.ok : pal.line; ctx.fillRect(bx, base - bh, Math.max(1, bw - 2), bh);
+            if (e.placed) T_(ctx, "+" + e.placed, bx + (bw - 2) / 2, base - bh - 7, { size: 9.5, bold: true, color: pal.ink, align: "center" });
+            if (i % every === 0) T_(ctx, String(e.thr), bx + (bw - 2) / 2, base + 9, { size: 9, color: pal.muted, align: "center" }); });
+          return base + 18;
+        } }, { draw: text([St.ok ? "The threshold fell " + plural(ev.length - 1, "time") + ", by 5% each time, to " + St.thr + ". The distance two starts must keep is 5 × threshold ÷ 1,000 tiles, rounded up: " + Math.ceil(5 * St.thr / 1000) + " tiles at the end, 5 at the start." : "No tile was left for " + plural(P.players - St.starts.length, "player") + " even at the lowest threshold. The game would now try another mode, and then make a new map with a new seed, up to three maps in all."]) }];
+        info.label = St.ok ? "All " + P.players + " start positions; the threshold fell from 900 to " + St.thr : "Only " + St.starts.length + " of " + P.players + " start positions could be placed";
+      }
+    } else {
+      const main = F.main, n = P.players;
+      if (s === S.FAIR1) {
+        title = "One island of " + main.size + " tiles: 70% of a player's " + F.playerLand + " tiles of land";
+        const order = new Int32Array(NT).fill(-1); main.tiles.forEach((t, i) => { order[t] = i; });
+        terrain(t => F.polar[t] ? TR.GLACIER : main.terr[t] >= 0 ? main.terr[t] : TR.DEEP);
+        if (inside) for (let t = 0; t < NT; t++) if (order[t] >= 0) cell(t, order[t] < main.core ? "#7a3b8f" : order[t] < main.size - main.core ? "#c58ad6" : "#ecd6f2");
+        rivers(main.riv, t => main.terr[t] === TR.SEA);
+        outline(t => main.flags[t] & F_SEA || order[t] >= 0, "rgba(255,255,255,.75)", 1.2);
+        for (const t of main.starts) marker(t, "S");
+        items = inside ? [{ c: "#7a3b8f", s: "the compact core (first 40%)" }, { c: "#c58ad6", s: "added one tile at a time" }, { c: "#ecd6f2", s: "the last 40%: no start here" }, { ring: "#111418", c: "#ffffff", s: "start" }]
+          : [{ c: TERR[TR.DEEP].c, s: "empty map" }, { c: TERR[TR.SEA].c, s: "sea that belongs to the island" }, riverItem, ...landItems([TR.GRASS, TR.PLAINS, TR.FOREST, TR.DESERT, TR.HILLS, TR.MOUNT, TR.SWAMP])];
+        const names = ["Forest", "Desert", "Hills", "Mount.", "Swamp"], have = [TR.FOREST, TR.DESERT, TR.HILLS, TR.MOUNT, TR.SWAMP].map(id => main.tiles.filter(t => main.terr[t] === id).length);
+        blocks = [{ w: narrow ? 0 : 330, draw: grid("Dealt out", narrow ? ["For", "Des", "Hill", "Mnt", "Swa"] : names, [{ label: "tiles allowed", cells: main.dealt }, { label: "tiles on the island", cells: have.map(v => ({ s: String(v), bold: true })) }], narrow ? 100 : 120) },
+          { draw: text(["For 70 tiles in 100 a new kind is drawn among those with tiles left, so patches stay small. Grassland and plains may fill the whole island, so they take over once the other kinds run out: the shore, added last, is mostly green. The sea within a city's reach belongs to the island."]) }];
+        info.label = "One island of " + main.size + " tiles in the middle of an empty map, with a start position";
+      } else {
+        title = F.ok ? "The same island " + n + " times" + (F.round > 1 ? ", after " + plural(F.round - 1, "round") + " of shrinking by 1%" : "") : "Round 10 failed at " + F.missing + ": the game falls back to ISLAND";
+        terrain(t => F.terr[t]);
+        if (inside) { ctx.save(); ctx.globalAlpha = 0.35; for (let t = 0; t < NT; t++) if ((F.M.flags[t] & F_SEA) && (F.M.flags[t] & F_SET) && F.terr[t] === TR.SEA) cell(t, "#ffffff"); ctx.restore(); }
+        rivers(F.M.riv, t => F.terr[t] <= 2);
+        F.copies.forEach((c, i) => outline(t => F.M.owner[t] === i, "#111418", 1.6));
+        if (inside) F.smalls.forEach((c, i) => { outline(t => F.M.owner[t] === n + i, "#111418", 1); tag(centre(c.land), c.label); });
+        F.M.starts.forEach((t, i) => marker(t, i + 1, ISLC[i % ISLC.length]));
+        items = [{ ring: "#111418", c: ISLC[0], s: "start of each player" }, seaItem, riverItem, ...landItems([TR.GLACIER, TR.GRASS, TR.PLAINS, TR.FOREST, TR.DESERT, TR.HILLS, TR.MOUNT, TR.SWAMP])];
+        if (inside) items = [{ c: "#9dbfe3", s: "sea reserved around a main island" }, { ring: "#111418", c: ISLC[0], s: "start" }, { c: TERR[TR.GRASS].c, s: "20% and 10%: the smaller islands, each made anew" }];
+        const mark = v => v ? { s: "yes", bold: true } : { s: "·", dim: true };
+        blocks = [{ w: narrow ? 0 : 60 + 46 * Math.max(4, F.copies.length) + 80, draw: grid("Copy for player", F.copies.map((c, i) => String(i + 1)), [
+          { label: "flipped east–west", cells: F.copies.map(c => mark(c.geo[0])) }, { label: "flipped north–south", cells: F.copies.map(c => mark(c.geo[1])) }, { label: "axes swapped", cells: F.copies.map(c => mark(c.geo[2])) },
+          { label: "places tried", cells: F.copies.map(c => num(c.tries)) }], narrow ? 110 : 130) },
+          { draw: text([F.ok ? "Main island " + F.m1 + " tiles, then " + plural(F.smalls.length, "smaller island") + " of about " + F.m2 + " and " + F.m3 + " tiles. Every player has the same land around the start, tile for tile; only the direction differs." : "The islands didn't fit ten times in a row, each time 1% smaller. The picture shows what the last round had placed."]) }];
+        info.label = F.ok ? n + " copies of one island of " + F.m1 + " tiles, each turned or mirrored, and " + F.smalls.length + " smaller islands" : "The fair islands did not fit on the map";
+      }
+    }
+
+    // The title above the map, its frame, the legend and the blocks under it.
+    T_(ctx, title, PX, 14, { size: 13, bold: true, color: pal.ink, max: PW });
+    frame(ctx, MX - 0.5, MY - 0.5, MW + 1, MH + 1, pal.line);
+    const ly = legend(items, MY + MH + 14);
+    return blocksAt(blocks.map(b => (narrow ? { draw: b.draw } : b)), ly + 6);
+  };
+  canvas.width = CW; canvas.height = narrow ? 1100 : 430;
+  let bottom = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(bottom + 6, 300, 1400)); bottom = run(canvas.getContext("2d")); }
+  return { G, info, ms: performance.now() - t1, bottom };
+}
+// Gallery: the whole RANDOM map with its start positions, small.
+function drawMini(canvas, P) {
+  const L = memo("l|" + [P.seed, P.blur, P.land, P.temp, P.steep, P.wet].join("|"), () => genLand(P.seed, P)), St = genStarts(P.seed, P, L), k = 3;
+  canvas.width = W * k; canvas.height = H * k;
+  const ctx = canvas.getContext("2d");
+  for (let t = 0; t < NT; t++) { ctx.fillStyle = TERR[L.terr[t]].c; ctx.fillRect(X(t) * k, Y(t) * k, k, k); if (L.riv[t]) { ctx.fillStyle = RIVER; ctx.fillRect(X(t) * k + 1, Y(t) * k + 1, 1, 1); } }
+  for (const st of St.starts) disc(ctx, (X(st.t) + 0.5) * k, (Y(st.t) + 0.5) * k, 3.4, "#ffffff", "#111418", 1.4);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the map in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(colour, text, round) {
+  const li = el("li"), sw = el("span", null, "sw" + (round ? " round" : ""));
+  sw.style.background = colour; li.append(sw, el("span", text));
+  return li;
+}
+const INSIDE_NOTES = [
+  "The histogram counts the tiles at each height: flat, because every height is as likely as any other.",
+  "The histogram shows the hump that the blur makes: most heights are now close to the middle.",
+  "The curve is the lookup from a blurred height to its rank: steep where many tiles share a height.",
+  "Dark rows are the ones whose heights were lowered; orange marks tiles that rank above the sea level but end up under water.",
+  "The map shows the temperature before it is ranked and cut: the distance from the pole, cooler on high land.",
+  "Orange dots mark tiles above the mountain level that were left out because all their neighbours are high too; rings mark the tops of flat areas.",
+  "White dots mark the tile each patch started from, and the dashed lines the dry band where deserts may start.",
+  "Everything but the tiles filled in by this step is veiled.",
+  "Orange lines are rivers that ran into themselves and were given up, white dots are springs, and the table shows the nine tests of one move.",
+  "Every land tile shows its value as a number.",
+  "White dots mark the tiles that kept their value before the blur.",
+  "The islands show their tiles' scores, with the outline in the island's colour.",
+  "The orange squares are too close to a start for another one.",
+  "Each start shows the threshold at which it was placed, and the orange squares the distance that holds at the last threshold.",
+  "The colours show the order in which the island grew: the compact core, the middle, and the last 40%, where no start may go.",
+  "Pale sea is reserved around the main islands, and the smaller islands are outlined and labelled with their share of a player's land.",
+];
+function renderSide(R_) {
+  const box_ = $("side"), s = state.step, L = R_.G.L, St = R_.G.S, F = R_.G.F;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), heights = "linear-gradient(90deg, #17335f, #efe9d6, #7b4a22)", scores = "linear-gradient(90deg, #f4efdc, #e9bd55, #d46a3a, #8a2755)";
+  const terr = ids => ids.forEach(id => lg.append(chip(TERR[id].c, TERR[id].name)));
+  if (s <= S.RANKS) lg.append(chip(heights, "Height, low to high"));
+  else if (s === S.SEA) { terr([TR.DEEP, TR.SEA]); lg.append(chip("linear-gradient(90deg, #8fc56c, #d8cf7c, #8d6e58)", "Land, low to high")); }
+  else if (s === S.TEMP) CLS_NAMES.forEach((n_, i) => lg.append(chip(CLS[i], n_[0].toUpperCase() + n_.slice(1))));
+  else if (s === S.VALUES) { [0, 1, 2, 3, 4].forEach(v => lg.append(chip(VALC[v], "Value " + v))); lg.append(chip(SEA_SOFT, "Sea"), chip(RIVER, "River")); }
+  else if (s === S.SCORES || s === S.ISLANDS) { lg.append(chip(scores, "Score, 0 to 1,000"), chip(GREY, "No score"), chip(SEA_SOFT, "Sea")); if (s === S.ISLANDS) lg.append(chip(ISLC[0], "Island with players")); }
+  else {
+    terr([TR.DEEP, TR.SEA]);
+    if (s >= S.RIVERS && s < S.FAIR1) terr([TR.LAKE]);
+    if (s <= S.PATCHES) lg.append(chip(UNK, "Land without terrain"));
+    terr(s === S.RELIEF ? [TR.HILLS, TR.MOUNT] : s === S.PATCHES ? [TR.HILLS, TR.MOUNT, TR.FOREST, TR.JUNGLE, TR.SWAMP, TR.DESERT] : LAND_IDS);
+    if (s >= S.RIVERS) lg.append(chip(RIVER, "River"));
+    if (s >= S.BEST) lg.append(chip("#ffffff", "Start position", true));
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This map"));
+  p("Seed “" + state.seed + "”: " + W + " × " + H + " tiles, " + plural(state.blur, "blur pass", "blur passes") + ", " + state.land + "% land, temperature " + state.temp + ", steepness " + state.steep + ", wetness " + state.wet + ", " + state.players + " players.");
+  if (s >= S.FAIR1 && F) p("FAIR: " + F.playerLand + " tiles of land per player; a main island of " + F.m1 + " tiles and smaller ones of " + F.m2 + " and " + F.m3 + "; " + (F.ok ? "placed in round " + F.round + " of 10." : "did not fit in 10 rounds."));
+  else p("RANDOM: " + pct(L.landTiles - L.ice, NT) + " land and " + pct(L.ice, NT) + " glacier at the poles, " + plural(L.sizes.length - 1, "continent") + ", " + plural(L.rivers.length, "river") + ", " + plural(L.lakes, "lake") + "; " + St.starts.length + " of " + state.players + " starts, the last at threshold " + St.thr + ".");
+  p("Plain colours on square tiles: nothing here is drawn as the game draws it.");
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(INSIDE_NOTES[s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce maps)
+// ---------------------------------------------------------------------------
+const RANGES = { blur: [1, 4], land: [15, 60], temp: [0, 100], steep: [0, 100], wet: [0, 100], players: [2, 8], pick: [0, PICKS.length - 1] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) state[k] = Math.round(numq(k, RANGES[k][0], RANGES[k][1]));
+  state.inside = q.has("inside") ? q.get("inside") === "1" : DEFAULTS.inside;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in RANGES) q.set(k, state[k]);
+  q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Nothing but noise: each height is the next number of the seeded stream.",
+  "Five weights along each row, then each column; more passes make larger landmasses.",
+  "Ranks spread the heights evenly, so a percentage becomes a threshold.",
+  "The land share gives a rank, and every tile below it is sea; the polar rows are lowered first.",
+  "Distance from the pole, colder on high land, ranked and cut into four classes.",
+  "Land above the mountain level, with gaps, and the tops of flat areas.",
+  "Each kind grows patches from random tiles that meet its conditions.",
+  "A target property, one to prefer and one to avoid; the target is also the weight.",
+  "Nine tests in a fixed order narrow four directions down; chance decides the rest.",
+  "Food, shields and trade, plus half of the best gain from an improvement.",
+  "Keep the local best, blur, keep the starter terrains, rank from 0 to 1,000.",
+  "One player for every share of the total value an island holds, and at least one.",
+  "Random tiles that score 900 or more, at least five tiles apart.",
+  "No tile left? The threshold drops by 5%, and the distances shrink with it.",
+  "A compact core, then a ragged shore, one start, and terrain by the same shares.",
+  "Each copy is flipped and swapped at random, and placed where it fits.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["blur", "inside"], ["blur", "inside"], ["land", "inside"], ["temp", "inside"], ["steep", "inside"], ["wet", "inside"], ["pick", "inside"],
+  ["wet", "inside"], ["seed", "inside"], ["seed", "inside"], ["players", "inside"], ["players", "inside"], ["players", "inside"], ["players", "inside"], ["players", "inside"]];
+const CREDIT = ["Freeciv 3.2.7", "source code"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text and the numbers under the picture on the left, the legend and the inside on the right, the settings below
+  const left = mk_("div"), right = mk_("div"), wide = mk_("div", "cwide");
+  left.append(explain, document.querySelector(".meta"));
+  right.append($("side"));
+  wide.append(mk_("h4", "", "Settings"), controls);
+  more.append(left, right, wide);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {                    // one map per tick, so the page stays responsive
+  const box_ = $("gallery");
+  box_.textContent = "";
+  let i = 1;
+  const one = () => {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+    if (++i <= 12) galleryTimer = setTimeout(one, 0);
+  };
+  one();
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 560;
+const OUT = { blur: v => String(v), land: v => v + "%", temp: v => String(v), steep: v => String(v), wet: v => String(v), players: v => String(v), pick: v => PICKS[v][0] };
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const R_ = draw(view, state, { narrow: state.narrow }), L = R_.G.L, St = R_.G.S;
+  renderSide(R_);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", R_.info.label + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  for (const k in RANGES) { $(k).value = state[k]; $(k + "Out").textContent = OUT[k](state[k]); }
+  $("inside").checked = state.inside;
+  $("budget").textContent = pct(L.landTiles - L.ice, NT) + " land · " + pct(L.ice, NT) + " polar ice · " + plural(L.sizes.length - 1, "continent") + " · " + plural(L.rivers.length, "river") + " · " + St.starts.length + " of " + plural(state.players, "start");
+  $("summary").textContent = "generated in " + (R_.G.ms < 10 ? R_.G.ms.toFixed(1) : Math.round(R_.G.ms)) + " ms · drawn in " + (R_.ms < 10 ? R_.ms.toFixed(1) : Math.round(R_.ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["atoll", "bay", "cape", "delta", "estuary", "fjord", "gulf", "harbour", "isthmus", "lagoon", "moor", "plateau", "reef", "steppe", "strait", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
