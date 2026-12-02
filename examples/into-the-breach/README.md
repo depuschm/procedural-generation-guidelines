@@ -54,6 +54,14 @@ The steps follow a timeline in version 1.2.88, with the Advanced Edition content
 
 So, in Into the Breach, the map layouts, the islands and their regions, the objectives, the Vek and their behaviour, and the rules of the final mission are made by hand. The squad (when random), the order of the islands, each island's species and missions, the details of each map, the hazards, the kinds of Vek that rise and the rewards change with every timeline, while the number of Vek follows fixed formulas. The [box puzzles demo](../../demos/box-puzzles.html) shows the opposite approach, a generator that proves every puzzle can be solved, and the [director demo](../../demos/l4d-director.html) a pacing of threats like that of the reinforcements.
 
+The demo below follows steps 3, 6 and 8 to 12 with smog_alado's numbers for version 1.1.22: an island's species under its limits, a hand-made map with random details, the first wave, where Vek rise, kinds dealt in batches of five, reinforcements with their cap and catch-up, and every attack shown in advance. The enemy kinds and maps are its own, and the player is a toy that removes a set number of Vek each turn.
+
+<div class="demo" data-demo="breach-spawns" data-step="4" data-steps="1-9" markdown>
+
+[Interactive demo: enemies that rise fairly, steps 1 to 9](../../demos/breach-spawns.html#step=4&steps=1-9)
+
+</div>
+
 ### How the developers keep each turn fair
 
 | Question | Answer | Evidence | Source |

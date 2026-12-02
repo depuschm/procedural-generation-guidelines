@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enemies that rise fairly: how Into the Breach chooses its spawns, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #missionLabel, .ckey #turnLabel, .ckey #killsLabel, .ckey #diffLabel { min-width: 250px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Enemies that rise fairly: how Into the Breach chooses its spawns, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    In Into the Breach (Subset Games, 2018), three mechs defend buildings on a grid of 8 × 8 tiles against the Vek, monsters that rise from the ground.
+    One enemy too many can make a battle impossible, so the game leaves little of this to chance: how many Vek rise follows fixed formulas, and chance only picks
+    which kinds and where, under limits. This page follows two analyses of the game's scripts by
+    <a href="https://www.reddit.com/r/IntoTheBreach/comments/d38p5f/discussion_vekspawning_logic_and_differences/">smog_alado</a>
+    (<a href="https://www.reddit.com/r/IntoTheBreach/comments/d88qsn/discussion_formulas_for_how_many_vek_emerge_from/">the counts</a>), for version 1.1.22,
+    the <a href="https://intothebreach.fandom.com/wiki/Spawn_Tile">Into the Breach Wiki</a> and the developers' interviews, and uses their numbers.
+    The enemy kinds, the maps and the player here are invented: <strong>the player is a toy model</strong> that removes a set number of Vek each turn.
+    Click through the steps, change the seed, the island and the difficulty.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A battle map"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this battle</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="islandLabel"><span class="lx">Island, in the order the player saves them (rare kinds, alphas and the first wave grow with it)</span><span class="ls">Island</span> <output id="islandOut"></output>
+      <input type="range" id="island" min="1" max="4" step="1">
+    </label>
+    <label id="diffLabel"><span class="lx">Difficulty (Hard has as many Vek as Normal, but more rare kinds and alphas)</span><span class="ls">Difficulty</span> <output id="diffOut"></output>
+      <input type="range" id="diff" min="0" max="2" step="1">
+    </label>
+    <label id="missionLabel"><span class="lx">Mission (missions change the counts for balance)</span><span class="ls">Mission</span> <output id="missionOut"></output>
+      <input type="range" id="mission" min="0" max="3" step="1">
+    </label>
+    <label id="turnLabel"><span class="lx">Turn shown (steps 4 to 9; turn 1 is the deployment)</span><span class="ls">Turn</span> <output id="turnOut"></output>
+      <input type="range" id="turn" min="1" max="5" step="1">
+    </label>
+    <label id="killsLabel"><span class="lx">Toy player: Vek removed in each battle turn</span><span class="ls">Toy player removes</span> <output id="killsOut"></output>
+      <input type="range" id="kills" min="0" max="4" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (rejected mixes, the tiles placed by chance, the spawn zones, the bags and limits, the formula, the scores)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why so little chance?</strong> Every enemy attack is shown before the player moves, and the player's own attacks never miss, so each turn is a small puzzle.
+    Justin Ma of Subset Games says that a single extra enemy can turn a battle from a fun challenge into an impossible one, and that the fun depends on where the enemies stand
+    in relation to the terrain. So the layouts are made by hand, the number of Vek is set by formula with a cap, and only the kinds, the places and the map's details are random.
+    The game doesn't check that a turn can be solved: the developers kept the share of unsolvable turns low by playtesting.
+    The repository's page <a href="../examples/into-the-breach/">Into the Breach</a> has the sources for each of these statements.
+  </div>
+
+  <h2 data-full-only>Same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>The last turn of the same mission with twelve different seeds. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.reddit.com/r/IntoTheBreach/comments/d88qsn/discussion_formulas_for_how_many_vek_emerge_from/" target="_blank" rel="noopener">smog_alado's analyses</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="breach-spawns.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method, by evidence.
+      <strong>Analysis</strong> (a player's reading of the game's Lua scripts, version 1.1.22):
+      smog_alado, <a href="https://www.reddit.com/r/IntoTheBreach/comments/d38p5f/discussion_vekspawning_logic_and_differences/">Vek-spawning logic, and differences between easy/normal/hard difficulty</a> (2019):
+      three common species, up to two rare ones and one Psion per island, the limit of each species per mission, the pairs that never share an island, the rare Vek and alphas per batch of five and the limit of alphas on the field
+      for each difficulty and island, the two bags, the backup common Vek, and the rule that breaks up runs of alphas (the two bags are described in the author's comment under the post);
+      smog_alado, <a href="https://www.reddit.com/r/IntoTheBreach/comments/d88qsn/discussion_formulas_for_how_many_vek_emerge_from/">Formulas for how many vek emerge from the ground each turn</a> (2019):
+      the first wave by island, the changes that missions make, the sequence 2, 3, 2, the limit of 6 Vek, the extra spawn when few are left, and Easy's numbers;
+      smog_alado, <a href="https://www.reddit.com/r/IntoTheBreach/comments/ovyja5/comment/h7dmrko/">a comment on the Vek's AI</a> (2021, version 1.2.4): the scores of 5 and −2 for an attack, and the scores for a position.
+      <strong>Wiki</strong>: Into the Breach Wiki, <a href="https://intothebreach.fandom.com/wiki/Spawn_Tile">Spawn Tile</a>: rows 1 to 3 and columns B to G first, the corners or tiles closer to the player only when nothing else fits.
+      <strong>Developer</strong>: Justin Ma in <a href="https://www.gamedeveloper.com/design/devs-weigh-in-on-the-best-ways-to-use-but-not-abuse-procedural-generation">Devs weigh in on the best ways to use (but not abuse) procedural generation</a>
+      (Game Developer, 2018): layouts made by hand, with chance placing forests, sand and the buildings of a mission.
+      The repository's page <a href="../examples/into-the-breach/">Into the Breach</a> describes the whole game's generation, with its sources and the evidence for each step.
+      Nothing is copied from the game: the code is this page's own, written from those descriptions, and everything is drawn with plain shapes.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>a seed here will not give the game's battle.</strong>
+      <strong>The enemy kinds are invented.</strong> The twelve kinds and four boosters stand for the game's species only through their numbers: the common kinds carry the limits the analysis gives for the Hornet (3), Firefly (3), Leaper (2), Scorpion (3) and Scarab (2),
+      the rare kinds those of the Beetle (2), Centipede (2), Burrower (2), Digger (1), Crab (2), Spider (1) and Blobber (1), and a booster stands for a Psion (1). Their names, shapes, attacks and moves of 3 tiles are this page's.
+      <strong>The six maps are this page's own</strong>, drawn by hand to follow what the developers say they avoid (two buildings that touch only at a corner); the game has many more, and the numbers of forests and sand tiles here are invented.
+      <strong>The player is a toy model</strong>: three mechs that stand still, and a set number of Vek removed each battle turn, those with the highest attack score first. Health, damage, pushing, freezing, fire, smoke, Time Pods, and blocking a spawn point
+      (which, in the game, costs the blocker 1 damage and keeps the Vek underground) are left out, so the count of frozen Vek as two thirds, and Vek that wait underground, never come up. All enemies count as "major" ones, because nothing here leaves small ones behind.
+      <strong>This page's own choices, where the sources are silent:</strong> how the mix of species avoids a forbidden pair (it is drawn again); which tile of the preferred area a spawn point takes (any free one, with equal chances), that the "corners" are columns A and H of rows 1 to 3,
+      and that a spawn point avoids units and other spawn points; the order of the extra spawn and the cap (the extra first, then the cap); that a run of alphas is broken once it is as long as the bag's share of alphas (the reading that fits the analysis's example); that the extra alpha of a mission with three objectives is a common kind drawn outside the bags;
+      that the best score always wins, with ties broken by the seed (the analysis found the scores but not the code that makes the final choice); that a Vek aims only where something scores; one point taken off a target another Vek already aims at;
+      and a tenth of a point per tile of distance for the pull of melee kinds towards buildings and mechs (the analysis says there is a formula, not what it is).
+      The analysis edits the game's table to show no rare Vek on the first island; this page keeps the table's 1 in 5, which the analysis says becomes a backup common Vek there. Of the missions, only four sets of numbers are offered,
+      and the dangers they stand for (mines, robot factories) aren't drawn. The analyses describe version 1.1.22; Advanced Edition (2022) added species and the Unfair difficulty.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact battle.
+      See also the sibling demos, <a href="l4d-director.html">A director that paces the horde</a>, <a href="box-puzzles.html">Box puzzles that can always be solved</a>
+      and <a href="ftl-sector.html">A sector of beacons</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 || word === "Vek" ? "" : word === "batch" ? "es" : "s");
+function makeRng(text) {               // sfc32
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const below = v => (v <= 1 ? (next(), 0) : next() % v);
+  return { below, pick: list => list[below(list.length)], shuffle: list => { const r = list.slice(); for (let i = r.length - 1; i > 0; i--) { const j = below(i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; } };
+}
+
+// ---------------------------------------------------------------------------
+// The numbers, as the sources give them (Analysis: smog_alado, version 1.1.22). The kinds are invented;
+// only their category, their limit per mission and the forbidden pairs are the game's.
+// ---------------------------------------------------------------------------
+const COMMON = 0, RARE = 1, BOOST = 2;
+// name, code, category, limit per mission, attack (this page's own)
+const KINDS = [
+  ["Stinger", "St", COMMON, 3, "melee"], ["Spitter", "Sp", COMMON, 3, "shot"], ["Hopper", "Ho", COMMON, 2, "melee"], ["Clasper", "Cl", COMMON, 3, "melee"], ["Lobber", "Lo", COMMON, 2, "lob"],
+  ["Rammer", "Ra", RARE, 2, "shot"], ["Sweeper", "Sw", RARE, 2, "shot"], ["Tunneler", "Tu", RARE, 2, "melee"], ["Quaker", "Qu", RARE, 1, "melee"], ["Mortar", "Mo", RARE, 2, "lob"], ["Brooder", "Br", RARE, 1, "lob"], ["Seeder", "Se", RARE, 1, "lob"],
+  ["Ward", "Wa", BOOST, 1, "none"], ["Mend", "Me", BOOST, 1, "none"], ["Shell", "Sh", BOOST, 1, "none"], ["Burst", "Bu", BOOST, 1, "none"],
+];
+const kindsOf = cat => KINDS.map((k, i) => i).filter(i => KINDS[i][2] === cat);
+const PAIRS = [[2, 3], [10, 11], [4, 9]];                 // never on one island: two melee kinds that hold, two kinds that leave things behind, two that lob
+const RARE_SPECIES = [0, 1, 2, 2];                        // rare species in an island's mix, by the order the islands are saved
+const DIFFS = ["Easy", "Normal", "Hard"];
+// per batch of five, by difficulty and island: rare Vek, alphas, and the most alphas on the field at once
+const RARE_PER5 = [[1, 1, 1, 1], [1, 1, 1, 2], [1, 1, 2, 2]];   // the first island's 1 is the game's table; with no rare species there it becomes a backup common Vek
+const ALPHA_PER5 = [[0, 0, 1, 2], [0, 1, 2, 3], [1, 2, 3, 5]];
+const ALPHA_LIMIT = [[0, 0, 2, 4], [0, 2, 3, 5], [1, 3, 5, 6]];
+const FIRST_WAVE = [3, 3, 4, 4];                          // by island; Easy has one fewer
+const CAP = 6;                                            // Vek in play at once
+// name, short name, change to the first wave, reinforcements at 4, 3 and 2 turns to go, an extra alpha at the start
+const MISSIONS = [
+  ["An ordinary mission", "Ordinary", 0, [2, 3, 2], 0],
+  ["Mines that kill Vek", "Mines", 1, [3, 3, 3], 0],
+  ["Other dangers, such as robot factories", "Other dangers", 0, [2, 2, 2], 0],
+  ["Three bonus objectives", "Three objectives", 0, [2, 3, 2], 1],
+];
+const TURNS = 5;
+const toGo = turn => 6 - turn;                            // turn 2 is "4 turns to go"; turn 1 is the deployment
+
+// Six layouts made by hand for this page. Top line is row 8. M mountain, W water, B building.
+const LAYOUTS = [
+  ["..M...M.", ".BB..BB.", "........", ".B..W.B.", ".B..W.B.", "........", "M......M", "...WW..."],
+  ["...BB...", "M......M", "M.B..B..", "..B..B.W", ".......W", ".BB...M.", "........", "..M....."],
+  ["...BB...", ".B....B.", ".B.WW.B.", "...WW...", "........", "M.BB...M", "........", "......M."],
+  ["WW....B.", "W..B..B.", "...B....", ".B...M..", ".B....BB", "...M....", ".......W", ".M....WW"],
+  ["MM....MM", "M..BB..M", "........", "B......B", "B..MM..B", "........", "..B..B..", "........"],
+  ["..B.....", "..B.W.B.", "....W.B.", "M.......", "..BB...M", ".W......", ".W...B..", "....M..."],
+];
+const GROUND = 0, FOREST = 1, SAND = 2, WATER = 3, MOUNT = 4, BUILD = 5, RUIN = 6;
+const N = 8, idx = (x, y) => y * N + x;                   // x 0..7 is column A..H, y 0..7 is row 1..8
+const tileName = (x, y) => "ABCDEFGH"[x] + (y + 1);
+const walkable = t => t === GROUND || t === FOREST || t === SAND || t === RUIN;
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const inside = (x, y) => x >= 0 && x < N && y >= 0 && y < N;
+
+// The species of the four islands of one timeline (step 1).
+const timelineCache = new Map();
+function genTimeline(seed) {
+  if (timelineCache.has(seed)) return timelineCache.get(seed);
+  const R = makeRng(seed + "|species"), islands = [];
+  for (let k = 0; k < 4; k++) {
+    const rejects = [];
+    for (;;) {
+      const common = R.shuffle(kindsOf(COMMON)).slice(0, 3).sort((a, b) => a - b), rare = R.shuffle(kindsOf(RARE)).slice(0, RARE_SPECIES[k]).sort((a, b) => a - b), booster = R.pick(kindsOf(BOOST));
+      const all = [...common, ...rare], bad = PAIRS.find(([a, b]) => all.includes(a) && all.includes(b));
+      if (!bad || rejects.length >= 50) { islands.push({ common, rare, booster, rejects }); break; }
+      rejects.push(bad);                                  // this page's way of honouring the pairs: draw the mix again
+    }
+  }
+  timelineCache.set(seed, islands);
+  return islands;
+}
+
+// The map (step 2): a layout made by hand, and details placed by chance.
+const mapCache = new Map();
+function genMap(seed) {
+  if (mapCache.has(seed)) return mapCache.get(seed);
+  const R = makeRng(seed + "|map"), layout = R.below(LAYOUTS.length), t = new Uint8Array(N * N), buildings = [], open = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const ch = LAYOUTS[layout][N - 1 - y][x];
+    t[idx(x, y)] = ch === "M" ? MOUNT : ch === "W" ? WATER : ch === "B" ? BUILD : GROUND;
+    if (ch === "B") buildings.push({ x, y }); else if (ch === ".") open.push({ x, y });
+  }
+  const order = R.shuffle(open), forests = 5 + R.below(4), sand = 2 + R.below(3);
+  order.slice(0, forests).forEach(p => { t[idx(p.x, p.y)] = FOREST; });
+  order.slice(forests, forests + sand).forEach(p => { t[idx(p.x, p.y)] = SAND; });
+  const key = R.pick(buildings);
+  // the developers' rule of thumb, checked on the layout: no two buildings that touch only at a corner
+  const corner = buildings.some(a => buildings.some(b => Math.abs(a.x - b.x) === 1 && Math.abs(a.y - b.y) === 1));
+  const M = { layout, t, buildings, key, forests, sand, corner };
+  mapCache.set(seed, M);
+  return M;
+}
+function layoutTiles(i) {
+  const t = new Uint8Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const ch = LAYOUTS[i][N - 1 - y][x]; t[idx(x, y)] = ch === "M" ? MOUNT : ch === "W" ? WATER : ch === "B" ? BUILD : GROUND; }
+  return t;
+}
+
+// The reinforcements of one battle turn (steps 6 to 8): the plan, one more when few are left, and the cap.
+function spawnCalc(mission, diff, i, onField) {
+  const base = Math.max(0, MISSIONS[mission][3][i] - (diff === 0 ? 1 : 0));
+  const few = onField <= 2, small = base === 1 || base === 2;
+  const extra = diff > 0 && few && small ? 1 : 0;        // Easy has no extra spawn
+  const room = Math.max(0, CAP - onField);
+  return { base, few, small, extra, room, final: Math.min(base + extra, room), capped: base + extra > room };
+}
+
+// One mission from the first wave to the last turn, with the toy player.
+const missionCache = new Map();
+function genMission(seed, island, diff, mission, kills) {
+  const cacheKey = [seed, island, diff, mission, kills].join("\n");
+  if (missionCache.has(cacheKey)) return missionCache.get(cacheKey);
+  const t0 = performance.now();
+  const islands = genTimeline(seed), mix = islands[island - 1], map = genMap(seed), t = map.t.slice();
+  const Rw = makeRng(seed + "|where"), Rk = makeRng(seed + "|kinds"), Rp = makeRng(seed + "|plan"), Rm = makeRng(seed + "|mechs");
+  const rarePer5 = RARE_PER5[diff][island - 1], alphaPer5 = ALPHA_PER5[diff][island - 1], alphaLimit = ALPHA_LIMIT[diff][island - 1];
+  let vek = [], mechs = [], points = [];
+  const risen = [], snaps = [], lost = [];
+  const unitAt = (x, y) => vek.some(v => v.x === x && v.y === y) || mechs.some(m => m.x === x && m.y === y);
+
+  // ---- where a spawn point goes (Wiki): rows 1 to 3 and columns B to G first, then columns A and H, then closer to the player ----
+  const tierOf = (x, y) => (y <= 2 ? (x >= 1 && x <= 6 ? 0 : 1) : 2);
+  function placePoints(n, turn) {
+    const made = [];
+    for (let k = 0; k < n; k++) {
+      const free = [];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++)
+        if (walkable(t[idx(x, y)]) && !unitAt(x, y) && !made.some(p => p.x === x && p.y === y)) free.push({ x, y });
+      let list = free.filter(p => tierOf(p.x, p.y) === 0), tier = 0;
+      const preferred = list.length;
+      if (!list.length) { list = free.filter(p => tierOf(p.x, p.y) === 1); tier = 1; }
+      for (let row = 3; !list.length && row < N; row++) { list = free.filter(p => p.y === row); tier = 2; }
+      if (!list.length) break;
+      const p = Rw.pick(list);
+      made.push({ x: p.x, y: p.y, tier, preferred, turn });
+    }
+    return made;
+  }
+
+  // ---- which kind rises (Analysis): one marble from each of two bags of five, then a species under its limit ----
+  const bags = { rare: { yes: 0, no: 0 }, alpha: { yes: 0, no: 0 } }, count = new Map();
+  let drawn = 0, streak = 0;
+  const marble = bag => { const k = Rk.below(bag.yes + bag.no); if (k < bag.yes) { bag.yes--; return true; } bag.no--; return false; };
+  const under = k => (count.get(k) || 0) < KINDS[k][3];
+  function rise(p, turn, forced) {
+    const rec = { no: risen.length + 1, turn, x: p.x, y: p.y, extra: !!forced };
+    let kind, alpha;
+    if (forced) {                                         // the extra alpha of a mission with three objectives: outside the bags (this page's choice)
+      kind = Rk.pick(mix.common); alpha = true;
+    } else {
+      if (drawn % 5 === 0) { bags.rare = { yes: rarePer5, no: 5 - rarePer5 }; bags.alpha = { yes: alphaPer5, no: 5 - alphaPer5 }; }
+      rec.batch = Math.floor(drawn / 5) + 1; rec.inBatch = drawn % 5 + 1;
+      drawn++;
+      rec.rare = marble(bags.rare);
+      let list = (rec.rare ? mix.rare : [...mix.common, mix.booster]).filter(under);
+      rec.choices = list.length;
+      if (!list.length) { list = mix.common; rec.backup = true; }       // a random common kind, which ignores its limit
+      kind = Rk.pick(list);
+      const booster = KINDS[kind][2] === BOOST, inStreak = alphaPer5 > 0 && streak >= alphaPer5;
+      if ((booster || inStreak) && bags.alpha.no > 0) { bags.alpha.no--; rec.marble = false; rec.peeked = booster ? "booster" : "streak"; }
+      else rec.marble = marble(bags.alpha);
+      const onField = vek.filter(v => v.alpha).length;
+      alpha = rec.marble && !booster && onField < alphaLimit;
+      if (rec.marble && !alpha) rec.wasted = booster ? "booster" : "limit";
+      streak = alpha ? streak + 1 : 0;
+      rec.left = { rareYes: bags.rare.yes, rareNo: bags.rare.no, alphaYes: bags.alpha.yes, alphaNo: bags.alpha.no };
+    }
+    count.set(kind, (count.get(kind) || 0) + 1);
+    rec.kind = kind; rec.alpha = alpha; rec.over = count.get(kind) > KINDS[kind][3];
+    risen.push(rec);
+    vek.push({ id: rec.no, kind, alpha, x: p.x, y: p.y });
+  }
+
+  // ---- how a Vek chooses its move and its target (Analysis for the scores; the rest is this page's toy) ----
+  const thingAt = (x, y, self) => {
+    if (t[idx(x, y)] === BUILD) return "building";
+    if (mechs.some(m => m.x === x && m.y === y)) return "mech";
+    if (vek.some(v => v !== self && v.x === x && v.y === y)) return "Vek";
+    if (t[idx(x, y)] === MOUNT) return "mountain";
+    return "";
+  };
+  const nearest = (x, y) => {
+    let best = 99;
+    for (const b of map.buildings) if (t[idx(b.x, b.y)] === BUILD) best = Math.min(best, Math.abs(b.x - x) + Math.abs(b.y - y));
+    for (const m of mechs) best = Math.min(best, Math.abs(m.x - x) + Math.abs(m.y - y));
+    return best;
+  };
+  function plan(v, aimed) {
+    const attack = KINDS[v.kind][4], from = { x: v.x, y: v.y };
+    const dist = new Map([[idx(v.x, v.y), 0]]), queue = [from];
+    while (queue.length) {
+      const p = queue.shift(), d = dist.get(idx(p.x, p.y));
+      if (d === 3) continue;
+      for (const [dx, dy] of DIRS) {
+        const x = p.x + dx, y = p.y + dy;
+        if (!inside(x, y) || dist.has(idx(x, y)) || !walkable(t[idx(x, y)]) || unitAt(x, y)) continue;
+        dist.set(idx(x, y), d + 1); queue.push({ x, y });
+      }
+    }
+    const options = [];
+    for (const i of dist.keys()) {
+      const x = i % N, y = Math.floor(i / N);
+      if (points.some(p => p.x === x && p.y === y)) continue;            // never block a spawn point (−10 in the scripts)
+      const corner = (x === 0 || x === N - 1) && (y === 0 || y === N - 1);
+      const pos = (corner ? -2 : 0) - (attack === "melee" ? 0.1 * nearest(x, y) : 0);
+      options.push({ x, y, pos, att: 0, target: null });
+      if (attack === "none") continue;
+      for (const [dx, dy] of DIRS) {
+        const targets = [];
+        if (attack === "melee") targets.push([x + dx, y + dy]);
+        else if (attack === "lob") for (let k = 2; k < N; k++) targets.push([x + dx * k, y + dy * k]);
+        else for (let k = 1; k < N; k++) { const tx = x + dx * k, ty = y + dy * k; if (!inside(tx, ty)) break; if ((tx !== from.x || ty !== from.y) && thingAt(tx, ty, v)) { targets.push([tx, ty]); break; } }
+        for (const [tx, ty] of targets) {
+          if (!inside(tx, ty) || (tx === from.x && ty === from.y)) continue;
+          const what = thingAt(tx, ty, v), hit = what === "building" || what === "mech" ? 5 : what === "Vek" ? -2 : 0;
+          if (hit <= 0) continue;                         // this page: a Vek aims only where something scores
+          const shared = aimed.has(idx(tx, ty)) ? 1 : 0;
+          options.push({ x, y, pos, att: hit - shared, hit, shared, target: { x: tx, y: ty, what } });
+        }
+      }
+    }
+    let best = -1e9;
+    for (const o of options) best = Math.max(best, o.pos + o.att);
+    const ties = options.filter(o => o.pos + o.att > best - 1e-9), pick = Rp.pick(ties);
+    v.from = from; v.x = pick.x; v.y = pick.y; v.target = pick.target; v.score = pick.pos + pick.att; v.att = pick.att; v.pos = pick.pos; v.hit = pick.hit || 0; v.shared = pick.shared || 0; v.options = options.length;
+    if (pick.target) aimed.add(idx(pick.target.x, pick.target.y));
+  }
+  const snapshot = (turn, calc, onField) => snaps.push({
+    turn, calc, onField, t: t.slice(), points: points.map(p => ({ ...p })), mechs: mechs.map(m => ({ ...m })),
+    vek: vek.map(v => ({ ...v, from: v.from && { ...v.from }, target: v.target && { ...v.target } })), risen: risen.length, lost: lost.length,
+  });
+
+  // ---- turn 1, the deployment: the first wave rises, then the mechs are placed ----
+  const firstWave = Math.max(0, FIRST_WAVE[island - 1] - (diff === 0 ? 1 : 0) + MISSIONS[mission][2]), extraAlpha = MISSIONS[mission][4];
+  points = placePoints(firstWave + extraAlpha, 1);
+  points.forEach((p, i) => rise(p, 1, i >= firstWave));
+  {
+    let spots = [];
+    for (let y = 4; y <= 6; y++) for (let x = 1; x <= 6; x++) if (walkable(t[idx(x, y)]) && !unitAt(x, y)) spots.push({ x, y });
+    spots = Rm.shuffle(spots);
+    for (const p of spots) { if (mechs.length === 3) break; if (!mechs.some(m => Math.abs(m.x - p.x) + Math.abs(m.y - p.y) < 2)) mechs.push(p); }
+    for (const p of spots) { if (mechs.length === 3) break; if (!mechs.includes(p)) mechs.push(p); }
+  }
+  snapshot(1, null, vek.length);
+  const calcs = [null];
+  // ---- turns 2 to 5, the battle ----
+  for (let turn = 2; turn <= TURNS; turn++) {
+    const onField = vek.length, calc = turn <= 4 ? spawnCalc(mission, diff, turn - 2, onField) : null;
+    points = calc ? placePoints(calc.final, turn) : [];
+    const aimed = new Set();
+    for (const v of vek) plan(v, aimed);
+    // the toy player removes the Vek with the highest attack scores
+    const order = vek.slice().sort((a, b) => b.att - a.att || a.id - b.id).slice(0, kills);
+    for (const v of vek) v.doomed = order.includes(v);
+    calcs.push(calc);
+    snapshot(turn, calc, onField);
+    vek = vek.filter(v => !v.doomed);
+    for (const v of vek) if (v.target && t[idx(v.target.x, v.target.y)] === BUILD) { t[idx(v.target.x, v.target.y)] = RUIN; lost.push({ x: v.target.x, y: v.target.y, turn }); }
+    for (const p of points) rise(p, turn + 1, false);    // they are on the field from the next turn
+    for (const v of vek) { v.target = null; v.from = null; v.doomed = false; }
+  }
+  const M = {
+    islands, mix, map, snaps, risen, calcs, firstWave, extraAlpha, lost, rarePer5, alphaPer5, alphaLimit, count,
+    seq: MISSIONS[mission][3].map(n => Math.max(0, n - (diff === 0 ? 1 : 0))), endVek: vek.length, endT: t,
+    ms: performance.now() - t0,
+  };
+  missionCache.set(cacheKey, M);
+  if (missionCache.size > 80) missionCache.delete(missionCache.keys().next().value);
+  return M;
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Species", "An island gets its species",
+    "At the start of a run, each island is given a mix of enemy kinds: three common kinds and one booster, a kind that strengthens the others (the game's Psion). Rare kinds join as the player saves islands: none on the first, one on the second, two on the third and fourth. Three pairs of kinds never share an island, because together they would make battles that aren't fun. Each kind also has a limit per mission, the number under it. (Analysis. The kinds here are invented; the counts, limits and pairs are the game's.)"],
+  ["Map", "A hand-made map with random details",
+    "Every battle map is 8 × 8 tiles, and its basic layout is made by hand: the mountains, the water and the buildings. The developers found that the fun depends on where enemies stand in relation to the terrain, and that the bad arrangements were too varied for a generator to avoid. Chance places only the less important parts, such as forests and sand, and the parts that belong to one mission, such as which building is its objective. (Developer. The six layouts here are this page's own.)"],
+  ["First wave", "The first wave has a set size",
+    "Before the player places the three mechs, the first Vek rise: 3 on the first two islands and 4 on the last two, with one fewer on Easy. Missions change the number for balance: a mission with mines that kill Vek starts with one more, and a mission with three bonus objectives adds an alpha, a stronger version. No dice are rolled for these numbers. (Analysis.)"],
+  ["Where", "Vek rise at the far end of the map",
+    "A spawn point is marked a turn before a Vek rises from it. The game prefers rows 1 to 3 and columns B to G, the end of the map away from the buildings the mechs defend. Only when no tile there fits does it use the corners, or tiles closer to the player. Water, mountains and buildings never hold a spawn point. (Wiki. Which free tile of the preferred area is taken is this page's own choice: any, with equal chances.)"],
+  ["Which kinds", "Kinds are dealt in batches of five",
+    "The kind of each Vek is decided as it rises, with two bags of five marbles. One bag says how many of the next five Vek are rare, the other how many are alphas; both are set by the difficulty and the island. After the rarity marble, a kind is picked at random from the island's kinds of that rarity that are still under their limit. If none is left, a random common kind rises instead. An alpha marble is wasted on a booster, or when the field already holds its limit of alphas. (Analysis.)"],
+  ["Reinforcements", "Reinforcements follow a fixed sequence",
+    "A mission lasts five turns: the deployment and four turns of battle. On the first three battle turns, new spawn points appear: by default 2, then 3, then 2, and none on the last turn. Missions change the sequence, for example to 3, 3, 3 where mines kill Vek, and Easy has one fewer each time. Hard has exactly as many Vek as Normal: only their kinds differ. (Analysis.)"],
+  ["Cap", "Never more than six Vek",
+    "The sequence is only the plan. No more than 6 Vek may be in play at once, above the ground or about to rise, so when many are still standing, fewer spawn points appear. A player who falls behind isn't buried: the wave waits. Lower what the toy player removes to see the cap hold the numbers down. (Analysis. The player here is a toy model that removes a set number of Vek each turn.)"],
+  ["Catch-up", "One more when few are left",
+    "The opposite correction: when at most 2 Vek are left at the start of a turn and only 1 or 2 spawn points are planned, the game adds one more, so that most turns have at least three threats to deal with. Easy doesn't do this. In an ordinary mission it takes a blocked spawn point to get there, which the toy player never does: choose the mission with 2, 2, 2 and let the toy player remove 3 or more to see it. (Analysis.)"],
+  ["Attacks", "Every attack is shown in advance",
+    "At the start of each turn, every Vek moves and shows the tile it will attack; the attack happens only after the player's turn. The game's scripts score each possible attack: 5 for each building or mech it threatens, and −2 for each Vek it would hit. A position loses 2 in a corner and 10 on a spawn point. With every threat on the table and no chance in the player's own attacks, a turn becomes a puzzle. (Developer; Analysis for the scores. The final choice isn't in the scripts: here the best score wins.)"],
+];
+const S = { SPECIES: 0, MAP: 1, WAVE: 2, WHERE: 3, KINDS: 4, REINF: 5, CAP: 6, CATCH: 7, PLAN: 8 };
+const DEFAULTS = { seed: "ridge-41", step: 9, island: 2, diff: 1, mission: 0, turn: 3, kills: 1, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+// The turn a step shows: steps 1 to 3 come before the battle.
+const shownTurn = P => (P.step <= S.WAVE ? 1 : P.turn);
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", line: "#e0dbce", soft: "#ece8dc", band: "#efebdf",
+    ground: "#e6dfca", grid: "#cbc3ab", forest: "#4f8f4c", forestBg: "#d3e0b8", sand: "#f0dda0", sandDot: "#bf9f52", water: "#8fc1e6", wave: "#4f8fc4", mount: "#7a726b", mountHi: "#a69d93",
+    build: "#7f8896", buildTop: "#aeb6c2", window: "#fff3b8", ruin: "#a39b8d", key: "#e0a100",
+    mech: "#2b6cb0", mechInk: "#ffffff", spawn: "#e8590c", threat: "#d7263d", zone: ["#2f8f4e", "#c98a00", "#d7263d"], accent: "#2b6cb0", warn: "#c0392b", ok: "#2f8f4e",
+    hi: "#fff0b3", unknown: "#b4b8c1", gold: "#d99a00", edge: "#1f2328", yes: "#d7263d", no: "#c5c8cf", label: "#676e79",
+  },
+  dark: {
+    bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", soft: "#272b34", band: "#20242b",
+    ground: "#3a3d45", grid: "#23262d", forest: "#6fb46a", forestBg: "#33443a", sand: "#6b5f3d", sandDot: "#a8935a", water: "#2f5f8f", wave: "#6fa8dc", mount: "#15161a", mountHi: "#5a5750",
+    build: "#8d96a6", buildTop: "#b7bfcc", window: "#ffe78a", ruin: "#5d584f", key: "#ffc93c",
+    mech: "#6fa8f0", mechInk: "#0d1117", spawn: "#ff8a3d", threat: "#ff5d6c", zone: ["#62c487", "#e7b416", "#ff6b6b"], accent: "#6fa8f0", warn: "#f0766c", ok: "#62c487",
+    hi: "#4a4326", unknown: "#7b808b", gold: "#ffc93c", edge: "#0b0c0f", yes: "#ff5d6c", no: "#4b505b", label: "#a2a9b3",
+  },
+};
+const KIND_COLOUR = ["#f2c14e", "#f39b6d", "#9bd17c", "#63cfc5", "#c9a2f5", "#ec7b7b", "#77aef0", "#c69a67", "#a9b7c0", "#e58cc4", "#8ccf6c", "#e8b04a", "#e3dcff", "#ffd6e2", "#d2efff", "#ffe9b5"];
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+// A paragraph, wrapped to a width; returns the y under it.
+function para(ctx, s, x, y, w, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.38);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+const heading = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 11, bold: true, color: pal.muted, max: w }); return y + 20; };
+
+// ---- tiles ----
+function drawTile(ctx, pal, t, x, y, c, key) {
+  ctx.fillStyle = t === FOREST ? pal.forestBg : t === SAND ? pal.sand : t === WATER ? pal.water : pal.ground;
+  ctx.fillRect(x, y, c, c);
+  if (t === FOREST) {
+    ctx.fillStyle = pal.forest;
+    for (const [fx, fy, r] of [[0.3, 0.38, 0.15], [0.66, 0.34, 0.13], [0.5, 0.68, 0.16]]) { ctx.beginPath(); ctx.arc(x + fx * c, y + fy * c, r * c, 0, 7); ctx.fill(); }
+  } else if (t === SAND) {
+    ctx.fillStyle = pal.sandDot;
+    for (const [fx, fy] of [[0.25, 0.3], [0.6, 0.22], [0.78, 0.55], [0.4, 0.62], [0.2, 0.78], [0.66, 0.8]]) ctx.fillRect(Math.round(x + fx * c), Math.round(y + fy * c), Math.max(1.5, c * 0.05), Math.max(1.5, c * 0.05));
+  } else if (t === WATER) {
+    ctx.save(); ctx.strokeStyle = pal.wave; ctx.lineWidth = Math.max(1, c * 0.045);
+    for (const fy of [0.38, 0.66]) { ctx.beginPath(); ctx.moveTo(x + 0.18 * c, y + fy * c); ctx.quadraticCurveTo(x + 0.34 * c, y + (fy - 0.1) * c, x + 0.5 * c, y + fy * c); ctx.quadraticCurveTo(x + 0.66 * c, y + (fy + 0.1) * c, x + 0.82 * c, y + fy * c); ctx.stroke(); }
+    ctx.restore();
+  } else if (t === MOUNT) {
+    ctx.fillStyle = pal.mount; ctx.beginPath(); ctx.moveTo(x + 0.08 * c, y + 0.88 * c); ctx.lineTo(x + 0.42 * c, y + 0.14 * c); ctx.lineTo(x + 0.62 * c, y + 0.5 * c); ctx.lineTo(x + 0.74 * c, y + 0.36 * c); ctx.lineTo(x + 0.94 * c, y + 0.88 * c); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = pal.mountHi; ctx.beginPath(); ctx.moveTo(x + 0.42 * c, y + 0.14 * c); ctx.lineTo(x + 0.52 * c, y + 0.36 * c); ctx.lineTo(x + 0.4 * c, y + 0.44 * c); ctx.lineTo(x + 0.3 * c, y + 0.4 * c); ctx.closePath(); ctx.fill();
+  } else if (t === BUILD) {
+    const m = Math.round(c * 0.16), w = c - 2 * m;
+    ctx.fillStyle = pal.build; ctx.fillRect(x + m, y + m, w, w);
+    ctx.fillStyle = pal.buildTop; ctx.fillRect(x + m, y + m, w, Math.max(2, Math.round(w * 0.2)));
+    if (c >= 14) {
+      ctx.fillStyle = pal.window;
+      const ww = Math.max(2, Math.round(w * 0.2));
+      for (const fx of [0.2, 0.6]) for (const fy of [0.36, 0.68]) ctx.fillRect(Math.round(x + m + fx * w), Math.round(y + m + fy * w), ww, ww);
+    }
+    if (key) frame(ctx, x + m - 1.5, y + m - 1.5, w + 3, w + 3, pal.key, Math.max(2, c * 0.07));
+  } else if (t === RUIN) {
+    ctx.fillStyle = pal.ruin;
+    for (const [fx, fy, s] of [[0.2, 0.55, 0.2], [0.45, 0.4, 0.16], [0.62, 0.6, 0.22], [0.36, 0.7, 0.14], [0.7, 0.34, 0.12]]) ctx.fillRect(Math.round(x + fx * c), Math.round(y + fy * c), Math.ceil(s * c), Math.ceil(s * c * 0.8));
+  }
+}
+const tileXY = (g, x, y) => [Math.round(g.ox + x * g.c), Math.round(g.oy + (N - 1 - y) * g.c)];
+const centre = (g, x, y) => { const [px, py] = tileXY(g, x, y); return [px + g.c / 2, py + g.c / 2]; };
+function drawBoard(ctx, pal, g, t, map, o) {
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const [px, py] = tileXY(g, x, y);
+    drawTile(ctx, pal, t[idx(x, y)], px, py, g.c, map && map.key.x === x && map.key.y === y && !(o && o.noKey));
+  }
+  ctx.save(); ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+  for (let i = 0; i <= N; i++) {
+    const p = Math.round(i * g.c);
+    ctx.beginPath(); ctx.moveTo(g.ox + p + 0.5, g.oy); ctx.lineTo(g.ox + p + 0.5, g.oy + N * g.c); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(g.ox, g.oy + p + 0.5); ctx.lineTo(g.ox + N * g.c, g.oy + p + 0.5); ctx.stroke();
+  }
+  ctx.restore();
+  if (o && o.labels) for (let i = 0; i < N; i++) {
+    T(ctx, "ABCDEFGH"[i], g.ox + (i + 0.5) * g.c, g.oy + N * g.c + 10, { size: 11, color: pal.label, align: "center" });
+    T(ctx, String(i + 1), g.ox - 9, g.oy + (N - 1 - i + 0.5) * g.c, { size: 11, color: pal.label, align: "center" });
+  }
+}
+// ---- units ----
+function tokenPath(ctx, cat, cx, cy, r) {
+  ctx.beginPath();
+  if (cat === COMMON) ctx.arc(cx, cy, r, 0, 7);
+  else if (cat === RARE) { const d = r * 1.18; ctx.moveTo(cx, cy - d); ctx.lineTo(cx + d, cy); ctx.lineTo(cx, cy + d); ctx.lineTo(cx - d, cy); ctx.closePath(); }
+  else { for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3, x = cx + Math.cos(a) * r * 1.1, y = cy + Math.sin(a) * r * 1.1; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.closePath(); }
+}
+// One enemy: a circle is a common kind, a diamond a rare one, a hexagon a booster; a gold ring marks an alpha.
+function drawToken(ctx, pal, kind, cx, cy, r, o) {
+  o = o || {};
+  const cat = kind < 0 ? COMMON : KINDS[kind][2];
+  ctx.save();
+  if (o.dim) ctx.globalAlpha = 0.4;
+  if (o.alpha) { ctx.strokeStyle = pal.gold; ctx.lineWidth = Math.max(2, r * 0.3); tokenPath(ctx, cat, cx, cy, r + Math.max(2, r * 0.26)); ctx.stroke(); }
+  tokenPath(ctx, cat, cx, cy, r);
+  ctx.fillStyle = kind < 0 ? pal.unknown : KIND_COLOUR[kind]; ctx.fill();
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = r > 9 ? 1.5 : 1; ctx.stroke();
+  if (r >= 6) T(ctx, kind < 0 ? "?" : KINDS[kind][1], cx, cy + 0.5, { size: Math.max(7, Math.round(r * (cat === RARE ? 0.82 : 0.92))), bold: true, color: "#1f2328", align: "center" });
+  ctx.restore();
+}
+function drawMech(ctx, pal, cx, cy, r) {
+  ctx.fillStyle = pal.mech; ctx.beginPath(); ctx.roundRect(cx - r, cy - r, 2 * r, 2 * r, r * 0.3); ctx.fill();
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = pal.mechInk; ctx.fillRect(cx - r * 0.55, cy - r * 0.14, r * 1.1, r * 0.28); ctx.fillRect(cx - r * 0.14, cy - r * 0.55, r * 0.28, r * 1.1);
+}
+function drawPoint(ctx, pal, cx, cy, r) {
+  ctx.save(); ctx.strokeStyle = pal.spawn; ctx.lineWidth = Math.max(1.5, r * 0.22); ctx.setLineDash([r * 0.5, r * 0.3]);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = pal.spawn; ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.55); ctx.lineTo(cx + r * 0.5, cy + r * 0.35); ctx.lineTo(cx - r * 0.5, cy + r * 0.35); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawMarble(ctx, pal, yes, cx, cy, r, alphaBag) {
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
+  ctx.fillStyle = yes ? (alphaBag ? pal.gold : pal.yes) : pal.no; ctx.fill();
+}
+function drawThreatTile(ctx, pal, g, v) {
+  const [px, py] = tileXY(g, v.target.x, v.target.y), c = g.c;
+  ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = pal.threat; ctx.fillRect(px + 1, py + 1, c - 1, c - 1); ctx.restore();
+  frame(ctx, px + 2, py + 2, c - 3, c - 3, pal.threat, 2.5);
+}
+function drawThreatLine(ctx, pal, g, v) {
+  const [ax, ay] = centre(g, v.x, v.y), [bx, by] = centre(g, v.target.x, v.target.y), c = g.c, lob = KINDS[v.kind][4] === "lob";
+  ctx.save(); ctx.strokeStyle = pal.threat; ctx.lineWidth = 2.5; if (lob) ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(ax, ay);
+  if (lob) ctx.quadraticCurveTo((ax + bx) / 2 + (by - ay) * 0.22, (ay + by) / 2 - Math.abs(bx - ax) * 0.22, bx, by); else ctx.lineTo(bx, by);
+  ctx.stroke(); ctx.setLineDash([]);
+  // an arrow head at the target
+  const cx = lob ? (ax + bx) / 2 + (by - ay) * 0.22 : ax, cy = lob ? (ay + by) / 2 - Math.abs(bx - ax) * 0.22 : ay, a = Math.atan2(by - cy, bx - cx), h = Math.max(7, c * 0.2);
+  ctx.fillStyle = pal.threat; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - h * Math.cos(a - 0.45), by - h * Math.sin(a - 0.45)); ctx.lineTo(bx - h * Math.cos(a + 0.45), by - h * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+// The units of one turn. o.known: kinds are shown; o.threats: the attacks; o.doomed: the toy player's choice.
+function drawUnits(ctx, pal, g, snap, o) {
+  const c = g.c, r = c * 0.3;
+  if (o.threats) for (const v of snap.vek) if (v.target) drawThreatTile(ctx, pal, g, v);
+  if (o.points) for (const p of snap.points) { const [x, y] = centre(g, p.x, p.y); drawPoint(ctx, pal, x, y, c * 0.3); }
+  if (o.mechs) for (const m of snap.mechs) { const [x, y] = centre(g, m.x, m.y); drawMech(ctx, pal, x, y, c * 0.27); }
+  if (!o.vek) return;
+  if (o.moves) for (const v of snap.vek) if (v.from && (v.from.x !== v.x || v.from.y !== v.y)) { const [ax, ay] = centre(g, v.from.x, v.from.y), [bx, by] = centre(g, v.x, v.y); seg(ctx, ax, ay, bx, by, pal.muted, 1.5, [2, 3]); ctx.fillStyle = pal.muted; ctx.beginPath(); ctx.arc(ax, ay, 2.5, 0, 7); ctx.fill(); }
+  if (o.threats) for (const v of snap.vek) if (v.target) drawThreatLine(ctx, pal, g, v);
+  for (const v of snap.vek) {
+    const [x, y] = centre(g, v.x, v.y);
+    drawToken(ctx, pal, o.known ? v.kind : -1, x, y, r, { alpha: o.known && v.alpha });
+    if (o.doomed && v.doomed) { ctx.save(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.strokeRect(x - c * 0.44, y - c * 0.44, c * 0.88, c * 0.88); ctx.restore(); }
+  }
+  if (o.scores) for (const v of snap.vek) if (v.target) { const [x, y] = centre(g, v.target.x, v.target.y); pill(ctx, "+" + v.att, x, y - c * 0.3, pal.threat, "#ffffff", "center", 10); }
+}
+
+// ---- step 1: the kinds, and the four islands of this timeline ----
+const ROSTER = [[COMMON, "Common kinds", [0, 1, 2, 3, 4]], [RARE, "Rare kinds", [5, 6, 7, 8, 9, 10, 11]], [BOOST, "Boosters", [12, 13, 14, 15]]];
+function drawRoster(ctx, pal, M, P, box, narrow) {
+  const mix = M.mix, chosen = new Set([...mix.common, ...mix.rare, mix.booster]);
+  const step = Math.min(46, (box.w - 4) / 7), r = narrow ? 13 : 15, padY = narrow ? 0 : 16, pos = new Map();
+  let y = box.y;
+  y = heading(ctx, pal, "All the kinds, with their limit per mission", box.x, y, box.w);
+  for (const [, title, list] of ROSTER) {
+    T(ctx, title, box.x, y + 6, { size: 11, color: pal.muted });
+    y += 16;
+    list.forEach((k, i) => {
+      const cx = box.x + step * (i + 0.5), cy = y + r + 3;
+      pos.set(k, [cx, cy]);
+      if (chosen.has(k)) { ctx.fillStyle = pal.hi; ctx.beginPath(); ctx.roundRect(cx - step / 2 + 1, cy - r - 5, step - 2, 2 * r + 34, 6); ctx.fill(); }
+    });
+    list.forEach(k => {
+      const [cx, cy] = pos.get(k);
+      drawToken(ctx, pal, k, cx, cy, r, { dim: !chosen.has(k) });
+      T(ctx, KINDS[k][0], cx, cy + r + 9, { size: 9.5, color: chosen.has(k) ? pal.ink : pal.muted, align: "center", bold: chosen.has(k) });
+      T(ctx, "× " + KINDS[k][3], cx, cy + r + 21, { size: 9.5, color: pal.muted, align: "center" });
+    });
+    y += 2 * r + 36 + padY;
+  }
+  // the pairs that never share an island
+  for (const [a, b] of PAIRS) {
+    const [ax, ay] = pos.get(a), [bx, by] = pos.get(b);
+    ctx.save(); ctx.strokeStyle = pal.warn; ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (ay === by) { ctx.moveTo(ax + 4, ay - r - 2); ctx.quadraticCurveTo((ax + bx) / 2, ay - r - 16, bx - 4, by - r - 2); }
+    else { ctx.moveTo(ax + r + 3, ay); ctx.quadraticCurveTo(ax + r + 20, (ay + by) / 2, bx + r * 1.2 + 2, by); }
+    ctx.stroke(); ctx.restore();
+    const mx = ay === by ? (ax + bx) / 2 : ax + r + 12, my = ay === by ? ay - r - 9 : (ay + by) / 2;
+    ctx.fillStyle = pal.warn; ctx.beginPath(); ctx.arc(mx, my, 6, 0, 7); ctx.fill();
+    seg(ctx, mx - 3, my - 3, mx + 3, my + 3, "#ffffff", 1.6); seg(ctx, mx + 3, my - 3, mx - 3, my + 3, "#ffffff", 1.6);
+  }
+  T(ctx, "✕ never on the same island", box.x, y + 4, { size: 10.5, color: pal.warn });
+  return y + 14;
+}
+function drawIslands(ctx, pal, M, P, box, narrow) {
+  let y = heading(ctx, pal, "The four islands of this run", box.x, box.y, box.w);
+  const rowH = narrow ? 80 : 98, tr = narrow ? 11 : 13;
+  M.islands.forEach((isl, k) => {
+    const current = k === P.island - 1;
+    ctx.fillStyle = current ? pal.hi : pal.band; ctx.beginPath(); ctx.roundRect(box.x, y, box.w, rowH - 8, 7); ctx.fill();
+    if (current) { ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(box.x + 1, y + 1, box.w - 2, rowH - 10, 6); ctx.stroke(); ctx.restore(); }
+    T(ctx, (k + 1) + ordinalEnd(k + 1) + " island saved" + (current ? " (shown)" : ""), box.x + 10, y + 12, { size: 11, bold: true, color: pal.ink, max: box.w - 20 });
+    const n = isl.rejects.length, last = n ? isl.rejects[n - 1] : null;
+    if (P.inside) T(ctx, n ? "drawn again " + (n === 1 ? "once" : n + " times") + ": " + KINDS[last[0]][0] + " + " + KINDS[last[1]][0] : "accepted at the first draw", box.x + box.w - 10, y + 12, { size: 10.5, color: n ? pal.warn : pal.muted, align: "right", max: box.w - 125 });
+    else T(ctx, "3 common, " + (RARE_SPECIES[k] || "no") + " rare, 1 booster", box.x + box.w - 10, y + 12, { size: 10.5, color: pal.muted, align: "right", max: box.w - 150 });
+    const all = [...isl.common, ...isl.rare, isl.booster], stepX = Math.min(52, (box.w - 20) / 6);
+    all.forEach((kind, i) => {
+      const cx = box.x + 10 + stepX * (i + 0.5), cy = y + (narrow ? 36 : 44);
+      drawToken(ctx, pal, kind, cx, cy, tr);
+      T(ctx, KINDS[kind][0], cx, cy + tr + 9, { size: narrow ? 9.5 : 10.5, color: pal.ink, align: "center" });
+    });
+    y += rowH;
+  });
+  return y;
+}
+const ordinalEnd = n => (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
+
+// ---- the panel beside the board, one function per step; each returns the y under what it drew ----
+function panelMap(ctx, pal, M, P, x, y, w) {
+  y = heading(ctx, pal, "Six layouts made by hand", x, y, w);
+  const per = 3, gap = 12, c = Math.floor(Math.min(11, (w - gap * (per - 1)) / per / N)), mw = c * N;
+  LAYOUTS.forEach((_, i) => {
+    const mx = x + (i % per) * (mw + gap), my = y + Math.floor(i / per) * (mw + 22);
+    drawBoard(ctx, pal, { ox: mx, oy: my, c }, layoutTiles(i), null, null);
+    if (i === M.map.layout) frame(ctx, mx - 2, my - 2, mw + 5, mw + 5, pal.accent, 3);
+    T(ctx, "Layout " + (i + 1) + (i === M.map.layout ? ", picked" : ""), mx, my + mw + 10, { size: 10, bold: i === M.map.layout, color: i === M.map.layout ? pal.ink : pal.muted, max: mw + gap - 2 });
+  });
+  y += 2 * (mw + 22) + 4;
+  y = heading(ctx, pal, "Placed by chance", x, y, w);
+  y = para(ctx, "Which layout: " + (M.map.layout + 1) + " of " + LAYOUTS.length + ". " + plural(M.map.forests, "forest") + " and " + plural(M.map.sand, "sand tile") + " on open ground. The mission's building: " + tileName(M.map.key.x, M.map.key.y) + ", one of the " + M.map.buildings.length + " buildings.", x, y, w, { size: 12, color: pal.ink });
+  if (P.inside) y = para(ctx, "Dotted tiles on the map are the ones chance placed. Check on the layout: " + (M.map.corner ? "two buildings touch at a corner." : "no two buildings touch only at a corner, so an enemy can always be pushed away from them."), x, y + 6, w, { size: 11, color: pal.muted });
+  return y;
+}
+function panelWave(ctx, pal, M, P, x, y, w) {
+  y = heading(ctx, pal, "Vek in the first wave", x, y, w);
+  const cw = (w - 62) / 4;
+  for (let k = 0; k < 4; k++) T(ctx, "Island " + (k + 1), x + 62 + cw * (k + 0.5), y + 8, { size: 10.5, color: pal.muted, align: "center" });
+  y += 18;
+  DIFFS.forEach((name, d) => {
+    T(ctx, name, x, y + 12, { size: 11.5, color: pal.ink });
+    for (let k = 0; k < 4; k++) {
+      const here = d === P.diff && k === P.island - 1, cx = x + 62 + cw * (k + 0.5);
+      if (here) { ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.roundRect(cx - cw / 2 + 3, y + 1, cw - 6, 22, 6); ctx.fill(); }
+      T(ctx, String(FIRST_WAVE[k] - (d === 0 ? 1 : 0)), cx, y + 12.5, { size: 13, bold: true, color: here ? (themeName() === "dark" ? "#0d1117" : "#ffffff") : pal.ink, align: "center" });
+    }
+    y += 24;
+  });
+  y += 8;
+  y = heading(ctx, pal, "This mission", x, y, w);
+  const m = MISSIONS[P.mission], base = FIRST_WAVE[P.island - 1] - (P.diff === 0 ? 1 : 0);
+  const line = (a, b, bold) => { T(ctx, a, x, y + 9, { size: 12, color: pal.ink, bold, max: w - 44 }); T(ctx, b, x + w, y + 9, { size: 12.5, color: pal.ink, bold: true, align: "right" }); y += 20; };
+  line("Island " + P.island + ", " + DIFFS[P.diff], String(base));
+  line(m[0], m[2] ? "+" + m[2] : m[4] ? "+1 alpha" : "+0");
+  seg(ctx, x, y + 1.5, x + w, y + 1.5, pal.muted, 1); y += 6;
+  line("Rise before the mechs are placed", M.firstWave + (M.extraAlpha ? " + 1" : ""), true);
+  y = para(ctx, "Their kinds aren't the topic yet: step 5 deals them.", x, y + 4, w, { size: 11, color: pal.muted });
+  if (P.inside) y = para(ctx, "Other changes the analysis lists: one more for freeze mines and snow storms, two fewer and two robots where robots must be destroyed or frozen, one fewer and a boss in a boss mission.", x, y + 6, w, { size: 11, color: pal.muted });
+  return y;
+}
+const TIER_NAME = ["preferred area", "column A or H", "closer to the mechs"];
+function panelWhere(ctx, pal, M, P, x, y, w) {
+  const turn = shownTurn(P), snap = M.snaps[turn - 1];
+  y = heading(ctx, pal, turn === 1 ? "The first wave's spawn points" : "Spawn points marked on turn " + turn, x, y, w);
+  if (!snap.points.length) y = para(ctx, turn === TURNS ? "None: the last turn brings no reinforcements." : "None this turn: the field is full.", x, y, w, { size: 12, color: pal.ink });
+  snap.points.forEach((p, i) => {
+    drawPoint(ctx, pal, x + 9, y + 10, 7.5);
+    T(ctx, tileName(p.x, p.y), x + 24, y + 10, { size: 12.5, bold: true, color: pal.ink });
+    T(ctx, TIER_NAME[p.tier] + (p.tier ? " (none free in the preferred area)" : " · " + plural(p.preferred, "free tile") + " there"), x + 50, y + 10.5, { size: 11, color: p.tier ? pal.warn : pal.muted, max: w - 50 });
+    y += 21;
+  });
+  y += 6;
+  y = heading(ctx, pal, "Order of preference", x, y, w);
+  [["Rows 1 to 3, columns B to G", 0], ["Columns A and H of those rows", 1], ["Rows closer to the mechs, nearest first", 2]].forEach(([text, k]) => {
+    ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = pal.zone[k]; ctx.fillRect(x, y + 2, 16, 14); ctx.restore(); frame(ctx, x + 0.5, y + 2.5, 15, 13, pal.zone[k], 1.5, k ? [3, 2] : null);
+    T(ctx, (k + 1) + ". " + text, x + 23, y + 9.5, { size: 11.5, color: pal.ink, max: w - 23 });
+    y += 19;
+  });
+  y = para(ctx, turn === 1 ? "The first wave rises before the mechs are placed." : "A Vek rises from each point at the end of this turn.", x, y + 4, w, { size: 11, color: pal.muted });
+  if (P.inside) y = para(ctx, "Crossed tiles can't hold a spawn point: water, mountains, buildings, and tiles with a unit.", x, y + 4, w, { size: 11, color: pal.muted });
+  return y;
+}
+function kindNote(M, P, rec) {
+  if (rec.extra) return "extra alpha, outside the bags";
+  if (rec.backup) return rec.rare && !M.mix.rare.length ? "backup: no rare kind" : "backup: all at limit";
+  if (rec.wasted) return rec.wasted === "booster" ? "alpha lost: booster" : "alpha lost: limit";
+  if (rec.peeked) return rec.peeked === "booster" ? "booster takes a no" : "run of alphas: a no";
+  return "";
+}
+function panelKinds(ctx, pal, M, P, x, y, w) {
+  const turn = shownTurn(P), rowH = 17;
+  y = heading(ctx, pal, "Every Vek of this mission, in the order they rise", x, y, w);
+  const cNo = x + 9, cRare = x + 34, cTok = x + 60, cName = x + 72, cAlpha = x + 142, cNote = x + 156;
+  T(ctx, "#", cNo, y + 6, { size: 10, color: pal.muted, align: "center" }); T(ctx, "rare?", cRare, y + 6, { size: 10, color: pal.muted, align: "center" });
+  T(ctx, "kind", cName - 16, y + 6, { size: 10, color: pal.muted }); T(ctx, "alpha?", cAlpha, y + 6, { size: 10, color: pal.muted, align: "center" });
+  y += 15;
+  for (const rec of M.risen) {
+    const later = rec.turn > turn;
+    if (!rec.extra && rec.inBatch === 1) {
+      seg(ctx, x, y + 0.5, x + w, y + 0.5, pal.line, 1);
+      T(ctx, "Batch " + rec.batch + ": a bag with " + M.rarePer5 + " rare, a bag with " + plural(M.alphaPer5, "alpha"), x + 2, y + 8, { size: 10, bold: true, color: pal.muted, max: w - 4 });
+      y += 15;
+    }
+    if (rec.no % 2 === 1) { ctx.fillStyle = pal.band; ctx.fillRect(x, y, w, rowH); }
+    ctx.save(); if (later) ctx.globalAlpha = 0.45;
+    T(ctx, String(rec.no), cNo, y + rowH / 2 + 0.5, { size: 11, color: pal.muted, align: "center" });
+    if (rec.extra) T(ctx, "–", cRare, y + rowH / 2, { size: 11, color: pal.muted, align: "center" }); else drawMarble(ctx, pal, rec.rare, cRare, y + rowH / 2, 5, false);
+    drawToken(ctx, pal, rec.kind, cTok, y + rowH / 2, 6.5, { alpha: rec.alpha });
+    T(ctx, KINDS[rec.kind][0], cName, y + rowH / 2 + 0.5, { size: 11.5, color: pal.ink, bold: rec.alpha, max: cAlpha - cName - 10 });
+    if (rec.extra) T(ctx, "–", cAlpha, y + rowH / 2, { size: 11, color: pal.muted, align: "center" }); else drawMarble(ctx, pal, rec.marble, cAlpha, y + rowH / 2, 5, true);
+    const note = kindNote(M, P, rec);
+    if (note) T(ctx, note, cNote, y + rowH / 2 + 0.5, { size: 10, color: pal.warn, max: x + w - cNote });
+    ctx.restore();
+    y += rowH;
+  }
+  y += 6;
+  y = para(ctx, "At most " + plural(M.alphaLimit, "alpha") + " on the field at once (" + DIFFS[P.diff] + ", island " + P.island + "). Faded rows rise after turn " + turn + ".", x, y, w, { size: 11, color: pal.muted });
+  if (P.inside) {
+    const used = [...M.mix.common, ...M.mix.rare, M.mix.booster].map(k => KINDS[k][0] + " " + (M.count.get(k) || 0) + " of " + KINDS[k][3]).join(", ");
+    y = para(ctx, "Risen against the limits: " + used + ".", x, y + 4, w, { size: 11, color: pal.muted });
+  }
+  return y;
+}
+function turnSentence(M, P, turn) {
+  const snap = M.snaps[turn - 1], c = snap.calc;
+  if (turn === 1) return "Turn 1, the deployment: the first wave of " + (M.firstWave + M.extraAlpha) + " rises, then the mechs are placed.";
+  if (!c) return "Turn 5, the last: " + plural(snap.onField, "Vek") + " on the field, and no new spawn points.";
+  let s = "Turn " + turn + ", " + toGo(turn) + " to go: " + plural(snap.onField, "Vek") + " on the field. The plan is " + c.base + ".";
+  if (c.extra) s += " Few are left, so one more is added.";
+  if (c.capped) s += " The cap leaves room for " + c.room + ".";
+  return s + " " + (c.final ? plural(c.final, "spawn point") + (c.final === 1 ? " appears." : " appear.") : "No spawn point appears.");
+}
+function panelTurns(ctx, pal, M, P, x, y, w) {
+  const s = P.step, turn = shownTurn(P);
+  y = heading(ctx, pal, "The mission, turn by turn", x, y, w);
+  const cols = [x + 96, x + 134, x + 168, x + 206, x + 246].map(v => x + (v - x) * w / 266), hi = s === S.REINF ? 1 : s === S.CAP ? 3 : 2;
+  ctx.fillStyle = pal.hi; ctx.fillRect(cols[hi] - 19, y, 38, 16 + 22 * TURNS);
+  ["On field", "Plan", "Few left", "Room", "New"].forEach((h, i) => T(ctx, h, cols[i], y + 7, { size: 10, color: i === hi ? pal.ink : pal.muted, bold: i === hi, align: "center" }));
+  T(ctx, "Turn", x + 2, y + 7, { size: 10, color: pal.muted });
+  y += 16;
+  M.snaps.forEach((snap, i) => {
+    const t = i + 1, c = snap.calc, yy = y + 11;
+    if (t === turn) frame(ctx, x + 0.5, y + 0.5, w - 1, 21, pal.accent, 2);
+    T(ctx, t + (t === 1 ? " · deploy" : " · " + toGo(t) + " to go"), x + 6, yy, { size: 11, color: pal.ink, bold: t === turn, max: cols[0] - 22 - x });
+    T(ctx, String(snap.onField), cols[0], yy, { size: 12, bold: true, color: pal.ink, align: "center" });
+    if (c) {
+      T(ctx, String(c.base), cols[1], yy, { size: 12, color: pal.ink, align: "center" });
+      T(ctx, c.extra ? "+1" : "–", cols[2], yy, { size: 12, bold: !!c.extra, color: c.extra ? pal.ok : pal.muted, align: "center" });
+      T(ctx, String(c.room), cols[3], yy, { size: 12, bold: c.capped, color: c.capped ? pal.warn : pal.ink, align: "center" });
+      T(ctx, String(c.final), cols[4], yy, { size: 12.5, bold: true, color: pal.spawn, align: "center" });
+    } else for (let k = 1; k < 5; k++) T(ctx, t === 1 && k === 4 ? "wave" : "–", cols[k], yy, { size: 11, color: pal.muted, align: "center" });
+    y += 22;
+  });
+  y += 8;
+  y = para(ctx, turnSentence(M, P, turn), x, y, w, { size: 12, color: pal.ink });
+  y += 8;
+  if (s === S.REINF) {
+    y = heading(ctx, pal, "The plan, by mission" + (P.diff === 0 ? " (Easy: one fewer)" : ""), x, y, w);
+    MISSIONS.forEach((m, i) => {
+      T(ctx, m[1], x, y + 8, { size: 11.5, color: pal.ink, bold: i === P.mission });
+      T(ctx, m[3].map(n => Math.max(0, n - (P.diff === 0 ? 1 : 0))).join(", "), x + w, y + 8, { size: 11.5, color: pal.ink, bold: i === P.mission, align: "right" });
+      y += 17;
+    });
+  } else if (s === S.CAP) {
+    y = heading(ctx, pal, "On the field, and about to rise", x, y, w);
+    const u = 9, bw = Math.min(34, (w - 30) / 4 - 10), base = y + 7 * u + 2;
+    seg(ctx, x, base - CAP * u + 0.5, x + w, base - CAP * u + 0.5, pal.warn, 1.5, [5, 3]);
+    T(ctx, "cap: 6", x + w, base - CAP * u - 7, { size: 10, color: pal.warn, align: "right" });
+    seg(ctx, x, base + 0.5, x + w, base + 0.5, pal.muted, 1);
+    for (let t = 2; t <= TURNS; t++) {
+      const snap = M.snaps[t - 1], bx = x + 8 + (t - 2) * ((w - 50) / 4 + 2), add = snap.calc ? snap.calc.final : 0;
+      ctx.fillStyle = pal.muted; ctx.fillRect(bx, base - snap.onField * u, bw, snap.onField * u);
+      ctx.fillStyle = pal.spawn; ctx.fillRect(bx, base - (snap.onField + add) * u, bw, add * u);
+      if (t === turn) frame(ctx, bx - 2.5, base - 7 * u, bw + 5, 7 * u + 2, pal.accent, 1.5);
+      T(ctx, "turn " + t, bx + bw / 2, base + 10, { size: 10, color: pal.muted, align: "center" });
+    }
+    y = base + 22;
+  } else {
+    const c = M.snaps[turn - 1].calc;
+    y = heading(ctx, pal, "The test, on turn " + turn, x, y, w);
+    if (!c) y = para(ctx, turn === 1 ? "No reinforcements are planned on the deployment turn." : "No reinforcements are planned on the last turn.", x, y, w, { size: 12, color: pal.ink });
+    else {
+      const snap = M.snaps[turn - 1];
+      for (const [text, ok] of [["At most 2 Vek left (" + snap.onField + ")", c.few], ["The plan is 1 or 2 (" + c.base + ")", c.small], ["Not on Easy", P.diff > 0]]) {
+        T(ctx, ok ? "✓" : "✗", x + 7, y + 9, { size: 13, bold: true, color: ok ? pal.ok : pal.warn, align: "center" });
+        T(ctx, text, x + 20, y + 9, { size: 12, color: pal.ink, max: w - 20 });
+        y += 19;
+      }
+      T(ctx, c.extra ? "→ one more spawn point" : "→ no extra spawn point", x, y + 10, { size: 12.5, bold: true, color: c.extra ? pal.ok : pal.muted });
+      y += 22;
+    }
+  }
+  y = para(ctx, "Toy player: removes " + (P.kills ? "up to " + P.kills : "no") + " Vek in each battle turn (dashed squares).", x, y + 4, w, { size: 11, color: pal.muted });
+  if (P.inside) y = para(ctx, "New = the smaller of plan + extra and room, where room = 6 − Vek on the field. In the game a frozen Vek counts as two thirds of one, and the final mission's cap is 7.", x, y + 4, w, { size: 11, color: pal.muted });
+  return y;
+}
+function panelPlan(ctx, pal, M, P, x, y, w) {
+  const turn = shownTurn(P), snap = M.snaps[turn - 1];
+  y = heading(ctx, pal, turn === 1 ? "Turn 1, the deployment" : "What the Vek show on turn " + turn + " (" + toGo(turn) + " to go)", x, y, w);
+  if (turn === 1) return para(ctx, "The first wave has risen and the mechs have just been placed. The Vek move and aim at the start of turn 2: move the turn slider.", x, y, w, { size: 12, color: pal.ink });
+  if (!snap.vek.length) y = para(ctx, "No Vek are on the field.", x, y, w, { size: 12, color: pal.ink });
+  for (const v of snap.vek) {
+    drawToken(ctx, pal, v.kind, x + 10, y + 13, 8.5, { alpha: v.alpha });
+    T(ctx, (v.alpha ? "Alpha " : "") + KINDS[v.kind][0] + (v.doomed ? " · removed" : ""), x + 26, y + 8, { size: 11.5, bold: true, color: pal.ink, max: w - 70 });
+    const moved = v.from.x !== v.x || v.from.y !== v.y;
+    const what = KINDS[v.kind][2] === BOOST ? "doesn't attack" : v.target ? "aims at " + tileName(v.target.x, v.target.y) + ", a " + v.target.what : "nothing in reach";
+    T(ctx, (moved ? tileName(v.from.x, v.from.y) + " → " + tileName(v.x, v.y) : "stays on " + tileName(v.x, v.y)) + " · " + what, x + 26, y + 22, { size: 10.5, color: pal.muted, max: w - 26 });
+    if (v.target) pill(ctx, "+" + v.att, x + w, y + 8, pal.threat, "#ffffff", "right", 10);
+    y += 32;
+    if (P.inside) {
+      const parts = [];
+      if (v.hit) parts.push("+5 " + v.target.what);
+      if (v.shared) parts.push("−1 shared");
+      if (v.pos <= -2) parts.push("−2 corner");
+      if (KINDS[v.kind][4] === "melee") parts.push("−0.1 per tile away");
+      T(ctx, "of " + v.options + " options" + (parts.length ? ": " + parts.join(", ") : ""), x + 26, y - 1, { size: 10, color: pal.muted, max: w - 26 });
+      y += 13;
+    }
+  }
+  const hits = M.lost.filter(l => l.turn === turn).length, doomed = snap.vek.filter(v => v.doomed).length;
+  y = para(ctx, "Toy player: removes " + plural(doomed, "Vek") + " (dashed). Then the rest attack: " + (hits ? plural(hits, "building") + " hit." : "no building is hit."), x, y + 4, w, { size: 11, color: pal.muted });
+  return y;
+}
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), M = genMission(P.seed, P.island, P.diff, P.mission, P.kills), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step;
+  const turn = shownTurn(P), snap = M.snaps[turn - 1];
+  const g = narrow ? { ox: 22, oy: 28, c: 43 } : { ox: 30, oy: 28, c: 47 }, bw = N * g.c;
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const title = "Island " + P.island + " · " + DIFFS[P.diff] + " · " + MISSIONS[P.mission][1] + " · seed “" + P.seed + "”";
+    if (s === S.SPECIES) {
+      T(ctx, "Seed “" + P.seed + "” · the " + P.island + ordinalEnd(P.island) + " island saved", 10, 13, { size: 12, bold: true, color: pal.ink, max: width - 20 });
+      if (narrow) { const y = drawRoster(ctx, pal, M, P, { x: 10, y: 30, w: width - 20 }, true); return drawIslands(ctx, pal, M, P, { x: 8, y: y + 12, w: width - 16 }, true) + 4; }
+      const y = drawRoster(ctx, pal, M, P, { x: 14, y: 34, w: 326 }, false);
+      para(ctx, "A circle is a common kind, a diamond a rare one, a hexagon a booster. The highlighted kinds are the mix of the island shown.", 14, y + 10, 318, { size: 11, color: pal.muted });
+      seg(ctx, 352.5, 30, 352.5, 440, pal.line, 1);
+      drawIslands(ctx, pal, M, P, { x: 366, y: 34, w: 324 });
+      return 450;
+    }
+    T(ctx, title, g.ox, 13, { size: 12, bold: true, color: pal.ink, max: narrow ? width - g.ox - 8 : bw });
+    const terr = s === S.MAP ? M.map.t : snap.t;
+    drawBoard(ctx, pal, g, terr, M.map, { labels: true });
+    if (s === S.MAP && P.inside) {
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const t = terr[idx(x, y)], [px, py] = tileXY(g, x, y);
+        if (t === FOREST || t === SAND || (M.map.key.x === x && M.map.key.y === y)) frame(ctx, px + 3, py + 3, g.c - 5, g.c - 5, pal.ink, 1.5, [2, 3]);
+      }
+    }
+    if (s === S.WHERE) {
+      const [x0, y0] = tileXY(g, 1, 2);
+      if (P.inside) {
+        const taken = (x, y) => !walkable(terr[idx(x, y)]) || (turn > 1 && (snap.vek.some(v => v.x === x && v.y === y) || snap.mechs.some(m => m.x === x && m.y === y)));
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+          const k = y <= 2 ? (x >= 1 && x <= 6 ? 0 : 1) : 2, [px, py] = tileXY(g, x, y);
+          ctx.save(); ctx.globalAlpha = k === 2 ? 0.05 + 0.03 * (7 - y) : 0.24; ctx.fillStyle = pal.zone[k]; ctx.fillRect(px + 1, py + 1, g.c - 1, g.c - 1); ctx.restore();
+          if (taken(x, y)) { seg(ctx, px + 8, py + 8, px + g.c - 8, py + g.c - 8, pal.ink, 1.2); seg(ctx, px + g.c - 8, py + 8, px + 8, py + g.c - 8, pal.ink, 1.2); }
+        }
+      }
+      frame(ctx, x0 + 1.5, y0 + 1.5, 6 * g.c - 2, 3 * g.c - 2, pal.zone[0], 3, [7, 4]);
+      pill(ctx, "preferred: rows 1 to 3, columns B to G", x0 + 3 * g.c, y0 - 1, pal.zone[0], themeName() === "dark" ? "#0d1117" : "#ffffff", "center", narrow ? 9.5 : 10.5);
+    }
+    if (s >= S.WAVE) drawUnits(ctx, pal, g, snap, {
+      points: s === S.WHERE || (s >= S.KINDS && turn > 1), mechs: !(turn === 1 && s <= S.WHERE), vek: !(s === S.WHERE && turn === 1),
+      known: s >= S.KINDS, threats: s === S.PLAN, moves: s === S.PLAN && P.inside, scores: s === S.PLAN && P.inside, doomed: s >= S.REINF,
+    });
+    // one line under the board
+    const by = g.oy + bw + 30;
+    const status = s === S.MAP ? "Layout " + (M.map.layout + 1) + " of " + LAYOUTS.length + " · " + plural(M.map.forests, "forest") + ", " + M.map.sand + " sand · " + M.map.buildings.length + " buildings"
+      : s === S.WAVE ? plural(M.firstWave + M.extraAlpha, "Vek") + " rise before the mechs are placed"
+      : "Turn " + turn + " of " + TURNS + (turn === 1 ? ", the deployment" : ", " + toGo(turn) + " to go") + " · " + plural(snap.vek.length, "Vek") + (snap.points.length && turn > 1 ? " · " + plural(snap.points.length, "spawn point") : "");
+    T(ctx, status, g.ox, by, { size: 11.5, color: pal.muted, max: bw });
+    const px = narrow ? 8 : g.ox + bw + 20, py = narrow ? by + 16 : 28, pw = narrow ? width - 16 : width - px - 10;
+    if (narrow) seg(ctx, 8, py - 6.5, width - 8, py - 6.5, pal.line, 1);
+    const fn = [null, panelMap, panelWave, panelWhere, panelKinds, panelTurns, panelTurns, panelTurns, panelPlan][s];
+    return fn(ctx, pal, M, P, px, py, pw) + 8;
+  };
+  canvas.width = width; canvas.height = narrow ? 1200 : 450;
+  const height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 300, 1200)); run(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { M, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: the end of one mission.
+function drawMini(canvas, P) {
+  const pal = palette(), M = genMission(P.seed, P.island, P.diff, P.mission, P.kills), snap = M.snaps[TURNS - 1];
+  canvas.width = 210; canvas.height = 146;
+  const ctx = canvas.getContext("2d"), g = { ox: 49, oy: 6, c: 14 };
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 210, 146);
+  drawBoard(ctx, pal, g, M.endT, M.map, null);
+  for (const m of snap.mechs) { const [x, y] = centre(g, m.x, m.y); drawMech(ctx, pal, x, y, 4.5); }
+  for (const v of snap.vek) if (!v.doomed) { const [x, y] = centre(g, v.x, v.y); drawToken(ctx, pal, v.kind, x, y, 4.5, { alpha: v.alpha }); }
+  T(ctx, "layout " + (M.map.layout + 1) + " · " + M.risen.length + " Vek rose · " + plural(M.lost.length, "building") + " hit", 105, 133, { size: 10.5, color: pal.ink, align: "center", max: 204 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 40; c.height = 40; c.style.width = "20px"; c.style.height = "20px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(M) {
+  const box_ = $("side"), s = state.step, P = state, turn = shownTurn(P);
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Tile = (t, text, key) => lg.append(legendItem((ctx, pal) => drawTile(ctx, pal, t, 1, 1, 18, key), text));
+  const Tok = (kind, text, o) => lg.append(legendItem((ctx, pal) => drawToken(ctx, pal, kind, 10, 10, o && o.alpha ? 6 : 7.5, o), text));
+  const Box = (text, colour, dash, fill) => lg.append(legendItem((ctx, pal) => { const col = Array.isArray(colour) ? pal[colour[0]][colour[1]] : pal[colour]; if (fill) { ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = col; ctx.fillRect(2, 2, 16, 16); ctx.restore(); } frame(ctx, 3, 3, 14, 14, col, 2, dash); }, text));
+  if (s !== S.SPECIES) {
+    Tile(GROUND, "Ground"); Tile(FOREST, "Forest"); Tile(SAND, "Sand"); Tile(WATER, "Water"); Tile(MOUNT, "Mountain"); Tile(BUILD, "Building"); Tile(BUILD, "The mission's building", true);
+    if (s >= S.KINDS && M.lost.length) Tile(RUIN, "A building hit");
+  }
+  if (s === S.SPECIES || s >= S.KINDS) { Tok(0, "Common kind"); Tok(5, "Rare kind"); Tok(12, "Booster"); Tok(0, "Alpha, a stronger one", { alpha: true }); }
+  else if (s >= S.WAVE) Tok(-1, "A Vek, kind not dealt yet");
+  if (s === S.SPECIES) lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.hi; ctx.fillRect(2, 2, 16, 16); }, "In this island's mix"));
+  if (s >= S.WHERE) {
+    lg.append(legendItem((ctx, pal) => drawMech(ctx, pal, 10, 10, 7), "Mech (stands still here)"));
+    lg.append(legendItem((ctx, pal) => drawPoint(ctx, pal, 10, 10, 7), "Spawn point"));
+  }
+  if (s === S.WHERE) { Box("Preferred area", ["zone", 0], [4, 2]); if (P.inside) { Box("Columns A and H", ["zone", 1], null, true); Box("Closer to the mechs", ["zone", 2], null, true); } }
+  if (s === S.KINDS) {
+    lg.append(legendItem((ctx, pal) => { drawMarble(ctx, pal, true, 6, 10, 4, false); drawMarble(ctx, pal, false, 15, 10, 4, false); }, "Rarity marble: rare, not"));
+    lg.append(legendItem((ctx, pal) => { drawMarble(ctx, pal, true, 6, 10, 4, true); drawMarble(ctx, pal, false, 15, 10, 4, true); }, "Alpha marble: alpha, not"));
+  }
+  if (s >= S.REINF) Box("Removed by the toy player", "ink", [3, 3]);
+  if (s === S.PLAN) Box("A tile under attack", "threat", null, true);
+  if (s === S.MAP && P.inside) Box("Placed by chance", "ink", [2, 3]);
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This mission"));
+  const names = list => list.map(k => KINDS[k][0]).join(", ");
+  p("Seed “" + P.seed + "”, the " + P.island + ordinalEnd(P.island) + " island saved, " + DIFFS[P.diff] + ". " + MISSIONS[P.mission][0] + ".");
+  p("Kinds: " + names(M.mix.common) + (M.mix.rare.length ? "; rare: " + names(M.mix.rare) : "") + "; booster: " + KINDS[M.mix.booster][0] + ".");
+  if (s >= S.WAVE) p(plural(M.risen.length, "Vek") + " rise in all, " + plural(M.risen.filter(r => r.alpha).length, "alpha") + " among them. The toy player removes " + (P.kills ? "up to " + P.kills : "none") + " each battle turn; " + plural(M.lost.length, "building") + " hit.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.SPECIES) p("The sources say which pairs are forbidden, not how the game avoids them. This page draws the whole mix again when it holds a forbidden pair, and shows how often that happened for each island.");
+  else if (s === S.MAP) p("The dotted tiles came from the seed: forests, sand, and which building the mission is about. Everything else is the hand-made layout. In the game an objective's building takes the place of one of the map's own buildings.");
+  else if (s === S.WAVE) p("The count is a sum of fixed numbers: island, difficulty and mission. Nothing in it depends on the seed, so every seed gives the same first wave for these settings.");
+  else if (s === S.WHERE) p("Green: the preferred area. Yellow: columns A and H of rows 1 to 3. Red, darker towards the bottom: rows closer to the mechs, used nearest row first. Crossed tiles can't hold a spawn point.");
+  else if (s === S.KINDS) p("Each row drew one marble from each bag. A rare marble with no rare kind left under its limit gives a backup: a random common kind, which may pass its own limit. A booster, or a run of alphas as long as the bag's share, takes a “no” marble if one is left.");
+  else if (s <= S.CATCH) p("Nothing here is random: the numbers follow from the mission, the difficulty and how many Vek are left. Only the kinds and the tiles come from the seed.");
+  else p("Dotted lines show each move. A score is 5 for a building or mech, less 1 (this page's own) when another Vek already aims there, so the threats spread out. The toy player removes the highest scores first.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce battles)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.island = Math.round(numq("island", 1, 4));
+  state.diff = Math.round(numq("diff", 0, 2));
+  state.mission = Math.round(numq("mission", 0, MISSIONS.length - 1));
+  state.turn = Math.round(numq("turn", 1, TURNS));
+  state.kills = Math.round(numq("kills", 0, 4));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, island: state.island, diff: state.diff, mission: state.mission, turn: state.turn, kills: state.kills, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Three common kinds and a booster, rare kinds on later islands, and three pairs that never meet.",
+  "The layout is made by hand; chance places forests, sand and the mission's building.",
+  "3 Vek on the first two islands, 4 on the last two; missions add or take away.",
+  "Rows 1 to 3 and columns B to G first; other tiles only when none there is free.",
+  "Two bags of five marbles set how many of every five Vek are rare, and how many are alphas.",
+  "By default 2, then 3, then 2 new spawn points, and none on the last turn.",
+  "With many Vek still standing, fewer spawn points appear (toy player).",
+  "With at most 2 Vek left and a plan of 1 or 2, one more spawn point is added.",
+  "Each Vek moves and marks its target before the player acts (toy player).",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["island", "inside"], ["seed", "inside"], ["island", "mission"], ["turn", "inside"], ["diff", "island"], ["turn", "mission"], ["kills", "turn"], ["kills", "mission"], ["turn", "inside"]];
+const CREDIT = ["smog_alado's analyses", "Into the Breach 1.1.22"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> of ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { M, ms } = draw(view, state, { narrow: state.narrow, main: true });
+  renderSide(M);
+  const s = state.step, [, title, text] = STEPS[s], turn = shownTurn(state), snap = M.snaps[turn - 1];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const names = list => list.map(k => KINDS[k][0]).join(", ");
+  const field = "the map on turn " + turn + " with " + plural(snap.vek.length, "Vek") + ", three mechs and " + plural(snap.points.length, "spawn point");
+  const what = [
+    "All sixteen invented enemy kinds with their limits and the three forbidden pairs, and the mixes of the four islands; this island has " + names([...M.mix.common, ...M.mix.rare, M.mix.booster]),
+    "A map of 8 by 8 tiles from hand-made layout " + (M.map.layout + 1) + " of " + LAYOUTS.length + ", with " + plural(M.map.forests, "forest") + ", " + plural(M.map.sand, "sand tile") + " and " + M.map.buildings.length + " buildings, beside the six layouts",
+    "The map with the first wave of " + plural(M.firstWave + M.extraAlpha, "Vek") + " in its bottom rows, and the table of first waves by island and difficulty",
+    (turn === 1 ? "The map with the first wave's " + plural(snap.points.length, "spawn point") : "The map on turn " + turn + " with " + plural(snap.points.length, "new spawn point")) + " and the preferred area, rows 1 to 3 and columns B to G",
+    "The map on turn " + turn + ", and a table of the " + M.risen.length + " Vek of the mission in the order they rise, with the rarity and alpha marble of each",
+    "A table of the five turns with the Vek on the field, the planned reinforcements and the new spawn points, beside " + field,
+    "A table of the five turns and a chart of the Vek on the field against the cap of six, beside " + field,
+    "A table of the five turns and the test for an extra spawn point, beside " + field,
+    turn === 1 ? "The map at the deployment, before the Vek have aimed" : "The map on turn " + turn + " with each Vek's move and the tile it will attack, and a list of the " + plural(snap.vek.length, "Vek") + " with their scores",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ", island " + state.island + ", " + DIFFS[state.diff] + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = from => state.hi >= from;
+  $("turnLabel").hidden = state.embed && !any(S.WHERE);
+  $("killsLabel").hidden = state.embed && !any(S.KINDS);
+  $("seed").value = state.seed;
+  $("island").value = state.island; $("islandOut").textContent = state.island + " of 4";
+  $("diff").value = state.diff; $("diffOut").textContent = DIFFS[state.diff];
+  $("mission").value = state.mission; $("missionOut").textContent = MISSIONS[state.mission][1];
+  $("turn").value = turn; $("turnOut").textContent = turn === 1 ? "1, deployment" : turn + ", " + toGo(turn) + " to go";
+  $("turn").disabled = s <= S.WAVE;
+  $("kills").value = state.kills; $("killsOut").textContent = state.kills + " Vek a turn";
+  $("kills").disabled = s <= S.WAVE;
+  $("inside").checked = state.inside;
+  $("budget").textContent = plural(M.risen.length, "Vek") + " rise in " + plural(Math.ceil(M.risen.filter(r => !r.extra).length / 5), "batch") + " · " + plural(M.risen.filter(r => r.alpha).length, "alpha") + " · " + plural(M.lost.length, "building") + " hit";
+  $("summary").textContent = "generated in " + (M.ms < 10 ? M.ms.toFixed(1) : Math.round(M.ms)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "basalt", "cinder", "delta", "ember", "fjord", "gully", "harbor", "isle", "jetty", "kelp", "mesa", "quarry", "ridge", "shoal", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["island", "diff", "mission", "turn", "kills"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this battle"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

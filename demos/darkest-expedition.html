@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An expedition map from a few settings: how Darkest Dungeon fills a dungeon, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #weekLabel, .ckey #questLabel, .ckey #connLabel, .ckey #movesLabel, .ckey #lightLabel { min-width: 250px; }
+  .ckey label output { min-width: 3.2em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>An expedition map from a few settings: how Darkest Dungeon fills a dungeon, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Each week Darkest Dungeon (Red Hook Studios, 2016) offers a few quests, and each quest gets a freshly made map of rooms joined by corridors.
+    Red Hook's official <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=819597757">Modding Guide</a> lists what a modder can set for a map:
+    one block of some twenty numbers for each combination of length, quest type and region. The guide prints one such block, for a medium Explore quest in the Ruins, and this page uses it as it stands.
+    <strong>The layout algorithm itself was never published</strong>, so the way rooms and corridors are laid out here is this page's own: a plausible layout that honours the settings.
+    The counts, the rule for the boss room, the curio lists, scouting and the chances on walking back follow the guide and the
+    <a href="https://darkestdungeon.wiki.gg/wiki/Dungeon_Map">Darkest Dungeon Wiki</a>. Click through the steps and change the seed. The shapes are this page's own, not the game's icons.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="An expedition map"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="weekLabel"><span class="lx">Week of the campaign (1 to 12: it sets how many quests are offered and what they can be; a toy model)</span><span class="ls">Week</span> <output id="weekOut"></output>
+      <input type="range" id="week" min="1" max="12" step="1">
+    </label>
+    <label id="questLabel"><span class="lx">Which quest to make a map for (0 is the guide's example, the only settings Red Hook published)</span><span class="ls">Quest</span> <output id="questOut"></output>
+      <input type="range" id="quest" min="0" max="6" step="1">
+    </label>
+    <label id="connLabel"><span class="lx">Connectivity (0 leaves it as the settings have it; a modder can change it from 0.1 to 1)</span><span class="ls">Connectivity</span> <output id="connOut"></output>
+      <input type="range" id="conn" min="0" max="10" step="1">
+    </label>
+    <label id="movesLabel"><span class="lx">Moves of the party so far, one corridor each (steps 9 and 10)</span><span class="ls">Moves</span> <output id="movesOut"></output>
+      <input type="range" id="moves" min="0" max="40" step="1">
+    </label>
+    <label id="lightLabel"><span class="lx">The party's torch (it changes the chance to scout and the chances on walking back)</span><span class="ls">Torch</span> <output id="lightOut"></output>
+      <input type="range" id="light" min="0" max="2" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the rolls behind the quests, the order of placing, the corridors left out, the tries, the hidden tiles and every roll of the party's walk)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why settings and counts instead of a hand-made map?</strong> A campaign sends heroes on dozens of expeditions, so the maps must differ, but a designer still has to promise things:
+    a short quest is short, a medium Explore quest in the Ruins has 14 corridor curios, the boss is never next to the door. A block of named numbers does that. The generator stays hidden and
+    hardcoded, and the designer tunes ranges: a minimum and a maximum for each kind of content, drawn anew for every map. The repository's
+    <a href="../specific/dungeons/#layout">dungeon guidelines</a> have the rules on layout and on placing the goal by distance, and the
+    <a href="../general/taxonomy/#settings-and-tuning">taxonomy</a> the notes on settings and tuning.
+  </div>
+
+  <h2 data-full-only>The same week and quest, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve seeds with the same week and quest number. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=819597757" target="_blank" rel="noopener">Red Hook, Modding Guide</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="darkest-expedition.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      Red Hook Studios' official <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=819597757">Darkest Dungeon Modding Guide</a> (2016, updated 2017; official data) names the tables behind the weekly quests
+      (how many per week, when each region opens, the levels offered for the roster, the quest types of each region and week, with a single short quest in the Ruins in the first week), and the settings of the map generator
+      with what each means. Its example block, a medium Explore quest in the Ruins, gives the numbers this page uses for quest 0: 14 rooms, 15 corridors, a grid of 5 by 4, a spacing of 4, a connectivity of 0.9,
+      a minimum final distance of 7, and the minimum and maximum of every kind of content.
+      The Darkest Dungeon Wiki (wiki): <a href="https://darkestdungeon.wiki.gg/wiki/Dungeon_Map">Dungeon Map</a> for rooms joined in at most four directions, corridors of 1 to 8 tiles, the shapes of the regions, the empty entrance,
+      the boss room as the room farthest away in rooms passed with its two tie-breaks, the hidden hunger tiles and the chances that walking back spawns something;
+      <a href="https://darkestdungeon.wiki.gg/wiki/Expeditions">Expeditions</a> for the quest types, lengths and difficulties, the guaranteed apprentice quest and the 90% of an Explore quest;
+      <a href="https://darkestdungeon.wiki.gg/wiki/Curios">Curios</a> for the separate lists of corridors, curio rooms and treasure rooms in each region, with the share of each curio;
+      <a href="https://darkestdungeon.wiki.gg/wiki/Scouting">Scouting</a> for the 25% base chance, the bonus of a bright torch and the critical scout;
+      and <a href="https://darkestdungeon.wiki.gg/wiki/Secret_Room">Secret Room</a> for the secret room in half of the medium and long maps.
+      The repository's page <a href="../examples/darkest-dungeon/">Darkest Dungeon and Darkest Dungeon II</a> describes the whole game's generation, with its sources and the evidence for each step.
+      Nothing is copied from the game: the code is a new implementation, the map is drawn with plain shapes, and the curios have no names here, only their place in the list.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the layout method is this page's own.</strong> The guide says only that a few variables are linked to hardcoded parameters. Here rooms are added one by one next to rooms already placed, every room is joined by
+      a tree of corridors, and further corridors are added with the probability "connectivity" until the base number of corridors is reached. The whole layout is made again, up to 40 times, until the farthest room is at
+      least the minimum final distance away; reading that distance as rooms passed is this page's guess. The guide doesn't explain the goal room number or the three "nudge" settings, and this page doesn't use them.
+      <strong>Only quest 0 has Red Hook's numbers.</strong> The settings of every other combination are in the game's files, which none of the sources print, so this page scales the example by length and bends it by region
+      (shorter corridors and more of them in the Warrens; fewer, and corridors that run on through an empty cell, in the Weald), by quest type and by difficulty. In those maps a corridor is as long as the spacing, or
+      twice the spacing plus 2 where it crosses an empty cell.
+      <strong>The quest board is a toy model.</strong> The numbers of quests per week, the weeks in which regions and quest types open and the weights by roster level are invented, with one quest finished per week assumed;
+      the fixed first week and the guaranteed apprentice quest are the sources'. The guide calls the first week's quest an exterminate quest, the wiki's Cleanse. Boss quests are left out of the board, because they are unlocked, not drawn.
+      <strong>Counts.</strong> The guide says that the total of room battles includes the kinds below it; this page draws the total, then draws the kinds again until they add up to it. Where things are placed is this page's own:
+      random rooms other than the entrance, and random corridor tiles, one thing per tile. The quest objects of Gather and Activate quests are invented counts.
+      <strong>Curios.</strong> The weights are whole numbers this page worked out from the wiki's percentages (10, 8, 5, 3 and 1 fit them), and the wiki's Weald list, which names one curio twice, is used as listed.
+      What a curio does when used, with its own weighted outcomes, is left out, and so are the encounters behind each battle and the loot.
+      <strong>The party is a toy model.</strong> It walks to the nearest room it hasn't entered, clears whatever it meets, and when the quest's share of rooms is reached it walks back to the entrance, which the game doesn't ask for. The wiki gives the scouting bonus of a bright torch
+      only; this page uses the base chance for the two dimmer settings and no trinkets, quirks or camping skills. Curios that scout, surprise, stress, and the higher chances of the hardest modes are left out.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact map.
+      See also the sibling demos, <a href="room-floors.html">Rooms on a grid</a>, <a href="loot-tables.html">Loot, one roll at a time</a>
+      and <a href="ftl-sector.html">A sector of beacons</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+function makeRng(text) {               // sfc32
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    f: () => next() / 4294967296,
+    below: n => (n <= 1 ? (next(), 0) : next() % n),
+    range: (lo, hi) => lo + R.below(hi - lo + 1),
+    shuffle: list => { for (let i = list.length - 1; i > 0; i--) { const j = R.below(i + 1); [list[i], list[j]] = [list[j], list[i]]; } return list; },
+    weighted: weights => { const total = weights.reduce((x, y) => x + y, 0), roll = R.below(total); let acc = 0; for (let i = 0; i < weights.length; i++) { acc += weights[i]; if (roll < acc) return { i, roll, total }; } return { i: 0, roll, total }; },
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The data. GUIDE is the one block of settings that Red Hook's Modding Guide prints (official data):
+// a medium Explore quest in the Ruins. Everything derived from it for other quests is this page's own.
+// ---------------------------------------------------------------------------
+const REGIONS = [{ name: "Ruins", from: 1 }, { name: "Weald", from: 2 }, { name: "Warrens", from: 3 }, { name: "Cove", from: 5 }];   // "from": toy weeks
+const TYPES = [{ name: "Explore", from: 2 }, { name: "Cleanse", from: 1 }, { name: "Gather", from: 3 }, { name: "Activate", from: 4 }];
+const LENGTHS = ["short", "medium", "long"], DIFFS = ["apprentice", "veteran", "champion"];
+const QUESTS_PER_WEEK = [1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 6];                                    // toy
+const GUIDE = {
+  rooms: 14, corridors: 15, grid: [5, 4], spacing: 4, goalRoom: 14, connectivity: 0.9, minFinal: 7,
+  hBattle: [3, 4], hTrap: [3, 5], hObstacle: [0, 3], hCurio: [14, 14], hHunger: [2, 5],
+  totalRoomBattles: [3, 4], roomBattle: [0, 0], roomGuardedCurio: [1, 2], roomCurio: [0, 0], roomGuardedTreasure: [1, 2], roomTreasure: [0, 0],
+  secret: [0, 1], nudgeSpan: [0, 1], nudgeNB: 0.5, nudgeMC: 0.5,
+};
+// The guide's names for the settings, in its order; "use" says what this page does with each.
+const SETTING_ROWS = [
+  ["size", S => LENGTHS[S.q.len], "q"], ["quest_type", S => TYPES[S.q.type].name.toLowerCase(), "q"], ["dungeon_type", S => (S.official ? "crypts" : REGIONS[S.q.region].name.toLowerCase()), "q"],
+  ["base_room_number", S => S.rooms, "lay"], ["base_corridor_number", S => S.corridors, "lay"], ["gridsize", S => S.grid.join(" "), "lay"], ["spacing", S => S.spacing, "lay"],
+  ["goal_room_number", S => S.goalRoom, "no"], ["connectivity", S => S.connectivity, "lay"], ["min_final_distance", S => S.minFinal, "lay"],
+  ["hallway_battle", S => S.hBattle.join(" "), "cnt"], ["hallway_trap", S => S.hTrap.join(" "), "cnt"], ["hallway_obstacle", S => S.hObstacle.join(" "), "cnt"],
+  ["hallway_curio", S => S.hCurio.join(" "), "cnt"], ["hallway_hunger", S => S.hHunger.join(" "), "cnt"],
+  ["total_room_battles", S => S.totalRoomBattles.join(" "), "cnt"], ["room_battle", S => S.roomBattle.join(" "), "cnt"], ["room_guarded_curio", S => S.roomGuardedCurio.join(" "), "cnt"],
+  ["room_curio", S => S.roomCurio.join(" "), "cnt"], ["room_guarded_treasure", S => S.roomGuardedTreasure.join(" "), "cnt"], ["room_treasure", S => S.roomTreasure.join(" "), "cnt"],
+  ["secret_rooms", S => S.secret.join(" "), "cnt"], ["nudge_span", S => S.nudgeSpan.join(" "), "no"], ["nudge_neighbour_bias", S => S.nudgeNB, "no"], ["nudge_map_centre_bias", S => S.nudgeMC, "no"],
+];
+// Curio lists by region and place: weights worked out from the wiki's percentages. No names: "c" is a curio found in
+// several regions, "r" one of this region only, "x" the rare one that every corridor list ends with.
+const mk = (kinds, weights) => weights.map((w, i) => ({ w, k: kinds[i] }));
+const CURIOS = [
+  { hall: mk("cccccrrrrrrrx", [10, 8, 10, 10, 8, 3, 5, 5, 8, 3, 3, 5, 1]), room: mk("rrrrc", [2, 2, 3, 3, 1]) },      // Ruins
+  { hall: mk("ccccrrrrrrrrx", [10, 8, 10, 10, 5, 8, 8, 5, 5, 3, 3, 3, 1]), room: mk("rrrc", [2, 4, 3, 1]) },         // Weald
+  { hall: mk("cccccrrrrrrx", [10, 8, 10, 10, 8, 3, 5, 8, 5, 5, 3, 1]), room: mk("rrrc", [2, 3, 3, 1]) },             // Warrens
+  { hall: mk("ccccrrrrrx", [10, 8, 10, 10, 8, 3, 3, 8, 5, 1]), room: mk("rrrc", [3, 2, 4, 1]) },                     // Cove
+];
+const TREASURE = mk("ccc", [2, 3, 3]);
+for (const lists of CURIOS) lists.treasure = TREASURE;
+function curioName(list, i) {
+  const e = list[i]; if (e.k === "x") return "rare";
+  let n = 0; for (let j = 0; j <= i; j++) if (list[j].k === e.k) n++;
+  return (e.k === "c" ? "shared " : "local ") + n;
+}
+const curioCode = (list, i) => { const s = curioName(list, i); return s === "rare" ? "!" : s[0].toUpperCase() + s.split(" ")[1]; };
+
+// Walking back into a corridor (wiki, from the game's rules file): battle, hunger, trap, by light. Scouting: 25%, +15 with a bright torch.
+const LIGHTS = [{ name: "bright", note: "above 75", scout: 0.40, back: [0.05, 0.075, 0.05] }, { name: "dim", note: "50 or less", scout: 0.25, back: [0.075, 0.10, 0.075] }, { name: "out", note: "0", scout: 0.25, back: [0.10, 0.125, 0.10] }];
+const BACK_KINDS = ["battle", "hunger", "trap"];
+
+// ---------------------------------------------------------------------------
+// Step 1: the week's quests (a toy model around the two facts the sources give).
+// ---------------------------------------------------------------------------
+const questCache = new Map();
+function genQuests(seed, week) {
+  const key = seed + "\n" + week;
+  if (questCache.has(key)) return questCache.get(key);
+  const R = makeRng(seed + "|quests|" + week), n = QUESTS_PER_WEEK[week - 1];
+  const open = REGIONS.map((r, i) => i).filter(i => week >= REGIONS[i].from), types = TYPES.map((t, i) => i).filter(i => week >= TYPES[i].from);
+  const level = Math.min(5, Math.floor((week - 1) / 2));                         // toy: the best hero's resolve level
+  const dw = [Math.max(1, 5 - level), level >= 2 ? level : 0, level >= 4 ? level - 1 : 0];
+  const lw = [3, week >= 2 ? 3 : 0, week >= 4 ? 2 : 0];
+  const quests = [];
+  if (week === 1) quests.push({ region: 0, type: 1, len: 0, diff: 0, fixed: true });   // the guide: one short quest in the Ruins
+  else for (let i = 0; i < n; i++) quests.push({ region: open[R.below(open.length)], type: types[R.below(types.length)], len: R.weighted(lw).i, diff: R.weighted(dw).i });
+  let forced = -1;
+  if (!quests.some(q => q.diff === 0)) { forced = R.below(quests.length); quests[forced].was = quests[forced].diff; quests[forced].diff = 0; }   // the wiki's guarantee
+  const out = { quests, level, dw, lw, open, types, forced, n };
+  questCache.set(key, out);
+  return out;
+}
+// The settings for one combination of length, quest type and region. Quest 0 is the guide's block, untouched.
+function settingsFor(q) {
+  const S = JSON.parse(JSON.stringify(GUIDE));
+  S.q = q; S.official = !!q.official; S.skip = false; S.quest = 0;
+  if (!S.official) {
+    const f = [0.6, 1, 1.45][q.len], sc = r => { const a = Math.round(r[0] * f); return [a, Math.max(a, Math.round(r[1] * f))]; };
+    if (q.len === 0) Object.assign(S, { rooms: 9, corridors: 9, grid: [4, 3], minFinal: 4, secret: [0, 0] });
+    if (q.len === 2) Object.assign(S, { rooms: 19, corridors: 21, grid: [6, 5], minFinal: 9 });
+    for (const k of ["hBattle", "hTrap", "hObstacle", "hCurio", "hHunger", "totalRoomBattles", "roomGuardedCurio", "roomGuardedTreasure"]) S[k] = sc(S[k]);
+    if (q.type === 1) {                                                           // Cleanse: more rooms that are only a battle
+      S.roomBattle = [1 + q.len, 2 + q.len]; S.totalRoomBattles = [S.totalRoomBattles[0] + 1 + q.len, S.totalRoomBattles[1] + 2 + q.len];
+      S.hCurio = S.hCurio.map(v => Math.round(v * 0.7));
+    }
+    if (q.type >= 2) S.quest = 2 + q.len;                                         // Gather, Activate: quest objects in rooms
+    if (q.region === 1) { S.grid = [S.grid[0] + 1, S.grid[1]]; S.spacing = 3; S.connectivity = 0.5; S.corridors = S.rooms; S.skip = true; }
+    if (q.region === 2) { S.spacing = 3; S.connectivity = 1; S.corridors = S.rooms + 2 + 2 * q.len; S.minFinal -= 1; }
+    if (q.region === 3) S.connectivity = 0.7;
+    S.rooms += q.diff; S.corridors += q.diff;
+    S.rooms = Math.min(S.rooms, S.grid[0] * S.grid[1] - 2);
+    S.goalRoom = S.rooms;
+  }
+  S.key = [q.region, q.type, q.len, q.diff, S.official ? 1 : 0].join(".");
+  return S;
+}
+const GUIDE_QUEST = { region: 0, type: 0, len: 1, diff: 0, official: true };
+const questOf = P => { const W = genQuests(P.seed, P.week), i = clamp(P.quest, 0, W.quests.length); return i === 0 ? GUIDE_QUEST : W.quests[i - 1]; };
+const questLine = q => REGIONS[q.region].name + " · " + TYPES[q.type].name + " · " + LENGTHS[q.len] + (q.official ? "" : " · " + DIFFS[q.diff]);
+
+// ---------------------------------------------------------------------------
+// Steps 3 to 8: the map. The layout method is this page's own; the settings and counts are the sources'.
+// ---------------------------------------------------------------------------
+const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];      // east, south, west, north
+const mapCache = new Map();
+function genMap(seed, S, conn) {
+  const connectivity = conn > 0 ? conn / 10 : S.connectivity, key = seed + "\n" + S.key + "\n" + connectivity;
+  if (mapCache.has(key)) return mapCache.get(key);
+  const t0 = performance.now(), R = makeRng(seed + "|map|" + S.key + "|" + connectivity), [gw, gh] = S.grid, reach = S.skip ? 2 : 1;
+  const tries = [];
+  let best = null;
+  for (let attempt = 1; attempt <= 40; attempt++) {
+    // rooms: start anywhere, then add rooms next to rooms already placed
+    const at = new Int16Array(gw * gh).fill(-1), rooms = [];
+    const add = (cx, cy) => { at[cy * gw + cx] = rooms.length; rooms.push({ cx, cy, i: rooms.length, links: [null, null, null, null] }); };
+    add(R.below(gw), R.below(gh));
+    for (let guard = 0; rooms.length < S.rooms && guard < 4000; guard++) {
+      const p = rooms[R.below(rooms.length)], d = R.below(4), far = reach === 2 && R.f() < 0.3 ? 2 : 1;
+      const cx = p.cx + DX[d] * far, cy = p.cy + DY[d] * far;
+      if (cx < 0 || cy < 0 || cx >= gw || cy >= gh || at[cy * gw + cx] >= 0) continue;
+      if (far === 2 && at[(p.cy + DY[d]) * gw + p.cx + DX[d]] >= 0) continue;
+      add(cx, cy);
+    }
+    // every pair of rooms that could be joined: the nearest room to the east and to the south, within reach
+    const cand = [];
+    for (const r of rooms) for (const d of [0, 1]) for (let k = 1; k <= reach; k++) {
+      const cx = r.cx + DX[d] * k, cy = r.cy + DY[d] * k;
+      if (cx >= gw || cy >= gh) break;
+      const j = at[cy * gw + cx];
+      if (j >= 0) { cand.push({ a: r.i, b: j, d, len: k === 1 ? S.spacing : 2 * S.spacing + 2, cell: k === 2 ? (r.cy + DY[d]) * gw + r.cx + DX[d] : -1 }); break; }
+    }
+    R.shuffle(cand);
+    // a tree first, so that every room can be reached; then more corridors, each with the probability "connectivity"
+    const group = rooms.map((r, i) => i), find = i => { while (group[i] !== i) i = group[i] = group[group[i]]; return i; };
+    const crossed = new Set(), corridors = [];
+    const take = (c, loop) => { c.loop = loop; c.i = corridors.length; corridors.push(c); if (c.cell >= 0) crossed.add(c.cell); rooms[c.a].links[c.d] = c; rooms[c.b].links[c.d + 2] = c; };
+    for (const c of cand) { if (c.cell >= 0 && crossed.has(c.cell)) continue; const a = find(c.a), b = find(c.b); if (a !== b) { group[a] = b; take(c, false); } }
+    if (new Set(rooms.map(r => find(r.i))).size > 1) { tries.push({ far: 0, why: "not joined up" }); continue; }
+    for (const c of cand) {
+      if (c.i != null) continue;
+      c.left = true;
+      if (corridors.length >= S.corridors) { c.why = "the base number was reached"; continue; }
+      if (c.cell >= 0 && crossed.has(c.cell)) { c.why = "it would cross a corridor"; continue; }
+      c.roll = R.f();
+      if (c.roll < connectivity) { c.left = false; take(c, true); } else c.why = "its roll failed";
+    }
+    // the entrance (this page: a dead end if there is one), then the distance of every room in rooms passed
+    const ends = rooms.filter(r => r.links.filter(Boolean).length === 1), entrance = (ends.length ? ends : rooms)[R.below((ends.length ? ends : rooms).length)].i;
+    const dist = new Int16Array(rooms.length).fill(-1), from = new Int16Array(rooms.length).fill(-1), queue = [entrance];
+    dist[entrance] = 0;
+    for (let q = 0; q < queue.length; q++) { const r = rooms[queue[q]]; for (const c of r.links) if (c) { const o = c.a === r.i ? c.b : c.a; if (dist[o] < 0) { dist[o] = dist[r.i] + 1; from[o] = r.i; queue.push(o); } } }
+    const far = Math.max(...dist), tied = rooms.filter(r => dist[r.i] === far);
+    const low = Math.max(...tied.map(r => r.cy)), lowest = tied.filter(r => r.cy === low), goal = lowest.reduce((x, y) => (y.cx > x.cx ? y : x)).i;
+    const ok = far >= S.minFinal;
+    tries.push({ far, ok });
+    const M = { rooms, corridors, left: cand.filter(c => c.left), entrance, goal, dist, from, far, tied: tied.map(r => r.i), lowest: lowest.map(r => r.i), attempt };
+    if (!best || far > best.far) best = M;
+    if (ok) { best = M; break; }
+  }
+  const M = best;
+  M.S = S; M.connectivity = connectivity; M.tries = tries; M.met = M.far >= S.minFinal; M.seed = seed; M.key = key;
+  const path = []; for (let r = M.goal; r >= 0; r = M.from[r]) path.push(r);
+  M.path = path.reverse();
+
+  // step 6: how many of each, between the minimum and the maximum
+  const R2 = makeRng(seed + "|counts|" + key), count = {}, draw = r => R2.range(r[0], r[1]);
+  for (const k of ["hBattle", "hTrap", "hObstacle", "hCurio", "hHunger", "totalRoomBattles", "roomCurio", "roomTreasure", "secret"]) count[k] = draw(S[k]);
+  M.redraws = 0;
+  for (let i = 0; i < 60; i++) {
+    count.roomBattle = draw(S.roomBattle); count.roomGuardedCurio = draw(S.roomGuardedCurio); count.roomGuardedTreasure = draw(S.roomGuardedTreasure);
+    if (count.roomBattle + count.roomGuardedCurio + count.roomGuardedTreasure === count.totalRoomBattles) break;
+    M.redraws++;
+  }
+  count.totalRoomBattles = count.roomBattle + count.roomGuardedCurio + count.roomGuardedTreasure;
+  M.count = count;
+
+  // step 7: where they go (this page's own: random rooms other than the entrance, random corridor tiles)
+  const R3 = makeRng(seed + "|place|" + key);
+  for (const c of M.corridors) c.tiles = new Array(c.len).fill(null);
+  const freeRooms = R3.shuffle(M.rooms.filter(r => r.i !== M.entrance).map(r => r.i));
+  M.placed = { rooms: 0, tiles: 0, short: 0 };
+  for (const [kind, n] of [["quest", S.quest], ["gcurio", count.roomGuardedCurio], ["gtreasure", count.roomGuardedTreasure], ["battle", count.roomBattle], ["curio", count.roomCurio], ["treasure", count.roomTreasure]])
+    for (let i = 0; i < n; i++) { if (!freeRooms.length) { M.placed.short++; continue; } M.rooms[freeRooms.pop()].content = { kind }; M.placed.rooms++; }
+  const freeTiles = [];
+  for (const c of M.corridors) for (let i = 0; i < c.len; i++) freeTiles.push([c.i, i]);
+  M.tileCount = freeTiles.length;
+  R3.shuffle(freeTiles);
+  for (const [kind, n] of [["curio", count.hCurio], ["battle", count.hBattle], ["trap", count.hTrap], ["obstacle", count.hObstacle], ["hunger", count.hHunger]])
+    for (let i = 0; i < n; i++) { if (!freeTiles.length) { M.placed.short++; continue; } const [c, t] = freeTiles.pop(); M.corridors[c].tiles[t] = { kind }; M.placed.tiles++; }
+  M.secret = count.secret && freeTiles.length ? freeTiles.pop() : null;
+
+  // step 8: which curio, from the weighted list of the region and the place
+  const R4 = makeRng(seed + "|curios|" + key), lists = CURIOS[S.q.region];
+  M.draws = { hall: [], room: [], treasure: [] };
+  const pick = (which, o, where) => { const list = lists[which], w = R4.weighted(list.map(e => e.w)); o.list = which; o.entry = w.i; M.draws[which].push({ ...w, where }); };
+  for (const c of M.corridors) c.tiles.forEach((t, i) => { if (t && t.kind === "curio") pick("hall", t, "corridor " + (c.a + 1) + "–" + (c.b + 1)); });
+  for (const r of M.rooms) if (r.content) { const k = r.content.kind; if (k === "gcurio" || k === "curio") pick("room", r.content, "room " + (r.i + 1)); if (k === "gtreasure" || k === "treasure") pick("treasure", r.content, "room " + (r.i + 1)); }
+  M.ms = performance.now() - t0;
+  mapCache.set(key, M);
+  return M;
+}
+
+// ---------------------------------------------------------------------------
+// Steps 9 and 10: a toy party walks the map. Its route is invented; the chances are the wiki's.
+// ---------------------------------------------------------------------------
+const walkCache = new Map();
+function genWalk(M, light) {
+  const key = M.key + "\n" + light;
+  if (walkCache.has(key)) return walkCache.get(key);
+  const R = makeRng(M.seed + "|walk|" + key), L = LIGHTS[light], n = M.rooms.length;
+  const target = M.S.q.type === 0 ? Math.ceil(0.9 * n) : n;                    // Explore: 90% of the rooms
+  const seen = new Set([M.entrance]), entered = new Set(), moves = [];
+  let pos = M.entrance;
+  while (seen.size < target && moves.length < 150) {
+    // the nearest room not entered yet, through the corridors
+    const from = new Int16Array(n).fill(-2), queue = [pos]; from[pos] = -1;
+    let goal = -1;
+    for (let q = 0; q < queue.length && goal < 0; q++) { const r = M.rooms[queue[q]]; for (const c of r.links) if (c) { const o = c.a === r.i ? c.b : c.a; if (from[o] === -2) { from[o] = r.i; queue.push(o); if (!seen.has(o) && goal < 0) goal = o; } } }
+    if (goal < 0) break;
+    const route = []; for (let r = goal; r !== pos; r = from[r]) route.push(r);
+    for (const to of route.reverse()) {
+      const c = M.rooms[pos].links.find(k => k && (k.a === to || k.b === to)), mv = { from: pos, to, c: c.i, back: null, scout: null, first: !seen.has(to) };
+      if (entered.has(c.i)) mv.back = BACK_KINDS.map((kind, i) => { const roll = R.f(); return { kind, roll, ok: roll < L.back[i], tile: R.below(c.len) }; });
+      entered.add(c.i);
+      if (mv.first) { const roll = R.f(), ok = roll < L.scout; mv.scout = { roll, ok, crit: ok && R.f() < 0.5 }; }
+      seen.add(to); pos = to; moves.push(mv);
+    }
+  }
+  // then back to the entrance by the shortest way, which the game doesn't ask for: it shows what walking back costs
+  const home = []; for (let r = pos; r !== M.entrance; r = M.from[r]) home.push(M.from[r]);
+  for (const to of home) {
+    const c = M.rooms[pos].links.find(k => k && (k.a === to || k.b === to)), mv = { from: pos, to, c: c.i, back: null, scout: null, first: false, home: true };
+    if (entered.has(c.i)) mv.back = BACK_KINDS.map((kind, i) => { const roll = R.f(); return { kind, roll, ok: roll < L.back[i], tile: R.below(c.len) }; });
+    entered.add(c.i); pos = to; moves.push(mv);
+  }
+  const W = { moves, target, light };
+  walkCache.set(key, W);
+  return W;
+}
+// What the party knows after k moves: rooms and tiles are unknown (0), scouted (1) or entered (2).
+function walkState(M, W, k) {
+  const room = new Uint8Array(M.rooms.length), tile = M.corridors.map(c => new Uint8Array(c.len)), times = new Uint8Array(M.corridors.length), grown = [], scouts = [], backs = [];
+  let secret = false, pos = M.entrance;
+  room[pos] = 2;
+  const scoutFrom = (r, depth) => {
+    for (const c of M.rooms[r].links) if (c) {
+      for (let i = 0; i < c.len; i++) if (!tile[c.i][i]) tile[c.i][i] = 1;
+      if (depth === 2 && M.secret && M.secret[0] === c.i) secret = true;
+      const o = c.a === r ? c.b : c.a;
+      if (!room[o]) room[o] = 1;
+    }
+  };
+  for (let m = 0; m < k; m++) {
+    const mv = W.moves[m];
+    if (mv.back) { backs.push({ m, mv }); for (const b of mv.back) if (b.ok) grown.push({ m, c: mv.c, tile: b.tile, kind: b.kind }); }
+    times[mv.c]++; tile[mv.c].fill(2);
+    room[mv.to] = 2; pos = mv.to;
+    if (mv.scout) {
+      scouts.push({ m, mv });
+      if (mv.scout.ok) { scoutFrom(mv.to, mv.scout.crit ? 2 : 1); if (mv.scout.crit) for (const c of M.rooms[mv.to].links) if (c) scoutFrom(c.a === mv.to ? c.b : c.a, 2); }
+    }
+  }
+  return { room, tile, times, grown, scouts, backs, secret, pos, entered: room.reduce((a, v) => a + (v === 2 ? 1 : 0), 0) };
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Quests", "A week's quests",
+    "Each week the hamlet offers a list of quests, and each quest has a region, a type, a length and a difficulty. Tables in a data file set how many quests a week gets, when each region opens and which levels are offered for the heroes on the roster; the first week has a single short quest in the Ruins, and one apprentice quest is always on offer. The numbers on this board are a toy model, because the sources name the tables without printing them. Quest 0 is the one combination whose map settings Red Hook published."],
+  ["Settings", "One block of settings for each combination",
+    "The map generator has one block of settings for every combination of length, quest type and region: how many rooms and corridors, the grid the rooms go on, the corridor tiles between two rooms, a connectivity, a minimum distance to the goal room, and a minimum and maximum for each kind of content. The block for a medium Explore quest in the Ruins is printed in Red Hook's guide; for any other quest this page scales and bends that block by its own rules. The guide leaves four of the settings unexplained."],
+  ["Rooms", "Rooms on a grid",
+    "The rooms go on a small grid, 5 cells by 4 for the guide's example, and the base number of rooms says how many cells get one. Red Hook never published how the cells are chosen, so this page uses a method of its own: start in a random cell, then keep adding a room next to a room that is already there."],
+  ["Corridors", "Corridors, at most one in each direction",
+    "A room joins at most four others, one to each side, and a corridor is a row of tiles, as many as the spacing says (1 to 8 in the game). This page first joins every room with a tree of corridors, so that none is cut off, then goes through the remaining pairs of neighbours and adds a corridor with the probability \"connectivity\" until the base number of corridors is reached. That reading of the two settings is this page's own."],
+  ["Goal", "The farthest room, counted in rooms",
+    "In a boss quest the boss waits in the room farthest from the entrance, counted in rooms passed through and not in corridor tiles. A tie goes to the room lowest on the map, then to the one farthest right. The settings ask for a minimum distance to that room; this page makes the whole layout again until the map has it, up to 40 times."],
+  ["Counts", "How many of each, between a minimum and a maximum",
+    "The same block gives a minimum and a maximum for every kind of content: battles, traps, obstacles, curios and hunger checks in corridors, the kinds of room, and secret rooms. One number is drawn from each range for this map. The total of room battles covers the kinds of room listed under it, so this page draws those again until they add up."],
+  ["Contents", "Placed in rooms and corridor tiles",
+    "The drawn numbers are placed: each kind of room in a room of its own, never the entrance, which is always empty, and each corridor's things on a tile of their own. A secret room hangs off one corridor tile. Where exactly things go is this page's own choice, a random room or tile; the game hides its hunger tiles from the player, and this page shows them."],
+  ["Curios", "Each curio from a weighted list for its region and place",
+    "Which curio stands on a tile or in a room is drawn from a weighted list, and corridors, curio rooms and treasure rooms each have their own list in each region. A few common curios are in every region's corridor list, the rest belong to one region, and every corridor list ends with one rare curio, 1.3% to 1.5% of the draws. The lists here have the wiki's shares and no names."],
+  ["Explore", "Revealed and scouted as the party moves",
+    "The layout is known from the start, but what a room or tile holds is revealed only when the party gets there. Entering a new room has a 25% base chance to scout the corridors next to it and the rooms at their ends, more with a bright torch; half of the scouts are critical and reach two corridors away, and only those reveal a secret room. The party here is a toy: it walks to the nearest room it hasn't entered, clears what it meets, and walks back to the entrance when the quest is done."],
+  ["Return", "Walking back grows new content",
+    "Each time the party enters a corridor it has already been through, the game rolls for a new battle (5%), a new hunger check (7.5%) and a new trap (5%), in that order, and puts each on a random free tile. Every chance is 2.5 points higher when the torch is at 50 or less and 5 points higher when it is out. So a map is never quite used up, and turning back has a price."],
+];
+const S = { QUESTS: 0, SET: 1, ROOMS: 2, CORR: 3, GOAL: 4, COUNTS: 5, PLACE: 6, CURIO: 7, WALK: 8, BACK: 9 };
+const DEFAULTS = { seed: "thimble-42", step: 7, week: 6, quest: 0, conn: 0, moves: 12, light: 0, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+const mapFor = P => genMap(P.seed, settingsFor(questOf(P)), P.conn);
+const movesShown = (W, P) => clamp(P.moves, 0, W.moves.length);
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", line: "#e0dbce", soft: "#ece8dc", cell: "#cfc8b6",
+    room: "#d9d2bf", roomEdge: "#5b5648", tile: "#b9b19c", tileEdge: "#8d8674", loop: "#e8862a", left: "#9aa0aa",
+    battle: "#c8322b", trap: "#7b4bb3", obstacle: "#5a5247", curio: "#1493a5", hunger: "#d9820f", secret: "#e0b000", treasure: "#c79a00", quest: "#2b6cb0",
+    entrance: "#2f8f4e", goal: "#b6328c", fog: "#55524d", fogRoom: "#6a665f", party: "#ffd54a", scout: "#1f2328", visited: "#e6dec9",
+    diff: ["#2f8f4e", "#d9820f", "#c8322b"], regions: ["#8a8f9c", "#4f9a5c", "#b0705a", "#3f8fb5"], kinds: { c: "#1493a5", r: "#7b4bb3", x: "#c8322b" },
+    ok: "#2f8f4e", warn: "#c0392b", accent: "#2b6cb0", on: "#ffffff",
+  },
+  dark: {
+    bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", soft: "#272b34", cell: "#3a3f4b",
+    room: "#565b69", roomEdge: "#b7bcc8", tile: "#3d424e", tileEdge: "#6b7180", loop: "#ffa24d", left: "#6b7280",
+    battle: "#ff6b63", trap: "#c4a1f5", obstacle: "#b9ad9b", curio: "#45c7d8", hunger: "#ffb347", secret: "#ffd84a", treasure: "#f0c530", quest: "#7db4f5",
+    entrance: "#62c487", goal: "#f083c8", fog: "#0f1013", fogRoom: "#2a2d36", party: "#ffd54a", scout: "#f4f5f7", visited: "#6c7181",
+    diff: ["#62c487", "#ffb347", "#ff6b63"], regions: ["#9aa0ad", "#62b06f", "#cf8a72", "#5aaad0"], kinds: { c: "#45c7d8", r: "#c4a1f5", x: "#ff6b63" },
+    ok: "#62c487", warn: "#f0766c", accent: "#6fa8f0", on: "#0d1117",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function ring(ctx, x, y, r, colour, width) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+// One plain shape for each kind of content.
+function icon(ctx, pal, kind, x, y, r, colour) {
+  ctx.save();
+  ctx.fillStyle = colour || pal[kind === "gcurio" ? "curio" : kind === "gtreasure" ? "treasure" : kind]; ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = Math.max(1.5, r * 0.45);
+  ctx.beginPath();
+  if (kind === "battle") ctx.arc(x, y, r, 0, 7);
+  else if (kind === "trap") { ctx.moveTo(x, y - r * 1.1); ctx.lineTo(x + r * 1.1, y + r * 0.9); ctx.lineTo(x - r * 1.1, y + r * 0.9); ctx.closePath(); }
+  else if (kind === "obstacle") ctx.rect(x - r * 0.45, y - r * 1.25, r * 0.9, r * 2.5);
+  else if (kind === "curio" || kind === "treasure") ctx.rect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8);
+  else if (kind === "secret" || kind === "quest") { ctx.moveTo(x, y - r * 1.25); ctx.lineTo(x + r * 1.25, y); ctx.lineTo(x, y + r * 1.25); ctx.lineTo(x - r * 1.25, y); ctx.closePath(); }
+  if (kind === "hunger") { ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, 7); ctx.stroke(); } else ctx.fill();
+  if (kind === "treasure") { ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.strokeRect(x - r * 0.9 + 0.5, y - r * 0.9 + 0.5, r * 1.8 - 1, r * 1.8 - 1); }
+  ctx.restore();
+}
+const RS = 2.4;                                    // a room's side, in corridor tiles
+function geometry(Sx, box) {
+  const [gw, gh] = Sx.grid, sp = Sx.spacing, wT = gw * RS + (gw - 1) * sp, hT = gh * RS + (gh - 1) * sp, t = Math.min(box.w / wT, box.h / hT, 19);
+  const ox = box.x + (box.w - wT * t) / 2, oy = box.y + (box.h - hT * t) / 2, pitch = (RS + sp) * t;
+  return { t, rs: RS * t, cell: (cx, cy) => [ox + cx * pitch, oy + cy * pitch], bottom: oy + hT * t, top: oy, left: ox, right: ox + wT * t };
+}
+function tileAt(g, M, c, i) {
+  const a = M.rooms[c.a], b = M.rooms[c.b], [ax, ay] = g.cell(a.cx, a.cy), [bx, by] = g.cell(b.cx, b.cy);
+  const gap = (c.d === 0 ? bx - ax : by - ay) - g.rs, slot = gap / c.len, size = Math.min(slot * 0.84, g.t * 0.9), along = g.rs + slot * (i + 0.5);
+  return c.d === 0 ? [ax + along, ay + g.rs / 2, size] : [ax + g.rs / 2, ay + along, size];
+}
+const roomMid = (g, r) => { const [x, y] = g.cell(r.cx, r.cy); return [x + g.rs / 2, y + g.rs / 2]; };
+const ROOM_KINDS = { battle: ["battle"], gcurio: ["curio", "battle"], curio: ["curio"], gtreasure: ["treasure", "battle"], treasure: ["treasure"], quest: ["quest"] };
+// The map. o: cells, rooms, corridors, loops, left, order, dist, ends, contents, curios, hunger, codes, known (the party's state), dimAll
+function drawMap(ctx, pal, M, g, o) {
+  const [gw, gh] = M.S.grid, small = g.t < 12;
+  if (o.cells) for (let cy = 0; cy < gh; cy++) for (let cx = 0; cx < gw; cx++) { const [x, y] = g.cell(cx, cy); frame(ctx, x + 0.5, y + 0.5, g.rs - 1, g.rs - 1, pal.cell, 1, [3, 3]); }
+  if (!o.rooms) return;
+  const K = o.known;
+  if (o.left) for (const c of M.left) { const [x1, y1] = roomMid(g, M.rooms[c.a]), [x2, y2] = roomMid(g, M.rooms[c.b]); seg(ctx, x1, y1, x2, y2, pal.left, 1.5, [4, 4]); }
+  if (o.corridors) for (const c of M.corridors) {
+    if (o.path && o.path.has(c.i)) { const [x1, y1] = roomMid(g, M.rooms[c.a]), [x2, y2] = roomMid(g, M.rooms[c.b]); seg(ctx, x1, y1, x2, y2, pal.goal, g.t * 0.9 + 6); }
+    if (o.back && K.times[c.i] > 1) { const [x1, y1] = roomMid(g, M.rooms[c.a]), [x2, y2] = roomMid(g, M.rooms[c.b]); seg(ctx, x1, y1, x2, y2, pal.loop, g.t * 0.9 + 6); }
+    for (let i = 0; i < c.len; i++) {
+      const [x, y, sz] = tileAt(g, M, c, i), know = K ? K.tile[c.i][i] : 2, t = c.tiles && c.tiles[i];
+      ctx.fillStyle = o.loops && c.loop ? pal.loop : K ? (know === 2 ? pal.visited : pal.fog) : pal.tile;
+      ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+      if (K && know === 1) frame(ctx, x - sz / 2 + 0.5, y - sz / 2 + 0.5, sz - 1, sz - 1, pal.scout, 1.5);
+      else if (K && know === 0 && o.inside) frame(ctx, x - sz / 2 + 0.5, y - sz / 2 + 0.5, sz - 1, sz - 1, pal.left, 1);
+      if (!o.contents || !t) continue;
+      if (t.kind === "hunger" && !o.hunger) continue;
+      const hidden = !!K && (know === 0 || (t.kind === "hunger" && know < 2));
+      if (hidden && !o.inside) continue;
+      ctx.globalAlpha = (K && know === 2 ? 0.3 : 1) * (hidden ? 0.75 : 1) * (o.curios && t.kind !== "curio" ? 0.25 : 1);
+      icon(ctx, pal, t.kind, x, y, sz * 0.3, o.curios && t.kind === "curio" ? pal.kinds[CURIOS[M.S.q.region][t.list][t.entry].k] : null);
+      ctx.globalAlpha = 1;
+      if (o.codes && t.kind === "curio" && !small) { const code = curioCode(CURIOS[M.S.q.region].hall, t.entry); if (c.d === 0) T(ctx, code, x, y - sz * 0.5 - 5, { size: 8.5, bold: true, color: pal.ink, align: "center" }); else T(ctx, code, x - sz * 0.5 - 3, y, { size: 8.5, bold: true, color: pal.ink, align: "right" }); }
+    }
+  }
+  if (o.contents && M.secret && (!K || K.secret || o.inside)) {
+    const c = M.corridors[M.secret[0]], [x, y, sz] = tileAt(g, M, c, M.secret[1]), off = sz * 0.95;
+    ctx.globalAlpha = (K && !K.secret ? 0.7 : 1) * (o.curios ? 0.25 : 1);
+    icon(ctx, pal, "secret", c.d === 0 ? x : x + off, c.d === 0 ? y - off : y, sz * 0.36);
+    ctx.globalAlpha = 1;
+  }
+  if (o.grown) for (const n of o.grown) { const c = M.corridors[n.c], [x, y, sz] = tileAt(g, M, c, n.tile); icon(ctx, pal, n.kind, x, y, sz * 0.3); ring(ctx, x, y, sz * 0.75, pal.loop, 2); }
+  for (const r of M.rooms) {
+    if (o.count != null && r.i >= o.count) continue;
+    const [x, y] = g.cell(r.cx, r.cy), know = K ? K.room[r.i] : 2, isE = o.ends && r.i === M.entrance, isG = o.ends && r.i === M.goal;
+    ctx.fillStyle = K ? (know === 2 ? pal.visited : pal.fogRoom) : pal.room;
+    ctx.fillRect(x, y, g.rs, g.rs);
+    frame(ctx, x + 1, y + 1, g.rs - 2, g.rs - 2, isE ? pal.entrance : isG ? pal.goal : K && know === 1 ? pal.scout : pal.roomEdge, isE || isG ? 3 : K && know === 1 ? 2 : 1.3);
+    const cx = x + g.rs / 2, cy = y + g.rs / 2;
+    if (o.contents && r.content) {
+      const hidden = K && know === 0;
+      if (!hidden || o.inside) {
+        const parts = ROOM_KINDS[r.content.kind], rr = g.rs * 0.17;
+        ctx.globalAlpha = (K && know === 2 ? 0.3 : 1) * (hidden ? 0.75 : 1) * (o.curios && !r.content.list ? 0.25 : 1);
+        parts.forEach((p, i) => icon(ctx, pal, p, cx + (parts.length === 2 ? (i ? rr * 1.3 : -rr * 1.3) : 0), cy, rr, o.curios && r.content.list && i === 0 ? pal.kinds[CURIOS[M.S.q.region][r.content.list][r.content.entry].k] : null));
+        ctx.globalAlpha = 1;
+        if (o.codes && r.content.list && !small) T(ctx, curioCode(CURIOS[M.S.q.region][r.content.list], r.content.entry), cx, y + g.rs - 7, { size: 8.5, bold: true, color: pal.ink, align: "center" });
+      }
+    }
+    const fg = K && know !== 2 ? "#f1f2f4" : pal.ink;
+    if (o.order) T(ctx, String(r.i + 1), cx, cy, { size: small ? 10 : 12, bold: true, color: fg, align: "center" });
+    if (o.dist) T(ctx, String(M.dist[r.i]), cx, cy, { size: small ? 11 : 13, bold: true, color: isG ? pal.goal : isE ? pal.entrance : fg, align: "center" });
+    if (o.ends && !o.dist && g.rs > 18 && (isE || isG) && !(o.contents && r.content)) T(ctx, isE ? "in" : "far", cx, cy, { size: small ? 9 : 10.5, bold: true, color: isE ? pal.entrance : pal.goal, align: "center" });
+    if (o.tied && o.tied.includes(r.i) && !isG) ring(ctx, cx, cy, g.rs * 0.42, pal.goal, 1.5);
+    if (K && K.pos === r.i) { ctx.fillStyle = pal.party; ctx.beginPath(); ctx.arc(cx, cy, g.rs * 0.24, 0, 7); ctx.fill(); ring(ctx, cx, cy, g.rs * 0.24, "#1f2328", 1.5); }
+  }
+}
+// A row "label ......... value" of the panel; returns the next y.
+function row(ctx, pal, label, value, x, y, w, o) {
+  o = o || {};
+  T(ctx, label, x, y + 7, { size: 11, color: o.color || pal.ink, mono: o.mono, bold: o.bold, max: w - 60 });
+  if (value != null) T(ctx, String(value), x + w, y + 7, { size: 11, color: o.vcolor || o.color || pal.ink, align: "right", mono: o.mono, bold: true });
+  return y + (o.lh || 15);
+}
+const head = (ctx, pal, s, x, y) => { T(ctx, s.toUpperCase(), x, y + 6, { size: 9.5, bold: true, color: pal.muted }); return y + 16; };
+// A range from min to max on a scale, with the number drawn for this map.
+function rangeRow(ctx, pal, label, r, v, x, y, w, scale, indent) {
+  const bx = x + w * 0.47, bw = w * 0.53 - 62, px = n => bx + bw * n / scale;
+  T(ctx, label, x + (indent ? 10 : 0), y + 7, { size: 11, color: pal.ink, max: w * 0.47 - 6 - (indent ? 10 : 0) });
+  seg(ctx, bx, y + 7, bx + bw, y + 7, pal.line, 2);
+  ctx.fillStyle = pal.tileEdge; ctx.fillRect(px(r[0]) - 1.5, y + 3, px(r[1]) - px(r[0]) + 3, 8);
+  ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.arc(px(v), y + 7, 4, 0, 7); ctx.fill();
+  T(ctx, r[0] + "–" + r[1], x + w - 20, y + 7, { size: 10.5, color: pal.muted, align: "right" });
+  T(ctx, String(v), x + w, y + 7, { size: 11, bold: true, color: pal.ink, align: "right" });
+  return y + 15;
+}
+const pct = n => (n * 100).toFixed(n * 100 % 1 ? 1 : 0) + "%";
+const roll2 = n => (Math.floor(n * 1000) / 1000).toFixed(3);
+
+function drawBoard(ctx, pal, W, P, x, y, w) {
+  const rows = [{ q: GUIDE_QUEST, i: 0 }].concat(W.quests.map((q, i) => ({ q, i: i + 1 }))), h = w < 400 ? 40 : 44, chosen = clamp(P.quest, 0, W.quests.length);
+  y = head(ctx, pal, "Week " + P.week + ": " + plural(W.quests.length, "quest") + " on offer, and the guide's example", x, y);
+  for (const { q, i } of rows) {
+    const on = i === chosen;
+    ctx.fillStyle = on ? pal.card : pal.soft; ctx.beginPath(); ctx.roundRect(x, y, w, h - 6, 6); ctx.fill();
+    if (on) { ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 8, 5); ctx.stroke(); ctx.restore(); }
+    const my = y + (h - 6) / 2;
+    pill(ctx, String(i), x + 8, my, on ? pal.accent : pal.tileEdge, on ? pal.on : "#ffffff", "left", 11);
+    ctx.fillStyle = pal.regions[q.region]; ctx.fillRect(x + 36, my - 9, 6, 18);
+    T(ctx, REGIONS[q.region].name, x + 48, my, { size: 12.5, bold: true, color: pal.ink });
+    T(ctx, TYPES[q.type].name, x + 112, my, { size: 12, color: pal.ink });
+    for (let k = 0; k < 3; k++) { ctx.fillStyle = k <= q.len ? pal.ink : pal.line; ctx.fillRect(x + 176 + k * 9, my - 5, 6, 10); }
+    T(ctx, LENGTHS[q.len], x + 207, my, { size: 11.5, color: pal.muted });
+    if (q.official) pill(ctx, w < 400 ? "official data" : "Red Hook's settings", x + w - 8, my, pal.accent, pal.on, "right", 10);
+    else { pill(ctx, DIFFS[q.diff], x + w - 8, my, pal.diff[q.diff], themeName() === "dark" ? "#0d1117" : "#ffffff", "right", 10); if (P.inside && (q.fixed || q.was != null)) T(ctx, q.fixed ? "fixed" : "was " + DIFFS[q.was], x + w - 92, my, { size: 10, color: pal.muted, align: "right" }); }
+    y += h;
+  }
+  return y;
+}
+
+function drawPanel(ctx, pal, D, P, x, y, w) {
+  const { M, W, Q, K, Wk } = D, s = P.step, Sx = M.S, c = M.count, own = Sx.official ? "" : " (this page's numbers)";
+  const p = (text, o) => { y = para(ctx, text, x, y, w, Object.assign({ size: 11, color: pal.muted }, o)) + 5; };
+  const set = (name) => { const r = SETTING_ROWS.find(q => q[0] === name); y = row(ctx, pal, "." + name, r[1](Sx), x, y, w, { mono: true }); };
+  if (s === S.QUESTS) {
+    y = head(ctx, pal, "The tables behind week " + P.week + " (toy)", x, y);
+    y = row(ctx, pal, "Quests this week", W.n, x, y, w);
+    y = row(ctx, pal, "Regions open", W.open.length + " of 4", x, y, w);
+    y = row(ctx, pal, "Quest types open", W.types.length + " of 4", x, y, w);
+    y = row(ctx, pal, "Best hero's level", W.level, x, y, w);
+    y += 4; y = head(ctx, pal, "Weights for the difficulty", x, y);
+    const tw = W.dw.reduce((a, b) => a + b, 0);
+    DIFFS.forEach((d, i) => { y = row(ctx, pal, d, W.dw[i] + (P.inside ? " in " + tw : ""), x, y, w, { color: W.dw[i] ? pal.ink : pal.muted }); });
+    if (P.inside) { y += 4; y = head(ctx, pal, "Weights for the length", x, y); const tl = W.lw.reduce((a, b) => a + b, 0); LENGTHS.forEach((d, i) => { y = row(ctx, pal, d, W.lw[i] + " in " + tl, x, y, w, { color: W.lw[i] ? pal.ink : pal.muted }); }); }
+    y += 4;
+    p(P.week === 1 ? "Week 1 is fixed: one short quest in the Ruins (official data)." : W.forced >= 0 ? "No apprentice quest was drawn, so quest " + (W.forced + 1) + " was made one: the wiki's guarantee." : "At least one apprentice quest is on offer, as the wiki says there always is.");
+    p("The map is made for quest " + clamp(P.quest, 0, W.quests.length) + ": " + questLine(Q) + ".", { color: pal.ink });
+  } else if (s === S.SET) {
+    y = head(ctx, pal, Sx.official ? "Red Hook's block (official data)" : "This page's block, from the guide's", x, y);
+    for (const [name, value, use] of SETTING_ROWS) {
+      ctx.fillStyle = use === "no" ? pal.left : use === "lay" ? pal.accent : use === "cnt" ? pal.curio : pal.muted;
+      if (use === "no") ring(ctx, x + 4, y + 7, 3, pal.left, 1.3); else { ctx.beginPath(); ctx.arc(x + 4, y + 7, 3, 0, 7); ctx.fill(); }
+      T(ctx, "." + name, x + 12, y + 7, { size: 10.5, mono: true, color: use === "no" ? pal.muted : pal.ink });
+      T(ctx, String(value(Sx)), x + w, y + 7, { size: 10.5, mono: true, bold: true, color: use === "no" ? pal.muted : pal.ink, align: "right" });
+      y += 14;
+    }
+    y += 4;
+    p("Blue: the layout. Teal: the counts. Open: not explained in the guide, and not used here.");
+  } else if (s === S.ROOMS) {
+    y = head(ctx, pal, "Settings used" + own, x, y);
+    set("base_room_number"); set("gridsize");
+    y += 4; y = head(ctx, pal, "This map", x, y);
+    y = row(ctx, pal, "Cells of the grid", Sx.grid[0] * Sx.grid[1], x, y, w);
+    y = row(ctx, pal, "Rooms placed", M.rooms.length, x, y, w);
+    y = row(ctx, pal, "Cells left empty", Sx.grid[0] * Sx.grid[1] - M.rooms.length, x, y, w);
+    y += 4;
+    p("This page's own method: a random first cell, then a room next to any room already placed" + (Sx.skip ? ", sometimes one cell further" : "") + ".");
+    if (P.inside) p("The numbers are the order of placing. This is layout " + M.attempt + " of this seed: step 5 says why the earlier ones were thrown away.", { color: pal.ink });
+  } else if (s === S.CORR) {
+    y = head(ctx, pal, "Settings used" + own, x, y);
+    set("base_corridor_number"); set("spacing");
+    y = row(ctx, pal, ".connectivity", M.connectivity + (P.conn > 0 ? " (changed)" : ""), x, y, w, { mono: true });
+    y += 4; y = head(ctx, pal, "This map", x, y);
+    const loops = M.corridors.filter(q => q.loop).length;
+    y = row(ctx, pal, "Corridors of the tree", M.corridors.length - loops, x, y, w);
+    y = row(ctx, pal, "Corridors added after it", loops, x, y, w, { vcolor: pal.loop });
+    y = row(ctx, pal, "Possible corridors left out", M.left.length, x, y, w);
+    y = row(ctx, pal, "Corridor tiles in all", M.tileCount, x, y, w);
+    y += 4;
+    p("A tree needs one corridor fewer than there are rooms. Each corridor after that closes a loop, a second way round.");
+    if (P.inside) { const why = {}; for (const q of M.left) why[q.why] = (why[q.why] || 0) + 1; p("Dashed: left out. " + (Object.keys(why).map(k => why[k] + " because " + k).join("; ") || "None was left out") + ".", { color: pal.ink }); }
+  } else if (s === S.GOAL) {
+    y = head(ctx, pal, "Settings used" + own, x, y);
+    set("min_final_distance");
+    y += 4; y = head(ctx, pal, "This map", x, y);
+    y = row(ctx, pal, "Farthest room, in rooms", M.far, x, y, w, { vcolor: M.met ? pal.ok : pal.warn });
+    y = row(ctx, pal, "Rooms that far away", M.tied.length, x, y, w);
+    if (M.tied.length > 1) y = row(ctx, pal, "Lowest of them", M.lowest.length, x, y, w);
+    y += 4;
+    p(M.tied.length === 1 ? "One room is farthest, so no tie-break is needed." : M.lowest.length === 1 ? "A tie: the room lowest on the map wins." : "A tie, and " + M.lowest.length + " rooms share the lowest row: the one farthest right wins.");
+    p(M.met ? "The minimum is met" + (M.attempt > 1 ? ", at layout " + M.attempt + "." : " at the first layout.") : "No layout in 40 reached the minimum; the best one is kept.", { color: pal.ink });
+    if (P.inside) {
+      y = head(ctx, pal, "Layouts tried (farthest room)", x, y);
+      let tx = x;
+      M.tries.slice(0, 40).forEach((t) => { const wd = pill(ctx, String(t.far), tx, y + 8, t.ok ? pal.ok : pal.soft, t.ok ? "#ffffff" : pal.muted, "left", 10); tx += wd + 3; if (tx > x + w - 22) { tx = x; y += 19; } });
+      y += 22;
+    }
+  } else if (s === S.COUNTS) {
+    const scale = Math.max(Sx.hCurio[1], Sx.totalRoomBattles[1], 6);
+    y = head(ctx, pal, "In corridors: the range and the draw", x, y);
+    y = rangeRow(ctx, pal, "Battles", Sx.hBattle, c.hBattle, x, y, w, scale);
+    y = rangeRow(ctx, pal, "Traps", Sx.hTrap, c.hTrap, x, y, w, scale);
+    y = rangeRow(ctx, pal, "Obstacles", Sx.hObstacle, c.hObstacle, x, y, w, scale);
+    y = rangeRow(ctx, pal, "Curios", Sx.hCurio, c.hCurio, x, y, w, scale);
+    y = rangeRow(ctx, pal, "Hunger checks", Sx.hHunger, c.hHunger, x, y, w, scale);
+    y += 4; y = head(ctx, pal, "In rooms", x, y);
+    y = rangeRow(ctx, pal, "Room battles in all", Sx.totalRoomBattles, c.totalRoomBattles, x, y, w, scale);
+    y = rangeRow(ctx, pal, "only a battle", Sx.roomBattle, c.roomBattle, x, y, w, scale, true);
+    y = rangeRow(ctx, pal, "with a curio", Sx.roomGuardedCurio, c.roomGuardedCurio, x, y, w, scale, true);
+    y = rangeRow(ctx, pal, "with treasure", Sx.roomGuardedTreasure, c.roomGuardedTreasure, x, y, w, scale, true);
+    y = rangeRow(ctx, pal, "Curio alone", Sx.roomCurio, c.roomCurio, x, y, w, scale);
+    y = rangeRow(ctx, pal, "Treasure alone", Sx.roomTreasure, c.roomTreasure, x, y, w, scale);
+    y = rangeRow(ctx, pal, "Secret rooms", Sx.secret, c.secret, x, y, w, scale);
+    if (Sx.quest) y = row(ctx, pal, "Quest objects (invented)", Sx.quest, x, y, w);
+    y += 4;
+    if (P.inside) p("The three kinds of room battle were drawn " + plural(M.redraws + 1, "time") + " before they added up to " + c.totalRoomBattles + "." + (Sx.official ? "" : " The ranges are this page's own, scaled from the guide's."), { color: pal.ink });
+    else p(Sx.official ? "Grey: the guide's range. Blue: the draw." : "Grey: this page's range. Blue: the draw.");
+  } else if (s === S.PLACE) {
+    y = head(ctx, pal, "Rooms", x, y);
+    y = row(ctx, pal, "Rooms besides the entrance", M.rooms.length - 1, x, y, w);
+    y = row(ctx, pal, "Rooms that do", M.placed.rooms, x, y, w);
+    y = row(ctx, pal, "Entrance", "always empty", x, y, w);
+    y += 4; y = head(ctx, pal, "Corridor tiles", x, y);
+    y = row(ctx, pal, "Tiles", M.tileCount, x, y, w);
+    y = row(ctx, pal, "Tiles that hold something", M.placed.tiles, x, y, w);
+    for (const [k, name] of [["hCurio", "curios"], ["hBattle", "battles"], ["hTrap", "traps"], ["hObstacle", "obstacles"], ["hHunger", "hunger checks"]]) {
+      icon(ctx, pal, { hCurio: "curio", hBattle: "battle", hTrap: "trap", hObstacle: "obstacle", hHunger: "hunger" }[k], x + 6, y + 7, 4);
+      T(ctx, name, x + 18, y + 7, { size: 11, color: pal.ink }); T(ctx, String(c[k]), x + w, y + 7, { size: 11, bold: true, color: pal.ink, align: "right" }); y += 15;
+    }
+    icon(ctx, pal, "secret", x + 6, y + 7, 4); T(ctx, "secret room", x + 18, y + 7, { size: 11, color: pal.ink }); T(ctx, M.secret ? "1" : "0", x + w, y + 7, { size: 11, bold: true, color: pal.ink, align: "right" }); y += 19;
+    if (M.placed.short) p(plural(M.placed.short, "thing") + " found no free place and " + (M.placed.short === 1 ? "was" : "were") + " left out.", { color: pal.warn });
+    p(P.inside ? "The rooms and the tiles were each shuffled once, and the things dealt onto them in turn: quest objects and guarded rooms first, curios before battles in the corridors. That order is this page's own." : "The player never sees the hunger tiles (the open rings) on the game's map.");
+  } else if (s === S.CURIO) {
+    const lists = CURIOS[Sx.q.region];
+    for (const [which, title] of [["hall", "Corridor list"], ["room", "Curio room list"], ["treasure", "Treasure room list"]]) {
+      const list = lists[which], total = list.reduce((a, e) => a + e.w, 0), draws = M.draws[which], bw = w * 0.34;
+      y = head(ctx, pal, title + " · " + REGIONS[Sx.q.region].name + " · " + plural(draws.length, "draw"), x, y);
+      list.forEach((e, i) => {
+        const n = draws.filter(d => d.i === i).length, lh = which === "hall" ? 12.5 : 13;
+        ctx.fillStyle = pal.kinds[e.k]; ctx.fillRect(x, y + 2, bw * e.w / 10, lh - 4);
+        T(ctx, curioName(list, i), x + bw + 6, y + lh / 2, { size: 10, color: pal.ink });
+        T(ctx, pct(e.w / total), x + w - 34, y + lh / 2, { size: 10, color: pal.muted, align: "right" });
+        T(ctx, n ? "×" + n : "", x + w, y + lh / 2, { size: 10.5, bold: true, color: pal.ink, align: "right" });
+        y += lh;
+      });
+      y += 5;
+    }
+    if (P.inside) { const d = M.draws.hall[0]; if (d) p("A draw is one number below the list's total: the first corridor curio rolled " + d.roll + " of " + d.total + " and got " + curioName(lists.hall, d.i) + ".", { color: pal.ink }); }
+  } else if (s === S.WALK) {
+    const k = movesShown(Wk, P), L = LIGHTS[P.light];
+    y = head(ctx, pal, "The party (toy model)", x, y);
+    y = row(ctx, pal, "Moves", k + " of " + Wk.moves.length, x, y, w);
+    y = row(ctx, pal, "Rooms entered", K.entered + " of " + M.rooms.length, x, y, w);
+    y = row(ctx, pal, TYPES[Sx.q.type].name + " needs", Wk.target + " rooms", x, y, w);
+    y = row(ctx, pal, "Chance to scout, torch " + L.name, pct(L.scout), x, y, w);
+    y += 4; y = head(ctx, pal, "New rooms entered: the scouting roll", x, y);
+    const list = K.scouts.slice(-(P.inside ? 9 : 7));
+    if (!list.length) p("No move yet: the party stands in the entrance.");
+    for (const { mv } of list) {
+      const sc = mv.scout;
+      T(ctx, "Room " + (mv.to + 1), x, y + 7, { size: 11, color: pal.ink });
+      if (P.inside) T(ctx, roll2(sc.roll) + (sc.ok ? " < " : " ≥ ") + L.scout.toFixed(2), x + 58, y + 7, { size: 10.5, mono: true, color: pal.muted });
+      T(ctx, sc.ok ? (sc.crit ? "critical scout" : "scout") : "nothing", x + w, y + 7, { size: 11, bold: sc.ok, color: sc.ok ? (sc.crit ? pal.goal : pal.ok) : pal.muted, align: "right" });
+      y += 15;
+    }
+    y += 4;
+    const ns = K.scouts.filter(q => q.mv.scout.ok).length;
+    p(ns + " of " + plural(K.scouts.length, "roll") + " scouted" + (M.secret ? (K.secret ? "; a critical scout found the secret room." : "; the secret room is still hidden.") : "; this map has no secret room."));
+  } else {
+    const k = movesShown(Wk, P), L = LIGHTS[P.light];
+    y = head(ctx, pal, "Chances on walking back, torch " + L.name, x, y);
+    BACK_KINDS.forEach((kind, i) => { icon(ctx, pal, kind, x + 6, y + 7, 4); T(ctx, "new " + (kind === "hunger" ? "hunger check" : kind), x + 18, y + 7, { size: 11, color: pal.ink }); T(ctx, pct(L.back[i]), x + w, y + 7, { size: 11, bold: true, color: pal.ink, align: "right" }); y += 15; });
+    y += 4; y = head(ctx, pal, "Corridors entered again: " + K.backs.length + " in " + plural(k, "move"), x, y);
+    const list = K.backs.slice(-(P.inside ? 6 : 8));
+    if (!list.length) p("None so far: every corridor was new.");
+    for (const { m, mv } of list) {
+      const got = mv.back.filter(b => b.ok).map(b => b.kind);
+      T(ctx, "Move " + (m + 1) + ", " + (mv.from + 1) + "→" + (mv.to + 1), x, y + 7, { size: 11, color: pal.ink });
+      T(ctx, got.length ? "new " + got.join(", ") : "nothing", x + w, y + 7, { size: 11, bold: got.length > 0, color: got.length ? pal.loop : pal.muted, align: "right" });
+      y += 15;
+      if (P.inside) { T(ctx, mv.back.map(b => roll2(b.roll) + (b.ok ? " ✓" : " ✗")).join("   "), x + 10, y + 6, { size: 10, mono: true, color: pal.muted }); y += 13; }
+    }
+    y += 4;
+    const exp = K.backs.length * (L.back[0] + L.back[1] + L.back[2]);
+    p(plural(K.grown.length, "new thing") + " so far, where the chances would give " + exp.toFixed(1) + " on average.", { color: pal.ink });
+  }
+  return y;
+}
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step;
+  const W = genQuests(P.seed, P.week), Q = questOf(P), Sx = settingsFor(Q), M = genMap(P.seed, Sx, P.conn), Wk = genWalk(M, P.light), K = walkState(M, Wk, movesShown(Wk, P));
+  const D = { M, W, Q, K, Wk };
+  const pad = narrow ? 6 : 10, mainW = narrow ? width - 2 * pad : 440, panelX = narrow ? pad : 468, panelW = narrow ? width - 2 * pad : 222;
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const status = ["week " + P.week, Sx.official ? "official data" : "this page's numbers", plural(M.rooms.length, "room"), plural(M.corridors.length, "corridor"), "farthest: " + M.far + " rooms",
+      "counts drawn", "the finished map", "curios drawn", "move " + movesShown(Wk, P) + " of " + Wk.moves.length, plural(K.backs.length, "corridor") + " entered again"][s];
+    T(ctx, questLine(Q) + " · seed “" + P.seed + "”", pad, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.66 });
+    T(ctx, status, width - pad, 13, { size: 12, color: pal.muted, align: "right", max: width * 0.3 });
+    let bottom;
+    if (s === S.QUESTS) bottom = drawBoard(ctx, pal, W, P, pad, 30, mainW);
+    else {
+      const box = { x: pad + 8, y: 40, w: mainW - 16, h: narrow ? 262 : 388 }, g = geometry(Sx, box);
+      const opts = { cells: s <= S.CORR, rooms: s >= S.ROOMS, corridors: s >= S.CORR, inside: P.inside };
+      if (s === S.ROOMS) opts.order = P.inside;
+      if (s === S.CORR) { opts.loops = true; opts.left = P.inside; }
+      if (s === S.GOAL) { opts.dist = true; opts.ends = true; if (P.inside) { opts.tied = M.tied; opts.path = new Set(M.path.slice(1).map((r, i) => M.rooms[r].links.find(c => c && (c.a === M.path[i] || c.b === M.path[i])).i)); } }
+      if (s >= S.COUNTS) opts.ends = true;
+      if (s >= S.PLACE) { opts.contents = true; opts.hunger = true; }
+      if (s === S.CURIO) { opts.curios = true; opts.codes = P.inside; }
+      if (s >= S.WALK) { opts.known = K; opts.grown = K.grown; opts.back = s === S.BACK; }
+      drawMap(ctx, pal, M, g, opts);
+      if (s === S.SET) {
+        T(ctx, Sx.grid[0] + " × " + Sx.grid[1] + " cells, " + Sx.spacing + " corridor tiles between two rooms", box.x + box.w / 2, g.top - 12 > 30 ? g.top - 12 : 32, { size: 11.5, color: pal.muted, align: "center" });
+        const [x0, y0] = g.cell(0, 0), [x1] = g.cell(1, 0);
+        for (let i = 0; i < Sx.spacing; i++) { const slot = (x1 - x0 - g.rs) / Sx.spacing, sz = Math.min(slot * 0.84, g.t * 0.9); frame(ctx, x0 + g.rs + slot * (i + 0.5) - sz / 2 + 0.5, y0 + g.rs / 2 - sz / 2 + 0.5, sz - 1, sz - 1, pal.tileEdge, 1); }
+      }
+      if (s >= S.ROOMS) T(ctx, narrow ? "The layout method is this page's own, not the game's." : "The layout method is this page's own: Red Hook never published the game's.", box.x + box.w / 2, narrow ? box.y + box.h + 14 : 438, { size: 10.5, color: pal.muted, align: "center", max: box.w + 12 });
+      bottom = box.y + box.h + (s >= S.ROOMS ? 26 : 12);
+    }
+    if (!narrow) { seg(ctx, 456.5, 28, 456.5, 442, pal.line, 1); return Math.max(bottom, drawPanel(ctx, pal, D, P, panelX, 32, panelW)); }
+    seg(ctx, pad, bottom + 0.5, width - pad, bottom + 0.5, pal.line, 1);
+    return drawPanel(ctx, pal, D, P, panelX, bottom + 10, panelW) + 6;
+  };
+  canvas.width = width; canvas.height = narrow ? 1100 : 450;
+  const height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 260, 1100)); run(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: one finished map.
+function drawMini(canvas, P) {
+  const pal = palette(), Q = questOf(P), M = genMap(P.seed, settingsFor(Q), P.conn);
+  canvas.width = 210; canvas.height = 150;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 210, 150);
+  drawMap(ctx, pal, M, geometry(M.S, { x: 8, y: 8, w: 194, h: 116 }), { rooms: true, corridors: true, ends: true, contents: true });
+  T(ctx, REGIONS[Q.region].name + " · " + LENGTHS[Q.len] + " · " + plural(M.rooms.length, "room") + " · farthest " + M.far, 105, 138, { size: 10.5, color: pal.ink, align: "center", max: 200 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, { M, W, Q, K, Wk } = D, Sx = M.S;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Box = (fill, text, edge, dash, width) => lg.append(legendItem((ctx, pal) => { if (fill) { ctx.fillStyle = pal[fill]; ctx.fillRect(2, 2, 14, 14); } if (edge) frame(ctx, 2.5, 2.5, 13, 13, pal[edge], width || 1.5, dash); }, text));
+  const Icon = (kind, text, colour) => lg.append(legendItem((ctx, pal) => icon(ctx, pal, kind, 9, 9, 5, colour ? colour(pal) : null), text));
+  const Line = (key, text, dash) => lg.append(legendItem((ctx, pal) => seg(ctx, 1, 9, 17, 9, pal[key], 3, dash), text));
+  if (s === S.QUESTS) {
+    REGIONS.forEach((r, i) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.regions[i]; ctx.fillRect(6, 1, 6, 16); }, r.name)));
+    DIFFS.forEach((d, i) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.diff[i]; ctx.beginPath(); ctx.roundRect(1, 5, 16, 8, 4); ctx.fill(); }, d[0].toUpperCase() + d.slice(1))));
+    Box(null, "The quest chosen", "accent", null, 2);
+  } else {
+    if (s <= S.CORR) Box(null, "A cell of the grid", "cell", [3, 3]);
+    if (s === S.SET) Box(null, "A corridor tile", "tileEdge");
+    if (s >= S.ROOMS && s < S.WALK) Box("room", "Room", "roomEdge");
+    if (s >= S.CORR && s < S.WALK) Box("tile", "Corridor tile");
+    if (s === S.CORR) { Box("loop", "Corridor that closes a loop"); if (P.inside) Line("left", "Left out", [4, 3]); }
+    if (s >= S.GOAL) { Box("room", "Entrance", "entrance", null, 3); Box("room", s === S.GOAL ? "Farthest room" : "Farthest room (a boss's)", "goal", null, 3); }
+    if (s === S.GOAL && P.inside) { Line("goal", "Shortest way there"); lg.append(legendItem((ctx, pal) => ring(ctx, 9, 9, 6, pal.goal, 1.5), "As far away (tied)")); }
+    if (s >= S.PLACE && s !== S.CURIO) {
+      Icon("battle", "Battle"); Icon("curio", "Curio"); Icon("treasure", "Treasure"); Icon("trap", "Trap"); Icon("obstacle", "Obstacle");
+      if (s < S.WALK || P.inside) Icon("hunger", "Hunger check"); if (M.secret) Icon("secret", "Secret room"); if (Sx.quest) Icon("quest", "Quest object");
+    }
+    if (s === S.CURIO) { Icon("curio", "Curio in several regions", pal => pal.kinds.c); Icon("curio", "Curio of this region", pal => pal.kinds.r); Icon("curio", "The rare curio", pal => pal.kinds.x); }
+    if (s >= S.WALK) {
+      Box("visited", "Entered", "roomEdge"); Box("fogRoom", "Scouted", "scout", null, 2); Box("fog", "Unknown");
+      lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.party; ctx.beginPath(); ctx.arc(9, 9, 6, 0, 7); ctx.fill(); ring(ctx, 9, 9, 6, "#1f2328", 1.5); }, "The party"));
+      if (s === S.BACK) Line("loop", "Corridor entered again");
+      lg.append(legendItem((ctx, pal) => { icon(ctx, pal, "battle", 9, 9, 3); ring(ctx, 9, 9, 7, pal.loop, 2); }, "Grown on walking back"));
+    }
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This expedition"));
+  p("Seed “" + P.seed + "”, week " + P.week + ", quest " + clamp(P.quest, 0, W.quests.length) + ": " + questLine(Q) + ". " + (Sx.official ? "The settings are the block printed in Red Hook's guide." : "The settings are this page's own, scaled from the guide's block."));
+  p(plural(M.rooms.length, "room") + " on a grid of " + Sx.grid[0] + " × " + Sx.grid[1] + ", " + plural(M.corridors.length, "corridor") + " with " + M.tileCount + " tiles. The farthest room is " + M.far + " rooms from the entrance" + (M.met ? "" : ", less than the settings ask for") + ".");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.QUESTS) p("Each quest draws a region and a type from those open this week, evenly, then a length and a difficulty by the weights shown. A quest marked “was” had its difficulty changed by the guarantee. All of these numbers are a toy model.");
+  else if (s === S.SET) p("The dots sort the settings by what this page does with them. The guide's text explains every line except goal_room_number and the three nudge settings.");
+  else if (s === S.ROOMS) p("Rooms are numbered in the order they were placed. The layout shown is the one that passed the check of step 5, number " + M.attempt + " for this seed.");
+  else if (s === S.CORR) p("Every dashed line is a pair of neighbouring rooms without a corridor. Each was rolled against the connectivity of " + M.connectivity + " unless the base number of corridors had been reached already.");
+  else if (s === S.GOAL) p("The numbers are rooms passed from the entrance, found by a breadth-first search. The thick line is one shortest way; rings mark the other rooms that are just as far. The pills in the picture list every layout tried and how far its farthest room was.");
+  else if (s === S.COUNTS) p("Every count is one whole number drawn evenly between its minimum and maximum. Only the three kinds of room battle depend on each other, through their total.");
+  else if (s === S.PLACE) p("Things were dealt onto a shuffled list of rooms and a shuffled list of tiles. The game's own rules for where things go are not published.");
+  else if (s === S.CURIO) p("The letters on the map name the list entry: S for a curio shared by several regions, L for a local one, ! for the rare one. Things that are not curios are faded.");
+  else if (s === S.WALK) p("Faded shapes are what the party doesn't know yet, and the open rings are hunger checks, which the game never shows. The panel lists the roll made in each new room.");
+  else p("Each corridor entered again makes three rolls, in the order battle, hunger, trap; the panel shows them. A ringed shape is something that grew back.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce maps)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.week = Math.round(numq("week", 1, 12));
+  state.quest = Math.round(numq("quest", 0, 6));
+  state.conn = Math.round(numq("conn", 0, 10));
+  state.moves = Math.round(numq("moves", 0, 150));
+  state.light = Math.round(numq("light", 0, 2));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, week: state.week, quest: state.quest, conn: state.conn, moves: state.moves, light: state.light, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Each has a region, a type, a length and a difficulty; quest 0 is the guide's example.",
+  "Some twenty numbers for each combination of length, quest type and region.",
+  "The base number of rooms, placed on the cells of a small grid.",
+  "A tree joins every room; the connectivity decides on the corridors after that.",
+  "The boss room of a boss quest: a tie goes to the lowest room, then the rightmost.",
+  "One number is drawn from each range for this map.",
+  "Each thing gets a room or a corridor tile of its own; the entrance stays empty.",
+  "Corridors, curio rooms and treasure rooms each draw from their own list.",
+  "A new room has a 25% base chance to scout its neighbours; half of the scouts reach further.",
+  "A corridor entered again rolls for a new battle, hunger check and trap.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["week", "quest"], ["quest", "inside"], ["seed", "inside"], ["conn", "inside"], ["inside", "seed"], ["seed", "inside"], ["inside", "seed"], ["inside", "seed"], ["moves", "inside"], ["moves", "light"]];
+const CREDIT = ["Red Hook, Modding Guide", "and the Darkest Dungeon Wiki"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const { M, W, Q, K, Wk } = D, Sx = M.S, s = state.step, [, title, text] = STEPS[s], k = movesShown(Wk, state), qi = clamp(state.quest, 0, W.quests.length);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const map = "A map of " + plural(M.rooms.length, "room") + " on a grid of " + Sx.grid[0] + " by " + Sx.grid[1];
+  const what = [
+    "A board of " + plural(W.quests.length, "quest") + " for week " + state.week + " and the guide's example, each with a region, a type, a length and a difficulty; quest " + qi + " is chosen",
+    "An empty grid of " + Sx.grid[0] + " by " + Sx.grid[1] + " cells, and the list of the map settings for " + questLine(Q),
+    map + ", without corridors",
+    map + " joined by " + plural(M.corridors.length, "corridor") + ", " + M.corridors.filter(c => c.loop).length + " of which close a loop",
+    map + " with the distance of every room from the entrance; the farthest is " + M.far + " rooms away",
+    map + ", and a chart of the minimum, the maximum and the number drawn for each kind of content",
+    map + " with " + M.placed.tiles + " things on its " + M.tileCount + " corridor tiles and " + M.placed.rooms + " rooms with content" + (M.secret ? ", and a secret room" : ""),
+    map + " with its curios coloured by kind, and the three weighted lists they were drawn from",
+    map + " after " + plural(k, "move") + " of the party: " + K.entered + " rooms entered, the rest scouted or unknown",
+    map + " after " + plural(k, "move") + " of the party: " + plural(K.backs.length, "corridor") + " entered again and " + plural(K.grown.length, "new thing") + " grown back",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(q => q >= state.lo && q <= state.hi);
+  $("weekLabel").hidden = state.embed && !any(S.QUESTS);
+  $("connLabel").hidden = state.embed && !any(S.CORR);
+  $("movesLabel").hidden = state.embed && !any(S.WALK, S.BACK);
+  $("lightLabel").hidden = state.embed && !any(S.WALK, S.BACK);
+  $("seed").value = state.seed;
+  $("week").value = state.week; $("weekOut").textContent = state.week + " of 12";
+  $("quest").max = W.quests.length; $("quest").value = qi; $("questOut").textContent = qi === 0 ? "0, the guide's" : qi + " of " + W.quests.length;
+  $("conn").value = state.conn; $("connOut").textContent = state.conn > 0 ? (state.conn / 10).toFixed(1) : "as set, " + Sx.connectivity;
+  $("moves").max = Wk.moves.length; $("moves").value = k; $("movesOut").textContent = k + " of " + Wk.moves.length;
+  $("light").value = state.light; $("lightOut").textContent = LIGHTS[state.light].name + " (" + LIGHTS[state.light].note + ")";
+  $("inside").checked = state.inside;
+  $("moves").disabled = s < S.WALK; $("light").disabled = s < S.WALK;
+  $("budget").textContent = plural(M.rooms.length, "room") + " · " + plural(M.corridors.length, "corridor") + " · " + M.tileCount + " tiles · layout " + M.attempt + " of at most 40 · " + (Sx.official ? "official settings" : "this page's settings");
+  $("summary").textContent = "generated in " + (M.ms < 10 ? M.ms.toFixed(1) : Math.round(M.ms)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["week", "quest", "conn", "moves", "light"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
