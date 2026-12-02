@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chambers with rewards on the doors: how Hades builds a run, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #roomLabel, .ckey #pickLabel, .ckey #runsLabel { min-width: 230px; }
+  .ckey label output { min-width: 3.2em; }
+  /* All 12 steps in one frame: numbers only, and arrows without words, so the row stays on one line. */
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Chambers with rewards on the doors: how Hades builds a run, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Hades (Supergiant Games, 2020) generates runs, not places. Every chamber is drawn by hand for one region; a run puts chambers in an order,
+    shows the reward of each next chamber on its door, and lets the player choose the route. The method here follows a
+    <a href="https://threadreaderapp.com/thread/1311777010239193088">thread by Ed Gorinstein</a>, a designer of the game, and the Hades Wiki's pages on
+    <a href="https://hades.fandom.com/wiki/Chambers_and_Encounters">chambers</a> and <a href="https://hades.fandom.com/wiki/Chamber_Reward">chamber rewards</a>.
+    <strong>The chambers, gods, rewards, characters and story events on this page are the page's own</strong>, drawn with plain shapes, and
+    <strong>the player is a toy</strong> that picks doors by a simple rule and never dies. The chamber numbers, the targets and the spacing rules are the wiki's;
+    every chance the sources don't give is this page's own and is listed below. Click through the steps, change the seed, and change how the toy player picks.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A run of chambers with rewards on the doors"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this run</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="roomLabel"><span class="lx">Which chamber of the run to look at, 1 to 37</span><span class="ls">Chamber</span> <output id="roomOut"></output>
+      <input type="range" id="room" min="1" max="37" step="1">
+    </label>
+    <label id="pickLabel"><span class="lx">How the toy player picks a door: rewards for this run, rewards to keep, the leftmost door, or at random</span><span class="ls">Player picks</span> <output id="pickOut"></output>
+      <input type="range" id="pick" min="0" max="3" step="1">
+    </label>
+    <label id="runsLabel"><span class="lx">Escape attempts before this one: some chambers and extras need a few (Survival and Wells 1, Trials 3, Chaos gates 6)</span><span class="ls">Earlier attempts</span> <output id="runsOut"></output>
+      <input type="range" id="runs" min="0" max="12" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the rolls, the weights, the spawn points, the reasons a rule said no)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why the reward is on the door.</strong> The generator could pick the next chamber by itself. Instead it rolls two or three futures, shows what each one pays, and lets the player decide,
+    so the randomness becomes a choice the player makes knowingly. Behind the doors, the draws are held on a short lead: a chance that pushes the share of rewards back towards a target,
+    limits on the strongest rewards, and minimum distances between the rare extras. The repository's
+    <a href="../specific/dungeons/#key-rules">dungeon guidelines</a> have the rules on choices shown in advance and on hand-made rooms, and its page on
+    <a href="../general/randomness/#shares">randomness</a> the rules on shares kept near a target.
+  </div>
+
+  <h2 data-full-only>The same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve runs with the same toy player and the same number of earlier attempts. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://threadreaderapp.com/thread/1311777010239193088" target="_blank" rel="noopener">Gorinstein's thread and the Hades Wiki</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="hades-chambers.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://threadreaderapp.com/thread/1311777010239193088">Ed Gorinstein's thread on the level design of Hades</a> (Supergiant Games, 1 October 2020, developer's own words)
+      for the kit a chamber is built from, spawn points sorted by the kind of foe, each region's principles, small chambers early in a region and larger ones later,
+      the chamber flipped to match the exit, exits and rewards that depend on the layout (one or two exits in Tartarus, mostly two or three in Asphodel), the wings of Styx, and the small points of discovery;
+      the Hades Wiki (community wiki, final version of the game):
+      <a href="https://hades.fandom.com/wiki/Chambers_and_Encounters">Chambers and Encounters</a> for the bosses at chambers 14, 24 and 36, the laurels and the skull on the doors,
+      the shop and the free chamber before a boss, the opening chambers of Asphodel and Elysium, fountains, stairways, characters' chambers and Survival;
+      <a href="https://hades.fandom.com/wiki/Chamber_Reward">Chamber Reward</a> for the chance of a reward to keep, its targets of 0.45, 0.4 and 0.33, the factor of 10, and the fixed rewards of the first, mini-boss and boss chambers;
+      <a href="https://hades.fandom.com/wiki/Daedalus_Hammer">Daedalus Hammer</a> for the limit of two per run and one before Elysium;
+      <a href="https://hades.fandom.com/wiki/Trial_of_the_Gods">Trial of the Gods</a> for its seven conditions;
+      <a href="https://hades.fandom.com/wiki/Chaos_Gate">Chaos Gate</a>, <a href="https://hades.fandom.com/wiki/Well_of_Charon">Well of Charon</a> and
+      <a href="https://hades.fandom.com/wiki/Infernal_Trove">Infernal Trove</a> for their spacing rules;
+      <a href="https://hades.fandom.com/wiki/Tartarus">Tartarus</a> for at most one mini-boss per region, <a href="https://hades.fandom.com/wiki/Saving_your_Progress">Saving your Progress</a> for doors rolled only once a chamber is cleared, <a href="https://hades.fandom.com/wiki/Charon">Charon</a> for where the shops come and the “4 gods of the run”,
+      and <a href="https://hades.fandom.com/wiki/Temple_of_Styx">Temple of Styx</a> for the hub, the five wings, their rewards and the storage room;
+      the official patch notes of <a href="https://www.supergiantgames.com/blog/hades-welcome-to-hell-update-patch-notes/">December 2019</a> for Chaos chambers with several exits that show their rewards,
+      and of <a href="https://www.supergiantgames.com/blog/hades-the-nighty-night-update-patch-notes/">March 2020</a> for Asphodel's larger chambers coming only later in the region;
+      and for the story, <a href="https://www.rockpapershotgun.com/how-hades-plays-with-greek-myths">Rock Paper Shotgun's interview with Greg Kasavin</a> (2020, developer's words)
+      and the official patch notes, <a href="https://www.supergiantgames.com/blog/hades-updates/">Hades: Latest Updates</a>, which tune the “requirements and priority” of story events.
+      The repository's page <a href="../examples/hades/">Hades</a> describes the whole game's generation, with its sources and the evidence for each step.
+      Nothing is copied from the game: this is a new implementation, and every chamber, name and shape is this page's own. No game code was read.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the chambers are this page's own.</strong> The game has a large library of hand-painted chambers for each region; this page has six small grids for each of three regions and four shared ones for bosses and calm chambers.
+      The weights that favour small chambers early and large ones late, and the shuffled order within a size, are this page's own: Gorinstein only says that small chambers tend to come early.
+      The game's view is at an angle and its exits lead up and to the left or right; here a chamber is seen from above, a door in its left half leads left, and flipping is a mirror from left to right.
+      <strong>Names.</strong> The eight gods and the messenger, the rewards (shards, sigils, ore and honey to keep; boons, max health, coins, weapon upgrades and boon levels for the run), the peddler, the three characters and the story events are invented;
+      they stand for the game's kinds of reward, such as the weapon upgrade for the Daedalus Hammer.
+      <strong>Chances.</strong> The sources give rules and limits but few chances. This page's own: the kinds of reward within a category (a boon half of the time), a weapon upgrade more likely on the two doors that open Elysium
+      (the wiki says “much higher”), 30% for a mini-boss door inside a window of each region, 15% for a shop in the middle of a region, 12% for a character's chamber, 8% for a fountain, 12% for a harder encounter,
+      15% for Survival, and 30, 22 and 15% for a Chaos gate by region (the wiki says only that gates grow rarer), 25% for a Well and 20% for a Trove, and the windows of each region in which a mini-boss or a shop may come.
+      Also this page's own: at most one special door among a chamber's doors, and no two doors with the same reward.
+      <strong>The share of rewards to keep.</strong> The formula and its numbers are the wiki's, which calls it simplified and notes one observation that doesn't fit it. This page rolls each door on its own with the same chance,
+      and takes the share among the chambers that gave a reward of either kind, so shops, stairways, openings, bosses and characters' chambers don't count; the sources don't say either. The boss's reward is taken as a bounty, which doesn't count as a reward to keep.
+      The wiki's pages differ on mini-bosses: Chamber Reward says the reward is always a boon, as here, and the Tartarus page that it may be a reward to keep.
+      Its Trial page calls chamber 12 the boss chamber of Tartarus, where Chambers and Encounters says 14, as here.
+      <strong>Limits.</strong> A weapon upgrade is offered at most twice in a run, once before Elysium, and one that is refused doesn't return; the wiki says it “is not guaranteed” to return.
+      <strong>The player is a toy</strong>: it picks a door by one rule, enters every Chaos gate it finds, buys nothing in shops, never dies and always finds the way out. There are no foes, no health and no boons' effects.
+      <strong>Left out:</strong> the boons themselves and their rarity, keepsakes, the Mirror of Night, rerolled rewards, the Pact of Punishment and the gates to Erebus, Pools of Purging, fishing points, the second helper who joins an encounter,
+      and which foes fight in a chamber (the spawn points are drawn, by kind, but nothing spawns).
+      <strong>Styx.</strong> The lengths of the wings and the number of harder wings are this page's own within what the sources say; the toy player enters wings until it finds the sack.
+      <strong>The story</strong> is a toy library of eleven events. The sources say that events have requirements, priorities and weights; taking the highest priority first and then drawing by weight is this page's reading,
+      and which one-off events were “played before” is drawn from the seed and the number of earlier attempts.
+      <strong>Randomness.</strong> None of the sources describes the game's random numbers. This page uses a small generator of its own with a separate stream for each chamber, so the doors of a chamber don't depend on how much was rolled before.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact run.
+      See also the sibling demos, <a href="spire-map.html">An act's map from six walks</a>, <a href="wildermyth-casting.html">Stories cast from the heroes</a>
+      and <a href="dead-cells-rooms.html">Rooms that fit a hand-made graph</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32: a separate stream for each name
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    float: () => next() / 4294967296,                      // 0 up to 1
+    below: n => (n <= 1 ? 0 : next() % n),                 // 0 to n - 1
+    chance: p => R.float() < p,
+    pick: list => list[R.below(list.length)],
+    weighted: list => {                                    // [[item, weight], ...]
+      let total = 0; for (const [, w] of list) total += w;
+      let r = R.float() * total;
+      for (const [item, w] of list) { r -= w; if (w > 0 && r < 0) return item; }
+      return list.filter(e => e[1] > 0).pop()[0];
+    },
+    shuffle: list => { const out = list.slice(); for (let i = out.length - 1; i > 0; i--) { const j = R.below(i + 1); [out[i], out[j]] = [out[j], out[i]]; } return out; },
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The frame of a run (Hades Wiki): three regions with a boss at a fixed chamber number and a stairway after it,
+// then the Temple of Styx. The targets are the wiki's "targetMetaRewardsRatio", the factor its "MetaRewardsAdjustSpeed".
+// The windows and chances marked "own" are this page's.
+// ---------------------------------------------------------------------------
+const REGIONS = [
+  { key: "T", name: "Tartarus", first: 1, boss: 14, stair: 15, target: 0.45, mini: [6, 10], shop: [5, 9], chaos: 0.30, who: "the Stonemason", exits: "one or two exits" },
+  { key: "A", name: "Asphodel", first: 16, boss: 24, stair: 25, target: 0.40, mini: [3, 6], shop: [3, 6], chaos: 0.22, who: "the Singer", exits: "two or three exits" },
+  { key: "E", name: "Elysium", first: 26, boss: 36, stair: 37, target: 0.33, mini: [3, 8], shop: [4, 8], chaos: 0.15, who: "the Veteran", exits: "two or three exits" },
+];
+const LAST = 37;                 // the stairway after the third boss; the Temple of Styx follows
+const SPEED = 10;                // how hard the chance pushes back
+const UNLOCK = { survival: 1, well: 1, trial: 3, chaos: 6 };   // earlier attempts needed
+const OWN = { mini: 0.30, shop: 0.15, who: 0.12, fountain: 0.08, harder: 0.12, survival: 0.15, well: 0.25, trove: 0.20, firstUpgrade: 0.15 };
+const regionOf = n => (n <= 15 ? 0 : n <= 25 ? 1 : 2);
+const idxOf = n => n - REGIONS[regionOf(n)].first + 1;
+function fixedKind(n) {
+  const r = REGIONS[regionOf(n)];
+  return n === r.boss ? "boss" : n === r.stair ? "stair" : n === r.boss - 1 ? "pre" : n === 16 || n === 26 ? "open" : null;
+}
+
+// Invented gods (the ninth is the messenger, who never gives the first boon) and rewards.
+const GODS = ["Volt", "Tide", "Hunt", "Cinder", "Rime", "Mirth", "Ward", "Allure", "Swift"];
+const KEEP = ["shards", "sigils", "ore", "honey"];
+const NAMES = {
+  shards: "Shards", sigils: "A sigil", ore: "Ore", honey: "Honey", health: "Max health", coins: "Coins", level: "A boon level", upgrade: "A weapon upgrade",
+  bounty: "The boss's bounty", gift: "A gift", none: "No reward",
+};
+function rewardName(door) {
+  const rw = door.reward, k = door.kind;
+  if (k === "shop") return "The peddler's shop";
+  if (k === "stair") return "A stairway to the next region";
+  if (k === "open") return "The region's first chamber, without foes or reward";
+  if (k === "who") return "The chamber of " + REGIONS[door.reg].who;
+  let s = rw.kind === "boon" ? "A boon of " + GODS[rw.god] : rw.kind === "trial" ? "A Trial: boons of " + GODS[rw.gods[0]] + " and " + GODS[rw.gods[1]] : NAMES[rw.kind];
+  if (door.skull && k === "encounter") s += rw.cat === "keep" || rw.kind === "level" || rw.kind === "coins" || rw.kind === "health" ? ", doubled" : ", likelier to be rare";
+  if (k === "miniboss") s += ", after a mini-boss";
+  if (k === "fountain") s += ", by a fountain";
+  if (k === "free") s += ", free";
+  if (k === "boss") s = "The region's boss, then its bounty";
+  return s;
+}
+const shortName = door => {
+  const rw = door.reward, k = door.kind;
+  if (k === "shop") return "Shop"; if (k === "stair") return "Stairway"; if (k === "open") return "Opening"; if (k === "who") return "Character"; if (k === "boss") return "Boss";
+  return rw.kind === "boon" ? GODS[rw.god] : rw.kind === "trial" ? "Trial" : NAMES[rw.kind].replace(/^A /, "").replace(/^(.)/, c => c.toUpperCase());
+};
+
+// ---------------------------------------------------------------------------
+// The library: hand-made chambers of this page, as text. # wall, = half wall, ~ magma, o pillar, ^ trap, u urn,
+// E the way in, 1 2 3 exits, a b c spawn points for three kinds of foe, x a place for an extra.
+// Each is drawn for a player who comes in moving right; for one moving left the whole grid is mirrored.
+// ---------------------------------------------------------------------------
+const LIB = [
+  ["T", "small", "Cell", ["######1##", "#..a...b#", "#.o...o.#", "#...x...#", "#.a...^.#", "#..u....#", "#E#######"]],
+  ["T", "small", "Guardroom", ["#1#####2#", "#...b...#", "#.==.==.#", "#a..x..a#", "#.^...u.#", "#.......#", "##E######"]],
+  ["T", "medium", "Gallery", ["########1##", "#..b....a.#", "#.o..=..o.#", "#....=....#", "#a.x...^.c#", "#.o..u..o.#", "#.........#", "#E#########"]],
+  ["T", "medium", "Crossing", ["#1#######2#", "#....b....#", "#.##...##.#", "#a...x...a#", "#.^.....^.#", "#.##.c.##.#", "#....u....#", "##E########"]],
+  ["T", "large", "Hall", ["##1#######2##", "#...b...b...#", "#.o...^...o.#", "#...==.==...#", "#a....x....a#", "#...==.==...#", "#.o..c.c..o.#", "#.....u.....#", "#E###########"]],
+  ["T", "large", "Vault", ["##########1##", "#.a.......b.#", "#.###.o.###.#", "#...#...#...#", "#.^...x...^.#", "#...#...#...#", "#.###.c.###.#", "#..u......a.#", "##E##########"]],
+  ["A", "small", "Twin rocks", ["~1~~~~~2~", "~..~~~..~", "~.a.~.b.~", "~...x...~", "~~.....~~", "~..u.a..~", "~E~~~~~~~"]],
+  ["A", "small", "Sandbar", ["~~1~~~2~~", "~...~...~", "~.a...b.~", "~~..x..~~", "~...~...~", "~.u.~.a.~", "~~E~~~~~~"]],
+  ["A", "medium", "Three shores", ["~1~~~2~~~3~", "~..~...~..~", "~.a..b..a.~", "~~...x...~~", "~..~~.~~..~", "~.c.....u.~", "~....~....~", "~E~~~~~~~~~"]],
+  ["A", "medium", "Narrows", ["~~1~~~~~2~~", "~...~~~...~", "~.b.....b.~", "~...~x~...~", "~~.~~~~~.~~", "~..a...a..~", "~.u..c....~", "~~E~~~~~~~~"]],
+  ["A", "large", "Archipelago", ["~1~~~~2~~~~3~", "~..~~...~~..~", "~.a..b.b..a.~", "~..~~...~~..~", "~~.~~.x.~~.~~", "~...........~", "~.c.~~.~~.c.~", "~..u~~.~~...~", "~E~~~~~~~~~~~"]],
+  ["A", "large", "Six isles", ["~~1~~~2~~~3~~", "~...~...~...~", "~.b...a...b.~", "~...~.x.~...~", "~~.~~~.~~~.~~", "~...~...~...~", "~.a...c...a.~", "~.u.~...~...~", "~~E~~~~~~~~~~"]],
+  ["E", "small", "Colonnade", ["#1#####2#", "#...b...#", "=.o...o.=", "#a..x..a#", "=.o...o.=", "#...u...#", "#E#######"]],
+  ["E", "small", "Glade", ["##1###2##", "#..a.a..#", "#.^.o.^.#", "#...x...#", "#.=...=.#", "#..b.u..#", "##E######"]],
+  ["E", "medium", "Court", ["#1#######2#", "#..b...b..#", "#.o..^..o.#", "=....x....=", "#.o.....o.#", "#a...c...a#", "#...u.....#", "#E#########"]],
+  ["E", "medium", "Three gates", ["#1###2###3#", "#.........#", "#.o.a.a.o.#", "#..^.x.^..#", "#.o.....o.#", "#...b.b...#", "#.u...c...#", "##E########"]],
+  ["E", "large", "Field", ["#1####2####3#", "#...b...b...#", "#.o...o...o.#", "#...^...^...#", "=.a...x...a.=", "#...^...^...#", "#.o...o...o.#", "#..u..c..c..#", "#E###########"]],
+  ["E", "large", "Stadium", ["##1#######2##", "#.....b.....#", "#.o.=...=.o.#", "#a....^....a#", "#...o.x.o...#", "#a....^....a#", "#.o.=...=.o.#", "#..u..c.....#", "##E##########"]],
+  ["*", "calm", "Calm chamber, one exit", ["######1##", "#.......#", "#.o.x.o.#", "#.......#", "#E#######"]],
+  ["*", "calm", "Calm chamber, two exits", ["#1#####2#", "#.......#", "#.o.x.o.#", "#.......#", "#E#######"]],
+  ["*", "arena", "Boss arena", ["#####1#####", "#.........#", "#..o...o..#", "#....c....#", "#..o...o..#", "#.........#", "#.........#", "#E#########"]],
+  ["*", "arena", "Mini-boss arena", ["#1#######2#", "#.........#", "#..o...o..#", "#....c....#", "#..o...o..#", "#.........#", "#E#########"]],
+].map(([region, size, name, rows], id) => ({ id, region, size, name, rows, exits: rows.join("").replace(/[^123]/g, "").length }));
+const CALM1 = 18, CALM2 = 19, ARENA1 = 20, ARENA2 = 21;
+const SIZES = ["small", "medium", "large"];
+function place(tpl, mirrored) {        // the chamber as it is used: mirrored or not, with its doors from left to right
+  const rows = mirrored ? tpl.rows.map(r => [...r].reverse().join("")) : tpl.rows, w = rows[0].length, h = rows.length, doors = [];
+  let entrance = null;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const g = rows[y][x];
+    if (g === "E") entrance = { x, y };
+    if ("123".includes(g)) {
+      const sx = mirrored ? w - 1 - x : x, asDrawn = sx * 2 < w - 1 ? "left" : "right";      // where the door is on the drawing
+      doors.push({ x, y, heading: mirrored ? (asDrawn === "left" ? "right" : "left") : asDrawn });
+    }
+  }
+  doors.sort((p, q) => p.x - q.x);
+  return { tpl, rows, w, h, mirrored, entrance, doors };
+}
+// How likely each size is at a place in a region (own numbers, after Gorinstein's "smaller early, larger later";
+// Asphodel's large chambers only in the second half, after the patch notes of March 2020).
+function sizeWeights(n) {
+  const reg = regionOf(n), r = REGIONS[reg], f = (idxOf(n) - 1) / (r.boss - 1 - r.first);
+  const w = f < 1 / 3 ? [70, 30, 0] : f < 2 / 3 ? [20, 60, 20] : [0, 30, 70];
+  if (reg === 1 && f < 0.5) w[2] = 0;
+  return w;
+}
+
+// ---------------------------------------------------------------------------
+// The story library (a toy of this page): requirements on what happened, a priority and a weight.
+// ---------------------------------------------------------------------------
+const EVENTS = [
+  { id: "out", name: "“You got out”", once: true, pri: 5, w: 1, req: [["first escape", f => f.runs === 0]], before: f => f.runs > 0 },
+  { id: "ten", name: "“Ten attempts”", once: true, pri: 4, w: 1, req: [["this is the 10th attempt or later", f => f.runs >= 9]], rate: 0.5, from: 10 },
+  { id: "msg1", name: "A message for the Singer", once: true, pri: 4, w: 3, req: [["met the Singer in this run", f => f.who[1]]], rate: 0.12, from: 1 },
+  { id: "msg2", name: "The Singer's answer", once: true, pri: 4, w: 3, req: [["the message was played before", f => f.played.has("msg1")], ["met the Singer in this run", f => f.who[1]]], rate: 0.1, from: 2, needs: "msg1" },
+  { id: "trial", name: "The gods' quarrel", once: true, pri: 3, w: 2, req: [["took a Trial in this run", f => f.trials > 0]], rate: 0.1, from: 4 },
+  { id: "chaos", name: "What Chaos gave", once: true, pri: 3, w: 2, req: [["went through a Chaos gate", f => f.gates > 0]], rate: 0.12, from: 7 },
+  { id: "two", name: "Two weapon upgrades", once: true, pri: 3, w: 1, req: [["took two weapon upgrades", f => f.upgrades >= 2]], rate: 0.08, from: 1 },
+  { id: "mason", name: "The Stonemason's stone", once: true, pri: 3, w: 2, req: [["met the Stonemason in this run", f => f.who[0]]], rate: 0.1, from: 1 },
+  { id: "fav", name: "A favourite god", once: false, pri: 2, w: 2, req: [["three boons or more from one god", f => f.topBoons >= 3]] },
+  { id: "talkA", name: "Small talk about the house", once: false, pri: 1, w: 3, req: [] },
+  { id: "talkB", name: "Small talk about the weather below", once: false, pri: 1, w: 2, req: [] },
+];
+
+// ---------------------------------------------------------------------------
+// A run, chamber by chamber: after each chamber the doors to the next one are rolled, and the toy player picks one.
+// ---------------------------------------------------------------------------
+const cache = new Map();
+function memo(key, make) {
+  if (!cache.has(key)) { if (cache.size > 80) cache.clear(); cache.set(key, make()); }
+  return cache.get(key);
+}
+const PICKS = ["for this run", "to keep", "leftmost door", "at random"];
+function doorScore(door, pick) {
+  const rw = door.reward || {}, k = door.kind;
+  if (pick === 1) return rw.cat === "keep" ? 9 + (door.skull ? 1 : 0) : k === "who" ? 3 : k === "shop" ? 1 : 2;
+  if (k === "shop") return 2; if (k === "who") return 2.5;
+  const base = { upgrade: 9, trial: 8, boon: 6, level: 5, health: 4, coins: 3 }[rw.kind] || (rw.cat === "keep" ? 1 : 0);
+  return base + (k === "miniboss" ? 1 : 0) + (k === "fountain" ? 0.5 : 0);
+}
+
+function genRun(P) {
+  return memo([P.seed, P.pick, P.runs].join("|"), () => {
+    const t0 = performance.now(), seed = P.seed, runs = P.runs;
+    const R0 = makeRng(seed + "|run");
+    const gods = R0.shuffle([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 4).sort((a, b) => a - b), bossT = 1 + R0.below(3);
+    const bags = {};                    // for each region and size: a shuffled order, dealt in turn
+    for (const r of REGIONS) for (const size of SIZES) bags[r.key + size] = { order: makeRng(seed + "|bag|" + r.key + size).shuffle(LIB.filter(t => t.region === r.key && t.size === size).map(t => t.id)), pos: 0 };
+    const st = { meta: 0, count: 0, boons: new Map(), offers: 0, upgrades: 0, lastTrial: -99, lastChaos: -99, lastWell: -99, lastTrove: -99, mini: [0, 0, 0], shop: [0, 0, 0], who: [0, 0, 0], fountain: [0, 0, 0], trials: 0, gates: 0 };
+    const chambers = [null];
+    const upgradeOk = reg => st.offers < 2 && (reg === 2 || st.offers < 1);
+
+    // The seven conditions of a Trial (wiki), checked in chamber N for the chamber after it.
+    const trialConds = (N, exits) => [
+      ["3 runs played or more", runs >= UNLOCK.trial], ["the next region isn't Styx, and the next chamber isn't a fixed one", N + 1 <= LAST && !fixedKind(N + 1)],
+      ["boons from 2 gods or more", st.boons.size >= 2], ["chamber 5 to 33", N >= 5 && N < 34],
+      ["more than 15 chambers after the last Trial", N - st.lastTrial > 15], ["this chamber has 2 exits or more", exits >= 2], ["3rd chamber of its region or later", idxOf(N) >= 3],
+    ];
+
+    function rollReward(R, N, m, kind, used, trialOk) {
+      const reg = regionOf(m), target = REGIONS[reg].target, ratio = st.count ? st.meta / st.count : 0;
+      const raw = target + SPEED * (target - ratio), chance = clamp(raw, 0, 1), roll = R.float();
+      const info = { target, ratio, meta: st.meta, N: st.count, raw, chance, roll, rule: "" };
+      let keep = roll < chance;
+      if (kind === "miniboss") { keep = false; info.rule = "a mini-boss chamber always gives a boon"; }
+      if (keep) {
+        const free = KEEP.filter(k => !used.kinds.has(k)), k = R.pick(free.length ? free : KEEP);
+        used.kinds.add(k);
+        return { cat: "keep", kind: k, info };
+      }
+      const has = k => used.kinds.has(k);
+      const list = kind === "miniboss" ? [["boon", 1]] : [
+        ["boon", 50], ["coins", has("coins") ? 0 : 14], ["health", has("health") ? 0 : 12], ["level", st.boons.size && !has("level") ? 14 : 0],
+        ["upgrade", upgradeOk(reg) && !has("upgrade") ? (N === 26 ? 45 : 7) : 0], ["trial", trialOk && kind === "encounter" && !has("trial") ? 16 : 0],
+      ];
+      info.weights = list.filter(e => e[1] > 0);
+      const k = R.weighted(list);
+      if (k !== "boon") used.kinds.add(k);
+      if (k === "upgrade") st.offers++;
+      if (k === "trial") {
+        st.lastTrial = m;
+        const two = R.shuffle([...st.boons.keys()]).slice(0, 2);
+        return { cat: "run", kind: "trial", gods: two, info };
+      }
+      if (k === "boon") {
+        const pool = [...gods.map(g => [g, 10]), [8, 4]].filter(e => !used.gods.has(e[0])), g = R.weighted(pool.length ? pool : gods.map(g => [g, 10]));
+        used.gods.add(g);
+        return { cat: "run", kind: "boon", god: g, info };
+      }
+      return { cat: "run", kind: k, info };
+    }
+
+    // The doors of chamber N: what the next chamber, N + 1, would be behind each of them.
+    function rollDoors(N, count, tag) {
+      const m = N + 1, fx = fixedKind(m), R = makeRng(seed + "|doors|" + N + tag), reg = regionOf(m), idx = idxOf(m), r = REGIONS[reg];
+      const used = { kinds: new Set(), gods: new Set(), special: false }, out = [];
+      const conds = trialConds(N, count), trialOk = conds.every(c => c[1]);
+      if (fx === "boss") out.push({ kind: "boss", reward: { cat: "none", kind: "bounty" }, fixed: "the boss comes at chamber " + m });
+      else if (fx === "stair") out.push({ kind: "stair", fixed: "a stairway follows every boss" });
+      else if (fx === "open") out.push({ kind: "open", fixed: "the region's first chamber has no foes and no reward" });
+      else if (fx === "pre") {
+        const free = { kind: "free", reward: rollReward(R, N, m, "free", used, false), fixed: "the other door before a boss: the same chamber without the shop" }, shop = { kind: "shop", reward: { cat: "shop" }, fixed: "a shop comes in the last chamber before a boss" };
+        out.push(...(R.chance(0.5) ? [shop, free] : [free, shop]));
+      } else for (let j = 0; j < count; j++) {
+        let kind = "encounter";
+        const in_ = w => idx >= w[0] && idx <= w[1];
+        if (!used.special) {
+          if (!st.mini[reg] && in_(r.mini) && R.chance(OWN.mini)) kind = "miniboss";
+          else if (!st.shop[reg] && in_(r.shop) && R.chance(OWN.shop)) kind = "shop";
+          else if (!st.who[reg] && idx >= 3 && R.chance(OWN.who)) kind = "who";
+          else if (!st.fountain[reg] && idx >= 3 && R.chance(OWN.fountain)) kind = "fountain";
+          if (kind !== "encounter") used.special = true;
+        }
+        const door = { kind };
+        if (kind === "shop") door.reward = { cat: "shop" };
+        else if (kind === "who") door.reward = { cat: "none", kind: "gift" };
+        else door.reward = rollReward(R, N, m, kind, used, trialOk);
+        if (kind === "encounter" && door.reward.kind === "trial") { door.kind = "trial"; door.skull = true; }
+        else if (kind === "miniboss") door.skull = true;
+        else if (kind === "encounter" && idx >= 4 && R.chance(OWN.harder)) door.skull = true;
+        out.push(door);
+      }
+      for (const door of out) { door.to = m; door.reg = reg; if (door.kind === "shop") door.stock = [0, 1, 2].map(() => R.pick(["a boon", "max health", "a boon level", "healing", "a boon"])); }
+      return { doors: out, conds, trialOk };
+    }
+
+    function pickTemplate(n, kind) {
+      const reg = regionOf(n), r = REGIONS[reg], fx = fixedKind(n);
+      if (kind === "boss") return { id: ARENA1, why: "bosses have a chamber of their own" };
+      if (kind === "miniboss") return { id: ARENA2, why: "mini-bosses have chambers of their own" };
+      if (fx === "pre" || kind === "stair") return { id: CALM1, why: "a calm chamber with one exit" };
+      if (kind === "open") return { id: n === 16 ? CALM1 : CALM2, why: n === 16 ? "Asphodel opens with one exit" : "Elysium opens with two exits" };
+      if (kind === "shop" || kind === "who" || kind === "fountain") return { id: CALM2, why: "a calm chamber" };
+      const R = makeRng(seed + "|chamber|" + n), w = sizeWeights(n), need2 = fixedKind(n + 1) === "pre";
+      const size = R.weighted(SIZES.map((s, i) => [s, w[i]]));
+      const deal = (sz, ok) => { const bag = bags[r.key + sz]; for (let i = 0; i < bag.order.length; i++) { const id = bag.order[(bag.pos + i) % bag.order.length]; if (ok(LIB[id])) { bag.pos = (bag.pos + i + 1) % bag.order.length; return id; } } return -1; };
+      let id = deal(size, t => !need2 || t.exits === 2), other = false;
+      if (id < 0) { for (const sz of SIZES) { id = deal(sz, t => t.exits === 2); if (id >= 0) break; } other = true; }
+      return { id, w, size, need2, other, why: need2 ? "two exits needed: the shop and the free chamber before the boss" : "" };
+    }
+
+    function extras(n, C) {
+      const R = makeRng(seed + "|extra|" + n), reg = C.reg, r = REGIONS[reg], idx = C.idx, enc = C.kind === "encounter";
+      const roll = (p, since) => { const x = R.float(); return x < p ? { state: "yes", p, roll: x } : { state: "no", p, roll: x }; };
+      const no = why => ({ state: "blocked", why });
+      const E = {};
+      E.chaos = runs < UNLOCK.chaos ? no("Chaos gates need 6 earlier attempts") : !(enc || C.kind === "open") ? no(C.kind === "stair" ? "never in the chamber after a boss" : C.kind === "boss" || C.kind === "shop" ? "never in a shop or a boss chamber" : "only after a normal encounter")
+        : n - st.lastChaos <= 8 ? no("within 8 chambers of the last gate (chamber " + st.lastChaos + ")") : roll(r.chaos);
+      E.well = runs < UNLOCK.well ? no("no Wells in a save's first run") : C.kind === "stair" ? { state: "yes", p: 1, roll: 0, fixed: "always in a stairway" } : !enc ? no("only after a normal encounter")
+        : reg === 0 && idx <= 4 ? no("never in Tartarus's first four chambers") : n - st.lastWell <= (reg === 0 ? 3 : 2) ? no("within " + (reg === 0 ? "three" : "two") + " chambers of the last Well (chamber " + st.lastWell + ")") : roll(OWN.well);
+      E.trove = !enc ? no("only after a normal encounter") : idx === 1 ? no("never in a region's first chamber") : st.lastTrove === n - 1 ? no("never in two chambers in a row") : roll(OWN.trove);
+      if (E.chaos.state === "yes") st.lastChaos = n;
+      if (E.well.state === "yes") st.lastWell = n;
+      if (E.trove.state === "yes") st.lastTrove = n;
+      return E;
+    }
+
+    function enter(n, door, heading) {
+      const reg = regionOf(n), kind = door.kind, rw = door.reward, C = { n, reg, idx: idxOf(n), kind, via: door, heading, metaBefore: st.meta };
+      C.pickTpl = pickTemplate(n, kind);
+      C.tpl = place(LIB[C.pickTpl.id], heading === "left");
+      if (rw) {
+        if (rw.cat === "keep") st.meta++;
+        if (rw.cat === "keep" || rw.cat === "run") st.count++;
+        const add = g => st.boons.set(g, (st.boons.get(g) || 0) + 1);
+        if (rw.kind === "boon") add(rw.god);
+        if (rw.kind === "trial") { add(rw.gods[0]); add(rw.gods[1]); st.trials++; }
+        if (rw.kind === "upgrade") st.upgrades++;
+      }
+      if (kind === "miniboss") st.mini[reg] = n;
+      if (kind === "shop" && fixedKind(n) !== "pre") st.shop[reg] = n;
+      if (kind === "who") st.who[reg] = n;
+      if (kind === "fountain") st.fountain[reg] = n;
+      C.metaAfter = st.meta; C.count = st.count; C.share = st.count ? st.meta / st.count : 0;
+      C.survival = reg === 0 && kind === "encounter" && !door.skull && runs >= UNLOCK.survival && n > 1 && makeRng(seed + "|survival|" + n).chance(OWN.survival);
+      C.extras = extras(n, C);
+      C.boons = st.boons.size; C.offers = st.offers;
+      return C;
+    }
+    const choose = (doors, n) => {
+      if (P.pick === 2) return 0;
+      if (P.pick === 3) return makeRng(seed + "|pick|" + n).below(doors.length);
+      let best = 0;
+      doors.forEach((d, i) => { if (doorScore(d, P.pick) > doorScore(doors[best], P.pick)) best = i; });
+      return best;
+    };
+
+    // Chamber 1: a boon, never the messenger's, or a weapon upgrade.
+    const R1 = makeRng(seed + "|first"), first = { kind: "encounter", to: 1, reg: 0, taken: true, heading: "right", fixed: "the first chamber always gives a boon or a weapon upgrade" };
+    if (R1.chance(OWN.firstUpgrade)) { first.reward = { cat: "run", kind: "upgrade" }; st.offers++; } else first.reward = { cat: "run", kind: "boon", god: R1.pick(gods) };
+    let door = first;
+    for (let n = 1; n <= LAST; n++) {
+      const C = enter(n, door, door.heading);
+      chambers.push(C);
+      if (n === LAST) break;
+      const D = rollDoors(n, C.tpl.doors.length, "");
+      C.doors = D.doors; C.conds = D.conds; C.trialOk = D.trialOk;
+      C.doors.forEach((d, i) => { d.heading = C.tpl.doors[Math.min(i, C.tpl.doors.length - 1)].heading; d.slot = i; });
+      let offered = C.doors;
+      if (C.extras.chaos.state === "yes") {       // the toy player goes through every gate: the Chaos chamber has its own exits
+        st.gates++;
+        const Rc = makeRng(seed + "|chaos|" + n), fx = fixedKind(n + 1), count = fx === "pre" ? 2 : fx ? 1 : 1 + Rc.below(2);
+        const bless = Rc.pick(["stronger strikes", "more coins from foes", "a longer dash", "a wider cast", "more max health"]), curse = Rc.pick(["no healing", "slower dashes", "foes that hit harder", "fewer coins"]), spell = 2 + Rc.below(3);
+        const Dc = rollDoors(n, count, "c");
+        Dc.doors.forEach((d, i) => { d.heading = count === 1 ? (Rc.chance(0.5) ? "left" : "right") : i === 0 ? "left" : "right"; d.slot = i; d.chaos = true; });
+        C.chaos = { doors: Dc.doors, bless, curse, spell };
+        offered = Dc.doors;
+      }
+      const k = choose(offered, n);
+      offered[k].taken = true; C.offered = offered; C.took = k;
+      door = offered[k];
+    }
+
+    // The Temple of Styx: a hub and five wings (wiki); only the last chamber of a wing has a reward.
+    const Rs = makeRng(seed + "|styx"), nBoons = 2 + Rs.below(2), extra = st.offers === 1;
+    const kinds = Rs.shuffle([...Array(nBoons).fill("boon"), ...(extra ? ["upgrade"] : []), ...Rs.shuffle(["coins", "level", "health", "coins", "level"])].slice(0, 5));
+    const elite = Rs.shuffle([0, 1, 2, 3, 4]).slice(0, Rs.below(3));
+    const usedGods = new Set();
+    const wings = kinds.map((k, i) => {
+      const d = { kind: elite.includes(i) ? "miniboss" : "encounter", skull: elite.includes(i), reward: { cat: "run", kind: k }, reg: 3 };
+      if (k === "boon") { const pool = gods.filter(g => !usedGods.has(g)); d.reward.god = Rs.pick(pool.length ? pool : gods); usedGods.add(d.reward.god); }
+      return { i, door: d, len: 2 + Rs.below(3) };
+    });
+    const order = wings.map(w => w.i).sort((a, b) => (P.pick === 2 ? a - b : P.pick === 3 ? 0 : doorScore(wings[b].door, P.pick) - doorScore(wings[a].door, P.pick)) || a - b);
+    const orderR = P.pick === 3 ? makeRng(seed + "|styxpick").shuffle(order) : order;
+    const sackAt = orderR[1 + Rs.below(4)];          // never the first wing the player enters
+    let entered = 0, small = 0;
+    for (const i of orderR) { wings[i].entered = ++entered; small += wings[i].len + 1; if (i === sackAt) { wings[i].sack = true; break; } }
+    for (const w of wings) if (w.entered && w.door.reward.kind === "upgrade") st.upgrades++;
+    const styx = { wings, sackAt, entered, chambers: small };
+
+    // The story: the first talk back at the house, chosen from the library by what happened.
+    const top = Math.max(0, ...st.boons.values());
+    const played = new Set();
+    for (const e of EVENTS) if (e.once) {
+      const was = e.before ? e.before({ runs }) : runs >= e.from && hashString(seed + "|played|" + e.id) % 1000 < Math.min(0.9, e.rate * (runs - e.from + 1)) * 1000;
+      if (was && (!e.needs || played.has(e.needs))) played.add(e.id);
+    }
+    const facts = { runs, who: st.who.map(Boolean), trials: st.trials, gates: st.gates, upgrades: st.upgrades, topBoons: top, played };
+    const rows = EVENTS.map(e => {
+      const req = e.req.map(([label, test]) => [label, !!test(facts)]);
+      return { e, req, done: e.once && played.has(e.id), fits: req.every(q => q[1]) && !(e.once && played.has(e.id)) };
+    });
+    const topPri = Math.max(...rows.filter(q => q.fits).map(q => q.e.pri));
+    const draw_ = rows.filter(q => q.fits && q.e.pri === topPri), Rst = makeRng(seed + "|story|" + runs), sroll = Rst.float(), total = draw_.reduce((s, q) => s + q.e.w, 0);
+    let acc = 0, chosen = draw_[draw_.length - 1];
+    for (const q of draw_) { acc += q.e.w; if (sroll * total < acc) { chosen = q; break; } }
+    for (const q of rows) q.status = q === chosen ? "chosen" : q.done ? "played" : !q.fits ? "no" : q.e.pri === topPri ? "draw" : "lower";
+    const story = { rows, topPri, chosen, roll: sroll, total, facts };
+
+    const tally = {};
+    for (let n = 1; n <= LAST; n++) { const d = chambers[n].via, k = d.reward ? (d.reward.cat === "keep" ? "keep" : d.reward.kind || d.reward.cat) : d.kind; tally[k] = (tally[k] || 0) + 1; }
+    return { chambers, gods, bossT, st, styx, story, tally, boonTotal: [...st.boons.values()].reduce((a, b) => a + b, 0), ms: performance.now() - t0 };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Regions", "A fixed frame: regions, bosses, stairways",
+    "A run crosses the regions in a fixed order, and some chambers are fixed too. The bosses come at chambers 14, 24 and 36, a stairway follows each boss, the last chamber before a boss is a shop or a free reward, and Asphodel and Elysium open with a chamber without foes. Everything between those is drawn during the run."],
+  ["Library", "Every chamber is hand-made for one region",
+    "No chamber is generated. Each one is drawn by hand for one region, from a kit of walls, half walls, pillars, traps, urns and exits, and by that region's principles: Tartarus is walled in, Asphodel is islands in magma, Elysium is open. The run only decides which chamber comes next. Smaller chambers tend to come early in a region and larger ones later, to match encounters that grow harder."],
+  ["Flip", "Flipped to match the way in",
+    "If the player leaves a chamber moving in one direction, the next chamber is entered from that direction. A hand-made chamber has its way in on one side, so the whole map is flipped when the player comes from the other. Its exits flip with it, which decides the direction of the chamber after."],
+  ["Doors", "The reward is shown on the door",
+    "The layout of a chamber says how many exits it has: one or two in Tartarus, mostly two or three in Asphodel. When the chamber is cleared, the game rolls what lies behind each exit and shows that reward on the door. A gold ring is a reward for this run, a blue ring one to keep between runs, and a red corner marks a harder chamber with a better reward. The player chooses the route by its rewards."],
+  ["Share", "To keep, or for the run: pushed towards a target",
+    "Whether a door offers a reward to keep is a chance that corrects itself. It is the region's target, plus ten times the gap between that target and the share of such rewards in the run so far. A little below the target the chance reaches 100%, and a little above it 0%. So the share swings closely around 45% in Tartarus, 40% in Asphodel and 33% in Elysium, almost whichever doors the player picks."],
+  ["Limits", "Fixed rewards and limits per run",
+    "Some rewards are not left to the draw. The first chamber always gives a boon or a weapon upgrade, a mini-boss chamber a boon, and a boss its own reward. The strongest reward has a limit: a weapon upgrade is offered at most twice in a run, and only once before Elysium. Boons come from the four gods of the run, plus a messenger who never gives the first one."],
+  ["Special", "Special chambers, each with conditions",
+    "Some doors lead to a special chamber: a shop, a fountain, a character's chamber that a run meets at most once, or a mini-boss, at most one per region. A Trial, where two gods offer boons and the one refused sends foes, needs seven conditions at once, among them three runs played, boons from two gods, and more than 15 chambers since the last Trial. So a run has none, one or two."],
+  ["Extras", "Extras, kept apart by spacing rules",
+    "After an encounter, an extra may open in the chamber: a Chaos gate, a Well or a Trove. Each has rules before its roll. Chaos gates need six earlier attempts and never come within 8 chambers of each other. Wells keep two chambers apart, three in Tartarus, and one always stands in a stairway. Troves never come twice in a row or in a region's first chamber."],
+  ["Chaos", "A Chaos gate: a side chamber that returns",
+    "A Chaos gate leads out of the route to a chamber of Chaos, which gives a blessing that starts as a curse for a few encounters. That chamber doesn't count in the chamber numbers, so the bosses stay where they are. It has exits of its own, with rewards shown on them, and they lead to the same next chamber as the doors the player left behind."],
+  ["Styx", "The last region: a hub and five wings",
+    "The Temple of Styx is built differently: a hub with the largest shop, and five wings. A wing is a few small chambers with one wave each and a bigger last chamber, the only one with a reward. One wing holds the sack that opens the way out, never the first wing the player enters, so the player decides how many wings to risk."],
+  ["Run", "A whole run, door by door",
+    "Put together: a frame of fixed chambers, hand-made chambers drawn by their place in a region, doors that show their rewards, a share held near its target, limits on the strongest rewards, and special chambers and extras under conditions. The route is the player's: change how the toy player picks, and the same seed gives another run."],
+  ["Story", "The story: events by requirements and priority",
+    "The story is chosen too. The game matches what just happened against a library of written events: some are one-off reactions, some are links in a storyline. An event can play when its requirements hold, the writer can weight events by importance, and patches raised the priority of events that a storyline needs. This toy library takes the highest priority that fits, then draws by weight."],
+];
+const S = { FRAME: 0, LIB: 1, FLIP: 2, DOORS: 3, SHARE: 4, LIMITS: 5, SPECIAL: 6, EXTRAS: 7, CHAOS: 8, STYX: 9, RUN: 10, STORY: 11 };
+const DEFAULTS = { seed: "ember", step: 1, room: 8, pick: 0, runs: 8, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#e0dbce", cell: "#a9a391", card: "#fffdf7",
+    cat: { run: "#b8860b", keep: "#2b6cb0", shop: "#8a5a2b", boss: "#c0392b", none: "#8b919b" }, harder: "#b3261e",
+    region: ["#3f7a57", "#c8641e", "#2d8aa8", "#7a4fb5"], tint: ["rgba(63,122,87,.10)", "rgba(200,100,30,.10)", "rgba(45,138,168,.10)", "rgba(122,79,181,.10)"],
+    tiles: [
+      { floor: "#e6eae1", wall: "#55655a", half: "#9aa79d", magma: "#e8873a", pillar: "#7d8a80" },
+      { floor: "#f1e3cf", wall: "#7a5a48", half: "#b89c8a", magma: "#ec8a3c", pillar: "#94705a" },
+      { floor: "#e1eef1", wall: "#517786", half: "#93b3bd", magma: "#e8873a", pillar: "#6d94a1" },
+    ],
+    god: ["#c99700", "#2f7fd0", "#3f9b52", "#c0392b", "#4aa3b8", "#9a4fc0", "#7b828d", "#d6559a", "#e07b1a"],
+    chaos: "#7a3fb5", well: "#1f8f8a", trove: "#b8860b", trap: "#b3261e", urn: "#b8860b",
+    ok: "#2f8f4e", warn: "#c0392b", accent: "#2b6cb0", on: "#ffffff", soft: "rgba(43,108,176,.14)",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", cell: "#5a606e", card: "#22252d",
+    cat: { run: "#e0b23a", keep: "#6fa8f0", shop: "#c79668", boss: "#f0766c", none: "#8b919b" }, harder: "#f0766c",
+    region: ["#62c487", "#ff9a4d", "#5cc3e0", "#b794f4"], tint: ["rgba(98,196,135,.09)", "rgba(255,154,77,.09)", "rgba(92,195,224,.09)", "rgba(183,148,244,.09)"],
+    tiles: [
+      { floor: "#3a4239", wall: "#11150f", half: "#252c24", magma: "#c9540a", pillar: "#1c221b" },
+      { floor: "#4a3d30", wall: "#17100b", half: "#2e241b", magma: "#d9620f", pillar: "#241a12" },
+      { floor: "#33454a", wall: "#0d1619", half: "#20303a", magma: "#c9540a", pillar: "#182427" },
+    ],
+    god: ["#e0b23a", "#5a9fe6", "#62c487", "#f0766c", "#6cc7dc", "#b98ae0", "#a2a9b3", "#f083c8", "#ff9a4d"],
+    chaos: "#b794f4", well: "#4fd1c5", trove: "#e0b23a", trap: "#f0766c", urn: "#e0b23a",
+    ok: "#62c487", warn: "#f0766c", accent: "#6fa8f0", on: "#0d1117", soft: "rgba(111,168,240,.16)",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold, o.mono); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width, dash) {
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, fill, stroke, width) {
+  ctx.save(); ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.stroke(); }
+  ctx.restore();
+}
+function arrow(ctx, x1, y1, x2, y2, colour, width, dash) {
+  seg(ctx, x1, y1, x2, y2, colour, width || 1.5, dash);
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 6;
+  poly(ctx, [[x2, y2], [x2 - h * Math.cos(a - 0.45), y2 - h * Math.sin(a - 0.45)], [x2 - h * Math.cos(a + 0.45), y2 - h * Math.sin(a + 0.45)]], colour);
+}
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T_(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+// A text column for the panel beside (or under) the picture.
+function flow(ctx, pal, x, y, w) {
+  const F = {
+    x, y, w,
+    h(text) { F.y += F.y > y ? 7 : 0; T_(ctx, text.toUpperCase(), x, F.y + 7, { size: 10.5, bold: true, color: pal.muted, max: w }); F.y += 18; },
+    p(text, o) { F.y = para(ctx, text, x, F.y, w, { size: 11.5, color: pal.ink, ...(o || {}) }) + 4; },
+    kv(label, value, colour) {
+      const lw = T_(ctx, label, x, F.y + 7, { size: 11.5, color: pal.muted, max: w * 0.66 });
+      T_(ctx, String(value), x + w, F.y + 7, { size: 11.5, bold: true, color: colour || pal.ink, align: "right", max: w - lw - 8 }); F.y += 16;
+    },
+    check(label, ok) {
+      T_(ctx, ok ? "✓" : "✗", x + 5, F.y + 7, { size: 11.5, bold: true, color: ok ? pal.ok : pal.warn, align: "center" });
+      F.y = para(ctx, label, x + 14, F.y, w - 14, { size: 11, color: ok ? pal.ink : pal.muted, lh: 14 }) + 2;
+    },
+    gap(n) { F.y += n; },
+  };
+  return F;
+}
+
+// The symbol of a reward or of a chamber's kind, in plain shapes.
+function icon(ctx, pal, door, x, y, r) {
+  const rw = door.reward || {}, k = door.kind, c = pal.cat[rw.cat === "keep" ? "keep" : "run"], t = Math.max(1.2, r * 0.24);
+  if (k === "shop") { poly(ctx, [[x - r * 0.5, y - r * 0.35], [x + r * 0.5, y - r * 0.35], [x + r * 0.7, y + r * 0.6], [x - r * 0.7, y + r * 0.6]], pal.cat.shop); seg(ctx, x - r * 0.3, y - r * 0.35, x + r * 0.3, y - r * 0.35, pal.card, t); return; }
+  if (k === "stair") { for (let i = 0; i < 3; i++) seg(ctx, x - r * 0.6 + i * r * 0.3, y + r * 0.5 - i * r * 0.45, x + r * 0.6, y + r * 0.5 - i * r * 0.45, pal.cat.none, t); return; }
+  if (k === "open") { disc(ctx, x, y, r * 0.22, pal.cat.none); return; }
+  if (k === "who") { disc(ctx, x, y - r * 0.3, r * 0.3, pal.cat.none); ctx.save(); ctx.fillStyle = pal.cat.none; ctx.beginPath(); ctx.arc(x, y + r * 0.75, r * 0.6, Math.PI, 0); ctx.fill(); ctx.restore(); return; }
+  if (k === "boss") { const a = r * 0.8, b = r * 0.28; poly(ctx, [[x, y - a], [x + b, y - b], [x + a, y], [x + b, y + b], [x, y + a], [x - b, y + b], [x - a, y], [x - b, y - b]], pal.cat.boss); return; }
+  switch (rw.kind) {
+    case "boon": disc(ctx, x, y, r * 0.72, pal.god[rw.god]); if (r >= 7) T_(ctx, GODS[rw.god][0], x, y + 0.5, { size: Math.round(r * 0.95), bold: true, color: pal.on, align: "center" }); break;
+    case "trial":
+      ctx.save(); ctx.fillStyle = pal.god[rw.gods[0]]; ctx.beginPath(); ctx.arc(x - 0.8, y, r * 0.72, Math.PI / 2, Math.PI * 1.5); ctx.fill();
+      ctx.fillStyle = pal.god[rw.gods[1]]; ctx.beginPath(); ctx.arc(x + 0.8, y, r * 0.72, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.restore(); break;
+    case "health": seg(ctx, x - r * 0.6, y, x + r * 0.6, y, c, t * 1.5); seg(ctx, x, y - r * 0.6, x, y + r * 0.6, c, t * 1.5); break;
+    case "coins": disc(ctx, x - r * 0.25, y + r * 0.1, r * 0.38, null, c, t); disc(ctx, x + r * 0.28, y - r * 0.12, r * 0.38, pal.card, c, t); break;
+    case "level": for (const dy of [-0.3, 0.3]) { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = t * 1.2; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(x - r * 0.5, y + r * (dy + 0.25)); ctx.lineTo(x, y + r * (dy - 0.25)); ctx.lineTo(x + r * 0.5, y + r * (dy + 0.25)); ctx.stroke(); ctx.restore(); } break;
+    case "upgrade": ctx.fillStyle = c; ctx.fillRect(x - r * 0.62, y - r * 0.62, r * 1.24, r * 0.5); ctx.fillRect(x - r * 0.14, y - r * 0.2, r * 0.28, r * 0.85); break;
+    case "shards": poly(ctx, [[x, y - r * 0.65], [x + r * 0.62, y + r * 0.5], [x - r * 0.62, y + r * 0.5]], c); break;
+    case "sigils": disc(ctx, x, y - r * 0.25, r * 0.32, null, c, t * 1.2); seg(ctx, x, y + r * 0.05, x, y + r * 0.7, c, t * 1.2); seg(ctx, x, y + r * 0.45, x + r * 0.3, y + r * 0.45, c, t); break;
+    case "ore": poly(ctx, [0, 1, 2, 3, 4, 5].map(i => [x + r * 0.66 * Math.cos(i * Math.PI / 3), y + r * 0.66 * Math.sin(i * Math.PI / 3)]), c); break;
+    case "honey": ctx.save(); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y - r * 0.7); ctx.quadraticCurveTo(x + r * 0.75, y + r * 0.2, x, y + r * 0.62); ctx.quadraticCurveTo(x - r * 0.75, y + r * 0.2, x, y - r * 0.7); ctx.fill(); ctx.restore(); break;
+    case "gift": disc(ctx, x, y, r * 0.3, pal.cat.none); break;
+    default: disc(ctx, x, y, r * 0.2, pal.cat.none);
+  }
+}
+// A door's medallion: a ring in the colour of the reward's kind, the symbol inside, a red corner for a harder chamber.
+function medal(ctx, pal, door, x, y, r, o) {
+  o = o || {};
+  const rw = door.reward || {}, cat = door.kind === "boss" ? "boss" : door.kind === "shop" ? "shop" : rw.cat === "run" || rw.cat === "keep" ? rw.cat : "none";
+  ctx.save();
+  if (o.dim) ctx.globalAlpha = o.dim;
+  disc(ctx, x, y, r, pal.card, pal.cat[cat], Math.max(1.5, r * 0.2));
+  if (door.kind === "miniboss") disc(ctx, x, y, r + 2.5, null, pal.harder, 1.2);
+  icon(ctx, pal, door, x, y, r);
+  if (door.kind === "fountain" || door.kind === "free") seg(ctx, x - r * 0.5, y + r * 0.78, x + r * 0.5, y + r * 0.78, door.kind === "fountain" ? pal.well : pal.cat.none, Math.max(1.2, r * 0.18));
+  if (door.skull) poly(ctx, [[x + r * 1.05, y + r * 0.1], [x + r * 1.05, y + r * 1.05], [x + r * 0.1, y + r * 1.05]], pal.harder);
+  ctx.restore();
+  if (o.ring) disc(ctx, x, y, r + (door.kind === "miniboss" ? 5.5 : 3.5), null, o.ring, 2);
+}
+// One hand-made chamber, seen from above.
+function drawChamber(ctx, pal, P_, reg, ox, oy, px, o) {
+  o = o || {};
+  const tl = pal.tiles[reg], rows = P_.rows;
+  for (let y = 0; y < P_.h; y++) for (let x = 0; x < P_.w; x++) {
+    const g = rows[y][x], cx = ox + x * px, cy = oy + y * px, mx = cx + px / 2, my = cy + px / 2;
+    ctx.fillStyle = g === "#" ? tl.wall : g === "~" ? tl.magma : tl.floor; ctx.fillRect(cx, cy, px + 0.5, px + 0.5);
+    if (g === "=") { ctx.fillStyle = tl.half; ctx.fillRect(cx, cy + px * 0.3, px + 0.5, px * 0.4); }
+    else if (g === "o") disc(ctx, mx, my, px * 0.36, tl.pillar);
+    else if (g === "^") poly(ctx, [[mx, my - px * 0.3], [mx + px * 0.3, my + px * 0.26], [mx - px * 0.3, my + px * 0.26]], null, pal.trap, Math.max(1, px * 0.1));
+    else if (g === "u") disc(ctx, mx, my, px * 0.2, pal.urn);
+    else if (g === "E") { ctx.fillStyle = pal.accent; ctx.fillRect(cx, cy, px + 0.5, px + 0.5); }
+    else if ("123".includes(g)) { ctx.fillStyle = pal.card; ctx.fillRect(cx, cy, px + 0.5, px + 0.5); frame(ctx, cx + 1, cy + 1, px - 1.5, px - 1.5, pal.ink, Math.max(1, px * 0.1)); }
+    else if ("abc".includes(g) && o.spawn && px >= 9) { disc(ctx, mx, my, px * 0.36, null, pal.muted, 1, [2, 2]); T_(ctx, g, mx, my + 0.5, { size: Math.min(11, px * 0.6), bold: true, color: pal.muted, align: "center" }); }
+    else if (g === "x" && o.spot && px >= 9) frame(ctx, mx - px * 0.3, my - px * 0.3, px * 0.6, px * 0.6, pal.muted, 1, [2, 2]);
+  }
+  frame(ctx, ox - 0.5, oy - 0.5, P_.w * px + 1, P_.h * px + 1, o.colour || pal.cell, o.width || 1);
+}
+const spotOf = P_ => { for (let y = 0; y < P_.h; y++) { const x = P_.rows[y].indexOf("x"); if (x >= 0) return { x, y }; } return { x: 1, y: 1 }; };
+function extraMark(ctx, pal, k, x, y, r) {
+  if (k === "chaos") poly(ctx, [[x, y - r], [x + r, y], [x, y + r], [x - r, y]], pal.chaos);
+  else if (k === "well") disc(ctx, x, y, r * 0.85, pal.well);
+  else ctx.fillStyle = pal.trove, ctx.fillRect(x - r * 0.8, y - r * 0.65, r * 1.6, r * 1.3);
+}
+
+const pct = x => Math.round(x * 100) + "%";
+const f2 = x => x.toFixed(2);
+const ordinal = n => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+const kindWord = C => (C.kind === "encounter" ? (C.survival ? "a Survival encounter" : C.via.skull ? "a harder encounter" : "an encounter") : { boss: "the boss", stair: "a stairway", open: "the opening chamber", shop: "a shop", free: "a free reward", who: "a character's chamber", fountain: "a fountain chamber", miniboss: "a mini-boss", trial: "a Trial" }[C.kind]);
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, s = P.step, G = genRun(P), CH = G.chambers, C = CH[P.room], reg = C.reg, RG = REGIONS[reg];
+  const width = narrow ? 372 : 700, ax = narrow ? 10 : 12, aw = narrow ? 352 : 452, my = 30;
+  const panelX = narrow ? 10 : 480, panelW = narrow ? 352 : 208;
+  const offeredInto = n => (n === 1 ? [CH[1].via] : CH[n - 1].offered);      // the doors that led to chamber n
+
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const status = ["3 regions, then Styx", LIB[C.pickTpl.id].name, C.tpl.mirrored ? "mirrored" : "as drawn", C.doors ? plural(C.doors.length, "door") : "the way to Styx", "share now " + pct(CH[LAST].share),
+      plural(G.st.upgrades, "weapon upgrade"), plural(G.st.trials, "Trial"), plural(G.st.gates, "Chaos gate"), G.st.gates ? plural(G.st.gates, "gate") + " entered" : "no gate in this run", plural(G.styx.entered, "wing") + " entered",
+      G.boonTotal + " boons, " + G.st.meta + " to keep", G.story.chosen.e.name][s];
+    T_(ctx, (narrow ? "" : "A run · ") + "seed “" + P.seed + "” · picks " + PICKS[P.pick], 10, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.6 });
+    T_(ctx, status, width - 10, 13, { size: 12, color: pal.muted, align: "right", max: width * 0.36 });
+
+    // ---- the run as rows of chambers, one row for each region: the doors offered into each chamber, the one taken at the bottom ----
+    const routeView = (y, mode) => {
+      const cw = aw / 15, lanes = mode === "extras", sh = narrow ? 17 : lanes ? 19 : 21, r = Math.min(cw, sh) / 2 - (narrow ? 2 : 2.5), slots = lanes ? 4 : 3;
+      REGIONS.forEach((R_, ri) => {
+        const w0 = pill(ctx, R_.name, ax, y + 8, pal.region[ri], pal.on, "left", 10.5);
+        T_(ctx, "chambers " + R_.first + " to " + R_.stair + " · boss at " + R_.boss + (mode === "frame" || narrow ? "" : " · to keep: " + pct(R_.target)), ax + w0 + 8, y + 8.5, { size: 10.5, color: pal.muted, max: aw - w0 - 10 });
+        y += 20;
+        const rowH = slots * sh, cells = R_.stair - R_.first + 1, ys = k => y + rowH - sh / 2 - k * sh, xs = n => ax + (n - R_.first + 0.5) * cw;
+        ctx.fillStyle = pal.tint[ri]; ctx.fillRect(ax, y, cells * cw, rowH);
+        if (lanes) for (let k = 1; k < 4; k++) seg(ctx, ax, y + rowH - k * sh, ax + cells * cw, y + rowH - k * sh, pal.line, 1);
+        if (mode !== "frame") seg(ctx, xs(R_.first), ys(0), xs(R_.stair), ys(0), pal.cell, 1.5);
+        for (let n = R_.first; n <= R_.stair; n++) {
+          const Cn = CH[n], x = xs(n), fx = fixedKind(n) || (n === 1 ? "first" : null);
+          if ((mode === "special" || mode === "extras") && n === P.room) { ctx.fillStyle = pal.soft; ctx.fillRect(x - cw / 2, y, cw, rowH); frame(ctx, x - cw / 2 + 0.5, y + 0.5, cw - 1, rowH - 1, pal.accent, 1.5); }
+          const all = offeredInto(n), others = all.filter(d => d !== Cn.via);
+          if (mode === "frame") {
+            if (!fx) { disc(ctx, x, ys(0), r, null, pal.cell, 1, [2, 3]); T_(ctx, "?", x, ys(0) + 0.5, { size: 10, color: pal.muted, align: "center" }); }
+            else { medal(ctx, pal, fx === "first" || fx === "pre" && Cn.via.kind === "free" ? { kind: "encounter", reward: { cat: "run", kind: "none" } } : Cn.via, x, ys(0), r); if (fx === "pre") medal(ctx, pal, Cn.via.kind === "free" ? { kind: "shop" } : { kind: "free", reward: { cat: "run", kind: "none" } }, x, ys(1), r); }
+          } else if (lanes) {
+            medal(ctx, pal, Cn.via, x, ys(0), r);
+            ["trove", "well", "chaos"].forEach((k, i) => {
+              const e = Cn.extras[k], yy = ys(i + 1);
+              if (e.state === "yes") extraMark(ctx, pal, k, x, yy, r * 0.8);
+              else if (e.state === "no") disc(ctx, x, yy, 2.2, null, pal[k], 1.2);
+              else { seg(ctx, x - 3, yy - 3, x + 3, yy + 3, pal.cell, 1); seg(ctx, x - 3, yy + 3, x + 3, yy - 3, pal.cell, 1); }
+            });
+          } else {
+            const special = d => d.kind !== "encounter", limited = d => n === 1 || d.kind === "miniboss" || d.kind === "boss" || (d.reward && d.reward.kind === "upgrade");
+            const dimOf = (d, alt) => (mode === "special" ? (special(d) ? (alt ? 0.6 : 1) : 0.22) : mode === "limits" ? (limited(d) ? (alt ? 0.7 : 1) : 0.22) : alt ? 0.45 : 1);
+            others.forEach((d, i) => { if (n > R_.first) seg(ctx, xs(n - 1) + r, ys(0) - r * 0.6, x - r * 0.7, ys(i + 1) + r * 0.5, pal.line, 1); medal(ctx, pal, d, x, ys(i + 1), r * 0.88, { dim: dimOf(d, true) }); });
+            medal(ctx, pal, Cn.via, x, ys(0), r, { dim: dimOf(Cn.via, false), ring: mode === "limits" && limited(Cn.via) ? pal.ink : null });
+            if (Cn.survival && mode !== "limits") T_(ctx, "S", x + r + 1, ys(0) - r, { size: 8.5, bold: true, color: pal.harder, align: "center" });
+            if (Cn.chaos && mode === "route") extraMark(ctx, pal, "chaos", x + cw / 2, ys(0) - r - 2, 3.5);
+          }
+          T_(ctx, String(n), x, y + rowH + 7, { size: narrow ? 8.5 : 9.5, color: n === R_.boss ? pal.cat.boss : pal.muted, bold: n === R_.boss, align: "center" });
+        }
+        y += rowH + (lanes ? 16 : 18);
+      });
+      const w0 = pill(ctx, "Temple of Styx", ax, y + 8, pal.region[3], pal.on, "left", 10.5);
+      T_(ctx, "a hub and five wings (step 10)", ax + w0 + 8, y + 8.5, { size: 10.5, color: pal.muted, max: aw - w0 - 10 });
+      return y + 18;
+    };
+    // ---- a thin strip of the whole run, under pictures that show one chamber ----
+    const strip = y => {
+      const cw = narrow ? aw / 15 : (width - 24 - 16) / LAST, r = narrow ? 7 : 6.2;
+      let x0 = 12;
+      REGIONS.forEach((R_, ri) => {
+        const cells = R_.stair - R_.first + 1, xr = narrow ? ax : x0, yr = narrow ? y + ri * 48 : y;
+        seg(ctx, xr + 2, yr + 3, xr + cells * cw - 2, yr + 3, pal.region[ri], 3);
+        T_(ctx, R_.name, xr + 2, yr + 13, { size: 9.5, bold: true, color: pal.region[ri] });
+        for (let n = R_.first; n <= R_.stair; n++) {
+          const x = xr + (n - R_.first + 0.5) * cw, yy = yr + 28;
+          if (n === P.room) { ctx.fillStyle = pal.soft; ctx.fillRect(x - cw / 2, yy - 9, cw, 28); frame(ctx, x - cw / 2 + 0.5, yy - 9.5, cw - 1, 28, pal.accent, 1.5); }
+          medal(ctx, pal, CH[n].via, x, yy, r);
+          if (n === P.room || n === R_.boss || n === R_.first || narrow && n % 5 === 0) T_(ctx, String(n), x, yy + 13, { size: 8.5, color: n === P.room ? pal.accent : pal.muted, bold: n === P.room, align: "center" });
+        }
+        x0 += cells * cw + 8;
+      });
+      return narrow ? y + 3 * 48 - 2 : y + 48;
+    };
+
+    let bottom = my, showStrip = true, F = null;
+    const panel = () => { F = flow(ctx, pal, panelX, narrow ? bottom + 14 : my, panelW); return F; };
+    const chLine = "Chamber " + P.room + ", " + ordinal(C.idx) + " of " + RG.name;
+
+    if (s === S.FRAME) {
+      showStrip = false; bottom = routeView(my, "frame"); panel();
+      F.h("Fixed before the run"); F.kv("Tartarus's boss", "chamber 14"); F.kv("Asphodel's boss", "chamber 24"); F.kv("Elysium's boss", "chamber 36");
+      F.p("Chaos chambers and Troves don't count in these numbers.");
+      F.h("Always the same kind"); F.p("1: a boon or a weapon upgrade. Before each boss: a shop, or the same chamber with a free reward. After each boss: a stairway. 16 and 26: an opening without foes.");
+      F.h("Drawn during the run"); F.p("Every “?”: which chamber, its exits and what each door offers.");
+      if (P.inside) { F.h("Inside"); F.kv("Tartarus's boss, of three", "number " + G.bossT); F.kv("Gods of this run", G.gods.map(g => GODS[g]).join(", ")); }
+    } else if (s === S.LIB) {
+      const key = RG.key, list = LIB.filter(t => t.region === key), cols = narrow ? 2 : 3, px = narrow ? 11 : 10, cellW = aw / cols, cellH = 9 * px + 30;
+      list.forEach((t, i) => {
+        const x = ax + (i % cols) * cellW + (cellW - t.rows[0].length * px) / 2, y = my + 4 + Math.floor(i / cols) * cellH, chosen = t.id === C.pickTpl.id;
+        T_(ctx, t.name + " · " + t.size, ax + (i % cols) * cellW + cellW / 2, y + 7, { size: 10.5, bold: chosen, color: chosen ? pal.accent : pal.ink, align: "center", max: cellW - 6 });
+        drawChamber(ctx, pal, place(t, false), reg, x, y + 18, px, { spawn: P.inside, spot: P.inside, colour: chosen ? pal.accent : pal.cell, width: chosen ? 3 : 1 });
+      });
+      bottom = my + 4 + Math.ceil(list.length / cols) * cellH - 6; panel();
+      F.h(chLine);
+      if (C.pickTpl.w) {
+        const w = C.pickTpl.w, tot = w[0] + w[1] + w[2];
+        F.p("At this place in the region, a chamber is"); SIZES.forEach((sz, i) => F.kv(sz, pct(w[i] / tot), sz === C.pickTpl.size ? pal.accent : pal.ink));
+        F.p("Drawn: " + C.pickTpl.size + ", and the next " + (C.pickTpl.other ? "chamber with two exits" : C.pickTpl.size + " chamber") + " of the shuffled list is “" + LIB[C.pickTpl.id].name + "”." + (C.pickTpl.need2 ? " It needs two exits: the shop and the free chamber before the boss." : ""));
+      } else F.p("This chamber is " + kindWord(C) + ": " + C.pickTpl.why + ", “" + LIB[C.pickTpl.id].name + "”, not one of the six above.");
+      F.h(RG.name + "'s principles"); F.p(["Medium chambers, almost always walled in.", "Islands in magma; foes need a way across.", "Open ground; pillars and traps come back."][reg] + " " + RG.exits.charAt(0).toUpperCase() + RG.exits.slice(1) + ".");
+      if (P.inside) { F.h("Inside"); F.p("a, b, c: spawn points for three kinds of foe. A foe prefers the points of its kind, but may spawn anywhere when needed. Dashed square: a place for an extra."); }
+    } else if (s === S.FLIP) {
+      const t = LIB[C.pickTpl.id], gap = narrow ? 14 : 28, px = clamp(Math.floor((aw - gap) / 2 / t.rows[0].length), 12, narrow ? 18 : 21), w = t.rows[0].length * px, h = t.rows.length * px, x1 = ax + (aw - 2 * w - gap) / 2, x2 = x1 + w + gap, y = my + 44;
+      T_(ctx, "As drawn", x1 + w / 2, y - 26, { size: 11.5, bold: true, color: pal.ink, align: "center" }); T_(ctx, "for a player moving right", x1 + w / 2, y - 12, { size: 10.5, color: pal.muted, align: "center", max: w + gap - 6 });
+      T_(ctx, "As used in chamber " + P.room, x2 + w / 2, y - 26, { size: 11.5, bold: true, color: pal.accent, align: "center" }); T_(ctx, C.tpl.mirrored ? "mirrored: the player moves left" : "not mirrored: the player moves right", x2 + w / 2, y - 12, { size: 10.5, color: pal.muted, align: "center", max: w + gap - 4 });
+      const A_ = place(t, false);
+      const way = (P_, ox, col) => {      // the way in, and the ways out
+        const e = P_.entrance, dir = P_.mirrored ? -1 : 1, ex = ox + (e.x + 0.5) * px, ey = y + (e.y + 0.5) * px;
+        arrow(ctx, ex - dir * px * 0.9, ey + px * 1.5, ex + dir * px * 0.15, ey + px * 0.2, col, 2.5);
+        for (const d of P_.doors) { const dx = ox + (d.x + 0.5) * px, dy = y + (d.y + 0.5) * px, k = d.heading === "left" ? -1 : 1; arrow(ctx, dx, dy, dx + k * px * 0.9, dy - px * 1.1, col, 2); }
+      };
+      drawChamber(ctx, pal, A_, reg, x1, y, px, { spawn: P.inside, spot: P.inside }); way(A_, x1, pal.muted);
+      drawChamber(ctx, pal, C.tpl, reg, x2, y, px, { spawn: P.inside, spot: P.inside, colour: pal.accent, width: 2 }); way(C.tpl, x2, pal.accent);
+      if (!narrow) arrow(ctx, x1 + w + 5, y + h / 2, x2 - 5, y + h / 2, C.tpl.mirrored ? pal.accent : pal.cell, 1.5, C.tpl.mirrored ? null : [3, 3]);
+      bottom = y + h + px * 1.7 + 4;
+      const prev = P.room > 1 ? CH[P.room - 1] : null;
+      T_(ctx, prev ? "The player left chamber " + (P.room - 1) + " through a door that leads " + C.heading + "." : "The first chamber of a run is used as drawn.", ax + aw / 2, bottom + 8, { size: 11.5, color: pal.ink, align: "center", max: aw });
+      bottom += 20; panel();
+      F.h(chLine); F.kv("Chamber", "“" + t.name + "”"); F.kv("Player moves", C.heading); F.kv("Map", C.tpl.mirrored ? "mirrored" : "as drawn");
+      F.p("Blue square: the way in. Framed squares: the exits. A door in the left half leads left, one in the right half leads right.");
+      if (C.doors) F.p("So the next chamber is entered moving " + [...new Set(C.doors.map(d => d.heading))].join(" or ") + ", by the door taken.");
+      if (P.inside) { F.h("Inside"); F.p("One drawing serves both directions, so the library is worth twice its size, and the player never feels turned around between two chambers."); }
+    } else if (s === S.DOORS) {
+      const P_ = C.tpl, px = Math.min(narrow ? 24 : 26, Math.floor((aw - 20) / P_.w)), w = P_.w * px, h = P_.h * px, ox = ax + (aw - w) / 2, oy = my + 62, mr = 15;
+      drawChamber(ctx, pal, P_, reg, ox, oy, px, { spawn: P.inside, spot: true });
+      const e = P_.entrance, dir = P_.mirrored ? -1 : 1;
+      arrow(ctx, ox + (e.x + 0.5) * px - dir * px * 0.8, oy + (e.y + 1.9) * px, ox + (e.x + 0.5) * px, oy + (e.y + 0.75) * px, pal.accent, 2.5);
+      { const tw = (setFont(ctx, 10.5), ctx.measureText("This chamber's reward").width), x0 = ox + w / 2 - (tw + 30) / 2 + dir * w * 0.14;
+        T_(ctx, "This chamber's reward", x0, oy + h + 19, { size: 10.5, color: pal.muted }); medal(ctx, pal, C.via, x0 + tw + 18, oy + h + 19, 10); }
+      const sp = spotOf(P_), ex = Object.keys(C.extras).filter(k => C.extras[k].state === "yes");
+      ex.forEach((k, i) => extraMark(ctx, pal, k, ox + (sp.x + 0.5) * px + (i - (ex.length - 1) / 2) * 16, oy + (sp.y + 0.5) * px, 6));
+      if (C.doors) C.doors.forEach((d, i) => {
+        const p = P_.doors[i], dx = ox + (p.x + 0.5) * px, taken = d.taken;
+        seg(ctx, dx, oy, dx, oy - 12, taken ? pal.accent : pal.cell, taken ? 2.5 : 1.5);
+        medal(ctx, pal, d, dx, oy - 12 - mr, mr, { ring: taken ? pal.accent : null, dim: C.chaos ? 0.45 : 1 });
+        T_(ctx, shortName(d), dx, oy - 12 - 2 * mr - 12, { size: 10.5, bold: taken, color: taken ? pal.accent : pal.ink, align: "center", max: Math.max(70, w / P_.doors.length) });
+      }); else T_(ctx, "to the Temple of Styx", ox + (P_.doors[0].x + 0.5) * px, oy - 12, { size: 10.5, color: pal.muted, align: "center" });
+      bottom = oy + h + px * 1.9 + 4; panel();
+      F.h(chLine); F.p("“" + P_.tpl.name + "”, " + kindWord(C) + ". " + rewardName(C.via) + ".");
+      if (C.doors) {
+        F.h(plural(C.doors.length, "door") + " to chamber " + (P.room + 1));
+        C.doors.forEach((d, i) => { F.p((i + 1) + ". " + rewardName(d) + (d.taken ? " (taken)" : ""), { color: d.taken ? pal.accent : pal.ink, bold: !!d.taken }); if (P.inside && d.fixed) F.p("Fixed: " + d.fixed + ".", { color: pal.muted, size: 10.5 }); });
+        if (C.chaos) F.p("A Chaos gate opened here, and the toy player took it instead (step 9).", { color: pal.muted });
+        else F.p("The toy player picks " + PICKS[P.pick] + ".", { color: pal.muted });
+        if (ex.length) F.p("Also here: " + ex.map(k => ({ chaos: "a Chaos gate", well: "a Well", trove: "a Trove" }[k])).join(", ") + ".", { color: pal.muted });
+      } else F.p("The stairway after Elysium's boss leads to the Temple of Styx (step 10).");
+      if (P.inside && C.doors) { const inf = C.doors.map(d => d.reward && d.reward.info).filter(Boolean)[0]; if (inf) { F.h("Inside"); F.p("Each door rolled against a " + pct(inf.chance) + " chance of a reward to keep: " + C.doors.filter(d => d.reward && d.reward.info).map(d => f2(d.reward.info.roll)).join(", ") + "."); } }
+    } else if (s === S.SHARE) {
+      const x0 = ax + 30, x1 = ax + aw - 6, xs = n => x0 + (n - 1) * (x1 - x0) / (LAST - 1), yT = my + 18, hT = narrow ? 120 : 140, yB = yT + hT + 40, hB = narrow ? 62 : 74, yv = v => yT + hT - v * hT;
+      T_(ctx, "Share of rewards to keep so far, and each region's target", ax, my + 6, { size: 10.5, bold: true, color: pal.muted, max: aw });
+      REGIONS.forEach((R_, ri) => { ctx.fillStyle = pal.tint[ri]; const a = xs(R_.first) - 4, b = xs(R_.stair) + 4; ctx.fillRect(a, yT, b - a, hT); ctx.fillRect(a, yB, b - a, hB); seg(ctx, a, yv(R_.target), b, yv(R_.target), pal.region[ri], 2, [5, 3]); T_(ctx, pct(R_.target), b - 2, yv(R_.target) - 8, { size: 10, bold: true, color: pal.region[ri], align: "right" }); T_(ctx, R_.name, (a + b) / 2, yT + hT + 10, { size: 10, bold: true, color: pal.region[ri], align: "center" }); });
+      for (const v of [0, 0.5, 1]) { seg(ctx, x0 - 6, yv(v), x1 + 4, yv(v), pal.line, 1); T_(ctx, pct(v), x0 - 9, yv(v), { size: 9.5, color: pal.muted, align: "right" }); }
+      ctx.save(); ctx.strokeStyle = pal.cat.keep; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.beginPath(); for (let n = 1; n <= LAST; n++) { const x = xs(n), y = yv(CH[n].share); n === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); ctx.restore();
+      for (let n = 1; n <= LAST; n++) disc(ctx, xs(n), yv(CH[n].share), 2.6, CH[n].via.reward && CH[n].via.reward.cat === "keep" ? pal.cat.keep : pal.card, pal.cat.keep, 1.2);
+      T_(ctx, "Chance of a reward to keep on the doors into each chamber", ax, yB - 10, { size: 10.5, bold: true, color: pal.muted, max: aw });
+      seg(ctx, x0 - 6, yB + hB, x1 + 4, yB + hB, pal.cell, 1); T_(ctx, "100%", x0 - 9, yB + 2, { size: 9.5, color: pal.muted, align: "right" }); T_(ctx, "0%", x0 - 9, yB + hB, { size: 9.5, color: pal.muted, align: "right" });
+      const bw = Math.max(3, (x1 - x0) / (LAST - 1) - 3);
+      for (let n = 1; n <= LAST; n++) {
+        const inf = CH[n].via.reward && CH[n].via.reward.info, x = xs(n);
+        if (!inf) { seg(ctx, x, yB + hB - 5, x, yB + hB - 1, pal.cell, 1.5); continue; }
+        ctx.fillStyle = pal.cat.keep; ctx.fillRect(x - bw / 2, yB + hB - Math.max(1.5, inf.chance * hB), bw, Math.max(1.5, inf.chance * hB));
+        if (P.inside) T_(ctx, inf.raw > 1 ? "↑" : inf.raw < 0 ? "↓" : "", x, inf.raw > 1 ? yB - 1 : yB + hB - 8, { size: 9, color: pal.muted, align: "center" });
+      }
+      for (const n of [1, 5, 10, 14, 20, 24, 30, 36]) T_(ctx, String(n), xs(n), yB + hB + 9, { size: 9, color: n === 14 || n === 24 || n === 36 ? pal.cat.boss : pal.muted, align: "center" });
+      seg(ctx, xs(P.room), yT, xs(P.room), yB + hB, pal.accent, 1.5, [3, 3]);
+      bottom = yB + hB + 18; panel();
+      const inf = C.via.reward && C.via.reward.info;
+      F.h("The doors into chamber " + P.room);
+      if (inf) {
+        F.kv(RG.name + "'s target", f2(inf.target)); F.kv("To keep so far", inf.meta + " of " + plural(inf.N, "reward") + " = " + f2(inf.ratio));
+        F.p(f2(inf.target) + " + 10 × (" + f2(inf.target) + " − " + f2(inf.ratio) + ") = " + f2(inf.raw), { mono: true, size: 10.5 });
+        F.kv("Chance", pct(inf.chance), pal.cat.keep);
+        F.p(inf.rule ? "But " + inf.rule + "." : "The door taken rolled " + f2(inf.roll) + ": " + (C.via.reward.cat === "keep" ? "to keep" : "for the run") + ".");
+      } else F.p(C.via.fixed ? C.via.fixed.charAt(0).toUpperCase() + C.via.fixed.slice(1) + ": no roll." : "No roll.");
+      F.h("The run"); F.kv("Rewards to keep", G.st.meta + " of " + G.st.count); F.kv("Share at the end", pct(CH[LAST].share));
+      F.p("Filled dot: that chamber's reward was one to keep.", { color: pal.muted, size: 10.5 });
+      if (P.inside) { F.h("Inside"); F.p("↑ and ↓ mark a result above 100% or below 0%, which is cut off. With a factor of 10, most rolls are certain: the chance is a rule with a little luck left."); }
+    } else if (s === S.LIMITS || s === S.SPECIAL || s === S.RUN) {
+      showStrip = false; bottom = routeView(my, s === S.LIMITS ? "limits" : s === S.SPECIAL ? "special" : "route"); panel();
+      if (s === S.LIMITS) {
+        const seen = []; for (let n = 1; n <= LAST; n++) for (const d of offeredInto(n)) if (d.reward && d.reward.kind === "upgrade") seen.push((d.taken ? "taken" : "refused") + " at " + n);
+        F.h("Weapon upgrades"); F.kv("Offered, of at most 2", String(seen.length)); if (seen.length) F.p(seen.join(", ") + (G.styx.wings.some(w => w.door.reward.kind === "upgrade") ? ", and one in a wing of Styx" : "") + "."); F.p("Only one may be offered before Elysium, and its two opening doors make one much more likely.", { color: pal.muted });
+        F.h("Fixed rewards"); F.kv("Chamber 1", shortName(CH[1].via)); F.kv("Mini-bosses", "a boon each"); F.kv("Bosses", "a bounty");
+        F.h("The gods of this run"); F.p(G.gods.map(g => GODS[g]).join(", ") + ", and Swift, the messenger.");
+        F.kv("Boons taken", String(G.boonTotal));
+        if (P.inside) { F.h("Inside"); F.p("Ringed: the chambers whose reward was fixed or limited. Everything else is dimmed."); }
+      } else if (s === S.SPECIAL) {
+        const cnt = k => CH.slice(1).filter(c => c.kind === k).length;
+        F.h("In this run"); F.kv("Shops", cnt("shop")); F.kv("Mini-bosses, at most 3", cnt("miniboss")); F.kv("Characters, at most 3", cnt("who")); F.kv("Fountains", cnt("fountain")); F.kv("Trials", cnt("trial")); F.kv("Survival (S)", CH.slice(1).filter(c => c.survival).length);
+        if (C.conds) { F.h("A Trial after chamber " + P.room + "?"); for (const [label, ok] of C.conds) F.check(label, ok); F.p(C.trialOk ? "All hold: a Trial may be rolled for a door." : "So no door of this chamber can be a Trial.", { color: pal.muted }); }
+        if (P.inside) { F.h("Inside"); F.p("Plain encounters are dimmed. A door in an upper row was offered and not taken."); }
+      } else {
+        F.h("This run"); F.kv("Boons", G.boonTotal); F.kv("Weapon upgrades", G.st.upgrades); F.kv("Rewards to keep", G.st.meta); F.kv("Share to keep", pct(CH[LAST].share)); F.kv("Trials", G.st.trials); F.kv("Chaos gates", G.st.gates); F.kv("Wings of Styx", G.styx.entered + " of 5");
+        F.h("Reading the rows"); F.p("Bottom row: the chamber the toy player entered, by the reward on its door. Above: the doors it didn't take. A purple diamond marks a Chaos gate taken between two chambers.");
+        F.p("The toy player picks " + PICKS[P.pick] + ".", { color: pal.muted });
+        if (P.inside) { F.h("Inside"); F.p("Generated in " + G.ms.toFixed(1) + " ms: " + LAST + " chambers, " + CH.slice(1, LAST).reduce((a, c) => a + c.doors.length + (c.chaos ? c.chaos.doors.length : 0), 0) + " doors rolled."); }
+      }
+    } else if (s === S.EXTRAS) {
+      showStrip = false; bottom = routeView(my, "extras"); panel();
+      F.h("Rows, from the top");
+      for (const [k, label] of [["chaos", "Chaos gate"], ["well", "Well"], ["trove", "Trove"]]) { extraMark(ctx, pal, k, F.x + 6, F.y + 7, 5); T_(ctx, label + ": " + CH.slice(1).filter(c => c.extras[k].state === "yes").length + " in this run", F.x + 18, F.y + 7, { size: 11.5, color: pal.ink }); F.y += 16; }
+      F.p("× a rule said no · ○ allowed, and the roll failed", { color: pal.muted, size: 10.5 });
+      F.h(chLine);
+      for (const [k, label] of [["chaos", "Chaos gate"], ["well", "Well"], ["trove", "Trove"]]) { const e = C.extras[k]; F.p(label + ": " + (e.state === "blocked" ? "no, " + e.why : e.fixed ? "yes, " + e.fixed : (e.state === "yes" ? "yes" : "no") + (P.inside ? ", rolled " + f2(e.roll) + " against " + pct(e.p) : ", by its roll")) + ".", { color: e.state === "yes" ? pal.ink : pal.muted }); }
+      if (P.inside) { F.h("Inside"); F.p("The chances are this page's own: " + REGIONS.map(r => pct(r.chaos)).join(", ") + " for a gate by region, " + pct(OWN.well) + " for a Well, " + pct(OWN.trove) + " for a Trove."); }
+    } else if (s === S.CHAOS) {
+      const withGate = CH.slice(1, LAST).filter(c => c.chaos), Cg = withGate.find(c => c.n >= P.room) || withGate[withGate.length - 1];
+      if (!Cg) {
+        const y = my + 70;
+        extraMark(ctx, pal, "chaos", ax + aw / 2, y, 16);
+        T_(ctx, "No Chaos gate in this run", ax + aw / 2, y + 36, { size: 13, bold: true, color: pal.ink, align: "center" });
+        bottom = para(ctx, P.runs < UNLOCK.chaos ? "Gates appear only after six escape attempts, and this is attempt " + (P.runs + 1) + ". Raise “Earlier attempts” to 6 or more." : "Every roll for a gate failed in this run. Try another seed.", ax + 40, y + 52, aw - 80, { size: 11.5, color: pal.muted }) + 30;
+        panel(); F.h("The rule"); F.p("After six attempts; never in a shop, a boss chamber or the chamber after a boss; never within 8 chambers of another gate; less often in each later region.");
+      } else {
+        const n = Cg.n, px = narrow ? 9 : 12, P_ = Cg.tpl, w = P_.w * px, h = P_.h * px, x1 = narrow ? ax + (aw - w) / 2 : ax + 6, y1 = my + 58, sp = spotOf(P_);
+        const gx = x1 + (sp.x + 0.5) * px, gy = y1 + (sp.y + 0.5) * px;
+        const cx = narrow ? ax + aw / 2 : ax + 250, cy = narrow ? y1 + h + 78 : y1 + h + 52;
+        T_(ctx, "Chamber " + n + " · " + REGIONS[Cg.reg].name, x1, y1 - 44, { size: 11.5, bold: true, color: pal.ink });
+        drawChamber(ctx, pal, P_, Cg.reg, x1, y1, px, {});
+        Cg.doors.forEach((d, i) => { const p = P_.doors[i], dx = x1 + (p.x + 0.5) * px; medal(ctx, pal, d, dx, y1 - 16, 9, { dim: 0.4 }); });
+        T_(ctx, "its doors, not used", x1 + w + 10, y1 - 16, { size: 10.5, color: pal.muted, max: ax + aw - (x1 + w + 10) });
+        T_(ctx, "the gate", gx + 12, gy - 1, { size: 10.5, bold: true, color: pal.chaos });
+        extraMark(ctx, pal, "chaos", gx, gy, 7);
+        arrow(ctx, gx + 5, gy + 7, cx - (narrow ? 0 : 36), cy - (narrow ? 40 : 18), pal.chaos, 2);
+        poly(ctx, [[cx, cy - 36], [cx + 62, cy], [cx, cy + 36], [cx - 62, cy]], pal.card, pal.chaos, 2.5);
+        T_(ctx, "Chaos", cx, cy - 7, { size: 12, bold: true, color: pal.chaos, align: "center" }); T_(ctx, "not numbered", cx, cy + 8, { size: 10, color: pal.muted, align: "center" });
+        const ds = Cg.chaos.doors;
+        ds.forEach((d, i) => {
+          const off = i - (ds.length - 1) / 2, ex = narrow ? cx + off * 120 : cx + 106, ey = narrow ? cy + 72 : cy + off * 46;
+          arrow(ctx, narrow ? cx + off * 44 : cx + 52, narrow ? cy + 22 : cy + off * 14, ex - (narrow ? 0 : 19), ey - (narrow ? 19 : 0), d.taken ? pal.accent : pal.cell, d.taken ? 2.5 : 1.5);
+          medal(ctx, pal, d, ex, ey, 14, { ring: d.taken ? pal.accent : null });
+          T_(ctx, shortName(d) + (d.taken ? " (taken)" : ""), narrow ? ex : ex + 24, narrow ? ey + 27 : ey, { size: 10.5, bold: !!d.taken, color: d.taken ? pal.accent : pal.ink, align: narrow ? "center" : "left", max: 110 });
+        });
+        const Cn = CH[n + 1], bx = narrow ? ax + aw / 2 : cx + 30, by = narrow ? cy + 124 : cy + 62;
+        pill(ctx, "then chamber " + (n + 1) + ": " + kindWord(Cn), bx, by, pal.accent, pal.on, narrow ? "center" : "left", 10.5);
+        bottom = by + 18; panel();
+        F.h("The gate in chamber " + n); F.kv("Blessing", Cg.chaos.bless); F.kv("First, a curse", Cg.chaos.curse); F.kv("For", plural(Cg.chaos.spell, "encounter"));
+        F.p("The gate costs health. The chamber of Chaos has " + plural(ds.length, "exit") + " here, each with its reward shown.");
+        F.h("Numbers stay put"); F.p("Chaos isn't numbered: the next chamber is still " + (n + 1) + ", and the boss still comes at " + REGIONS[regionOf(n + 1)].boss + ".");
+        F.kv("Gates in this run", withGate.map(c => c.n).join(", "));
+        if (P.inside) { F.h("Inside"); F.p("The toy player enters every gate. The Chaos chamber's exits are rolled like any doors, with their own stream, so the same share and limits apply."); }
+      }
+    } else if (s === S.STYX) {
+      const W = G.styx.wings, hubX = ax + (narrow ? 26 : 40), top = my + 38, rh = narrow ? 44 : 50, hubY = top + 2 * rh, x0 = ax + (narrow ? 70 : 104), cs = narrow ? 17 : 20;
+      T_(ctx, "Five wings: small chambers, then a bigger one with the reward", ax, my + 6, { size: 10.5, bold: true, color: pal.muted, max: aw });
+      W.forEach((wg, i) => {
+        const y = top + i * rh, on = !!wg.entered, col = on ? pal.region[3] : pal.cell;
+        seg(ctx, hubX + 16, hubY + (i - 2) * 5, x0 - 6, y, col, on ? 2 : 1.2);
+        ctx.save(); if (!on) ctx.globalAlpha = 0.5;
+        for (let k = 0; k < wg.len; k++) { ctx.fillStyle = pal.card; ctx.fillRect(x0 + k * (cs + 6), y - cs / 2, cs, cs); frame(ctx, x0 + k * (cs + 6) + 0.5, y - cs / 2 + 0.5, cs - 1, cs - 1, col, 1.5); if (k) seg(ctx, x0 + k * (cs + 6) - 6, y, x0 + k * (cs + 6), y, col, 1.5); }
+        const bx = x0 + wg.len * (cs + 6), bs = cs + 12;
+        seg(ctx, bx - 6, y, bx, y, col, 1.5); ctx.fillStyle = pal.card; ctx.fillRect(bx, y - bs / 2, bs, bs); frame(ctx, bx + 0.5, y - bs / 2 + 0.5, bs - 1, bs - 1, wg.sack ? pal.ok : col, wg.sack ? 3 : 2);
+        ctx.restore();
+        medal(ctx, pal, wg.door, bx + bs / 2, y, 10.5, { dim: on ? 1 : 0.5 });
+        const tx = bx + bs + 10;
+        T_(ctx, shortName(wg.door) + (wg.door.skull ? " · harder" : ""), tx, y - (on ? 7 : 0), { size: 10.5, bold: on, color: on ? pal.ink : pal.muted, max: ax + aw - tx });
+        if (on) T_(ctx, "entered " + ordinal(wg.entered) + (wg.sack ? " · the sack is here" : ""), tx, y + 7, { size: 10.5, color: wg.sack ? pal.ok : pal.muted, bold: !!wg.sack, max: ax + aw - tx });
+      });
+      disc(ctx, hubX, hubY, narrow ? 20 : 26, pal.card, pal.region[3], 2.5);
+      T_(ctx, "Hub", hubX, hubY - 5, { size: 11, bold: true, color: pal.region[3], align: "center" }); T_(ctx, "shop", hubX, hubY + 8, { size: 9.5, color: pal.muted, align: "center" });
+      bottom = top + 5 * rh - 8; panel();
+      F.h("This run's temple"); F.kv("Wings entered", G.styx.entered + " of 5"); F.kv("Chambers fought", G.styx.chambers); F.kv("Harder wings", W.filter(w => w.door.skull).length + " of at most 2");
+      F.h("Rewards of the wings"); F.p("Two or three boons, a weapon upgrade if only one was offered before, and coins, boon levels or max health for the rest. Never a reward to keep.");
+      F.h("The sack"); F.p("One wing ends in a storage room with the sack that opens the way out, never the first wing entered. The toy player goes on until it finds it.");
+      if (P.inside) { F.h("Inside"); F.kv("Upgrades offered before", G.chambers[LAST].offers); F.kv("Wing lengths", W.map(w => w.len + 1).join(", ")); }
+    } else if (s === S.STORY) {
+      showStrip = false;
+      const rows = G.story.rows, rh = narrow ? 48 : 30;
+      T_(ctx, "Back at the house after this run: which event plays first?", ax, my + 6, { size: 10.5, bold: true, color: pal.muted, max: aw });
+      const SW = { chosen: ["plays", pal.accent, pal.on], draw: ["in the draw", pal.soft, pal.ink], lower: ["lower priority", pal.line, pal.muted], no: ["doesn't fit", pal.line, pal.muted], played: ["played before", pal.line, pal.muted] };
+      rows.forEach((q, i) => {
+        const y = my + 18 + i * rh, st = SW[q.status], live = q.status === "chosen" || q.status === "draw";
+        if (q.status === "chosen") { ctx.fillStyle = pal.soft; ctx.fillRect(ax, y, aw, rh - 2); frame(ctx, ax + 0.5, y + 0.5, aw - 1, rh - 3, pal.accent, 1.5); }
+        else seg(ctx, ax, y + rh - 1.5, ax + aw, y + rh - 1.5, pal.line, 1);
+        const pw = pill(ctx, st[0], ax + aw - 5, y + 9, st[1], st[2], "right", 10);
+        T_(ctx, q.e.name, ax + 6, y + 9, { size: 11.5, bold: true, color: live ? pal.ink : pal.muted, max: aw - pw - (narrow ? 20 : 124) });
+        const pw_ = "priority " + q.e.pri + " · weight " + q.e.w;
+        if (narrow) T_(ctx, pw_ + (q.e.once ? " · plays once" : " · may repeat"), ax + 6, y + 22, { size: 10, color: pal.muted });
+        else T_(ctx, pw_, ax + aw - pw - 12, y + 9, { size: 10, color: pal.muted, align: "right" });
+        let x = ax + 6, yy = y + (narrow ? 35 : 22);
+        const parts = q.e.req.length ? q.req : [["no requirement", true]];
+        parts.forEach(([label, ok]) => {
+          setFont(ctx, 10.5); const w = ctx.measureText(label).width + 16;
+          if (x + w > ax + aw - 4 && x > ax + 6) { x = ax + 6; yy += 13; }
+          T_(ctx, q.e.req.length ? (ok ? "✓" : "✗") : "·", x + 4, yy, { size: 10.5, bold: true, color: ok ? pal.ok : pal.warn, align: "center" });
+          x += T_(ctx, label, x + 11, yy, { size: 10.5, color: pal.muted, max: aw - 22 }) + 22;
+        });
+        if (!narrow) T_(ctx, q.e.once ? "plays once" : "may repeat", ax + aw - 6, y + 22, { size: 9.5, color: pal.muted, align: "right" });
+      });
+      bottom = my + 18 + rows.length * rh; panel();
+      const f = G.story.facts;
+      F.h("What happened"); F.kv("Earlier attempts", f.runs); F.kv("Characters met", REGIONS.filter((r, i) => f.who[i]).map(r => r.who.replace("the ", "")).join(", ") || "none"); F.kv("Trials", f.trials); F.kv("Chaos gates", f.gates); F.kv("Weapon upgrades", f.upgrades); F.kv("Most boons of a god", f.topBoons);
+      F.h("The choice"); F.p("Among the events that fit and haven't played, the highest priority is " + G.story.topPri + ". " + (G.story.total === G.story.chosen.e.w ? "Only one has it." : "The draw among them is by weight.") + " Plays: " + G.story.chosen.e.name + ".");
+      if (P.inside) { F.h("Inside"); F.p("Rolled " + f2(G.story.roll) + " over a total weight of " + G.story.total + ". Which one-off events played in earlier attempts is drawn from the seed."); }
+      else F.p("A toy library of this page.", { color: pal.muted, size: 10.5 });
+    }
+    bottom = Math.max(bottom, F ? F.y : 0);
+    if (showStrip) bottom = strip(narrow ? bottom + 10 : Math.max(bottom + 6, 396));
+    return bottom + 6;
+  };
+  canvas.width = width; canvas.height = narrow ? 1700 : 450;
+  let height = run(canvas.getContext("2d"));
+  if (narrow || height > 450) { canvas.height = Math.ceil(clamp(height, 260, 1700)); height = run(canvas.getContext("2d")); }
+  return { G, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: one run as three rows of rewards.
+function drawMini(canvas, P) {
+  const pal = palette(), G = genRun(P);
+  canvas.width = 160; canvas.height = 96;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 160, 96);
+  REGIONS.forEach((R_, ri) => {
+    const y = 14 + ri * 23;
+    ctx.fillStyle = pal.tint[ri]; ctx.fillRect(3, y - 10, (R_.stair - R_.first + 1) * 10.2 + 2, 20);
+    for (let n = R_.first; n <= R_.stair; n++) medal(ctx, pal, G.chambers[n].via, 9 + (n - R_.first) * 10.2, y, 4.2);
+  });
+  T_(ctx, G.boonTotal + " boons · " + plural(G.st.upgrades, "upgrade") + " · " + G.st.meta + " to keep", 80, 86, { size: 10.5, color: pal.ink, align: "center", max: 154 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the run in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(G) {
+  const box_ = $("side"), s = state.step, P = state, C = G.chambers[P.room];
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const M = (door, text) => lg.append(legendItem((ctx, pal) => medal(ctx, pal, door, 9, 9, 6.5), text));
+  const run = kind => ({ kind: "encounter", reward: { cat: "run", kind } }), keep = kind => ({ kind: "encounter", reward: { cat: "keep", kind } });
+  if (s === S.LIB || s === S.FLIP) {
+    const reg = C.reg, Sq = (f, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.tiles[reg].floor; ctx.fillRect(2, 2, 14, 14); f(ctx, pal, pal.tiles[reg]); frame(ctx, 2.5, 2.5, 13, 13, pal.cell, 1); }, text));
+    Sq(() => {}, "Floor"); Sq((ctx, pal, tl) => { ctx.fillStyle = tl.wall; ctx.fillRect(2, 2, 14, 14); }, "Wall"); Sq((ctx, pal, tl) => { ctx.fillStyle = tl.half; ctx.fillRect(2, 6, 14, 6); }, "Half wall");
+    Sq((ctx, pal, tl) => { ctx.fillStyle = tl.magma; ctx.fillRect(2, 2, 14, 14); }, "Magma"); Sq((ctx, pal, tl) => disc(ctx, 9, 9, 4.5, tl.pillar), "Pillar");
+    Sq((ctx, pal) => poly(ctx, [[9, 5], [13, 12.5], [5, 12.5]], null, pal.trap, 1.4), "Trap"); Sq((ctx, pal) => disc(ctx, 9, 9, 3, pal.urn), "Urn");
+    Sq((ctx, pal) => { ctx.fillStyle = pal.accent; ctx.fillRect(2, 2, 14, 14); }, "Way in"); Sq((ctx, pal) => { ctx.fillStyle = pal.card; ctx.fillRect(2, 2, 14, 14); frame(ctx, 4, 4, 10, 10, pal.ink, 1.5); }, "Exit");
+  } else if (s === S.STORY) {
+    lg.append(legendItem((ctx, pal) => T_(ctx, "✓", 9, 9, { size: 13, bold: true, color: pal.ok, align: "center" }), "Requirement holds"), legendItem((ctx, pal) => T_(ctx, "✗", 9, 9, { size: 13, bold: true, color: pal.warn, align: "center" }), "Doesn't hold"));
+  } else {
+    M(run("none"), "For this run"); M(keep("none"), "To keep");
+    M({ kind: "encounter", reward: { cat: "run", kind: "boon", god: G.gods[0] } }, "Boon of a god"); M(run("upgrade"), "Weapon upgrade"); M(run("level"), "Boon level"); M(run("health"), "Max health"); M(run("coins"), "Coins");
+    M(keep("shards"), "Shards"); M(keep("sigils"), "Sigil"); M(keep("ore"), "Ore"); M(keep("honey"), "Honey");
+    M({ kind: "encounter", skull: true, reward: { cat: "run", kind: "none" } }, "Harder, better"); M({ kind: "miniboss", skull: true, reward: { cat: "run", kind: "none" } }, "Mini-boss");
+    M({ kind: "trial", skull: true, reward: { cat: "run", kind: "trial", gods: [G.gods[0], G.gods[1]] } }, "Trial of two gods");
+    M({ kind: "boss", reward: { cat: "none", kind: "bounty" } }, "Boss"); M({ kind: "shop" }, "Shop"); M({ kind: "fountain", reward: { cat: "run", kind: "none" } }, "Fountain"); M({ kind: "who", reward: { cat: "none" } }, "Character");
+    M({ kind: "stair" }, "Stairway"); M({ kind: "open" }, "Opening");
+    for (const [k, text] of [["chaos", "Chaos gate"], ["well", "Well"], ["trove", "Trove"]]) lg.append(legendItem((ctx, pal) => extraMark(ctx, pal, k, 9, 9, 5.5), text));
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This run"));
+  p("Seed “" + P.seed + "”, attempt " + (P.runs + 1) + ", a toy player who picks " + PICKS[P.pick] + ": " + G.boonTotal + " boons from " + G.st.boons.size + " gods, " + plural(G.st.upgrades, "weapon upgrade") + ", " + G.st.meta + " rewards to keep of " + G.st.count + " ("
+    + pct(G.chambers[LAST].share) + "), " + plural(G.st.trials, "Trial") + ", " + plural(G.st.gates, "Chaos gate") + ", and " + plural(G.styx.entered, "wing") + " of Styx.");
+  p("Chamber " + P.room + " is " + kindWord(C) + " in " + REGIONS[C.reg].name + ": " + rewardName(C.via).charAt(0).toLowerCase() + rewardName(C.via).slice(1) + ".");
+  p("The chambers, gods, rewards and events are this page's own, not the game's, and the player is a toy.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(["The panel names the boss drawn for Tartarus and the four gods of this run.", "The chambers show their spawn points, by the kind of foe, and the place for an extra.", "The chambers show their spawn points and the place for an extra.",
+    "The panel says why a door was fixed, and what each door rolled.", "Arrows mark chances that the formula put above 100% or below 0%.", "Only the chambers with a fixed or limited reward stay bright.",
+    "Plain encounters are dimmed, so the special chambers stand out.", "The panel gives each roll and the chance it was rolled against.", "The panel says how the Chaos chamber's exits are rolled.",
+    "The panel lists the wings' lengths and the weapon upgrades offered before the temple.", "The panel counts the doors rolled and the time it took.", "The panel gives the roll of the draw and its total weight."][s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce runs)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.room = Math.round(numq("room", 1, LAST));
+  state.pick = Math.round(numq("pick", 0, 3));
+  state.runs = Math.round(numq("runs", 0, 12));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, room: state.room, pick: state.pick, runs: state.runs, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Bosses at chambers 14, 24 and 36, a stairway after each; the rest is drawn during the run.",
+  "Drawn by hand for one region; small ones tend to come early, large ones late.",
+  "The whole map is mirrored so the player enters the way they left.",
+  "A gold ring is for this run, a blue ring to keep, a red corner a harder chamber.",
+  "The chance is the target plus ten times the gap to the share so far.",
+  "A boon or an upgrade first; at most two weapon upgrades, one before Elysium.",
+  "Shops, fountains, characters, mini-bosses and Trials each have their conditions.",
+  "Chaos gates, Wells and Troves must keep their distance from the last one.",
+  "A chamber of Chaos isn't numbered, and its own exits lead back to the route.",
+  "Only a wing's last chamber has a reward; one wing hides the sack that opens the way out.",
+  "The same seed gives another run when the toy player picks other doors.",
+  "The highest priority that fits wins; a weight decides among equals.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["room", "seed"], ["room", "inside"], ["room", "pick"], ["pick", "room"], ["seed", "pick"], ["runs", "room"], ["runs", "room"], ["seed", "runs"], ["seed", "pick"], ["pick", "seed"], ["runs", "seed"]];
+const CREDIT = ["Gorinstein's thread and the Hades Wiki", ""];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { G, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(G);
+  const s = state.step, [, title, text] = STEPS[s], CH = G.chambers, C = CH[state.room], RG = REGIONS[C.reg];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const doorsWords = C.doors ? plural(C.doors.length, "door") + ": " + C.doors.map(d => shortName(d) + (d.taken ? " (taken)" : "")).join(", ") : "the way to the Temple of Styx";
+  const rows = "Three rows of chambers, one for each region, with the doors offered into each chamber and the one the toy player took";
+  const gates = CH.slice(1).filter(c => c.chaos).map(c => c.n);
+  const what = [
+    "Three rows of chambers, 1 to 15 in Tartarus, 16 to 25 in Asphodel and 26 to 37 in Elysium, with the fixed chambers drawn and the others as question marks",
+    "The six hand-made chambers of " + RG.name + " on this page; chamber " + state.room + " uses " + LIB[C.pickTpl.id].name,
+    "The chamber " + LIB[C.pickTpl.id].name + " as drawn and as used in chamber " + state.room + ", " + (C.tpl.mirrored ? "mirrored because the player moves left" : "not mirrored because the player moves right"),
+    "Chamber " + state.room + " seen from above, " + kindWord(C) + ", with " + doorsWords,
+    "A chart of the share of rewards to keep after each chamber against each region's target, and under it the chance used for the doors into each chamber; the share ends at " + pct(CH[LAST].share),
+    rows + "; ringed are the chambers with a fixed or limited reward, among them " + plural(G.st.upgrades, "weapon upgrade"),
+    rows + "; the special chambers stand out: " + plural(G.st.trials, "Trial") + ", " + plural(CH.slice(1).filter(c => c.kind === "miniboss").length, "mini-boss", "mini-bosses") + ", " + plural(CH.slice(1).filter(c => c.kind === "shop").length, "shop"),
+    "Three rows of chambers with a lane each for Chaos gates, Wells and Troves, marking where one appeared, where its roll failed and where a rule said no; " + plural(gates.length, "Chaos gate"),
+    gates.length ? "A diagram: a gate in chamber " + (gates.find(n => n >= state.room) || gates[gates.length - 1]) + " leads to a chamber of Chaos that isn't numbered, whose own exits lead to the next chamber" : "No Chaos gate in this run",
+    "The Temple of Styx as a hub with five wings of small chambers, each ending in a bigger chamber with a reward; the toy player entered " + plural(G.styx.entered, "wing") + " before finding the sack",
+    rows + ": " + G.boonTotal + " boons, " + plural(G.st.upgrades, "weapon upgrade") + " and " + G.st.meta + " rewards to keep",
+    "A table of " + EVENTS.length + " story events with their requirements, priority and weight; " + G.story.chosen.e.name + " plays",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("room").value = state.room; $("roomOut").textContent = state.room + " · " + RG.name;
+  $("pick").value = state.pick; $("pickOut").textContent = PICKS[state.pick];
+  $("runs").value = state.runs; $("runsOut").textContent = String(state.runs);
+  $("inside").checked = state.inside;
+  $("budget").textContent = G.boonTotal + " boons · " + plural(G.st.upgrades, "weapon upgrade") + " · " + G.st.meta + " to keep (" + pct(CH[LAST].share) + ") · " + plural(G.st.trials, "Trial") + " · " + plural(G.st.gates, "Chaos gate");
+  $("summary").textContent = "generated in " + (G.ms < 10 ? G.ms.toFixed(1) : Math.round(G.ms)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["room", "pick", "runs"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this run"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

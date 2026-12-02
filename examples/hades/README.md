@@ -57,6 +57,14 @@ The steps follow one escape attempt, from the choices before it to the story aft
 
 So, in Hades, the regions and their order, the chamber numbers of the bosses, every chamber, foe, boon and line of dialogue are made by hand. Which chamber comes next, which way it faces, its exits and the reward behind each, its foes, the special encounters and extras, the boons offered, and which story event plays are drawn during the run, under limits and spacing rules, and with priorities for the story. The [Wildermyth demo](../../demos/wildermyth-casting.html) shows the related idea of choosing a story event among those that fit the moment, and the [Slay the Spire map demo](../../demos/spire-map.html) a run as a route chosen by the player.
 
+The demo below follows a run with chambers, gods, rewards and story events of its own, and chances of its own where the sources give only rules: the fixed frame of regions and bosses, chambers drawn from each region's library and flipped to match the way in, rewards shown on the doors, the share of rewards to keep pushed towards its target, limits per run, special chambers, extras kept apart, Chaos gates, the Temple of Styx, a whole run, and story events chosen by requirements and priority.
+
+<div class="demo" data-demo="hades-chambers" data-step="4" data-steps="1-12" markdown>
+
+[Interactive demo: chambers with rewards on the doors, steps 1 to 12](../../demos/hades-chambers.html#step=4&steps=1-12)
+
+</div>
+
 ## Family
 
 Where Hades comes from, as far as sources say. No source found for this page says that Hades took its run generator from another game, or that a later game by another studio took Hades's. The press compares Hades with many roguelikes; only the links below have a source.
