@@ -66,6 +66,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 ### Strategy
 
 - [Into the Breach](into-the-breach/README.md) (turn-based strategy): hand-made 8 × 8 maps with random forests, sand and mission buildings, missions, objectives and enemy species generated for each island under limits, enemy counts from fixed formulas, and every attack shown in advance so that each turn is a puzzle.
+- [Wildermyth](wildermyth/README.md) (tactical role-playing): an overland map of Voronoi tiles, heroes generated with personalities and relationships, story events drawn from a library and cast from the heroes by their traits, heroes who age, change and are scarred, and a legacy that carries them between campaigns.
 
 ### Action-adventure
 
