@@ -99,6 +99,20 @@ A strategy map is fair when no player starts with an advantage from the map alon
 
 Where 0 A.D.'s random maps come from, as far as sources say. No source found says that its map library copies the random map scripts of Age of Empires II or Age of Mythology.
 
+0 A.D.'s place in the family of Age of Empires II, as data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:age-of-empires -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| [Age of Empires II](../age-of-empires/README.md) | 1999 | — | The first of this family in the sources: its expansion The Conquerors (2000) opened random maps to custom scripts in a plain-text language with sections for land, elevation, terrain, objects and connections, and Ensemble put its scripting guide on the CDs | Wiki; Analysis | [Zetnus, Random Map Scripting Guide](https://docs.google.com/document/d/1jnhZXoeL9mkRUJxcGlKnO98fIwFKStP_OBozpr0CHXo/edit), [Age of Kings Heaven, Random Map Scripting Guide (RMSG)](https://aok.heavengames.com/blacksmith/showfile.php?fileid=11773) |
+| Star Wars: Galactic Battlegrounds | 2001 | Age of Empires II (variant) | Built by LucasArts and Ensemble Studios on the same Genie engine, with random map scripts almost identical to those of The Conquerors | Wiki | [Wikipedia, Star Wars: Galactic Battlegrounds](https://en.wikipedia.org/wiki/Star_Wars:_Galactic_Battlegrounds), [Zetnus, Random Map Scripting Guide](https://docs.google.com/document/d/1jnhZXoeL9mkRUJxcGlKnO98fIwFKStP_OBozpr0CHXo/edit) |
+| 0 A.D. | 2010 | Age of Empires II (influence) | Began in 2001 as the concept of a total conversion mod for Age of Empires II and became a game of its own, with its first alpha in 2010. Its random maps are JavaScript scripts run with a seeded generator, built from placers, painters and constraints; no source says that they copy Age of Empires II's scripts | Wiki; Developer (source code) | [Wikipedia, 0 A.D.](https://en.wikipedia.org/wiki/0_A.D._%28video_game%29), [0 A.D. Release 28, RandomMap.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/RandomMap.js) |
+
+<!-- /lineage:age-of-empires -->
+
+Its sources, and other games linked to it:
+
 | Game or tool | Link to 0 A.D.'s random maps | Evidence | Source |
 | --- | --- | --- | --- |
 | Age of Empires II: The Age of Kings (Ensemble Studios, 1999) | 0 A.D. began in 2001 as the concept of a total conversion mod for it, and became a game of its own because a mod limited the team's freedom | Wiki | [Wikipedia, 0 A.D.](https://en.wikipedia.org/wiki/0_A.D._%28video_game%29) |

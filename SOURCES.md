@@ -39,7 +39,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1278 sources.
+1286 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -48,6 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Adams, Q&A: Dissecting the development of Dwarf Fortress (Gamasutra, 2019)](https://www.gamedeveloper.com/design/q-a-dissecting-the-development-of-i-dwarf-fortress-i-with-creator-tarn-adams) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 8 | [Adams, Simulation Principles from Dwarf Fortress (Game AI Pro 2, 2015)](https://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter41_Simulation_Principles_from_Dwarf_Fortress.pdf) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 8 | [advil, Behind the scenes on retrofitting DCSS' seeding (Stone Soup blog, 2019)](https://crawl.develz.org/wordpress/behind-the-scenes-on-retrofitting-dcss-seeding) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-30 |
+| 8 | [Age of Empires Support, Generated Map Basics (Age of Empires IV)](https://support.ageofempires.com/hc/en-us/articles/4865310033684-Generated-Map-Basics) | [examples/age-of-empires](examples/age-of-empires/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 8 | [Andreas Aristidou, FABRIK project page](https://www.andreasaristidou.com/FABRIK.php) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 8 | [Angband Dev Team, Angband source code at release 4.2.6 (GitHub)](https://github.com/angband/angband/tree/4.2.6) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 8 | [Authoring Consistent Landscapes with Flora and Fauna](https://www.cs.purdue.edu/homes/bbenes/papers/Nocca21ToG.pdf) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -168,6 +169,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Abseil, The Abseil Random Library](https://abseil.io/docs/cpp/guides/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Accidental Noise Library, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html) | [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 7 | [Adobe Substance 3D Designer, Graph parameters](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/graph-parameters) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 7 | [Age of Empires Support, Random Map Scripting Commands (Age of Empires III: Definitive Edition)](https://support.ageofempires.com/hc/en-us/articles/8478836252564-Random-Map-Scripting-Commands) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 7 | [Alex Wiltshire, How Hades plays with Greek myths (Rock Paper Shotgun, 2020)](https://www.rockpapershotgun.com/how-hades-plays-with-greek-myths) | [examples/hades](examples/hades/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 7 | [Alex Wiltshire, How Risk Of Rain Increases Difficulty Over Time (Rock Paper Shotgun, 2016)](https://www.rockpapershotgun.com/risk-of-rain-difficulty) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 7 | [Alex Wiltshire, How Unexplored generates great roguelike dungeons (Rock Paper Shotgun, 2017)](https://www.rockpapershotgun.com/how-unexplored-generates-great-roguelike-dungeons) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
@@ -342,6 +344,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [McCoy, Treanor, Samuel, Reed, Mateas and Wardrip-Fruin, Social Story Worlds With Comme il Faut (IEEE TCIAIG 2014)](https://cs.uky.edu/~sgware/reading/papers/mccoy2014cif.pdf) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 7 | [MDN, Math.random()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/random) | [general/grammars](general/grammars.md), [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Merrell, Schkufza and Koltun, Computer-Generated Residential Building Layouts (2010)](https://paulmerrell.org/floorplan-final.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 7 | [Microsoft, US 7,589,742 B2: Random map generation in a strategy video game (Google Patents)](https://patents.google.com/patent/US7589742B2/en) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 7 | [Mike Bostock, Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Mikola Lysenko, Smooth Voxel Terrain (Part 2) (0 FPS, 2012)](https://0fps.net/2012/07/12/smooth-voxel-terrain-part-2/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 7 | [Mindustry v160.8, core/src/mindustry/game/Waves.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/game/Waves.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -528,11 +531,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Wube, factorio-data, core/prototypes/noise-functions.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/core/prototypes/noise-functions.lua) | [examples/factorio](examples/factorio/README.md), [general/sampling](general/sampling.md) | 2026-12-01 |
 | 7 | [Wube, factorio-data, core/prototypes/noise-programs.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/core/prototypes/noise-programs.lua) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 7 | [zesterer, This Week In Veloren 61: World Simulation Process (2020)](https://veloren.net/blog/devblog-61/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
+| 7 | [Zetnus, Definitive Random Map Scripting Guide (Age of Empires II, Google Doc)](https://docs.google.com/document/d/1jnhZXoeL9mkRUJxcGlKnO98fIwFKStP_OBozpr0CHXo/edit) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [0 A.D. Release 28, mainland.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/mainland.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [0 A.D. Release 28, rmgen-common/gaia_terrain.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen-common/gaia_terrain.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [0 A.D. Release 28, rmgen/Constraint.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/Constraint.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [0 A.D. Release 28, rmgen/placer/centered/ClumpPlacer.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/placer/centered/ClumpPlacer.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
-| 6 | [0 A.D. Release 28, rmgen/RandomMap.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/RandomMap.js) | [examples/0-ad](examples/0-ad/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 6 | [0 A.D. Release 28, rmgen/RandomMap.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/RandomMap.js) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [0 A.D. Release 28, source/graphics/MapReader.cpp](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/source/graphics/MapReader.cpp) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [0.2.0](https://www.cellardoorgames.com/roguelegacy2-patch/v020) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [0.6.0](https://www.cellardoorgames.com/roguelegacy2-patch/v060) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -544,6 +548,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [80 Level, Interview With the Developers of Dead Cells (Steve Filby, 2017)](https://80.lv/articles/interview-with-the-developers-of-dead-cells) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 6 | [Adobe Substance 3D Designer, Output size](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/output-size) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Adobe Substance 3D Designer, Substance graphs](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/substance-compositing-graphs) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 6 | [Age of Empires II: Definitive Edition, Update 39284 (July 2020)](https://www.ageofempires.com/news/aoe2de-update-39284/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 6 | [Age of Empires Support, Custom Maps: Guide (Age of Empires III: Definitive Edition)](https://support.ageofempires.com/hc/en-us/articles/8478444858388-Custom-Maps-Guide) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 6 | [AI Summit: Missions Played As Anyone in 'Watch Dogs: Legion'](https://gdcvault.com/play/1027145/AI-Summit-Missions-Played-As) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 6 | [Alex Calvin, 10 years of FTL: The making of an enduring spaceship simulator (Ars Technica, 2022)](https://arstechnica.com/gaming/2022/11/ten-years-of-ftl-the-making-of-an-enduring-spaceship-simulator/) | [examples/ftl](examples/ftl/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/quests](specific/quests/README.md) | 2026-11-30 |
 | 6 | [Alex Wiltshire, How Grow Home Uses Maths To Generate A Personality (Rock Paper Shotgun, 2016)](https://www.rockpapershotgun.com/how-grow-home-uses-maths-to-generate-a-personality) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
@@ -764,6 +770,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Finn Brice, Dungeon Generation (Starbound dev blog, 2012)](https://playstarbound.com/dungeon-generation/) | [examples/starbound](examples/starbound/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [Finn Brice, Final Approach to 1.0 (Starbound dev blog, 2016)](https://playstarbound.com/final-approach-to-1-0/) | [examples/starbound](examples/starbound/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Florian Himsl, Binding of Isaac Explained! Doors and Room Transitions. (video)](https://www.youtube.com/watch?v=C_a_aOPlsRs) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
+| 6 | [Forgotten Empires, RMS Features (Age of Empires II: Definitive Edition)](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/rms-features) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 6 | [ForgottenArbiter, Correlated Randomness in Slay the Spire (2020)](https://forgottenarbiter.github.io/Correlated-Randomness/) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 6 | [Freeciv 3.2.7, civ2civ3 terrain.ruleset](https://github.com/freeciv/freeciv/blob/R3_2_7/data/civ2civ3/terrain.ruleset) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 6 | [Freeciv 3.2.7, NEWS](https://github.com/freeciv/freeciv/blob/R3_2_7/NEWS) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
@@ -1233,6 +1240,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [The Making Of... Left 4 Dead](https://www.gamesradar.com/making-left-4-dead/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [The Rise of POMG, Part 2: Multima](https://www.filfre.net/2024/02/the-rise-of-pomg-part-2-multima/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 6 | [Therrien, devlog, August 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/085#1685) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Thomas Harris, AOE2 Random Map Scripting Part 2 – Arabia (2021)](https://twharris.dev/2021/05/02/aoe2-random-map-scripting-part-2-arabia/) | [examples/age-of-empires](examples/age-of-empires/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
 | 6 | [tModLoader docs, ModSystem class reference](https://docs.tmodloader.net/docs/stable/class_mod_system.html) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [tModLoader wiki, Vanilla World Generation Steps](https://github.com/tModLoader/tModLoader/wiki/Vanilla-World-Generation-Steps) | [examples/terraria](examples/terraria/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 6 | [tModLoader wiki, World Generation](https://github.com/tModLoader/tModLoader/wiki/World-Generation) | [examples/terraria](examples/terraria/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
@@ -1324,7 +1332,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1699 sources.
+1721 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1364,6 +1372,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Aaron Potter, Film Stories, Walking the voxelated city streets in Shadows of Doubt (2022)](https://filmstories.co.uk/gaming/walking-the-voxelated-city-streets-in-shadows-of-doubt-a-fully-simulated-detective-thriller/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Accidental Noise Library](https://accidentalnoise.sourceforge.net/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Adams, Villains in Dwarf Fortress (Roguelike Celebration 2018)](https://www.youtube.com/watch?v=4-7TtPX5uhg) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-29 |
+| 5 | [Age of Empires II: Definitive Edition, Update 36906 (April 2020)](https://www.ageofempires.com/news/aoe2de-update-36906/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 5 | [Age of Empires IV, Patch 14681 (April 2022)](https://www.ageofempires.com/news/age-of-empires-iv-patch-14681/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 5 | [Age of Empires IV, Patch 20249 (August 2022)](https://www.ageofempires.com/news/age-of-empires-iv-patch-20249/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 5 | [Age of Empires Support, Introduction to Generated Maps (Age of Empires IV)](https://support.ageofempires.com/hc/en-us/articles/4869788243220-Introduction-to-Generated-Maps) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 5 | [Age of Empires Support, Using Random Map Generation (Age of Empires IV)](https://support.ageofempires.com/hc/en-us/articles/11393047456020-Using-Random-Map-Generation) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [Alan Zucconi, An Introduction to Procedural Animations (2017)](https://www.alanzucconi.com/2017/04/17/procedural-animations/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Alpha 23 changelog (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Alpha23) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Alpha 27 changelog (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Alpha27) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
@@ -1678,6 +1691,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [GamesIndustry.biz, 2025](https://www.gamesindustry.biz/warner-bros-shuttering-monolith-productions-player-first-games-and-warner-bros-san-diego) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [GameSkinny, interview with Tynan Sylvester (2013)](https://www.gameskinny.com/news/bioshock-infinite-dev-talks-about-his-kickstarter-rimworld-in-this-exclusive-interview/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [GameSpy (Kosak), The Beat Goes On: Dynamic Music in Spore (2008, copy)](https://moredarkthanshark.org/eno_int_gspy-feb08.html) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [GamesRadar+, Exclusive interview with the Lead Designer of Halo Wars, page 3 (2009)](https://www.gamesradar.com/exclusive-interview-with-the-lead-designer-of-halo-wars/3/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [GamesRadar+, Faliszek interview 2009, page 2](https://www.gamesradar.com/left-4-dead-2-dev-interview/2/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [GamesRadar+, Faliszek interview 2009, page 3](https://www.gamesradar.com/left-4-dead-2-dev-interview/3/) | [examples/left-4-dead](examples/left-4-dead/README.md), [specific/items](specific/items/README.md) | 2026-12-01 |
 | 5 | [GDC 2021 report: how the generated missions of a Watch Dogs with no main character work](https://www.4gamer.net/games/464/G046433/20210721106/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
@@ -1844,6 +1858,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Marshall Honorof, Hades exclusive: Supergiant explains why we love (and hate) roguelikes (Tom's Guide, 2021)](https://www.tomsguide.com/features/hades-exclusive-interview-supergiant) | [examples/hades](examples/hades/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 5 | [marukrap, Roguelike Development Resources (GitHub)](https://github.com/marukrap/RoguelikeDevResources) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Matei, Initial stub of RM Generator (2005)](https://gitea.wildfiregames.com/0ad/0ad/commit/304037164b591daf7080ddd24f2db83dae462cef) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [Matt Pritchard, The Game Developer Archives: Postmortem: Ensemble's Age of Empires (1998)](https://www.gamedeveloper.com/game-platforms/the-game-developer-archives-postmortem-ensemble-s-age-of-empires-) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [Matthew Davis and Justin Ma, 'FTL: Faster Than Light' Postmortem: Designing Without a Pitch (GDC 2013, video)](https://www.youtube.com/watch?v=P4Um97AUqp4) | [examples/ftl](examples/ftl/README.md) | 2026-12-01 |
 | 5 | [Matthijs Dierckx, Procedurally-generated dungeon crawler Unexplored: Unlocked Edition comes to PS4 this summer (PlayStation Blog, 2018)](https://blog.playstation.com/archive/2018/07/19/procedurally-generated-dungeon-crawler-unexplored-unlocked-edition-comes-to-ps4-this-summer) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 5 | [Max Bittker, Sandspiel](https://sandspiel.club/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -1910,6 +1925,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Motion Twin, Let's talk about procedural generation, VLOG 2 (2017, video)](https://www.youtube.com/watch?v=tyMrRW-Li_I) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-12-01 |
 | 5 | [Moxon, Generating random numbers (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_random_numbers.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Moxon, The Elite source code family tree (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/the_elite_source_code_family_tree.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 5 | [Mythic_Freak, AoM Code Reference: Area](https://mythicfreak.github.io/aomcodereference/aom/scripting/xs/rm/Area.html) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 5 | [Mythic_Freak, AoM Code Reference: FairLoc](https://mythicfreak.github.io/aomcodereference/aom/scripting/xs/rm/FairLoc.html) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [NaNoGenMo](https://nanogenmo.github.io/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Natalie Clayton, Hades lays bare the underworld's design tricks this Blocktober (Rock Paper Shotgun, 2020)](https://www.rockpapershotgun.com/supergiant-lay-bare-the-building-blocks-of-hades-underworld) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Nathan Grayson, Hades' Level Design Is Less Random Than It Seems (Kotaku, 2020)](https://kotaku.com/hades-level-design-is-less-random-than-it-seems-1845254545) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
@@ -2261,6 +2278,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Therrien, devlog, March 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/080#1597) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Therrien, devlog, October 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/086#1700) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [TheVGLC/TheVGLC (GitHub)](https://github.com/TheVGLC/TheVGLC) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 5 | [Thomas Harris, AOE2 Random Map Scripting Part 1 – The Basics (2021)](https://twharris.dev/2021/04/11/aoe2-random-map-scripting-part-1-the-basics/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [Thompson, Watch Dogs 2, 2020](https://www.gamedeveloper.com/design/how-spreadsheets-power-civilian-ai-in-watch-dogs-2) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 5 | [TOGoS, Friday Facts #207 – Lua noise specification](https://factorio.com/blog/post/fff-207) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Tommy Thompson, Unexplored's Secret: 'Cyclic Dungeon Generation'](https://www.gamedeveloper.com/design/unexplored-s-secret-cyclic-dungeon-generation-) | [examples/unexplored](examples/unexplored/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
@@ -2326,7 +2344,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikinews, Open source game developer Perttu Ahola talks about Minetest with Wikinews (2020)](https://en.wikinews.org/wiki/Open_source_game_developer_Perttu_Ahola_talks_about_Minetest_with_Wikinews) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md) | 2026-12-02 |
 | 5 | [Wikipedia](https://en.wikipedia.org/wiki/Path_of_Exile) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, .kkrieger](https://en.wikipedia.org/wiki/.kkrieger) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
-| 5 | [Wikipedia, 0 A.D. (video game)](https://en.wikipedia.org/wiki/0_A.D._%28video_game%29) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, 0 A.D. (video game)](https://en.wikipedia.org/wiki/0_A.D._%28video_game%29) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Age of Empires](https://en.wikipedia.org/wiki/Age_of_Empires) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Age of Empires IV](https://en.wikipedia.org/wiki/Age_of_Empires_IV) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Balatro](https://en.wikipedia.org/wiki/Balatro) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Borderlands (video game)](https://en.wikipedia.org/wiki/Borderlands_%28video_game%29) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
@@ -2435,6 +2455,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [0 A.D. Release 28, unknown.json](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/unknown.json) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [80 Level, Building Warhammer Vermintide with Stingray (2015)](https://80.lv/articles/warhammer-vermintide-stingray-interview) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [80 Level, Tiny Glade developers interview (2024)](https://80.lv/articles/exclusive-tiny-glade-developers-discuss-bevy-proceduralism-publishers-cozy-games) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 4 | [Age of Empires II: Definitive Edition, Update 153015 (August 2025)](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-153015/) | [examples/age-of-empires](examples/age-of-empires/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 4 | [Age of Empires Series Wiki, Random map](https://ageofempires.fandom.com/wiki/Random_map) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 4 | [Age of Empires Support, Using the Terrain Layout Tool (Age of Empires IV)](https://support.ageofempires.com/hc/en-us/articles/4544564998420-Using-the-Terrain-Layout-Tool) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Alice O'Connor, Brotato scratches that Vampire Survivors itch (Rock Paper Shotgun, 15 November 2022)](https://www.rockpapershotgun.com/brotato-scratches-that-vampire-survivors-itch-faster-and-bloodier) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Alissa McAloon, How Supergiant weaves narrative rewards into Hades' cycle of perpetual death (Game Developer, 2020)](https://www.gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Amidst (Minecraft seed map)](https://github.com/toolbox4minecraft/amidst) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
@@ -2554,6 +2577,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Finn Brice, Biomes (Starbound dev blog, 2012)](https://playstarbound.com/biomes/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Finn Brice, Part parameters (Starbound dev blog, 2014)](https://playstarbound.com/part-parameters/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Finn Brice, Procedurally generated guns, pewpew (Starbound dev blog, 2012)](https://playstarbound.com/procedurally-generated-guns-pewpew/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Forgotten Empires, .xs scripting in Age of Empires II: Definitive Edition](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/xs-scripting-in-age-of-empires-ii-definitive-edition) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Freeciv 3.2.7, civ1 terrain.ruleset](https://github.com/freeciv/freeciv/blob/R3_2_7/data/civ1/terrain.ruleset) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 4 | [Freeciv 3.2.7, common/extras.c](https://github.com/freeciv/freeciv/blob/R3_2_7/common/extras.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 4 | [Freeciv 3.2.7, server/animals.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/animals.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
@@ -2723,9 +2747,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Minecraft Wiki, Java Edition Beta 1.8](https://minecraft.wiki/w/Java_Edition_Beta_1.8) | [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Placed feature](https://minecraft.wiki/w/Placed_feature) | [examples/minecraft/structures](examples/minecraft/structures.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Template pool](https://minecraft.wiki/w/Template_pool) | [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
+| 4 | [Miroslav Foltýn, aoe2-rms (Racket package): Motivation](https://docs.racket-lang.org/aoe2-rms/Motivation.html) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Mission](https://wildermyth.com/wiki/Mission) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Moria / Umoria Release Highlights since 1981 (umoria.org)](https://umoria.org/highlights/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Morrison, CNET (2020)](https://www.cnet.com/culture/a-game-for-our-times-townscaper/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 4 | [Mythic_Freak, AoM Code Reference: Player](https://mythicfreak.github.io/aomcodereference/aom/scripting/xs/rm/Player.html) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Nathan Grayson, Worth The Wait? Cube World Getting New Quests (Rock Paper Shotgun, 2014)](https://www.rockpapershotgun.com/cube-world-quests) | [examples/cube-world](examples/cube-world/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 4 | [Neff, NARG: Noita Alchemy Recipes](https://neffc.github.io/narg/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 4 | [NetBSD, games/rogue/level.c (Stoehr rewrite of Rogue)](https://github.com/NetBSD/src/blob/trunk/games/rogue/level.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -2948,6 +2974,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Frontier: Elite II](https://en.wikipedia.org/wiki/Frontier:_Elite_II) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Frontier: First Encounters](https://en.wikipedia.org/wiki/Frontier:_First_Encounters) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Hack (video game)](https://en.wikipedia.org/wiki/Hack_%28video_game%29) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Halo Wars](https://en.wikipedia.org/wiki/Halo_Wars) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Infiniminer](https://en.wikipedia.org/wiki/Infiniminer) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Into the Breach](https://en.wikipedia.org/wiki/Into_the_Breach) | [examples/ftl](examples/ftl/README.md), [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Left 4 Dead](https://en.wikipedia.org/wiki/Left_4_Dead) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-11-30 |
@@ -2965,6 +2992,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, SimCity 2000](https://en.wikipedia.org/wiki/SimCity_2000) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 4 | [Wikipedia, Spaceship (cellular automaton)](https://en.wikipedia.org/wiki/Spaceship_%28cellular_automaton%29) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 4 | [Wikipedia, Spore Creature Creator](https://en.wikipedia.org/wiki/Spore_Creature_Creator) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Star Wars: Galactic Battlegrounds](https://en.wikipedia.org/wiki/Star_Wars:_Galactic_Battlegrounds) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Tiny Tina's Wonderlands](https://en.wikipedia.org/wiki/Tiny_Tina%27s_Wonderlands) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Townscaper](https://en.wikipedia.org/wiki/Townscaper) | [examples/townscaper](examples/townscaper/README.md), [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Vampire Survivors–like](https://en.wikipedia.org/wiki/Vampire_Survivors%E2%80%93like) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
@@ -2988,6 +3016,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [zasdarq, 2020](https://www.reddit.com/r/IntoTheBreach/comments/i92ia2/belated_news_switch_version_has_the_localization/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Zeno Rogue, History of HyperRogue (official site)](https://roguetemple.com/z/hyper/history.php) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 3 | [0ad/0ad on GitHub (archived mirror)](https://github.com/0ad/0ad) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 3 | [Age of Empires Forum, Guides and Ressources for RMS (2024)](https://forums.ageofempires.com/t/guides-and-ressources-for-rms/261354) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 3 | [Age of Kings Heaven, Random Map Scripting Guide (RMSG) listing](https://aok.heavengames.com/blacksmith/showfile.php?fileid=11773) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 3 | [Brogue Wiki, History of Brogue](https://brogue.fandom.com/wiki/History_of_Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Brogue Wiki, Sunday Seed Contest](https://brogue.fandom.com/wiki/Sunday_Seed_Contest) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Chucklefish (mollygos), 7th July – Trippy Terrains (Starbound dev blog, 2015)](https://playstarbound.com/7th-july-trippy-terrains/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -3006,7 +3036,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Luanti Documentation, Calinou's Law](https://docs.luanti.org/for-creators/mapgen/calinous-law/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 3 | [Mindustry v160.8, core/src/mindustry/maps/planet/TantrosPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/TantrosPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 3 | [Random Biome Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Biome_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
-| 3 | [Random Map Scripting Functions (0 A.D. wiki, 2004-2005 design)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Map_Scripting_Functions) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 3 | [Random Map Scripting Functions (0 A.D. wiki, 2004-2005 design)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Map_Scripting_Functions) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 3 | [RogueBasin, Brogue CE](https://www.roguebasin.com/index.php/Brogue_Community_Edition) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, FAngband](https://www.roguebasin.com/index.php/FAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, NPPAngband](https://www.roguebasin.com/index.php/NPPAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |

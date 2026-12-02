@@ -128,6 +128,7 @@ NAV_ICONS = {
     "luanti": "lucide/blocks",
     "obsidian": "lucide/hammer",
     "0-ad": "lucide/shield-half",
+    "age-of-empires": "lucide/flag",
     "hyperrogue": "lucide/infinity",
     "shattered-pixel-dungeon": "lucide/flask-conical",
     "examples/families.md": "lucide/git-fork",

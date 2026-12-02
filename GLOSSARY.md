@@ -73,6 +73,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | PCGRL | Procedural content generation via reinforcement learning: training a generator by rewarding it for the levels it edits | [Machine learning](general/machine-learning.md) |
 | PD | Proportional-derivative: a controller that pushes a joint towards a target angle in proportion to the error, and slows it in proportion to its speed | [Procedural animation](specific/animation/README.md) |
 | PRNG | Pseudo-random number generator: an algorithm that produces a repeatable sequence of random-looking numbers from a seed | [Randomness and seeds](general/randomness.md) |
+| RMS | Random map script: the plain-text language in which Age of Empires II's random maps are written | [Age of Empires](examples/age-of-empires/README.md) |
 | RNG | Random number generator | [Randomness and seeds](general/randomness.md) |
 | RPG | Role-playing game: a game in which the player develops a character or party, often through levels, skills and equipment | [Examples](examples/README.md) |
 | RTS | Real-time strategy: strategy games in which players act at the same time instead of taking turns | [Mindustry](examples/mindustry/README.md) |
@@ -98,3 +99,4 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | WAD | The file format of Doom and the games built on its engine, which holds levels, textures and sounds | [Obsidian](examples/obsidian/README.md) |
 | WFC | Wave Function Collapse: a constraint-solving algorithm that fills a grid so that every neighbourhood matches an example | [Taxonomy](general/taxonomy.md) |
 | WG21 | The ISO working group that standardises C++ | [Randomness and seeds](general/randomness.md) |
+| XS | Ensemble Studios' C-like scripting language for random maps, computer players and triggers, in Age of Mythology, Age of Empires III and Age of Empires II: Definitive Edition | [Age of Empires](examples/age-of-empires/README.md) |

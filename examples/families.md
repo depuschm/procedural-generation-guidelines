@@ -57,6 +57,11 @@ flowchart LR
     g_ultima_online["Ultima Online<br/>1997"]
     g_star_wars_galaxies["Star Wars Galaxies<br/>2003"]
   end
+  subgraph f_age_of_empires ["Age of Empires II's family"]
+    g_age_of_empires_ii["Age of Empires II<br/>1999"]
+    g_star_wars_galactic_battlegrounds["Star Wars: Galactic Battlegrounds<br/>2001"]
+    g_0_ad["0 A.D.<br/>2010"]
+  end
   subgraph f_dwarf_fortress ["Dwarf Fortress's family"]
     g_dwarf_fortress["Dwarf Fortress<br/>2006"]
     g_rimworld["RimWorld<br/>2013"]
@@ -136,6 +141,7 @@ flowchart LR
   g_civilization -->|clone| g_freeciv
   g_nethack -->|influence| g_linley_crawl
   g_diablo -->|sequel| g_diablo_2
+  g_age_of_empires_ii -->|variant| g_star_wars_galactic_battlegrounds
   g_ultima_online -->|influence| g_star_wars_galaxies
   g_elite -->|clone| g_oolite
   g_transport_tycoon_deluxe -->|rewrite| g_openttd
@@ -143,6 +149,7 @@ flowchart LR
   g_diablo -->|influence| g_borderlands
   g_rogue -->|rewrite| g_brogue
   g_left_4_dead -->|sequel| g_left_4_dead_2
+  g_age_of_empires_ii -->|influence| g_0_ad
   g_minecraft -->|influence| g_luanti
   g_angband -->|version| g_angband_3_3
   g_borderlands -->|sequel| g_borderlands_2
@@ -180,7 +187,7 @@ flowchart LR
   g_path_of_exile -->|sequel| g_path_of_exile_2
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_freeciv,g_luanti,g_obsidian,g_shattered_pixel_dungeon page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_freeciv,g_luanti,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad page
 ```
 
 <!-- /lineage-tree -->
@@ -197,6 +204,7 @@ flowchart LR
 | Transport Tycoon Deluxe's family | 2 | 1995 to 2004 | [Family](openttd/README.md#family) |
 | Diablo's family | 8 | 1996 to 2025 | [Diablo's family](diablo/README.md#diablos-family) |
 | Ultima Online's family | 2 | 1997 to 2003 | [Family](ultima-online/README.md#family) |
+| Age of Empires II's family | 3 | 1999 to 2010 | [Family](0-ad/README.md#family) |
 | Dwarf Fortress's family | 2 | 2006 to 2013 | [Dwarf Fortress's family](dwarf-fortress/README.md#dwarf-fortresss-family) |
 | OBLIGE Level Maker's family | 2 | 2007 to 2021 | [Family](obsidian/README.md#family) |
 | Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |

@@ -111,6 +111,7 @@ The local-to-global way simulates plants that grow, compete and die. In Deussen 
 | Ghost of Tsushima | Generates single blades of grass on the GPU, each with its own procedural look and animation, over acres of fields (Developer, talk abstract, 2021) | [GDC Vault, Procedural Grass in Ghost of Tsushima](https://gdcvault.com/play/1027214/Advanced-Graphics-Summit-Procedural-Grass) |
 | The Witness | Planted grass with blue noise made by throwing out random points that were too close, which left gaps, and Muratori later found that its blue-noise grass formed rows that show from some viewpoints (Developer, 2014) | [Muratori, The Color of Noise](https://caseymuratori.com/blog_0010), [Muratori, The Nebraska Problem](https://caseymuratori.com/blog_0011) |
 | [Spore](../../examples/spore/README.md) | Nests plant species among each other by giving each its own window of one Halton sequence, thinned by a density map (Developer, 2007) | [Willmott, Fast Object Distribution](https://www.cs.cmu.edu/~ajw/s2007/0312-ObjectDistribution.pdf) |
+| [Age of Empires](../../examples/age-of-empires/README.md) | Age of Empires II's Arabia gives each player exactly three forests by growing them on temporary terrains laid out for each player, then cleaning the temporary terrain up | [Harris, AoE2 random map scripting, part 2](https://twharris.dev/2021/05/02/aoe2-random-map-scripting-part-2-arabia/) |
 
 ## Tutorials and further reading
 
