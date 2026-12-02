@@ -37,6 +37,14 @@ The output of an L-system is only a string. A turtle then reads it as drawing co
 
 Shape grammars rewrite shapes instead of letters. In CGA shape, each shape has a scope, a box in space, and rules apply one at a time: a split divides a façade into floors and each floor into tiles, a repeat split fits as many tiles as there is room for, and a component split turns a volume into its faces ([Müller et al., 2006](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf)). Graph grammars match a small pattern of nodes and edges and replace it, keeping the edges to the rest of the graph. They express missions with locks, keys and several paths more easily than strings can ([PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf)).
 
+A shape grammar can also grow whole levels. Obsidian grows the rooms of a Doom level on a grid: each rule is a small before-and-after picture, tried in eight orientations, in passes that start rooms, grow them, sprout new ones and decorate them ([Obsidian v21, grower.lua](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/grower.lua)):
+
+<div class="demo" data-demo="obsidian-grammar" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: rooms grown by a shape grammar, as in Obsidian, steps 1 to 8](../demos/obsidian-grammar.html#step=5&steps=1-8)
+
+</div>
+
 Graph grammars rewrite graphs: a rule finds a subgraph that matches its left side and replaces it with its right side, keeping the edges to the rest of the graph. Unexplored grows each floor of its dungeons this way, from one large loop into cycles of locks, keys and shortcuts, and Dormans' rules work on a fixed grid of nodes that they mark but never move ([Boris the Brave, Dungeon Generation in Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/), [PhantomGrammar and Ludoscope](https://www.boristhebrave.com/2021/04/02/phantomgrammar-and-ludoscope/)).
 
 <div class="demo" data-demo="unexplored-cycles" data-step="5" data-steps="3-8" markdown>
