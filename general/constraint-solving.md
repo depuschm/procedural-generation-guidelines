@@ -47,6 +47,14 @@ Wang tiles are the simplest case: square tiles with labelled edges, placed left 
 
 </div>
 
+The variables need not be cells of a grid. Watch Dogs: Legion fills in a person's profile as fields that limit each other, such as job, income, age and clothes: it fixes first the field that matters most at that moment, then spreads the choice to the other fields with a flood fill over sets of allowed values ([4Gamer, Census talk, 2021](https://www.4gamer.net/games/464/G046433/20210726074/)). The demo shows the idea with six fields of its own.
+
+<div class="demo" data-demo="legion-census" data-step="3" data-steps="2-5" markdown>
+
+[Interactive demo: a person filled in on demand, steps 2 to 5](../demos/legion-census.html#step=3&steps=2-5)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

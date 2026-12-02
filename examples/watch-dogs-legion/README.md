@@ -88,6 +88,14 @@ The steps are grouped by what they make: a person, their daily life, what happen
 
 So, in Watch Dogs: Legion, the data tables and the rules between their fields, the mission beats, the authored characters and every line of dialogue are made by hand, and the voices are recorded by actors. Who each person is, where they live and work, whom they know, what they do at each hour, what they think of DedSec and why, and which of them appear in missions come from Census and from what the player does ([Thompson, 2020](https://www.gamedeveloper.com/design/how-watch-dogs-legion-s-play-as-anyone-simulation-works), [4Gamer, Census talk, 2021](https://www.4gamer.net/games/464/G046433/20210726074/)).
 
+The demo below follows steps 2 to 13, 15 and 16 with six fields of its own instead of the game's 19, and a small town instead of London: the tags a person appears with, fields that limit each other, the choice that spreads from the field fixed first, likelihoods and the shares that need tuning, a workplace and a home, a day of contracts, relations, the loading bubble, and the two stages of detail.
+
+<div class="demo" data-demo="legion-census" data-step="3" data-steps="1-11" markdown>
+
+[Interactive demo: a person filled in on demand, steps 1 to 11](../../demos/legion-census.html#step=3&steps=1-11)
+
+</div>
+
 ## Family
 
 Where Legion's generator comes from, as far as sources say. Its developers name the earlier Watch Dogs games and one research paper. Horneman told GDC that the experience would help Ubisoft's next games ([4Gamer, mission talk, 2021](https://www.4gamer.net/games/464/G046433/20210721106/)), but no later game was found that says it took Census.
