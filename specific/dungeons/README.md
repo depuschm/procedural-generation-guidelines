@@ -76,6 +76,14 @@ Delver uses the same 4 × 4 grid without a path drawn first. It grows the floor 
 
 </div>
 
+[Shattered Pixel Dungeon](../../examples/shattered-pixel-dungeon/README.md) starts from the rooms instead of a graph or a grid: a floor first decides which rooms it has, each room states how large it may be and how many connections it takes on each side, and a builder lays them out in free space along a loop or a figure eight; then each room paints itself ([Debenham, v0.6.0 pt.1, 2017](https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060.html)):
+
+<div class="demo" data-demo="spd-floors" data-step="8" data-steps="4-12" markdown>
+
+[Interactive demo: a floor built room first, as in Shattered Pixel Dungeon, steps 4 to 12](../../demos/spd-floors.html#step=8&steps=4-12)
+
+</div>
+
 Rooms and mazes grows the corridors instead of choosing them: it scatters rooms that don't overlap, fills every gap between them with a maze, joins all regions through a spanning tree of doors with a few extra doors for loops, and fills the dead ends back in ([Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/)).
 
 <div class="demo" data-demo="rooms-and-mazes" data-step="6" data-steps="2-7" markdown>

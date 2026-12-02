@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A floor built room first: how Shattered Pixel Dungeon generates a level, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #floorLabel, .ckey #feelLabel, .ckey #placeLabel { min-width: 250px; }
+  .ckey label output { min-width: 3.2em; }
+  /* All 17 steps in one frame: numbers only, and arrows without words, so the row stays on one line. */
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+  .cnav.tighter .steps button { min-width: 30px; padding: 3px 6px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A floor built room first: how Shattered Pixel Dungeon generates a level, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Shattered Pixel Dungeon, Evan Debenham's open-source roguelike, builds its floors “room first”: a floor first decides <em>which</em> rooms it has,
+    each room says how large it may be and how many doors it takes, then a builder lays the rooms out in free space, and at the end every room paints itself.
+    Debenham described the idea in <a href="https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060.html">2017</a>; this page follows the game's code at version 4.0.3, mainly
+    <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/RegularLevel.java">RegularLevel.java</a>,
+    <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/Builder.java">Builder.java</a>,
+    <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/LoopBuilder.java">LoopBuilder.java</a> and
+    <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/painters/RegularPainter.java">RegularPainter.java</a>.
+    <strong>The rules and the numbers are the game's; the code, the random numbers, the room shapes and the picture are this page's own</strong>, in plain tiles and colours,
+    so a seed gives a floor made the same way, not the floor the game would make. Click through the steps, change the seed, go deeper, and give the floor a feeling.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A dungeon floor built room first"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this floor</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed of the run</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="floorLabel"><span class="lx">Floor: 1 to 24 without the boss floors, which are made another way</span><span class="ls">Floor</span> <output id="floorOut"></output>
+      <input type="range" id="floor" min="0" max="19" step="1">
+    </label>
+    <label id="feelLabel"><span class="lx">Feeling of this floor: what the seed gives, or one set by hand</span><span class="ls">Feeling</span> <output id="feelOut"></output>
+      <input type="range" id="feel" min="0" max="8" step="1">
+    </label>
+    <label id="placeLabel"><span class="lx">Rooms of the main path placed so far (step 8)</span><span class="ls">Placed</span> <output id="placeOut"></output>
+      <input type="range" id="place" min="1" max="12" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the secret queue, the directions each room was given, the order of painting, doors that had to stay visible, the whole patches, the zone without monsters)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why room first?</strong> The game's older generator cut a fixed grid into areas and then decided what each area was, so a room had no say in its size or its neighbours.
+    Here the order is turned round, and each stage only needs the one before it: the list of rooms doesn't know the layout, the builder doesn't know what a room looks like inside, and a painter only draws inside its own rectangle.
+    So the same list of rooms can become a loop or a figure eight, and a new kind of room needs no change to the builder.
+    The price is a builder that works by trying: about half the layouts on this page fail at least once and are simply built again.
+    The repository's <a href="../specific/dungeons/#key-rules">dungeon guidelines</a> have the rules on room contracts, extra connections and
+    <a href="../specific/dungeons/#validation-and-retries">validation and retries</a>, the page on <a href="../general/randomness/#shares">randomness</a> has the rule on dealing from a shuffled list,
+    and its page on <a href="../examples/shattered-pixel-dungeon/">Shattered Pixel Dungeon</a> describes the whole generator, with the evidence for each step.
+  </div>
+
+  <h2 data-full-only>The same floor number, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve finished floors at the depth and feeling set above, each from a run of its own. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/RegularLevel.java" target="_blank" rel="noopener">Shattered Pixel Dungeon 4.0.3 source</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="spd-floors.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from the source code of Shattered Pixel Dungeon at version 4.0.3 (Evan Debenham, GPL-3.0; developer's source code), unless they say otherwise:
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/DungeonSeed.java">DungeonSeed.java</a> for seed codes and how text becomes a number;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/Dungeon.java">Dungeon.java</a> for the floor's seed, the shop floors and the laboratory;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/Level.java">Level.java</a> for the roll of 14 and the feelings;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/RegularLevel.java">RegularLevel.java</a> for the list of rooms, the choice of a builder, the retries, and the numbers and placement of monsters and items;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/SewerLevel.java">SewerLevel.java</a> and the four other region levels beside it for the numbers of rooms and the fill rates of water and grass;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/Room.java">Room.java</a> for rooms as rectangles that share walls, their connection limits and the ranking of door types;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/standard/StandardRoom.java">StandardRoom.java</a> for the three size categories and their values;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/special/SpecialRoom.java">SpecialRoom.java</a> and
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/secret/SecretRoom.java">SecretRoom.java</a> for the two queues, the 60, 30 and 10%, and the secrets per region;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/connection/ConnectionRoom.java">ConnectionRoom.java</a> and
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/connection/TunnelRoom.java">TunnelRoom.java</a> for connection rooms and their corridors;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/Builder.java">Builder.java</a> for the free rectangle and the placement of a room in a direction;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/RegularBuilder.java">RegularBuilder.java</a> for the main path's length, the decks of connection rooms, the branches and the 30%;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/LoopBuilder.java">LoopBuilder.java</a> and
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/FigureEightBuilder.java">FigureEightBuilder.java</a> for the curve, the loops, their closing and the direction of branches;
+      <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/painters/RegularPainter.java">RegularPainter.java</a> for the size of the map, the doors, the merging of rooms, hidden doors, water, grass and traps;
+      and <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/Patch.java">Patch.java</a> for the patches.
+      Debenham's blog posts <a href="https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060.html">What's coming in v0.6.0, part 1</a> and
+      <a href="https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060-2.html">part 2</a> (developer, 2017) explain “map first” and “room first”, the builder and the loop.
+      The repository's page <a href="../examples/shattered-pixel-dungeon/">Shattered Pixel Dungeon</a> describes the whole game's generation, with its sources and the evidence for each step.
+      The method is described from the code, but nothing is copied from it except its numbers and the names of its kinds of room: this is a new implementation, and no art of the game is used.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the 2017 posts and the code.</strong> The posts give large and giant rooms as 8 to 12 and 12 to 16 tiles, measured inside the walls; the code counts the walls, 10 to 14 and 14 to 18, and this page shows the code's numbers. In 2017 every floor used the loop builder; 4.0.3 uses the figure eight for half of them.
+      <strong>The weighting of the main path.</strong> The code lists large rooms several times, shuffles, removes the repeats and then shuffles once more, with a comment that large rooms should not come early; the second shuffle makes every order equally likely, so large rooms are no likelier to be on the path. This page does exactly the same.
+      <strong>Random numbers.</strong> The game scrambles each seed with the MX3 hash and uses Java's generator. This page turns the text into a seed code by the game's rule, but then uses a small generator of its own, so the same seed gives a different floor here than in the game.
+      Like the game, it draws the whole floor from one stream and gives water, grass and traps a stream of their own.
+      <strong>Rooms.</strong> The game has five kinds of standard room for each region and ten rare ones, each with its own painter; this page has five plain stand-ins for every region (open, pillars, ring, basin, chasm), with the sewers' weights of 16, 8, 8, 4 and 4 and size chances taken from the game's rooms.
+      Entrance and exit rooms have one variant. Special, secret and shop rooms keep the game's names, sizes, single door and door type, but are drawn as one floor colour with one feature; the limits that some of them put on where a door may be are left out, and the shop's size is a stand-in.
+      Connection rooms are all tunnels (the game also has bridges, walkways and rings); the maze in front of a secret room is drawn as a tunnel with hidden doors.
+      <strong>Quests and extras are left out:</strong> the quest rooms of the prison, the caves and the city, the demon halls' spawner room, the quest givers, boss floors, the two quest sub-floors, and everything that depends on the player, such as trinkets, challenges and the tutorial's hidden entrance door.
+      A weak floor on one floor still adds a pit room to the next.
+      <strong>Painting.</strong> Decoration, the regions' own tiles and furrowed grass are left out. All traps are drawn alike, and the rule for traps that avoid narrow places is left out.
+      <strong>Monsters and items.</strong> This page shows where they go, not what they are: the run-wide decks of item categories, the monster lists, champions, golden chests and the schedule of potions of strength and scrolls of upgrade are left out;
+      a food ration and the keys of locked rooms stand for the items a floor must have. The game finds what the arriving player can see by shadow casting; this page tests a straight line of sight.
+      <strong>Caps.</strong> The code rebuilds a failed layout without limit and can add closing rooms without limit; this page stops after 300 layouts and 40 closing rooms, which no seed is likely to reach.
+      <strong>Step 12</strong> shows another floor of the same run when this floor's first layout worked, and says so. The share of layouts that fail is this page's, not a number measured in the game.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact floor.
+      See also the sibling demos, <a href="brogue-levels.html">Brogue's rooms, loops and lakes</a>, which attaches rooms one by one and adds loops afterwards,
+      <a href="rooms-and-mazes.html">Rooms and mazes</a> and <a href="delver-chunks.html">A floor from chunks with matching exits</a>, another generator that throws failed layouts away.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32, with the helpers the game's Random class offers
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    u32: next,
+    float: () => next() / 4294967296,                       // 0 up to, not including, 1
+    between: (lo, hi) => lo + R.float() * (hi - lo),
+    int: n => (n <= 1 ? 0 : Math.floor(R.float() * n)),      // 0 to n - 1
+    range: (lo, hi) => lo + R.int(hi - lo + 1),              // lo to hi
+    normalInt: (lo, hi) => lo + Math.floor((R.float() + R.float()) * (hi - lo + 1) / 2),   // two rolls: the middle is likelier
+    chances(w) {                                              // an index drawn by weight, or -1 when every weight is 0
+      let sum = 0; for (const x of w) sum += Math.max(0, x);
+      if (sum <= 0) return -1;
+      let v = R.float() * sum;
+      for (let i = 0; i < w.length; i++) { v -= Math.max(0, w[i]); if (v < 0) return i; }
+      return w.length - 1;
+    },
+    pick: list => list[R.int(list.length)],
+    shuffle(list) { for (let i = list.length; i > 1; i--) { const j = R.int(i), t = list[i - 1]; list[i - 1] = list[j]; list[j] = t; } return list; },
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The run's seed (DungeonSeed.java): nine letters are a number in base 26; digits are a number; any other
+// text is hashed like a Java string, but in 64 bits. The rules are the game's, the code is this page's.
+// ---------------------------------------------------------------------------
+const TOTAL_SEEDS = 26n ** 9n;
+function seedOf(text) {
+  const bare = text.replace(/[-\s]/g, "");
+  const formatted = text.length === 11 && text[3] === "-" && text[7] === "-";
+  const code = formatted ? bare.toUpperCase() : bare;
+  let num, how;
+  if (/^[A-Z]{9}$/.test(code)) {
+    num = 0n; for (const ch of code) num = num * 26n + BigInt(ch.charCodeAt(0) - 65);
+    how = "a seed code, read as a number in base 26";
+  } else if (/^\d{1,18}$/.test(text.replace(/\s/g, ""))) {
+    num = BigInt(text.replace(/\s/g, "")) % TOTAL_SEEDS; how = "a number, taken modulo 26⁹";
+  } else {
+    let total = 0n;
+    for (let i = 0; i < text.length; i++) total = BigInt.asIntN(64, 31n * total + BigInt(text.charCodeAt(i)));
+    if (total < 0n) total += (1n << 63n) - 1n;
+    num = total % TOTAL_SEEDS; how = "text, hashed to a number";
+  }
+  let s = "", n = num;
+  for (let i = 0; i < 9; i++) { s = String.fromCharCode(65 + Number(n % 26n)) + s; n /= 26n; }
+  return { num, how, code: s.slice(0, 3) + "-" + s.slice(3, 6) + "-" + s.slice(6) };
+}
+const hex8 = n => n.toString(16).toUpperCase().padStart(8, "0");
+// A floor's seed: a generator seeded with the run's seed, as many numbers skipped as the depth, the next one taken.
+function floorSeeds(code, upTo) {
+  const out = [];
+  for (let depth = 1; depth <= upTo; depth++) {
+    const g = makeRng("run-seed:" + code);
+    for (let i = 0; i < depth; i++) { g.u32(); g.u32(); }
+    out[depth] = hex8(g.u32()) + hex8(g.u32());
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The game's numbers (Shattered Pixel Dungeon 4.0.3: RegularLevel, the five region levels, StandardRoom,
+// SpecialRoom, SecretRoom, ConnectionRoom, RegularBuilder). Sizes include the walls.
+// ---------------------------------------------------------------------------
+const REGIONS = [
+  { name: "Sewers",       std: [4, [1, 3, 1]], stdMax: 6, sp: [1, [1, 4]],    spMax: 2, water: [0.30, 5, 0.85], grass: [0.20, 4, 0.80] },
+  { name: "Prison",       std: [5, [1, 1]],    stdMax: 6, sp: [1, [1, 3, 1]], spMax: 3, water: [0.30, 4, 0.90], grass: [0.20, 3, 0.80] },
+  { name: "Caves",        std: [6, [2, 1]],    stdMax: 7, sp: [2, [4, 1]],    spMax: 3, water: [0.30, 6, 0.85], grass: [0.15, 3, 0.65] },
+  { name: "Dwarven city", std: [6, [1, 3, 1]], stdMax: 8, sp: [2, [2, 1]],    spMax: 3, water: [0.30, 4, 0.90], grass: [0.20, 3, 0.80] },
+  { name: "Demon halls",  std: [8, [2, 1]],    stdMax: 9, sp: [2, [1, 1]],    spMax: 3, water: [0.15, 6, 0.70], grass: [0.10, 3, 0.65] },
+];
+const isBoss = depth => depth % 5 === 0;
+const regionOf = depth => Math.floor(depth / 5);
+const CATS = [{ name: "normal", min: 4, max: 10, value: 1 }, { name: "large", min: 10, max: 14, value: 2 }, { name: "giant", min: 14, max: 18, value: 3 }];
+// Standard rooms: five plain stand-ins of this page, with the sewers' weights and size chances the game's rooms use.
+const STD_KINDS = [
+  { name: "Open room",    weight: 16, sizes: [9, 3, 1] },
+  { name: "Pillars",      weight: 8,  sizes: [9, 3, 1] },
+  { name: "Ring",         weight: 8,  sizes: [9, 3, 1] },
+  { name: "Basin",        weight: 4,  sizes: [0, 3, 1] },
+  { name: "Chasm room",   weight: 4,  sizes: [4, 2, 1] },
+];
+// Door types, in the order the game ranks them: when two rooms ask for different types, the higher one wins.
+const DOOR = { EMPTY: 0, TUNNEL: 1, WATER: 2, REGULAR: 3, UNLOCKED: 4, HIDDEN: 5, BARRICADE: 6, LOCKED: 7, CRYSTAL: 8 };
+const DOOR_NAMES = ["open gap", "tunnel mouth", "water", "regular", "door", "hidden door", "barricade", "locked door", "crystal door"];
+const L = DOOR.LOCKED, G = DOOR.REGULAR;
+// The 19 kinds of special room in the run's queue: [name, class, door, uses a crystal key, makes a potion].
+const SPECIALS = [
+  ["Weak floor", "equip", G, 0, 0], ["Crypt", "equip", L, 0, 0], ["Pool", "equip", G, 0, 1], ["Armory", "equip", L, 0, 0], ["Sentry", "equip", G, 0, 1],
+  ["Statue", "equip", L, 0, 0], ["Crystal vault", "equip", L, 1, 0], ["Crystal choice", "equip", L, 1, 0], ["Sacrifice", "equip", DOOR.EMPTY, 0, 0],
+  ["Runestones", "cons", L, 0, 0], ["Garden", "cons", L, 0, 0], ["Library", "cons", L, 0, 0], ["Storage", "cons", DOOR.BARRICADE, 0, 1], ["Treasury", "cons", L, 0, 0],
+  ["Magic well", "cons", L, 0, 0], ["Toxic gas", "cons", G, 0, 1], ["Magical fire", "cons", G, 0, 1], ["Traps", "cons", G, 0, 1], ["Crystal path", "cons", G, 1, 0],
+].map(([name, cls, door, crystal, potion], i) => ({ i, name, cls, door, crystal: !!crystal, potion: !!potion }));
+const LAB = { i: 19, name: "Laboratory", cls: "lab", door: L, crystal: false, potion: false };
+const PIT = { i: 20, name: "Pit", cls: "pit", door: DOOR.CRYSTAL, crystal: true, potion: false };
+const SECRETS = ["Secret garden", "Secret laboratory", "Secret library", "Secret larder", "Secret well", "Secret runestones", "Secret artillery", "Chest over a chasm", "Secret honeypot", "Secret hoard", "Secret maze", "Secret summoning"];
+const REGION_SECRETS = [2, 2.25, 2.5, 2.75, 3];
+const FEELINGS = ["none", "chasm", "water", "grass", "dark", "large", "traps", "secrets"];   // rolls 0 to 6 of 14 give the last seven
+const PATH_TUNNELS = [2, 2, 1], BRANCH_TUNNELS = [1, 1, 0], EXTRA_CHANCE = 0.30, PATH_SHARE = 0.25, PATH_PLUS = 3;
+const MAX_BUILDS = 300, MAX_CLOSE = 40;      // this page's caps; the game has none
+
+// ---------------------------------------------------------------------------
+// What lasts the whole run: the queue of special rooms, the queue of secret rooms and the secrets per region.
+// ---------------------------------------------------------------------------
+function initRun(code) {
+  const R = makeRng("run:" + code);
+  const eq = R.shuffle(SPECIALS.filter(s => s.cls === "equip")), co = R.shuffle(SPECIALS.filter(s => s.cls === "cons"));
+  const queue = [co.shift()];                       // one more consumable kind than equipment, so one of them goes first
+  while (eq.length || co.length) { if (eq.length) queue.push(eq.shift()); if (co.length) queue.push(co.shift()); }
+  const regionSecrets = REGION_SECRETS.map(x => Math.floor(x) + (R.float() < x % 1 ? 1 : 0));
+  const secretQueue = R.shuffle(SECRETS.slice());
+  return { code, queue, queue0: queue.slice(), secretQueue, secretQueue0: secretQueue.slice(), regionSecrets, regionSecrets0: regionSecrets.slice(), pitDepth: -1, labs: 0, used: [] };
+}
+
+let ROOM_ID = 0;
+function newRoom(type, o) {
+  return { id: ROOM_ID++, type, kind: type, cat: 0, minW: 4, maxW: 10, minH: 4, maxH: 10, maxAll: 16, maxSide: 4, l: 0, t: 0, r: 0, b: 0, neigh: [], conn: [], ...o };
+}
+const isStd = r => r.type === "standard" || r.type === "entrance" || r.type === "exit";
+const isConn = r => r.type === "tunnel" || r.type === "maze";
+const sizeFactor = r => (isStd(r) ? CATS[r.cat].value : 1);
+function standardRoom(R, budgetLeft) {
+  for (;;) {                                       // drawn again until its size fits what is left of the budget
+    const k = R.chances(STD_KINDS.map(s => s.weight)), probs = STD_KINDS[k].sizes.map((p, i) => (i <= budgetLeft - 1 ? p : 0));
+    const cat = R.chances(probs);
+    if (cat >= 0) { const c = CATS[cat]; return newRoom("standard", { kind: STD_KINDS[k].name, shape: k, cat, minW: c.min, maxW: c.max, minH: c.min, maxH: c.max }); }
+  }
+}
+const specialRoom = s => newRoom("special", { kind: s.name, spec: s, minW: s === PIT ? 6 : 5, maxW: s === PIT ? 9 : 10, minH: s === PIT ? 6 : 5, maxH: s === PIT ? 9 : 10, maxAll: 1, maxSide: 1 });
+
+// One floor's first decisions, in the game's order: the feeling, the builder, then the list of rooms (Initialize).
+// It changes the run's queues, which is why the floors above have to be done first.
+function initFloor(run, depth, seedHex, forced) {
+  const R = makeRng("floor:" + seedHex), reg = REGIONS[regionOf(depth)];
+  const F = { depth, seedHex, R, region: reg, roll: -1, rolled: "none", queueBefore: run.queue.slice(), secretBefore: run.secretQueue.slice(), regionLeft: run.regionSecrets[regionOf(depth)], picks: [], secretPicks: [] };
+  if (depth > 1) { F.roll = R.int(14); F.rolled = F.roll < 7 ? FEELINGS[F.roll + 1] : "none"; if (F.roll >= 7) { R.float(); R.float(); } }
+  F.feeling = forced || F.rolled;
+  const large = F.feeling === "large";
+  F.builder = R.int(2) === 0 ? { type: "loop", exp: 2, intensity: R.between(0, 0.65) % 1, offset: R.between(0, 0.5) % 0.5 }
+                             : { type: "eight", exp: 2, intensity: R.between(0.3, 0.8) % 1, offset: 0, landmark: null };
+  const rooms = [newRoom("entrance", { kind: "Entrance", minW: 5, minH: 5 }), newRoom("exit", { kind: "Exit", minW: 5, minH: 5 })];
+  // standard rooms up to a budget: a large one counts as 2 and a giant one as 3
+  F.budget = large ? Math.ceil(reg.stdMax * 1.5) : reg.std[0] + R.chances(reg.std[1]);
+  for (let i = 0; i < F.budget; i++) { const s = standardRoom(R, F.budget - i); i += sizeFactor(s) - 1; rooms.push(s); }
+  if (depth === 6 || depth === 11 || depth === 16) rooms.push(newRoom("shop", { kind: "Shop", minW: 7, maxW: 10, minH: 7, maxH: 10, maxAll: 1, maxSide: 1 }));
+  // special rooms from the run's queue
+  let specials = large ? reg.spMax + 1 : reg.sp[0] + R.chances(reg.sp[1]);
+  F.specials = specials;
+  let floorQ = run.queue.slice();
+  const floorN = depth % 5;
+  F.lab = run.labs < 1 + regionOf(depth) && (floorN >= 4 || (floorN === 3 && R.int(2) === 0));
+  if (F.lab) { run.labs++; floorQ.unshift(LAB); }
+  const use = s => {
+    floorQ = floorQ.filter(x => x !== s);
+    if (s.crystal) floorQ = floorQ.filter(x => !x.crystal);        // one room that uses a crystal key per floor
+    if (s.potion) floorQ = floorQ.filter(x => !x.potion);          // one room that makes a potion per floor
+    const at = run.queue.indexOf(s);
+    if (at >= 0) { run.queue.splice(at, 1); run.queue.push(s); }  // the kind used goes to the back of the run's queue
+  };
+  for (let i = 0; i < specials; i++) {
+    let s, why, index = -1;
+    if (depth === run.pitDepth) { run.pitDepth = -1; s = PIT; why = "the floor above had a weak floor"; specials++; }
+    else if (floorQ.includes(LAB)) { s = LAB; why = "a laboratory on floor 3 or 4 of the region"; }
+    else {
+      if (isBoss(depth + 1)) floorQ = floorQ.filter(x => x.name !== "Weak floor");
+      if (!floorQ.length) break;
+      index = R.chances([6, 3, 1]); const rolled = index;
+      while (index >= floorQ.length) index--;
+      s = floorQ[index]; why = ["first in the queue (60%)", "second in the queue (30%)", "third in the queue (10%)"][rolled];
+      if (s.name === "Weak floor") run.pitDepth = depth + 1;
+    }
+    F.picks.push({ s, why, index, queue: floorQ.slice(0, 3).map(x => x.name) });
+    use(s);
+    rooms.push(specialRoom(s));
+    run.used.push({ depth, name: s.name });
+  }
+  // secret rooms: the region's remaining number, spread over the floors left
+  let secrets = 0;
+  if (depth > 1) {
+    const region = regionOf(depth), left = 5 - depth % 5;
+    let x = run.regionSecrets[region] / left;
+    x = R.float() < x % 1 ? Math.ceil(x) : Math.floor(x);
+    run.regionSecrets[region] -= x; secrets = x;
+  }
+  F.secretsBase = secrets;
+  if (F.feeling === "secrets") secrets++;
+  for (let i = 0; i < secrets; i++) {
+    let index = R.chances([6, 3, 1]); while (index >= run.secretQueue.length) index--;
+    const name = run.secretQueue[index];
+    run.secretQueue.splice(index, 1); run.secretQueue.push(name);
+    F.secretPicks.push({ name, index });
+    rooms.push(newRoom("secret", { kind: name, minW: 5, maxW: 10, minH: 5, maxH: 10, maxAll: 1, maxSide: 1 }));
+  }
+  F.listed = rooms.slice();          // the order they were listed in
+  F.rooms = R.shuffle(rooms);
+  F.queueAfter = run.queue.slice();
+  return F;
+}
+
+// ---------------------------------------------------------------------------
+// Rooms as rectangles (Room.java). Both edges are part of the room, so neighbours share a wall.
+// ---------------------------------------------------------------------------
+const LEFT = 1, TOP = 2, RIGHT = 3, BOTTOM = 4;
+const width = r => r.r - r.l + 1, height = r => r.b - r.t + 1;
+const isEmpty = r => r.r <= r.l || r.b <= r.t;
+const inter = (a, b) => ({ l: Math.max(a.l, b.l), t: Math.max(a.t, b.t), r: Math.min(a.r, b.r), b: Math.min(a.b, b.b) });
+function sideOf(a, i) {
+  if (i.r === i.l && i.l === a.l) return LEFT;
+  if (i.b === i.t && i.t === a.t) return TOP;
+  if (i.r === i.l && i.r === a.r) return RIGHT;
+  if (i.b === i.t && i.b === a.b) return BOTTOM;
+  return 0;
+}
+const onEdge = (r, x, y) => (x === r.l || x === r.r) !== (y === r.t || y === r.b);     // on one wall, not a corner
+function remaining(r, side) {
+  if (r.conn.length >= r.maxAll) return 0;
+  let n = 0;
+  for (const o of r.conn) if (sideOf(r, inter(r, o)) === side) n++;
+  return r.maxSide - n;
+}
+function sharedSpots(a, b) {
+  const i = inter(a, b), out = [];
+  for (let x = i.l; x <= i.r; x++) for (let y = i.t; y <= i.b; y++) if (onEdge(a, x, y) && onEdge(b, x, y)) out.push({ x, y });
+  return out;
+}
+function canConnect(a, b) {
+  if ((a.type === "exit" && b.type === "entrance") || (a.type === "entrance" && b.type === "exit")) return false;   // they never touch
+  if (!sharedSpots(a, b).length) return false;
+  const s = sideOf(a, inter(a, b));
+  return s > 0 && remaining(a, s) > 0 && remaining(b, ((s + 1) % 4) + 1) > 0;
+}
+function addNeighbour(a, b) {
+  if (a.neigh.includes(b)) return true;
+  const i = inter(a, b);
+  if ((i.r - i.l === 0 && i.b - i.t >= 2) || (i.b - i.t === 0 && i.r - i.l >= 2)) { a.neigh.push(b); b.neigh.push(a); return true; }
+  return false;
+}
+function connect(a, b) {
+  if ((a.neigh.includes(b) || addNeighbour(a, b)) && !a.conn.includes(b) && canConnect(a, b) && canConnect(b, a)) { a.conn.push(b); b.conn.push(a); return true; }
+  return false;
+}
+function clearConnections(r) {
+  for (const o of r.neigh) o.neigh = o.neigh.filter(x => x !== r);
+  for (const o of r.conn) o.conn = o.conn.filter(x => x !== r);
+  r.neigh = []; r.conn = [];
+}
+function setSize(R, r) { const w = R.normalInt(r.minW, r.maxW), h = R.normalInt(r.minH, r.maxH); r.r = r.l + w - 1; r.b = r.t + h - 1; }
+function setPos(r, x, y) { const w = r.r - r.l, h = r.b - r.t; r.l = x; r.t = y; r.r = x + w; r.b = y + h; }
+const shift = (r, dx, dy) => { r.l += dx; r.r += dx; r.t += dy; r.b += dy; };
+const centre = r => ({ x: (r.l + r.r) / 2, y: (r.t + r.b) / 2 });
+
+// ---------------------------------------------------------------------------
+// Builder.java: the largest free rectangle from a point, and a room placed in a direction.
+// ---------------------------------------------------------------------------
+function findFreeSpace(R, start, collision, maxSize) {
+  const space = { l: start.x - maxSize, t: start.y - maxSize, r: start.x + maxSize, b: start.y + maxSize };
+  let colliding = collision.slice();
+  do {
+    colliding = colliding.filter(room => !(isEmpty(room) || Math.max(space.l, room.l) >= Math.min(space.r, room.r) || Math.max(space.t, room.t) >= Math.min(space.b, room.b)));
+    let closest = null, best = Infinity;
+    for (const c of colliding) {
+      let dx = 0, dy = 0, inside = true;
+      if (start.x <= c.l) { inside = false; dx = c.l - start.x; } else if (start.x >= c.r) { inside = false; dx = start.x - c.r; }
+      if (start.y <= c.t) { inside = false; dy = c.t - start.y; } else if (start.y >= c.b) { inside = false; dy = start.y - c.b; }
+      if (inside) return { l: start.x, t: start.y, r: start.x, b: start.y };
+      const d = Math.hypot(dx, dy);
+      if (d < best) { best = d; closest = c; }
+    }
+    if (closest) {
+      // cut the space back by as little area as possible
+      let wDiff = Infinity, hDiff = Infinity;
+      if (closest.l >= start.x) wDiff = (space.r - closest.l) * (space.b - space.t + 1); else if (closest.r <= start.x) wDiff = (closest.r - space.l) * (space.b - space.t + 1);
+      if (closest.t >= start.y) hDiff = (space.b - closest.t) * (space.r - space.l + 1); else if (closest.b <= start.y) hDiff = (closest.b - space.t) * (space.r - space.l + 1);
+      if (wDiff < hDiff || (wDiff === hDiff && R.int(2) === 0)) {
+        if (closest.l >= start.x && closest.l < space.r) space.r = closest.l;
+        if (closest.r <= start.x && closest.r > space.l) space.l = closest.r;
+      } else {
+        if (closest.t >= start.y && closest.t < space.b) space.b = closest.t;
+        if (closest.b <= start.y && closest.b > space.t) space.t = closest.b;
+      }
+      colliding = colliding.filter(x => x !== closest);
+    } else colliding = [];
+  } while (colliding.length);
+  return space;
+}
+const DEG = 180 / Math.PI;
+// The angle from one point to another in degrees: 0 is straight up, 90 is to the right.
+function angleBetween(from, to) {
+  const m = (to.y - from.y) / (to.x - from.x);
+  let a = DEG * (Math.atan(m) + Math.PI / 2);
+  if (Number.isNaN(a)) a = 0;
+  if (from.x > to.x) a -= 180;
+  return a;
+}
+const wrap360 = a => ((a % 360) + 360) % 360;
+let PLACE = null;                      // what the last placement did, for the picture
+function placeRoom(R, collision, prev, next, angle) {
+  angle = wrap360(angle);
+  const pc = centre(prev);
+  const m = Math.tan(angle / DEG + Math.PI / 2), b = pc.y - m * pc.x;
+  let start, dir;
+  if (Math.abs(m) >= 1) {
+    if (angle < 90 || angle > 270) { dir = TOP; start = { x: Math.round((prev.t - b) / m), y: prev.t }; }
+    else { dir = BOTTOM; start = { x: Math.round((prev.b - b) / m), y: prev.b }; }
+  } else if (angle < 180) { dir = RIGHT; start = { x: prev.r, y: Math.round(m * prev.r + b) }; }
+  else { dir = LEFT; start = { x: prev.l, y: Math.round(m * prev.l + b) }; }
+  if (dir === TOP || dir === BOTTOM) start.x = clamp(start.x, prev.l + 1, prev.r - 1); else start.y = clamp(start.y, prev.t + 1, prev.b - 1);
+  const space = findFreeSpace(R, start, collision, Math.max(next.maxW, next.maxH));
+  PLACE = { angle, start, dir, space: { ...space }, prev: prev.id, id: next.id, ok: false, why: "" };
+  const sw = space.r - space.l + 1, sh = space.b - space.t + 1;
+  if (sw < next.minW || sh < next.minH) { PLACE.why = "the free space is " + sw + " × " + sh + ", and the room needs at least " + next.minW + " × " + next.minH; return -1; }
+  setSize(R, next);
+  if (width(next) > sw || height(next) > sh) { next.r = next.l + Math.min(width(next), sw) - 1; next.b = next.t + Math.min(height(next), sh) - 1; }
+  const w1 = width(next) - 1, h1 = height(next) - 1;
+  if (dir === TOP) { const ty = prev.t - h1 / 2, tx = (ty - b) / m; setPos(next, Math.round(tx - w1 / 2), prev.t - h1); }
+  else if (dir === BOTTOM) { const ty = prev.b + h1 / 2, tx = (ty - b) / m; setPos(next, Math.round(tx - w1 / 2), prev.b); }
+  else if (dir === RIGHT) { const tx = prev.r + w1 / 2, ty = m * tx + b; setPos(next, prev.r, Math.round(ty - h1 / 2)); }
+  else { const tx = prev.l - w1 / 2, ty = m * tx + b; setPos(next, prev.l - w1, Math.round(ty - h1 / 2)); }
+  // keep a stretch of shared wall, and stay inside the free space
+  if (dir === TOP || dir === BOTTOM) {
+    if (next.r < prev.l + 2) shift(next, prev.l + 2 - next.r, 0); else if (next.l > prev.r - 2) shift(next, prev.r - 2 - next.l, 0);
+    if (next.r > space.r) shift(next, space.r - next.r, 0); else if (next.l < space.l) shift(next, space.l - next.l, 0);
+  } else {
+    if (next.b < prev.t + 2) shift(next, 0, prev.t + 2 - next.b); else if (next.t > prev.b - 2) shift(next, 0, prev.b - 2 - next.t);
+    if (next.b > space.b) shift(next, 0, space.b - next.b); else if (next.t < space.t) shift(next, 0, space.t - next.t);
+  }
+  PLACE.rect = { l: next.l, t: next.t, r: next.r, b: next.b };
+  if (connect(next, prev)) { PLACE.ok = true; return angleBetween(centre(prev), centre(next)); }
+  PLACE.why = "the room fitted, but the two could not be joined through their shared wall";
+  return -1;
+}
+
+// ---------------------------------------------------------------------------
+// RegularBuilder, LoopBuilder and FigureEightBuilder: one try at a layout. Returns a record of what happened.
+// ---------------------------------------------------------------------------
+function curveAngle(B, along) {        // the direction, in degrees from the loop's start, at a share of the way round
+  const x = along + B.offset;
+  const curve = Math.pow(4, 2 * B.exp) * Math.pow((x % 0.5) - 0.25, 2 * B.exp + 1) + 0.25 + 0.5 * Math.floor(2 * x);
+  return 360 * (B.intensity * curve + (1 - B.intensity) * x - B.offset);
+}
+function weightRooms(list) { for (const r of list.slice()) if (isStd(r)) for (let i = 1; i < sizeFactor(r) ** 2; i++) list.push(r); }
+const snap = r => ({ id: r.id, l: r.l, t: r.t, r: r.r, b: r.b });
+const brief = r => ({ id: r.id, type: r.type, kind: r.kind, cat: r.cat });
+function buildOnce(F, R) {
+  const B = F.builder, rooms = F.rooms.slice();
+  const A = { ok: false, why: "", events: [], links: [], loops: [], failedBranches: 0, added: [], centres: [] };
+  for (const r of rooms) { r.neigh = []; r.conn = []; r.l = r.t = r.r = r.b = 0; }
+  let entrance = null, exit = null, shop = null, multi = [];
+  const single = [], main = [];
+  for (const r of rooms) {
+    if (r.type === "entrance") entrance = r; else if (r.type === "exit") exit = r; else if (r.type === "shop") shop = r;
+    else if (r.maxAll > 1) multi.push(r); else single.push(r);
+  }
+  weightRooms(multi); R.shuffle(multi); multi = [...new Set(multi)]; R.shuffle(multi);
+  let onPath = Math.floor(multi.length * PATH_SHARE) + PATH_PLUS;
+  A.pathBudget = onPath; A.multi = multi.length;
+  while (onPath > 0 && multi.length) { const r = multi.shift(); onPath -= sizeFactor(r); main.push(r); }
+  let deck = PATH_TUNNELS.slice();
+  const tunnel = () => newRoom("tunnel", { kind: "Connection room", minW: 3, maxW: 10, minH: 3, maxH: 10 });
+  const withTunnels = list => {
+    const out = [];
+    for (const r of list) {
+      out.push(r);
+      let n = R.chances(deck);
+      if (n === -1) { deck = PATH_TUNNELS.slice(); n = R.chances(deck); }
+      deck[n]--;
+      for (let j = 0; j < n; j++) out.push(tunnel());
+    }
+    return out;
+  };
+  const link = (a, b, stage, late) => A.links.push({ a: a.id, b: b.id, stage, at: A.events.length + (late ? 0.5 : 0) });
+  const event = (room, stage, extra) => { A.events.push({ ...PLACE, stage, room: snap(room), type: room.type, kind: room.kind, cat: room.cat, minW: room.minW, maxW: room.maxW, ...extra }); };
+  const fail = (why, room, stage) => { A.why = why; if (room) A.events.push({ ...PLACE, stage, failed: true, type: room.type, kind: room.kind, room: null }); return finish(); };
+  const finish = () => { A.rooms = rooms.filter(r => !isEmpty(r)).map(r => ({ ...snap(r), ref: r })); A.all = rooms; return A; };
+  const startAngle = R.between(0, 360);
+  A.startAngle = startAngle;
+  // one loop: rooms placed one after another in the directions the curve gives, then closed with connection rooms
+  const layLoop = (loop, anchor, angle0, stage, closeAgainst) => {
+    let prev = anchor;
+    for (let i = 1; i < loop.length; i++) {
+      const r = loop[i], target = angle0 + curveAngle(B, i / loop.length);
+      if (placeRoom(R, rooms, prev, r, target) !== -1) {
+        event(r, stage, { i, n: loop.length, target: wrap360(target) }); link(prev, r, stage);
+        prev = r; if (!rooms.includes(r)) rooms.push(r);
+      } else return fail("A room on the main path found no room: " + PLACE.why + ".", r, stage);
+    }
+    let guard = 0;
+    while (!connect(prev, anchor)) {
+      if (++guard > MAX_CLOSE) return fail("The loop could not be closed.", null, "close");
+      const c = tunnel();
+      if (placeRoom(R, closeAgainst(), prev, c, angleBetween(centre(prev), centre(anchor))) === -1) return fail("A connection room that should close the loop found no room: " + PLACE.why + ".", c, "close");
+      event(c, "close", {}); link(prev, c, "close");
+      loop.push(c); rooms.push(c); prev = c;
+    }
+    link(prev, anchor, "close", true);
+    return null;
+  };
+  let loops;
+  if (B.type === "loop") {
+    setSize(R, entrance); setPos(entrance, 0, 0);
+    main.unshift(entrance);
+    if (exit) main.splice(Math.floor((main.length + 1) / 2), 0, exit);
+    A.order = [main.map(r => r.id)];
+    const loop = withTunnels(main);
+    A.planned = [loop.map(brief)];
+    A.events.push({ stage: "first", room: snap(entrance), type: "entrance", kind: "Entrance", cat: 0, id: entrance.id });
+    const bad = layLoop(loop, entrance, startAngle, "path", () => loop);
+    A.loops = [loop.map(r => r.id)];
+    if (bad) return bad;
+    loops = [loop];
+  } else {
+    if (!B.landmark) {                 // the largest room on the path that takes at least four connections
+      for (const r of main) if (r.maxAll >= 4 && (!B.landmark || B.landmark.minW * B.landmark.minH < r.minW * r.minH)) B.landmark = r;
+      if (multi.length) main.push(multi.shift());
+    }
+    const lm = B.landmark;
+    A.landmark = lm.id;
+    let rest = main.filter(r => r !== lm); multi = multi.filter(r => r !== lm);
+    let nFirst = Math.floor(rest.length / 2);
+    if (rest.length % 2 === 1) nFirst += R.int(2);
+    const first = [lm, ...rest.slice(0, nFirst)]; rest = rest.slice(nFirst);
+    first.splice(Math.floor((first.length + 1) / 2), 0, entrance);
+    const second = [lm, ...rest];
+    if (exit) second.splice(Math.floor((second.length + 1) / 2), 0, exit);
+    A.order = [first.map(r => r.id), second.map(r => r.id)];
+    const loop1 = withTunnels(first), loop2 = withTunnels(second);
+    A.planned = [loop1.map(brief), loop2.map(brief)];
+    setSize(R, lm); setPos(lm, 0, 0);
+    A.events.push({ stage: "first", room: snap(lm), type: lm.type, kind: lm.kind, cat: lm.cat, id: lm.id });
+    let bad = layLoop(loop1, lm, startAngle, "path", () => rooms);
+    A.loops = [loop1.map(r => r.id)];
+    if (bad) return bad;
+    bad = layLoop(loop2, lm, startAngle + 180, "path2", () => rooms);
+    A.loops.push(loop2.map(r => r.id));
+    if (bad) return bad;
+    loops = [loop1, loop2];
+  }
+  if (shop) {
+    let a, tries = 10;
+    do { a = placeRoom(R, B.type === "loop" ? loops[0] : rooms, entrance, shop, R.between(0, 360)); tries--; } while (a === -1 && tries >= 0);
+    if (a === -1) return fail("The shop found no room next to the entrance.", shop, "shop");
+    event(shop, "shop", {}); link(entrance, shop, "shop");
+  }
+  // branches: every other room hangs on a room already placed, in the best of five random directions towards its loop's centre
+  const cs = loops.map(loop => { let x = 0, y = 0; for (const r of loop) { const c = centre(r); x += c.x; y += c.y; } return { x: x / loop.length, y: y / loop.length }; });
+  A.centres = cs;
+  const branchAngle = r => {
+    const c = loops.length === 1 ? cs[0] : loops[0].includes(r) ? cs[0] : cs[1];
+    let to = angleBetween(centre(r), c); if (to < 0) to += 360;
+    let cur = R.between(0, 360);
+    for (let i = 0; i < 4; i++) { const a = R.between(0, 360); if (Math.abs(to - a) < Math.abs(to - cur)) cur = a; }
+    return cur;
+  };
+  const branchable = loops[0].slice();
+  if (loops[1]) for (const r of loops[1]) if (r !== loops[1][0]) branchable.push(r);
+  weightRooms(branchable);
+  const todo = [...multi, ...single];
+  A.branchCount = todo.length;
+  let i = 0, failed = 0, bdeck = BRANCH_TUNNELS.slice();
+  while (i < todo.length) {
+    if (failed > 100) { A.failedBranches = failed; return fail("More than 100 branches in a row found no room.", todo[i], "branch"); }
+    const r = todo[i];
+    let curr, angle, tries, guard = 0;
+    do { curr = R.pick(branchable); } while (r.type === "secret" && isConn(curr) && ++guard < 500);
+    const from = curr;
+    let n = R.chances(bdeck);
+    if (n === -1) { bdeck = BRANCH_TUNNELS.slice(); n = R.chances(bdeck); }
+    bdeck[n]--;
+    const these = [], evs = [];
+    for (let j = 0; j < n; j++) {
+      const t = r.type === "secret" ? newRoom("maze", { kind: "Maze connection", minW: 3, maxW: 10, minH: 3, maxH: 10, maxAll: 2, maxSide: 2 }) : tunnel();
+      tries = 3;
+      do { angle = placeRoom(R, rooms, curr, t, branchAngle(curr)); tries--; } while (angle === -1 && tries > 0);
+      if (angle === -1) { clearConnections(t); for (const c of these) { clearConnections(c); rooms.splice(rooms.indexOf(c), 1); } these.length = 0; break; }
+      these.push(t); rooms.push(t); evs.push({ ...PLACE, room: snap(t), type: t.type, kind: t.kind, cat: 0, from: curr.id });
+      curr = t;
+    }
+    if (these.length !== n) { failed++; continue; }
+    tries = 10;
+    do { angle = placeRoom(R, rooms, curr, r, branchAngle(curr)); tries--; } while (angle === -1 && tries > 0);
+    if (angle === -1) {
+      clearConnections(r);
+      for (const c of these) { clearConnections(c); rooms.splice(rooms.indexOf(c), 1); }
+      failed++; continue;
+    }
+    evs.push({ ...PLACE, room: snap(r), type: r.type, kind: r.kind, cat: r.cat, from: curr.id });
+    for (const e of evs) { A.events.push({ ...e, stage: "branch", branch: i + 1 }); A.links.push({ a: e.from, b: e.id, stage: "branch", at: A.events.length }); }
+    for (const c of these) if (R.int(3) <= 1) branchable.push(c);
+    if (r.maxAll > 1 && R.int(3) === 0) { const k = isStd(r) ? sizeFactor(r) ** 2 : 1; for (let j = 0; j < k; j++) branchable.push(r); }
+    i++;
+  }
+  A.failedBranches = failed;
+  // extra connections: rooms that share a wall are joined with a chance of 30%, tested from both sides
+  for (let x = 0; x < rooms.length - 1; x++) for (let y = x + 1; y < rooms.length; y++) addNeighbour(rooms[x], rooms[y]);
+  A.shared = 0;
+  for (const r of rooms) for (const n of r.neigh.slice()) {
+    if (!n.conn.includes(r) && R.float() < EXTRA_CHANCE && connect(r, n)) link(r, n, "extra");
+  }
+  const seen = new Set();
+  A.walls = [];
+  for (const r of rooms) for (const n of r.neigh) { const key = Math.min(r.id, n.id) + ":" + Math.max(r.id, n.id); if (!seen.has(key)) { seen.add(key); A.walls.push({ a: r.id, b: n.id, joined: r.conn.includes(n) }); } }
+  A.ok = true;
+  return finish();
+}
+// The Build: the same list of rooms is laid out again until a layout works.
+function buildFloor(F) {
+  const tries = [];
+  for (let n = 0; n < MAX_BUILDS; n++) {
+    const A = buildOnce(F, F.R);
+    A.n = n + 1;
+    // keep a light copy of failed tries; the rooms themselves are reused by the next try
+    A.rooms = A.rooms.map(r => ({ id: r.id, l: r.l, t: r.t, r: r.r, b: r.b, type: r.ref.type, kind: r.ref.kind, cat: r.ref.cat, ref: A.ok ? r.ref : null }));
+    tries.push(A);
+    if (A.ok) break;
+  }
+  return tries;
+}
+
+// ---------------------------------------------------------------------------
+// Paint (RegularPainter.java, Patch.java): the map is sized to the rooms, every room draws itself, doors get
+// their types, and water, grass and traps come from a generator of their own.
+// ---------------------------------------------------------------------------
+const T = { WALL: 0, FLOOR: 1, SP: 2, WATER: 3, GRASS: 4, HIGH: 5, UP: 6, DOWN: 7, PIT: 8, VOID: 9, FEAT: 10, DOOR: 11 };
+const WALKABLE = [0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0];
+function patch(R, w, h, fill, clustering) {       // random cells, majority votes over 3 x 3 blocks, then an exact fill rate
+  const length = w * h;
+  let cur = new Uint8Array(length), off = new Uint8Array(length), fillDiff = -Math.round(length * fill);
+  if (clustering > 0) fill += (0.5 - fill) * 0.5;
+  for (let i = 0; i < length; i++) { off[i] = R.float() < fill ? 1 : 0; if (off[i]) fillDiff++; }
+  const raw = off.slice();
+  for (let k = 0; k < clustering; k++) {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let count = 0, n = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+        n++; if (off[xx + yy * w]) count++;
+      }
+      const pos = x + y * w;
+      cur[pos] = 2 * count >= n ? 1 : 0;
+      if (cur[pos] !== off[pos]) fillDiff += cur[pos] ? 1 : -1;
+    }
+    const tmp = cur; cur = off; off = tmp;
+  }
+  const smooth = off.slice();
+  let changed = 0;
+  if (Math.min(w, h) > 2) {
+    const nb = [-w - 1, -w, -w + 1, -1, 0, 1, w - 1, w, w + 1], growing = fillDiff < 0 ? 1 : 0;
+    while (fillDiff !== 0) {
+      let cell, tries = 0;
+      do { cell = 1 + R.int(w - 2) + (1 + R.int(h - 2)) * w; tries++; } while (off[cell] !== growing && tries * 10 < length);
+      for (const d of nb) if (fillDiff !== 0 && off[cell + d] !== growing) { off[cell + d] = growing; fillDiff += growing ? 1 : -1; changed++; }
+    }
+  }
+  return { mask: off, raw, smooth, changed };
+}
+function paintFloor(F, A) {
+  const R = F.R, depth = F.depth, chasm = F.feeling === "chasm", pad = chasm ? 2 : 1;
+  const rooms = A.all.filter(r => !isEmpty(r));
+  let x0 = Infinity, y0 = Infinity, x1 = 0, y1 = 0;
+  for (const r of rooms) { x0 = Math.min(x0, r.l); y0 = Math.min(y0, r.t); }
+  x0 -= pad; y0 -= pad;
+  for (const r of rooms) { shift(r, -x0, -y0); x1 = Math.max(x1, r.r); y1 = Math.max(y1, r.b); }
+  const W = x1 + pad + 1, H = y1 + pad + 1, map = new Uint8Array(W * H).fill(chasm ? T.VOID : T.WALL), at = (x, y) => x + y * W;
+  const M = { W, H, map, rooms, shift: { x: x0, y: y0 }, doors: [], merges: [], order: [], pad };
+  R.shuffle(rooms);
+  const doorOf = new Map(), key = (a, b) => Math.min(a.id, b.id) + ":" + Math.max(a.id, b.id);
+  const fill = (l, t, r, b, v) => { for (let y = t; y <= b; y++) for (let x = l; x <= r; x++) map[at(x, y)] = v; };
+  const line = (ax, ay, bx, by, v) => { fill(Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by), v); };
+  const ask = (r, type) => { for (const n of r.conn) { const d = doorOf.get(key(r, n)); if (d && type > d.type) d.type = type; } };
+  for (const r of rooms) {
+    for (const n of r.conn) if (!doorOf.has(key(r, n))) {          // a door at a random spot of the shared wall
+      const spots = sharedSpots(r, n);
+      if (!spots.length) continue;
+      const d = { ...R.pick(spots), type: DOOR.EMPTY, a: r, b: n, rolled: false, kept: false, merged: false };
+      doorOf.set(key(r, n), d); M.doors.push(d);
+    }
+    M.order.push(r.id);
+    const w = width(r), h = height(r), cx = (r.l + r.r) >> 1, cy = (r.t + r.b) >> 1;
+    if (isConn(r)) {                                                // a tunnel: straight corridors from every door to one meeting point
+      const ds = r.conn.map(n => doorOf.get(key(r, n))).filter(Boolean);
+      let sx = 0, sy = 0; for (const d of ds) { sx += d.x; sy += d.y; }
+      const k = Math.max(1, ds.length);
+      let mx = Math.trunc(Math.trunc(sx) / k), my = Math.trunc(Math.trunc(sy) / k);
+      if (R.float() < sx % 1) mx++;
+      if (R.float() < sy % 1) my++;
+      mx = clamp(mx, r.l + 1, r.r - 1); my = clamp(my, r.t + 1, r.b - 1);
+      for (const d of ds) {
+        let x = d.x, y = d.y;
+        if (x === r.l) x++; else if (y === r.t) y++; else if (x === r.r) x--; else if (y === r.b) y--;
+        if (d.x === r.l || d.x === r.r) { line(x, y, mx, y, T.FLOOR); line(mx, y, mx, my, T.FLOOR); } else { line(x, y, x, my, T.FLOOR); line(x, my, mx, my, T.FLOOR); }
+      }
+      ask(r, r.type === "maze" ? DOOR.HIDDEN : DOOR.TUNNEL);
+      continue;
+    }
+    fill(r.l, r.t, r.r, r.b, T.WALL);
+    if (isStd(r)) {
+      fill(r.l + 1, r.t + 1, r.r - 1, r.b - 1, T.FLOOR);
+      const ellipse = (m, v) => {                                   // a round shape that keeps m tiles of floor along every wall
+        const rx = (w - 1) / 2 - m - 0.5, ry = (h - 1) / 2 - m - 0.5, ex = (r.l + r.r) / 2, ey = (r.t + r.b) / 2;
+        if (rx < 0.9 || ry < 0.9) return;
+        for (let y = r.t + 1 + m; y <= r.b - 1 - m; y++) for (let x = r.l + 1 + m; x <= r.r - 1 - m; x++) if (((x - ex) / rx) ** 2 + ((y - ey) / ry) ** 2 <= 1.05) map[at(x, y)] = v;
+      };
+      if (r.shape === 1 && w >= 7 && h >= 7) { const s = r.cat + 1, o = 2; for (const [px, py] of [[r.l + o, r.t + o], [r.r - o - s + 1, r.t + o], [r.l + o, r.b - o - s + 1], [r.r - o - s + 1, r.b - o - s + 1]]) fill(px, py, px + s - 1, py + s - 1, T.WALL); }
+      if (r.shape === 2 && w >= 7 && h >= 7) fill(r.l + 3, r.t + 3, r.r - 3, r.b - 3, T.WALL);
+      if (r.shape === 3) ellipse(1, T.WATER);
+      if (r.shape === 4) ellipse(1, T.PIT);
+      if (r.type === "entrance") { M.up = at(R.range(r.l + 2, r.r - 2), R.range(r.t + 2, r.b - 2)); map[M.up] = T.UP; }
+      if (r.type === "exit") { M.down = at(R.range(r.l + 2, r.r - 2), R.range(r.t + 2, r.b - 2)); map[M.down] = T.DOWN; }
+      ask(r, DOOR.REGULAR);
+    } else {                                                        // special, secret and shop rooms: their own floor and one feature
+      fill(r.l + 1, r.t + 1, r.r - 1, r.b - 1, T.SP);
+      if (w >= 5 && h >= 5) map[at(cx, cy)] = T.FEAT;
+      ask(r, r.type === "secret" ? DOOR.HIDDEN : r.type === "shop" ? DOOR.REGULAR : r.spec.door);
+    }
+  }
+  // doors: two connected standard rooms are merged where the wall allows; regular doors may be hidden
+  const hiddenBase = depth > 1 ? Math.min(1, depth / 20) : 0;
+  M.hiddenChance = F.feeling === "secrets" ? (0.5 + hiddenBase) / 2 : hiddenBase;
+  const open = d => d.type === DOOR.EMPTY || d.type === DOOR.TUNNEL || d.type === DOOR.UNLOCKED || d.type === DOOR.REGULAR;
+  const reach = from => {                                           // the rooms reached without passing a hidden, locked or blocked door
+    const seen = new Set([from]), queue = [from];
+    while (queue.length) { const r = queue.shift(); for (const n of r.conn) { const d = doorOf.get(key(r, n)); if (d && open(d) && !seen.has(n)) { seen.add(n); queue.push(n); } } }
+    return seen;
+  };
+  const inside1 = (r, x, y) => (x === r.l ? [x + 1, y] : x === r.r ? [x - 1, y] : y === r.t ? [x, y + 1] : [x, y - 1]);
+  const canMerge = (r, x, y) => isStd(r) && WALKABLE[map[at(...inside1(r, x, y))]] === 1;
+  const mergeRooms = (r, n, d) => {
+    const i = inter(r, n), both = (x, y) => canMerge(n, x, y) && canMerge(r, x, y);
+    if (i.l === i.r) {
+      let top = d.y, bottom = d.y;
+      while (top > i.t && both(i.l, top)) top--;
+      while (bottom < i.b && both(i.l, bottom)) bottom++;
+      if (bottom - top < 3) return false;
+      fill(i.l, top + 1, i.l, bottom - 1, T.FLOOR); M.merges.push({ l: i.l, t: top + 1, r: i.l, b: bottom - 1 });
+    } else if (i.t === i.b) {
+      let left = d.x, right = d.x;
+      while (left > i.l && both(left, i.t)) left--;
+      while (right < i.r && both(right, i.t)) right++;
+      if (right - left < 3) return false;
+      fill(left + 1, i.t, right - 1, i.t, T.FLOOR); M.merges.push({ l: left + 1, t: i.t, r: right - 1, b: i.t });
+    } else return false;
+    return true;
+  };
+  const merged = new Map();
+  for (const r of rooms) for (const n of r.conn) {
+    const d = doorOf.get(key(r, n));
+    if (!d) continue;
+    if (merged.get(r) === n || merged.get(n) === r) continue;
+    if (!merged.has(r) && !merged.has(n) && mergeRooms(r, n, d)) {
+      d.merged = true;
+      if (r.cat === 0) merged.set(r, n);                          // a normal room is merged at most once
+      if (n.cat === 0) merged.set(n, r);
+      continue;
+    }
+    if (d.merged) continue;
+    if (d.type === DOOR.REGULAR) {
+      if (R.float() < M.hiddenChance) {
+        d.rolled = true; d.type = DOOR.HIDDEN;
+        if (F.feeling !== "secrets") { if (!reach(r).has(n)) d.type = DOOR.UNLOCKED; }
+        else {                                                    // on a secrets floor, each side only has to keep one other room
+          const count = from => [...reach(from)].filter(x => !isConn(x)).length;
+          if (count(r) < 2 || count(n) < 2) d.type = DOOR.UNLOCKED;
+        }
+        d.kept = d.type === DOOR.UNLOCKED;
+      } else d.type = DOOR.UNLOCKED;
+    }
+    const c = at(d.x, d.y);
+    map[c] = d.type === DOOR.EMPTY || d.type === DOOR.TUNNEL ? T.FLOOR : T.DOOR;
+  }
+  M.doorAt = new Map();
+  for (const d of M.doors) if (!d.merged && map[at(d.x, d.y)] === T.DOOR) M.doorAt.set(at(d.x, d.y), d);
+  M.beforePatches = map.slice();
+  // water, grass and traps draw from a generator of their own, seeded from the floor's stream
+  const S = makeRng("paint:" + hex8(R.u32()));
+  const reg = F.region, inRoom = new Uint8Array(W * H);
+  for (const r of rooms) for (let y = r.t; y <= r.b; y++) for (let x = r.l; x <= r.r; x++) inRoom[at(x, y)] = 1;
+  M.waterFill = F.feeling === "water" ? reg.water[2] : reg.water[0]; M.grassFill = F.feeling === "grass" ? reg.grass[2] : reg.grass[0];
+  M.lake = patch(S, W, H, M.waterFill, reg.water[1]);
+  M.water = 0; M.grass = 0;
+  for (let i = 0; i < W * H; i++) if (inRoom[i] && M.lake.mask[i] && map[i] === T.FLOOR) { map[i] = T.WATER; M.water++; }
+  M.lawn = patch(S, W, H, M.grassFill, reg.grass[1]);
+  for (let i = 0; i < W * H; i++) if (inRoom[i] && M.lawn.mask[i] && map[i] === T.FLOOR) {
+    let count = 1;
+    for (const d of [-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1]) if (M.lawn.mask[i + d]) count++;
+    map[i] = S.float() < count / 12 ? T.HIGH : T.GRASS; M.grass++;
+  }
+  M.beforeTraps = map.slice();
+  // traps: 2 to 3 plus a fifth of the depth, at most one per five free tiles; five times as many on a traps floor
+  const valid = [];
+  for (let i = 0; i < W * H; i++) if (inRoom[i] && map[i] === T.FLOOR) valid.push(i);
+  M.free = valid.length;
+  M.trapsAsked = F.nTraps;
+  const nTraps = Math.min(F.nTraps, Math.floor(valid.length / 5)), total = F.feeling === "traps" ? 5 * nTraps : nTraps;
+  M.traps = [];
+  for (let i = 0; i < total && valid.length; i++) { const k = S.int(valid.length); M.traps.push({ cell: valid[k], visible: i >= nTraps }); valid.splice(k, 1); }
+  M.trapAt = new Map(M.traps.map(t => [t.cell, t]));
+  return M;
+}
+
+// ---------------------------------------------------------------------------
+// Monsters and items (RegularLevel.createMobs and createItems), placed last.
+// ---------------------------------------------------------------------------
+function fillFloor(F, M) {
+  const R = F.R, { W, H, map } = M, depth = F.depth, at = (x, y) => x + y * W;
+  const doorOpen = c => { const d = M.doorAt.get(c); return d && d.type === DOOR.UNLOCKED; };
+  const walk = c => WALKABLE[map[c]] === 1 || doorOpen(c);
+  // nothing within 8 steps of the stairs up, nor in view within 8 tiles
+  const near = new Uint8Array(W * H), dist = new Int16Array(W * H).fill(-1), queue = [M.up];
+  dist[M.up] = 0;
+  while (queue.length) {
+    const c = queue.shift(); near[c] = 1;
+    if (dist[c] >= 8) continue;
+    for (const d of [-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1]) { const n = c + d; if (dist[n] < 0 && walk(n)) { dist[n] = dist[c] + 1; queue.push(n); } }
+  }
+  const ux = M.up % W, uy = (M.up / W) | 0, blocks = c => !(WALKABLE[map[c]] === 1) || map[c] === T.HIGH;
+  for (let y = Math.max(0, uy - 8); y <= Math.min(H - 1, uy + 8); y++) for (let x = Math.max(0, ux - 8); x <= Math.min(W - 1, ux + 8); x++) {
+    if ((x - ux) ** 2 + (y - uy) ** 2 > 64.5) continue;
+    const n = Math.max(Math.abs(x - ux), Math.abs(y - uy));
+    let clear = true;
+    for (let k = 1; k < n && clear; k++) { const c = at(Math.round(ux + (x - ux) * k / n), Math.round(uy + (y - uy) * k / n)); if (blocks(c)) clear = false; }
+    if (clear) near[at(x, y)] |= 2;
+  }
+  M.near = near;
+  let limit = depth === 1 ? 8 : 3 + depth % 5 + R.int(3);
+  if (depth > 1 && F.feeling === "large") limit = Math.ceil(limit * 1.33);
+  const stdRooms = [];
+  for (const r of M.rooms) if (isStd(r)) for (let i = 0; i < (r.type === "entrance" ? 1 : sizeFactor(r)); i++) stdRooms.push(r);
+  R.shuffle(stdRooms);
+  const mobs = [], taken = new Set();
+  const spot = room => {
+    for (let tries = 30; tries >= 0; tries--) {
+      const c = at(R.range(room.l + 1, room.r - 1), R.range(room.t + 1, room.b - 1));
+      if (!taken.has(c) && !near[c] && WALKABLE[map[c]] === 1 && c !== M.down && !M.trapAt.has(c)) return c;
+    }
+    return -1;
+  };
+  let left = limit, it = 0, guard = 0;
+  while (left > 0 && stdRooms.length && guard++ < 2000) {
+    const room = stdRooms[it++ % stdRooms.length], c = spot(room);
+    if (c < 0) continue;
+    taken.add(c); mobs.push({ cell: c, second: false }); left--;
+    if (depth > 1 && left > 0 && R.int(4) === 0) { const c2 = spot(room); if (c2 >= 0) { taken.add(c2); mobs.push({ cell: c2, second: true }); left--; } }
+  }
+  for (const m of mobs) if (map[m.cell] === T.HIGH) map[m.cell] = T.GRASS;
+  // items: 3, 4 or 5, and two more on a large floor; then what must not be missed, and the keys of locked rooms
+  const items = [], heaps = new Set();
+  const drop = () => {
+    const std = M.rooms.filter(isStd);
+    for (let tries = 100; tries > 0; tries--) {
+      const room = R.pick(std);
+      if (room.type === "entrance") continue;
+      const c = at(R.range(room.l + 1, room.r - 1), R.range(room.t + 1, room.b - 1));
+      if (WALKABLE[map[c]] === 1 && c !== M.down && !heaps.has(c) && !taken.has(c) && !M.trapAt.has(c)) return c;
+    }
+    return -1;
+  };
+  let n = 3 + R.chances([6, 3, 1]);
+  if (F.feeling === "large") n += 2;
+  M.itemCount = n;
+  const put = how => { const c = drop(); if (c < 0) return; if (map[c] === T.HIGH) map[c] = T.GRASS; heaps.add(c); items.push({ cell: c, how }); };
+  for (let i = 0; i < n; i++) {
+    const roll = R.int(20);
+    put(roll === 0 ? "skeleton" : roll <= 4 ? "chest" : roll === 5 && depth > 1 ? "mimic" : "heap");
+  }
+  put("food");
+  if (F.feeling === "large") put("food");
+  for (const r of M.rooms) if (r.type === "special" && (r.spec.door === DOOR.LOCKED || r.spec.door === DOOR.CRYSTAL)) put(r.spec.door === DOOR.CRYSTAL ? "crystal key" : "key");
+  M.mobs = mobs; M.items = items; M.mobLimit = limit;
+  return M;
+}
+
+// ---------------------------------------------------------------------------
+// The whole floor: the run, every floor above it, then this floor's Initialize, Build, Paint and filling.
+// ---------------------------------------------------------------------------
+const ORDINARY = []; for (let d = 1; d <= 24; d++) if (!isBoss(d)) ORDINARY.push(d);
+const CACHE = new Map();
+function memo(key, make) { if (!CACHE.has(key)) { if (CACHE.size > 60) CACHE.clear(); CACHE.set(key, make()); } return CACHE.get(key); }
+function genFloor(P) {
+  return memo("floor|" + P.seed + "|" + P.floor + "|" + P.feel, () => {
+    const t0 = performance.now(), seed = seedOf(P.seed), seeds = floorSeeds(seed.code, 25), run = initRun(seed.code);
+    const above = [];
+    for (const d of ORDINARY) if (d < P.floor) { const f = initFloor(run, d, seeds[d], null); above.push({ depth: d, feeling: f.feeling, picks: f.picks.map(p => p.s.name), secrets: f.secretPicks.length }); }
+    const F = initFloor(run, P.floor, seeds[P.floor], P.feel > 0 ? FEELINGS[P.feel - 1] : null);
+    F.nTraps = F.R.normalInt(2, 3 + Math.floor(P.floor / 5));
+    const tries = buildFloor(F), A = tries[tries.length - 1];
+    const M = A.ok ? fillFloor(F, paintFloor(F, A)) : null;
+    return { seed, seeds, run, above, F, tries, A, M, ms: performance.now() - t0 };
+  });
+}
+// The tries of every ordinary floor of the run, to find one whose layout failed (for the step about retries).
+function failingFloor(P) {
+  return memo("fail|" + P.seed, () => {
+    const seed = seedOf(P.seed), seeds = floorSeeds(seed.code, 25), run = initRun(seed.code), out = [];
+    for (const d of ORDINARY) { const F = initFloor(run, d, seeds[d], null); F.R.normalInt(2, 3); const tries = buildFloor(F); out.push({ depth: d, F, tries }); }
+    return out;
+  });
+}
+
+// ==== DRAW ====
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Seed", "The run's seed and the floor's seed",
+    "A run has one seed: nine letters, which are a number in base 26. Text that isn't such a code is hashed into one. The first time the player reaches a floor, the game seeds a generator with the run's seed, skips as many numbers as the floor is deep, and takes the next number as the floor's seed. Everything the floor's generator decides is drawn from that number."],
+  ["Queue", "A queue of special rooms for the whole run",
+    "When the run starts, the 19 kinds of special room are shuffled into one queue, in which kinds that mostly give equipment and kinds that mostly give consumables take turns. Floors take kinds from the front and put them back at the end, so a kind can't return before most of the others have had a turn. The queue belongs to the run, not to the floor: to know it here, every floor above has to be made first."],
+  ["Feeling", "Half the floors get a feeling",
+    "From floor 2, a roll of 14 gives the floor one of seven feelings, each with a chance of 1 in 14, or none. A feeling changes a few settings of the same generator: a large floor has 1.5 times the most rooms its region allows and one more special room, a chasm floor has a drop between its rooms instead of rock, and water and grass floors raise a fill rate."],
+  ["Rooms", "The floor lists its rooms",
+    "Initialize: before anything has a place, the floor decides which rooms it has. An entrance, an exit, then standard rooms up to a budget, where a large room counts as 2 and a giant one as 3. Each room states a contract: the smallest and the largest size it accepts, and how many connections it takes in all and on each side."],
+  ["Specials", "Special and secret rooms from the queues",
+    "Special rooms come from the run's queue: 60% the first kind in it, 30% the second, 10% the third, and the kind used goes to the back. A floor takes at most one room that uses a crystal key and one that makes a potion. Secret rooms come from a second queue, and their number is what the region has left, spread over the floors left. Both accept exactly one connection."],
+  ["Path", "The main path",
+    "Build: half the floors use a loop builder and half a figure-eight builder. A quarter of the rooms that accept more than one connection, plus three, go on the main path, where a large room counts as two. On a loop the entrance comes first and the exit halfway round; a figure eight starts from a landmark, the largest room on the path, with the entrance on one loop and the exit on the other. Between two rooms the builder deals 0, 1 or 2 connection rooms, in the ratio 2 : 2 : 1."],
+  ["Curve", "A direction from a curve",
+    "Every position along a loop gets a direction. A plain circle would turn by the same angle from one room to the next. The builder blends the circle with a curve that turns slowly along two sides and fast at the two ends, which stretches the loop into an oval. How strong the blend is, and where on the oval the loop starts, are drawn for each floor."],
+  ["Place", "Each room goes into the largest free rectangle",
+    "A line from the middle of the previous room, in the direction the curve gives, meets its wall at one point. From there the builder grows the largest rectangle that touches no room placed so far. The next room draws a size within its limits, shrinks to fit the rectangle, and is joined to the previous room through their shared wall. If the rectangle is smaller than the room's minimum, the whole layout fails."],
+  ["Close", "The loop is closed",
+    "After the last room of the path, the builder adds connection rooms, each aimed at the first room, until one of them shares a wall with it. Now the main path is a loop, and no room on it is a dead end."],
+  ["Branches", "Every other room becomes a branch",
+    "Each room that is left is attached to a random room already placed, through 0 or 1 connection rooms, in the best of five random directions: the one nearest to the centre of its loop. A connection room gets 3 tries and a room 10; after 100 failed branches the layout fails. Some of the new rooms can carry later branches, and large rooms are on the list more often, so more branches hang on them."],
+  ["Extra", "Extra connections through shared walls",
+    "So far the rooms form a loop with trees hanging on it. Now any two rooms that share at least three tiles of wall are joined with a chance of 30%, tested from both sides, so about half the pairs, as long as both still accept a connection. Special and secret rooms keep their single door."],
+  ["Retries", "A layout that fails is built again",
+    "When a placement fails, the builder gives up and returns nothing. The level then clears every room's place and runs the whole Build again with the same list of rooms, as often as it takes; the code sets no limit. Only the layout is thrown away: the rooms chosen at Initialize stay."],
+  ["Paint", "Every room paints itself",
+    "Paint: the map is sized to the layout, with a border of one tile. In a random order, each room gets a door at a random spot of each shared wall and draws itself: its walls, its floor and its features. Two connected standard rooms are merged, the wall between them opened, where both have open floor behind it; a normal room is merged at most once."],
+  ["Doors", "Doors: open, locked or hidden",
+    "Each room says what kind of door it wants, and the stricter request wins: a locked room stays locked whatever its neighbour asks. Each regular door is then hidden with a chance of the depth over 20. But a search over the room graph must still reach the room on the other side through doors that are neither hidden nor locked; if it can't, the door stays visible. Secret rooms always hide theirs."],
+  ["Patches", "Water and grass from patches",
+    "With a generator of its own, so that this variety can't change anything else on the floor, the painter makes a patch map as large as the floor: random cells, a few rounds of majority vote over each 3 × 3 block, then cells added or removed until the fill rate is exact. Water goes where the patch covers plain floor inside a room. Grass does the same with a second patch."],
+  ["Traps", "Traps on the free floor",
+    "Traps come from the same separate generator: 2 to 3 plus a fifth of the depth, at most one per five free tiles, on plain floor only. They are hidden until the player finds them. A traps floor gets five times as many, and the extra ones are visible."],
+  ["Fill", "Monsters and items, placed last",
+    "Monsters go into standard rooms, weighted by size, never within 8 steps of the stairs up or in view within 8 tiles; from floor 2 a room has a 25% chance of a second one. Then come 3, 4 or 5 items, with chances of 60, 30 and 10%, each on a random tile of a random standard room other than the entrance room; some lie in a chest or on a skeleton. Last come the items the floor must have, such as the keys of its locked rooms."],
+];
+const S = { SEED: 0, QUEUE: 1, FEEL: 2, ROOMS: 3, SPECIALS: 4, PATH: 5, CURVE: 6, PLACE: 7, CLOSE: 8, BRANCH: 9, EXTRA: 10, RETRY: 11, PAINT: 12, DOORS: 13, PATCH: 14, TRAPS: 15, FILL: 16 };
+const FEEL_NAMES = ["from the seed", ...FEELINGS];
+const FEEL_EFFECT = {
+  none: "nothing changes",
+  chasm: "a drop instead of rock between the rooms, and a border of 2 tiles",
+  water: "the water patch fills much more of the floor",
+  grass: "the grass patch fills much more of the floor",
+  dark: "the player sees less far; the layout doesn't change",
+  large: "1.5 × the most standard rooms, 1 more special room, 2 more items, more food, a third more monsters",
+  traps: "five times the traps, the extra ones visible",
+  secrets: "1 more secret room, and more hidden doors",
+};
+const DEFAULTS = { seed: "ember-5", step: 1, floor: 3, feel: 0, place: 3, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+const validFloor = n => { n = clamp(Math.round(n), 1, 24); return isBoss(n) ? n - 1 : n; };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#ddd7c8", card: "#fffefa", accent: "#2b6cb0", ok: "#2f8f4e", warn: "#c0392b", on: "#ffffff",
+    tile: ["#a39d8c", "#fdfcf8", "#f6e1ad", "#8fc0ea", "#bfe0a6", "#79b162", "#2f8f4e", "#b6328c", "#3a3d47", "#565b6e", "#c9900a", "#9a6a36"],
+    room: { entrance: "#2f8f4e", exit: "#b6328c", standard: "#6d7786", special: "#c9900a", secret: "#8a5fc0", tunnel: "#7f9cb8", maze: "#a58fd0", shop: "#1f9c9c" },
+    door: "#9a6a36", hidden: "#8a5fc0", locked: "#c0392b", barricade: "#d9620f", crystal: "#1f9c9c",
+    mob: "#c0392b", item: "#c79a00", key: "#2b6cb0", food: "#2f8f4e", trap: "#d9620f", equip: "#b0541a", cons: "#2b6cb0", zone: "rgba(192,57,43,.20)", patchA: "rgba(43,108,176,.30)", patchB: "rgba(47,143,78,.30)",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2f343e", card: "#22262e", accent: "#6fa8f0", ok: "#62c487", warn: "#f0766c", on: "#0d1117",
+    tile: ["#4a4f5c", "#c9cdd6", "#d9bd77", "#3f7fb8", "#7fae6c", "#4f8a45", "#62c487", "#f083c8", "#08090b", "#0f1116", "#ffd166", "#f1c48c"],
+    room: { entrance: "#62c487", exit: "#f083c8", standard: "#98a1b0", special: "#f0c15a", secret: "#c4a1f5", tunnel: "#7fa3c7", maze: "#b9a3ea", shop: "#4fd0d0" },
+    door: "#b9824a", hidden: "#c4a1f5", locked: "#f0766c", barricade: "#ff9a4d", crystal: "#4fd0d0",
+    mob: "#ff6b5e", item: "#f0c530", key: "#7db4f5", food: "#62c487", trap: "#ff9a4d", equip: "#ff9a4d", cons: "#7db4f5", zone: "rgba(240,118,108,.26)", patchA: "rgba(111,168,240,.30)", patchB: "rgba(98,196,135,.28)",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function dot(ctx, x, y, r, colour) { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function ring(ctx, x, y, r, colour, width) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
+function box(ctx, x, y, w, h, fill, stroke, radius) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, radius == null ? 5 : radius);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+}
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T_(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+function arrow(ctx, x1, y1, x2, y2, colour, width) {
+  seg(ctx, x1, y1, x2, y2, colour, width || 1.5);
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 6;
+  ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.45), y2 - h * Math.sin(a - 0.45)); ctx.lineTo(x2 - h * Math.cos(a + 0.45), y2 - h * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+}
+// A text column for the panel beside (or under) the picture.
+function flow(ctx, pal, x, y, w) {
+  const F = {
+    x, y, w,
+    h(text) { F.y += F.y > y ? 7 : 0; T_(ctx, text.toUpperCase(), x, F.y + 7, { size: 10.5, bold: true, color: pal.muted, max: w }); F.y += 18; },
+    p(text, o) { F.y = para(ctx, text, x, F.y, w, { size: 11.5, color: pal.ink, ...(o || {}) }) + 4; },
+    kv(label, value, colour) {
+      const lw = T_(ctx, label, x, F.y + 7, { size: 11.5, color: pal.muted, max: w * 0.62 });
+      T_(ctx, String(value), x + w, F.y + 7, { size: 11.5, bold: true, color: colour || pal.ink, align: "right", max: w - lw - 8 }); F.y += 16;
+    },
+    keys(list) {                         // a small legend: [draw(ctx, x, y), text] pairs in two columns
+      const cw = w / 2;
+      list.forEach(([draw_, text], i) => { const kx = x + (i % 2) * cw, ky = F.y + Math.floor(i / 2) * 17 + 7; draw_(ctx, kx + 6, ky); T_(ctx, text, kx + 17, ky, { size: 11, color: pal.ink, max: cw - 20 }); });
+      F.y += Math.ceil(list.length / 2) * 17 + 3;
+    },
+    gap(n) { F.y += n; },
+  };
+  return F;
+}
+const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; };
+const TYPE_WORD = { entrance: "entrance", exit: "exit", standard: "standard room", special: "special room", secret: "secret room", tunnel: "connection room", maze: "maze connection", shop: "shop" };
+
+// A view that fits a set of room rectangles into an area: tiles to pixels.
+function fitView(rects, area, maxPx) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const r of rects) { x0 = Math.min(x0, r.l); y0 = Math.min(y0, r.t); x1 = Math.max(x1, r.r); y1 = Math.max(y1, r.b); }
+  if (!rects.length) { x0 = y0 = 0; x1 = y1 = 10; }
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, px = Math.min(area.w / bw, area.h / bh, maxPx || 10);
+  const ox = area.x + (area.w - bw * px) / 2 - x0 * px, oy = area.y + (area.h - bh * px) / 2 - y0 * px;
+  return { px, X: t => ox + t * px, Y: t => oy + t * px };
+}
+function drawRoom(ctx, pal, V, rc, type, o) {
+  o = o || {};
+  const x = V.X(rc.l), y = V.Y(rc.t), w = (rc.r - rc.l + 1) * V.px, h = (rc.b - rc.t + 1) * V.px, colour = o.colour || pal.room[type] || pal.muted;
+  ctx.fillStyle = hexA(colour, o.dim ? 0.15 : o.hl ? 0.5 : 0.26); ctx.fillRect(x, y, w, h);
+  frame(ctx, x + 0.5, y + 0.5, w - 1, h - 1, o.dim ? hexA(colour, 0.45) : colour, o.hl ? 2.5 : 1.2, o.dash);
+  if (o.label != null && w > 13 && h > 12) T_(ctx, String(o.label), x + w / 2, y + h / 2 + 0.5, { size: Math.min(11, Math.max(9, h * 0.5)), bold: true, color: pal.ink, align: "center" });
+}
+function linkSpot(V, a, b) { const i = inter(a, b); return [V.X((i.l + i.r) / 2 + 0.5), V.Y((i.t + i.b) / 2 + 0.5)]; }
+// The step marks on a map: stairs, doors, monsters, items and traps as plain shapes.
+function tri(ctx, x, y, r, up, colour, hollow) {
+  ctx.beginPath(); ctx.moveTo(x, y + (up ? -r : r)); ctx.lineTo(x + r, y + (up ? r : -r)); ctx.lineTo(x - r, y + (up ? r : -r)); ctx.closePath();
+  if (hollow) { ctx.strokeStyle = colour; ctx.lineWidth = 1.3; ctx.stroke(); } else { ctx.fillStyle = colour; ctx.fill(); }
+}
+function diamond(ctx, x, y, r, colour) { ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fill(); }
+function itemMark(ctx, pal, how, x, y, r) {
+  if (how === "chest" || how === "mimic") { ctx.fillStyle = pal.item; ctx.fillRect(x - r, y - r * 0.8, 2 * r, 1.6 * r); frame(ctx, x - r, y - r * 0.8, 2 * r, 1.6 * r, how === "mimic" ? pal.mob : pal.ink, how === "mimic" ? 1.6 : 0.8); }
+  else if (how === "skeleton") { seg(ctx, x - r, y - r, x + r, y + r, pal.ink, 1.6); seg(ctx, x - r, y + r, x + r, y - r, pal.ink, 1.6); dot(ctx, x, y, r * 0.45, pal.item); }
+  else { diamond(ctx, x, y, r * 1.15, how === "key" ? pal.key : how === "crystal key" ? pal.crystal : how === "food" ? pal.food : pal.item); ctx.strokeStyle = pal.ink; ctx.lineWidth = 0.6; ctx.stroke(); }
+}
+function doorMark(ctx, pal, type, x, y, px, plain) {
+  const colour = plain ? pal.door : type === DOOR.HIDDEN ? pal.hidden : type === DOOR.LOCKED ? pal.locked : type === DOOR.BARRICADE ? pal.barricade : type === DOOR.CRYSTAL ? pal.crystal : pal.door;
+  if (!plain && type === DOOR.HIDDEN) { ctx.fillStyle = pal.tile[T.WALL]; ctx.fillRect(x, y, px, px); frame(ctx, x + 1, y + 1, px - 2, px - 2, colour, Math.max(1.5, px * 0.22)); return; }
+  ctx.fillStyle = colour; ctx.fillRect(x, y, px, px);
+  if (!plain && (type === DOOR.LOCKED || type === DOOR.CRYSTAL) && px >= 6) dot(ctx, x + px / 2, y + px / 2, px * 0.2, pal.on);
+}
+// The tile map, px pixels a tile. o.doors: "none", "plain" or "typed".
+function drawMap(ctx, pal, M, map, ox, oy, px, o) {
+  const { W, H } = M;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = map[x + y * W];
+    ctx.fillStyle = pal.tile[v === T.DOOR ? T.FLOOR : v]; ctx.fillRect(ox + x * px, oy + y * px, px, px);
+    if (v === T.FEAT) { ctx.fillStyle = pal.tile[T.SP]; ctx.fillRect(ox + x * px, oy + y * px, px, px); diamond(ctx, ox + (x + 0.5) * px, oy + (y + 0.5) * px, px * 0.42, pal.tile[T.FEAT]); }
+    if (v === T.UP || v === T.DOWN) tri(ctx, ox + (x + 0.5) * px, oy + (y + 0.5) * px, px * 0.3, v === T.UP, pal.on);
+    if (v === T.HIGH && px >= 6) { ctx.fillStyle = pal.tile[T.GRASS]; ctx.fillRect(ox + x * px + px * 0.35, oy + y * px + px * 0.2, px * 0.3, px * 0.6); }
+  }
+  if (o.doors !== "none") for (const d of M.doors) if (!d.merged && map[d.x + d.y * W] === T.DOOR) doorMark(ctx, pal, d.type, ox + d.x * px, oy + d.y * px, px, o.doors === "plain");
+}
+const mapPx = (M, area, maxPx) => clamp(Math.floor(Math.min(area.w / M.W, area.h / M.H)), 2, maxPx || 12);
+
+function model(P) {
+  const D = genFloor(P), A = D.A;
+  const pathIdx = []; A.events.forEach((e, i) => { if ((e.stage === "path" || e.stage === "path2") && !e.failed) pathIdx.push(i); });
+  const k = clamp(P.place, 1, Math.max(1, pathIdx.length));
+  let shown = D.tries, other = null;
+  if (D.tries.length < 2 && P.step === S.RETRY) {          // no failure here: borrow the nearest floor of this run that had one
+    const all = failingFloor(P).filter(f => f.tries.length > 1).sort((a, b) => Math.abs(a.depth - P.floor) - Math.abs(b.depth - P.floor) || a.depth - b.depth);
+    if (all.length) { other = all[0]; shown = other.tries; }
+  }
+  return { ...D, pathIdx, k, shown, other };
+}
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, s = P.step, D = model(P), { F, A, M, run, tries } = D;
+  const width = narrow ? 372 : 700;
+  const area = { x: 10, y: 30, w: narrow ? width - 20 : 438, h: narrow ? 330 : 410 };
+  const panelX = narrow ? 10 : 460, panelW = narrow ? width - 20 : 230;
+  const reg = F.region, rectOf = new Map(A.rooms.map(r => [r.id, r]));
+  const fig8 = F.builder.type === "eight", builderName = fig8 ? "figure eight" : "loop";
+  const run_ = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const status = ["seed code " + D.seed.code, "19 kinds in the queue", "feeling: " + F.feeling, plural(F.listed.filter(isStd).length, "standard room"), plural(F.picks.length, "special") + ", " + plural(F.secretPicks.length, "secret"),
+      builderName + " builder", builderName + " builder", "room " + D.k + " of " + D.pathIdx.length, "try " + A.n, plural(A.branchCount || 0, "branch", "branches"), plural(A.links.filter(l => l.stage === "extra").length, "extra connection"),
+      plural(D.shown.length, "try", "tries"), M ? M.W + " × " + M.H + " tiles" : "", M ? plural(M.doors.filter(d => !d.merged).length, "door") : "", M ? M.water + " water, " + M.grass + " grass" : "", M ? plural(M.traps.length, "trap") : "",
+      M ? plural(M.mobs.length, "monster") + ", " + plural(M.items.length, "item") : ""][s];
+    T_(ctx, (narrow ? "" : reg.name + " · ") + "floor " + F.depth + " · seed “" + P.seed + "”", 10, 14, { size: 12, bold: true, color: pal.ink, max: width * 0.58 });
+    T_(ctx, status, width - 10, 14, { size: 12, color: pal.muted, align: "right", max: width * 0.38 });
+    const Fl = flow(ctx, pal, panelX, narrow ? area.y + area.h + 12 : area.y, panelW);
+    const sw = colour => (c, x, y) => { c.fillStyle = colour; c.fillRect(x - 5, y - 5, 10, 10); frame(c, x - 4.5, y - 4.5, 9, 9, pal.muted, 0.6); };
+    const roomKey = type => (c, x, y) => { c.fillStyle = hexA(pal.room[type], 0.3); c.fillRect(x - 5, y - 5, 10, 10); frame(c, x - 4.5, y - 4.5, 9, 9, pal.room[type], 1.3); };
+    const noMap = () => { T_(ctx, "No layout worked within " + MAX_BUILDS + " tries (this page's cap).", area.x + area.w / 2, area.y + area.h / 2, { size: 13, color: pal.warn, align: "center", max: area.w }); };
+
+    // ---- 1. the run's seed and the floor's seed ----
+    if (s === S.SEED) {
+      const x = area.x + 6, w = area.w - 12;
+      let y = area.y + 4;
+      const card = (title, value, note, h, mono) => {
+        box(ctx, x, y, w, h, pal.card, pal.line);
+        T_(ctx, title, x + 10, y + 13, { size: 10.5, bold: true, color: pal.muted });
+        T_(ctx, value, x + 10, y + 33, { size: narrow ? 14 : 16, bold: true, color: pal.ink, mono, max: w - 20 });
+        if (note) T_(ctx, note, x + 10, y + h - 12, { size: 11, color: pal.muted, max: w - 20 });
+        y += h;
+      };
+      const down = text => { arrow(ctx, x + 24, y + 2, x + 24, y + 20, pal.accent, 1.6); T_(ctx, text, x + 36, y + 11, { size: 11, color: pal.muted, max: w - 40 }); y += 23; };
+      card("WHAT THE PLAYER TYPES", "“" + P.seed + "”", D.seed.how, 62);
+      down(D.seed.how.startsWith("text") ? "each character: total × 31 + its code, then modulo 26⁹" : "one of 26⁹ = 5,429,503,678,976 seeds");
+      card("THE RUN'S SEED", D.seed.code, "the number " + D.seed.num.toLocaleString("en-US") + ", written with the letters A to Z", 62, true);
+      down("seed a generator, skip one number per floor above, take the next");
+      box(ctx, x, y, w, area.y + area.h - y, pal.card, pal.line);
+      T_(ctx, "A SEED FOR EVERY FLOOR", x + 10, y + 13, { size: 10.5, bold: true, color: pal.muted });
+      const rows = Math.floor((area.y + area.h - y - 28) / 19), first = clamp(F.depth - Math.floor(rows / 2), 1, Math.max(1, 25 - rows + 1));
+      for (let i = 0; i < rows && first + i <= 25; i++) {
+        const d = first + i, ry = y + 24 + i * 19 + 9, cur = d === F.depth;
+        if (cur) box(ctx, x + 5, ry - 9, w - 10, 18, hexA(pal.accent, 0.16), pal.accent, 4);
+        T_(ctx, "floor " + d, x + 12, ry, { size: 11.5, bold: cur, color: isBoss(d) ? pal.muted : pal.ink });
+        T_(ctx, "skip " + d, x + 78, ry, { size: 11, color: pal.muted });
+        T_(ctx, D.seeds[d], x + 130, ry, { size: 11.5, mono: true, bold: cur, color: isBoss(d) ? pal.muted : pal.ink, max: w - 240 });
+        T_(ctx, isBoss(d) ? "boss floor" : REGIONS[regionOf(d)].name, x + w - 12, ry, { size: 11, color: pal.muted, align: "right", max: 100 });
+      }
+      Fl.h("One number in, one floor out");
+      Fl.p("The same seed and the same depth give the same floor seed, so floor " + F.depth + " of this run can be made again at any time.");
+      Fl.kv("Run seed", D.seed.code); Fl.kv("Floor", F.depth + ", " + reg.name); Fl.kv("Floor seed", D.seeds[F.depth].slice(0, 8) + "…");
+      Fl.gap(4);
+      Fl.p("The floor's seed doesn't hold everything, though. The run also carries queues from floor to floor: the next step shows one.", { color: pal.muted });
+      Fl.p("The letters are the game's rule, so the code is the one the game would show for this text. The floors are not the game's: this page uses its own random number generator.", { color: pal.muted });
+      if (P.inside) { Fl.h("Inside"); Fl.p("A random seed in the game avoids the five vowels, so that no real words appear by chance: 21⁹ of the 26⁹ codes. Before use, the game scrambles every seed with a published hash, so that similar seeds don't give similar floors."); }
+    }
+
+    // ---- 2. the run's queue of special rooms ----
+    else if (s === S.QUEUE) {
+      const colW = (area.w - 16) / 2, rowH = Math.min(19.5, (area.h - 26) / 19);
+      const column = (list, x, title, tag) => {
+        T_(ctx, title, x, area.y + 8, { size: 10.5, bold: true, color: pal.muted, max: colW });
+        list.forEach((k, i) => {
+          const y = area.y + 20 + i * rowH, colour = k.cls === "equip" ? pal.equip : pal.cons, t = tag ? tag(k, i) : "";
+          box(ctx, x, y, colW, rowH - 3, hexA(colour, i < 3 && tag ? 0.26 : 0.12), i < 3 && tag ? colour : null, 4);
+          ctx.fillStyle = colour; ctx.fillRect(x, y, 4, rowH - 3);
+          T_(ctx, (i + 1) + ".", x + 9, y + (rowH - 3) / 2, { size: 10.5, color: pal.muted });
+          T_(ctx, k.name, x + 28, y + (rowH - 3) / 2, { size: 11.5, color: pal.ink, max: colW - 34 - (t ? 60 : 0) });
+          if (t) T_(ctx, t, x + colW - 6, y + (rowH - 3) / 2, { size: 10.5, color: pal.muted, align: "right" });
+        });
+      };
+      const usedOn = new Map(); for (const u of run.used) if (u.depth < F.depth) usedOn.set(u.name, u.depth);
+      column(run.queue0, area.x + 2, "SHUFFLED AT THE START OF THE RUN");
+      column(F.queueBefore, area.x + colW + 14, "ON ARRIVING AT FLOOR " + F.depth, (k, i) => (usedOn.has(k.name) ? "used on " + usedOn.get(k.name) : i < 3 ? ["60%", "30%", "10%"][i] : ""));
+      Fl.h("Dealt, not rolled");
+      Fl.keys([[sw(pal.equip), "Equipment"], [sw(pal.cons), "Consumables"]]);
+      Fl.p("9 kinds give mostly equipment and 10 mostly consumables. Each group is shuffled, then they take turns.");
+      Fl.p(F.depth === 1 ? "This is the first floor, so nothing has been used yet." : "The " + plural(D.above.length, "floor") + " above used " + plural([...usedOn].length, "kind") + ", which moved to the back.");
+      Fl.p("A floor draws from the first three kinds only, so with 19 kinds in the queue a kind that was just used can't come back for several floors.", { color: pal.muted });
+      if (P.inside) {
+        Fl.h("Inside: the secret queue");
+        Fl.p("12 kinds of secret room, shuffled once: " + F.secretBefore.slice(0, 4).join(", ") + " …");
+        Fl.kv("Secrets per region", run.regionSecrets0.join(", "));
+        Fl.p("The regions get 2, 2.25, 2.5, 2.75 and 3: the fraction is the chance of one more.", { color: pal.muted });
+      }
+    }
+
+    // ---- 3. the feeling ----
+    else if (s === S.FEEL) {
+      const x = area.x + 4, w = area.w - 8, cw = w / 7, top = area.y + 22;
+      T_(ctx, F.depth === 1 ? "FLOOR 1 NEVER HAS A FEELING" : "ONE ROLL OF 14", x, area.y + 8, { size: 10.5, bold: true, color: pal.muted });
+      for (let i = 0; i < 14; i++) {
+        const cx = x + (i % 7) * cw, cy = top + Math.floor(i / 7) * 34, hit = F.roll === i, name = i < 7 ? FEELINGS[i + 1] : "none";
+        box(ctx, cx + 2, cy, cw - 4, 29, hit ? hexA(pal.accent, 0.3) : pal.card, hit ? pal.accent : pal.line, 5);
+        T_(ctx, String(i), cx + 8, cy + 9, { size: 9.5, color: pal.muted });
+        T_(ctx, name, cx + cw / 2, cy + 18, { size: narrow ? 10 : 11.5, bold: hit, color: i < 7 ? pal.ink : pal.muted, align: "center", max: cw - 8 });
+      }
+      let y = top + 82;
+      T_(ctx, "WHAT A FEELING CHANGES", x, y, { size: 10.5, bold: true, color: pal.muted }); y += 12;
+      const rowH = narrow ? 34 : (area.y + area.h - y) / 7;
+      FEELINGS.slice(1).forEach((name, i) => {
+        const cur = F.feeling === name, ry = y + i * rowH;
+        if (cur) box(ctx, x, ry, w, rowH - 3, hexA(pal.accent, 0.16), pal.accent, 5);
+        T_(ctx, name, x + 8, ry + 13, { size: 12, bold: true, color: cur ? pal.ink : pal.muted });
+        para(ctx, FEEL_EFFECT[name], x + 70, ry + 5, w - 78, { size: 11, color: cur ? pal.ink : pal.muted, lh: 14 });
+      });
+      Fl.h("This floor");
+      Fl.kv("Rolled", F.depth === 1 ? "no roll" : F.roll + " of 0 to 13"); Fl.kv("From the seed", F.rolled); Fl.kv("Shown", F.feeling, F.feeling !== F.rolled ? pal.accent : null);
+      Fl.p(F.feeling === "none" ? "No feeling: the floor uses its region's ordinary settings." : "This floor is “" + F.feeling + "”: " + FEEL_EFFECT[F.feeling] + ".");
+      Fl.p("The slider sets a feeling by hand for this floor only. The floors above keep the feelings their seeds gave them.", { color: pal.muted });
+      Fl.p("One generator with a few settings turned makes a floor the player remembers, and the game announces the feeling on arrival.", { color: pal.muted });
+      if (P.inside) { Fl.h("Inside: the floors above"); Fl.p(D.above.length ? D.above.map(a => a.depth + ": " + a.feeling).join(" · ") : "None."); }
+    }
+
+    // ---- 4 and 5. the list of rooms ----
+    else if (s === S.ROOMS || s === S.SPECIALS) {
+      const list = F.listed, cols = narrow ? 4 : 5, rows = Math.ceil(list.length / cols), cw = area.w / cols, ch = Math.min(narrow ? 108 : 102, area.h / Math.max(rows, 3)), unit = Math.min(3.6, (cw - 14) / 18, (ch - 40) / 18);
+      list.forEach((r, i) => {
+        const cx = area.x + (i % cols) * cw, cy = area.y + Math.floor(i / cols) * ch, mine = (s === S.ROOMS) === isStd(r) || (s === S.SPECIALS && !isStd(r));
+        const colour = pal.room[r.type], mid = cx + cw / 2, my = cy + 8 + 9 * unit;
+        ctx.globalAlpha = mine ? 1 : 0.32;
+        box(ctx, cx + 3, cy + 2, cw - 6, ch - 5, pal.card, mine ? colour : pal.line, 6);
+        frame(ctx, mid - r.maxW * unit / 2, my - r.maxH * unit / 2, r.maxW * unit, r.maxH * unit, colour, 1, [3, 2]);
+        ctx.fillStyle = hexA(colour, 0.35); ctx.fillRect(mid - r.minW * unit / 2, my - r.minH * unit / 2, r.minW * unit, r.minH * unit);
+        frame(ctx, mid - r.minW * unit / 2, my - r.minH * unit / 2, r.minW * unit, r.minH * unit, colour, 1.3);
+        T_(ctx, r.kind, mid, cy + ch - 27, { size: 10.5, bold: true, color: pal.ink, align: "center", max: cw - 12 });
+        T_(ctx, r.minW + "–" + r.maxW + " · " + (r.maxAll === 1 ? "1 door" : r.maxAll + " doors"), mid, cy + ch - 14, { size: 10, color: pal.muted, align: "center", max: cw - 10 });
+        ctx.globalAlpha = 1;
+      });
+      if (s === S.ROOMS) {
+        const std = list.filter(r => r.type === "standard"), val = std.reduce((n, r) => n + sizeFactor(r), 0);
+        Fl.h("Contracts, not places");
+        Fl.keys([[(c, x, y) => { c.fillStyle = hexA(pal.room.standard, 0.35); c.fillRect(x - 4, y - 4, 8, 8); frame(c, x - 4, y - 4, 8, 8, pal.room.standard, 1.2); }, "Smallest size"], [(c, x, y) => frame(c, x - 5, y - 5, 10, 10, pal.room.standard, 1, [3, 2]), "Largest size"]]);
+        Fl.kv("Region", reg.name); Fl.kv("Room budget", F.budget);
+        Fl.kv("Standard rooms", std.length + ", worth " + val);
+        Fl.p("Normal rooms are 4 to 10 tiles across with their walls, large ones 10 to 14 and giant ones 14 to 18. A standard room takes up to 16 connections, 4 on each side.");
+        Fl.p("Nothing has a place or a final size yet. The builder will ask each room to fit the space it finds.", { color: pal.muted });
+        if (!P.inside) Fl.p("The five kinds of standard room are this page's stand-ins; the game has five per region and ten rare ones.", { color: pal.muted });
+        if (P.inside) { Fl.h("Inside: size chances"); for (const k of STD_KINDS) Fl.kv(k.name + " (weight " + k.weight + ")", k.sizes.join(" : ")); Fl.p("Normal : large : giant. A room is drawn again while its size doesn't fit what is left of the budget.", { color: pal.muted }); }
+      } else {
+        Fl.h("From the run's queues");
+        Fl.keys([[roomKey("special"), "Special room"], [roomKey("secret"), "Secret room"], ...(list.some(r => r.type === "shop") ? [[roomKey("shop"), "Shop"]] : [])]);
+        F.picks.forEach((p, i) => Fl.p((i + 1) + ". " + p.s.name + ": " + p.why + "."));
+        if (!F.picks.length) Fl.p("No special room on this floor.");
+        Fl.kv("Secrets left in the region", F.regionLeft); Fl.kv("Floors left to share them", 5 - F.depth % 5);
+        Fl.p(F.depth === 1 ? "Floor 1 never has a secret room." : F.secretPicks.length ? "Secret: " + F.secretPicks.map(p => p.name).join(", ") + "." : "No secret room on this floor.");
+        if (F.depth === 6 || F.depth === 11 || F.depth === 16) Fl.p("Floors 6, 11 and 16 add a shop.", { color: pal.muted });
+        if (P.inside) { Fl.h("Inside: the front of the queue"); F.picks.forEach((p, i) => Fl.p((i + 1) + ". " + (p.index < 0 ? "not from the queue" : p.queue.join(" · ")), { color: pal.muted })); }
+      }
+    }
+
+    // ---- 6. the main path, as a diagram ----
+    else if (s === S.PATH) {
+      const loops = A.planned, n = loops.length, onPath = new Set(loops.flat().map(r => r.id));
+      const cy = area.y + (narrow ? 130 : 160), ry = narrow ? 92 : 118, rx = n === 1 ? Math.min(150, area.w / 2 - 50) : Math.min(92, area.w / 4 - 22);
+      const node = (r, x, y, tag) => {
+        const colour = pal.room[r.type], big = isConn(r) ? 5 : 11 + 3 * (r.cat || 0);
+        ctx.fillStyle = pal.bg; ctx.fillRect(x - big, y - big, 2 * big, 2 * big);
+        ctx.fillStyle = hexA(colour, 0.32); ctx.fillRect(x - big, y - big, 2 * big, 2 * big); frame(ctx, x - big, y - big, 2 * big, 2 * big, colour, r.id === A.landmark ? 2.6 : 1.4);
+        if (tag) T_(ctx, tag, x, y + 0.5, { size: 10, bold: true, color: pal.ink, align: "center" });
+      };
+      loops.forEach((loop, li) => {
+        const cx = n === 1 ? area.x + area.w / 2 : area.x + area.w / 2 + (li === 0 ? -rx : rx);
+        ctx.save(); ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.stroke(); ctx.restore();
+        loop.forEach((r, i) => {
+          if (n === 2 && i === 0) return;
+          const a = (n === 1 ? -Math.PI / 2 : li === 0 ? 0 : Math.PI) + (i / loop.length) * 2 * Math.PI;
+          node(r, cx + rx * Math.cos(a), cy + ry * Math.sin(a), r.type === "entrance" ? "in" : r.type === "exit" ? "out" : "");
+        });
+        T_(ctx, n === 2 ? (li === 0 ? "first loop" : "second loop") : "the loop", cx, cy, { size: 11, color: pal.muted, align: "center" });
+      });
+      if (n === 2) node(loops[0][0], area.x + area.w / 2, cy, "L");
+      const restRooms = F.rooms.filter(r => !onPath.has(r.id)), by = cy + ry + (narrow ? 34 : 44);
+      T_(ctx, "NOT ON THE PATH: " + (restRooms.length ? "BRANCHES LATER" : "NONE"), area.x + 4, by, { size: 10.5, bold: true, color: pal.muted });
+      restRooms.forEach((r, i) => { const per = Math.floor((area.w - 8) / 44), x = area.x + 20 + (i % per) * 44, y = by + 30 + Math.floor(i / per) * 40; node(r, x, y, ""); });
+      Fl.h("A " + builderName + " this time");
+      Fl.keys([[roomKey("entrance"), "Entrance"], [roomKey("exit"), "Exit"], [roomKey("standard"), "Standard"], [roomKey("tunnel"), "Connection"], [roomKey("special"), "Special"], [roomKey("secret"), "Secret"]]);
+      Fl.kv("Rooms taking 2 or more doors", A.multi); Fl.kv("A quarter of them, plus 3", A.pathBudget);
+      Fl.kv("Connection rooms dealt", loops.flat().filter(isConn).length);
+      Fl.p(fig8 ? "L is the landmark, where the two loops cross. Bigger squares are large and giant rooms." : "The entrance and the exit sit on opposite sides, so the way down always leads round half the loop.");
+      Fl.p("This is only an order. The next steps turn it into places.", { color: pal.muted });
+      if (P.inside) { Fl.h("Inside"); Fl.p("The deck of connection rooms holds 0, 0, 1, 1 and 2. One card is dealt after each room, and the deck is refilled when it runs out, so on average there is almost one connection room per room."); }
+    }
+
+    // ---- 7. the curve ----
+    else if (s === S.CURVE) {
+      const B = F.builder, loops = A.planned;
+      const shape = (intensity, n, a0, last) => { const pts = [[0, 0]]; for (let i = 1; i <= last; i++) { const a = (a0 + curveAngle({ ...B, intensity }, i / n)) / DEG, p = pts[pts.length - 1]; pts.push([p[0] + Math.sin(a), p[1] - Math.cos(a)]); } return pts; };
+      const all = [], sets = loops.map((loop, li) => { const a0 = A.startAngle + li * 180; const real = shape(B.intensity, loop.length, a0, loop.length - 1), round = shape(0, loop.length, a0, loop.length); all.push(...real, ...round); return { real, round, loop }; });
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const p of all) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+      const gh = P.inside ? 96 : 0, sc = Math.min((area.w - 60) / (x1 - x0 || 1), (area.h - 50 - gh) / (y1 - y0 || 1)), X = x => area.x + area.w / 2 + (x - (x0 + x1) / 2) * sc, Y = y => area.y + (area.h - gh) / 2 + (y - (y0 + y1) / 2) * sc;
+      for (const set of sets) {
+        ctx.save(); ctx.strokeStyle = pal.muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); set.round.forEach((p, i) => (i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])))); ctx.stroke(); ctx.restore();
+        const end = set.real[set.real.length - 1];
+        seg(ctx, X(end[0]), Y(end[1]), X(0), Y(0), pal.accent, 1.4, [2, 4]);
+        set.real.forEach((p, i) => { if (!i) return; const ax = X(set.real[i - 1][0]), ay = Y(set.real[i - 1][1]), bx = X(p[0]), by = Y(p[1]), len = Math.hypot(bx - ax, by - ay) || 1, cut = Math.min(9, len / 3); arrow(ctx, ax, ay, bx - (bx - ax) / len * cut, by - (by - ay) / len * cut, pal.accent, 2); });
+        set.real.forEach((p, i) => { const r = set.loop[i]; dot(ctx, X(p[0]), Y(p[1]), isConn(r) ? 3.5 : 6, pal.room[r.type]); ring(ctx, X(p[0]), Y(p[1]), isConn(r) ? 3.5 : 6, pal.bg, 1.2); });
+      }
+      T_(ctx, "One step of the same length in each room's direction", area.x + area.w / 2, area.y + 9, { size: 11, color: pal.muted, align: "center", max: area.w });
+      if (P.inside) {                    // the angle against the share of the way round
+        const gx = area.x + 40, gy = area.y + area.h - gh + 8, gw = area.w - 60, g2 = gh - 26;
+        frame(ctx, gx, gy, gw, g2, pal.line, 1);
+        seg(ctx, gx, gy + g2, gx + gw, gy, pal.muted, 1.2, [4, 4]);
+        ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.beginPath();
+        for (let i = 0; i <= 100; i++) { const v = curveAngle(B, i / 100.0001) / 360; const px_ = gx + gw * i / 100, py_ = gy + g2 - g2 * clamp(v, 0, 1); if (i) ctx.lineTo(px_, py_); else ctx.moveTo(px_, py_); }
+        ctx.stroke(); ctx.restore();
+        T_(ctx, "0°", gx - 5, gy + g2, { size: 10, color: pal.muted, align: "right" }); T_(ctx, "360°", gx - 5, gy + 4, { size: 10, color: pal.muted, align: "right" });
+        T_(ctx, "start of the loop", gx, gy + g2 + 10, { size: 10, color: pal.muted }); T_(ctx, "back at the start", gx + gw, gy + g2 + 10, { size: 10, color: pal.muted, align: "right" });
+      }
+      Fl.h("A circle, stretched");
+      Fl.keys([[(c, x, y) => arrow(c, x - 6, y, x + 6, y, pal.accent, 2), "This floor"], [(c, x, y) => seg(c, x - 6, y, x + 6, y, pal.muted, 1.2, [3, 3]), "A plain circle"], [(c, x, y) => seg(c, x - 6, y, x + 6, y, pal.accent, 1.4, [2, 4]), "Left to close"]]);
+      Fl.kv("Builder", builderName); Fl.kv("Blend with the curve", Math.round(B.intensity * 100) + "%"); Fl.kv("Start shifted by", Math.round(B.offset * 100) + "% of the loop"); Fl.kv("First direction", Math.round(wrap360(A.startAngle)) + "°");
+      Fl.p("The dashed shape turns evenly. The arrows turn slowly on two sides and quickly at both ends, so the same number of rooms makes a longer, narrower loop.");
+      Fl.p(fig8 ? "A figure eight draws a blend of 30 to 80% and lays its second loop the opposite way from the landmark." : "A loop draws a blend of 0 to 65% and a shift of up to half the loop.", { color: pal.muted });
+      Fl.p("Real rooms differ in size, so the layout only follows this shape roughly.", { color: pal.muted });
+    }
+
+    // ---- 8 to 11. the layout ----
+    else if (s >= S.PLACE && s <= S.EXTRA) {
+      const V = fitView(A.rooms, { x: area.x + 6, y: area.y + 6, w: area.w - 12, h: area.h - 12 }, 11);
+      const rank = { first: 0, path: 0, path2: 0, close: 1, shop: 2, branch: 2 };
+      const upto = s === S.PLACE ? D.pathIdx[D.k - 1] + 1 : s === S.CLOSE ? A.events.filter(e => rank[e.stage] <= 1).length : A.events.length;
+      const evs = A.events.slice(0, upto).filter(e => !e.failed), cur = s === S.PLACE ? evs[evs.length - 1] : null, shownIds = new Set(evs.map(e => e.room.id));
+      const hlStage = s === S.CLOSE ? ["close"] : s === S.BRANCH ? ["branch", "shop"] : [];
+      if (s === S.PLACE) for (const r of A.rooms) if (!shownIds.has(r.id)) frame(ctx, V.X(r.l) + 0.5, V.Y(r.t) + 0.5, (r.r - r.l + 1) * V.px - 1, (r.b - r.t + 1) * V.px - 1, pal.line, 1, [2, 3]);
+      for (const e of evs) drawRoom(ctx, pal, V, e.room, e.type, { hl: e === cur || hlStage.includes(e.stage), dim: hlStage.length > 0 && !hlStage.includes(e.stage), label: s === S.BRANCH && e.stage === "branch" && !isConn(e) ? e.branch : e.type === "entrance" ? "in" : e.type === "exit" ? "out" : e.stage === "first" && fig8 ? "L" : null });
+      const stageRank = { path: 0, path2: 0, close: 1, shop: 2, branch: 2, extra: 3 }, maxRank = s === S.PLACE ? 1 : s === S.CLOSE ? 1 : s === S.BRANCH ? 2 : 3;
+      for (const l of A.links) {
+        if (!shownIds.has(l.a) || !shownIds.has(l.b) || stageRank[l.stage] > maxRank || (s === S.PLACE && l.at > upto)) continue;
+        const [x, y] = linkSpot(V, rectOf.get(l.a), rectOf.get(l.b)), hot = (s === S.EXTRA && l.stage === "extra") || (s === S.CLOSE && l.stage === "close") || (s === S.BRANCH && stageRank[l.stage] === 2);
+        dot(ctx, x, y, Math.max(2.5, V.px * 0.42), hot ? pal.accent : pal.ink); if (hot) ring(ctx, x, y, Math.max(2.5, V.px * 0.42) + 2.5, pal.accent, 1.5);
+      }
+      if (s === S.EXTRA) for (const w of A.walls) if (!w.joined) { const [x, y] = linkSpot(V, rectOf.get(w.a), rectOf.get(w.b)); ring(ctx, x, y, Math.max(2.5, V.px * 0.4), pal.muted, 1.3); }
+      if (s === S.BRANCH) A.centres.forEach(c => { const x = V.X(c.x + 0.5), y = V.Y(c.y + 0.5); seg(ctx, x - 7, y, x + 7, y, pal.warn, 2); seg(ctx, x, y - 7, x, y + 7, pal.warn, 2); });
+      if (cur && cur.space) {
+        const sp = cur.space, prev = rectOf.get(cur.prev), pc = centre(prev), a = cur.angle / DEG;
+        const cl = { l: Math.max(sp.l, -1e3), t: sp.t, r: sp.r, b: sp.b };
+        ctx.save(); ctx.beginPath(); ctx.rect(area.x, area.y, area.w, area.h); ctx.clip();
+        ctx.fillStyle = hexA(pal.accent, 0.10); ctx.fillRect(V.X(cl.l), V.Y(cl.t), (cl.r - cl.l + 1) * V.px, (cl.b - cl.t + 1) * V.px);
+        frame(ctx, V.X(cl.l) + 0.5, V.Y(cl.t) + 0.5, (cl.r - cl.l + 1) * V.px - 1, (cl.b - cl.t + 1) * V.px - 1, pal.accent, 1.5, [5, 4]);
+        const len = 2000;
+        seg(ctx, V.X(pc.x + 0.5), V.Y(pc.y + 0.5), V.X(pc.x + 0.5) + Math.sin(a) * len, V.Y(pc.y + 0.5) - Math.cos(a) * len, pal.warn, 1.4, [2, 3]);
+        ctx.restore();
+        dot(ctx, V.X(pc.x + 0.5), V.Y(pc.y + 0.5), 3, pal.warn);
+        dot(ctx, V.X(cur.start.x + 0.5), V.Y(cur.start.y + 0.5), 4.5, pal.warn); ring(ctx, V.X(cur.start.x + 0.5), V.Y(cur.start.y + 0.5), 4.5, pal.bg, 1.2);
+      }
+      if (P.inside && (s === S.PLACE || s === S.CLOSE)) for (const e of evs) if (e.space && (s === S.PLACE ? e.stage !== "close" : e.stage === "close")) {
+        const pc = centre(rectOf.get(e.prev)), a = e.angle / DEG, x = V.X(pc.x + 0.5), y = V.Y(pc.y + 0.5);
+        if (e !== cur) arrow(ctx, x, y, x + Math.sin(a) * 22, y - Math.cos(a) * 22, pal.warn, 1.4);
+      }
+      if (P.inside && s === S.BRANCH) for (const e of evs) if (e.stage === "branch") { const pc = centre(rectOf.get(e.from)), a = e.angle / DEG, x = V.X(pc.x + 0.5), y = V.Y(pc.y + 0.5); arrow(ctx, x, y, x + Math.sin(a) * 20, y - Math.cos(a) * 20, pal.warn, 1.3); }
+      const linkKey = hot => (c, x, y) => { dot(c, x, y, 3.5, hot ? pal.accent : pal.ink); if (hot) ring(c, x, y, 6, pal.accent, 1.3); };
+      const types = [...new Set(evs.map(e => e.type))], typeKeys = ["entrance", "exit", "standard", "tunnel", "special", "secret", "maze", "shop"].filter(t => types.includes(t)).map(t => [roomKey(t), TYPE_WORD[t][0].toUpperCase() + TYPE_WORD[t].slice(1).replace(" room", "")]);
+      if (s === S.PLACE) {
+        const sp = cur.space || null;
+        Fl.h("Room " + D.k + " of " + D.pathIdx.length + " on the path");
+        if (sp) {
+          Fl.keys([[(c, x, y) => seg(c, x - 6, y, x + 6, y, pal.warn, 1.4, [2, 3]), "Direction"], [(c, x, y) => dot(c, x, y, 4, pal.warn), "Point on the wall"], [(c, x, y) => frame(c, x - 5, y - 5, 10, 10, pal.accent, 1.5, [3, 2]), "Free rectangle"], [roomKey(cur.type), "The new room"]]);
+          Fl.kv("Room", cur.kind + (isStd(cur) && cur.cat ? " (" + CATS[cur.cat].name + ")" : ""));
+          Fl.kv("It accepts", cur.minW + " to " + cur.maxW + " tiles a side");
+          Fl.kv("Direction from the curve", Math.round(cur.target != null ? cur.target : cur.angle) + "°");
+          Fl.kv("Leaves through the", ["", "left", "top", "right", "bottom"][cur.dir] + " wall");
+          Fl.kv("Free rectangle", (sp.r - sp.l + 1) + " × " + (sp.b - sp.t + 1));
+          Fl.kv("Size it took", width_(cur.room) + " × " + height_(cur.room));
+          Fl.p("The rectangle starts as a square around the point, as large as the room could ever be, and is cut back at each room it meets, on the side that loses the least area.", { color: pal.muted });
+        } else Fl.p("The first room is placed on its own, with a size drawn from its limits. Move the slider to place the next ones.");
+        Fl.p("Dotted outlines are where the other rooms will end up.", { color: pal.muted });
+        if (P.inside) { Fl.h("Inside"); Fl.p("Each arrow is the direction an earlier room was given. The size is the mean of two rolls, so sizes in the middle of the range are likelier."); }
+      } else if (s === S.CLOSE) {
+        const closers = A.events.filter(e => e.stage === "close").length;
+        Fl.h("Back to the start");
+        Fl.keys([[roomKey("tunnel"), "Closing room"], [linkKey(true), "Closing link"], [linkKey(false), "Link"]]);
+        Fl.kv("Connection rooms added", closers); Fl.kv("Loops", fig8 ? 2 : 1);
+        Fl.p(closers ? "Each closing room is placed like any other: a direction, here straight at the first room, a free rectangle, a size." : "The last room of the path already shared a wall with the first, so no closing room was needed.");
+        Fl.p("The code's own comments call this part reliant on chance: a closing room can find no space, and then the layout fails.", { color: pal.muted });
+        if (P.inside) { Fl.h("Inside"); Fl.p("The arrows show where each closing room was aimed."); }
+      } else if (s === S.BRANCH) {
+        Fl.h("Hung on the loop");
+        Fl.keys([...typeKeys.filter(k => !/Entrance|Exit/.test(k[1])).slice(0, 5), [(c, x, y) => { seg(c, x - 5, y, x + 5, y, pal.warn, 2); seg(c, x, y - 5, x, y + 5, pal.warn, 2); }, "Loop centre"]]);
+        Fl.kv("Branches", A.branchCount); Fl.kv("Tries that found no room", A.failedBranches); Fl.kv("Rooms now", A.rooms.length);
+        Fl.p("The numbers give the order. Aiming at the centre fills the inside of the loop first, which keeps the floor compact.");
+        Fl.p("A secret room never hangs on a connection room, and it is reached through a connection of its own kind.", { color: pal.muted });
+        if (P.inside) { Fl.h("Inside"); Fl.p("Each arrow is the direction that won among five random ones. It points roughly, not exactly, at the centre."); }
+      } else {
+        const extra = A.links.filter(l => l.stage === "extra").length, open = A.walls.filter(w => !w.joined).length;
+        Fl.h("Loops inside the loop");
+        Fl.keys([[linkKey(true), "Extra connection"], [linkKey(false), "Connection"], [(c, x, y) => ring(c, x, y, 3.5, pal.muted, 1.3), "Wall left closed"]]);
+        Fl.kv("Pairs sharing a wall", A.walls.length); Fl.kv("Joined by the builder", A.walls.length - open - extra); Fl.kv("Joined now", extra); Fl.kv("Left closed", open);
+        Fl.p("Extra connections make short cuts and more ways round, so a locked or dangerous room is rarely the only way on.");
+        if (P.inside) { Fl.h("Inside"); Fl.p("A pair is tested once from each room, with 30% each time: 1 − 0.7 × 0.7 = 51%. A wall stays closed when both rolls fail or when one room has no connection left to give."); }
+      }
+    }
+
+    // ---- 12. retries ----
+    else if (s === S.RETRY) {
+      const list = D.shown.length > 6 ? [...D.shown.slice(0, 5), D.shown[D.shown.length - 1]] : D.shown;
+      const cols = narrow ? Math.min(2, list.length) : Math.min(3, list.length), rows = Math.ceil(list.length / cols), cw = area.w / cols, ch = area.h / rows;
+      list.forEach((t, i) => {
+        const cx = area.x + (i % cols) * cw, cy = area.y + Math.floor(i / cols) * ch, bad = t.events.find(e => e.failed);
+        box(ctx, cx + 3, cy + 3, cw - 6, ch - 6, pal.card, t.ok ? pal.ok : pal.line, 6);
+        const rects = t.rooms.slice(); if (bad && bad.space) rects.push({ l: Math.max(bad.space.l, bad.start.x - 12), t: Math.max(bad.space.t, bad.start.y - 12), r: Math.min(bad.space.r, bad.start.x + 12), b: Math.min(bad.space.b, bad.start.y + 12) });
+        const V = fitView(rects, { x: cx + 10, y: cy + 26, w: cw - 20, h: ch - 38 }, 9);
+        for (const r of t.rooms) drawRoom(ctx, pal, V, r, r.type, {});
+        if (bad && bad.space) {
+          const sp = rects[rects.length - 1];
+          ctx.fillStyle = hexA(pal.warn, 0.18); ctx.fillRect(V.X(sp.l), V.Y(sp.t), (sp.r - sp.l + 1) * V.px, (sp.b - sp.t + 1) * V.px);
+          frame(ctx, V.X(sp.l) + 0.5, V.Y(sp.t) + 0.5, (sp.r - sp.l + 1) * V.px - 1, (sp.b - sp.t + 1) * V.px - 1, pal.warn, 1.6, [4, 3]);
+          if (bad.rect) frame(ctx, V.X(bad.rect.l) + 0.5, V.Y(bad.rect.t) + 0.5, (bad.rect.r - bad.rect.l + 1) * V.px - 1, (bad.rect.b - bad.rect.t + 1) * V.px - 1, pal.warn, 2);
+          dot(ctx, V.X(bad.start.x + 0.5), V.Y(bad.start.y + 0.5), 3.5, pal.warn);
+        }
+        pill(ctx, "Try " + t.n + (t.ok ? " · kept" : " · failed"), cx + 10, cy + 15, t.ok ? pal.ok : pal.warn, pal.on, "left", 10.5);
+      });
+      Fl.h(D.other ? "Borrowed from floor " + D.other.depth : "Floor " + F.depth + ": " + plural(tries.length, "try", "tries"));
+      if (D.other) Fl.p("Floor " + F.depth + " worked at the first try, so the picture shows floor " + D.other.depth + " of the same run, the nearest one that didn't.", { color: pal.accent });
+      else if (tries.length < 2) Fl.p("This floor worked at the first try, and so did every other floor of this run. Try another seed.");
+      Fl.keys([[(c, x, y) => { c.fillStyle = hexA(pal.warn, 0.18); c.fillRect(x - 5, y - 5, 10, 10); frame(c, x - 5, y - 5, 10, 10, pal.warn, 1.5, [3, 2]); }, "Space found"], [(c, x, y) => dot(c, x, y, 3.5, pal.warn), "Where it began"], [(c, x, y) => frame(c, x - 5, y - 5, 10, 10, pal.warn, 2), "Fitted, not joined"]]);
+      const fails = D.shown.filter(t => !t.ok);
+      if (fails.length) Fl.p("Try " + fails[0].n + ": " + fails[0].why);
+      if (D.shown.length > 6) Fl.p("Tries 6 to " + (D.shown.length - 1) + " are not drawn.", { color: pal.muted });
+      const more = P.inside && fails.length > 1;
+      if (!more) Fl.p("Every try has the same rooms, in a new order and with new sizes and directions. About half the floors of this page need more than one try.", { color: pal.muted });
+      if (!more) Fl.p("The retries are cheap because a try only moves rectangles; nothing is painted until one works.", { color: pal.muted });
+      if (more) { Fl.h("Inside: the next failures"); fails.slice(1, 3).forEach(t => Fl.p("Try " + t.n + ": " + t.why, { color: pal.muted })); }
+    }
+
+    // ---- 13 to 17. the painted map ----
+    else if (!M) noMap();
+    else {
+      const px = mapPx(M, area, narrow ? 9 : 12), ox = Math.round(area.x + (area.w - M.W * px) / 2), oy = Math.round(area.y + (area.h - M.H * px) / 2);
+      const map = s <= S.DOORS ? M.beforePatches : s <= S.TRAPS ? M.beforeTraps : M.map;
+      const CX = c => ox + (c % M.W + 0.5) * px, CY = c => oy + (Math.floor(c / M.W) + 0.5) * px;
+      drawMap(ctx, pal, M, map, ox, oy, px, { doors: s === S.PAINT ? "plain" : "typed" });
+      const tiles = (mask, colour) => { ctx.fillStyle = colour; for (let i = 0; i < mask.length; i++) if (mask[i]) ctx.fillRect(ox + (i % M.W) * px, oy + Math.floor(i / M.W) * px, px, px); };
+      const doors = M.doors.filter(d => !d.merged), count = t => doors.filter(d => d.type === t).length;
+      const doorKey = (t, plain) => (c, x, y) => doorMark(c, pal, t, x - 5, y - 5, 10, plain);
+      if (s === S.PAINT) {
+        if (P.inside) {
+          for (const m of M.merges) frame(ctx, ox + m.l * px - 1, oy + m.t * px - 1, (m.r - m.l + 1) * px + 2, (m.b - m.t + 1) * px + 2, pal.accent, 2);
+          M.order.forEach((id, i) => { const r = M.rooms.find(q => q.id === id); if (r) pill(ctx, String(i + 1), ox + (r.l + r.r + 1) / 2 * px, oy + (r.t + r.b + 1) / 2 * px, pal.bg, pal.ink, "center", 9.5); });
+        }
+        Fl.h("Walls, floors and features");
+        Fl.keys([[sw(pal.tile[T.WALL]), "Wall"], [sw(pal.tile[T.FLOOR]), "Floor"], [sw(pal.tile[T.SP]), "Special floor"], [doorKey(DOOR.UNLOCKED, true), "Door spot"], [(c, x, y) => { sw(pal.tile[T.UP])(c, x, y); tri(c, x, y, 3, true, pal.on); }, "Stairs up"], [(c, x, y) => { sw(pal.tile[T.DOWN])(c, x, y); tri(c, x, y, 3, false, pal.on); }, "Stairs down"],
+          ...(F.feeling === "chasm" ? [[sw(pal.tile[T.VOID]), "Drop"]] : []), [sw(pal.tile[T.PIT]), "Chasm"]]);
+        Fl.kv("Map", M.W + " × " + M.H + " tiles"); Fl.kv("Rooms", M.rooms.length); Fl.kv("Door spots", M.doors.length); Fl.kv("Walls opened by merging", M.merges.length);
+        Fl.p("A connection room draws corridors from its doors to one meeting point. A special room draws its own floor and feature. Every painter here is a plain stand-in for the game's.");
+        Fl.p("Because each room paints only inside its own rectangle, a new kind of room needs no change to the builder.", { color: pal.muted });
+        if (P.inside) { Fl.h("Inside"); Fl.p("The numbers give the random order of painting. Blue frames are walls opened by a merge."); }
+      } else if (s === S.DOORS) {
+        if (P.inside) for (const d of doors) if (d.kept) ring(ctx, ox + (d.x + 0.5) * px, oy + (d.y + 0.5) * px, px * 0.95, pal.accent, 2);
+        Fl.h("What each door became");
+        Fl.keys([[doorKey(DOOR.UNLOCKED), "Door"], [doorKey(DOOR.HIDDEN), "Hidden door"], [doorKey(DOOR.LOCKED), "Locked"], [doorKey(DOOR.BARRICADE), "Barricade"], [doorKey(DOOR.CRYSTAL), "Crystal door"], [sw(pal.tile[T.FLOOR]), "Open gap"]]);
+        Fl.kv("Chance to hide a door", Math.round(M.hiddenChance * 100) + "%");
+        Fl.kv("Doors", count(DOOR.UNLOCKED)); Fl.kv("Hidden", count(DOOR.HIDDEN)); Fl.kv("Locked, barred or crystal", count(DOOR.LOCKED) + count(DOOR.BARRICADE) + count(DOOR.CRYSTAL));
+        Fl.kv("Rolled hidden, kept visible", doors.filter(d => d.kept).length, pal.accent);
+        Fl.p("The chance is the depth over 20: none on floor 1, 10% on floor 2, every door from floor 20. Without the search, deep floors would fall apart into sealed rooms.");
+        if (F.feeling === "secrets") Fl.p("On a secrets floor the chance moves halfway to 50%, and a door only has to leave each side with one other room.", { color: pal.muted });
+        if (P.inside) { Fl.h("Inside"); Fl.p("Ringed doors rolled “hidden”, but hiding them would have cut the two rooms apart, so they stayed visible."); }
+      } else if (s === S.PATCH) {
+        if (P.inside) { tiles(M.lake.mask, pal.patchA); tiles(M.lawn.mask, pal.patchB); }
+        Fl.h("Two patch maps");
+        Fl.keys([[sw(pal.tile[T.WATER]), "Water"], [sw(pal.tile[T.GRASS]), "Grass"], [sw(pal.tile[T.HIGH]), "High grass"], [sw(pal.tile[T.FLOOR]), "Floor"]]);
+        Fl.kv("Water patch covers", Math.round(M.waterFill * 100) + "% of the map"); Fl.kv("Rounds of smoothing", reg.water[1]);
+        Fl.kv("Grass patch covers", Math.round(M.grassFill * 100) + "% of the map"); Fl.kv("Rounds of smoothing", reg.grass[1]);
+        Fl.kv("Tiles of water, of grass", M.water + ", " + M.grass);
+        Fl.p("A patch covers walls and rock as well, where it does nothing: only plain floor inside a room changes. Grass is tall where its patch is dense.");
+        Fl.p("Smoothing pushes a fill rate towards all or nothing, so the last step sets it back to the exact share, " + M.lake.changed + " cells for the water here.", { color: pal.muted });
+        if (P.inside) { Fl.h("Inside"); Fl.p("The tints show both whole patches, also where they fall on walls and on special rooms and so change nothing."); }
+      } else if (s === S.TRAPS || s === S.FILL) {
+        if (P.inside && s === S.TRAPS) { const free = new Uint8Array(M.map.length); for (let i = 0; i < free.length; i++) free[i] = M.beforeTraps[i] === T.FLOOR ? 1 : 0; tiles(free, hexA(pal.trap, 0.2)); }
+        if (P.inside && s === S.FILL) tiles(M.near, pal.zone);
+        const r = Math.max(2.4, px * 0.36);
+        for (const t of M.traps) tri(ctx, CX(t.cell), CY(t.cell), r, true, pal.trap, !t.visible);
+        if (s === S.FILL) {
+          for (const it of M.items) itemMark(ctx, pal, it.how, CX(it.cell), CY(it.cell), r);
+          for (const m of M.mobs) { dot(ctx, CX(m.cell), CY(m.cell), r * 1.1, pal.mob); ring(ctx, CX(m.cell), CY(m.cell), r * 1.1, pal.ink, 0.7); }
+        }
+        if (s === S.TRAPS) {
+          Fl.h("Hidden until found");
+          Fl.keys([[(c, x, y) => tri(c, x, y, 4.5, true, pal.trap, true), "Hidden trap"], [(c, x, y) => tri(c, x, y, 4.5, true, pal.trap, false), "Visible trap"]]);
+          Fl.kv("Drawn for this depth", M.trapsAsked); Fl.kv("Free floor tiles", M.free); Fl.kv("At most, one per five", Math.floor(M.free / 5)); Fl.kv("Traps placed", M.traps.length);
+          Fl.p("Only plain floor counts as free: not water, grass, doors or the floor of special rooms.");
+          Fl.p(F.feeling === "traps" ? "This is a traps floor: five times the number, and the extra ones are in plain sight." : "Set the feeling to “traps” for a floor with five times as many.", { color: pal.muted });
+          Fl.p("The game picks each trap's kind from the region's list; this page draws them all alike.", { color: pal.muted });
+          if (P.inside) { Fl.h("Inside"); Fl.p("The tint marks the free tiles the traps were drawn from."); }
+        } else {
+          const how = h => M.items.filter(i => i.how === h).length;
+          Fl.h("Filled last");
+          Fl.keys([[(c, x, y) => { dot(c, x, y, 4.5, pal.mob); ring(c, x, y, 4.5, pal.ink, 0.7); }, "Monster"], [(c, x, y) => itemMark(c, pal, "heap", x, y, 4), "Item"], [(c, x, y) => itemMark(c, pal, "chest", x, y, 4.5), "Chest"], [(c, x, y) => itemMark(c, pal, "mimic", x, y, 4.5), "Mimic"],
+            [(c, x, y) => itemMark(c, pal, "skeleton", x, y, 4), "On a skeleton"], [(c, x, y) => itemMark(c, pal, "key", x, y, 4), "Key"], [(c, x, y) => itemMark(c, pal, "food", x, y, 4), "Food"], [(c, x, y) => tri(c, x, y, 4.5, true, pal.trap, true), "Trap"]]);
+          Fl.kv("Monsters", M.mobs.length + (F.depth === 1 ? " (always 8 on floor 1)" : " of " + M.mobLimit));
+          Fl.kv("Items drawn", M.itemCount); Fl.kv("In chests, on skeletons", how("chest") + ", " + how("skeleton"));
+          Fl.kv("Keys for locked rooms", how("key") + how("crystal key")); Fl.kv("Food", how("food"));
+          Fl.p("Nothing waits where the player arrives, and every key lies in a standard room, never behind the door it opens.");
+          Fl.p("What each item is comes from run-wide decks in the game; this page only shows where things go.", { color: pal.muted });
+          if (P.inside) { Fl.h("Inside"); Fl.p("The tint is the zone around the stairs up where no monster may start: 8 steps on foot, or in view within 8 tiles."); }
+        }
+      }
+    }
+    return narrow ? Fl.y + 6 : Math.max(450, Fl.y + 6);
+  };
+  const width_ = r => r.r - r.l + 1, height_ = r => r.b - r.t + 1;
+  canvas.width = width; canvas.height = narrow ? 1300 : 450;
+  const height = run_(canvas.getContext("2d"));
+  if (narrow || height > 450) { canvas.height = Math.ceil(clamp(height, 260, 1300)); run_(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: one finished floor.
+function drawMini(canvas, P) {
+  const pal = palette(), D = genFloor(P), M = D.M;
+  canvas.width = 150; canvas.height = 166;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 150, 166);
+  if (M) {
+    const px = Math.max(1, Math.min(4, Math.floor(Math.min(142 / M.W, 142 / M.H) * 2) / 2)), ox = Math.round((150 - M.W * px) / 2), oy = Math.round((148 - M.H * px) / 2);
+    drawMap(ctx, pal, M, M.map, ox, oy, px, { doors: "typed" });
+  }
+  T_(ctx, D.F.builder.type === "eight" ? "figure eight" : "loop", 5, 156, { size: 10.5, color: pal.ink, max: 70 });
+  T_(ctx, plural(D.tries.length, "try", "tries") + (D.F.feeling !== "none" ? " · " + D.F.feeling : ""), 145, 156, { size: 10.5, color: pal.muted, align: "right", max: 78 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, { F, A, M, tries } = D;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Tile = (code, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.tile[code]; ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.muted, 0.6); }, text));
+  const Room = (type, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = hexA(pal.room[type], 0.3); ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.room[type], 1.4); }, text));
+  const Door_ = (type, text, plain) => lg.append(legendItem((ctx, pal) => doorMark(ctx, pal, type, 3, 3, 12, plain), text));
+  const Swatch = (key, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal[key]; ctx.fillRect(2, 2, 14, 14); }, text));
+  const rooms = () => { Room("entrance", "Entrance"); Room("exit", "Exit"); Room("standard", "Standard room"); Room("tunnel", "Connection room"); Room("special", "Special room"); Room("secret", "Secret room"); Room("maze", "Maze connection"); if (F.listed.some(r => r.type === "shop")) Room("shop", "Shop"); };
+  const tilesL = () => { Tile(T.WALL, "Wall"); Tile(T.FLOOR, "Floor"); Tile(T.SP, "Special floor"); Tile(T.PIT, "Chasm"); if (F.feeling === "chasm") Tile(T.VOID, "Drop between rooms");
+    lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.tile[T.UP]; ctx.fillRect(2, 2, 14, 14); tri(ctx, 9, 9, 4, true, pal.on); }, "Stairs up"), legendItem((ctx, pal) => { ctx.fillStyle = pal.tile[T.DOWN]; ctx.fillRect(2, 2, 14, 14); tri(ctx, 9, 9, 4, false, pal.on); }, "Stairs down"),
+      legendItem((ctx, pal) => { ctx.fillStyle = pal.tile[T.SP]; ctx.fillRect(2, 2, 14, 14); diamond(ctx, 9, 9, 5, pal.tile[T.FEAT]); }, "A special room's feature")); };
+  const doorsL = () => { Door_(DOOR.UNLOCKED, "Door"); Door_(DOOR.HIDDEN, "Hidden door"); Door_(DOOR.LOCKED, "Locked door"); Door_(DOOR.BARRICADE, "Barricade"); Door_(DOOR.CRYSTAL, "Crystal door"); };
+  if (s === S.SEED) lg.append(legendItem((ctx, pal) => frame(ctx, 2.5, 4.5, 13, 9, pal.accent, 1.5), "This floor"));
+  else if (s === S.QUEUE) { Swatch("equip", "Mostly equipment"); Swatch("cons", "Mostly consumables"); }
+  else if (s === S.FEEL) lg.append(legendItem((ctx, pal) => { ctx.fillStyle = hexA(pal.accent, 0.3); ctx.fillRect(2, 4, 14, 10); frame(ctx, 2.5, 4.5, 13, 9, pal.accent, 1.5); }, "The roll, and the feeling shown"));
+  else if (s === S.ROOMS || s === S.SPECIALS) { rooms(); lg.append(legendItem((ctx, pal) => frame(ctx, 2.5, 2.5, 13, 13, pal.muted, 1, [3, 2]), "Largest size"), legendItem((ctx, pal) => { ctx.fillStyle = hexA(pal.muted, 0.35); ctx.fillRect(5, 5, 8, 8); frame(ctx, 5, 5, 8, 8, pal.muted, 1.2); }, "Smallest size")); }
+  else if (s === S.CURVE) lg.append(legendItem((ctx, pal) => arrow(ctx, 2, 9, 16, 9, pal.accent, 2), "Direction on this floor"), legendItem((ctx, pal) => seg(ctx, 2, 9, 16, 9, pal.muted, 1.2, [3, 3]), "A plain circle"));
+  else if (s <= S.RETRY) {
+    rooms();
+    lg.append(legendItem((ctx, pal) => dot(ctx, 9, 9, 4, pal.ink), "Connection through a shared wall"));
+    if (s === S.PLACE || s === S.RETRY) lg.append(legendItem((ctx, pal) => frame(ctx, 2.5, 2.5, 13, 13, s === S.RETRY ? pal.warn : pal.accent, 1.5, [4, 3]), "Free rectangle"));
+    if (s === S.BRANCH) lg.append(legendItem((ctx, pal) => { seg(ctx, 3, 9, 15, 9, pal.warn, 2); seg(ctx, 9, 3, 9, 15, pal.warn, 2); }, "Centre of a loop"));
+    if (s === S.EXTRA) lg.append(legendItem((ctx, pal) => ring(ctx, 9, 9, 4, pal.muted, 1.3), "Shared wall left closed"));
+  } else {
+    tilesL();
+    if (s === S.PAINT) Door_(DOOR.UNLOCKED, "Door spot", true); else doorsL();
+    if (s >= S.PATCH) { Tile(T.WATER, "Water"); Tile(T.GRASS, "Grass"); Tile(T.HIGH, "High grass"); }
+    if (s >= S.TRAPS) lg.append(legendItem((ctx, pal) => tri(ctx, 9, 9, 5, true, pal.trap, true), "Hidden trap"), legendItem((ctx, pal) => tri(ctx, 9, 9, 5, true, pal.trap, false), "Visible trap"));
+    if (s === S.FILL) for (const [how, text] of [["heap", "Item"], ["chest", "Chest"], ["mimic", "Mimic"], ["skeleton", "Item on a skeleton"], ["key", "Key"], ["crystal key", "Crystal key"], ["food", "Food"]]) lg.append(legendItem((ctx, pal) => itemMark(ctx, pal, how, 9, 9, 4.5), text));
+    if (s === S.FILL) lg.append(legendItem((ctx, pal) => { dot(ctx, 9, 9, 5, pal.mob); ring(ctx, 9, 9, 5, pal.ink, 0.7); }, "Monster"));
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This floor"));
+  p("Seed “" + P.seed + "” is the run " + D.seed.code + ". Floor " + F.depth + " lies in the " + F.region.name.toLowerCase() + ", with the feeling “" + F.feeling + "”" + (F.feeling !== F.rolled ? " (set by hand; the seed gave “" + F.rolled + "”)" : "") + ".");
+  p("It lists " + plural(F.listed.length, "room") + ": an entrance, an exit, " + plural(F.listed.filter(r => r.type === "standard").length, "standard room") + ", " + plural(F.picks.length, "special room") + " and " + plural(F.secretPicks.length, "secret room") +
+    (F.listed.some(r => r.type === "shop") ? " and a shop" : "") + ". The " + (F.builder.type === "eight" ? "figure-eight" : "loop") + " builder needed " + plural(tries.length, "try", "tries") + (M ? " and made a map of " + M.W + " × " + M.H + " tiles with " + plural(M.rooms.length, "room") + ", connection rooms included." : "."));
+  p("The room kinds, colours and shapes are this page's own; the rules and numbers are the game's.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(["The panel adds how the game treats seeds before it uses them.", "The panel adds the second queue, of secret rooms, and the number of secrets each region got.", "The panel lists the feelings of the floors above.",
+    "The panel lists each kind's weight and its chances of being normal, large or giant.", "The panel shows the first three kinds in the queue at each pick.", "The panel explains the deck that deals connection rooms.",
+    "The graph under the shape plots the direction against the share of the way round: the straight dashed line is a circle.", "Arrows show the direction every earlier room was given.", "Arrows show where each closing room was aimed.",
+    "Arrows show the direction each branch took, the best of five random ones.", "The panel works out why about half the shared walls get a door.", "The panel lists why each try failed.",
+    "Numbers give the order in which the rooms painted themselves; frames mark the walls opened by merging.", "Rings mark doors that rolled “hidden” but had to stay visible.", "Tints show the two whole patch maps, also where they change nothing.",
+    "A tint marks the free floor tiles the traps were drawn from.", "A tint marks the zone around the stairs up where no monster may start."][s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce floors)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.floor = validFloor(numq("floor", 1, 24));
+  state.feel = Math.round(numq("feel", 0, FEEL_NAMES.length - 1));
+  state.place = Math.round(numq("place", 1, 40));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, floor: state.floor, feel: state.feel, place: state.place, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Skip one number per floor above, and the next number is the floor's seed.",
+  "19 kinds, shuffled once; a kind that is used goes to the back.",
+  "One roll of 14 turns a few settings of the same generator.",
+  "Each room states its smallest and largest size and how many doors it takes.",
+  "60% the first kind in the queue, 30% the second, 10% the third.",
+  "A quarter of the rooms plus three, with connection rooms dealt in between.",
+  "A circle blended with a curve that stretches the loop into an oval.",
+  "A point on the last room's wall, the largest free rectangle, a size that fits.",
+  "Connection rooms aimed at the first room until one touches it.",
+  "On a random placed room, in the best of five directions towards the loop's centre.",
+  "Rooms that share a wall are joined with a chance of about one half.",
+  "The same rooms are laid out again until every placement works.",
+  "A door at a random spot of each shared wall; then each room draws itself.",
+  "A door is hidden only if the rooms on both sides stay connected without it.",
+  "Random cells, majority votes, then an exact fill rate.",
+  "At most one per five free tiles, hidden until found.",
+  "Monsters keep away from the stairs up; keys go where the player can reach them.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "floor"], ["floor", "inside"], ["feel", "floor"], ["seed", "feel"], ["floor", "seed"], ["seed", "inside"], ["seed", "inside"], ["place", "inside"], ["seed", "inside"],
+  ["seed", "inside"], ["seed", "inside"], ["seed", "floor"], ["seed", "inside"], ["floor", "inside"], ["feel", "inside"], ["feel", "floor"], ["seed", "inside"]];
+const CREDIT = ["Shattered Pixel Dungeon 4.0.3 source", "(Evan Debenham, GPL-3.0)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const { F, A, M, tries } = D, s = state.step, [, title, text] = STEPS[s];
+  const builderName = F.builder.type === "eight" ? "figure-eight" : "loop";
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const lay = "A layout of " + plural(A.rooms.length, "room") + " as rectangles that share walls, from the " + builderName + " builder", floor = M ? "A floor map of " + M.W + " by " + M.H + " tiles with " + plural(M.rooms.length, "room") : "No floor map";
+  const what = [
+    "A diagram: the text " + state.seed + " becomes the run's seed " + D.seed.code + ", and a list gives every floor's seed, with floor " + F.depth + " marked",
+    "Two lists of the 19 kinds of special room: the queue as shuffled at the start of the run, and as it stands on arriving at floor " + F.depth,
+    "Fourteen boxes for one roll, " + (F.depth === 1 ? "none marked because floor 1 has no feeling" : "with roll " + F.roll + " marked") + ", and a table of what each of the seven feelings changes, with “" + F.feeling + "” marked",
+    plural(F.listed.length, "card") + ", one for each room on the floor's list, each with its smallest and largest size; the entrance, the exit and the standard rooms are highlighted",
+    plural(F.listed.length, "card") + ", one for each room on the floor's list; " + plural(F.picks.length, "special room") + " and " + plural(F.secretPicks.length, "secret room") + " are highlighted",
+    "A diagram of the main path as " + (A.planned.length === 2 ? "two loops through a landmark room" : "one loop") + ", with " + plural(A.planned.flat().length - (A.planned.length - 1), "room") + " in order, connection rooms included, and the rooms left for branches below",
+    "The shape that the loop's directions aim at, drawn as arrows of equal length, next to a plain circle",
+    lay + ", shown after room " + D.k + " of " + D.pathIdx.length + " on the main path, with the direction, the point on the wall and the free rectangle of the newest room",
+    lay + ", shown when the main path has been closed into a loop, with the closing rooms highlighted",
+    lay + ", with the " + plural(A.branchCount || 0, "branch", "branches") + " highlighted and numbered in order",
+    lay + ", with " + plural(A.links.filter(l => l.stage === "extra").length, "extra connection") + " through shared walls highlighted",
+    plural(D.shown.length, "try", "tries") + " at the layout of floor " + (D.other ? D.other.depth : F.depth) + ", each drawn small: the failed ones with the space that was too small, the last one kept",
+    floor + " painted: walls, floors, features and a door spot on every shared wall",
+    floor + ", with every door drawn by its type: plain, hidden, locked, barricade or crystal",
+    floor + ", with " + (M ? M.water + " tiles of water and " + M.grass + " of grass" : "water and grass") + " from two patch maps",
+    floor + ", with " + (M ? plural(M.traps.length, "trap") : "traps") + " on free floor tiles",
+    floor + ", finished, with " + (M ? plural(M.mobs.length, "monster") + " and " + plural(M.items.length, "item") : "monsters and items"),
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ", floor " + F.depth + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => a <= state.hi && b >= state.lo;
+  $("placeLabel").hidden = state.embed && !any(S.PLACE, S.PLACE);
+  $("seed").value = state.seed;
+  $("floor").value = ORDINARY.indexOf(state.floor); $("floorOut").textContent = state.floor + ", " + F.region.name.toLowerCase();
+  $("feel").value = state.feel; $("feelOut").textContent = state.feel === 0 ? "from the seed: " + F.rolled : FEEL_NAMES[state.feel];
+  $("place").max = Math.max(1, D.pathIdx.length); $("place").value = D.k; $("placeOut").textContent = D.k + " of " + D.pathIdx.length;
+  $("place").disabled = s !== S.PLACE;
+  $("inside").checked = state.inside;
+  $("budget").textContent = F.region.name + ", floor " + F.depth + " · feeling: " + F.feeling + " · " + builderName + " builder · " + plural(tries.length, "try", "tries") + (M ? " · " + M.W + " × " + M.H + " tiles" : "");
+  $("summary").textContent = "generated in " + (D.ms < 10 ? D.ms.toFixed(1) : Math.round(D.ms)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("floor").addEventListener("input", e => { state.floor = ORDINARY[clamp(parseInt(e.target.value, 10) || 0, 0, ORDINARY.length - 1)]; update(); });
+  for (const id of ["feel", "place"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this floor"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

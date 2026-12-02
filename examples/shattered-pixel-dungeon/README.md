@@ -31,6 +31,12 @@ A note on evidence: the source code is public under the GPL-3.0 licence. The ste
 
 These steps describe version 4.0.3, in the order the game runs them: first the seed and the run-wide queues when a game starts, then one ordinary floor the first time the player arrives on it. Steps 4 to 8 choose the rooms (Initialize), steps 9 to 12 lay them out (Build), steps 13 to 15 draw the map (Paint), and steps 16 to 19 fill it. Where a step also comes from Debenham's blog, the row says so.
 
+<div class="demo" data-demo="spd-floors" data-step="8" data-steps="1-17" markdown>
+
+[Interactive demo: a floor built room first, steps 1 to 17](../../demos/spd-floors.html#step=8&steps=1-17)
+
+</div>
+
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
 | 1 | A new game gets its seed: a random code of nine letters that has no vowels, so that no real words appear by chance; or, for a player who has won once, the code, number or text they typed, where text is turned into a number by a hash; or, for the daily run, a number made from the date and set above every seed a player can type | [Seeds as a feature](../../general/randomness.md#seeds-as-a-feature) | Developer (source code), Developer (blog) | [Shattered 4.0.3, DungeonSeed.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/DungeonSeed.java), [Dungeon.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/Dungeon.java), [Debenham, Seeded Runs, 2022](https://shatteredpixel.com/blog/coming-soon-to-shattered-seeded-runs.html) |
