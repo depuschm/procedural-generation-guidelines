@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A floor from chunks with matching exits: how Delver builds a dungeon floor, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #roundLabel, .ckey #cellLabel, .ckey #walkLabel, .ckey #genLabel, .ckey #chanceLabel { min-width: 230px; }
+  .ckey label output { min-width: 3.2em; }
+  /* All 14 steps in one frame: numbers only, and arrows without words, so the row stays on one line. */
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A floor from chunks with matching exits: how Delver builds a dungeon floor, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Delver (Priority Interrupt, 2018) is a first-person dungeon crawler whose floors are put together from square chunks. Its developer released the engine as open source,
+    so the method can be read in the code: <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/DungeonGenerator.java">DungeonGenerator.java</a> lays seven kinds of chunk on a grid of 4 × 4 cells so that
+    their exits agree, and then fills each cell with a hand-made piece or, with the floor's chance, with a room that
+    <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/RoomGenerator.java">RoomGenerator.java</a> builds from scratch with the same exits.
+    <strong>The game's own pieces are not part of the release</strong>, so the hand-made pieces on this page are the page's own small set, drawn top-down with plain shapes.
+    The numbers are the code's: chunks of 17 × 17 tiles, the complexity limit of 4, 20 tries for a smaller room, 10 tries for a room. Click through the steps and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A dungeon floor made of chunks"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this floor</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="roundLabel"><span class="lx">Rounds of the layout shown (step 4): each round places one piece</span><span class="ls">Round</span> <output id="roundOut"></output>
+      <input type="range" id="round" min="0" max="16" step="1">
+    </label>
+    <label id="cellLabel"><span class="lx">Which cell to build a room for (steps 9 to 12); auto takes the first one this floor built</span><span class="ls">Cell</span> <output id="cellOut"></output>
+      <input type="range" id="cell" min="0" max="16" step="1">
+    </label>
+    <label id="walkLabel"><span class="lx">How much of the cave walker's walk is shown (step 12)</span><span class="ls">Walk</span> <output id="walkOut"></output>
+      <input type="range" id="walk" min="0" max="100" step="5">
+    </label>
+    <label id="genLabel"><span class="lx">The floor's room generator: none named, rooms or caves (which floors of the game name one is in data that was not released)</span><span class="ls">Room generator</span> <output id="genOut"></output>
+      <input type="range" id="gen" min="0" max="2" step="1">
+    </label>
+    <label id="chanceLabel"><span class="lx">The chance that a cell is built from scratch (40% in the code unless the floor's data says otherwise)</span><span class="ls">Chance</span> <output id="chanceOut"></output>
+      <input type="range" id="chance" min="0" max="100" step="5">
+    </label>
+    <label class="check" id="firstLabel"><input type="checkbox" id="first"> <span class="lx">The run's first floor in this theme (a Beginning piece with the player's start, instead of a Start with stairs up)</span><span class="ls">First floor of the theme</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the scan order, the rounds, every kind and turn with the reason it didn't fit, the rolls, the tries that failed, the walker's path)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why chunks with fixed exits?</strong> A hand-made room has the detail a generator rarely matches, but a floor made of hand-made rooms needs a rule that lets any of them sit next to any other.
+    Delver's rule is small: every piece is a square of the same size, and its kind says which sides have an exit, always in the middle. The layout then only has to match exits on a tiny grid,
+    and whatever fills a cell, a designer's piece or a generated room, only has to keep that promise at its edges. The repository's
+    <a href="../specific/dungeons/#completability">dungeon guidelines</a> have the rule on room exits as a contract, and the notes on
+    <a href="../specific/dungeons/#validation-and-retries">validation and retries</a>, which this generator uses three times: for the layout, for each built room and for the whole floor.
+  </div>
+
+  <h2 data-full-only>The same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve finished floors with the same room generator and chance. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/DungeonGenerator.java" target="_blank" rel="noopener">Delver engine source</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="delver-chunks.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from the open-source Delver engine (Interrupt, zlib licence; developer's source code, read at the master branch):
+      <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/DungeonGenerator.java">DungeonGenerator.java</a> for the seven folders of pieces, the start on a random cell with 0 to 2 quarter turns, the rounds, the test of exits against neighbours and the grid's edge,
+      the list of kinds with its complexity limit and its late dead ends, the layouts thrown away, the finish, the chance of a generated room with its 10 tries, and the door of each chunk;
+      <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/GenTile.java">GenTile.java</a> for the exits of each kind and how a quarter turn moves them;
+      <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/GenTheme.java">GenTheme.java</a> for the chunk of 17 tiles, the grid of 4 chunks and the complexity limit of 4 that a theme has unless it sets others;
+      <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/RoomGenerator.java">RoomGenerator.java</a> for the main room, the 20 and 3 tries for smaller rooms, their kinds, doors and windows, the hallways' end spots and the flood fill,
+      with <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/EmptyRoom.java">EmptyRoom.java</a>, <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/WalledRoom.java">WalledRoom.java</a>,
+      <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/HazardRoom.java">HazardRoom.java</a>, <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/FilledRoom.java">FilledRoom.java</a> and
+      <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/CaveRoom.java">CaveRoom.java</a> for what each kind of room does;
+      <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/halls/Hallway.java">Hallway.java</a> and <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/halls/CaveHallway.java">CaveHallway.java</a> for the three parts of a hallway and the widening in caves;
+      and <a href="https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/Level.java">Level.java</a> for the chance of 0.4 and the check for an exit marker, with the floor generated again when it fails.
+      A community <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=178004868">Level Editor Guide</a> from 2013 (wiki-grade) says what each folder's pieces had to contain:
+      the player's start in a Beginning, stairs up in a Start, stairs down in an End.
+      The repository's page <a href="../examples/delver/">Delver</a> describes the whole game's generation, with its sources and the evidence for each step.
+      Nothing is copied from the game or its code: this is a new implementation, and every shape is drawn by this page.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the hand-made pieces are this page's own.</strong> Delver's chunk files, its themes and its list of floors are not in the release, so the 18 pieces here, their exits one tile wide, and the choice of
+      a room generator and its chance for a floor are stand-ins; only the 40% is the code's default. That only Ends carry an exit marker follows the 2013 guide; what the game's own pieces hold is not known.
+      <strong>The complexity runs on between tries.</strong> The code sets the complexity to 0 once, before the first layout, so the junctions of thrown-away layouts count towards the limit and towards the bar of “more than 2”.
+      This page does the same and shows it at step 6; it is a reading of the code, not something the developer has described.
+      <strong>The floor plan only.</strong> The engine is 3D: rooms have floor and ceiling heights, hallways slope into ramps, and the main room is raised or lowered. This page leaves heights out. So its flood fill fails less often than the game's,
+      which also stops at a step of more than 0.4 or under low headroom; here a lava pool counts as too deep to cross when it lies more than one notch lower, and a hallway cuts through everything on its way.
+      <strong>Left out of the room generator:</strong> the room themes with their materials, prefabs, columns and torches, the markers for monsters, loot and decoration, the sewer and temple rooms and hallways,
+      the falls of a pool, the bumpy floor of a cave, and the lake generator, which the code never calls. The cave's alcoves and its lava or pit are drawn, but not their heights.
+      <strong>Left out of the floor:</strong> pieces marked unique, which a run uses once; the theme's texture painters and placement rules; traps, monsters and loot; and the direction each door faces.
+      The code places a door only if the chunk's tile in the middle of its left side exists, whichever side the door goes on; this page skips that test, so here a chunk with a top exit and no left exit always gets its door.
+      <strong>Caps.</strong> The code retries layouts and whole floors without limit; this page stops after 400 layouts and 60 floors, which no seed is likely to reach.
+      <strong>Randomness.</strong> The game uses Java's generators, partly unseeded, and saves the finished floor instead of a seed. This page draws everything from the seed, and gives each cell its own stream,
+      so that changing the chance or the room generator leaves the layout and the other cells as they were.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact floor.
+      See also the sibling demos, <a href="spelunky-rooms.html">A level from a path and room templates</a>, <a href="room-floors.html">Rooms on a grid</a>
+      and <a href="herringbone-wang-tiles.html">A seamless world from hand-made tiles</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    f: () => next() / 4294967296,
+    below: n => (n <= 1 ? (next(), 0) : next() % n),
+    bool: () => (next() & 1) === 1,
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The numbers of the engine's code (DungeonGenerator.java, GenTheme.java, Level.java, RoomGenerator.java).
+// ---------------------------------------------------------------------------
+const N = 4;              // the floor is N x N chunks
+const TS = 17;            // a chunk is TS x TS tiles
+const MID = 8;            // exits sit in the middle of a side
+const MAXC = 4;           // the theme's complexity limit
+const ROOM_TRIES = 10;    // tries of the room generator for one cell
+const SUB_TRIES = 20;     // tries to fit a subroom in the main room
+const SUBSUB_TRIES = 3;   // tries to fit a room in a subroom
+const FLOOR_CAP = 60;     // this page's own cap on whole floors (the code has none)
+const LAYOUT_CAP = 400;   // this page's own cap on layouts (the code has none)
+
+// The kinds of chunk and their exits before any turn, as [left, top, right, bottom] (GenTile.java).
+const K = { BEGIN: 0, START: 1, CORNER: 2, HALL: 3, CROSS: 4, TEE: 5, END: 6, FINISH: 7 };
+const KIND = [
+  { name: "Beginning", folder: "Beginnings", base: [1, 0, 0, 0] },
+  { name: "Start", folder: "Starts", base: [1, 0, 0, 0] },
+  { name: "Corner", folder: "Corners", base: [0, 0, 1, 1] },
+  { name: "Hall", folder: "Halls", base: [1, 0, 1, 0] },
+  { name: "Intersection", folder: "Intersections", base: [1, 1, 1, 1] },
+  { name: "T-junction", folder: "TriIntersections", base: [1, 0, 1, 1] },
+  { name: "End", folder: "Ends", base: [1, 0, 0, 0] },
+  { name: "Finish", folder: "Ends", base: [1, 0, 0, 0] },
+];
+const LIST_ORDER = [K.CORNER, K.HALL, K.CROSS, K.TEE, K.END];      // the order in which the code lists the kinds
+const SIDES = [["l", -1, 0, "left"], ["t", 0, -1, "top"], ["r", 1, 0, "right"], ["b", 0, 1, "bottom"]];
+// One quarter turn moves the left exit to the top, the top one to the right, and so on.
+function exitsOf(kind, rot) {
+  let [l, t, r, b] = KIND[kind].base;
+  for (let i = 0; i < rot; i++) [l, t, r, b] = [b, l, t, r];
+  return { l: !!l, t: !!t, r: !!r, b: !!b };
+}
+const exitNames = e => SIDES.filter(s => e[s[0]]).map(s => s[3]);
+const cellName = (x, y) => "ABCD"[x] + (y + 1);
+
+// ---------------------------------------------------------------------------
+// Tiles. A chunk is TS x TS codes; 0 is rock.
+// ---------------------------------------------------------------------------
+const C = { ROCK: 0, FLOOR: 1, POOL: 2, MAIN: 3, SUB: 4, HALLW: 5, DOOR: 6, WATER: 7, LAVA: 8, LAVAD: 9, PIT: 10, ALCOVE: 11, WALL: 12, WINDOW: 13, SDOOR: 14, SECRET: 15, CAVE: 16 };
+const WALK = new Set([C.FLOOR, C.MAIN, C.SUB, C.HALLW, C.DOOR, C.WATER, C.LAVA, C.CAVE]);          // what the flood fill may cross
+const EMPTY = new Set([C.FLOOR, C.MAIN, C.SUB, C.HALLW, C.DOOR, C.CAVE, C.SECRET]);                // open, dry floor with headroom
+const SOLID = new Set([C.ROCK, C.WALL]);
+
+// ---------------------------------------------------------------------------
+// This page's own hand-made pieces (Delver's are not in the open-source release). Each is a short list of
+// rectangles "x y width height": F floor, S solid again, W a pool; and markers: P player start, U stairs up, X exit.
+// They are drawn for the kind's exits before any turn: a start or an end opens to the left, a hall left and right,
+// a corner right and bottom, a T-junction left, right and bottom.
+// ---------------------------------------------------------------------------
+const PIECE_SRC = {
+  [K.BEGIN]: ["F 0 8 6 1,F 6 3 7 11,S 8 5 1 1,S 10 5 1 1,S 8 11 1 1,S 10 11 1 1,P 11 8", "F 0 8 4 1,F 4 7 3 3,F 7 5 7 7,W 9 7 3 3,P 12 6"],
+  [K.START]: ["F 0 8 5 1,F 5 5 8 7,S 7 7 1 1,S 7 9 1 1,U 10 8", "F 0 8 4 1,F 4 6 9 5,F 6 4 5 9,U 11 8", "F 0 8 3 1,F 2 4 1 9,F 2 4 9 1,F 2 12 9 1,F 10 4 1 9,F 10 8 4 1,U 13 8"],
+  [K.CORNER]: ["F 8 8 9 1,F 8 8 1 9,F 6 6 5 5", "F 12 8 5 1,F 8 12 1 5,F 4 4 9 9,W 6 6 2 2", "F 10 8 7 1,F 8 10 1 7,F 3 3 8 8,S 5 5 1 1,S 8 5 1 1,S 5 8 1 1"],
+  [K.HALL]: ["F 0 8 17 1,F 4 6 3 2,F 10 9 3 2", "F 0 8 17 1,F 5 4 7 9,S 8 7 1 3", "F 0 8 5 1,F 4 4 1 5,F 4 4 9 1,F 12 4 1 5,F 12 8 5 1"],
+  [K.CROSS]: ["F 0 8 17 1,F 8 0 1 17,F 5 5 7 7,S 6 6 1 1,S 10 6 1 1,S 6 10 1 1,S 10 10 1 1", "F 0 8 17 1,F 8 0 1 17,F 3 3 11 11,S 5 5 7 7,W 7 7 3 3"],
+  [K.TEE]: ["F 0 8 17 1,F 8 8 1 9,F 6 6 5 5", "F 0 8 4 1,F 13 8 4 1,F 8 13 1 4,F 3 4 11 10,S 6 7 2 2,S 10 7 2 2"],
+  [K.END]: ["F 0 8 6 1,F 6 6 6 5,X 10 8", "F 0 8 3 1,F 2 3 1 6,F 2 3 10 1,F 11 3 1 6,F 9 8 5 5,X 11 11", "F 0 8 4 1,F 4 4 10 9,W 7 7 4 3,X 12 8"],
+};
+PIECE_SRC[K.FINISH] = PIECE_SRC[K.END];          // the finish draws from the same Ends folder
+function parsePiece(src) {
+  const t = new Uint8Array(TS * TS), marks = [];
+  for (const op of src.split(",")) {
+    const [k, ...n] = op.trim().split(" "), [x, y, w, h] = n.map(Number);
+    if (k === "P" || k === "U" || k === "X") { marks.push({ k, x, y }); continue; }
+    for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) t[xx + yy * TS] = k === "F" ? C.FLOOR : k === "W" ? C.POOL : C.ROCK;
+  }
+  return { t, marks };
+}
+const POOL = {};
+for (const k of Object.keys(PIECE_SRC)) POOL[k] = PIECE_SRC[k].map(parsePiece);
+// A quarter turn, the same way round as the exits: the tile at (x, y) moves to (16 - y, x).
+function turnPiece(p, rot) {
+  let { t, marks } = p;
+  for (let i = 0; i < rot; i++) {
+    const n = new Uint8Array(TS * TS);
+    for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) n[(TS - 1 - y) + x * TS] = t[x + y * TS];
+    t = n; marks = marks.map(m => ({ k: m.k, x: TS - 1 - m.y, y: m.x }));
+  }
+  return { t, marks };
+}
+
+// ---------------------------------------------------------------------------
+// The layout: which kind of piece, turned how, goes on which cell (DungeonGenerator.java).
+// ---------------------------------------------------------------------------
+function genLayout(R, first) {
+  const tries = [];
+  let cx = 0;                              // the complexity. The code sets it to 0 once, before the first try, and never again
+  for (let n = 1; n <= LAYOUT_CAP; n++) {
+    const g = new Array(N * N).fill(null), open = new Array(N * N).fill(null), rounds = [], c0 = cx;
+    const oob = (x, y) => x < 0 || x >= N || y < 0 || y >= N;
+    const at = (x, y) => (oob(x, y) ? null : g[x + y * N]);
+    const put = (kind, rot, x, y, round) => {
+      const tile = { kind, rot, x, y, round, ...exitsOf(kind, rot) };
+      g[x + y * N] = tile; open[x + y * N] = true;
+      for (const [f, dx, dy] of SIDES) if (tile[f] && !oob(x + dx, y + dy) && open[x + dx + (y + dy) * N] !== true) open[x + dx + (y + dy) * N] = false;
+      return tile;
+    };
+    // A start, or a beginning, on a random cell, turned 0 to 2 quarter turns. Nothing checks its exit.
+    const rot = R.below(3), sx = R.below(N), sy = R.below(N);
+    const start = put(first ? K.BEGIN : K.START, rot, sx, sy, 0);
+    const lost = SIDES.some(([f, dx, dy]) => start[f] && oob(sx + dx, sy + dy));
+    let round = 0, stop = "closed";
+    for (;;) {
+      // The first empty cell that an exit opens into, scanning column by column.
+      let cell = null;
+      for (let x = 0; x < N && !cell; x++) for (let y = 0; y < N && !cell; y++) if (open[x + y * N] === false) cell = { x, y };
+      if (!cell) break;
+      const { x, y } = cell, junctions = MAXC > 0 && cx < MAXC, ends = round > 2;
+      const all = [], cands = [];
+      for (const kind of LIST_ORDER) for (let r = 0; r < 4; r++) {
+        const e = exitsOf(kind, r);
+        let why = "";
+        if ((kind === K.CROSS || kind === K.TEE) && !junctions) why = "limit";
+        else if (kind === K.END && !ends) why = "early";
+        else {
+          const up = at(x, y - 1), down = at(x, y + 1), left = at(x - 1, y), right = at(x + 1, y);
+          if ((up && up.b !== e.t) || (down && down.t !== e.b) || (left && left.r !== e.l) || (right && right.l !== e.r)) why = "neighbour";
+          else if ((e.t && oob(x, y - 1)) || (e.b && oob(x, y + 1)) || (e.l && oob(x - 1, y)) || (e.r && oob(x + 1, y))) why = "edge";
+        }
+        all.push({ kind, rot: r, why });
+        if (!why) cands.push({ kind, rot: r });
+      }
+      const rec = { round: round + 1, x, y, c0: cx, junctions, ends, all, cands, pick: -1, tile: null };
+      rounds.push(rec);
+      if (!cands.length) { stop = "stuck"; break; }
+      rec.pick = R.below(cands.length);
+      const p = cands[rec.pick];
+      rec.tile = put(p.kind, p.rot, x, y, round + 1);
+      if (p.kind === K.CROSS) cx += 2;
+      if (p.kind === K.TEE) cx += 1;
+      rec.c1 = cx;
+      round++;
+    }
+    // One of the dead ends becomes the finish.
+    const ends = [];
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) { const t = at(x, y); if (t && t.kind === K.END) ends.push(t); }
+    let finish = null, finishPick = -1;
+    if (ends.length) { finishPick = R.below(ends.length); finish = ends[finishPick]; finish.kind = K.FINISH; }
+    const count = g.filter(Boolean).length, ok = count > 3 && cx > 2;
+    tries.push({ n, grid: g, rounds, start, lost, count, c0, c1: cx, stop, ends, finish, finishPick, ok, placed: rounds.filter(r => r.tile).length });
+    if (ok) break;
+  }
+  return { tries, last: tries[tries.length - 1] };
+}
+// The layout as it stood after k rounds: the pieces placed, and the empty cells an exit opens into.
+function layoutAfter(T, k) {
+  const g = T.grid.map(t => (t && t.round <= k ? t : null)), open = [];
+  for (const t of g) if (t) for (const [f, dx, dy] of SIDES) {
+    const x = t.x + dx, y = t.y + dy;
+    if (t[f] && x >= 0 && x < N && y >= 0 && y < N && !g[x + y * N] && !open.some(o => o.x === x && o.y === y)) open.push({ x, y });
+  }
+  return { g, open };
+}
+
+// ---------------------------------------------------------------------------
+// The room generator: one chunk built from scratch, with given exits (RoomGenerator.java and rooms/, halls/).
+// This page keeps the floor plan and leaves the heights out. type 1: a plain room; type 2: a cave.
+// ---------------------------------------------------------------------------
+function buildRoom(R, type, ex) {
+  const t = new Uint8Array(TS * TS), locked = new Uint8Array(TS * TS), marks = [], subs = [], halls = [], hallStarts = [];
+  const inb = (x, y) => x >= 0 && x < TS && y >= 0 && y < TS;
+  const get = (x, y) => (inb(x, y) ? t[x + y * TS] : C.ROCK);
+  const set = (x, y, c) => { if (inb(x, y)) t[x + y * TS] = c; };
+  const good = (x, y) => inb(x, y) && EMPTY.has(t[x + y * TS]) && !locked[x + y * TS];
+  // The main room: 4 to 12 tiles each way, near the middle, moved a little at random.
+  const w = 4 + R.below(TS - 8), h = 4 + R.below(TS - 8);
+  let x0 = (TS - w) >> 1, y0 = (TS - h) >> 1;
+  if (w < TS - 6) x0 += R.below(TS - w - 4) - ((TS - w - 4) >> 1);
+  if (h < TS - 6) y0 += R.below(TS - h - 4) - ((TS - h - 4) >> 1);
+  const main = { x: x0, y: y0, w, h, kind: type === 2 ? "cave" : "main", subs: [], canContain: type !== 2, level: 0 };
+  const cave = { order: null, path: [], path2: [], second: "", pillars: 0, alcoves: 0 };
+
+  // Where a door or a hallway could go on the sides asked for (findPossibleDoorPositions).
+  const doorSpots = (room, n, s, e, wst, both) => {
+    const out = [];
+    if (n) for (let y = room.y, found = 0; y < room.y + room.h && !found; y++) for (let x = room.x; x < room.x + room.w; x++)
+      if (good(x, y) && (!both || good(x, y - 2))) { out.push({ x, y: y - 1 }); found++; }
+    if (s) for (let y = room.y + room.h, found = 0; y >= room.y && !found; y--) for (let x = room.x; x < room.x + room.w; x++)
+      if (good(x, y - 1) && (!both || good(x, y + 1))) { out.push({ x, y }); found++; }
+    if (e) for (let x = room.x + room.w, found = 0; x >= room.x && !found; x--) for (let y = room.y; y < room.y + room.h; y++)
+      if (good(x - 1, y) && (!both || good(x + 1, y))) { out.push({ x, y }); found++; }
+    if (wst) for (let x = room.x, found = 0; x < room.x + room.w && !found; x++) for (let y = room.y; y < room.y + room.h; y++)
+      if (good(x, y) && (!both || good(room.x - 2, y))) { out.push({ x: x - 1, y }); found++; }
+    return out;
+  };
+  // What kind of subroom: about one in six a pool, one in six a solid block, the rest walled rooms.
+  const pickSub = (x, y, sw, sh, parent) => {
+    let kind = "walled";
+    if (R.f() < 0.35) kind = R.f() < 0.5 ? "pool" : "block";
+    return { x, y, w: sw, h: sh, kind, parent, subs: [], canContain: kind === "walled", level: parent.level + 1, doors: 0, windows: 0 };
+  };
+  const makeSubIn = room => {
+    if (room.h <= 3 || room.w <= 3 || !room.canContain) return null;
+    const west = R.bool(), north = R.bool();
+    const sw = R.below(room.w - 3) + 2, sh = R.below(room.h - 3) + 2;
+    const sub = pickSub(west ? room.x : room.x + room.w - sw, north ? room.y : room.y + room.h - sh, sw, sh, room);
+    if (sub.kind !== "block") {              // walled rooms and pools may stick out of their parent by one tile
+      sub.x += west ? -R.below(2) : R.below(2);
+      sub.y += north ? -R.below(2) : R.below(2);
+    }
+    sub.eD = west; sub.wD = !west; sub.nD = !north; sub.sD = north;
+    return sub;
+  };
+  // The code's own test: far stricter than "the rectangles touch".
+  const overlaps = (a, b) => Math.abs(a.x - b.x) < a.w + 1 + b.w && Math.abs(a.y - b.y) < a.h + 1 + b.h;
+  const hasRoomFor = (room, sub) => {
+    if (sub.w >= room.w || sub.h >= room.h) return "too big";
+    for (const other of room.subs) if (overlaps(other, sub)) return "too close";
+    return "";
+  };
+  const fill = sub => {
+    if (sub.kind === "walled") {
+      for (let y = sub.y; y < sub.y + sub.h; y++) for (let x = sub.x; x < sub.x + sub.w; x++) set(x, y, C.SUB);
+      for (let x = sub.x - 1; x <= sub.x + sub.w; x++) { set(x, sub.y - 1, C.WALL); set(x, sub.y + sub.h, C.WALL); }
+      for (let y = sub.y - 1; y <= sub.y + sub.h; y++) { set(sub.x - 1, y, C.WALL); set(sub.x + sub.w, y, C.WALL); }
+      if (sub.nD && (sub.eD || sub.wD)) sub.nD = R.f() > 0.4;       // fewer doors
+      if (sub.sD && (sub.eD || sub.wD)) sub.sD = R.f() > 0.4;
+      if (sub.eD && (sub.nD || sub.sD)) sub.eD = R.f() > 0.4;
+      if (sub.wD && (sub.nD || sub.sD)) sub.wD = R.f() > 0.4;
+    } else if (sub.kind === "pool") {
+      sub.lava = R.f() < 0.2;
+      sub.deep = sub.lava && R.below(8) > 0;                        // a lava pool can lie too low to climb out of
+      for (let y = sub.y; y < sub.y + sub.h; y++) for (let x = sub.x; x < sub.x + sub.w; x++) set(x, y, sub.lava ? (sub.deep ? C.LAVAD : C.LAVA) : C.WATER);
+    } else {
+      const secret = R.f() < 0.65;
+      for (let y = sub.y; y < sub.y + sub.h; y++) for (let x = sub.x; x < sub.x + sub.w; x++) set(x, y, C.ROCK);
+      if (secret && sub.h >= 3 && sub.w >= 3) {
+        const [px, py, dx, dy] = sub.nD ? [sub.x + (sub.w >> 1), sub.y, 0, 1] : sub.sD ? [sub.x + (sub.w >> 1), sub.y + sub.h - 1, 0, -1]
+          : sub.eD ? [sub.x + sub.w - 1, sub.y + (sub.h >> 1), -1, 0] : [sub.x, sub.y + (sub.h >> 1), 1, 0];
+        set(px, py, C.DOOR); set(px + dx, py + dy, C.SECRET);
+        if (!SOLID.has(get(px - dx, py - dy))) {                    // only with open floor in front of it
+          set(px, py, C.SDOOR); sub.secret = true;
+          marks.push({ k: "S", x: px + dx, y: py + dy });
+          for (let yy = -1; yy <= 1; yy++) for (let xx = -1; xx <= 1; xx++) if (inb(px + dx + xx, py + dy + yy)) locked[px + dx + xx + (py + dy + yy) * TS] = 1;
+        }
+      }
+    }
+  };
+  const carveDoors = sub => {
+    if (sub.kind !== "walled") return;
+    const spots = doorSpots(sub, sub.nD, sub.sD, sub.eD, sub.wD, true);
+    for (let i = 0; i < R.below(3) + 1; i++) if (spots.length) { const p = spots.splice(R.below(spots.length), 1)[0]; set(p.x, p.y, C.DOOR); sub.doors++; }
+    const wins = doorSpots(sub, !sub.nD, !sub.sD, !sub.eD, !sub.wD, true);
+    for (let i = 0; i < R.below(3); i++) if (wins.length) { const p = wins.splice(R.below(wins.length), 1)[0]; if (SOLID.has(get(p.x, p.y))) { set(p.x, p.y, C.WINDOW); sub.windows++; } }
+  };
+
+  if (type === 2) {
+    // A cave: a walker digs it, twice as many steps as the room has tiles, never the same way twice in a row.
+    const order = new Int16Array(TS * TS).fill(-1), walker = () => ({ x: R.below(w), y: R.below(h), last: -1 });
+    const step = c => {
+      const dirs = [];
+      if (c.y > 0) dirs.push(0); if (c.y < h) dirs.push(1); if (c.x < w) dirs.push(2); if (c.x > 0) dirs.push(3);
+      const at = dirs.indexOf(c.last); if (at >= 0) dirs.splice(at, 1);
+      if (dirs.length) { const d = dirs[R.below(dirs.length)]; c.last = d; if (d === 0) c.y--; else if (d === 1) c.y++; else if (d === 2) c.x++; else c.x--; }
+    };
+    const digger = walker(), second = walker(), steps = w * h * 2;
+    for (let i = 0; i < steps; i++) {
+      step(digger);
+      const x = x0 + digger.x, y = y0 + digger.y;
+      cave.path.push(x + y * TS);
+      if (inb(x, y)) { if (order[x + y * TS] < 0) order[x + y * TS] = i; set(x, y, C.CAVE); }
+    }
+    cave.order = order; cave.steps = steps; cave.dug = t.slice();
+    const open3 = (x, y) => { for (let yy = -1; yy <= 1; yy++) for (let xx = -1; xx <= 1; xx++) if (!EMPTY.has(get(x + xx, y + yy))) return false; return true; };
+    const besideOpen = (x, y) => EMPTY.has(get(x + 1, y)) || EMPTY.has(get(x - 1, y)) || EMPTY.has(get(x, y + 1)) || EMPTY.has(get(x, y - 1));
+    for (let xx = -1; xx <= w + 1; xx++) for (let yy = -1; yy <= h + 1; yy++) {
+      const x = x0 + xx, y = y0 + yy;
+      if (EMPTY.has(get(x, y))) { if (open3(x, y) && R.f() < 0.1) { set(x, y, C.ROCK); cave.pillars++; } }   // open tiles away from the walls turn back into rock
+      else if (R.f() > 0.7 && besideOpen(x, y) && inb(x, y)) { set(x, y, C.ALCOVE); cave.alcoves++; }           // a low alcove in the wall
+    }
+    if (R.f() > 0.4) {                       // 60%: a second walk turns the rock it crosses into lava or a deep pit
+      const lava = R.bool(), n2 = steps + R.below(Math.max(1, steps >> 1));
+      cave.second = lava ? "lava" : "pit";
+      for (let i = 0; i < n2; i++) {
+        step(second);
+        const x = x0 + second.x, y = y0 + second.y;
+        cave.path2.push(x + y * TS);
+        if (inb(x, y) && get(x, y) === C.ROCK) set(x, y, lava ? C.LAVAD : C.PIT);
+      }
+    }
+  } else {
+    // A plain room: walls around it, floor inside, and in half of the large ones a room in the middle.
+    let feature = null;
+    if (R.bool() && w > 8 && h > 8) {
+      const fw = w - 4 - R.below(4), fh = h - 4 - R.below(4);
+      feature = pickSub(x0 + ((w - fw) >> 1), y0 + ((h - fh) >> 1), fw, fh, main);
+      feature.eD = feature.wD = feature.nD = feature.sD = true; feature.middle = true; feature.kept = true;
+      main.subs.push(feature); subs.push(feature);
+    }
+    for (let x = x0 - 1; x <= x0 + w; x++) { if (!get(x, y0 - 1)) set(x, y0 - 1, C.WALL); if (!get(x, y0 + h)) set(x, y0 + h, C.WALL); }
+    for (let y = y0; y < y0 + h; y++) { if (!get(x0 - 1, y)) set(x0 - 1, y, C.WALL); if (!get(x0 + w, y)) set(x0 + w, y, C.WALL); }
+    for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) set(x, y, C.MAIN);
+    if (feature) { fill(feature); carveDoors(feature); }
+    // 20 tries to fit a subroom against a corner of the main room, and 3 tries for rooms inside each.
+    for (let i = 0; i < SUB_TRIES; i++) {
+      const sub = makeSubIn(main);
+      if (!sub) continue;
+      sub.why = hasRoomFor(main, sub); sub.kept = !sub.why; subs.push(sub);
+      if (!sub.kept) continue;
+      fill(sub); main.subs.push(sub);
+      for (let j = 0; j < SUBSUB_TRIES; j++) {
+        const ss = makeSubIn(sub);
+        if (!ss) continue;
+        ss.why = hasRoomFor(sub, ss); ss.kept = !ss.why; subs.push(ss);
+        if (ss.kept) { fill(ss); carveDoors(ss); sub.subs.push(ss); }
+      }
+      carveDoors(sub);
+    }
+  }
+  const before = t.slice();                 // the room before its hallways, for the step that shows it
+
+  // A hallway for each exit of the chunk: from the middle of the side to a spot beside the main room, in three straight parts.
+  const path = (vertical, a, b) => {
+    const p = [], parts = [0, 0, 0];
+    if (vertical) {
+      const ym = ((b.y - a.y) >> 1) + a.y;
+      for (let y = a.y; y < ym; y++) { p.push({ x: a.x, y }); parts[0]++; }
+      if (b.x > a.x) for (let x = a.x; x <= b.x; x++) { p.push({ x, y: ym }); parts[1]++; } else for (let x = a.x; x >= b.x; x--) { p.push({ x, y: ym }); parts[1]++; }
+      for (let y = ym + 1; y <= b.y; y++) { p.push({ x: b.x, y }); parts[2]++; }
+    } else {
+      const xm = ((b.x - a.x) >> 1) + a.x;
+      for (let x = a.x; x < xm; x++) { p.push({ x, y: a.y }); parts[0]++; }
+      if (b.y > a.y) for (let y = a.y; y <= b.y; y++) { p.push({ x: xm, y }); parts[1]++; } else for (let y = a.y; y >= b.y; y--) { p.push({ x: xm, y }); parts[1]++; }
+      for (let x = xm + 1; x <= b.x; x++) { p.push({ x, y: b.y }); parts[2]++; }
+    }
+    return { p, parts };
+  };
+  const centre = { x: x0 + (w >> 1), y: y0 + (h >> 1) };
+  for (const [flag, side, n, s, e, wst] of [[ex.t, "top", 1, 0, 0, 0], [ex.b, "bottom", 0, 1, 0, 0], [ex.r, "right", 0, 0, 1, 0], [ex.l, "left", 0, 0, 0, 1]]) {
+    if (!flag) continue;
+    const spots = doorSpots(main, n, s, e, wst, false), fallback = !spots.length;
+    if (fallback) spots.push(centre);
+    const spot = spots[R.below(spots.length)];
+    const edge = side === "top" ? { x: MID, y: 0 } : side === "bottom" ? { x: MID, y: TS - 1 } : side === "right" ? { x: TS - 1, y: MID } : { x: 0, y: MID };
+    const from = side === "top" || side === "left" ? edge : spot, to = from === edge ? spot : edge;
+    halls.push({ side, spots, spot, edge, start: from, end: to, fallback, ...path(side === "top" || side === "bottom", from, to) });
+    hallStarts.push(spot);
+  }
+  const carveHall = (x, y) => { if (inb(x, y) && !WALK.has(t[x + y * TS])) set(x, y, C.HALLW); };       // a hallway sets its own floor through whatever is there
+  for (const hall of halls) {
+    for (const q of hall.p) carveHall(q.x, q.y);
+    if (type === 2) for (let i = 0; i < hall.p.length - 1; i++) for (const xx of [-1, 1]) for (const yy of [-1, 1]) {       // cave hallways are widened
+      const x = hall.p[i].x + xx, y = hall.p[i].y + yy;
+      if (inb(x, y) && (SOLID.has(get(x, y)) || get(x, y) === C.LAVAD || get(x, y) === C.PIT) && R.f() > 0.1) set(x, y, C.HALLW);
+    }
+  }
+  // The check: a flood fill from the first hallway must reach every hallway at one of its ends.
+  const reach = new Uint8Array(TS * TS);
+  let ok = halls.length > 0;
+  if (ok) {
+    const stack = [halls[0].start];
+    while (stack.length) {
+      const q = stack.pop();
+      if (!inb(q.x, q.y) || reach[q.x + q.y * TS] || !WALK.has(t[q.x + q.y * TS])) continue;
+      reach[q.x + q.y * TS] = 1;
+      stack.push({ x: q.x + 1, y: q.y }, { x: q.x - 1, y: q.y }, { x: q.x, y: q.y + 1 }, { x: q.x, y: q.y - 1 });
+    }
+    for (const hall of halls) {
+      hall.reached = !!(reach[hall.start.x + hall.start.y * TS] || reach[hall.end.x + hall.end.y * TS]);
+      if (!hall.reached) ok = false;
+    }
+  }
+  return { t, before, marks, main, subs, halls, reach, ok, cave, type };
+}
+
+// ---------------------------------------------------------------------------
+// The whole floor: a layout, then every cell filled, doors at the seams, and the check for an exit marker
+// (DungeonGenerator.MakeDungeon and Level.checkIsValidLevel). A floor that fails the check is generated again.
+// ---------------------------------------------------------------------------
+const cache = new Map();
+function memo(key, make) {
+  if (cache.has(key)) return cache.get(key);
+  if (cache.size > 400) cache.clear();
+  const v = make(); cache.set(key, v); return v;
+}
+function roomTries(key, cell, type) {
+  return memo(key + "|room|" + cell.i + "|" + type + "|" + cell.tile.kind + cell.tile.rot, () => {
+    const list = [];
+    for (let i = 1; i <= ROOM_TRIES; i++) {
+      const room = buildRoom(makeRng(key + "|room" + cell.i + "|" + type + "|" + i), type, cell.tile);
+      list.push(room);
+      if (room.ok) break;
+    }
+    return { list, ok: list[list.length - 1].ok, room: list[list.length - 1] };
+  });
+}
+function genFloor(P) {
+  return memo(["floor", P.seed, P.first ? 1 : 0, P.gen, P.chance].join("|"), () => {
+    const t0 = performance.now(), attempts = [];
+    for (let a = 1; a <= FLOOR_CAP; a++) {
+      const key = P.seed + "|floor" + a, layout = genLayout(makeRng(key), P.first), T = layout.last;
+      const cells = [], tiles = new Uint8Array(N * TS * N * TS), marks = [], doors = [], links = [];
+      for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+        const tile = T.grid[x + y * N];
+        if (!tile) continue;
+        const i = x + y * N, Rc = makeRng(key + "|cell" + i);
+        const cell = { i, x, y, tile, name: cellName(x, y), eligible: LIST_ORDER.includes(tile.kind), roll: Rc.f(), built: null, tries: null, pi: -1 };
+        // A generated room, with the floor's chance, for corners, halls, junctions and dead ends; never for starts or the finish.
+        if (P.gen > 0 && cell.roll < P.chance / 100 && cell.eligible) {
+          cell.tries = roomTries(key, cell, P.gen);
+          if (cell.tries.ok) cell.built = cell.tries.room;
+        }
+        let piece = cell.built;
+        if (!piece) { const pool = POOL[tile.kind]; cell.pi = Rc.below(pool.length); piece = turnPiece(pool[cell.pi], tile.rot); }
+        for (let ty = 0; ty < TS; ty++) for (let tx = 0; tx < TS; tx++) tiles[x * TS + tx + (y * TS + ty) * N * TS] = piece.t[tx + ty * TS];
+        for (const m of piece.marks) marks.push({ k: m.k, x: x * TS + m.x, y: y * TS + m.y, cell });
+        // One door for the chunk: on its left exit, or on its top exit if it has no left one.
+        if (tile.l) doors.push({ side: "l", x, y, cell, flip: Rc.bool(), stray: x === 0 || !T.grid[x - 1 + y * N] });
+        else if (tile.t) doors.push({ side: "t", x, y, cell, flip: Rc.bool(), stray: y === 0 || !T.grid[x + (y - 1) * N] });
+        if (tile.l && x > 0 && T.grid[x - 1 + y * N]) links.push({ side: "l", x, y, door: true });
+        if (tile.t && y > 0 && T.grid[x + (y - 1) * N]) links.push({ side: "t", x, y, door: !tile.l });
+        cells.push(cell);
+      }
+      const xs = marks.filter(m => m.k === "X"), valid = xs.length > 0;
+      const stairs = valid ? makeRng(key + "|stairs").below(xs.length) : -1;
+      attempts.push({ a, key, layout, T, cells, tiles, marks, doors, links, xs, valid, stairs });
+      if (valid) break;
+    }
+    return { attempts, last: attempts[attempts.length - 1], ms: performance.now() - t0 };
+  });
+}
+// Everything one picture needs.
+function model(P) {
+  const F = genFloor(P), A = F.last, T = A.T;
+  const eligible = A.cells.filter(c => c.eligible);
+  const auto = eligible.find(c => c.built) || eligible.find(c => c.tile.kind !== K.END) || eligible[0] || A.cells[0];
+  const pick = clamp(P.cell, 0, eligible.length), zc = pick > 0 ? eligible[pick - 1] : auto;
+  const type = P.step === S.CAVE ? 2 : 1;
+  return { F, A, T, eligible, pick, zc, zoom: roomTries(A.key, zc, type), type, rounds: T.rounds.length, k: clamp(P.round, 0, T.rounds.length) };
+}
+// ==== DRAW ====
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Kinds", "Seven kinds of chunk",
+    "A theme is a folder of settings and seven folders of hand-made pieces: Beginnings, Starts, Corners, Halls, Intersections, TriIntersections and Ends. Every piece is a square of 17 × 17 tiles, and its kind fixes where its exits are: in the middle of one, two, three or four sides. The pieces drawn here are this page's own, because Delver's are not part of the open-source release."],
+  ["Turns", "Quarter turns",
+    "A piece can be turned in quarter turns, and its exits turn with it. So one hand-made corner serves all four corners of a floor, and one dead end can close a corridor from any side. The layout works with the kind and the turn only; which piece fills a cell is decided later."],
+  ["Start", "A start on a random cell",
+    "The floor is a grid of 4 × 4 cells. A Start piece goes on a random cell, turned 0, 1 or 2 quarter turns, so its exit never points down. The first time a run reaches a theme, a Beginning piece is used instead. Nothing checks this first piece: when its exit points off the grid, nothing can follow, and the layout is thrown away at step 6."],
+  ["Rounds", "One piece per round",
+    "Each round scans the grid, column by column, for the first empty cell that an exit opens into. Every kind and turn is tried there: its exits must agree with every neighbour already placed, in both directions, and none may lead off the grid. One of those that fit is drawn, each with the same chance. The layout ends when no cell is open, or when nothing fits the open cell."],
+  ["Limits", "Junctions and dead ends are rationed",
+    "Corners and halls are always on the list. Intersections and T-junctions are on it only while the complexity is below the theme's limit of 4; an intersection adds 2 to the complexity and a T-junction 1. Dead ends are on it only from the fourth round, so a layout can't close as soon as it starts."],
+  ["Retries", "Thrown away and built again",
+    "A layout with 3 pieces or fewer, or with a complexity of 2 or less, is thrown away and built again, as often as it takes. The code doesn't set the complexity back to 0 between the tries, so the junctions of the layouts thrown away count as well: they use up the limit, and they help the next layout over the bar."],
+  ["Finish", "A dead end becomes the finish",
+    "One dead end, drawn at random, is marked as the finish. It takes a piece from the same Ends folder as the other dead ends, but the room generator never builds it, so it is always hand-made. A layout without a dead end has no finish."],
+  ["Fill", "Hand-made or built from scratch",
+    "Now every cell is filled. If the floor names a room generator, each corner, hall, junction and dead end gets a generated room with the floor's chance, 40% unless the data says otherwise; every other cell gets a random hand-made piece of its kind, turned to match. Starts and the finish are always hand-made. The pieces are pasted into one floor of 68 × 68 tiles."],
+  ["Room", "A room built from scratch",
+    "The room generator works inside one chunk, with the exits the layout gave it. A main room of 4 to 12 tiles each way goes near the middle. Then it tries 20 times to fit a smaller room against a corner of the main room: a walled room with doors and windows, a sunken pool, or a solid block that may hide a secret room. A walled room gets 3 tries for rooms of its own."],
+  ["Hallways", "Hallways from the exits",
+    "For each exit of the chunk, a hallway runs from the middle of that side to a spot beside the main room, in three straight parts: half the way, across, then the rest. It cuts through whatever is in its way. So the generated room has exactly the exits that a hand-made piece of its kind would have."],
+  ["Check", "Checked by walking it",
+    "A flood fill starts at the first hallway and spreads over the tiles one can walk on. Every hallway must be reached at one of its ends. A room that fails is built again, up to 10 times; if all 10 fail, the cell gets a hand-made piece after all."],
+  ["Cave", "A cave dug by a random walk",
+    "A cave room is dug by a walker that takes twice as many steps as the room has tiles and never steps the same way twice in a row. Then a few open tiles turn back into rock, alcoves are cut into the walls, and 60% of the caves get a second walk that turns the rock it crosses into lava or a deep pit. Cave hallways are widened as they go."],
+  ["Doors", "Doors at the seams",
+    "Each chunk gets one door: in the middle of its left exit, or of its top exit if it has no left one. So a chunk with exits on both of those sides gets a door only on the left, and most links between chunks have a door, but not all."],
+  ["Exit", "The check for an exit marker",
+    "The finished floor must contain a marker for an exit or for stairs down. Here only the hand-made Ends carry one, so the check fails when the layout has no dead end, and the whole floor is then generated again, as often as it takes. The stairs down go on one of the markers, drawn at random; every other marker gets a good item."],
+];
+const S = { KINDS: 0, TURNS: 1, START: 2, ROUNDS: 3, LIMITS: 4, RETRY: 5, FINISH: 6, FILL: 7, ROOM: 8, HALLS: 9, CHECK: 10, CAVE: 11, DOORS: 12, EXIT: 13 };
+const GENS = ["none", "rooms", "caves"];
+const DEFAULTS = { seed: "delver", step: 1, round: 4, cell: 0, walk: 100, gen: 1, chance: 40, first: false, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#e0dbce", cell: "#a9a391", rock: "#c9c3b4", grid: "rgba(0,0,0,.08)",
+    tile: { 1: "#fdfcf8", 2: "#8fc0ea", 3: "#ffe7b0", 4: "#f3c07c", 5: "#bfe0f5", 6: "#9a6a36", 7: "#8fc0ea", 8: "#f29b5c", 9: "#d9442b", 10: "#3a3d47", 11: "#aaa493", 12: "#7d7767", 13: "#b9d6c9", 14: "#e0b000", 15: "#f7e48f", 16: "#efe6cf" },
+    kind: ["#2f8f4e", "#2f8f4e", "#77818f", "#77818f", "#d9620f", "#c9900a", "#9a6fc0", "#b6328c"],
+    part: ["#2b6cb0", "#d9620f", "#2f8f4e"], start: "#2f8f4e", exit: "#b6328c", item: "#c79a00", secret: "#b08a00", doorBar: "#6b3f12",
+    ok: "#2f8f4e", warn: "#c0392b", accent: "#2b6cb0", on: "#ffffff", built: "#2b6cb0", reach: "rgba(47,143,78,.38)", walk: "#b6328c",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", cell: "#5a606e", rock: "#2b2f39", grid: "rgba(255,255,255,.07)",
+    tile: { 1: "#c9cdd6", 2: "#3f7fb8", 3: "#dbb96c", 4: "#bf8a4a", 5: "#6d9fc6", 6: "#f1c48c", 7: "#3f7fb8", 8: "#e0703a", 9: "#c8322b", 10: "#08090b", 11: "#4c5160", 12: "#666c7c", 13: "#6f9c8a", 14: "#ffd84a", 15: "#a89540", 16: "#a9a08a" },
+    kind: ["#62c487", "#62c487", "#98a1b0", "#98a1b0", "#ff9a4d", "#ffc857", "#c4a1f5", "#f083c8"],
+    part: ["#7db4f5", "#ff9a4d", "#62c487"], start: "#62c487", exit: "#f083c8", item: "#f0c530", secret: "#ffd84a", doorBar: "#ffd9a8",
+    ok: "#62c487", warn: "#f0766c", accent: "#6fa8f0", on: "#0d1117", built: "#6fa8f0", reach: "rgba(98,196,135,.42)", walk: "#f083c8",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function ring(ctx, x, y, r, colour, width) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T_(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+// A text column for the panel beside (or under) the picture.
+function flow(ctx, pal, x, y, w) {
+  const F = {
+    x, y, w,
+    h(text) { F.y += F.y > y ? 8 : 0; T_(ctx, text.toUpperCase(), x, F.y + 7, { size: 10.5, bold: true, color: pal.muted, max: w }); F.y += 19; },
+    p(text, o) { F.y = para(ctx, text, x, F.y, w, { size: 11.5, color: pal.ink, ...(o || {}) }) + 4; },
+    kv(label, value, colour) {
+      const lw = T_(ctx, label, x, F.y + 7, { size: 11.5, color: pal.muted, max: w * 0.6 });
+      T_(ctx, String(value), x + w, F.y + 7, { size: 11.5, bold: true, color: colour || pal.ink, align: "right", max: w - lw - 8 }); F.y += 17;
+    },
+    gap(n) { F.y += n; },
+  };
+  return F;
+}
+
+// One kind and turn as a plain shape: a body with an arm for each exit.
+function glyph(ctx, pal, kind, e, x, y, s, o) {
+  o = o || {};
+  const c = o.colour || pal.kind[kind], a = Math.max(2, Math.round(s * 0.2)), m = Math.round(s * 0.5), b = Math.round(s * 0.46);
+  ctx.save(); ctx.globalAlpha = o.alpha == null ? 1 : o.alpha; ctx.fillStyle = c;
+  if (e.l) ctx.fillRect(x, y + m - a / 2, m, a);
+  if (e.r) ctx.fillRect(x + m, y + m - a / 2, s - m, a);
+  if (e.t) ctx.fillRect(x + m - a / 2, y, a, m);
+  if (e.b) ctx.fillRect(x + m - a / 2, y + m, a, s - m);
+  ctx.beginPath(); ctx.roundRect(x + m - b / 2, y + m - b / 2, b, b, Math.max(1.5, s * 0.07)); ctx.fill();
+  ctx.restore();
+  if (o.text != null) T_(ctx, String(o.text), x + m, y + m + 0.5, { size: o.size || Math.max(9, Math.round(s * 0.2)), bold: true, color: pal.on, align: "center" });
+}
+// A layout: the grid of cells with the pieces placed so far.
+function drawLayout(ctx, pal, g, ox, oy, cs, o) {
+  o = o || {};
+  for (let i = 0; i <= N; i++) {
+    seg(ctx, ox + i * cs + 0.5, oy, ox + i * cs + 0.5, oy + N * cs, pal.cell, 1, [3, 3]);
+    seg(ctx, ox, oy + i * cs + 0.5, ox + N * cs, oy + i * cs + 0.5, pal.cell, 1, [3, 3]);
+  }
+  const pad = Math.max(1, Math.round(cs * 0.06));
+  if (o.scan) for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) T_(ctx, String(x * N + y + 1), ox + x * cs + 5, oy + y * cs + 9, { size: 9.5, color: pal.muted });
+  for (const p of o.open || []) frame(ctx, ox + p.x * cs + 4.5, oy + p.y * cs + 4.5, cs - 8, cs - 8, pal.accent, cs > 60 ? 2 : 1.5, [5, 4]);
+  for (const t of g) if (t) {
+    const text = o.numbers ? (t.round === 0 ? "S" : t.round) : o.letters ? KIND[t.kind].name[0] : null;
+    glyph(ctx, pal, t.kind, t, ox + t.x * cs + pad, oy + t.y * cs + pad, cs - 2 * pad, { text, alpha: o.fade && o.fade(t) ? 0.3 : 1 });
+  }
+  if (o.hot) frame(ctx, ox + o.hot.x * cs + 2, oy + o.hot.y * cs + 2, cs - 3, cs - 3, o.hot.colour, cs > 60 ? 3 : 2);
+  for (const r of o.rings || []) ring(ctx, ox + (r.x + 0.5) * cs, oy + (r.y + 0.5) * cs, cs * 0.4, r.colour, r.width || 2);
+}
+function axes(ctx, pal, ox, oy, cs) {
+  for (let i = 0; i < N; i++) {
+    T_(ctx, "ABCD"[i], ox + (i + 0.5) * cs, oy - 6, { size: 9.5, color: pal.muted, align: "center" });
+    T_(ctx, String(i + 1), ox - 7, oy + (i + 0.5) * cs, { size: 9.5, color: pal.muted, align: "center" });
+  }
+}
+// Tiles: size x size codes, px pixels each.
+function drawTiles(ctx, pal, t, size, ox, oy, px, o) {
+  o = o || {};
+  ctx.fillStyle = pal.rock; ctx.fillRect(ox, oy, size * px, size * px);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const c = t[x + y * size];
+    if (!c || (o.only && !o.only(x, y, c))) continue;
+    ctx.fillStyle = pal.tile[c]; ctx.fillRect(ox + x * px, oy + y * px, px, px);
+    if (px >= 14 && c === C.DOOR) { ctx.fillStyle = pal.tile[C.SUB]; ctx.fillRect(ox + x * px + 3, oy + y * px + 3, px - 6, px - 6); }
+    if (px >= 14 && c === C.WINDOW) { ctx.fillStyle = pal.tile[C.WALL]; ctx.fillRect(ox + x * px, oy + y * px, px, 3); ctx.fillRect(ox + x * px, oy + (y + 1) * px - 3, px, 3); ctx.fillRect(ox + x * px, oy + y * px, 3, px); ctx.fillRect(ox + (x + 1) * px - 3, oy + y * px, 3, px); }
+  }
+  if (px >= 14) { ctx.fillStyle = pal.grid; for (let i = 1; i < size; i++) { ctx.fillRect(ox + i * px, oy, 1, size * px); ctx.fillRect(ox, oy + i * px, size * px, 1); } }
+}
+// Markers: P player start, U stairs up, X exit marker, D stairs down, G a good item, S a secret.
+function mark(ctx, pal, k, x, y, r) {
+  ctx.save();
+  const tri = up => { ctx.beginPath(); ctx.moveTo(x, y + (up ? -r : r)); ctx.lineTo(x + r, y + (up ? r * 0.8 : -r * 0.8)); ctx.lineTo(x - r, y + (up ? r * 0.8 : -r * 0.8)); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+  ctx.lineWidth = 1; ctx.strokeStyle = pal.bg;
+  if (k === "P") { ctx.fillStyle = pal.start; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); }
+  else if (k === "U") { ctx.fillStyle = pal.start; tri(true); }
+  else if (k === "D") { ctx.fillStyle = pal.exit; tri(false); }
+  else if (k === "X") { ctx.fillStyle = pal.exit; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  else if (k === "G") { ctx.fillStyle = pal.item; ctx.fillRect(x - r * 0.8, y - r * 0.8, r * 1.6, r * 1.6); ctx.strokeRect(x - r * 0.8, y - r * 0.8, r * 1.6, r * 1.6); }
+  else { ctx.fillStyle = pal.secret; ctx.beginPath(); ctx.arc(x, y, r * 0.7, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+function drawPiece(ctx, pal, piece, ox, oy, px, o) {
+  drawTiles(ctx, pal, piece.t, TS, ox, oy, px);
+  for (const m of piece.marks) mark(ctx, pal, m.k, ox + (m.x + 0.5) * px, oy + (m.y + 0.5) * px, Math.max(2.5, px * 1.1));
+  if (o && o.exits) for (const [f, dx, dy] of SIDES) if (o.exits[f]) {         // a small arrow outside each exit
+    const cx = ox + (dx === 0 ? TS * px / 2 : dx < 0 ? -4 : TS * px + 4), cy = oy + (dy === 0 ? TS * px / 2 : dy < 0 ? -4 : TS * px + 4), r = 3.5;
+    ctx.fillStyle = pal.accent; ctx.beginPath();
+    ctx.moveTo(cx + dx * r, cy + dy * r); ctx.lineTo(cx - dx * r + dy * r, cy - dy * r + dx * r); ctx.lineTo(cx - dx * r - dy * r, cy - dy * r - dx * r); ctx.closePath(); ctx.fill();
+  }
+}
+// The whole floor of 68 x 68 tiles, with its markers.
+function drawFloor(ctx, pal, A, ox, oy, px, o) {
+  o = o || {};
+  drawTiles(ctx, pal, A.tiles, N * TS, ox, oy, px);
+  const cs = TS * px;
+  for (let i = 0; i <= N; i++) {
+    seg(ctx, ox + i * cs + 0.5, oy, ox + i * cs + 0.5, oy + N * cs, pal.cell, 1, [2, 4]);
+    seg(ctx, ox, oy + i * cs + 0.5, ox + N * cs, oy + i * cs + 0.5, pal.cell, 1, [2, 4]);
+  }
+  if (o.marks !== false) for (const m of A.marks) {
+    let k = m.k;
+    if (o.stairs && k === "X") k = A.xs[A.stairs] === m ? "D" : "G";
+    mark(ctx, pal, k, ox + (m.x + 0.5) * px, oy + (m.y + 0.5) * px, Math.max(2.2, px * (o.big && m.k === "X" ? 1.6 : 1.1)));
+  }
+  if (o.doors) for (const d of A.doors) {
+    ctx.fillStyle = pal.doorBar;
+    if (d.side === "l") ctx.fillRect(ox + d.x * cs - 1.5, oy + (d.y * TS + MID) * px - px * 0.7, 4, px * 2.4);
+    else ctx.fillRect(ox + (d.x * TS + MID) * px - px * 0.7, oy + d.y * cs - 1.5, px * 2.4, 4);
+  }
+}
+
+const SIDE_WORD = { l: "left", t: "top", r: "right", b: "bottom" };
+const listWords = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const exitsText = e => { const n = exitNames(e); return n.length === 4 ? "all four sides" : listWords(n); };
+const turnText = r => (r === 0 ? "not turned" : r === 1 ? "one quarter turn" : r === 2 ? "two quarter turns" : "three quarter turns");
+const kindWord = k => ["a beginning", "a start", "a corner", "a hall", "an intersection", "a T-junction", "a dead end", "the finish"][k];
+const WHY = { neighbour: "N", edge: "E", limit: "L", early: "L" };
+const subWord = s => (s.kind === "walled" ? "walled room" : s.kind === "pool" ? (s.lava ? "lava pool" : "pool") : s.secret ? "block with a secret" : "solid block");
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, s = P.step, D = model(P), { A, T, zc } = D;
+  const width = narrow ? 372 : 700, px = narrow ? 5 : 6, mapS = N * TS * px, mx = 16, my = 32, cs = TS * px;
+  const panelX = narrow ? 10 : mx + mapS + 16, panelW = narrow ? width - 20 : width - panelX - 10;
+  const zp = Math.floor(mapS / TS), zo = Math.floor((mapS - zp * TS) / 2);
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const built = A.cells.filter(c => c.built).length;
+    const status = ["7 kinds, " + Object.keys(PIECE_SRC).slice(0, 7).reduce((n, k) => n + PIECE_SRC[k].length, 0) + " pieces of this page", "4 turns", "layout try " + T.n, "round " + D.k + " of " + D.rounds,
+      "complexity " + T.c1 + " of at most " + MAXC, plural(A.layout.tries.length, "try", "tries"), plural(T.ends.length, "dead end"), built + " built, " + (A.cells.length - built) + " hand-made",
+      "cell " + zc.name, "cell " + zc.name, "cell " + zc.name, "cell " + zc.name, plural(A.doors.length, "door"), plural(A.xs.length, "exit marker")][s];
+    T_(ctx, (narrow ? "" : "A floor from chunks · ") + "seed “" + P.seed + "”", 10, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.6 });
+    T_(ctx, status, width - 10, 13, { size: 12, color: pal.muted, align: "right", max: width * 0.36 });
+    const F = flow(ctx, pal, panelX, narrow ? my + mapS + 14 : my, panelW);
+    const zoomTiles = (tiles, only) => {
+      drawTiles(ctx, pal, tiles, TS, mx + zo, my + zo, zp, { only });
+      frame(ctx, mx + zo - 0.5, my + zo - 0.5, zp * TS + 1, zp * TS + 1, pal.cell, 1);
+      for (const [f, dx, dy] of SIDES) if (zc.tile[f]) {                       // the chunk's exits
+        const cx = mx + zo + (dx === 0 ? MID + 0.5 : dx < 0 ? 0 : TS) * zp, cy = my + zo + (dy === 0 ? MID + 0.5 : dy < 0 ? 0 : TS) * zp, r = 6;
+        ctx.fillStyle = pal.accent; ctx.beginPath();
+        ctx.moveTo(cx + dx * r, cy + dy * r); ctx.lineTo(cx - dx * r + dy * r, cy - dy * r + dx * r); ctx.lineTo(cx - dx * r - dy * r, cy - dy * r - dx * r); ctx.closePath(); ctx.fill();
+      }
+    };
+    const zx = x => mx + zo + x * zp, zy = y => my + zo + y * zp;
+    const box = (r, colour, w, dash) => frame(ctx, zx(r.x) + 0.5, zy(r.y) + 0.5, r.w * zp - 1, r.h * zp - 1, colour, w, dash);
+    const onFloor = () => {
+      const want = s === S.CAVE ? 2 : 1;
+      if (!zc.eligible) return;
+      if (P.gen === 0) F.p("This floor names no room generator, so on it " + zc.name + " holds a hand-made piece.", { color: pal.muted });
+      else if (P.gen !== want) F.p("This floor is set to build " + GENS[P.gen] + ", so on it " + zc.name + " looks different.", { color: pal.muted });
+      else if (zc.built) F.p("On this floor, " + zc.name + " rolled " + zc.roll.toFixed(2) + ", under the chance of " + (P.chance / 100).toFixed(2) + ": this is the room it holds.", { color: pal.muted });
+      else F.p("On this floor, " + zc.name + " rolled " + zc.roll.toFixed(2) + ", not under the chance of " + (P.chance / 100).toFixed(2) + ": it holds a hand-made piece instead.", { color: pal.muted });
+    };
+
+    if (s === S.KINDS) {
+      const order = [K.BEGIN, K.START, K.END, K.FINISH, K.CORNER, K.HALL, K.TEE, K.CROSS], pp = narrow ? 4 : 5, slot = mapS / 4, pick = hashString(P.seed + "|kinds");
+      order.forEach((k, i) => {
+        const x = mx + (i % 4) * slot + Math.round((slot - TS * pp) / 2), y = my + 12 + Math.floor(i / 4) * (TS * pp + 62);
+        const pool = POOL[k], piece = pool[(pick >>> (i * 2)) % pool.length];
+        drawPiece(ctx, pal, piece, x, y, pp, { exits: exitsOf(k, 0) });
+        if (k === K.FINISH) ring(ctx, x + (piece.marks[0].x + 0.5) * pp, y + (piece.marks[0].y + 0.5) * pp, pp * 2.6, pal.exit, 2);
+        T_(ctx, KIND[k].name, x + TS * pp / 2, y + TS * pp + 16, { size: 12, bold: true, color: pal.ink, align: "center" });
+        const e = exitNames(exitsOf(k, 0));
+        T_(ctx, k === K.FINISH ? "an End, chosen later" : e.length === 4 ? "all four sides" : e.length === 3 ? e.join(", ") : (e.length === 1 ? "exit: " : "exits: ") + e.join(", "), x + TS * pp / 2, y + TS * pp + 31, { size: narrow ? 9 : 10, color: pal.muted, align: "center", max: slot - 2 });
+      });
+      para(ctx, "These pieces are this page's own drawings: Delver's are not in the open-source release. Each is drawn before any turn, 17 × 17 tiles, with its exits in the middle of the sides." + (P.inside ? " An exit is one tile wide: tile 8 of its side, counting from 0 to 16." : ""), mx, my + 2 * (TS * pp + 62) + 14, mapS, { size: 11.5, color: pal.muted });
+      F.h("A theme folder");
+      for (const k of [K.BEGIN, K.START, K.CORNER, K.HALL, K.CROSS, K.TEE, K.END]) {
+        glyph(ctx, pal, k, exitsOf(k, 0), panelX, F.y - 1, 16);
+        T_(ctx, KIND[k].folder, panelX + 24, F.y + 7, { size: 11.5, color: pal.ink });
+        T_(ctx, plural(POOL[k].length, "piece") + " here", panelX + panelW, F.y + 7, { size: 11.5, color: pal.muted, align: "right" }); F.y += 19;
+      }
+      F.h("Its settings");
+      F.kv("Chunk", "17 × 17 tiles"); F.kv("Grid", "4 × 4 chunks"); F.kv("Complexity limit", MAXC);
+      F.p("These are the numbers the code falls back on when a theme sets none.", { color: pal.muted });
+      if (P.inside) {
+        F.h("Every piece of this page");
+        let i = 0; const per = Math.floor((panelW + 6) / 40);
+        for (const k of [K.BEGIN, K.START, K.CORNER, K.HALL, K.CROSS, K.TEE, K.END]) for (const piece of POOL[k]) { drawPiece(ctx, pal, piece, panelX + (i % per) * 40, F.y + Math.floor(i / per) * 40, 2); i++; }
+        F.y += Math.ceil(i / per) * 40;
+      }
+    } else if (s === S.TURNS) {
+      const rows = [K.START, K.END, K.CORNER, K.HALL, K.TEE, K.CROSS], pp = narrow ? 2 : 3, lab = narrow ? 62 : 78, colW = (mapS - lab) / 4, rowH = (mapS - 18) / rows.length, pick = hashString(P.seed + "|kinds");
+      for (let r = 0; r < 4; r++) T_(ctx, r === 0 ? "not turned" : r + (r === 1 ? " turn" : " turns"), mx + lab + (r + 0.5) * colW, my + 8, { size: 10.5, bold: true, color: pal.muted, align: "center" });
+      rows.forEach((k, j) => {
+        const y = my + 20 + j * rowH, pool = POOL[k], base = pool[(pick >>> (j * 2 + 3)) % pool.length];
+        T_(ctx, k === K.START ? "Start," : narrow && k === K.CROSS ? "Intersect." : KIND[k].name, mx, y + TS * pp / 2 - (k === K.START ? 7 : 0), { size: 11.5, bold: true, color: pal.ink, max: lab - 4 });
+        if (k === K.START) T_(ctx, "Beginning", mx, y + TS * pp / 2 + 8, { size: 11.5, bold: true, color: pal.ink, max: lab - 4 });
+        const seen = [];
+        for (let r = 0; r < 4; r++) {
+          const x = Math.round(mx + lab + (r + 0.5) * colW - TS * pp / 2), e = exitsOf(k, r), key = "ltrb".split("").map(f => (e[f] ? 1 : 0)).join(""), never = k === K.START && r === 3;
+          ctx.save(); if (never) ctx.globalAlpha = 0.3;
+          drawPiece(ctx, pal, turnPiece(base, r), x, y, pp, { exits: e });
+          ctx.restore();
+          if (never) { seg(ctx, x, y, x + TS * pp, y + TS * pp, pal.warn, 2); T_(ctx, "never", x + TS * pp / 2, y + TS * pp / 2 - 6, { size: 10, bold: true, color: pal.warn, align: "center" }); T_(ctx, "drawn", x + TS * pp / 2, y + TS * pp / 2 + 7, { size: 10, bold: true, color: pal.warn, align: "center" }); }
+          else if (P.inside) {
+            // beside the piece, between its right arrow and the next piece's left one
+            const same = seen.indexOf(key), lx = x + TS * pp + 8 + (colW - TS * pp - 16) / 2, letters = "LTRB".split("").filter((c, i) => e["ltrb"[i]]);
+            if (same >= 0) T_(ctx, "=" + same, lx, y + TS * pp / 2, { size: 10, bold: true, color: pal.warn, align: "center" });
+            else letters.forEach((c, i) => T_(ctx, c, lx, y + TS * pp / 2 + (i - (letters.length - 1) / 2) * 10, { size: 9.5, mono: true, color: pal.muted, align: "center" }));
+          }
+          seen.push(key);
+        }
+      });
+      F.h("Exits after a turn");
+      F.p("One quarter turn moves the left exit to the top, the top one to the right, the right one to the bottom and the bottom one to the left.");
+      F.h("Different sets of exits");
+      F.kv("Start, Beginning", "3 of 4 used"); F.kv("End, Corner, T-junction", "4"); F.kv("Hall", "2"); F.kv("Intersection", "1");
+      F.p("The generator lists all four turns of each kind. So where a hall fits, it is on the list twice, and an intersection four times: turns that look the same still count.");
+      if (P.inside) F.p("The letters beside a piece are its sides with an exit: left, top, right, bottom. “=0” marks a turn whose exits are those of the piece not turned, “=1” those of one turn.", { color: pal.muted });
+    } else if (s === S.START || s === S.ROUNDS || s === S.LIMITS || s === S.FINISH) {
+      axes(ctx, pal, mx, my, cs);
+      const k = s === S.START ? 0 : s === S.ROUNDS ? D.k : 99, L = layoutAfter(T, k), rec = s === S.ROUNDS && D.k > 0 ? T.rounds[D.k - 1] : null;
+      const next = s === S.ROUNDS && D.k < D.rounds ? T.rounds[D.k] : null;
+      const opts = { open: L.open, numbers: s === S.LIMITS || (P.inside && s !== S.START), scan: P.inside && s === S.ROUNDS };
+      if (rec) opts.hot = { x: rec.x, y: rec.y, colour: rec.tile ? pal.accent : pal.warn };
+      if (s === S.START) opts.hot = { x: T.start.x, y: T.start.y, colour: pal.accent };
+      if (s === S.FINISH) { opts.rings = T.ends.map(t => ({ x: t.x, y: t.y, colour: t === T.finish ? pal.exit : pal.muted, width: t === T.finish ? 4 : 2 })); opts.fade = t => t.kind !== K.END && t.kind !== K.FINISH; }
+      const g = L.g.map(t => (t && t.kind === K.FINISH && s !== S.FINISH ? { ...t, kind: K.END } : t));     // the finish isn't chosen yet
+      drawLayout(ctx, pal, g, mx, my, cs, opts);
+      if (s === S.START) {
+        const st = T.start;
+        F.h("The first piece");
+        F.kv("Kind", KIND[st.kind].name); F.kv("Cell", cellName(st.x, st.y)); F.kv("Turn", turnText(st.rot)); F.kv("Exit", exitsText(st));
+        F.kv("Opens", L.open.length ? "cell " + cellName(L.open[0].x, L.open[0].y) : "nothing");
+        F.p("The dashed frame is the cell that the start's exit opens into: the next piece goes there.");
+        if (T.n > 1) F.p("This is the start of try " + T.n + ", the layout that was kept (step 6).", { color: pal.muted });
+        if (P.inside) {
+          F.h("The start of every try");
+          for (const t of A.layout.tries.slice(-9)) F.kv("Try " + t.n + ": " + cellName(t.start.x, t.start.y) + ", exit " + exitsText(t.start), t.lost ? "off the grid" : "fine", t.lost ? pal.warn : pal.ok);
+        }
+      } else if (s === S.ROUNDS) {
+        F.h("Round " + D.k + " of " + D.rounds);
+        if (!rec) F.p("Before the first round, only the start is placed." + (next ? " Round 1 will fill " + cellName(next.x, next.y) + ", the first open cell." : " Its exit opens no cell, so no round follows."));
+        else {
+          F.kv("Cell", cellName(rec.x, rec.y) + ", the first open one");
+          F.kv("On the list", "corners, halls" + (rec.junctions ? ", junctions" : "") + (rec.ends ? ", ends" : ""));
+          F.kv("Fit", rec.cands.length + " of 20 kinds and turns");
+          const gs = 26, per = Math.floor((panelW + 6) / (gs + 6));
+          rec.cands.forEach((c, i) => {
+            const x = panelX + (i % per) * (gs + 6), y = F.y + 3 + Math.floor(i / per) * (gs + 8);
+            glyph(ctx, pal, c.kind, exitsOf(c.kind, c.rot), x, y, gs);
+            if (i === rec.pick) frame(ctx, x - 2.5, y - 2.5, gs + 5, gs + 5, pal.accent, 2);
+          });
+          F.y += Math.ceil(Math.max(1, rec.cands.length) / per) * (gs + 8) + 4;
+          if (rec.tile) F.p("Drawn: " + kindWord(rec.tile.kind) + ", " + turnText(rec.tile.rot) + (rec.cands.length === 1 ? ", the only one that fits." : ", one of " + rec.cands.length + " with the same chance."));
+          else F.p("Nothing fits, so the layout stops here and " + cellName(rec.x, rec.y) + " stays empty.", { color: pal.warn });
+          if (P.inside) {
+            F.h("All 20, and why not");
+            const g2 = 22, colW = Math.min(46, (panelW - 70) / 4);
+            LIST_ORDER.forEach((kind, j) => {
+              T_(ctx, KIND[kind].name, panelX, F.y + g2 / 2, { size: 10.5, color: pal.muted, max: 66 });
+              for (let r = 0; r < 4; r++) {
+                const a = rec.all[j * 4 + r], x = panelX + 72 + r * colW;
+                glyph(ctx, pal, kind, exitsOf(kind, r), x, F.y, g2, { alpha: a.why ? 0.28 : 1 });
+                if (a.why) T_(ctx, WHY[a.why], x + g2 + 3, F.y + g2 / 2, { size: 10, bold: true, color: pal.warn });
+              }
+              F.y += g2 + 5;
+            });
+            F.p("N: an exit disagrees with a neighbour. E: an exit leads off the grid. L: not on the list this round.", { color: pal.muted, size: 10.5 });
+          }
+        }
+      } else if (s === S.LIMITS) {
+        F.p("Limit " + MAXC + ". An intersection adds 2, a T-junction 1." + (T.c0 > 0 ? " This try began at " + T.c0 + ", left by the tries before it (step 6)." : ""));
+        const cols = narrow ? [0, 44, 86, 150, 214, 262] : [0, 30, 60, 104, 144, 178], hd = ["round", "cell", "complexity", "junctions", "ends", "drew"];
+        if (!narrow) { hd[0] = "rnd"; hd[2] = "cplx"; hd[3] = "junc."; }
+        hd.forEach((h, i) => T_(ctx, h, panelX + cols[i], F.y + 7, { size: 10, bold: true, color: pal.muted }));
+        F.y += 16;
+        for (const r of T.rounds) {
+          const y = F.y + 7, yes = (b, x) => T_(ctx, b ? "yes" : "no", panelX + x, y, { size: 11, color: b ? pal.ok : pal.warn });
+          T_(ctx, String(r.round), panelX + cols[0], y, { size: 11, color: pal.ink });
+          T_(ctx, cellName(r.x, r.y), panelX + cols[1], y, { size: 11, color: pal.ink });
+          T_(ctx, r.c0 + (r.tile && r.c1 !== r.c0 ? " → " + r.c1 : ""), panelX + cols[2], y, { size: 11, color: pal.ink });
+          yes(r.junctions, cols[3]); yes(r.ends, cols[4]);
+          T_(ctx, r.tile ? KIND[r.tile.kind === K.FINISH ? K.END : r.tile.kind].name.replace("Intersection", "Intersect.") : "nothing fits", panelX + cols[5], y, { size: 11, bold: !!r.tile && (r.tile.kind === K.CROSS || r.tile.kind === K.TEE), color: r.tile ? pal.kind[r.tile.kind === K.FINISH ? K.END : r.tile.kind] : pal.warn, max: panelW - cols[5] });
+          F.y += 15;
+        }
+        F.gap(4);
+        if (P.inside) F.p("“Ends” turns to yes in round 4: the code asks for a round number above 2, counting from 0.", { color: pal.muted, size: 10.5 });
+      } else {
+        F.h("Dead ends");
+        F.kv("In this layout", T.ends.length);
+        if (T.finish) { F.kv("Drawn", "number " + (T.finishPick + 1) + ", cell " + cellName(T.finish.x, T.finish.y)); F.p("The thick ring is the finish; thin rings are the other dead ends. All of them take a piece from the Ends folder."); }
+        else F.p("No dead end, so no finish: this floor will fail the check of step 14.", { color: pal.warn });
+        if (P.inside) {
+          F.h("In scan order");
+          T.ends.forEach((t, i) => F.kv((i + 1) + ". " + cellName(t.x, t.y) + ", placed in round " + t.round, t === T.finish ? "finish" : "dead end", t === T.finish ? pal.exit : pal.muted));
+          const lost = A.a - 1;
+          if (lost) F.p(plural(lost, "floor") + " before this one had no dead end at all and " + (lost === 1 ? "was" : "were") + " thrown away at step 14.", { color: pal.muted });
+        }
+      }
+    } else if (s === S.RETRY) {
+      const all = A.layout.tries, per = all.length <= 1 ? 1 : all.length <= 4 ? 2 : all.length <= 9 ? 3 : 4, shown = all.slice(-per * per), slot = mapS / per, mc = Math.floor((slot - 18) / N), top = Math.round((per - Math.ceil(shown.length / per)) * slot / 2);
+      shown.forEach((t, i) => {
+        const x = mx + (i % per) * slot + Math.round((slot - mc * N) / 2), y = my + top + Math.floor(i / per) * slot + 2;
+        drawLayout(ctx, pal, t.grid, x, y, mc, {});
+        if (t.ok) frame(ctx, x - 3.5, y - 3.5, mc * N + 7, mc * N + 7, pal.ok, 2);
+        const why = t.ok ? "kept" : t.count <= 3 ? plural(t.count, "piece") : "complexity " + t.c1;
+        T_(ctx, "try " + t.n + ": " + why, x + mc * N / 2, y + mc * N + (per === 4 ? 7 : 9), { size: per === 4 ? 9.5 : 11, bold: t.ok, color: t.ok ? pal.ok : pal.warn, align: "center", max: slot - 4 });
+      });
+      F.h("Kept only with");
+      F.p("more than 3 pieces, and a complexity above 2.");
+      const few = all.filter(t => !t.ok && t.count <= 3).length, low = all.filter(t => !t.ok && t.count > 3).length;
+      F.kv("Layouts tried", all.length); F.kv("Too few pieces", few, few ? pal.warn : pal.ink); F.kv("Complexity too low", low, low ? pal.warn : pal.ink);
+      F.kv("Start exit off the grid", all.filter(t => t.lost).length);
+      if (all.length > shown.length) F.p("The picture shows the last " + shown.length + " tries.", { color: pal.muted });
+      if (P.inside) {
+        F.h("Every try");
+        const cols = [0, 40, 96], hd = ["try", "pieces", "complexity, before → after"];
+        hd.forEach((h, i) => T_(ctx, h, panelX + cols[i], F.y + 7, { size: 10, bold: true, color: pal.muted }));
+        F.y += 16;
+        for (const t of all.slice(-12)) {
+          const y = F.y + 7;
+          T_(ctx, String(t.n), panelX + cols[0], y, { size: 11, color: pal.ink });
+          T_(ctx, String(t.count), panelX + cols[1], y, { size: 11, color: t.count > 3 ? pal.ink : pal.warn });
+          T_(ctx, t.c0 + " → " + t.c1, panelX + cols[2], y, { size: 11, color: t.c1 > 2 ? pal.ink : pal.warn });
+          T_(ctx, t.ok ? "kept" : "thrown away", panelX + panelW, y, { size: 11, bold: t.ok, color: t.ok ? pal.ok : pal.muted, align: "right" });
+          F.y += 15;
+        }
+        F.gap(4);
+        F.p("The complexity runs on from try to try: the code sets it to 0 once, before the first.", { color: pal.muted, size: 10.5 });
+      }
+    } else if (s === S.FILL || s === S.DOORS || s === S.EXIT) {
+      axes(ctx, pal, mx, my, cs);
+      drawFloor(ctx, pal, A, mx, my, px, { doors: s >= S.DOORS, stairs: s === S.EXIT, big: s === S.EXIT });
+      if (s === S.FILL) {
+        for (const c of A.cells) {
+          const x = mx + c.x * cs, y = my + c.y * cs;
+          if (c.built) frame(ctx, x + 2.5, y + 2.5, cs - 4, cs - 4, pal.built, 2);
+          const failed = c.tries && !c.tries.ok;
+          if (c.built || failed || P.inside) pill(ctx, (P.inside ? c.roll.toFixed(2) + " " : "") + (c.built ? "built" : failed ? "10 tries failed" : c.eligible ? "hand-made" : "always hand-made"), x + 6, y + 13, c.built ? pal.built : pal.bg, c.built ? pal.on : pal.ink, "left", narrow ? 8.5 : 9.5);
+        }
+        const built = A.cells.filter(c => c.built).length, may = A.cells.filter(c => c.eligible).length;
+        F.h("The floor's room generator");
+        F.kv("Type", P.gen === 0 ? "none named" : GENS[P.gen]); F.kv("Chance for a cell", P.gen === 0 ? "none" : P.chance + "%");
+        F.h("The cells");
+        F.kv("Pieces in the layout", A.cells.length); F.kv("May be built from scratch", may); F.kv("Built", built, pal.built); F.kv("Hand-made", A.cells.length - built);
+        F.p("A framed chunk was built by the room generator, with the exits its cell asked for. The others hold this page's hand-made pieces.");
+        if (P.inside) F.p("Each label starts with the cell's roll, a number from 0 to 1: a cell is built when its roll is under the chance. Starts and the finish roll too, but the result is not used.", { color: pal.muted });
+      } else if (s === S.DOORS) {
+        for (const l of A.links) if (!l.door) ring(ctx, mx + (l.x * TS + MID + 0.5) * px, my + l.y * cs, px * 2.4, pal.warn, 2);
+        if (P.inside) for (const c of A.cells) pill(ctx, c.tile.l ? "left" : c.tile.t ? "top" : "no door", mx + c.x * cs + 6, my + c.y * cs + 13, pal.bg, pal.ink, "left", narrow ? 8.5 : 9.5);
+        const withDoor = A.links.filter(l => l.door).length, stray = A.doors.filter(d => d.stray).length;
+        F.h("One door for each chunk");
+        F.kv("Chunks", A.cells.length); F.kv("Doors", A.doors.length); F.kv("Chunks with no door", A.cells.length - A.doors.length);
+        F.h("Links between chunks");
+        F.kv("Links", A.links.length); F.kv("With a door", withDoor, pal.ok); F.kv("Without", A.links.length - withDoor, A.links.length - withDoor ? pal.warn : pal.ink);
+        if (stray) F.kv("Doors that open onto rock", stray, pal.warn);
+        F.p("A ring marks a link without a door: the chunk below it also has a left exit, and its one door went there.");
+        if (P.inside) F.p("The label says which exit took the chunk's door. Each door also faces one way or the other at random, which this picture doesn't show.", { color: pal.muted });
+      } else {
+        for (const m of A.xs) ring(ctx, mx + (m.x + 0.5) * px, my + (m.y + 0.5) * px, px * 3, pal.exit, 2);
+        F.h("Floors generated: " + F0.attempts.length);
+        for (const a of F0.attempts.slice(-8)) F.kv("Floor " + a.a + ": " + (a.valid ? plural(a.xs.length, "exit marker") : "no dead end, no marker"), a.valid ? "kept" : "again", a.valid ? pal.ok : pal.warn);
+        F.h("On the markers");
+        const st = A.xs[A.stairs];
+        F.kv("Stairs down", "cell " + st.cell.name, pal.exit); F.kv("Good items", A.xs.length - 1, pal.item);
+        F.p("The finish is always hand-made, so a layout with a dead end always has a marker. " + (P.gen > 0 ? "A dead end that the room generator built has none." : "With no room generator, every dead end has one."));
+        if (P.inside) F.p("The stairs took marker " + (A.stairs + 1) + " of " + A.xs.length + ", drawn with the same chance for each. The check is skipped on the last floor of a run, which needs no way down.", { color: pal.muted });
+      }
+    } else {
+      // One chunk, enlarged: a room built from scratch.
+      const room = D.zoom.room, cave = room.cave, e = zc.tile, kindName = KIND[e.kind].name.toLowerCase();
+      if (s === S.ROOM) {
+        zoomTiles(room.before);
+        box(room.main, pal.ink, 2);
+        for (const sub of room.subs) if (sub.kept) box(sub, sub.kind === "pool" ? pal.accent : sub.kind === "block" ? pal.muted : pal.warn, 2);
+          else if (P.inside) box(sub, pal.muted, 1, [3, 3]);
+        for (const m of room.marks) mark(ctx, pal, "S", zx(m.x + 0.5), zy(m.y + 0.5), 6);
+        const kept = room.subs.filter(x => x.kept);
+        F.h("Cell " + zc.name + ": " + kindName);
+        F.kv("Exits", exitsText(e)); F.kv("Main room", room.main.w + " × " + room.main.h + " tiles"); F.kv("Smaller rooms tried", room.subs.filter(x => !x.middle).length); F.kv("Kept", kept.length);
+        for (const sub of kept.slice(0, 5)) F.kv((sub.level > 1 ? "  inside it: " : sub.middle ? "middle: " : "") + subWord(sub) + ", " + sub.w + " × " + sub.h, sub.kind === "walled" ? plural(sub.doors, "door") + (sub.windows ? ", " + plural(sub.windows, "window") : "") : sub.deep ? "too deep to cross" : "");
+        F.p("The arrows are the chunk's exits; the hallways of the next step start there. Heights are left out here.", { color: pal.muted });
+        if (P.inside) {
+          const big = room.subs.filter(x => x.why === "too big").length, close = room.subs.filter(x => x.why === "too close").length;
+          F.h("Tries that failed");
+          F.kv("Too big for its parent", big); F.kv("Too close to another", close);
+          F.p("Dashed frames are the rooms that didn't fit. A room as wide or as tall as its parent is too big. The code's test for “too close” is strict, so few rooms fit.", { color: pal.muted, size: 10.5 });
+        }
+        onFloor();
+      } else if (s === S.HALLS || s === S.CHECK) {
+        zoomTiles(room.t);
+        if (s === S.CHECK) {
+          ctx.fillStyle = pal.reach;
+          for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) if (room.reach[x + y * TS]) ctx.fillRect(zx(x), zy(y), zp, zp);
+        }
+        box(room.main, pal.ink, 1.5);
+        for (const hall of room.halls) {
+          if (s === S.HALLS) {
+            let i = 0;
+            hall.parts.forEach((n, part) => {
+              ctx.save(); ctx.strokeStyle = pal.part[part]; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
+              for (let j = Math.max(0, i - 1); j < i + n; j++) { const q = hall.p[j]; if (j === Math.max(0, i - 1)) ctx.moveTo(zx(q.x + 0.5), zy(q.y + 0.5)); else ctx.lineTo(zx(q.x + 0.5), zy(q.y + 0.5)); }
+              if (n === 1 && i === 0) ctx.lineTo(zx(hall.p[0].x + 0.5) + 0.01, zy(hall.p[0].y + 0.5));
+              ctx.stroke(); ctx.restore(); i += n;
+            });
+            if (P.inside) for (const q of hall.spots) { ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.arc(zx(q.x + 0.5), zy(q.y + 0.5), 2.5, 0, 7); ctx.fill(); }
+            ring(ctx, zx(hall.spot.x + 0.5), zy(hall.spot.y + 0.5), zp * 0.42, pal.ink, 2);
+          } else {
+            const q = hall.edge;
+            ring(ctx, zx(q.x + 0.5), zy(q.y + 0.5), zp * 0.42, hall.reached ? pal.ok : pal.warn, 3);
+            if (hall === room.halls[0]) { ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.arc(zx(hall.start.x + 0.5), zy(hall.start.y + 0.5), 4, 0, 7); ctx.fill(); }
+          }
+        }
+        for (const m of room.marks) mark(ctx, pal, "S", zx(m.x + 0.5), zy(m.y + 0.5), 6);
+        F.h("Cell " + zc.name + ": " + kindName);
+        if (s === S.HALLS) {
+          F.kv("Exits", exitsText(e));
+          for (const hall of room.halls) F.kv("From the " + hall.side, hall.parts.join(" + ") + " tiles");
+          const y = F.y + 8; let x = panelX;
+          ["half the way", "across", "the rest"].forEach((w, i) => { seg(ctx, x, y, x + 16, y, pal.part[i], 4); x += 21; x += T_(ctx, w, x, y, { size: 11, color: pal.ink }) + 12; });
+          F.y += 22;
+          F.p("A ring marks the spot where a hallway meets the main room. A hallway on the top or left runs from the edge to its spot, one on the bottom or right from its spot to the edge.");
+          if (P.inside) F.p("The dots are every spot a hallway could have ended on: the open tiles of the main room's nearest row or column, seen from that side. One is drawn.", { color: pal.muted });
+        } else {
+          const list = D.zoom.list;
+          F.kv("Tries", list.length + " of at most " + ROOM_TRIES);
+          list.slice(-4).forEach((r, i0) => { const i = i0 + Math.max(0, list.length - 4), cut = r.halls.filter(h => !h.reached).map(h => h.side); F.kv("Try " + (i + 1), r.ok ? "every hallway reached" : "the " + listWords(cut) + " one cut off", r.ok ? pal.ok : pal.warn); });
+          F.kv("Tiles reached", room.reach.reduce((n, v) => n + v, 0));
+          F.p(D.zoom.ok ? "The dot is where the fill starts. The tint shows what it reached, and a ring is green where a hallway was reached." : "All 10 tries failed, so this cell gets a hand-made piece.", D.zoom.ok ? {} : { color: pal.warn });
+          const failed = list.filter(r => !r.ok && r !== room).slice(-3);
+          if (failed.length) {
+            F.h("The tries that failed");
+            failed.forEach((r, i) => { drawTiles(ctx, pal, r.t, TS, panelX + (i % 3) * 78, F.y + Math.floor(i / 3) * 78, 4); for (const h of r.halls) if (!h.reached) ring(ctx, panelX + (i % 3) * 78 + (h.edge.x + 0.5) * 4, F.y + Math.floor(i / 3) * 78 + (h.edge.y + 0.5) * 4, 6, pal.warn, 2); });
+            F.y += Math.ceil(failed.length / 3) * 78;
+          }
+          if (P.inside) F.p("Without heights, few rooms fail here: a walled room without a door, a lava pool too deep to climb out of. In the game a step of more than 0.4 or low headroom also stops the fill.", { color: pal.muted, size: 10.5 });
+        }
+        onFloor();
+      } else {
+        const k = Math.round(P.walk / 100 * cave.steps), done = P.walk >= 100;
+        if (done) zoomTiles(room.t); else zoomTiles(cave.dug, (x, y) => cave.order[x + y * TS] >= 0 && cave.order[x + y * TS] < k);
+        box({ x: room.main.x, y: room.main.y, w: room.main.w + 1, h: room.main.h + 1 }, pal.cell, 1, [4, 3]);
+        const walkLine = (path, n, colour) => {
+          ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.75; ctx.beginPath();
+          for (let i = 0; i < n; i++) { const q = path[i], x = zx(q % TS + 0.5), y = zy(Math.floor(q / TS) + 0.5); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+          ctx.stroke(); ctx.restore();
+        };
+        if (P.inside) { walkLine(cave.path, k, pal.walk); if (done && cave.path2.length) walkLine(cave.path2, cave.path2.length, pal.warn); }
+        if (!done && k > 0) { const q = cave.path[k - 1]; ring(ctx, zx(q % TS + 0.5), zy(Math.floor(q / TS) + 0.5), zp * 0.4, pal.walk, 3); }
+        let dug = 0; for (let i = 0; i < TS * TS; i++) if (cave.order[i] >= 0 && cave.order[i] < k) dug++;
+        F.h("Cell " + zc.name + ": " + kindName + ", as a cave");
+        F.kv("Room", room.main.w + " × " + room.main.h + " tiles"); F.kv("Steps", k + " of " + cave.steps); F.kv("Tiles dug", dug);
+        if (done) {
+          F.kv("Turned back into rock", cave.pillars); F.kv("Alcoves in the walls", cave.alcoves);
+          F.kv("Second walk", cave.second === "lava" ? "lava" : cave.second === "pit" ? "a deep pit" : "none");
+          F.kv("Tries", D.zoom.list.length + " of at most " + ROOM_TRIES, D.zoom.ok ? pal.ok : pal.warn);
+          F.p("The dashed frame is where the walker may go: the room's rectangle and one tile more to the right and below.");
+        } else F.p("The ring is the walker. Move the slider to 100% for the alcoves, the second walk and the hallways.");
+        if (P.inside) F.p("The thin line is the walker's path" + (done && cave.path2.length ? "; the second line is the walk that turned rock into " + (cave.second === "lava" ? "lava" : "a pit") : "") + ". It often crosses its own track, so far fewer tiles are dug than steps taken.", { color: pal.muted });
+        onFloor();
+      }
+      pill(ctx, zc.name + " · " + kindName, mx + zo + 6, my + zo + 14, pal.bg, pal.ink, "left", 10.5);
+    }
+    return narrow ? F.y + 6 : Math.max(my + mapS + 10, F.y + 6);
+  };
+  const F0 = D.F;
+  canvas.width = width; canvas.height = narrow ? 1300 : 450;
+  const height = run(canvas.getContext("2d"));
+  if (narrow || height > 450) { canvas.height = Math.ceil(clamp(height, 260, 1300)); run(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: one finished floor.
+function drawMini(canvas, P) {
+  const pal = palette(), A = genFloor(P).last, built = A.cells.filter(c => c.built).length;
+  canvas.width = 150; canvas.height = 164;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 150, 164);
+  drawFloor(ctx, pal, A, 7, 6, 2, { doors: false, stairs: true });
+  T_(ctx, plural(A.cells.length, "piece") + " · " + built + " built", 75, 153, { size: 10.5, color: pal.ink, align: "center", max: 144 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, { A, T, zc } = D;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Tile = (code, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = code ? pal.tile[code] : pal.rock; ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.cell, 1); }, text));
+  const Mark = (k, text) => lg.append(legendItem((ctx, pal) => mark(ctx, pal, k, 9, 9, 5.5), text));
+  const Glyph = (kind, rot, text) => lg.append(legendItem((ctx, pal) => glyph(ctx, pal, kind, exitsOf(kind, rot), 1, 1, 16), text));
+  const Frame = (key, text, dash, width) => lg.append(legendItem((ctx, pal) => frame(ctx, 3, 3, 12, 12, pal[key], width || 2, dash), text));
+  const Arrow = text => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.moveTo(4, 9); ctx.lineTo(13, 4); ctx.lineTo(13, 14); ctx.closePath(); ctx.fill(); }, text));
+  if (s <= S.TURNS) {
+    Tile(C.FLOOR, "Floor"); Tile(0, "Rock"); Tile(C.POOL, "Pool"); Arrow("Exit");
+    Mark("P", "Player start"); Mark("U", "Stairs up"); Mark("X", "Exit marker");
+  } else if (s <= S.FINISH) {
+    Glyph(P.first ? K.BEGIN : K.START, 0, P.first ? "Beginning" : "Start"); Glyph(K.CORNER, 0, "Corner"); Glyph(K.HALL, 0, "Hall"); Glyph(K.TEE, 0, "T-junction"); Glyph(K.CROSS, 0, "Intersection"); Glyph(K.END, 0, "Dead end");
+    if (s === S.FINISH) Glyph(K.FINISH, 0, "Finish");
+    if (s !== S.RETRY) Frame("accent", "Open cell", [4, 3]);
+    if (s === S.RETRY) Frame("ok", "Kept");
+  } else if (s === S.FILL || s >= S.DOORS) {
+    Tile(C.FLOOR, "Hand-made floor"); Tile(0, "Rock");
+    if (P.gen === 1) { Tile(C.MAIN, "Built: main room"); Tile(C.SUB, "Built: smaller room"); }
+    if (P.gen === 2) { Tile(C.CAVE, "Built: cave"); Tile(C.LAVAD, "Lava"); }
+    if (P.gen > 0) Tile(C.HALLW, "Built: hallway");
+    Tile(C.POOL, "Water");
+    if (s === S.FILL && P.gen > 0) Frame("built", "Built from scratch");
+    if (s >= S.DOORS) lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.doorBar; ctx.fillRect(7, 2, 4, 14); }, "Door"));
+    if (s === S.DOORS) lg.append(legendItem((ctx, pal) => ring(ctx, 9, 9, 6, pal.warn, 2), "Link without a door"));
+    Mark(P.first ? "P" : "U", P.first ? "Player start" : "Stairs up");
+    if (s === S.EXIT) { Mark("D", "Stairs down"); Mark("G", "Good item"); } else Mark("X", "Exit marker");
+  } else if (s === S.CAVE) {
+    Tile(C.CAVE, "Cave floor"); Tile(0, "Rock"); Tile(C.ALCOVE, "Alcove"); Tile(C.LAVAD, "Lava"); Tile(C.PIT, "Deep pit"); Tile(C.HALLW, "Hallway"); Arrow("Exit of the chunk");
+  } else {
+    Tile(C.MAIN, "Main room"); Tile(C.SUB, "Walled room"); Tile(C.WALL, "Wall"); Tile(C.DOOR, "Door"); Tile(C.WINDOW, "Window"); Tile(C.WATER, "Pool"); Tile(C.LAVA, "Lava"); Tile(C.LAVAD, "Deep lava");
+    Tile(C.SECRET, "Secret room"); Tile(C.SDOOR, "Hidden door"); if (s >= S.HALLS) Tile(C.HALLW, "Hallway"); Tile(0, "Rock"); Arrow("Exit of the chunk");
+    if (s === S.CHECK) lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.tile[C.MAIN]; ctx.fillRect(2, 2, 14, 14); ctx.fillStyle = pal.reach; ctx.fillRect(2, 2, 14, 14); }, "Reached"));
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  const built = A.cells.filter(c => c.built).length;
+  box_.append(el("h3", "This floor"));
+  p("Seed “" + P.seed + "”: " + plural(T.count, "piece") + " on the 4 × 4 grid, with a complexity of " + T.c1 + ". It is layout try " + T.n + " of floor " + A.a + "." + (T.stop === "stuck" ? " The layout stopped with an open cell that nothing fitted." : ""));
+  p((P.gen === 0 ? "No room generator is named, so every chunk is hand-made" : built + " of the chunks " + (built === 1 ? "was" : "were") + " built from scratch as " + GENS[P.gen] + " and " + (A.cells.length - built) + " are hand-made") + ". " + plural(A.doors.length, "door") + ", " + plural(A.xs.length, "exit marker") + ". The hand-made pieces are this page's own, not Delver's.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.KINDS) p("Every piece is stored for the exits its kind has before any turn. The exit is one tile wide, in the middle of the side: tile 8 of 0 to 16. The panel shows all " + Object.keys(PIECE_SRC).slice(0, 7).reduce((n, k) => n + PIECE_SRC[k].length, 0) + " pieces of this page.");
+  else if (s === S.TURNS) p("The letters beside each piece are the sides with an exit after the turn. A turn that gives the same exits as an earlier one is still a separate entry on the generator's list.");
+  else if (s === S.START) p("The panel lists the start of every layout tried for this floor. A start whose exit points off the grid makes a layout of one piece.");
+  else if (s === S.ROUNDS) p("The small numbers are the order of the scan: down the first column, then the next. The numbers on the pieces are the rounds that placed them. The panel shows all 20 kinds and turns for this round's cell.");
+  else if (s === S.LIMITS) p("The numbers on the pieces are the rounds that placed them; S is the start. The table lists, for each round, the complexity before it and what was on the list.");
+  else if (s === S.RETRY) p("The table lists the complexity before and after each try. It runs on, because the code sets it to 0 only once.");
+  else if (s === S.FINISH) p("Dead ends are collected column by column, and one is drawn with the same chance for each.");
+  else if (s === S.FILL) p("Each label starts with the cell's roll. Every chunk's contents come from the seed, the floor's number and the cell, so moving the chance only flips the cells whose roll it crosses.");
+  else if (s === S.ROOM) p("Dashed frames are the smaller rooms that were tried and didn't fit. Each try draws a corner, a size and a kind.");
+  else if (s === S.HALLS) p("The dots are all the spots where each hallway could have met the main room.");
+  else if (s === S.CHECK) p("The tinted tiles are what the flood fill reached from the dot. Cell " + zc.name + " needed " + plural(D.zoom.list.length, "try", "tries") + ".");
+  else if (s === S.CAVE) p("The thin line is the walker's path up to the step shown.");
+  else if (s === S.DOORS) p("Each label names the exit that took its chunk's door.");
+  else p("The floor shown is number " + A.a + " for this seed. The check only looks for a marker: it doesn't test that the stairs can be reached.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce floors)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.round = Math.round(numq("round", 0, N * N));
+  state.cell = Math.round(numq("cell", 0, N * N));
+  state.walk = Math.round(numq("walk", 0, 100));
+  state.gen = Math.round(numq("gen", 0, 2));
+  state.chance = Math.round(numq("chance", 0, 100));
+  state.first = flag("first");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, round: state.round, cell: state.cell, walk: state.walk, gen: state.gen, chance: state.chance, first: state.first ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Each kind has its exits in the middle of fixed sides; the pieces are this page's own.",
+  "A piece's exits turn with it, so one piece serves every direction.",
+  "Turned 0 to 2 quarter turns, on any cell; nothing checks where its exit points.",
+  "The first open cell gets one of the kinds and turns that fit all its neighbours.",
+  "Junctions stop at a complexity of 4; dead ends wait for the fourth round.",
+  "A layout is kept only with more than 3 pieces and a complexity above 2.",
+  "Drawn from the layout's dead ends, and never built by the room generator.",
+  "Each cell rolls against the floor's chance for a room built from scratch.",
+  "A main room near the middle, then 20 tries for smaller rooms against its corners.",
+  "From the middle of each side with an exit to the main room, in three straight parts.",
+  "A flood fill must reach every hallway; up to 10 tries, then a hand-made piece.",
+  "Twice as many steps as the room has tiles, never the same way twice in a row.",
+  "One door per chunk: on its left exit, or on its top one if it has no left exit.",
+  "Without a marker, the whole floor is generated again.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["inside", "seed"], ["seed", "first"], ["round", "inside"], ["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["chance", "gen"],
+  ["cell", "inside"], ["cell", "inside"], ["cell", "inside"], ["walk", "cell"], ["seed", "inside"], ["seed", "gen"]];
+const CREDIT = ["Delver engine source", "(Interrupt, zlib licence)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const { A, T, zc } = D, s = state.step, [, title, text] = STEPS[s], built = A.cells.filter(c => c.built).length;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const lay = "A grid of 4 by 4 cells with " + plural(T.count, "piece") + " joined by their exits", floor = "A floor of 68 by 68 tiles made of " + plural(A.cells.length, "chunk") + ", " + built + " of them built from scratch";
+  const chunk = "One chunk of 17 by 17 tiles, cell " + zc.name + ", " + kindWord(zc.tile.kind) + " with exits on the " + exitsText(zc.tile);
+  const what = [
+    "The seven kinds of chunk, each drawn as a hand-made piece of 17 by 17 tiles with arrows at its exits",
+    "Six kinds of chunk, each shown turned by 0, 1, 2 and 3 quarter turns, with its exits turning along",
+    "A grid of 4 by 4 cells with " + kindWord(T.start.kind) + " on cell " + cellName(T.start.x, T.start.y) + ", its exit to the " + exitsText(T.start),
+    "A grid of 4 by 4 cells after round " + D.k + " of " + D.rounds + ", and the kinds and turns that fitted this round's cell",
+    lay + ", numbered by round, and a table of the complexity and of what was on the list in each round",
+    plural(A.layout.tries.length, "layout") + " tried for this floor, the last one kept",
+    lay + "; " + plural(T.ends.length, "dead end") + " ringed" + (T.finish ? ", the one on " + cellName(T.finish.x, T.finish.y) + " chosen as the finish" : ""),
+    floor + ", which are framed",
+    chunk + ": a main room of " + D.zoom.room.main.w + " by " + D.zoom.room.main.h + " tiles with " + plural(D.zoom.room.subs.filter(x => x.kept).length, "smaller room"),
+    chunk + ": " + plural(D.zoom.room.halls.length, "hallway") + " from the sides to the main room, each in three straight parts",
+    chunk + ": the tiles a flood fill reached, after " + plural(D.zoom.list.length, "try", "tries"),
+    chunk + ", built as a cave by a random walk, shown at " + state.walk + "% of its steps",
+    floor + ", with " + plural(A.doors.length, "door") + " at the seams and " + plural(A.links.filter(l => !l.door).length, "link") + " without one",
+    floor + ", with " + plural(A.xs.length, "exit marker") + ", one of them turned into the stairs down; floor " + A.a + " for this seed",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => a <= state.hi && b >= state.lo, zoomStep = s >= S.ROOM && s <= S.CAVE;
+  $("roundLabel").hidden = state.embed && !any(S.ROUNDS, S.ROUNDS);
+  $("cellLabel").hidden = state.embed && !any(S.ROOM, S.CAVE);
+  $("walkLabel").hidden = state.embed && !any(S.CAVE, S.CAVE);
+  $("firstLabel").hidden = state.embed && !any(S.START, S.EXIT);
+  $("genLabel").hidden = $("chanceLabel").hidden = state.embed && !any(S.FILL, S.EXIT);
+  $("seed").value = state.seed;
+  $("round").max = D.rounds; $("round").value = D.k; $("roundOut").textContent = D.k + " of " + D.rounds;
+  $("cell").max = D.eligible.length; $("cell").value = D.pick; $("cellOut").textContent = D.pick === 0 ? "auto: " + zc.name : zc.name + ", " + D.pick + " of " + D.eligible.length;
+  $("walk").value = state.walk; $("walkOut").textContent = state.walk + "%";
+  $("gen").value = state.gen; $("genOut").textContent = state.gen === 0 ? "none named" : GENS[state.gen];
+  $("chance").value = state.chance; $("chanceOut").textContent = state.chance + "%";
+  $("first").checked = state.first; $("inside").checked = state.inside;
+  $("round").disabled = s !== S.ROUNDS; $("cell").disabled = !zoomStep; $("walk").disabled = s !== S.CAVE; $("chance").disabled = state.gen === 0;
+  $("budget").textContent = plural(T.count, "piece") + " · complexity " + T.c1 + " · layout try " + T.n + " · floor " + A.a + " · " + built + " built, " + (A.cells.length - built) + " hand-made";
+  $("summary").textContent = "generated in " + (D.F.ms < 10 ? D.F.ms.toFixed(1) : Math.round(D.F.ms)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["round", "cell", "walk", "gen", "chance"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("first").addEventListener("change", e => { state.first = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this floor"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

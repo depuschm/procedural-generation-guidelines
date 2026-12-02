@@ -54,6 +54,14 @@ Other generators build more of the guarantees into the layout itself. [Spelunky]
 
 </div>
 
+Delver uses the same 4 × 4 grid without a path drawn first. It grows the floor one hand-made chunk at a time, each of a kind set by its exits, wherever its exits agree with every neighbour already placed, and it throws a layout away when it has too few pieces or junctions. Since 2015 a cell can instead hold a room built from scratch with the same exits ([Delver Engine, DungeonGenerator.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/DungeonGenerator.java)).
+
+<div class="demo" data-demo="delver-chunks" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: a floor from chunks with matching exits, steps 1 to 8](../../demos/delver-chunks.html#step=4&steps=1-8)
+
+</div>
+
 <div class="demo" data-demo="gungeon-flows" data-step="6" data-steps="5-9" markdown>
 
 [Interactive demo: a floor from a hand-made flow, steps 5 to 9, composites, trees, loops and assembly](../../demos/gungeon-flows.html#step=6&steps=5-9)
