@@ -59,6 +59,14 @@ The steps are in the order the game meets them: the galaxy and its planets first
 
 So, in Spore, the parts, the paint scripts, the animations, the planet features and terrain scripts, the samples and music scripts, and the layout of the stars are made by hand. A few planets are made by hand too: Kate Compton added a cube-shaped planet and a model of the Earth built from USGS data ([Oral history, 2018](https://www.gamedeveloper.com/audio/developing-i-spore-i-an-oral-sporal-history-10-years-on)). The player chooses the shape, the parts, the colours and the anthem. The game generates the mesh, the painted skin, the game model and the animation of every creation, the terrain, textures and objects of each planet, and the music, and it fills the player's galaxy with other players' creations.
 
+The demo below follows steps 1 to 7 with brushes, effects and scripts of its own, since the sources describe the method but not the game's brushes: the galaxy of records, a planet made on the first visit, six grids on a cube, a brush, particle systems that move the brushes, a script for each kind of planet, the control map that sets the texture, and objects placed with an incremental Halton sequence.
+
+<div class="demo" data-demo="spore-planets" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: a planet from brushes, steps 1 to 8](../../demos/spore-planets.html#step=5&steps=1-8)
+
+</div>
+
 ### Sharing players' creations
 
 | Question | Answer | Evidence | Source |
