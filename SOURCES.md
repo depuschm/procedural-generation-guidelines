@@ -511,7 +511,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brotato Wiki, Shop: Item and Weapon Chances](https://brotato.wiki.spellsandguns.com/Shop#Item_.26_Weapon_Chances) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [Brotato Wiki, Shop: Reroll Price](https://brotato.wiki.spellsandguns.com/Shop#Reroll_Price) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [Brotato Wiki, Shop: Shop Prices And Inflation](https://brotato.wiki.spellsandguns.com/Shop#Shop_Prices_And_Inflation) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
-| 6 | [Brotato Wiki, Waves (last edited December 2025)](https://brotato.wiki.spellsandguns.com/Waves) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 6 | [Brotato Wiki, Waves (last edited December 2025)](https://brotato.wiki.spellsandguns.com/Waves) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [Bruce et al., Genie: Generative Interactive Environments (2024)](https://arxiv.org/abs/2402.15391) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Bruins, Procedural patterns to use with Tilemaps, part 2 (Unity, 2018)](https://unity.com/blog/engine-platform/procedural-patterns-to-use-with-tilemaps-part-2) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
@@ -1045,7 +1045,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Valve, Steam Leaderboards (Steamworks documentation)](https://partner.steamgames.com/doc/features/leaderboards) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Vampire Survivors Wiki, Evolution (last edited October 2026)](https://vampire.survivors.wiki/w/Evolution) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 6 | [Vampire Survivors Wiki, Light source (last edited September 2026)](https://vampire.survivors.wiki/w/Light_source) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
-| 6 | [Vampire Survivors Wiki, Luck (last edited December 2026)](https://vampire.survivors.wiki/w/Luck) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 6 | [Vampire Survivors Wiki, Luck (last edited December 2026)](https://vampire.survivors.wiki/w/Luck) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 6 | [Vampire Survivors Wiki, Mad Forest (last edited October 2026)](https://vampire.survivors.wiki/w/Mad_Forest) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 6 | [Vampire Survivors Wiki, Stages (last edited November 2026)](https://vampire.survivors.wiki/w/Stages) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [video](https://www.youtube.com/watch?v=s_I07Iq_2XM) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
@@ -1172,7 +1172,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Brotato Wiki, Elite and Horde Waves (last edited March 2023)](https://brotato.wiki.spellsandguns.com/Elite_and_Horde_Waves) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Endless Mode (last edited May 2026)](https://brotato.wiki.spellsandguns.com/Endless_Mode) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Items](https://brotato.wiki.spellsandguns.com/Items) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
-| 5 | [Brotato Wiki, Luck (last edited January 2025)](https://brotato.wiki.spellsandguns.com/Luck) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Brotato Wiki, Luck (last edited January 2025)](https://brotato.wiki.spellsandguns.com/Luck) | [examples/brotato](examples/brotato/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Materials (last edited November 2025)](https://brotato.wiki.spellsandguns.com/Materials) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Trees (last edited November 2024)](https://brotato.wiki.spellsandguns.com/Trees) | [examples/brotato](examples/brotato/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Upgrades (last edited January 2025)](https://brotato.wiki.spellsandguns.com/Upgrades) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
@@ -1284,7 +1284,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Earendel, Friday Facts #432 – Aquilo](https://factorio.com/blog/post/fff-432) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Earendel, kovarex and V453000, Friday Facts #399 – Trash to Treasure](https://factorio.com/blog/post/fff-399) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Earendel, Noise Tools (Factorio Mods)](https://mods.factorio.com/mod/noise-tools) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
-| 5 | [Effects](https://wildermyth.com/wiki/Effects) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 5 | [Effects](https://wildermyth.com/wiki/Effects) | [examples/wildermyth](examples/wildermyth/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 5 | [Engadget, 2014](https://www.engadget.com/2014-03-17-rogue-legacy-dubbed-a-descendent-of-dark-souls-2d.html) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Engadget, Faliszek interview 2009](https://www.engadget.com/2009-09-15-interview-left-4-dead-2s-chet-faliszek.html) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [Eppstein, Lifelike Rules and Pattern Notation](https://ics.uci.edu/~eppstein/ca/lifelike.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
@@ -1333,7 +1333,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [FTL Wiki, FTL: Advanced Edition](https://ftl.fandom.com/wiki/FTL:_Advanced_Edition) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, Random Events](https://ftl.fandom.com/wiki/Random_Events) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, RNG](https://ftl.fandom.com/wiki/RNG) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
-| 5 | [Game Developer, 2018](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-02 |
+| 5 | [Game Developer, 2018](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2018 (Harris)](https://www.gamedeveloper.com/business/how-subset-games-made-the-jump-from-i-ftl-i-to-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2021](https://www.gamedeveloper.com/game-platforms/-i-middle-earth-shadow-of-mordor-i-has-lost-its-online-features-including-vendetta-missions) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [Game Developer, Video: Animating Rain World and its many squishy, stretchy creatures (2017)](https://www.gamedeveloper.com/art/video-animating-i-rain-world-i-and-its-many-squishy-stretchy-creatures) | [examples/rain-world](examples/rain-world/README.md), [specific/animation](specific/animation/README.md) | 2026-11-29 |
