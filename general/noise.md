@@ -108,6 +108,7 @@ Ridged noise has its crests where the underlying noise crosses zero, so it forms
 | [Cataclysm: Dark Days Ahead](../examples/cataclysm-dda/README.md) | Places forests, lakes and the ocean where octaves of simplex noise, sampled at absolute tile positions with the world's seed, pass a threshold, so neighbouring overmaps agree | [Cataclysm: DDA 0.I-1, overmap_noise.cpp](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap_noise.cpp) |
 | [Luanti](../examples/luanti/README.md) | Sums octaves of value noise, which its documentation called Perlin noise until version 5.12 | [Luanti 5.18.1, noise.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/noise.cpp), [Luanti, pull request #15858](https://github.com/luanti-org/luanti/pull/15858) |
 | [HyperRogue](../examples/hyperrogue/README.md) | Makes fractal landscapes on the hyperbolic plane from steps of +1 or −1 along straight lines, summed down the tree of cells | [HyperRogue: Programming](https://roguetemple.com/z/hyper/dev.php) |
+| [Unciv](../examples/unciv/README.md) | Makes all 13 map types from Perlin noise, plain or ridged, mixed with shape masks, and samples 3D noise on a cylinder so that maps that wrap have no seam | [Unciv 5.0.4, MapGenerationRandomness.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/MapGenerationRandomness.kt) |
 
 ## Tutorials and further reading
 

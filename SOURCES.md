@@ -23,7 +23,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 9 | [Hendrikx et al., Procedural Content Generation for Games: A Survey (authors' copy)](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) | [examples/angband](examples/angband/README.md), [examples/elite](examples/elite/README.md), [examples/rogue](examples/rogue/README.md), [examples/ultima-online](examples/ultima-online/README.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md), [specific/animation](specific/animation/README.md), [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/meshes](specific/meshes/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/sound-and-music](specific/sound-and-music/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 9 | [Ju, Losasso, Schaefer and Warren, Dual Contouring of Hermite Data (SIGGRAPH 2002)](https://www.cse.wustl.edu/~taoju/research/dualContour.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 9 | [Ken Perlin, An Image Synthesizer (SIGGRAPH 1985)](https://doi.org/10.1145/325165.325247) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
-| 9 | [Ken Perlin, Improved Noise reference implementation](https://mrl.cs.nyu.edu/~perlin/noise/) | [general/noise](general/noise.md) | 2026-11-28 |
+| 9 | [Ken Perlin, Improved Noise reference implementation](https://mrl.cs.nyu.edu/~perlin/noise/) | [examples/unciv](examples/unciv/README.md), [general/noise](general/noise.md) | 2026-11-28 |
 | 9 | [Ken Perlin, Improving Noise (SIGGRAPH 2002)](https://mrl.cs.nyu.edu/~perlin/paper445.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 9 | [Kniberg, Reinventing Minecraft world generation (Jfokus 2022, video)](https://www.youtube.com/watch?v=ob3VwY4JyzE) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/showcase](general/showcase.md) | 2026-11-29 |
 | 9 | [Lorensen and Cline, Marching Cubes: A High Resolution 3D Surface Construction Algorithm (SIGGRAPH 1987)](https://doi.org/10.1145/37402.37422) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
@@ -39,7 +39,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1318 sources.
+1344 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -116,6 +116,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [NetHack DevTeam, NetHack source code at release 5.0.0 (GitHub)](https://github.com/NetHack/NetHack/tree/NetHack-5.0.0_Released) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 8 | [Obsidian team, Obsidian source code at build 2025.12.26 (GitHub, GTD-Carthage/Obsidian-Content)](https://github.com/GTD-Carthage/Obsidian-Content/tree/Obsidian-v21-20251226) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 8 | [OpenTTD Team, OpenTTD source code at release 15.3 (GitHub)](https://github.com/OpenTTD/OpenTTD/tree/15.3) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 8 | [OpenXcom 4a4bae5, BattlescapeGenerator.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Battlescape/BattlescapeGenerator.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 8 | [Parish and Müller, Procedural Modeling of Cities (SIGGRAPH 2001)](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf) | [general/grammars](general/grammars.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 8 | [part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/) | [examples/ultima-online](examples/ultima-online/README.md), [general/simulation](general/simulation.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 8 | [Paul Merrell, Comparing Model Synthesis and Wave Function Collapse (2021)](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
@@ -150,6 +151,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Taylor and Parberry, Procedural Generation of Sokoban Levels (GAMEON-NA 2011)](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 8 | [Thompson, 2020](https://www.gamedeveloper.com/design/how-watch-dogs-legion-s-play-as-anyone-simulation-works) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [general/grammars](general/grammars.md), [general/simulation](general/simulation.md), [specific/characters](specific/characters/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 8 | [Tippetts, 3D Cube World Level Generation (Accidental Noise Library)](https://accidentalnoise.sourceforge.net/minecraftworlds.html) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
+| 8 | [Unciv 5.0.4, map generator source directory](https://github.com/yairm210/Unciv/tree/5.0.4/core/src/com/unciv/logic/map/mapgenerator) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 8 | [UO's resource system](https://www.raphkoster.com/2006/06/03/uos-resource-system/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 8 | [Veloren source code, world crate at v0.18.0 (GitLab)](https://gitlab.com/veloren/veloren/-/tree/v0.18.0/world/src) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 8 | [Walter Pullen, Think Labyrinth: Maze Algorithms](https://www.astrolog.org/labyrnth/algrithm.htm) | [general/agents](general/agents.md) | 2026-11-28 |
@@ -406,6 +408,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [OpenTTD 15.3, src/landscape.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/landscape.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 7 | [OpenTTD 15.3, src/tgp.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tgp.cpp) | [examples/openttd](examples/openttd/README.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [OpenTTD 15.3, src/town_cmd.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp) | [examples/openttd](examples/openttd/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
+| 7 | [OpenXcom 4a4bae5, MapScript.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/MapScript.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 7 | [Oskar Stalberg, Wave Function Collapse in Bad North (EPC2018, video)](https://www.youtube.com/watch?v=0bcZb-SsnrA) | [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-11-29 |
 | 7 | [Palubicki et al., Self-organizing tree models for image synthesis (SIGGRAPH 2009)](https://algorithmicbotany.org/papers/selforg.sig2009.small.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Park et al., Generative Agents: Interactive Simulacra of Human Behavior (UIST 2023)](https://arxiv.org/abs/2304.03442) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
@@ -466,6 +469,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Silc Renew, Inverse Kinematics Returns to Godot 4.6 (Godot Engine, 2025)](https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Simon Clavet, Motion Matching and The Road to Next-Gen Animation (GDC 2016)](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 7 | [SimonCeder, Regions part 1 (Unciv pull request #5556)](https://github.com/yairm210/Unciv/pull/5556) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 7 | [Simple rules yield complex food webs](https://www.nature.com/articles/35004572) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 7 | [Simulating Mechanics to Study Emergence in Games](https://cdn.aaai.org/ojs/12477/12477-52-16005-1-2-20201228.pdf) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 7 | [Smith, Butler and Popovic, Quantifying over Play: Constraining Undesirable Solutions in Puzzle Design (FDG 2013)](https://adamsmith.as/papers/fdg2013_shortcuts.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -508,7 +512,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Tyler Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Tynan Sylvester, RimWorld: Contrarian, Ridiculous, and Impossible Game Design Methods (GDC 2017, video)](https://www.youtube.com/watch?v=VdqhHKjepiE) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
 | 7 | [Tynan Sylvester, The Simulation Dream (2013)](https://tynansylvester.com/2013/06/the-simulation-dream/) | [examples/rimworld](examples/rimworld/README.md), [specific/characters](specific/characters/README.md) | 2026-11-30 |
+| 7 | [UFOpaedia, Ruleset Reference Nightly (OpenXcom): Map Scripts](https://www.ufopaedia.org/index.php/Ruleset_Reference_Nightly_%28OpenXcom%29#Map_Scripts) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 7 | [Umoria 5.7.15, src/dungeon_generate.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/dungeon_generate.cpp) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 7 | [Unciv 5.0.4, MapGenerator.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/MapGenerator.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 7 | [Unciv 5.0.4, MapLandmassGenerator.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/MapLandmassGenerator.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 7 | [Unciv 5.0.4, mapregions/MapRegions.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/mapregions/MapRegions.kt) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [Unity 6.6 Scripting API, Random](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [uo.com, Loot Generation](https://uo.com/wiki/ultima-online-wiki/items/loot-generation/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/items](specific/items/README.md) | 2026-12-01 |
 | 7 | [Valve, AI Content on Steam (Steamworks Development, January 2024)](https://store.steampowered.com/news/group/4145017/view/3862463747997849618) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
@@ -910,7 +918,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Josh Ge, Garrisons 2.0 (2022)](https://www.gridsagegames.com/blog/2022/07/garrisons-2-0/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 6 | [Josh Ge, Maps Between Maps, and DSFs (2021)](https://www.gridsagegames.com/blog/2021/12/maps-between-maps-and-dsfs/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 6 | [Josh Ge, Morgue Files (2015)](https://www.gridsagegames.com/blog/2015/10/morgue-files/) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
-| 6 | [Josh Ge, Procedural Map Generation (2014)](https://www.gridsagegames.com/blog/2014/06/procedural-map-generation/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, Procedural Map Generation (2014)](https://www.gridsagegames.com/blog/2014/06/procedural-map-generation/) | [examples/cogmind](examples/cogmind/README.md), [examples/openxcom](examples/openxcom/README.md) | 2026-11-29 |
 | 6 | [Josh Ge, The Scrap Engine (2022)](https://www.gridsagegames.com/blog/2022/10/the-scrap-engine/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 6 | [jsfxr (GitHub)](https://github.com/chr15m/jsfxr) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Kartal, Sohre and Guy, Data Driven Sokoban Puzzle Generation with Monte Carlo Tree Search (AIIDE 2016)](https://ojs.aaai.org/index.php/AIIDE/article/view/12859) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -1105,6 +1113,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [OpenTTD 15.3, changelog.md (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/changelog.md) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 6 | [OpenTTD wiki, New game](https://wiki.openttd.org/en/Manual/New%20game) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 6 | [OpenTTD wiki, Towns](https://wiki.openttd.org/en/Manual/Towns) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 6 | [OpenXcom 4a4bae5, AlienMission.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Savegame/AlienMission.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 6 | [OpenXcom 4a4bae5, GeoscapeState.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Geoscape/GeoscapeState.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 6 | [OpenXcom 4a4bae5, UFO rulesets, alienDeployments.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/alienDeployments.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 6 | [OpenXcom 4a4bae5, UFO rulesets, mapScripts.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/mapScripts.rul) | [examples/openxcom](examples/openxcom/README.md), [specific/cities](specific/cities/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 6 | [OpenXcom 4a4bae5, UFO rulesets, missionScripts.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/missionScripts.rul) | [examples/openxcom](examples/openxcom/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
+| 6 | [OpenXcom 4a4bae5, UFO rulesets, terrains.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/terrains.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 6 | [Oskar Stalberg, Planet (web demo)](https://oskarstalberg.com/game/planet/planet.html) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Oskar Stalberg, Wave (web demo)](https://oskarstalberg.com/game/wave/wave.html) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Oskar Stålberg, Organic Towns from Square Tiles (IndieCade Europe 2019, video)](https://www.youtube.com/watch?v=1hqt8JkYRdI) | [examples/townscaper](examples/townscaper/README.md), [specific/cities](specific/cities/README.md) | 2026-11-29 |
@@ -1149,9 +1163,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Red Blob Games, 2D Point Sets: Precomputed blue noise](https://www.redblobgames.com/x/1830-jittered-grid/#blue-noise) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Red Blob Games, Alternatives to Voronoi diagrams (2017)](https://www.redblobgames.com/x/1721-voronoi-alternative/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Red Blob Games, De-optimizing mapgen4](https://www.redblobgames.com/blog/2025-04-22-de-optimizing-mapgen4/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
-| 6 | [Red Blob Games, Making maps with noise functions: Climate](https://www.redblobgames.com/maps/terrain-from-noise/#climate) | [general/simulation](general/simulation.md) | 2026-11-28 |
+| 6 | [Red Blob Games, Making maps with noise functions: Climate](https://www.redblobgames.com/maps/terrain-from-noise/#climate) | [examples/unciv](examples/unciv/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [Red Blob Games, Making maps with noise functions: Ridged noise](https://www.redblobgames.com/maps/terrain-from-noise/#ridged) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Red Blob Games, Making maps with noise functions: Trees](https://www.redblobgames.com/maps/terrain-from-noise/#trees) | [general/noise](general/noise.md), [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
+| 6 | [Red Blob Games, Making maps with noise functions: Wraparound](https://www.redblobgames.com/maps/terrain-from-noise/#wraparound) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 6 | [Red Blob Games, Rotmg Map Seeds (write-up)](https://www.redblobgames.com/x/2544-rotmg-map-seeds/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 6 | [redblobgames/mapgen2 (GitHub)](https://github.com/redblobgames/mapgen2) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 6 | [redblobgames/mapgen4 (GitHub)](https://github.com/redblobgames/mapgen4) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
@@ -1213,6 +1228,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Simon Tatham's Portable Puzzle Collection, developer documentation (contents)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Simon Tatham, Portable Puzzle Collection manual: Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Simon Tatham, Portable Puzzle Collection manual: Specifying games with the game ID](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/common.html#common-id) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [SimonCeder, Regions part 2 (Unciv pull request #5663)](https://github.com/yairm210/Unciv/pull/5663) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 6 | [Slay the Spire Wiki, Cards: Card Distribution](https://slaythespire.wiki.gg/wiki/Cards#Card_Distribution) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 6 | [Smith, Andersen, Mateas and Popovic, A Case Study of Expressively Constrainable Level Design Automation Tools for a Puzzle Game (FDG 2012)](https://adamsmith.as/papers/fdg2012generation.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [SpeedTree Modeler documentation, Generators](https://docs.speedtree.com/doku.php?id=generators) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
@@ -1290,7 +1306,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Tyler Hobbs, Probability Distributions for Algorithmic Artists](https://www.tylerxhobbs.com/words/probability-distributions-for-algorithmic-artists) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Ubisoft News, 2021](https://news.ubisoft.com/en-us/article/4po3S9Pwp1YcgBmGPmQxAh/watch-dogs-legion-the-tools-that-built-london) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 6 | [Ubisoft News, 2023](https://news.ubisoft.com/en-us/article/7b1jdUkg7ctAgg2NqW4tsy/how-watch-dogs-legion-told-a-story-without-a-main-character) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
+| 6 | [UFOpaedia, Battlescape Map Generation (original UFO/TFTD)](https://www.ufopaedia.org/index.php/Battlescape_Map_Generation) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 6 | [UFOpaedia, Ruleset Reference Nightly (OpenXcom): Mission Scripts](https://www.ufopaedia.org/index.php/Ruleset_Reference_Nightly_%28OpenXcom%29#Mission_Scripts) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 6 | [Ultima Online at 20: Classic Game Postmortem (GDC)](https://www.raphkoster.com/games/presentations/ultima-online-at-20-classic-game-postmortem-gdc/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
+| 6 | [Unciv 5.0.4, changelog.md](https://github.com/yairm210/Unciv/blob/5.0.4/changelog.md) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 6 | [Unciv 5.0.4, Gods & Kings ruleset, Terrains.json](https://github.com/yairm210/Unciv/blob/5.0.4/android/assets/jsons/Civ%20V%20-%20Gods%20%26%20Kings/Terrains.json) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 6 | [Unciv 5.0.4, MapElevationGenerator.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/MapElevationGenerator.kt) | [examples/unciv](examples/unciv/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-02 |
+| 6 | [Unciv 5.0.4, MapGenerationRandomness.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/MapGenerationRandomness.kt) | [examples/unciv](examples/unciv/README.md), [general/noise](general/noise.md) | 2026-12-02 |
+| 6 | [Unciv 5.0.4, MapParameters.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/MapParameters.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 6 | [Unciv 5.0.4, mapregions/RegionStartFinder.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/mapregions/RegionStartFinder.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 6 | [Unciv 5.0.4, mapregions/StartNormalizer.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/mapregions/StartNormalizer.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 6 | [Unciv documentation, Map-related JSON files](https://yairm210.github.io/Unciv/Modders/Mod-file-structure/3-Map-related-JSON-files/) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 6 | [Unity 6.6 manual, Configurable Joint component reference](https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/joints-section/create-configurable-joint/class-configurable-joint) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Unity 6.6 manual, Physics articulations](https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/articulations-section/physics-articulations) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Unity Animation Rigging 1.2, Chain IK](https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.2/manual/constraints/ChainIKConstraint.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
@@ -1364,7 +1390,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1795 sources.
+1870 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1589,6 +1615,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [cuwo, constants.py (world scale constants)](https://github.com/matpow2/cuwo/blob/master/cuwo/constants.py) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, convert.cpp (loads the alpha's Server.exe)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/convert.cpp) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, tgen.h (terrain generator interface)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/tgen.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 5 | [Dan Griliopoulos, Julian Gollop interview (PC Gamer, 2013), page 3](https://www.pcgamer.com/julian-gollop-interview-on-x-coms-old-and-new-the-ghost-recon-strategy-that-never-was-ai-auteurs-and-fork-my-fruit/3/) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [Darius Kazemi, Tutorial: Modding Spelunky's Level Generator (2010)](https://www.tinysubversions.com/2010/01/tutorial-modding-spelunkys-level-generator/index.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [darkpanda, Civ1 Advanced hacking: special resource and hut patterns (CivFanatics, 2013)](https://forums.civfanatics.com/threads/civ1-advanced-hacking-special-resource-and-hut-patterns.512002/) | [examples/civilization](examples/civilization/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 5 | [darkpanda, Civ1 Map Generation explained (CivFanatics, 2013)](https://forums.civfanatics.com/threads/civ1-map-generation-explained.498630/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [general/agents](general/agents.md), [general/simulation](general/simulation.md) | 2026-12-02 |
@@ -2087,6 +2114,22 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [OpenTTD wiki, Industries](https://wiki.openttd.org/en/Manual/Industries) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD, OpenTTD 13.0 (openttd.org, 2023)](https://www.openttd.org/news/2023/02/05/openttd-13-0) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD, OpenTTD 15.0 (openttd.org, 2026)](https://www.openttd.org/news/2026/01/01/openttd-15-0) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 5 | [OpenXcom 4a4bae5, AlienStrategy.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Savegame/AlienStrategy.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom 4a4bae5, CHANGELOG.txt](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/CHANGELOG.txt) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom 4a4bae5, MapBlock.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/MapBlock.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom 4a4bae5, RNG.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Engine/RNG.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom 4a4bae5, RuleTerrain.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/RuleTerrain.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom 4a4bae5, SavedBattleGame.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Savegame/SavedBattleGame.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom 4a4bae5, Texture.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/Texture.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom 4a4bae5, TFTD rulesets, mapScripts.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom2/mapScripts.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom 4a4bae5, UFO rulesets, alienMissions.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/alienMissions.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom 4a4bae5, UFO rulesets, globe.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/globe.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom 4a4bae5, UFO rulesets, regions.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/regions.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom commit 4dbff3e, mission scripting (Warboy1982, 2015)](https://github.com/OpenXcom/OpenXcom/commit/4dbff3e56ea84fdeb340f7fc2dd2a587c37074af) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom commit 6e8eef4, Map Scripting (Warboy, 2014)](https://github.com/OpenXcom/OpenXcom/commit/6e8eef44e16e3bf613353a3ae7770cb64d3c65ba) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom commit fa0b646, Replaced PRNG with reproducible one (SupSuper, 2014)](https://github.com/OpenXcom/OpenXcom/commit/fa0b6461bf195ad28dc2a028702b3903a629d6f7) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom Extended (MeridianOXC/OpenXcom, branch oxce-plus)](https://github.com/MeridianOXC/OpenXcom/tree/oxce-plus) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [OpenXcom, About](https://openxcom.org/about/) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [Operatives](https://watchdogs.fandom.com/wiki/Category:Operatives) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [Oskar Stalberg, Townscaper web demo](https://oskarstalberg.com/Townscaper/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Park et al., generative_agents (GitHub)](https://github.com/joonspk-research/generative_agents) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
@@ -2166,6 +2209,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Red Hook, Town Events update, 2016](https://steamcommunity.com/games/262060/announcements/detail/833540384449479783) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Relationship](https://wildermyth.com/wiki/Relationship) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Release 28 changelog (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Release28) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [remdu, Add new map types (Unciv pull request #10695)](https://github.com/yairm210/Unciv/pull/10695) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [RePoE](https://github.com/repoe-fork/repoe) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [RimWorld Wiki, AI Storytellers](https://rimworldwiki.com/wiki/AI_Storytellers) | [examples/rimworld](examples/rimworld/README.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 5 | [RimWorld Wiki, AI Storytellers: New colonist events](https://rimworldwiki.com/wiki/AI_Storytellers#New_colonist_events) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
@@ -2218,6 +2262,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [RogueBasin, Names from a high order Markov Process and a simplified Katz back-off scheme](https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme) | [general/grammars](general/grammars.md), [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [RogueBasin, Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation) | [general/agents](general/agents.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [Rogueliker, Balatro interview with LocalThunk (2024)](https://rogueliker.com/balatro-interview/) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [Romelium, Seamless world wrap generation (Unciv pull request #14878)](https://github.com/yairm210/Unciv/pull/14878) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Rosetta Code, Perlin noise](https://rosettacode.org/wiki/Perlin_noise) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [rot.js manual, Cellular automata generator](https://ondras.github.io/rot.js/manual/#map/cellular) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [rot.js manual, Dungeon generators (Digger)](https://ondras.github.io/rot.js/manual/#map/dungeon) | [general/agents](general/agents.md) | 2026-11-28 |
 | 5 | [rot.js manual, Maze generators](https://ondras.github.io/rot.js/manual/#map/maze) | [general/agents](general/agents.md) | 2026-11-28 |
@@ -2272,6 +2318,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [SideFX, Houdini Engine (product page)](https://www.sidefx.com/products/houdini-engine/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [Simon Tatham, Portable Puzzle Collection developer documentation: Interface to the back end](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/backend.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [Simon Tatham, Portable Puzzle Collection manual: Mines](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/mines.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 5 | [SimonCeder, Regions part 3 (Unciv pull request #5690)](https://github.com/yairm210/Unciv/pull/5690) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [Sirian, Sirian's Map Info Reference (CivFanatics, 2005)](https://forums.civfanatics.com/threads/sirians-map-info-reference.134226/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [Slay the Spire Wiki, Elites](https://slaythespire.wiki.gg/wiki/Elites) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Slay the Spire Wiki, Map Generation](https://slaythespire.wiki.gg/wiki/Map_Generation) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -2330,6 +2377,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Supergiant Games, Hades: The High Speed Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-the-high-speed-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Supergiant Games, Stay Sharp for the 'Murder Death Kill' Update (2019)](https://www.supergiantgames.com/blog/hades-stay-sharp-for-the-murder-death-kill-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Supergiant Games, The Chaos Update is Now Available (2019)](https://www.supergiantgames.com/blog/hades-the-chaos-update-is-now-available/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [SupSuper, What's the deal with OpenXcom Extended? (OpenXcom, 2026)](https://openxcom.org/2026/01/whats-the-deal-with-openxcom-extended/) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [Sylves](https://www.boristhebrave.com/docs/sylves/1/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [Sylves, Relax Modifier](https://www.boristhebrave.com/docs/sylves/1/articles/modifiers/relaxmodifier.html) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [Søren Lundgaard, interviewed by Screen Rant, Deep Rock Galactic Interview (22 May 2024)](https://screenrant.com/deep-rock-galactic-interview/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
@@ -2356,10 +2404,26 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [trimesh 5.2.2 documentation, trimesh.base (Trimesh)](https://trimesh.org/trimesh.base.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [trimesh 5.2.2 documentation, trimesh.collision](https://trimesh.org/trimesh.collision.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [Tulleken, Poisson Disk Sampling (Dev.Mag, 2008)](http://devmag.org.za/2009/05/03/poisson-disk-sampling/) | [general/sampling](general/sampling.md) | 2026-11-28 |
+| 5 | [UFOpaedia, MAPS](https://www.ufopaedia.org/index.php/MAPS) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [UFOpaedia, ROUTES.DAT](https://www.ufopaedia.org/index.php/ROUTES.DAT) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 5 | [UFOpaedia, Ruleset Reference Nightly (OpenXcom): Map Blocks](https://www.ufopaedia.org/index.php/Ruleset_Reference_Nightly_%28OpenXcom%29#Map_Blocks) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [Umoria (dungeons-of-moria, GitHub)](https://github.com/dungeons-of-moria/umoria) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Umoria 5.7.15, src/config.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/config.cpp) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Umoria 5.7.15, src/game_objects.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/game_objects.cpp) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Umoria 5.7.15, src/monster_manager.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/monster_manager.cpp) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Unciv 5.0.4, GameStarter.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/GameStarter.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, Gods & Kings ruleset, Nations.json](https://github.com/yairm210/Unciv/blob/5.0.4/android/assets/jsons/Civ%20V%20-%20Gods%20%26%20Kings/Nations.json) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, Gods & Kings ruleset, TileResources.json](https://github.com/yairm210/Unciv/blob/5.0.4/android/assets/jsons/Civ%20V%20-%20Gods%20%26%20Kings/TileResources.json) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, MapParametersTable.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/ui/screens/newgamescreen/MapParametersTable.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, mapregions/MinorCivPlacer.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/mapregions/MinorCivPlacer.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, MapSize.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/MapSize.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, NaturalWonderGenerator.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/NaturalWonderGenerator.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, README.md](https://github.com/yairm210/Unciv/blob/5.0.4/README.md) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, resourceplacement/LuxuryResourcePlacementLogic.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/resourceplacement/LuxuryResourcePlacementLogic.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, resourceplacement/StrategicBonusResourcePlacementLogic.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/resourceplacement/StrategicBonusResourcePlacementLogic.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, RiverGenerator.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/RiverGenerator.kt) | [examples/unciv](examples/unciv/README.md), [general/agents](general/agents.md) | 2026-12-02 |
+| 5 | [Unciv documentation, Miscellaneous JSON files](https://yairm210.github.io/Unciv/Modders/Mod-file-structure/5-Miscellaneous-JSON-files/) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [unciv-loof, Boreal map type (Unciv pull request #14759)](https://github.com/yairm210/Unciv/pull/14759) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [Unity 6.6 Manual, Add trees to the terrain](https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/script-terrain/terrain-trees/terrain-trees) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [Unity Animation Rigging 1.2, Damped Transform](https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.2/manual/constraints/DampedTransform.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Unity Mathematics 1.3, noise class](https://docs.unity3d.com/Packages/com.unity.mathematics@1.3/api/Unity.Mathematics.noise.html) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -2481,6 +2545,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, The Binding of Isaac (video game)](https://en.wikipedia.org/wiki/The_Binding_of_Isaac_%28video_game%29) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, The Binding of Isaac: Rebirth](https://en.wikipedia.org/wiki/The_Binding_of_Isaac:_Rebirth) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Transport Tycoon](https://en.wikipedia.org/wiki/Transport_Tycoon) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, UFO: Enemy Unknown](https://en.wikipedia.org/wiki/UFO:_Enemy_Unknown) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Ultima Online](https://en.wikipedia.org/wiki/Ultima_Online) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Unexplored](https://en.wikipedia.org/wiki/Unexplored) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Value noise](https://en.wikipedia.org/wiki/Value_noise) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
@@ -2555,7 +2620,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Anuken, Arc framework at 7445105cd2, Ridged.java (GitHub)](https://github.com/Anuken/Arc/blob/7445105cd2/arc-core/src/arc/util/noise/Ridged.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [ApacheThunder, ExpandTheGungeon (mod source code)](https://github.com/ApacheThunder/ExpandTheGungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Attendee's notes, GDC 2017 Part II: Main Conference Notes (blog)](https://blather-rinse-repeat.blogspot.com/2018/11/gdc-2017-part-ii-main-conference-notes.html) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
-| 4 | [azum4roll, AssignStartingPlots defaults for VP (CivFanatics, 2020)](https://forums.civfanatics.com/threads/assignstartingplots-defaults-for-vp.662444/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 4 | [azum4roll, AssignStartingPlots defaults for VP (CivFanatics, 2020)](https://forums.civfanatics.com/threads/assignstartingplots-defaults-for-vp.662444/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 4 | [Balatro Wiki, Erratic Deck](https://balatrowiki.org/w/Erratic_Deck) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [Balatro Wiki, Planet cards](https://balatrowiki.org/w/Planet_cards) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [Balatro Wiki, Spectral cards: Usage notes](https://balatrowiki.org/w/Spectral_cards#Usage_Notes) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
@@ -2610,7 +2675,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Chucklefish, v. Enraged Koala patch notes (2014)](https://playstarbound.com/v-enraged-koala-patch-notes/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [CivFanatics, [Civ2] Land mass? Earth's age? Climate? (2018, quoting the manual)](https://forums.civfanatics.com/threads/land-mass-earths-age-climate-how-do-they-affect-terrains.635201/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 4 | [CivFanatics, Civilization VI Base Game Patch Notes (February 2018, repost)](https://forums.civfanatics.com/threads/base-game-patch-notes-february-2018.628045/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
-| 4 | [Civilization Modding Wiki, CIV5Civilizations](https://modiki.civfanatics.com/index.php/CIV5Civilizations) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 4 | [Civilization Modding Wiki, CIV5Civilizations](https://modiki.civfanatics.com/index.php/CIV5Civilizations) | [examples/civilization](examples/civilization/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 25: Closed Alpha Conclusions (2021)](https://colepowered.com/shadows-of-doubt-devblog-25-closed-alpha-conclusions/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 3: Moving Forward (2018)](https://colepowered.com/shadows-of-doubt-devblog-3-moving-forward/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 41: 1.0! (2024)](https://colepowered.com/shadows-of-doubt-devblog-1-0/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -2655,6 +2720,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Esri, seedian shape attribute (CityEngine)](https://doc.arcgis.com/en/cityengine/latest/cga/cga-seedian-attribute.htm) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 4 | [EtG Modding Guide, Making the flow](https://mtgmodders.gitbook.io/etg-modding-guide/making-a-floor/making-the-flow) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Evan Lahti, It's Left 4 Dead, but you're badass space miner dwarves (PC Gamer, 2 September 2017)](https://www.pcgamer.com/its-left-4-dead-but-youre-badass-space-miner-dwarves/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
+| 4 | [F-Droid, Unciv](https://f-droid.org/en/packages/com.unciv.app/) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [fastscapelib-fortran, Diffusion.f90 (GitHub)](https://github.com/fastscape-lem/fastscapelib-fortran/blob/master/src/Diffusion.f90) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 4 | [Finn Brice, Biomes (Starbound dev blog, 2012)](https://playstarbound.com/biomes/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Finn Brice, Part parameters (Starbound dev blog, 2014)](https://playstarbound.com/part-parameters/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -2884,6 +2950,20 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [OpenTTD wiki, Town layout (setting, archive)](https://wiki.openttd.org/en/Archive/Manual/Settings/Town%20layout) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 4 | [OpenTTD, OpenTTD 15.0-beta2 (openttd.org, 2025)](https://www.openttd.org/news/2025/04/13/openttd-15-0-beta2) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 4 | [OpenTTD, OpenTTD 16.0-RC2 (openttd.org, 2026)](https://www.openttd.org/news/2026/11/30/openttd-16-0-rc2) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, AIModule.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Battlescape/AIModule.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, AlienDeployment.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/AlienDeployment.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, ConfirmLandingState.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Geoscape/ConfirmLandingState.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, en-US.yml (strings)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/common/Language/en-US.yml) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, MapBlock.h (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/MapBlock.h) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, Mod.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/Mod.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, Node.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Savegame/Node.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, README.md](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/README.md) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, RuleRegion.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/RuleRegion.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, SavedGame.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Savegame/SavedGame.cpp) | [examples/openxcom](examples/openxcom/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, UFO rulesets, alienItemLevels.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/alienItemLevels.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, UFO rulesets, crafts.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/crafts.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, UFO rulesets, ufos.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/ufos.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, UFO rulesets, ufoTrajectories.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/ufoTrajectories.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [Orteil, Nested](https://orteil.dashnet.org/nested) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [Overland map](https://wildermyth.com/wiki/Overland_map) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Patch notes, February 2015](https://steamcommunity.com/games/262060/announcements/detail/177102103675810437) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
@@ -2951,7 +3031,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [RogueBasin, Moria](https://www.roguebasin.com/index.php/Moria) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Rogue](https://www.roguebasin.com/index.php/Rogue) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, UnAngband](https://www.roguebasin.com/index.php/UnAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
-| 4 | [RogueBasin, X@COM](https://www.roguebasin.com/index.php/X@COM) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, X@COM](https://www.roguebasin.com/index.php/X@COM) | [examples/cogmind](examples/cogmind/README.md), [examples/openxcom](examples/openxcom/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Zangband](https://www.roguebasin.com/index.php/Zangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Roguelike Radio, Episode 139: Unexplored (2017)](http://www.roguelikeradio.com/2017/09/episode-139-unexplored.html) | [examples/unexplored](examples/unexplored/README.md) | 2026-12-01 |
 | 4 | [Roguelike Radio, Interview with Brian Walker aka Pender (2011)](https://www.roguelikeradio.com/2011/10/interview-brian-walker-aka-pender.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -3042,7 +3122,22 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [tModLoader, 1.4.5 Update Information (issue 5070)](https://github.com/tModLoader/tModLoader/issues/5070) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [TOGoS and others, Friday Facts #309 – Controversial opinions](https://factorio.com/blog/post/fff-309) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 4 | [townsclipper](https://github.com/alvaro-cuesta/townsclipper) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 4 | [UFOpaedia, Alien Base Terrain](https://www.ufopaedia.org/index.php/Alien_Base_Terrain) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [UFOpaedia, Forest Terrain](https://www.ufopaedia.org/index.php/Forest_Terrain) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [UFOpaedia, Terror Mission](https://www.ufopaedia.org/index.php/Terror_Mission) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [UFOpaedia, Urban Terrain](https://www.ufopaedia.org/index.php/Urban_Terrain) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [Umoria 5.7.15, src/dungeon.h (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/dungeon.h) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Unciv 5.0.4, GameContext.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/models/ruleset/unique/GameContext.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [Unciv 5.0.4, GameSetupInfo.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/models/metadata/GameSetupInfo.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [Unciv 5.0.4, LICENSE](https://github.com/yairm210/Unciv/blob/5.0.4/LICENSE) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [Unciv 5.0.4, MapGeneratorSteps.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/ui/screens/mapeditorscreen/MapGeneratorSteps.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [Unciv 5.0.4, Perlin.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/Perlin.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [Unciv 5.0.4, TileMap.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/TileMap.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [Unciv documentation, Intentional departures from Civ V](https://yairm210.github.io/Unciv/Other/Intentional-departures-from-Civ-V/) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [Unciv documentation, Welcome to Unciv](https://yairm210.github.io/Unciv/) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [Unciv release 5.0.4](https://github.com/yairm210/Unciv/releases/tag/5.0.4) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [unciv-loof, Reorder map types based on popularity poll (Unciv pull request #15112)](https://github.com/yairm210/Unciv/pull/15112) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [unciv-loof, Spiral map type (Unciv pull request #15108)](https://github.com/yairm210/Unciv/pull/15108) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [UploadVR, Townscaper VR arrives this October](https://www.uploadvr.com/townscaper-vr-arrives-october/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Valve, July 29th Update](https://www.l4d.com/blog/post.php?id=5957) | [examples/left-4-dead](examples/left-4-dead/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-01 |
 | 4 | [Valve, Left 4 Dead 2 Beta is out of Beta!](https://www.l4d.com/blog/post.php?id=10993) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
@@ -3100,7 +3195,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Star Wars: Galactic Battlegrounds](https://en.wikipedia.org/wiki/Star_Wars:_Galactic_Battlegrounds) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Tiny Tina's Wonderlands](https://en.wikipedia.org/wiki/Tiny_Tina%27s_Wonderlands) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Townscaper](https://en.wikipedia.org/wiki/Townscaper) | [examples/townscaper](examples/townscaper/README.md), [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, UFO: Enemy Unknown: Fan-created content](https://en.wikipedia.org/wiki/UFO:_Enemy_Unknown#Fan-created_content) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Vampire Survivors–like](https://en.wikipedia.org/wiki/Vampire_Survivors%E2%80%93like) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 4 | [Wikipedia, X-COM: Terror from the Deep](https://en.wikipedia.org/wiki/X-COM:_Terror_from_the_Deep) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [Wikipedia, XCOM 2](https://en.wikipedia.org/wiki/XCOM_2) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [Wikipedia, XCOM: Enemy Unknown](https://en.wikipedia.org/wiki/XCOM:_Enemy_Unknown) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [Wired, Spore Universe Tops 100 Million Creations (2009)](https://www.wired.com/2009/05/spore-universe-tops-100-million-creations/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Wollay, A Little Development Update (2026)](https://wollay.com/blog/a-little-development-update/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Wollay, Cube World Landscape Screenshots (2012; copy of a deleted blog post on devtrackers.gg)](https://devtrackers.gg/cube-world/p/94587a85-cube-world-landscape-screenshots) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -3160,6 +3259,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Shadows of Doubt Wiki, Newspaper](https://shadows-of-doubt.fandom.com/wiki/Newspaper) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 3 | [Shaun Prescott, Cube World video offers glimpse of how questing will work (PC Gamer, 2014)](https://www.pcgamer.com/cube-world-video-offers-glimpse-of-how-questing-will-work/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Steam, Now Available - Delver - Early Access (6 September 2013)](https://store.steampowered.com/oldnews/11414) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 3 | [SupSuper, Nightly builds fixed (OpenXcom, 2024)](https://openxcom.org/2024/07/nighty-builds-fixed/) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 3 | [Tom Senior, Terraria has received its last update (PC Gamer, 2012)](https://www.pcgamer.com/terraria-has-received-its-last-update-we-have-decided-that-it-is-time-to-move-on-says-dev/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 3 | [Unciv, initial commit](https://github.com/yairm210/Unciv/commit/45b4131c0b7c9aa9c63cfca26ac744056aa70b71) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 3 | [Video Dev Diary: Random Level Generation](https://www.pathofexile.com/forum/view-thread/55129) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 3 | [Wollay, Xbox controller menus (2026)](https://wollay.com/blog/xbox-controller-menus/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |

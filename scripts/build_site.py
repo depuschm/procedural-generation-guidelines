@@ -125,6 +125,8 @@ NAV_ICONS = {
     "cataclysm-dda": "lucide/biohazard",
     "screeps": "lucide/code",
     "civilization": "lucide/globe",
+    "unciv": "lucide/pyramid",
+    "openxcom": "lucide/radar",
     "freeciv": "lucide/scroll",
     "mindustry": "lucide/cog",
     "luanti": "lucide/blocks",
