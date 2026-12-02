@@ -26,6 +26,14 @@ Most city generators work from large to small. Parish and Müller grow the roads
 
 **Roads.** There are three main ways to make the road network. *Growth*: an L-system or a queue of road segments extends the network one segment at a time. A global-goals function proposes each segment's direction, following population density or a district's pattern (grid, radial or following the slope), and a local-constraints function adjusts it, joining it to nearby roads and keeping it out of water ([Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [tmwhere, Procedural City Generation](https://www.tmwhere.com/city_generation.html)). CityEngine's Grow Streets tool grows major streets until they enclose a quarter, then fills the quarter with minor streets ([CityEngine, Generate street networks](https://doc.arcgis.com/en/cityengine/latest/help/help-grow-a-street.htm)). *Tracing*: streets follow the two perpendicular directions of a tensor field, which designers paint from grid and radial elements, so a city's grid can bend along a river or a coast ([Chen et al.](https://web.engr.oregonstate.edu/~zhange/images/street_sig08.pdf), [MapGenerator, Implementation details](https://maps.probabletrain.com/#/algorithmoverview)). *Paths*: roads between settlements are cheapest paths across the terrain, where slopes, rivers and lakes cost more ([Galin et al.](https://www.cs.purdue.edu/homes/bbenes/papers/Galin11CGF.pdf)).
 
+Cataclysm: Dark Days Ahead uses paths between its cities: it joins the city centres and the exits of each overmap shortest link first, then lays each link by a search whose costs keep roads on old roads and away from water ([Cataclysm 0.I-1, overmap.cpp](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap.cpp)):
+
+<div class="demo" data-demo="cataclysm-overmap" data-step="8" data-steps="7-8" markdown>
+
+[Interactive demo: roads between cities, as in Cataclysm: Dark Days Ahead, steps 7 and 8](../../demos/cataclysm-overmap.html#step=8&steps=7-8)
+
+</div>
+
 Towns can also grow from their own roads, without a plan. OpenTTD's towns walk along the roads they already have and, at each step, extend a road, start one or build a house, by rules that depend on the town's road layout ([OpenTTD 15.3, town_cmd.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp)):
 
 <div class="demo" data-demo="openttd-tgp" data-step="14" data-steps="13-15" markdown>
