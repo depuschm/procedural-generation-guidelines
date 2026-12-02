@@ -46,6 +46,7 @@ Load the guideline files that match:
 | Loot, drop tables, affixes, rarity, item levels, weapons built from parts | `specific/items/` |
 | Trees and plants, foliage scattering, forests | `specific/vegetation/` |
 | Roads, city blocks and lots, buildings, towns and villages | `specific/cities/` |
+| Generated characters and NPCs: names, traits and personalities, relationships, memories and grudges, routines | `specific/characters/` |
 | Quests, missions, generated stories and histories, directors and drama managers | `specific/quests/` |
 | Inverse kinematics, foot placement, ragdolls, animation of generated bodies | `specific/animation/` |
 | Noise textures, texture synthesis, tiling, material graphs, generated sprites | `specific/textures/` |

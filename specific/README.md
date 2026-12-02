@@ -21,6 +21,7 @@ One folder per kind of content, grouped by the layers of the [Hendrikx pyramid](
 
 - [Cities, roads and buildings](cities/README.md): road networks, blocks and lots, buildings from shape grammars, irregular grids such as Townscaper's, and medieval towns.
 - [Ecosystems and economies](ecosystems-and-economies/README.md): food webs, animal populations placed by density and kept near a target, resources with sources and drains, prices from what places produce, vendor stock, and testing an economy over many seeds.
+- [Characters and NPCs](characters/README.md): generated people and creatures: names, traits and personalities, histories, relationships, memories and grudges, routines, and keeping a generated cast readable.
 
 ### Game scenarios
 

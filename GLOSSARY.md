@@ -27,6 +27,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | E3 | Electronic Entertainment Expo: the yearly trade show in Los Angeles where game companies showed upcoming games, held until 2021 | [Ultima Online](examples/ultima-online/README.md) |
 | EBU | European Broadcasting Union, whose R 128 recommendation sets how loud broadcast audio should be | [Sound and music](specific/sound-and-music/README.md) |
 | ECAI | European Conference on Artificial Intelligence | [Game rules and whole games](specific/game-design/README.md) |
+| EXAG | Experimental AI in Games: a yearly workshop on artificial intelligence in games, held with the AIIDE conference | [Characters and NPCs](specific/characters/README.md) |
 | FABRIK | Forward And Backward Reaching Inverse Kinematics: an iterative method that moves each joint along a line towards the target, then back towards the base | [Procedural animation](specific/animation/README.md) |
 | FDG | Foundations of Digital Games: the yearly academic games conference that hosts the PCG Workshop | [Reading list](general/reading-list.md) |
 | FLAIRS | The yearly conference of the Florida Artificial Intelligence Research Society | [Puzzles](specific/puzzles/README.md) |
@@ -87,6 +88,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | TGP | TerraGenesis Perlin: OpenTTD's map generator since 2006, which builds the heightmap from several octaves of value noise | [OpenTTD](examples/openttd/README.md) |
 | TPU | Tensor processing unit: a processor that Google designed for machine learning | [Machine learning](general/machine-learning.md) |
 | TTD | Transport Tycoon Deluxe: Chris Sawyer's game of 1995, which OpenTTD began by reverse engineering | [OpenTTD](examples/openttd/README.md) |
+| UIST | User Interface Software and Technology: the ACM's yearly conference on user interfaces | [Characters and NPCs](specific/characters/README.md) |
 | UO | Ultima Online: Origin Systems' online role-playing game of 1997, whose designers built a simulated ecology and economy | [Ecosystems and economies](specific/ecosystems-and-economies/README.md) |
 | USGS | United States Geological Survey | [Spore](examples/spore/README.md) |
 | VR | Virtual reality: a headset that shows a 3D world around the player, as in Townscaper VR | [Townscaper](examples/townscaper/README.md) |
