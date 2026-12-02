@@ -120,6 +120,7 @@ The demo below fills the addresses of a hand-drawn floor plan with rooms in the 
 | [Watch Dogs: Legion](../../examples/watch-dogs-legion/README.md) | Generates the city's population on demand: a person's job from their clothes, their shift from the time of day, and a home in a neighbourhood that their income can afford | [PCGamesN, missions](https://www.pcgamesn.com/watch-dogs-legion/missions) |
 | [OpenTTD](../../examples/openttd/README.md) | Grows each town by a random walk along its own roads, with road layouts from the original to 2 × 2 and 3 × 3 grids, and buildings drawn by weight for each zone | [town_cmd.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp) |
 | [Veloren](../../examples/veloren/README.md) | Places towns by a score of the land around them, joins them by roads found with A*, and grows each town's plots beside its roads | [civ/mod.rs](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/world/src/civ/mod.rs) |
+| [Cataclysm: Dark Days Ahead](../../examples/cataclysm-dda/README.md) | Grows each city's streets from a central crossroads, picks shops, parks and houses by their distance from the centre, and joins towns by a spanning tree of roads laid by a path search with terrain costs | [overmap.cpp](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap.cpp) |
 
 ## Tutorials and further reading
 

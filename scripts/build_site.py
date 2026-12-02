@@ -119,6 +119,7 @@ NAV_ICONS = {
     "kkrieger": "lucide/boxes",
     "openttd": "lucide/train-front",
     "veloren": "lucide/trees",
+    "cataclysm-dda": "lucide/biohazard",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",

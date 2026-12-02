@@ -60,6 +60,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | NewGRF | OpenTTD's file format for mods that add graphics and game data, such as vehicles, houses and industries | [OpenTTD](examples/openttd/README.md) |
 | NPC | Non-player character: a character in a game that the game controls | [Terraria](examples/terraria/README.md) |
 | OBB | Oriented bounding box: the smallest rectangle around a shape, turned to fit it, often used to split lots and place buildings | [Cities, roads and buildings](specific/cities/README.md) |
+| OMT | Overmap terrain tile: one tile of Cataclysm: Dark Days Ahead's large-scale map, which stands for an area of 24 × 24 squares in play | [Cataclysm: Dark Days Ahead](examples/cataclysm-dda/README.md) |
 | OOPSLA | An ACM conference on programming languages, systems and software engineering | [Randomness and seeds](general/randomness.md) |
 | PCG | Procedural content generation: creating game content with algorithms instead of by hand. Also the name of a family of random number generators, the permuted congruential generators | [Taxonomy](general/taxonomy.md) |
 | PCGML | Procedural content generation via machine learning: generating game content with models trained on existing content | [Taxonomy](general/taxonomy.md) |

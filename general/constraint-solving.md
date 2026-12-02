@@ -121,6 +121,7 @@ The variables need not be cells of a grid. Watch Dogs: Legion fills in a person'
 | [Noita](../examples/noita/README.md) | Fills each biome with hand-drawn tiles laid in a herringbone pattern with Sean Barrett's herringbone Wang tiles, which the developers chose because the pattern hides the edges between tiles (Developer, 2019) | [80 Level, Noita](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation) |
 | Infinite city (Marian Kleineberg, PROCJAM 2018) | Generates an infinite city with WFC in chunks around the player, and backtracks when a slot has no module left, because a restart would change what the player has already seen (Developer) | [Kleineberg, Infinite city with WFC](https://marian42.de/article/wfc/) |
 | [Watch Dogs: Legion](../examples/watch-dogs-legion/README.md) | Fills in a person's 19 demographic fields, each of which limits the others: the allowed values are stored as bits, and a flood fill spreads each choice to the other fields, starting from the field that matters most | [4Gamer, Census talk, 2021](https://www.4gamer.net/games/464/G046433/20210726074/) |
+| [Cataclysm: Dark Days Ahead](../examples/cataclysm-dda/README.md) | Grows mutable special locations, such as anthills, from overmap tiles whose typed joins must match, in phases that end by closing every open join | [OVERMAP.md](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/OVERMAP.md) |
 
 ## Tutorials and further reading
 

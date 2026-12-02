@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1094 sources.
+1115 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -56,6 +56,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) | [examples/delver](examples/delver/README.md), [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Browne, Evolutionary Game Design: Automated Game Design Comes of Age (SIGEVOlution 6(2), 2012)](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Bruce Dawson, Floating-Point Determinism](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 8 | [Cataclysm-DDA 0.I-1, doc/JSON/MAPGEN.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/MAPGEN.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 8 | [Cataclysm-DDA 0.I-1, doc/JSON/OVERMAP.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/OVERMAP.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-02 |
+| 8 | [Cataclysm: Dark Days Ahead, source tree at tag 0.I-1 (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/tree/0.I-1) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 8 | [Chen, Esch, Wonka, Müller and Zhang, Interactive Procedural Street Modeling (SIGGRAPH 2008)](https://web.engr.oregonstate.edu/~zhange/images/street_sig08.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 8 | [Cohen, Shade, Hiller and Deussen, Wang Tiles for Image and Texture Generation (SIGGRAPH 2003)](https://graphics.uni-konstanz.de/publikationen/Cohen2003WangTilesImage/index.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 8 | [Compton, Practical Procedural Generation for Everyone (GDC 2017)](https://www.youtube.com/watch?v=WumyfLEa6bU) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
@@ -181,6 +184,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Brotato Wiki, Shop: Rarity of Shop Items and Luck](https://brotato.wiki.spellsandguns.com/Shop#Rarity_of_Shop_Items_and_Luck) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 7 | [Bucklew and Grinblat, End-to-End Procedural Generation in Caves of Qud (GDC 2019, video)](https://www.youtube.com/watch?v=jV-DZqdKlnE) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
+| 7 | [Cataclysm-DDA 0.I-1, data/json/regional_map_settings.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/json/regional_map_settings.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 7 | [Cataclysm-DDA 0.I-1, doc/JSON/REGION_SETTINGS.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/REGION_SETTINGS.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 7 | [Cataclysm-DDA 0.I-1, src/mapgen.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/mapgen.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 7 | [Cataclysm-DDA 0.I-1, src/overmap.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
 | 7 | [Caves of Qud Wiki, Modding: Zone Procedural Generation](https://wiki.cavesofqud.com/wiki/Modding:Zone_Procedural_Generation) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/noise](general/noise.md) | 2026-11-29 |
 | 7 | [Caves of Qud Wiki, Sultan histories](https://wiki.cavesofqud.com/wiki/Sultan_histories) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Cheong, Jhala, Bae and Young, Automatically Generating Summary Visualizations from Game Logs (AIIDE 2008)](https://cdn.aaai.org/ojs/18692/18692-52-22301-1-10-20210927.pdf) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
@@ -546,6 +553,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [Butler et al., Automatic Game Progression Design through Analysis of Solution Features (CHI 2015)](https://adamsmith.as/papers/pn1061-butlerA.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Carlini et al., Extracting Training Data from Diffusion Models (2023)](https://arxiv.org/abs/2301.13188) | [general/machine-learning](general/machine-learning.md) | 2026-12-01 |
+| 6 | [Cataclysm-DDA 0.I-1, data/changelog.txt (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/changelog.txt) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 6 | [Cataclysm-DDA 0.I-1, data/core/external_options.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/core/external_options.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 6 | [Cataclysm-DDA 0.I-1, data/core/world_option_sliders.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/core/world_option_sliders.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 6 | [Cataclysm-DDA 0.I-1, data/json/overmap/overmap_connections.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/json/overmap/overmap_connections.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 6 | [Cataclysm-DDA 0.I-1, data/json/overmap/overmap_mutable/anthill.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/json/overmap/overmap_mutable/anthill.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 6 | [Cataclysm-DDA 0.I-1, Guide for intermediate mapgen (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/JSON_Mapping_Guides/Guide_for_intermediate_mapgen.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 6 | [Cataclysm-DDA 0.I-1, src/map.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/map.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 6 | [Cataclysm-DDA 0.I-1, src/mapgen_functions.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/mapgen_functions.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 6 | [Cataclysm-DDA 0.I-1, src/overmap_noise.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap_noise.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [general/noise](general/noise.md) | 2026-12-02 |
+| 6 | [Cataclysm-DDA 0.I-1, src/overmapbuffer.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmapbuffer.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Catlike Coding, Pseudorandom Noise tutorials](https://catlikecoding.com/unity/tutorials/pseudorandom-noise/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [Caves of Qud Wiki, Historic site](https://wiki.cavesofqud.com/wiki/Historic_site) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [Caves of Qud Wiki, Markov chain](https://wiki.cavesofqud.com/wiki/Markov_chain) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/grammars](general/grammars.md) | 2026-11-29 |
@@ -715,6 +732,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hopoo Games, Development Thoughts #2 (Steam, 8 April 2019)](https://steamcommunity.com/games/632360/announcements/detail/1764756677254082128) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [Hopoo Games, Early Access Artifacts Content Update (Steam, 31 March 2020)](https://steamcommunity.com/games/632360/announcements/detail/2098055393562282872) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [Hopoo Games, Early Access Hidden Realms Content Update (Steam, 17 December 2019)](https://steamcommunity.com/games/632360/announcements/detail/3724971346869698315) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 6 | [I-am-Erk, Adds some geography (pull request #69912, 2023)](https://github.com/CleverRaven/Cataclysm-DDA/pull/69912) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Ian Parberry, Procedural Sokoban Level Generation (project page)](https://ianparberry.com/research/sokoban/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Iassenev, S.T.A.L.K.E.R. interview](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) | [examples/rain-world](examples/rain-world/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [Inigo Quilez, Gradient noise derivatives](https://iquilezles.org/articles/gradientnoise/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/noise](general/noise.md) | 2026-11-28 |
@@ -748,6 +766,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Jarusek and Pelanek, Difficulty Rating of Sokoban Puzzle (STAIRS 2010)](https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Jason Grinblat, Procedural History in Caves of Qud (Roguelike Celebration 2017, video)](https://www.youtube.com/watch?v=ClGAApZYIvI) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Jason Webb, Morphogenesis Resources (GitHub)](https://github.com/jasonwebb/morphogenesis-resources) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 6 | [jbytheway, Support for mutable overmap specials and unhardcode anthills (pull request #51317, 2021)](https://github.com/CleverRaven/Cataclysm-DDA/pull/51317) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Jeremy Peel, Making it in Unreal: how Minecraft met Left 4 Dead in the caves of Deep Rock Galactic (PCGamesN, 5 March 2018)](https://www.pcgamesn.com/deep-rock-galactic/deep-rock-galactic-unreal-engine-4) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/minecraft](examples/minecraft/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md) | 2026-11-30 |
 | 6 | [Joel Couture, Road to the IGF: Nolla Games' Noita (Game Developer, 2019)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-nolla-games-i-noita-i-) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 6 | [John Harris, How moving from 2D to 3D shaped the design of Risk of Rain 2 (Game Developer, 2019)](https://www.gamedeveloper.com/design/how-moving-from-2d-to-3d-shaped-the-design-of-i-risk-of-rain-2-i-) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
@@ -988,6 +1007,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Sebastian Lague, Procedural Terrain Generation (YouTube playlist)](https://www.youtube.com/playlist?list=PLFt_AvWsXl0eBW2EiBtl_sxmDtSgZBxB3) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 6 | [Shadows of Doubt Wiki, Cases](https://shadows-of-doubt.fandom.com/wiki/Cases) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
 | 6 | [Shadows of Doubt Wiki, City](https://shadows-of-doubt.fandom.com/wiki/City) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 6 | [ShnitzelX2, River generation overhaul (pull request #81026, 2025)](https://github.com/CleverRaven/Cataclysm-DDA/pull/81026) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Short and Adams (eds.), Procedural Storytelling in Game Design (CRC Press)](https://www.routledge.com/Procedural-Storytelling-in-Game-Design/Short-Adams/p/book/9781138595309) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/reading-list](general/reading-list.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 6 | [Short and Adams, Practices in Procedural Generation (GDC 2016)](https://gdcvault.com/play/1023372/Practices-in-Procedural) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 6 | [Siliconera, 2020](https://www.siliconera.com/rogue-legacy-2-interview/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -1112,6 +1132,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Werkkzeug3 kkrieger branch (original tag), history.txt](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/history.txt) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 6 | [Werkkzeug3 kkrieger branch (original tag), kkriegergame.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/kkriegergame.cpp) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 6 | [Werkkzeug3 kkrieger branch (original tag), werkops.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/werkops.cpp) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
+| 6 | [Whales, Cataclysm: overmap.cpp (GitHub)](https://github.com/Whales/Cataclysm/blob/master/overmap.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Wichman, A Brief History of Rogue (1997)](https://wichman.org/roguehistory.html) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Wiki, Affliction](https://darkestdungeon.wiki.gg/wiki/Affliction) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 6 | [Wiki, Dungeon Map](https://darkestdungeon.wiki.gg/wiki/Dungeon_Map) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
@@ -1138,7 +1159,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1380 sources.
+1412 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1240,6 +1261,26 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Caliko (FABRIK in Java, GitHub)](https://github.com/FedUni/caliko) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Camacho, Guimerà and Amaral](https://arxiv.org/abs/cond-mat/0102127) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [Carnevale, Rogue Creator Says We Need A Better Word For Permadeath (Kotaku, 2016)](https://kotaku.com/rogue-creator-says-we-need-a-better-word-for-permadeath-1786822855) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 5 | [Cataclysm-DDA 0.I-1, data/json/mapgen/house (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/tree/0.I-1/data/json/mapgen/house) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, data/json/mapgen/house/bungalow06.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/json/mapgen/house/bungalow06.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, data/json/overmap (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/tree/0.I-1/data/json/overmap) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, doc/c++/POINTS_COORDINATES.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/c++/POINTS_COORDINATES.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/city.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/city.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/game.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/game.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/main.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/main.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/map_scale_constants.h (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/map_scale_constants.h) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/mission_util.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/mission_util.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/omdata.h (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/omdata.h) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/options.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/options.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/overmap_noise.h (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap_noise.h) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/regional_settings.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/regional_settings.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/rng.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/rng.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/rng.h (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/rng.h) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/savegame.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/savegame.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/simple_pathfinding.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/simple_pathfinding.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/start_location.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/start_location.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA 0.I-1, src/weather.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/weather.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Cataclysm-DDA release 0.I 'Ito' (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/releases/tag/0.I) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Caves of Qud Wiki, Item mods](https://wiki.cavesofqud.com/wiki/Item_mods) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Legendary creature](https://wiki.cavesofqud.com/wiki/Legendary_creature) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Modding: Intro - Zones and Worlds](https://wiki.cavesofqud.com/wiki/Modding:Intro_-_Zones_and_Worlds) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -1296,6 +1337,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [cuwo, convert.cpp (loads the alpha's Server.exe)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/convert.cpp) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, tgen.h (terrain generator interface)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/tgen.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Darius Kazemi, Tutorial: Modding Spelunky's Level Generator (2010)](https://www.tinysubversions.com/2010/01/tutorial-modding-spelunkys-level-generator/index.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 5 | [DDA Docs: Mapgen](https://docs.cataclysmdda.org/JSON/MAPGEN.html) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [DDA Docs: Overmap Generation](https://docs.cataclysmdda.org/JSON/OVERMAP.html) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [DEAP (GitHub repository and README)](https://github.com/DEAP/deap) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [DEAP documentation (1.4)](https://deap.readthedocs.io/en/master/) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [DECA Games, Update: 4.2.1.1 - Realm Rework](https://remaster.realmofthemadgod.com/?p=4117) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
@@ -1463,6 +1506,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [How Watch Dogs: Legion's quantum systems create near infinite possibilities](https://www.pcgamesn.com/watch-dogs-legion/missions) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
 | 5 | [hvcc, Heavy Compiler Collection (GitHub)](https://github.com/Wasted-Audio/hvcc) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/cities](specific/cities/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/items](specific/items/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
+| 5 | [I-am-Erk, Adds an ocean (pull request #70070, 2023)](https://github.com/CleverRaven/Cataclysm-DDA/pull/70070) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Indie World interview: Teddy Lee](https://www.nintendo.com/us/whatsnew/indie-world-interview-rogue-legacy-2-game-designer-teddy-lee-talks-about-the-newly-available-heir/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Into the Breach Preview: FTL's Creators Pit Mechs Against Aliens in Post-Apocalyptic Warfare](https://www.shacknews.com/article/99108/into-the-breach-preview-ftls-creators-pit-mechs-against-aliens-in-post-apocalyptic-warfare) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Into the Breach Wiki, Archive, Inc.](https://intothebreach.fandom.com/wiki/Archive,_Inc.) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
@@ -1928,6 +1972,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Watch Dogs: Legion \| The Design and Tech Behind Play As Anyone](https://www.youtube.com/watch?v=mMFqK7dn5Wo) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [Werkkzeug3 kkrieger branch (original tag), concept.txt (design notes, German)](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/concept.txt) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 5 | [Werkkzeug3 kkrieger branch (original tag), player_kkrieger/kkrieger_config.hpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/player_kkrieger/kkrieger_config.hpp) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
+| 5 | [Whales, Cataclysm: omdata.h (GitHub)](https://github.com/Whales/Cataclysm/blob/master/omdata.h) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 5 | [Whales, Cataclysm: README (GitHub)](https://github.com/Whales/Cataclysm/blob/master/README) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Wiki, Curios](https://darkestdungeon.wiki.gg/wiki/Curios) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 5 | [Wiki, Flame](https://darkestdungeon.wiki.gg/wiki/Flame) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Wiki, Fortress](https://shadowofwar.fandom.com/wiki/Fortress) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
@@ -1946,6 +1992,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Balatro](https://en.wikipedia.org/wiki/Balatro) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Borderlands (video game)](https://en.wikipedia.org/wiki/Borderlands_%28video_game%29) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Wikipedia, Brotato](https://en.wikipedia.org/wiki/Brotato) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Cataclysm: Dark Days Ahead](https://en.wikipedia.org/wiki/Cataclysm:_Dark_Days_Ahead) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Caves of Qud](https://en.wikipedia.org/wiki/Caves_of_Qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Cogmind](https://en.wikipedia.org/wiki/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
@@ -2010,6 +2057,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wollay, New blog and new project: Cube World Omega (2023)](https://wollay.com/blog/new-blog-and-new-project-cube-world-omega/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Wollay, New Cube World Screenshots (2013; copy of a deleted blog post on devtrackers.gg)](https://devtrackers.gg/cube-world/p/0e67ecc1-new-cube-world-screenshots) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Wolverson, Roguelike Tutorial in Rust: Voronoi Hive Maps](https://bfnightly.bracketproductions.com/chapter_32.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
+| 5 | [Worldgen Rewrite (Cataclysm: DDA forum thread, 2015)](https://discourse.cataclysmdda.org/t/worldgen-rewrite/8934) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Worldwalker, A Farewell](https://wildermyth.itch.io/wildermyth/devlog/753068/a-farewell) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Worldwalker, Environments and Scenery Upgrade](http://yonderinglands.blogspot.com/2018/09/environments-and-scenery-upgrade.html) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Worldwalker, Omenroad is available now](https://wildermyth.itch.io/wildermyth/devlog/753066/wildermyth-omenroad-is-available-now) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -2083,6 +2131,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Brotato Wiki, Updates (list of patches)](https://brotato.wiki.spellsandguns.com/Updates) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Calamity](https://wildermyth.com/wiki/Calamity) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Campaign](https://wildermyth.com/wiki/Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 4 | [Cataclysm-DDA 0.I-1, data/credits/en.credits (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/credits/en.credits) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 4 | [Cataclysm-DDA release 0.I-1 (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/releases/tag/0.I-1) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 4 | [Cataclysm: Bright Nights (GitHub)](https://github.com/cataclysmbnteam/Cataclysm-BN) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 4 | [Cataclysm: Bright Nights Docs, Releases](https://docs.cataclysmbn.org/game/changelog/) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [Caves of Qud Wiki, Book](https://wiki.cavesofqud.com/wiki/Book) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Faction relationship reasons](https://wiki.cavesofqud.com/wiki/Faction_relationship_reasons) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Goatfolk village](https://wiki.cavesofqud.com/wiki/Goatfolk_village) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -2363,6 +2415,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Risk of Rain 2 Wiki, Void Seed](https://riskofrain2.wiki.gg/wiki/Void_Seed) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [RogueBasin, Angband](https://www.roguebasin.com/index.php/Angband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Brogue](https://www.roguebasin.com/index.php/Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, Cataclysm](https://www.roguebasin.com/index.php/Cataclysm) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [RogueBasin, Cogmind](https://www.roguebasin.com/index.php/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, FAangband](https://www.roguebasin.com/index.php/FAangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Level feelings (2009)](https://www.roguebasin.com/index.php/Level_feelings) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
