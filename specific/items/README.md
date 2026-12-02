@@ -1,7 +1,7 @@
 <!-- rule-prefix: ITEM -->
 # Items and loot
 
-Scope: items, weapons and equipment that a generator makes or picks: base types with affixes and rarity tiers, item levels and budgets, drop tables and item pools, guns built from parts, wands built from a budget, items evolved from what players use, item names, and keeping loot balanced and readable. Items are game bits in the [Hendrikx pyramid](../../general/taxonomy.md). Seeds are in [randomness](../../general/randomness.md), and evolving content with a fitness function is in [search-based generation](../../general/search-based.md).
+Scope: items, weapons and equipment that a generator makes or picks: base types with affixes and rarity tiers, item levels and budgets, drop tables and item pools, guns built from parts, wands built from a budget, items evolved from what players use, item names, and keeping loot balanced and readable. Items are game bits in the [Hendrikx pyramid](../../general/taxonomy.md). Seeds are in [randomness](../../general/randomness.md), and evolving content with a fitness function is in [search-based generation](../../general/search-based.md). The models of items built from parts are in [meshes and models](../meshes/README.md).
 
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 

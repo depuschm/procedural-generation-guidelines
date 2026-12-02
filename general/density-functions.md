@@ -1,7 +1,7 @@
 <!-- rule-prefix: DENS -->
 # Density functions
 
-Scope: implicit generators, where a function of position returns a value (a density, or solid versus air) and is built as a graph of small modules. This page covers when such a function is enough, how to build and speed up the graph, and which parts of a world need explicit passes that look at neighbours instead. Terrain and caves built this way are in [terrain](../specific/terrain/README.md) and [caves](../specific/caves/README.md). The noise functions inside the graph are in [noise](noise.md), and seeds in [randomness](randomness.md).
+Scope: implicit generators, where a function of position returns a value (a density, or solid versus air) and is built as a graph of small modules. This page covers when such a function is enough, how to build and speed up the graph, and which parts of a world need explicit passes that look at neighbours instead. Terrain and caves built this way are in [terrain](../specific/terrain/README.md) and [caves](../specific/caves/README.md). The noise functions inside the graph are in [noise](noise.md), and seeds in [randomness](randomness.md). Turning a field into a mesh, with marching cubes and the methods that followed it, is in [meshes and models](../specific/meshes/README.md).
 
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 

@@ -1,7 +1,7 @@
 <!-- rule-prefix: VEG -->
 # Vegetation
 
-Scope: trees, shrubs, grass and other plants: the model of a single plant, the placement of many plants over terrain, and drawing them at every distance. Plants are game bits in the [Hendrikx pyramid](../../general/taxonomy.md); ecosystems, in which plants compete and spread, belong to game systems and are covered in [ecosystems and economies](../ecosystems-and-economies/README.md). L-systems are covered in [grammars](../../general/grammars.md), Poisson-disc sampling and jittered grids in [sampling](../../general/sampling.md), and the growth of trees and ecosystems as processes in [simulation](../../general/simulation.md). This page adds what is specific to plants.
+Scope: trees, shrubs, grass and other plants: the model of a single plant, the placement of many plants over terrain, and drawing them at every distance. Plants are game bits in the [Hendrikx pyramid](../../general/taxonomy.md); ecosystems, in which plants compete and spread, belong to game systems and are covered in [ecosystems and economies](../ecosystems-and-economies/README.md). L-systems are covered in [grammars](../../general/grammars.md), Poisson-disc sampling and jittered grids in [sampling](../../general/sampling.md), and the growth of trees and ecosystems as processes in [simulation](../../general/simulation.md). Meshing and simplifying models in general is in [meshes and models](../meshes/README.md). This page adds what is specific to plants.
 
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 

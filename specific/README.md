@@ -8,6 +8,7 @@ One folder per kind of content, grouped by the layers of the [Hendrikx pyramid](
 - [Vegetation](vegetation/README.md): trees and plants from parametric models, L-systems and space colonization, placing many plants over terrain, and drawing them at every distance.
 - [Animation](animation/README.md): motion made while the game runs: inverse kinematics, foot placement and stepping, active ragdolls, secondary motion, and animating bodies that players build.
 - [Textures and sprites](textures/README.md): textures from noise and functions, tiling, synthesis from an example, node-based material tools, tiny textures in the demoscene, and generated pixel sprites.
+- [Meshes and models](meshes/README.md): 3D models from stacks of modelling operators, surfaces extracted from fields and voxels, models assembled from parts at slots, creature bodies, and finishing generated models with levels of detail.
 - [Sound and music](sound-and-music/README.md): sound effects from synthesis parameters, variation each time a sound plays, and generative and adaptive music, kept pleasant and reproducible.
 
 ### Game space

@@ -49,6 +49,7 @@ Load the guideline files that match:
 | Quests, missions, generated stories and histories, directors and drama managers | `specific/quests/` |
 | Inverse kinematics, foot placement, ragdolls, animation of generated bodies | `specific/animation/` |
 | Noise textures, texture synthesis, tiling, material graphs, generated sprites | `specific/textures/` |
+| 3D models from modelling operators, marching cubes and other isosurfaces, voxel meshing, parts joined at slots, creature bodies, levels of detail | `specific/meshes/` |
 | Sound effects from parameters, generative or adaptive music | `specific/sound-and-music/` |
 | Puzzle generators, solvers, difficulty estimates | `specific/puzzles/` |
 | Generated rules, game description languages, whole generated games | `specific/game-design/` |

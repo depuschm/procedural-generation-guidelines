@@ -1,7 +1,7 @@
 <!-- rule-prefix: TERR -->
 # Terrain
 
-Scope: the ground of the game space layer of the [Hendrikx pyramid](../../general/taxonomy.md): heightmaps for top-down and 3D worlds, side-view 2D terrain, and 3D voxel or density terrain, with biomes, chunks and erosion. Caves are in [caves](../caves/README.md). Building terrain as one function of position, and the passes that follow it, is in [density functions](../../general/density-functions.md). Octaves, ridged noise and domain warping are in [noise](../../general/noise.md).
+Scope: the ground of the game space layer of the [Hendrikx pyramid](../../general/taxonomy.md): heightmaps for top-down and 3D worlds, side-view 2D terrain, and 3D voxel or density terrain, with biomes, chunks and erosion. Caves are in [caves](../caves/README.md). Building terrain as one function of position, and the passes that follow it, is in [density functions](../../general/density-functions.md). Octaves, ridged noise and domain warping are in [noise](../../general/noise.md). Meshing voxel and density terrain is in [meshes and models](../meshes/README.md).
 
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
