@@ -48,6 +48,14 @@ The steps a planet goes through, as the GDC 2017 talks describe them (version 1.
 | 10 | Plants, rocks and other objects are placed with noise and a cut-off: only places where the noise is high get objects. An offset grid limits how many objects of one kind a cell can hold, which keeps them apart. Coarse levels of detail get only large objects such as trees, and finer levels add bushes and grass. Buildings are placed on an offset grid too, so the nearest building to any point can be found without generating the terrain, for example to show it from space | [Noise: placing objects](../../general/noise.md#NOISE-3) | Analysis | [Notes on McKendrick's talk](https://www.jianshu.com/p/ea0fbd7abd6d) |
 | 11 | Because every region is generated on its own, nothing can depend on terrain far away. Murray told The New Yorker that a river is the classic problem: to know whether a point lies on a river, the game would have to compute the terrain around it, and around that, and so on, and that he found a mathematical trick instead. The talk notes say that erosion likewise couldn't be simulated, and that the team wrote algorithms that imitate its results | [Terrain: erosion](../../specific/terrain/README.md#erosion) | Developer (interview), Analysis | [Khatchadourian, World Without End](https://www.newyorker.com/magazine/2015/05/18/world-without-end-raffi-khatchadourian), [Attendee's notes, GDC 2017](https://blather-rinse-repeat.blogspot.com/2018/11/gdc-2017-part-ii-main-conference-notes.html) |
 
+The demo below follows steps 1 to 7 and 10 on a flat patch, with parameter values of its own: the seed chain, the elevation, the tendencies of each column, the uber noise built up one knob at a time (octaves, sharpness, slope damping, domain warping and features that amplify themselves), one set of values per kind of terrain, 3D noise with density falling with height, regions generated on their own, and objects above a cut-off. Like this page, it rests on viewers' notes on the talks, since the talks are recordings.
+
+<div class="demo" data-demo="nms-uber-noise" data-step="9" data-steps="1-12" markdown>
+
+[Interactive demo: terrain from one noise with many knobs, steps 1 to 12](../../demos/nms-uber-noise.html#step=9&steps=1-12)
+
+</div>
+
 ### Seeds and the shared universe
 
 | Question | Answer | Evidence | Source |

@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terrain from one noise with many knobs: a planet patch from a chain of seeds and one function, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* ---- This demo: twelve steps on one row, and many knobs, which get the full width behind "More" ---- */
+  .cmore > .wide { grid-column: 1 / -1; }
+  .cmore .wide h4 { margin-top: 0; }
+  .cmore .wide .controls { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 22px; }
+  .cnav.tighter .steps { display: contents; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Terrain from one noise with many knobs: a planet patch from a chain of seeds and one function, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    <em>No Man's Sky</em> never stores a planet: it makes the ground under the player from seeds, region by region, while the player moves.
+    Two of its developers explained how at GDC 2017: Innes McKendrick in
+    <a href="https://gdcvault.com/play/1024265/Continuous-World-Generation-in-No">Continuous World Generation in No Man's Sky</a>, on the pipeline,
+    and Sean Murray in <a href="https://www.youtube.com/watch?v=C9RyEiEzMiU">Building Worlds in No Man's Sky Using Math(s)</a>, on the noise.
+    This page builds a small patch of a planet in the order of those talks.
+    <strong>The picture shows the patch twice:</strong> from above, and in a side cut along the dashed line.
+    Click through the steps, pick another star and planet, and turn the knobs of the noise.
+    The structure is the talks'; the patch, the noise functions and every parameter value are this page's own, and the footer says what comes from where.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="425" role="img" aria-label="A patch of a generated planet, from above and in a side cut"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this planet</button>
+  </div>
+
+  <div class="controls">
+    <label id="seedLabel"><span class="lx">The universe's seed</span><span class="ls">Universe</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="The universe's seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label id="starLabel"><span class="lx">Address: which star</span><span class="ls">Star</span> <output id="starOut"></output>
+      <input type="range" id="star" min="1" max="40" step="1">
+    </label>
+    <label id="planetLabel"><span class="lx">Address: which planet of the star</span><span class="ls">Planet</span> <output id="planetOut"></output>
+      <input type="range" id="planet" min="1" max="6" step="1">
+    </label>
+    <label id="octLabel"><span class="lx">Octaves: how many layers of noise are added</span><span class="ls">Octaves</span> <output id="octOut"></output>
+      <input type="range" id="oct" min="1" max="8" step="1">
+    </label>
+    <label id="gainLabel"><span class="lx">Gain: how strong each octave is, compared with the one before</span><span class="ls">Gain</span> <output id="gainOut"></output>
+      <input type="range" id="gain" min="0.3" max="0.7" step="0.05">
+    </label>
+    <label id="sharpLabel"><span class="lx">Sharpness: −1 billowy, 0 plain, +1 ridged</span><span class="ls">Sharpness</span> <output id="sharpOut"></output>
+      <input type="range" id="sharp" min="-1" max="1" step="0.1">
+    </label>
+    <label id="erodeLabel"><span class="lx">Erosion: how much slopes damp the finer octaves</span><span class="ls">Erosion</span> <output id="erodeOut"></output>
+      <input type="range" id="erode" min="0" max="1" step="0.05">
+    </label>
+    <label id="warpLabel"><span class="lx">Domain warping: how far the position is moved before the noise is read</span><span class="ls">Warping</span> <output id="warpOut"></output>
+      <input type="range" id="warp" min="0" max="1" step="0.05">
+    </label>
+    <label id="ampLabel"><span class="lx">Amplify features: how much the height so far steers the gain</span><span class="ls">Amplify</span> <output id="ampOut"></output>
+      <input type="range" id="amp" min="0" max="1" step="0.05">
+    </label>
+    <label id="overLabel"><span class="lx">Strength of the 3D noise (overhangs)</span><span class="ls">3D noise</span> <output id="overOut"></output>
+      <input type="range" id="over" min="0" max="1" step="0.05">
+    </label>
+    <label class="check" id="fallLabel"><input type="checkbox" id="fall"> <span class="lx">Density falls with height (off: only near the surface, so rock can float)</span><span class="ls">Density falls with height</span></label>
+    <label id="regLabel"><span class="lx">Regions generated so far, nearest to the camera first</span><span class="ls">Regions</span> <output id="regOut"></output>
+      <input type="range" id="reg" min="1" max="54" step="1">
+    </label>
+    <label id="cutoffLabel"><span class="lx">Cut-off: objects only where the placement noise is above it</span><span class="ls">Cut-off</span> <output id="cutoffOut"></output>
+      <input type="range" id="cutoff" min="0.3" max="0.8" step="0.01">
+    </label>
+    <label id="cutLabel"><span class="lx">Move the side cut (the dashed line), in cells from the top edge</span><span class="ls">Move the cut</span> <output id="cutOut"></output>
+      <input type="range" id="cut" min="4" max="91" step="1">
+    </label>
+    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the seeds, the octaves, the weights, the density, the borders, the placement noise)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why one function with many knobs, and not a noise per kind of land?</strong> According to the notes on Murray's talk, Hello Games first tried low-frequency 3D noise as in Minecraft (smooth, but unlike real land),
+    then high-frequency noise cleaned up with image processing (repetitive, with slopes of constant steepness), then noise fitted to real elevation data (realistic, but boring).
+    One function that can be billowy, ridged, eroded-looking or warped by turns makes a style of terrain a set of numbers: numbers can be mixed from column to column, stored per planet and chosen by a seed.
+    The price is the one that every generator of this kind pays: each region is made on its own, so nothing can depend on land far away. Rivers can't follow the slope, and erosion can only be imitated.
+  </div>
+
+  <h2 data-full-only>Same address, twelve universes</h2>
+  <p class="lede" data-full-only>The same star and planet number in twelve universes with other seeds, with your settings of the knobs: twelve finished patches, from above and in a side cut. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://gdcvault.com/play/1024265/Continuous-World-Generation-in-No" target="_blank" rel="noopener">McKendrick, Continuous World Generation in No Man's Sky</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="nms-uber-noise.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: the planet pipeline and the terrain noise of <em>No Man's Sky</em> (Hello Games), as two developers described them at GDC 2017:
+      Innes McKendrick, <a href="https://gdcvault.com/play/1024265/Continuous-World-Generation-in-No">Continuous World Generation in No Man's Sky</a>,
+      and Sean Murray, <a href="https://www.youtube.com/watch?v=C9RyEiEzMiU">Building Worlds in No Man's Sky Using Math(s)</a> (also on <a href="https://gdcvault.com/play/1024514/Building-Worlds-Using">GDC Vault</a>).
+      <strong>Both talks are recordings, which could not be read as text for this page</strong>: of the talks themselves only the session descriptions were read.
+      The detail comes from two sets of written notes on them: a viewer's section-by-section summaries of
+      <a href="https://www.jianshu.com/p/ea0fbd7abd6d">McKendrick's talk</a> and of <a href="https://www.jianshu.com/p/91649b05d90d">Murray's talk</a> (离原春草, Jianshu, 2022, in Chinese; their text was read, their pictures of the slides could not be loaded),
+      and <a href="https://blather-rinse-repeat.blogspot.com/2018/11/gdc-2017-part-ii-main-conference-notes.html">an attendee's short notes</a>.
+      From the notes on McKendrick's talk come the order of the steps: stages that each take the output of the stage before and a seed from their position, with the solar system's stage giving each planet's distance and sky and the planet's stage giving its overall style and the share of each kind of terrain;
+      the low-frequency elevation under a layer of voxels about 128 m thick; the 2D data that says how strongly each column tends towards mountains, smooth land, rivers and rocky land, and is discarded afterwards;
+      the 3D noise whose density falls with height so that nothing floats; the regions of 32 × 32 × 32 voxels stored with 36 per side and generated on their own, the nearest first;
+      and objects placed where a noise is above a cut-off, with an offset grid that limits how many of one kind a cell can hold.
+      From the notes on Murray's talk come the knobs of the one function: octaves of gradient noise, billowy and ridged variants mixed by a sharpness parameter,
+      derivatives of lower octaves that damp higher ones as a stand-in for erosion, domain warping, and features amplified through the gain.
+      The chain of seeds from the universe to a star to its planets is Murray's own account in <a href="https://www.newyorker.com/magazine/2015/05/18/world-without-end-raffi-khatchadourian">Khatchadourian's World Without End</a> (The New Yorker, 2015).
+      Two articles by Inigo Quilez explain the techniques that the notes point to: <a href="https://iquilezles.org/articles/warp/">domain warping</a> and <a href="https://iquilezles.org/articles/gradientnoise/">the derivatives of gradient noise</a>.
+      The repository's page <a href="../examples/no-mans-sky/">No Man's Sky</a> describes the whole game's generation with these sources and the evidence for each step.
+      Nothing is copied from the game or from these pages: the code is a new implementation, and everything is drawn with plain shapes and colours.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified. <strong>The same seed will not give the game's planet</strong>: the sources describe the method in words, without code, and nearly without numbers.
+      <strong>Every parameter value is this page's own</strong>: the frequencies, the amplitudes, the sea level, the ranges of the sliders, the four styles of planet and their shares of terrain, and the colours.
+      <strong>The function is this page's reading of the knobs</strong>, not Hello Games' code: which knobs the real function has, in which order it applies them and with which formulas, the notes don't say.
+      In particular, “amplify features” is implemented here as a gain that grows with the height so far, which is one reading of a single sentence in the notes; the function's frequency and its lacunarity (2) are fixed;
+      and the notes say that several layers of the function are stacked, each reading the output of the one before, which is left out.
+      The patch is flat, 288 × 96 columns and 64 cells high, with no scale in metres. The game computes in “sphere space” and stores voxels on the six faces of a cube, and its elevation moves the surface by hundreds of metres under a voxel layer of about 128 m;
+      here the elevation is a wave of a few cells inside the same block, the dashed band of step 2 only marks a layer, and the regions lie on a straight grid.
+      The seeds are 32-bit hashes of a word, where the game is described as using 64-bit numbers; the star field, the 2 to 6 planets per star and the records of step 1 are a toy, and the planet's record holds only what this page uses.
+      Steps 4 to 8 use one set of values everywhere, so that each knob can be seen alone. From step 9 your sliders set the mountains, and the other kinds are fixed variations of them:
+      smooth land is lower and billowy, rocky land finer and rougher, and a river cuts the land down to just below sea level along a band of warped noise. That river is a local trick of this page; how the game makes its rivers the sources don't say.
+      The 3D noise is two octaves of gradient noise, stronger on rocky land and mountains; the notes also name simplex and cellular noise and turbulence. Its density is not stored in bytes, and voxels have no materials.
+      With the fall switched off, density is clamped three cells from the surface, which is this page's way to show what the fall prevents.
+      Caves, which the game cuts out of the finished density afterwards, are left out, and so are meshing (dual contouring), texturing, levels of detail and the octree.
+      The camera of step 11 is fixed, and regions are simply taken nearest first; the game also prefers what lies in front of the camera, and makes coarse levels before fine ones.
+      Objects: three kinds with invented rules (no trees under water or on steep ground, bushes with a lower cut-off of the trees' noise, stones from a second noise);
+      one object at most per grid cell and kind, where the notes speak of a limit per cell; buildings, animals and the coarser levels with only large objects are left out.
+      The whole 3D block is generated at once for the picture, and step 11 then shows it region by region; the border check of that step generates one region again on its own and compares.
+    </p>
+    <p>
+      Everything is deterministic: the seed, the address and all settings are stored in the page's address, so a copied link reproduces this exact patch.
+      See also the sibling demos, <a href="terrain-pipeline.html">A world from one function</a>, <a href="minecraft-overworld.html">The overworld from density functions</a>
+      and <a href="hydraulic-erosion.html">Raindrops that move the ground</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// A child's seed from its parent's seed and its own address (a number): the link of the chain of seeds.
+function hash2(a, b) {
+  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((b + 0x7f4a7c15) | 0, 0xc2b2ae35);
+  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15;
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const hex8 = n => (n >>> 0).toString(16).padStart(8, "0");
+
+// ---------------------------------------------------------------------------
+// The patch: X × Y columns, Z cells high, cut into regions of R cells per side. All sizes are this page's own.
+// ---------------------------------------------------------------------------
+const X = 288, Y = 96, Z = 64, N2 = X * Y, R = 32, RX = X / R, RY = Y / R, RZ = Z / R, NREG = RX * RY * RZ, BORDER = 2;
+const at = (x, y, z) => (z * Y + y) * X + x;
+const S = { SEED: 0, ELEV: 1, KINDS: 2, OCT: 3, SHARP: 4, ERODE: 5, WARP: 6, AMP: 7, BLEND: 8, DENS: 9, REG: 10, OBJ: 11 };
+const M = 0, SM = 1, RV = 2, RK = 3;
+const KINDS = ["Mountains", "Smooth land", "River", "Rocky land"];
+// Four styles of planet, this page's own: the share of each kind of terrain, and how far the land lies above the sea level.
+const STYLES = [
+  { name: "Rolling", shares: [0.16, 0.54, 0.10, 0.20], land: 3.5 },
+  { name: "Craggy", shares: [0.24, 0.16, 0.10, 0.50], land: 4.5 },
+  { name: "Alpine", shares: [0.50, 0.20, 0.10, 0.20], land: 4 },
+  { name: "Drowned", shares: [0.20, 0.42, 0.16, 0.22], land: -0.5 },
+];
+const SKIES = [
+  { name: "pale blue", light: "#dbe9f4", dark: "#17212d", sun: "#ffe9a8" }, { name: "rose", light: "#f4e2e5", dark: "#2a1a21", sun: "#ffc2a8" },
+  { name: "green", light: "#e0efe3", dark: "#14251b", sun: "#eaffb0" }, { name: "amber", light: "#f6ebd3", dark: "#2a2213", sun: "#ffd27a" },
+  { name: "violet", light: "#e9e3f5", dark: "#1f1a2d", sun: "#d9c8ff" },
+];
+const GROUNDS = [
+  { name: "ochre", lo: "#a8834f", hi: "#ead9ae", shallow: "#5fb4c4", deep: "#1f5d86", tree: "#2f6b3a", bush: "#77a84c" },
+  { name: "moss", lo: "#5f8f58", hi: "#d7e3a8", shallow: "#62b7d6", deep: "#1d4f8a", tree: "#8a3f6a", bush: "#c98bb0" },
+  { name: "rust", lo: "#9c5a45", hi: "#edc7a0", shallow: "#6fc2b0", deep: "#1f6a66", tree: "#2c5f7a", bush: "#6faac4" },
+  { name: "slate", lo: "#6f7f92", hi: "#e3e8ee", shallow: "#7fb0e0", deep: "#2a4a8c", tree: "#b5652a", bush: "#dba25a" },
+  { name: "violet", lo: "#7d6aa3", hi: "#e6dcf2", shallow: "#58c0b8", deep: "#1c6170", tree: "#b8901a", bush: "#dcc75e" },
+];
+
+// Step 1: the chain of seeds. Universe → star (by its number) → planet (by its number) → one seed per stage of the terrain.
+const NSTARS = 40;
+let uniCache = null;
+function universe(P) {
+  const key = P.seed + "|" + P.star + "|" + P.planet;
+  if (uniCache && uniCache.key === key) return uniCache;
+  const u = hashString(P.seed), stars = [];
+  for (let i = 1; i <= NSTARS; i++) {
+    const seed = hash2(u, i), r = mulberry32(seed);
+    stars.push({ i, seed, x: r(), y: r(), mag: r(), n: 2 + Math.floor(r() * 5) });
+  }
+  const star = stars[P.star - 1];
+  // The star's stage: for each planet, a seed from the star's seed and the planet's number, a distance and a sky.
+  const r = mulberry32(star.seed ^ 0x51ed270b), planets = [];
+  let d = 0.5 + r() * 0.5;
+  for (let j = 1; j <= star.n; j++) { planets.push({ j, seed: hash2(star.seed, j), dist: d, size: 0.35 + r() * 0.65, sky: Math.floor(r() * SKIES.length) }); d += 0.45 + r() * 0.9; }
+  const planet = planets[Math.min(P.planet, star.n) - 1];
+  // The planet's stage: its style, the share of each kind of terrain, the sea level and the ground.
+  const rp = mulberry32(planet.seed), style = Math.floor(rp() * STYLES.length), st = STYLES[style];
+  let shares = st.shares.map(v => Math.max(0.05, v + (rp() - 0.5) * 0.14));
+  const sum = shares.reduce((a, b) => a + b, 0); shares = shares.map(v => v / sum);
+  Object.assign(planet, { style, shares, sea: 20 + Math.floor(rp() * 6), land: st.land + (rp() - 0.5) * 3, elevAmp: 8 + rp() * 5, ground: Math.floor(rp() * GROUNDS.length) });
+  planet.seeds = {};
+  for (const name of ["elevation", "kinds", "noise", "density", "objects"]) planet.seeds[name] = hash2(planet.seed, hashString(name));
+  return uniCache = { key, u, stars, star, planets, planet };
+}
+
+// ---------------------------------------------------------------------------
+// Gradient noise of this page's own: 2D with its derivatives, and 3D. Both are functions of position and a seed.
+// ---------------------------------------------------------------------------
+const GX = new Float64Array(256), GY = new Float64Array(256), G3 = new Float64Array(768);
+{
+  const r = mulberry32(20170301);       // fixed tables of directions; the seed picks among them through the hash
+  for (let i = 0; i < 256; i++) {
+    const a = (i + r()) * Math.PI / 128; GX[i] = Math.cos(a); GY[i] = Math.sin(a);
+    const z = r() * 2 - 1, b = r() * Math.PI * 2, s = Math.sqrt(1 - z * z); G3[i * 3] = s * Math.cos(b); G3[i * 3 + 1] = s * Math.sin(b); G3[i * 3 + 2] = z;
+  }
+}
+const lat2 = (x, y, seed) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ seed; h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) & 255; };
+const lat3 = (x, y, z, seed) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1440662683) ^ seed; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) & 255) * 3; };
+let nV = 0, nDX = 0, nDY = 0;           // the last value of noise2 and its derivatives
+function noise2(x, y, seed) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+  const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+  const du = 30 * fx * fx * (fx * (fx - 2) + 1), dv = 30 * fy * fy * (fy * (fy - 2) + 1);
+  const i0 = lat2(xi, yi, seed), i1 = lat2(xi + 1, yi, seed), i2 = lat2(xi, yi + 1, seed), i3 = lat2(xi + 1, yi + 1, seed);
+  const ax = GX[i0], ay = GY[i0], bx = GX[i1], by = GY[i1], cx = GX[i2], cy = GY[i2], dx = GX[i3], dy = GY[i3];
+  const a = ax * fx + ay * fy, b = bx * (fx - 1) + by * fy, c = cx * fx + cy * (fy - 1), d = dx * (fx - 1) + dy * (fy - 1);
+  const k = a - b - c + d, sc = 1.5;
+  nV = sc * (a + u * (b - a) + v * (c - a) + u * v * k);
+  nDX = sc * (ax + u * (bx - ax) + v * (cx - ax) + u * v * (ax - bx - cx + dx) + du * (b - a + v * k));
+  nDY = sc * (ay + u * (by - ay) + v * (cy - ay) + u * v * (ay - by - cy + dy) + dv * (c - a + u * k));
+  return nV;
+}
+function noise3(x, y, z, seed) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), fx = x - xi, fy = y - yi, fz = z - zi;
+  const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10), w = fz * fz * fz * (fz * (fz * 6 - 15) + 10);
+  const g = (ix, iy, iz, px, py, pz) => { const i = lat3(ix, iy, iz, seed); return G3[i] * px + G3[i + 1] * py + G3[i + 2] * pz; };
+  const a0 = g(xi, yi, zi, fx, fy, fz), a1 = g(xi + 1, yi, zi, fx - 1, fy, fz), a2 = g(xi, yi + 1, zi, fx, fy - 1, fz), a3 = g(xi + 1, yi + 1, zi, fx - 1, fy - 1, fz);
+  const b0 = g(xi, yi, zi + 1, fx, fy, fz - 1), b1 = g(xi + 1, yi, zi + 1, fx - 1, fy, fz - 1), b2 = g(xi, yi + 1, zi + 1, fx, fy - 1, fz - 1), b3 = g(xi + 1, yi + 1, zi + 1, fx - 1, fy - 1, fz - 1);
+  const lo = a0 + u * (a1 - a0) + v * (a2 - a0 + u * (a0 - a1 - a2 + a3)), hi = b0 + u * (b1 - b0) + v * (b2 - b0 + u * (b0 - b1 - b2 + b3));
+  return 1.6 * (lo + w * (hi - lo));
+}
+
+// ---------------------------------------------------------------------------
+// The one function with many knobs, in this page's reading (the sources give the knobs, not the formulas):
+//   warp     the position is moved by another noise before anything is read          (step 7)
+//   oct      octaves of gradient noise, each twice as fine and `gain` times as strong (step 4)
+//   sharp    each octave folded: -1 billowy, 0 plain, +1 ridged                      (step 5)
+//   erode    an octave is weakened where the octaves below it are steep             (step 6)
+//   amp      the height so far steers the gain of the next octave                   (step 8)
+// Returns about -1 to 1. `rec`, if given, receives each octave's strength-adjusted value, for "show the inside".
+// ---------------------------------------------------------------------------
+let wDX = 0, wDY = 0;                   // the last warp, in noise units
+function uber(x, y, p, seed, rec) {
+  let px = x * p.freq, py = y * p.freq;
+  wDX = wDY = 0;
+  if (p.warp > 0) {
+    const qx = noise2(px * 0.7 + 3.1, py * 0.7 + 7.7, seed + 911) + 0.5 * noise2(px * 1.4 + 1.3, py * 1.4 + 9.2, seed + 912);
+    const qy = noise2(px * 0.7 + 8.3, py * 0.7 + 2.8, seed + 913) + 0.5 * noise2(px * 1.4 + 5.2, py * 1.4 + 4.1, seed + 914);
+    wDX = p.warp * 0.85 * qx; wDY = p.warp * 0.85 * qy;
+    px += wDX; py += wDY;
+  }
+  let sum = 0, a = 1, plain = 1, norm = 0, sx = 0, sy = 0, f = 1, slopeW = 1;
+  for (let o = 0; o < p.oct; o++) {
+    let v = noise2(px * f + o * 17.3, py * f + o * 9.1, seed + o * 131), dx = nDX, dy = nDY;
+    if (p.sharp !== 0) {
+      // the fold |v|, very slightly rounded at the crease so that it survives being sampled once per column
+      const t = Math.abs(p.sharp), av = Math.sqrt(v * v + 0.003), sg = v / av, fold = p.sharp > 0 ? 1 - 2 * av : 2 * av - 1, dk = 1 - t + t * (p.sharp > 0 ? -2 : 2) * sg;
+      v = v + (fold - v) * t; dx *= dk; dy *= dk;
+    }
+    const damp = 1 / (1 + p.erode * 1.1 * (sx * sx + sy * sy));     // only the octaves below this one count
+    sum += v * a * damp; norm += plain;
+    if (rec) rec[o] = v * a * damp / plain;
+    sx += dx * slopeW; sy += dy * slopeW; slopeW *= p.gain * 2;      // the slope of the sum so far
+    plain *= p.gain;
+    a *= p.gain * (1 + p.amp * clamp(1.6 * sum / norm, -0.9, 1.2));
+    f *= 2;
+  }
+  return norm ? sum / norm : 0;
+}
+const FREQ = 1 / 46, AMP_ONE = 19;      // steps 4 to 8: one set of values everywhere
+
+// The generator for a planet at a step: everything is a function of position.
+function makeGen(P, s) {
+  const U = universe(P), pl = U.planet, sd = pl.seeds, sh = pl.shares;
+  const on = k => s >= k;
+  const one = { oct: on(S.OCT) ? P.oct : 0, gain: P.gain, sharp: on(S.SHARP) ? P.sharp : 0, erode: on(S.ERODE) ? P.erode : 0, warp: on(S.WARP) ? P.warp : 0, amp: on(S.AMP) ? P.amp : 0, freq: FREQ };
+  // Step 9: a kind of terrain is a set of values. The sliders set the mountains; the others are variations of this page's own.
+  const sets = [];
+  sets[M] = { p: { ...one }, A: 23, bias: 6, seed: sd.noise };
+  sets[SM] = { p: { oct: Math.min(P.oct, 4), gain: P.gain, sharp: -0.5, erode: P.erode, warp: P.warp * 0.5, amp: 0, freq: 1 / 60 }, A: 4, bias: 1, seed: sd.noise + 101 };
+  sets[RK] = { p: { oct: P.oct, gain: Math.min(0.7, P.gain + 0.08), sharp: P.sharp * 0.5, erode: P.erode * 0.25, warp: P.warp, amp: P.amp, freq: 1 / 24 }, A: 10, bias: 3, seed: sd.noise + 202 };
+  const bias = [M, SM, RK].map(k => (sh[k] / (1 - sh[RV]) - 1 / 3) * 1.0), bandW = 0.02 + sh[RV] * 0.3, BLEND = 0.4;
+  const g = { U, pl, sets, one, kw: new Float64Array(4), e: 0, h: 0, a: 0, bandW };
+  g.elev = (x, y) => pl.sea + pl.land + pl.elevAmp * (noise2(x / 150, y / 150, sd.elevation) + 0.3 * noise2(x / 60, y / 60, sd.elevation + 1));
+  g.elevParts = (x, y) => [pl.sea + pl.land + pl.elevAmp * noise2(x / 150, y / 150, sd.elevation), pl.elevAmp * 0.3 * noise2(x / 60, y / 60, sd.elevation + 1)];
+  // Step 3: how strongly a column tends towards each kind, as four weights that add up to 1.
+  g.kinds = (x, y) => {
+    const kw = g.kw, sk = sd.kinds;
+    const wx = noise2(x / 70 + 4.2, y / 70 + 1.7, sk + 7), wy = noise2(x / 70 + 9.6, y / 70 + 6.3, sk + 8);
+    const nr = noise2(x / 125 + 0.55 * wx, y / 125 + 0.55 * wy, sk + 9);
+    const t = Math.max(0, 1 - Math.abs(nr) / bandW), wr = t * t * (3 - 2 * t);
+    const r0 = noise2(x / 80, y / 80, sk) + bias[0], r1 = noise2(x / 80 + 31.4, y / 80 + 2.2, sk + 17) + bias[1], r2 = noise2(x / 80 + 5.9, y / 80 + 47.1, sk + 34) + bias[2];
+    const mx = Math.max(r0, r1, r2) - BLEND;
+    let t0 = clamp((r0 - mx) / BLEND, 0, 1), t1 = clamp((r1 - mx) / BLEND, 0, 1), t2 = clamp((r2 - mx) / BLEND, 0, 1);
+    t0 *= t0; t1 *= t1; t2 *= t2;
+    const k = (1 - wr) / (t0 + t1 + t2);
+    kw[M] = t0 * k; kw[SM] = t1 * k; kw[RK] = t2 * k; kw[RV] = wr;
+  };
+  // A column: its elevation e, its height h and the strength a of its 3D noise.
+  g.column = (x, y) => {
+    const e = g.e = g.elev(x, y);
+    let h = e; g.a = 0;
+    if (s >= S.BLEND) {
+      g.kinds(x, y);
+      const kw = g.kw, wr = kw[RV];
+      if (wr < 1) {
+        let land = 0;
+        for (const k of [M, SM, RK]) if (kw[k] > 0) { const q = sets[k]; land += kw[k] * (q.bias + q.A * uber(x, y, q.p, q.seed)); }
+        h = e + land / (1 - wr);
+      }
+      h -= wr * Math.max(0, h - (pl.sea - 2.5));                      // the river cuts down to just below the sea level
+      if (s >= S.DENS) g.a = P.over * 11 * (kw[M] * 0.55 + kw[RK] + kw[SM] * 0.08);
+    } else if (s >= S.OCT) h = e + AMP_ONE * uber(x, y, one, sd.noise);
+    g.h = clamp(h, 1.5, Z - 2.5);
+  };
+  // Step 10: density. Positive is rock. The height minus the cell's own height, plus 3D noise.
+  g.n3 = (x, y, z) => clamp(noise3(x / 11, y / 11, z / 8, sd.density) + 0.5 * noise3(x / 5.5, y / 5.5, z / 4, sd.density + 1), -1.5, 1.5);
+  g.dens = (x, y, z, h, a) => {
+    const fall = h - z;
+    return (P.fall ? fall : clamp(fall, -3, 3)) + (a > 0.01 ? a * g.n3(x, y, z) : 0);
+  };
+  return g;
+}
+
+// ---------------------------------------------------------------------------
+// The world at a step: the fields per column, and from step 10 the block of voxels.
+// ---------------------------------------------------------------------------
+const worldCache = new Map();
+function buildWorld(P, s) {
+  const U = universe(P);
+  if (s === S.SEED) return { s, U, none: true, ms: 0 };
+  const uses = k => s >= k;
+  const key = [U.key, s, uses(S.OCT) ? [P.oct, P.gain] : "", uses(S.SHARP) ? P.sharp : "", uses(S.ERODE) ? P.erode : "", uses(S.WARP) ? P.warp : "", uses(S.AMP) ? P.amp : "", uses(S.DENS) ? [P.over, P.fall] : ""].join("|");
+  const hit = worldCache.get(key);
+  if (hit) return hit;
+  const t0 = performance.now(), g = makeGen(P, s), pl = U.planet;
+  const W = { key, s, U, gen: g, E: new Float32Array(N2), H: new Float32Array(N2), T: null };
+  const kinds = s === S.KINDS || s >= S.BLEND, KW = W.KW = kinds ? [0, 1, 2, 3].map(() => new Float32Array(N2)) : null;
+  const A = W.A = s >= S.DENS ? new Float32Array(N2) : null;
+  for (let y = 0, c = 0; y < Y; y++) for (let x = 0; x < X; x++, c++) {
+    g.column(x + 0.5, y + 0.5);
+    W.E[c] = g.e; W.H[c] = g.h;
+    if (s === S.KINDS) g.kinds(x + 0.5, y + 0.5);
+    if (kinds) for (let k = 0; k < 4; k++) KW[k][c] = g.kw[k];
+    if (A) A[c] = g.a;
+  }
+  W.T = W.H;
+  if (s >= S.DENS) {
+    const solid = W.solid = new Uint8Array(N2 * Z), top = W.top = new Int16Array(N2), topLow = W.topLow = new Int16Array(N2), roof = W.roof = new Uint8Array(N2);
+    let above = 0, roofs = 0, rock = 0;
+    for (let y = 0, c = 0; y < Y; y++) for (let x = 0; x < X; x++, c++) {
+      const h = W.H[c], a = A[c], noisy = a > 0.01;
+      // Where the fall is on, the noise can only matter within 1.5 a of the height, so the rest is filled without asking it.
+      const zlo = !noisy ? Z : P.fall ? Math.max(1, Math.floor(h - 1.5 * a - 1)) : 1, zhi = !noisy ? -1 : P.fall ? Math.min(Z - 1, Math.ceil(h + 1.5 * a + 1)) : Z - 1;
+      let t = 0, tl = 0, air = false, rf = 0;
+      for (let z = 0; z < Z; z++) {
+        const sol = z === 0 || (z >= zlo && z <= zhi ? g.dens(x + 0.5, y + 0.5, z + 0.5, h, a) > 0 : z + 0.5 < h);
+        if (sol) { solid[at(x, y, z)] = 1; t = z; if (z < R) tl = z; if (air) rf = 1; rock++; if (z + 0.5 - h > above) above = z + 0.5 - h; } else air = true;
+      }
+      top[c] = t; topLow[c] = tl; roof[c] = rf; roofs += rf;
+    }
+    W.above = above; W.roofs = roofs; W.rock = rock;
+    const T = W.T = new Float32Array(N2);
+    for (let c = 0; c < N2; c++) T[c] = top[c] + 1;
+  }
+  let lo = Infinity, hi = -Infinity, wet = 0;
+  for (let c = 0; c < N2; c++) { const t = W.T[c]; if (t < lo) lo = t; if (t > hi) hi = t; if (t < pl.sea) wet++; }
+  W.lo = lo; W.hi = hi; W.wet = wet;
+  W.ms = performance.now() - t0;
+  if (worldCache.size > 24) worldCache.clear();
+  worldCache.set(key, W);
+  return W;
+}
+
+// Step 11: which regions exist so far (nearest to a fixed camera first), and a check of the newest one's borders:
+// the region is generated again on its own, 36 cells per side, and compared with what its neighbours hold.
+const regIndex = (rx, ry, rz) => (rz * RY + ry) * RX + rx;
+function regions(W, P) {
+  const cam = [X * 0.3, P.cut + 0.5, Math.min(Z - 6, W.U.planet.sea + 20)], list = [];
+  for (let rz = 0; rz < RZ; rz++) for (let ry = 0; ry < RY; ry++) for (let rx = 0; rx < RX; rx++)
+    list.push({ i: regIndex(rx, ry, rz), rx, ry, rz, d: Math.hypot((rx + 0.5) * R - cam[0], (ry + 0.5) * R - cam[1], (rz + 0.5) * R - cam[2]) });
+  list.sort((a, b) => a.d - b.d || a.i - b.i);
+  const n = W.s === S.REG ? P.reg : NREG, done = new Uint8Array(NREG), order = new Int16Array(NREG).fill(-1);
+  list.forEach((r, k) => { if (k < n) { done[r.i] = 1; order[r.i] = k + 1; } });
+  const out = { cam, list, n, done, order, newest: list[n - 1], check: null };
+  if (W.s === S.REG) {
+    const r = out.newest, g = W.gen;
+    let cells = 0, shared = 0, diff = 0;
+    for (let y = r.ry * R - BORDER; y < (r.ry + 1) * R + BORDER; y++) for (let x = r.rx * R - BORDER; x < (r.rx + 1) * R + BORDER; x++) {
+      g.column(x + 0.5, y + 0.5);
+      const h = g.h, a = g.a, inside = x >= 0 && y >= 0 && x < X && y < Y;
+      for (let z = r.rz * R - BORDER; z < (r.rz + 1) * R + BORDER; z++) {
+        cells++;
+        if (!inside || z < 0 || z >= Z) continue;
+        const own = x >= r.rx * R && x < (r.rx + 1) * R && y >= r.ry * R && y < (r.ry + 1) * R && z >= r.rz * R && z < (r.rz + 1) * R;
+        if (own) continue;
+        shared++;
+        const sol = z === 0 || g.dens(x + 0.5, y + 0.5, z + 0.5, h, a) > 0;
+        if ((sol ? 1 : 0) !== W.solid[at(x, y, z)]) diff++;
+      }
+    }
+    out.check = { cells, shared, diff };
+  }
+  return out;
+}
+
+// Step 12: objects. One noise and a cut-off say where; an offset grid gives each cell one possible place.
+function objects(W, P) {
+  const pl = W.U.planet, so = pl.seeds.objects, T = W.T, list = [], trees = [];
+  const field = (x, y) => 0.5 + 0.5 * clamp(0.75 * noise2(x / 34, y / 34, so) + 0.35 * noise2(x / 12, y / 12, so + 1), -1, 1);
+  const field2 = (x, y) => 0.5 + 0.5 * clamp(noise2(x / 22 + 7.7, y / 22 + 3.3, so + 2), -1, 1);
+  const slope = (x, y) => { const c = y * X + x; return Math.max(Math.abs(T[c] - T[y * X + Math.min(X - 1, x + 1)]), Math.abs(T[c] - T[y * X + Math.max(0, x - 1)]), Math.abs(T[c] - T[Math.min(Y - 1, y + 1) * X + x]), Math.abs(T[c] - T[Math.max(0, y - 1) * X + x])); };
+  const grid = (kind, size, salt, test) => {
+    for (let j = 0; j * size < Y; j++) for (let i = 0; i * size < X; i++) {
+      const h = hash2(hash2(so + salt, i), j), x = (i + 0.15 + 0.7 * (h & 1023) / 1023) * size, y = (j + 0.15 + 0.7 * ((h >>> 10) & 1023) / 1023) * size;
+      if (x >= X || y >= Y) continue;
+      const cx = Math.floor(x), cy = Math.floor(y), z = T[cy * X + cx], o = { kind, x, y, z, i, j, n: 0, ok: false, why: "" };
+      test(o, cx, cy);
+      list.push(o);
+    }
+  };
+  grid("tree", 8, 1, (o, cx, cy) => {
+    o.n = field(o.x, o.y);
+    if (o.n <= P.cutoff) o.why = "noise";
+    else if (o.z <= pl.sea) o.why = "water";
+    else if (slope(cx, cy) > 2) o.why = "steep";
+    else { o.ok = true; trees.push(o); }
+  });
+  grid("bush", 4, 2, (o, cx, cy) => {
+    o.n = field(o.x, o.y);
+    o.ok = o.n > P.cutoff - 0.09 && o.z > pl.sea && slope(cx, cy) <= 3 && !trees.some(t => Math.abs(t.x - o.x) < 1.8 && Math.abs(t.y - o.y) < 1.8);
+  });
+  grid("stone", 5, 3, (o, cx, cy) => { o.n = field2(o.x, o.y); o.ok = o.n > P.cutoff + 0.12 && o.z > pl.sea - 2; });
+  const count = k => list.filter(o => o.kind === k && o.ok).length;
+  return { list, field, trees: count("tree"), bushes: count("bush"), stones: count("stone"), cells: list.filter(o => o.kind === "tree").length };
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Seed", "A planet's seed from the universe's seed and its address",
+    "One seed starts the whole universe, and no player enters it. Each stage of the generator takes the output of the stage before and a seed made from its own position: the universe's seed and a star's number give the star's seed, and the star's seed and a planet's number give the planet's. The star's stage outputs things such as each planet's distance and sky; the planet's stage outputs its overall style and the share of each kind of terrain. So any planet can be made on its own, in any order, without making the others first."],
+  ["Elevation", "A low-frequency elevation for continents and sea beds",
+    "A slow, smooth noise raises and lowers the ground over long distances: its highs are where the large mountains will stand, and its lows are the sea beds. In the game it moves the surface of the sphere by hundreds of metres, and the detailed terrain lies on top of it in a layer of voxels about 128 m thick. Here it is a wave of a few cells, and the dashed lines mark this page's layer."],
+  ["Tendencies", "How strongly each column tends towards each kind of terrain",
+    "Before any shape is made, the generator works out in 2D, for every column of voxels, how strongly it tends towards each kind of terrain. The talk's example has four kinds: mountains, smooth land, rivers and rocky land. The colours mix where two kinds meet, so that one can fade into the other. This data is temporary: it steers the later stages and is then thrown away."],
+  ["Octaves", "Uber noise, the first knob: octaves",
+    "The shapes come from one function with many parameters, which the talk calls “uber noise”. It starts as ordinary fractal noise: gradient noise added to itself several times, each octave twice as fine as the one before and weaker by the gain. More octaves add detail, but not yet the look of land: every slope is as bumpy as every other. For now the same values are used everywhere."],
+  ["Sharpness", "Sharpness: from billowy to ridged",
+    "Taking the absolute value of each octave folds it: sharp creases appear, with round, billowy hills between them. Turned upside down, the creases become sharp ridges with wide valleys. One parameter, the sharpness, mixes the three: −1 is billowy, 0 is the plain noise and +1 is ridged."],
+  ["Erosion", "Erosion without a simulation: slopes damp the detail",
+    "Real erosion depends on the land around a point, and a generator that makes every region on its own can't ask what lies around. The talk's stand-in: each octave is weakened where the octaves below it are steep, which their derivatives tell. Steep flanks turn smooth, as if the detail had been washed off, while flat ground and summits keep their bumps."],
+  ["Warping", "Domain warping: bend the space the noise is read from",
+    "Before the noise is read, the position is moved by another noise, so the function is fed into itself. Round blobs become hooks, swirls and long bent valleys. According to the notes on the talk, Hello Games used such warped patterns for coastlines and rivers."],
+  ["Amplify", "Amplify features: the land sets its own gain",
+    "The last knob shown here feeds the result so far back into the gain. Where the land is already high, the next octaves are stronger, and where it is low they fade. Peaks become rougher and valley floors calmer, so the features stand out."],
+  ["Kinds", "One function, one set of values per kind of terrain",
+    "A kind of terrain is now nothing but a set of values for the same function. Each column runs the function with the values of the kinds it tends towards (step 3) and mixes the results by those weights, on top of the elevation (step 2). Your sliders set the mountains; smooth and rocky land are variations of them, and a river cuts the land down to just below the sea level along its band."],
+  ["3D density", "3D noise for overhangs, with density falling with height",
+    "A single height per column can't make an overhang. So every voxel gets a density: positive is rock, negative is air. It starts as the column's height minus the voxel's own height, and 3D noise is added, which pushes the rock out into ledges and arches and digs hollows under them. Because the density falls steadily with height, the noise can't leave rock floating high in the sky. Switch the fall off to see what it prevents."],
+  ["Regions", "Regions of voxels, each generated on its own",
+    "The terrain is cut into regions of 32 × 32 × 32 voxels, and each is generated on its own, as a job in the background, the nearest first. A region stores 36 voxels per side: its neighbours' outermost voxels as well as its own, so that the meshes of two regions meet without a seam. This works because the density is a function of position: two regions compute the same number for a voxel they share, without asking each other."],
+  ["Objects", "Objects where a noise is above a cut-off",
+    "Plants and rocks are placed with one more noise: an object may only stand where the noise is above a cut-off, so objects gather in groves with clearings between them. An offset grid gives each cell one possible place, moved from the cell's corner by a seeded amount, which keeps objects of one kind apart. The finer grid of the bushes reads the trees' noise with a lower cut-off, so bushes grow around the trees and a little beyond."],
+];
+const DEFAULTS = { seed: "atlas-16", step: 9, star: 21, planet: 1, oct: 6, gain: 0.5, sharp: 0.7, erode: 0.5, warp: 0.45, amp: 0.5, over: 0.7, fall: true, reg: 22, cutoff: 0.55, cut: 48, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+
+// ---------------------------------------------------------------------------
+// Drawing. The two views are painted cell by cell from the fields; lines and marks are drawn over them.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#cfc9ba", label: "#ffffff", blank: "#e6e2d6", hatch: "#cfc9ba", dim: 1,
+    kind: ["#8262b8", "#58a868", "#3287d6", "#cc772c"], hot: "#e5483b", cut: "#1f2328", grid: "#1f2328", cam: "#e5483b", accent: "#2b6cb0",
+    space: "#141826", space2: "#1b2032", star: "#f3f0e6", ring: "#ffcf5a", pos: "#b5532c", neg: "#3a79b8", stone: "#5b616b", stoneEdge: "#ffffff", roof: "#e5483b",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#3a404b", label: "#15171c", blank: "#23262e", hatch: "#3a404b", dim: 0.86,
+    kind: ["#a58be0", "#6cc47f", "#5aa6f0", "#e3954a"], hot: "#ff6b5e", cut: "#ffffff", grid: "#e6e8eb", cam: "#ff6b5e", accent: "#6fa8f0",
+    space: "#0c0e16", space2: "#12151f", star: "#f3f0e6", ring: "#ffcf5a", pos: "#d9774c", neg: "#5a9bdc", stone: "#c9ccd2", stoneEdge: "#15171c", roof: "#ff6b5e",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const rgb = hex => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const css = c => "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")";
+const pack = c => (255 << 24 | clamp(Math.round(c[2]), 0, 255) << 16 | clamp(Math.round(c[1]), 0, 255) << 8 | clamp(Math.round(c[0]), 0, 255)) >>> 0;
+function T(ctx, s, x, y, o) {
+  ctx.font = (o.bold ? "600 " : "") + (o.size || 12) + "px " + SANS;
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.lineWidth = 3; ctx.strokeStyle = o.halo; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function geometry(width, mini) {
+  const k = width / X, lab = mini ? 0 : 18, yT = lab, hT = Math.round(Y * k), yS = yT + hT + (mini ? 3 : lab), hS = Math.round(Z * k);
+  return { width, k, mini, yT, hT, yS, hS, height: yS + hS, narrow: width < 520 };
+}
+// The colours of this planet: the ground and the sea from the planet's stage, the sky from the star's.
+function colours(W, pal) {
+  const pl = W.U.planet, g = GROUNDS[pl.ground], dark = pal === PALETTES.dark, d = c => mix(c, [0, 0, 0], 1 - pal.dim);
+  const lo = d(rgb(g.lo)), hi = d(rgb(g.hi));
+  return { lo, hi, shallow: d(rgb(g.shallow)), deep: d(rgb(g.deep)), sky: rgb(SKIES[pl.sky][dark ? "dark" : "light"]), rockTop: mix(lo, hi, 0.25), rockDeep: mix(lo, [0, 0, 0], 0.5),
+    tree: rgb(g.tree), bush: rgb(g.bush), kind: pal.kind.map(rgb), blank: rgb(pal.blank) };
+}
+const offscreen = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+let bufSide = null;
+
+// From above: the height and its shading are read between the columns' centres, so coasts are drawn smoothly.
+function paintTop(ctx, G, W, P, C, RG) {
+  const s = W.s, pl = W.U.planet, sea = pl.sea, KW = W.KW, k = G.k;
+  let TT = W.T, BL = null;
+  if (RG && s === S.REG) {          // only what the generated regions hold
+    TT = new Float32Array(N2); BL = new Uint8Array(N2);
+    for (let y = 0, c = 0; y < Y; y++) for (let x = 0; x < X; x++, c++) {
+      const col = Math.floor(y / R) * RX + Math.floor(x / R), low = RG.done[col], up = RG.done[RX * RY + col];
+      TT[c] = low && !up ? W.topLow[c] + 1 : W.T[c];
+      if ((!low && !up) || (!low && W.T[c] <= R)) BL[c] = 1;
+    }
+  }
+  const SH = new Float32Array(N2);
+  for (let y = 0, c = 0; y < Y; y++) for (let x = 0; x < X; x++, c++) {
+    const xr = Math.min(X - 1, x + 1), xl = Math.max(0, x - 1), yd = Math.min(Y - 1, y + 1), yu = Math.max(0, y - 1);
+    SH[c] = clamp(1 + 0.075 * ((TT[y * X + xr] - TT[y * X + xl]) + (TT[yd * X + x] - TT[yu * X + x])), 0.6, 1.32);
+  }
+  const w = Math.round(G.width), h = G.hT, img = ctx.createImageData(w, h), px = new Uint32Array(img.data.buffer);
+  const kindTint = s === S.KINDS ? 1 : s === S.BLEND && P.inside && !G.mini ? 0.6 : 0, roofTint = s === S.DENS && P.inside && !G.mini, roofC = rgb(palette().roof), blank = pack(C.blank);
+  const lo = C.lo, hi = C.hi, sh = C.shallow, dp = C.deep, kc = [0, 0, 0];
+  for (let py = 0, i = 0; py < h; py++) {
+    const fy = clamp((py + 0.5) / k - 0.5, 0, Y - 1), y0 = Math.min(Y - 2, Math.floor(fy)), vy = fy - y0, cy = Math.min(Y - 1, Math.floor((py + 0.5) / k));
+    for (let qx = 0; qx < w; qx++, i++) {
+      const fx = clamp((qx + 0.5) / k - 0.5, 0, X - 1), x0 = Math.min(X - 2, Math.floor(fx)), vx = fx - x0, c = cy * X + Math.min(X - 1, Math.floor((qx + 0.5) / k));
+      if (BL && BL[c]) { px[i] = blank; continue; }
+      const a = y0 * X + x0, b = a + X;
+      const t = (TT[a] * (1 - vx) + TT[a + 1] * vx) * (1 - vy) + (TT[b] * (1 - vx) + TT[b + 1] * vx) * vy;
+      const shade = (SH[a] * (1 - vx) + SH[a + 1] * vx) * (1 - vy) + (SH[b] * (1 - vx) + SH[b + 1] * vx) * vy;
+      let r, g, bl;
+      if (t < sea) { const m = clamp((sea - t) / 11, 0, 1); r = sh[0] + (dp[0] - sh[0]) * m; g = sh[1] + (dp[1] - sh[1]) * m; bl = sh[2] + (dp[2] - sh[2]) * m; }
+      else { const m = clamp((t - sea) / 30, 0, 1); r = (lo[0] + (hi[0] - lo[0]) * m) * shade; g = (lo[1] + (hi[1] - lo[1]) * m) * shade; bl = (lo[2] + (hi[2] - lo[2]) * m) * shade; }
+      if (kindTint) {
+        kc[0] = kc[1] = kc[2] = 0;
+        for (let q = 0; q < 4; q++) { const wq = KW[q][c]; kc[0] += C.kind[q][0] * wq; kc[1] += C.kind[q][1] * wq; kc[2] += C.kind[q][2] * wq; }
+        const f = 0.8 + 0.2 * shade;
+        r += (kc[0] * f - r) * kindTint; g += (kc[1] * f - g) * kindTint; bl += (kc[2] * f - bl) * kindTint;
+      }
+      if (roofTint && W.roof[c]) { r += (roofC[0] - r) * 0.55; g += (roofC[1] - g) * 0.55; bl += (roofC[2] - bl) * 0.55; }
+      px[i] = (255 << 24 | clamp(Math.round(bl), 0, 255) << 16 | clamp(Math.round(g), 0, 255) << 8 | clamp(Math.round(r), 0, 255)) >>> 0;
+    }
+  }
+  ctx.putImageData(img, 0, G.yT);
+}
+
+// The side cut. Up to step 9 it is a line over a filled ground; from step 10 it is a slice of the voxels.
+function paintSide(ctx, G, W, P, C, RG, pal) {
+  const s = W.s, pl = W.U.planet, sea = pl.sea, k = G.k, y0 = G.yS, hS = G.hS, row = P.cut * X, zy = z => y0 + hS - z * hS / Z;
+  ctx.fillStyle = css(C.sky); ctx.fillRect(0, y0, G.width, hS);
+  if (s < S.DENS) {
+    ctx.fillStyle = css(mix(C.shallow, C.deep, 0.35)); ctx.fillRect(0, zy(sea), G.width, hS - (zy(sea) - y0));
+    const grad = ctx.createLinearGradient(0, zy(46), 0, zy(0));
+    grad.addColorStop(0, css(C.rockTop)); grad.addColorStop(1, css(C.rockDeep));
+    if (s === S.KINDS) {
+      for (let p = 0; p < G.width; p++) {
+        const x = Math.min(X - 1, Math.floor(p / k)), kc = [0, 0, 0];
+        for (let q = 0; q < 4; q++) { const w = W.KW[q][row + x]; kc[0] += C.kind[q][0] * w; kc[1] += C.kind[q][1] * w; kc[2] += C.kind[q][2] * w; }
+        ctx.fillStyle = css(kc); const yy = Math.floor(zy(W.H[row + x])) - 2; ctx.fillRect(p, yy, 1, y0 + hS - yy);
+      }
+    }
+    ctx.beginPath(); ctx.moveTo(0, y0 + hS); ctx.lineTo(0, zy(W.H[row]));
+    for (let x = 0; x < X; x++) ctx.lineTo((x + 0.5) * k, zy(W.H[row + x]));
+    ctx.lineTo(G.width, zy(W.H[row + X - 1])); ctx.lineTo(G.width, y0 + hS); ctx.closePath();
+    if (s !== S.KINDS) { ctx.fillStyle = grad; ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(0, zy(W.H[row]));
+    for (let x = 0; x < X; x++) ctx.lineTo((x + 0.5) * k, zy(W.H[row + x]));
+    ctx.lineTo(G.width, zy(W.H[row + X - 1]));
+    ctx.strokeStyle = css(mix(C.rockDeep, [0, 0, 0], 0.35)); ctx.lineWidth = G.mini ? 0.8 : 1.4; ctx.lineJoin = "round"; ctx.stroke();
+    return;
+  }
+  bufSide = bufSide || offscreen(X, Z);
+  const bctx = bufSide.getContext("2d"), img = bctx.createImageData(X, Z), px = new Uint32Array(img.data.buffer), g = W.gen;
+  const showD = s === S.DENS && P.inside && !G.mini, pos = rgb(pal.pos), neg = rgb(pal.neg), bgc = rgb(pal.bg);
+  const water = pack(mix(C.shallow, C.deep, 0.35)), sky = pack(C.sky), blank = pack(C.blank), edge = mix(C.rockDeep, [0, 0, 0], 0.35), ry = Math.floor(P.cut / R);
+  const sol = (x, z) => x < 0 || x >= X || z < 0 ? 1 : z >= Z ? 0 : W.solid[at(x, P.cut, z)];
+  for (let x = 0; x < X; x++) {
+    const h = W.H[row + x], a = W.A[row + x];
+    for (let z = 0; z < Z; z++) {
+      const i = (Z - 1 - z) * X + x;
+      if (RG && s === S.REG && !RG.done[regIndex(Math.floor(x / R), ry, Math.floor(z / R))]) { px[i] = blank; continue; }
+      if (showD) { const d = z === 0 ? 8 : g.dens(x + 0.5, P.cut + 0.5, z + 0.5, h, a), t = clamp(Math.abs(d) / 9, 0, 1); px[i] = pack(mix(mix(bgc, d > 0 ? pos : neg, 0.25), d > 0 ? pos : neg, t)); continue; }
+      if (!sol(x, z)) { px[i] = z < sea ? water : sky; continue; }
+      const open = !sol(x, z + 1) || !sol(x - 1, z) || !sol(x + 1, z) || !sol(x, z - 1);
+      px[i] = pack(open ? edge : mix(C.rockTop, C.rockDeep, clamp((46 - z) / 46, 0, 1)));
+    }
+  }
+  bctx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(bufSide, 0, y0, G.width, hS);
+  ctx.imageSmoothingEnabled = true;
+}
+
+function badge(ctx, pal, text, x, y, o) {
+  o = o || {};
+  ctx.font = (o.bold ? "600 " : "") + (o.size || 11) + "px " + SANS;
+  const wd = ctx.measureText(text).width + 8, h = (o.size || 11) + 6, ax = o.align === "right" ? x - wd : o.align === "center" ? x - wd / 2 : x;
+  ctx.globalAlpha = o.alpha == null ? 0.86 : o.alpha; ctx.fillStyle = o.bg || pal.bg; ctx.fillRect(ax, y - h / 2, wd, h); ctx.globalAlpha = 1;
+  T(ctx, text, ax + 4, y + 0.5, { size: o.size || 11, bold: o.bold, color: o.color || pal.ink });
+  return wd;
+}
+function dashLine(ctx, pts, o) {
+  ctx.save(); ctx.beginPath(); pts.forEach((p, i) => ctx[i ? "lineTo" : "moveTo"](p[0], p[1]));
+  ctx.setLineDash(o.dash || []); ctx.lineWidth = o.width || 1; ctx.strokeStyle = o.color; ctx.globalAlpha = o.alpha == null ? 1 : o.alpha; ctx.lineJoin = "round"; ctx.stroke(); ctx.restore();
+}
+function drawObject(ctx, o, x, y, k, C, pal, side) {
+  if (o.kind === "tree") {
+    const r = Math.max(2.4, 1.5 * k);
+    if (side) { ctx.strokeStyle = css(mix(C.tree, [0, 0, 0], 0.4)); ctx.lineWidth = Math.max(1, 0.5 * k); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 2.6 * k); ctx.stroke(); y -= 3.4 * k; }
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = css(C.tree); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.stroke();
+  } else if (o.kind === "bush") {
+    const r = Math.max(1.2, 0.7 * k);
+    ctx.beginPath(); ctx.arc(x, side ? y - r * 0.6 : y, r, 0, 7); ctx.fillStyle = css(C.bush); ctx.fill(); ctx.lineWidth = 0.6; ctx.strokeStyle = css(mix(C.bush, [0, 0, 0], 0.5)); ctx.stroke();
+  } else {
+    const r = Math.max(1.5, 0.85 * k), yy = side ? y - r * 0.7 : y;
+    ctx.beginPath(); ctx.moveTo(x - r, yy); ctx.lineTo(x, yy - r); ctx.lineTo(x + r, yy); ctx.lineTo(x, yy + r); ctx.closePath(); ctx.fillStyle = pal.stone; ctx.fill(); ctx.lineWidth = 0.6; ctx.strokeStyle = pal.stoneEdge; ctx.stroke();
+  }
+}
+
+// Lines, marks and labels over the two views, by step.
+function overlay(ctx, G, W, P, C, pal, RG, OB) {
+  const s = W.s, k = G.k, mini = G.mini, ins = P.inside && !mini, pl = W.U.planet, sea = pl.sea, g = W.gen, row = P.cut * X, nar = G.narrow;
+  const tx = x => x * k, ty = y => G.yT + y * k, zy = z => G.yS + G.hS - z * G.hS / Z;
+  const clip = (which, fn) => { ctx.save(); ctx.beginPath(); ctx.rect(0, which === "top" ? G.yT : G.yS, G.width, which === "top" ? G.hT : G.hS); ctx.clip(); fn(); ctx.restore(); };
+  if (mini) {
+    if (OB) for (const o of OB.list) if (o.ok && o.kind !== "bush") drawObject(ctx, o, tx(o.x), ty(o.y), k * 0.8, C, pal, false);
+    return;
+  }
+  // objects, under the lines
+  if (OB) {
+    if (ins) clip("top", () => {
+      // the placement noise: everything under the cut-off is dimmed, and the trees' grid shows every cell's one place
+      const m = offscreen(X / 2, Y / 2), mc = m.getContext("2d"), im = mc.createImageData(X / 2, Y / 2), d = new Uint32Array(im.data.buffer), dimc = rgb(pal.bg);
+      for (let y = 0; y < Y / 2; y++) for (let x = 0; x < X / 2; x++) if (OB.field(x * 2 + 1, y * 2 + 1) <= P.cutoff) d[y * X / 2 + x] = (150 << 24 | dimc[2] << 16 | dimc[1] << 8 | dimc[0]) >>> 0;
+      mc.putImageData(im, 0, 0); ctx.drawImage(m, 0, G.yT, G.width, G.hT);
+      ctx.strokeStyle = pal.grid; ctx.globalAlpha = 0.22; ctx.lineWidth = 1; ctx.beginPath();
+      for (let x = 8; x < X; x += 8) { ctx.moveTo(Math.round(tx(x)) + 0.5, G.yT); ctx.lineTo(Math.round(tx(x)) + 0.5, G.yT + G.hT); }
+      for (let y = 8; y < Y; y += 8) { ctx.moveTo(0, Math.round(ty(y)) + 0.5); ctx.lineTo(G.width, Math.round(ty(y)) + 0.5); }
+      ctx.stroke(); ctx.globalAlpha = 1;
+      for (const o of OB.list) if (o.kind === "tree" && !o.ok) { ctx.beginPath(); ctx.arc(tx(o.x), ty(o.y), Math.max(1.6, k), 0, 7); ctx.lineWidth = 1; ctx.strokeStyle = o.why === "noise" ? pal.muted : pal.hot; ctx.stroke(); }
+    });
+    clip("top", () => { for (const kind of ["stone", "bush", "tree"]) for (const o of OB.list) if (o.ok && o.kind === kind && !(ins && kind !== "tree")) drawObject(ctx, o, tx(o.x), ty(o.y), k, C, pal, false); });
+    clip("side", () => { for (const kind of ["stone", "bush", "tree"]) for (const o of OB.list) if (o.ok && o.kind === kind && Math.abs(o.y - P.cut - 0.5) <= 3) drawObject(ctx, o, tx(o.x), zy(W.T[row + Math.floor(o.x)]), k, C, pal, true); });
+  }
+  // the dashed line of the cut, in the view from above
+  dashLine(ctx, [[0, ty(P.cut + 0.5)], [G.width, ty(P.cut + 0.5)]], { color: pal.cut, dash: [6, 4], width: 1.2, alpha: 0.75 });
+  // the sea level, in the side cut
+  dashLine(ctx, [[0, zy(sea)], [G.width, zy(sea)]], { color: pal.ink, dash: [2, 3], alpha: 0.35 });
+  if (s === S.ELEV) {
+    const band = d => { const pts = []; for (let x = 0; x < X; x++) pts.push([tx(x + 0.5), zy(W.E[row + x] + d)]); return pts; };
+    clip("side", () => { dashLine(ctx, band(26), { color: pal.ink, dash: [5, 4], alpha: 0.6 }); dashLine(ctx, band(-10), { color: pal.label, dash: [5, 4], alpha: 0.7 }); });
+    if (!nar) { badge(ctx, pal, "the layer for the detailed terrain", tx(X * 0.5), zy(W.E[row + X / 2] + 26) - 11, { align: "center" }); }
+    badge(ctx, pal, "sea level", G.width - 4, zy(sea) - 10, { align: "right" });
+    if (ins) clip("side", () => {
+      const pts = []; for (let x = 0; x < X; x++) pts.push([tx(x + 0.5), zy(g.elevParts(x + 0.5, P.cut + 0.5)[0])]);
+      dashLine(ctx, pts, { color: pal.hot, dash: [2, 2], width: 1.3 });
+      badge(ctx, pal, "the slow wave alone", 4, G.yS + G.hS - 12, { color: pal.hot });
+    });
+  }
+  // the weights of the four kinds along the cut, as a stacked strip in the sky
+  if (s === S.KINDS || (s === S.BLEND && ins)) clip("side", () => {
+    const y0 = G.yS + 4, hh = s === S.KINDS ? (nar ? 22 : 40) : (nar ? 14 : 24);
+    ctx.globalAlpha = s === S.KINDS ? 1 : 0.88;
+    for (let p = 0; p < G.width; p++) { const x = Math.min(X - 1, Math.floor(p / k)); let y = y0; for (const q of [M, RK, SM, RV]) { const w = W.KW[q][row + x] * hh; if (w > 0.05) { ctx.fillStyle = pal.kind[q]; ctx.fillRect(p, y, 1, w + 0.3); } y += w; } }
+    ctx.globalAlpha = 1; ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.strokeRect(0.5, y0 - 0.5, G.width - 1, hh + 1);
+    badge(ctx, pal, nar ? "weights along the cut" : "the four weights along the cut: they add up to 1", 4, y0 + hh + 11);
+  });
+  // the knobs of the noise: the line of the step before, and every octave on its own
+  if (s >= S.OCT && s <= S.AMP && ins) clip("side", () => {
+    const before = makeGen(P, s - 1), pts = [];
+    for (let x = 0; x < X; x++) { before.column(x + 0.5, P.cut + 0.5); pts.push([tx(x + 0.5), zy(before.h)]); }
+    dashLine(ctx, pts, { color: pal.hot, dash: [2, 2], width: 1.3 });
+    const n = g.one.oct, ph = nar ? 46 : 70, yb = G.yS, rec = new Float64Array(8), lines = [];
+    ctx.globalAlpha = 0.6; ctx.fillStyle = pal.bg; ctx.fillRect(0, yb, G.width, ph); ctx.globalAlpha = 1;
+    for (let o = 0; o < n; o++) lines.push([]);
+    for (let px = 0; px <= G.width; px += 1) { uber(px / k, P.cut + 0.5, g.one, pl.seeds.noise, rec); for (let o = 0; o < n; o++) lines[o].push(rec[o]); }
+    const gap = (ph - 14) / (n + 0.4), ampPx = Math.min(8, gap * 0.8);
+    for (let o = 0; o < n; o++) {
+      const yy = yb + 15 + gap * (o + 0.5);
+      ctx.beginPath(); lines[o].forEach((v, i) => ctx[i ? "lineTo" : "moveTo"](i, yy - clamp(v, -1.5, 1.5) * ampPx)); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.globalAlpha = 0.85; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    T(ctx, nar ? "octaves 1 to " + n + ", at equal scale" : "octaves 1 to " + n + " along the cut, each drawn at the same scale · red dots: the ground of step " + s, 5, yb + 8, { size: 10.5, color: pal.muted });
+  });
+  if (s === S.WARP && ins) clip("top", () => {
+    ctx.strokeStyle = pal.cut; ctx.fillStyle = pal.cut; ctx.lineWidth = 1.1; ctx.globalAlpha = 0.8;
+    for (let y = 8; y < Y; y += 16) for (let x = 8; x < X; x += 16) {
+      uber(x, y, g.one, pl.seeds.noise);
+      const ax = tx(x), ay = ty(y), bx = tx(x + wDX / FREQ), by = ty(y + wDY / FREQ);
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.beginPath(); ctx.arc(bx, by, 1.8, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  });
+  if (s === S.DENS && ins) clip("side", () => {
+    const pts = []; for (let x = 0; x < X; x++) pts.push([tx(x + 0.5), zy(W.H[row + x])]);
+    dashLine(ctx, pts, { color: pal.ink, dash: [3, 2], width: 1.3 });
+  });
+  // regions: the grid, the newest region with its border cells, and the camera
+  if (s === S.REG) {
+    const box = (which, a, b, wd, ht, o) => { ctx.save(); ctx.setLineDash(o.dash || []); ctx.strokeStyle = o.color; ctx.lineWidth = o.width || 1; ctx.globalAlpha = o.alpha == null ? 1 : o.alpha;
+      if (which === "top") ctx.strokeRect(tx(a), ty(b), wd * k, ht * k); else ctx.strokeRect(tx(a), zy(b + ht), wd * k, ht * G.hS / Z); ctx.restore(); };
+    const ry = Math.floor(P.cut / R);
+    clip("top", () => { for (let j = 0; j < RY; j++) for (let i = 0; i < RX; i++) box("top", i * R, j * R, R, R, { color: pal.grid, alpha: 0.3 }); });
+    clip("side", () => { for (let j = 0; j < RZ; j++) for (let i = 0; i < RX; i++) box("side", i * R, j * R, R, R, { color: pal.grid, alpha: 0.3 }); });
+    if (ins) {
+      clip("top", () => { for (const r of RG.list) if (RG.done[r.i] && r.rz === RG.newest.rz) box("top", r.rx * R - BORDER, r.ry * R - BORDER, R + 2 * BORDER, R + 2 * BORDER, { color: pal.accent, dash: [3, 3], alpha: 0.8 }); });
+      clip("side", () => { for (const r of RG.list) if (RG.done[r.i] && r.ry === ry) { box("side", r.rx * R - BORDER, r.rz * R - BORDER, R + 2 * BORDER, R + 2 * BORDER, { color: pal.accent, dash: [3, 3], alpha: 0.8 });
+        badge(ctx, pal, String(RG.order[r.i]), tx(r.rx * R) + 5, zy((r.rz + 1) * R) + 12, { size: 10.5, bold: true }); } });
+    }
+    const nw = RG.newest;
+    clip("top", () => box("top", nw.rx * R - BORDER, nw.ry * R - BORDER, R + 2 * BORDER, R + 2 * BORDER, { color: pal.hot, width: 2, dash: [5, 3] }));
+    if (nw.ry === ry) clip("side", () => box("side", nw.rx * R - BORDER, nw.rz * R - BORDER, R + 2 * BORDER, R + 2 * BORDER, { color: pal.hot, width: 2, dash: [5, 3] }));
+    const cam = (x, y) => { ctx.beginPath(); ctx.moveTo(x - 6, y - 5); ctx.lineTo(x + 7, y); ctx.lineTo(x - 6, y + 5); ctx.closePath(); ctx.fillStyle = pal.cam; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = pal.label; ctx.stroke(); };
+    cam(tx(RG.cam[0]), ty(RG.cam[1])); cam(tx(RG.cam[0]), zy(RG.cam[2]));
+    if (!nar) badge(ctx, pal, "camera", tx(RG.cam[0]) + 11, zy(RG.cam[2]), { size: 10.5 });
+  }
+}
+
+// Step 1 has no terrain yet: the picture is the chain of seeds.
+function drawSeeds(ctx, G, U, P, pal) {
+  const w = G.width, h = G.height, nar = G.narrow, fs = nar ? 10.5 : 12, white = "#f3f0e6", soft = "#aab0c0";
+  const A = nar ? { x: 0, y: 0, w, h: Math.round(h * 0.3) } : { x: 0, y: 0, w: Math.round(w * 0.47), h: Math.round(h * 0.55) };
+  const B = nar ? { x: 0, y: A.h, w, h: Math.round(h * 0.26) } : { x: A.w, y: 0, w: w - A.w, h: A.h };
+  const Cy = nar ? A.h + B.h : A.h;
+  // the universe: stars, each with a seed made from the universe's seed and its number
+  ctx.fillStyle = pal.space; ctx.fillRect(A.x, A.y, A.w, A.h);
+  const sx = s => A.x + 12 + s.x * (A.w - 24), sy = s => A.y + 26 + s.y * (A.h - 38);
+  for (const s of U.stars) { ctx.beginPath(); ctx.arc(sx(s), sy(s), 0.9 + s.mag * 1.5, 0, 7); ctx.fillStyle = white; ctx.globalAlpha = 0.55 + 0.45 * s.mag; ctx.fill(); }
+  ctx.globalAlpha = 1;
+  const st = U.star, cx = sx(st), cy = sy(st);
+  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.strokeStyle = pal.ring; ctx.lineWidth = 2; ctx.stroke();
+  T(ctx, "star " + st.i, cx > A.x + A.w - 60 ? cx - 11 : cx + 11, cy, { size: fs, bold: true, color: pal.ring, align: cx > A.x + A.w - 60 ? "right" : "left", halo: pal.space });
+  T(ctx, (nar ? "Universe · seed " : "The universe · seed ") + hex8(U.u), A.x + 8, A.y + 12, { size: fs, bold: true, color: white });
+  // the star's stage: its planets
+  ctx.fillStyle = pal.space2; ctx.fillRect(B.x, B.y, B.w, B.h);
+  T(ctx, "Star " + st.i + " · seed " + hex8(st.seed) + " · " + plural(st.n, "planet"), B.x + 8, B.y + 12, { size: fs, bold: true, color: white });
+  const my = B.y + (nar ? B.h * 0.54 : B.h * 0.5), x0 = B.x + (nar ? 24 : 34), x1 = B.x + B.w - (nar ? 24 : 40), maxD = U.planets[U.planets.length - 1].dist;
+  ctx.strokeStyle = soft; ctx.globalAlpha = 0.4; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, my); ctx.lineTo(x1 + 12, my); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.arc(x0 - 6, my, nar ? 9 : 13, 0, 7); ctx.fillStyle = SKIES[U.planet.sky].sun; ctx.fill();
+  for (const p of U.planets) {
+    const px = x0 + 22 + (p.dist / maxD) * (x1 - x0 - 22), r = (nar ? 3 : 4.5) + p.size * (nar ? 3.5 : 6), chosen = p === U.planet;
+    ctx.beginPath(); ctx.arc(px, my, r, 0, 7); ctx.fillStyle = chosen ? GROUNDS[p.ground].lo : "#6c7386"; ctx.fill();
+    if (chosen) { ctx.beginPath(); ctx.arc(px, my, r + 4, 0, 7); ctx.strokeStyle = pal.ring; ctx.lineWidth = 2; ctx.stroke(); }
+    T(ctx, String(p.j), px, my + r + (nar ? 12 : 13), { size: fs - 0.5, bold: chosen, color: chosen ? pal.ring : soft, align: "center" });
+    if (!nar) T(ctx, hex8(p.seed).slice(0, 4) + "…", px, my - r - 11, { size: 10, color: chosen ? pal.ring : soft, align: "center" });
+  }
+  if (!nar) T(ctx, "each planet's seed: the star's seed and the planet's number", B.x + 8, B.y + B.h - 12, { size: 11, color: soft });
+  // the planet's record
+  const p = U.planet, lh = nar ? 17 : 21, x = nar ? 8 : 14;
+  let y = Cy + (nar ? 14 : 18);
+  T(ctx, "Planet " + p.j + " of " + st.n + " · seed " + hex8(p.seed), x, y, { size: fs + (nar ? 0 : 1), bold: true, color: pal.ink }); y += lh;
+  T(ctx, (nar ? "Star's stage: distance " : "From the star's stage: distance ") + p.dist.toFixed(2) + (/^[aeiou]/.test(SKIES[p.sky].name) ? ", an " : ", a ") + SKIES[p.sky].name + " sky", x, y, { size: fs, color: pal.ink }); y += lh;
+  T(ctx, (nar ? "Planet's stage: " : "From the planet's stage: style ") + STYLES[p.style].name + ", sea level " + p.sea + ", " + GROUNDS[p.ground].name + " ground" + (nar ? "" : ", and the share of each kind of terrain:"), x, y, { size: fs, color: pal.ink }); y += lh - (nar ? 3 : 4);
+  const bw = w - 2 * x, bh = nar ? 11 : 18; let bx = x;
+  [M, SM, RV, RK].forEach(q => {
+    const ww = bw * p.shares[q]; ctx.fillStyle = pal.kind[q]; ctx.fillRect(bx, y, ww, bh);
+    const label = (nar ? "" : KINDS[q] + " ") + Math.round(p.shares[q] * 100) + "%";
+    ctx.font = "600 " + (fs - 0.5) + "px " + SANS;
+    if (ctx.measureText(label).width < ww - 6) T(ctx, label, bx + ww / 2, y + bh / 2 + 0.5, { size: fs - 0.5, bold: true, color: "#ffffff", align: "center" });
+    else if (!nar) T(ctx, Math.round(p.shares[q] * 100) + "%", bx + ww / 2, y + bh / 2 + 0.5, { size: fs - 0.5, bold: true, color: "#ffffff", align: "center" });
+    bx += ww;
+  });
+  y += bh + (nar ? 13 : 16);
+  if (!nar) { T(ctx, "Seeds for the stages of the terrain, each from the planet's seed and the stage's name:", x, y, { size: fs, color: pal.ink }); y += lh; }
+  let cxp = x;
+  for (const name of Object.keys(p.seeds)) {
+    const text = name + " " + hex8(p.seeds[name]);
+    ctx.font = (nar ? 10 : 11.5) + "px " + SANS;
+    const tw = ctx.measureText(text).width + 12;
+    if (cxp + tw > w - x + 4) { cxp = x; y += nar ? 18 : 22; }
+    ctx.fillStyle = pal.label; ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.fillRect(cxp, y - (nar ? 7 : 9), tw, nar ? 14 : 18); ctx.strokeRect(cxp + 0.5, y - (nar ? 7 : 9) + 0.5, tw - 1, (nar ? 14 : 18) - 1);
+    T(ctx, text, cxp + 6, y + 0.5, { size: nar ? 10 : 11.5, color: pal.ink });
+    cxp += tw + (nar ? 4 : 8);
+  }
+}
+
+function draw(canvas, P, o) {
+  const pal = palette(), s = P.step, W = buildWorld(P, s), G = geometry(o.width, o.mini), t1 = performance.now();
+  if (W.none && G.narrow) G.height = 310;        // on a phone the chain of seeds needs more room than the two views
+  canvas.width = G.width; canvas.height = G.height;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, G.width, G.height);
+  let RG = null, OB = null;
+  if (W.none) drawSeeds(ctx, G, W.U, P, pal);
+  else {
+    const C = colours(W, pal);
+    if (s >= S.REG) RG = regions(W, P);
+    if (s === S.OBJ) OB = objects(W, P);
+    paintTop(ctx, G, W, P, C, RG);
+    paintSide(ctx, G, W, P, C, RG, pal);
+    overlay(ctx, G, W, P, C, pal, RG, OB);
+    if (!o.mini) {
+      T(ctx, "From above", 6, 9, { size: 11.5, bold: true, color: pal.ink });
+      T(ctx, G.narrow ? "x →, y ↓" : "288 × 96 columns · x →, y ↓ · lighter ground lies higher", G.width - 6, 9, { size: 11, color: pal.muted, align: "right" });
+      T(ctx, "Side cut along the dashed line", 6, G.yS - 9, { size: 11.5, bold: true, color: pal.ink });
+      T(ctx, G.narrow ? "z ↑" : "288 × 64 cells · x →, z ↑ · dotted: the sea level", G.width - 6, G.yS - 9, { size: 11, color: pal.muted, align: "right" });
+      ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.strokeRect(0.5, G.yT + 0.5, G.width - 1, G.hT - 1); ctx.strokeRect(0.5, G.yS + 0.5, G.width - 1, G.hS - 1);
+    }
+  }
+  return { W, G, RG, OB, ms: performance.now() - t1 };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+const pct = v => Math.round(v * 100) + "%";
+function renderSide(W, RG, OB) {
+  const box_ = $("side"), s = state.step, P = state, U = W.U, pl = U.planet, pal = palette();
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), C = W.none ? null : colours(W, pal);
+  const Sw = (c, text) => lg.append(legendItem(ctx => { ctx.fillStyle = typeof c === "string" ? c : css(c); ctx.fillRect(0, 0, 18, 18); }, text));
+  const Ln = (c, text, dash) => lg.append(legendItem(ctx => { ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(1, 9); ctx.lineTo(17, 9); ctx.stroke(); }, text));
+  const kindsLegend = () => KINDS.forEach((name, q) => Sw(pal.kind[q], name));
+  if (s === S.SEED) { Sw(pal.ring, "The chosen star and planet"); kindsLegend(); }
+  else {
+    if (s === S.KINDS || (s === S.BLEND && P.inside)) kindsLegend();
+    if (s !== S.KINDS) { Sw(C.lo, "Low ground"); Sw(C.hi, "High ground"); }
+    Sw(mix(C.shallow, C.deep, 0.35), "Sea"); Sw(C.sky, "Sky");
+    Ln(pal.cut, "The side cut", [4, 3]);
+    if (s === S.ELEV) Ln(pal.ink, "This page's voxel layer", [4, 3]);
+    if (s >= S.OCT && s <= S.AMP && P.inside) Ln(pal.hot, "The ground one step earlier", [2, 2]);
+    if (s === S.DENS && P.inside) { Sw(pal.pos, "Density above 0: rock"); Sw(pal.neg, "Density below 0: air"); Ln(pal.ink, "The height of step 9", [3, 2]); Sw(pal.roof, "Columns with air under rock"); }
+    if (s === S.REG) { Sw(C.blank, "Not generated yet"); Ln(pal.hot, "The newest region, 36 cells per side", [4, 2]); Sw(pal.cam, "The camera"); if (P.inside) Ln(pal.accent, "Every region with its border", [3, 3]); }
+    if (s === S.OBJ) {
+      const Ob = (kind, text) => lg.append(legendItem(ctx => { ctx.fillStyle = css(C.lo); ctx.fillRect(0, 0, 18, 18); drawObject(ctx, { kind }, 9, 9, 2.6, C, pal, false); }, text));
+      Ob("tree", "Tree"); Ob("bush", "Bush"); Ob("stone", "Stone");
+    }
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This planet"));
+  p("Star " + U.star.i + ", planet " + pl.j + " of " + U.star.n + (P.planet > U.star.n ? " (this star has no planet " + P.planet + ")" : "") + ". Seed " + hex8(pl.seed) + ".");
+  p("Style " + STYLES[pl.style].name + ": " + [M, SM, RV, RK].map(q => KINDS[q].toLowerCase() + " " + pct(pl.shares[q])).join(", ") + ". Sea level " + pl.sea + ".");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const g = W.gen;
+  if (s === S.SEED) {
+    p("Universe: FNV-1a hash of “" + P.seed + "” = " + hex8(U.u) + ". Star " + U.star.i + ": hash(" + hex8(U.u) + ", " + U.star.i + ") = " + hex8(U.star.seed) + ". Planet " + pl.j + ": hash(" + hex8(U.star.seed) + ", " + pl.j + ") = " + hex8(pl.seed) + ".");
+    p("Every record is drawn from a random stream started with its own seed, so star " + U.star.i + " is the same whether or not any other star was made. The seeds here have 32 bits; the game is described as using 64.");
+  } else if (s === S.ELEV) p("Elevation = sea level " + pl.sea + " + " + pl.land.toFixed(1) + " + " + pl.elevAmp.toFixed(1) + " × (noise with a period of 150 cells + 0.3 × noise with a period of 60). Red dots: the slow wave alone. It runs from " + W.lo.toFixed(1) + " to " + W.hi.toFixed(1) + " on this patch.");
+  else if (s === S.KINDS) {
+    const m = [0, 0, 0, 0]; for (let q = 0; q < 4; q++) { let t = 0; for (let c = 0; c < N2; c++) t += W.KW[q][c]; m[q] = t / N2; }
+    p("Each of the three kinds of land has a slow noise, pushed up or down by its share; the highest wins, and kinds within 0.4 of it blend in. The river is a band where another, warped noise is near 0 (half-width " + g.bandW.toFixed(3) + ").");
+    p("On this patch: " + [M, SM, RV, RK].map(q => KINDS[q].toLowerCase() + " " + pct(m[q])).join(", ") + ". The planet's shares are targets for the whole planet, not for one patch.");
+  } else if (s <= S.AMP) {
+    const o = g.one;
+    p("uber(x, y) with octaves " + o.oct + ", gain " + o.gain.toFixed(2) + ", sharpness " + o.sharp.toFixed(1) + ", erosion " + o.erode.toFixed(2) + ", warping " + o.warp.toFixed(2) + ", amplify " + o.amp.toFixed(2) + "; the base octave has a period of 46 cells. Height = elevation + 19 × uber.");
+    p(s === S.OCT ? "Upper panel: the octaves along the cut, each drawn at the same scale. They are all the same kind of wave, twice as fine each time." :
+      s === S.SHARP ? "Upper panel: the fold shows in every octave. At +1 an octave is 1 − 2·|noise|, at −1 it is 2·|noise| − 1." :
+      s === S.ERODE ? "Upper panel: the fine octaves shrink wherever the octaves above them in the list are steep: each is divided by 1 + " + (1.1 * o.erode).toFixed(2) + " × (slope so far)². The first octave is never damped." :
+      s === S.WARP ? "Lines in the view from above: from where a position is to where the noise is read for it, up to about " + Math.round(o.warp * 0.85 * 1.5 / FREQ) + " cells away. The warp is two octaves of noise per direction." :
+      "Upper panel: fine octaves grow on high ground and fade in the hollows. After each octave the gain is multiplied by 1 + " + o.amp.toFixed(2) + " × (1.6 × the height so far), within limits.");
+  } else if (s === S.BLEND) {
+    const ul = el("ul");
+    for (const q of [M, SM, RK]) { const o = g.sets[q].p; ul.append(el("li", KINDS[q] + ": octaves " + o.oct + ", gain " + o.gain.toFixed(2) + ", sharpness " + o.sharp.toFixed(2) + ", erosion " + o.erode.toFixed(2) + ", warping " + o.warp.toFixed(2) + ", amplify " + o.amp.toFixed(2) + ", period " + Math.round(1 / o.freq) + ", height × " + g.sets[q].A + " + " + g.sets[q].bias)); }
+    ul.append(el("li", "River: no noise; the land is lowered towards " + (pl.sea - 2.5) + " by the river's weight"));
+    box_.append(ul);
+    p("The tint and the strip show the weights of step 3 again. Heights now run from " + W.lo.toFixed(1) + " to " + W.hi.toFixed(1) + ".");
+  } else if (s === S.DENS) {
+    p("Density = (" + (P.fall ? "height − z" : "height − z, clamped to ±3") + ") + strength × 3D noise. The strength is " + (P.over * 11).toFixed(1) + " cells on rocky land, 55% of that on mountains and nearly 0 on smooth land and in rivers. The side cut shows the density itself; the dashed line is the height of step 9.");
+    p(plural(W.roofs, "column") + " of " + N2 + " have air under rock, and rock reaches " + W.above.toFixed(1) + " cells above the height of step 9 at most." + (P.fall ? " With the fall on, the noise can only matter within 1.5 × the strength of the height, so the rest is filled without asking it." : ""));
+  } else if (s === S.REG) {
+    const ch = RG.check, r = RG.newest;
+    p("Numbers in the side cut: the order in which the regions of that row were generated. Blue dashes: the 36 cells a region stores per side, so neighbours overlap by 4 cells.");
+    p("Region " + RG.n + " (column " + (r.rx + 1) + ", row " + (r.ry + 1) + ", " + (r.rz ? "upper" : "lower") + " level) was generated again on its own: " + ch.cells.toLocaleString("en") + " cells. " + ch.shared.toLocaleString("en") + " of them lie in its neighbours inside this patch, and " + ch.diff + " differ from the neighbours' own cells.");
+  } else if (s === S.OBJ) {
+    p("Dimmed: where the trees' noise is at or below the cut-off " + P.cutoff.toFixed(2) + ". Grid: the trees' cells of 8 × 8 columns, one possible place each. Grey rings: refused by the noise; red rings: above the cut-off, but in water or on steep ground.");
+    p(OB.trees + " of " + OB.cells + " cells hold a tree. Bushes use cells of 4 and the same noise with the cut-off " + (P.cutoff - 0.09).toFixed(2) + "; stones use cells of 5 and a second noise with " + (P.cutoff + 0.12).toFixed(2) + ".");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed, the address and the settings live in the page's address, so links reproduce patches)
+// ---------------------------------------------------------------------------
+const RANGES = { star: [1, NSTARS, 1], planet: [1, 6, 1], oct: [1, 8, 1], gain: [0.3, 0.7, 0.05], sharp: [-1, 1, 0.1], erode: [0, 1, 0.05], warp: [0, 1, 0.05], amp: [0, 1, 0.05], over: [0, 1, 0.05], reg: [1, NREG, 1], cutoff: [0.3, 0.8, 0.01], cut: [4, Y - 5, 1] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const id in RANGES) { const [lo, hi, st] = RANGES[id]; state[id] = +(Math.round(numq(id, lo, hi) / st) * st).toFixed(2); }
+  state.fall = flag("fall");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const id in RANGES) q.set(id, state[id]);
+  q.set("fall", state.fall ? 1 : 0); q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The universe's seed and an address give a star's seed, and that a planet's.",
+  "A slow noise raises the continents and lowers the sea beds.",
+  "Every column gets a weight for mountains, smooth land, river and rocky land.",
+  "Fractal noise: each octave twice as fine, and weaker by the gain.",
+  "One knob folds every octave: billowy at −1, ridged at +1.",
+  "Each octave is weakened where the octaves below it are steep.",
+  "The position is moved by another noise before the noise is read.",
+  "High ground makes the next octaves stronger, low ground weaker.",
+  "Each kind of terrain is a set of values, mixed by the weights of step 3.",
+  "Height minus the voxel's height, plus 3D noise: rock where it is above 0.",
+  "Each region of 32³ voxels is made alone, with its neighbours' border cells.",
+  "An object may stand only where a noise is above the cut-off.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["starLabel", "planetLabel"], ["planetLabel", "insideLabel"], ["planetLabel", "insideLabel"], ["octLabel", "gainLabel"], ["sharpLabel", "insideLabel"], ["erodeLabel", "insideLabel"],
+  ["warpLabel", "insideLabel"], ["ampLabel", "insideLabel"], ["sharpLabel", "insideLabel"], ["overLabel", "fallLabel"], ["regLabel", "insideLabel"], ["cutoffLabel", "insideLabel"]];
+const CREDIT = ["McKendrick", "Continuous World Generation in No Man's Sky"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text and the numbers under the picture on the left, the legend and the inside on the right, and all settings below
+  const left = mk("div"), right = mk("div"), wide = mk("div", "wide");
+  left.append(explain, document.querySelector(".meta"));
+  right.append($("side"));
+  wide.append(mk("h4", "", "Settings"), controls);
+  more.append(left, right, wide);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+const miniCache = new Map();
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  const todo = [];
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const key = [seed, ...Object.keys(RANGES).filter(id => id !== "reg").map(id => state[id]), state.fall, themeName()].join("|");
+    let cv = miniCache.get(key);
+    if (!cv) {
+      cv = document.createElement("canvas");
+      const G = geometry(210, true), P = { ...state, seed, step: STEPS.length - 1, inside: false };
+      cv.width = G.width; cv.height = G.height;
+      todo.push(() => { draw(cv, P, { width: 210, mini: true }); if (miniCache.size > 80) miniCache.clear(); miniCache.set(key, cv); });
+    }
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+  // one small patch at a time, so the page stays responsive; a new update cancels the rest
+  const next = () => { const job = todo.shift(); if (job) { job(); galleryTimer = setTimeout(next, 0); } };
+  next();
+}
+
+// On a narrow page the picture is drawn narrow, with its labels at full size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { W, RG, OB, ms } = draw(view, state, { width: state.narrow ? 372 : 700 });
+  renderSide(W, RG, OB);
+  const s = state.step, [, title, text] = STEPS[s], U = W.U, pl = U.planet, style = STYLES[pl.style].name;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const where = "star " + U.star.i + ", planet " + pl.j, sea = W.none ? "" : Math.round(100 * W.wet / N2) + "% of the patch under the sea";
+  const what = [
+    "A field of " + NSTARS + " stars with star " + U.star.i + " ringed, its " + U.star.n + " planets with planet " + pl.j + " ringed, and that planet's record: style " + style + ", the shares of four kinds of terrain, and five seeds for the stages of its terrain",
+    "A patch of the planet from above and in a side cut: only the smooth, slow elevation, with " + sea,
+    "The same patch coloured by how strongly each column tends towards mountains, smooth land, river and rocky land, with the four weights along the cut as a strip",
+    "The patch with fractal noise of " + plural(state.oct, "octave") + " added to the elevation, the same everywhere",
+    "The same noise with every octave folded, sharpness " + state.sharp.toFixed(1) + (state.sharp > 0 ? " (ridged)" : state.sharp < 0 ? " (billowy)" : " (plain)"),
+    "The same noise with fine octaves damped on slopes, erosion " + state.erode.toFixed(2),
+    "The same noise read from warped positions, warping " + state.warp.toFixed(2),
+    "The same noise with the gain steered by the height so far, amplify " + state.amp.toFixed(2),
+    "The patch with a set of values per kind of terrain, mixed by the weights: mountains, smooth land, rocky land and a river cut to the sea level, " + sea,
+    "The patch as voxels with 3D noise added to the height: " + (W.none ? "" : plural(W.roofs || 0, "column") + " with air under rock") + (state.fall ? "" : ", and with the fall of density switched off, so rock floats in the sky"),
+    "The patch cut into regions of 32 cells per side, " + (RG ? RG.n : 0) + " of " + NREG + " generated so far, the nearest to the camera first",
+    "The finished patch with " + (OB ? OB.trees + " trees, " + OB.bushes + " bushes and " + OB.stones + " stones" : "objects") + " placed where a noise is above the cut-off " + state.cutoff.toFixed(2),
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ", " + where + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  // settings that no step of an embedded range uses are left out
+  const any = (from, to) => state.hi >= from && (to == null || state.lo <= to);
+  const FROM = { oct: S.OCT, gain: S.OCT, sharp: S.SHARP, erode: S.ERODE, warp: S.WARP, amp: S.AMP, over: S.DENS, fall: S.DENS, cutoff: S.OBJ };
+  for (const id in FROM) { $(id + "Label").hidden = state.embed && !any(FROM[id]); $(id).disabled = s < FROM[id]; }
+  $("regLabel").hidden = state.embed && !any(S.REG, S.REG); $("reg").disabled = s !== S.REG;
+  $("cutLabel").hidden = state.embed && !any(S.ELEV); $("cut").disabled = s === S.SEED;
+  $("seed").value = state.seed;
+  for (const id in RANGES) $(id).value = state[id];
+  $("fall").checked = state.fall; $("inside").checked = state.inside;
+  $("starOut").textContent = state.star + " of " + NSTARS;
+  $("planetOut").textContent = pl.j + " of " + U.star.n;
+  $("octOut").textContent = state.oct;
+  $("gainOut").textContent = state.gain.toFixed(2);
+  $("sharpOut").textContent = (state.sharp > 0 ? "+" : state.sharp < 0 ? "−" : "") + Math.abs(state.sharp).toFixed(1);
+  for (const id of ["erode", "warp", "amp", "over", "cutoff"]) $(id + "Out").textContent = state[id].toFixed(2);
+  $("regOut").textContent = state.reg + " of " + NREG;
+  $("cutOut").textContent = "row " + state.cut;
+  const o = W.none ? null : W.gen.one;
+  $("budget").textContent = s === S.SEED ? plural(NSTARS, "star") + " · star " + U.star.i + " has " + plural(U.star.n, "planet") + " · planet " + pl.j + " is " + style :
+    s === S.ELEV ? "elevation from " + W.lo.toFixed(1) + " to " + W.hi.toFixed(1) + " cells · sea level " + pl.sea + " · " + sea :
+    s === S.KINDS ? style + " planet · " + [M, SM, RV, RK].map(q => KINDS[q].toLowerCase() + " " + pct(pl.shares[q])).join(" · ") :
+    s <= S.AMP ? "octaves " + o.oct + " · gain " + o.gain.toFixed(2) + " · sharpness " + o.sharp.toFixed(1) + " · erosion " + o.erode.toFixed(2) + " · warping " + o.warp.toFixed(2) + " · amplify " + o.amp.toFixed(2) :
+    s === S.BLEND ? "heights from " + W.lo.toFixed(1) + " to " + W.hi.toFixed(1) + " cells · " + sea :
+    s === S.DENS ? plural(W.roofs, "column") + " with air under rock · rock up to " + W.above.toFixed(1) + " cells above the height" :
+    s === S.REG ? RG.n + " of " + NREG + " regions · newest: 36³ cells generated alone, " + RG.check.diff + " of " + RG.check.shared.toLocaleString("en") + " shared cells differ" :
+    OB.trees + " trees · " + OB.bushes + " bushes · " + OB.stones + " stones · cut-off " + state.cutoff.toFixed(2);
+  $("summary").textContent = W.none ? "drawn in " + Math.round(ms) + " ms" : "terrain generated in " + Math.round(W.ms) + " ms · drawn in " + Math.round(ms) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["atlas", "basin", "comet", "delta", "ember", "fjord", "glade", "haze", "inlet", "jade", "karst", "lumen", "mesa", "nadir", "orbit", "plume", "quartz", "ridge", "strata", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("fall").addEventListener("change", e => { state.fall = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this planet"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
