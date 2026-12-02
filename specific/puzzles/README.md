@@ -98,6 +98,7 @@ Random puzzles are usually bad puzzles. Taylor and Parberry found that completel
 | Microsoft FreeCell | Deals numbered 1 to 32,000 come from integer seeds of the C compiler's random number generator; players working together solved every deal except number 11982 (Analysis, community FAQ) | [Keller, FreeCell FAQ](http://solitairelaboratory.com/fcfaq.html) |
 | Hexcells Infinite | A random puzzle generator alongside 36 hand-made puzzles (Developer, store page, 2014) | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) |
 | Sudoku in print | Pelánek writes that nearly all published Sudoku are generated and rated by computer (2011); Nikoli makes its puzzles by hand and argues that this gives better solving (Developer, publisher's statement) | [Pelánek, Sudoku](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf), [Nikoli, Why hand made](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/) |
+| [Into the Breach](../../examples/into-the-breach/README.md) | Shows every enemy attack in advance, which turns each turn on a hand-made map into a puzzle; the game never checks that a turn can be solved, and the developers kept unsolvable turns rare by playtesting | [Game Developer, Road to the IGF (2018)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-), [zasdarq, 2020](https://www.reddit.com/r/IntoTheBreach/comments/iqui4m/comment/g4vp4kx/) |
 
 ## Tutorials and further reading
 

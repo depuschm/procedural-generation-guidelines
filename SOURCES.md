@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-932 sources.
+937 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -214,6 +214,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Galin, Peytavie, Guérin and Beneš, Authoring Hierarchical Road Networks (Pacific Graphics 2011)](https://www.cs.purdue.edu/homes/bbenes/papers/Galin11CGF.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Gallotta et al., Large Language Models and Games: A Survey and Roadmap (2024)](https://arxiv.org/abs/2402.18659) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Gamasutra, How RimWorld fleshes out the Dwarf Fortress formula (2016)](https://www.gamedeveloper.com/design/how-i-rimworld-i-fleshes-out-the-i-dwarf-fortress-i-formula) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/rimworld](examples/rimworld/README.md), [specific/quests](specific/quests/README.md) | 2026-11-30 |
+| 7 | [Game Developer, 2018](https://www.gamedeveloper.com/design/devs-weigh-in-on-the-best-ways-to-use-but-not-abuse-procedural-generation) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 7 | [Gatys, Ecker and Bethge, Texture Synthesis Using Convolutional Neural Networks (2015)](https://arxiv.org/abs/1505.07376) | [specific/textures](specific/textures/README.md) | 2026-11-30 |
 | 7 | [Geijtenbeek, van de Panne and van der Stappen, Flexible Muscle-Based Locomotion for Bipedal Creatures (SIGGRAPH Asia 2013)](https://www.goatstream.com/research/papers/SA2013/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Gonzalez Vivo and Lowe, The Book of Shaders](https://thebookofshaders.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -578,6 +579,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [FTL Wiki, Game patches](https://ftl.fandom.com/wiki/Game_patches) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 6 | [FTL Wiki, Rebel Fleet](https://ftl.fandom.com/wiki/Rebel_Fleet) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 6 | [FTL Wiki, Stores and resources](https://ftl.fandom.com/wiki/Stores_and_resources) | [examples/ftl](examples/ftl/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-30 |
+| 6 | [Game Developer, 2018 (Wiltshire)](https://www.gamedeveloper.com/design/reimagining-failure-in-strategy-game-design-in-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 6 | [Game Developer, 2023](https://www.gamedeveloper.com/design/15-years-later-chet-faliszek-dishes-on-the-making-of-left-4-dead) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [Game Developer, How Slay the Spire's devs use data to balance their roguelike deck-builder (2018)](https://www.gamedeveloper.com/design/how-i-slay-the-spire-i-s-devs-use-data-to-balance-their-roguelike-deck-builder) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 6 | [Game Informer, See How Much Borderlands Changed By Reading Our Original 2007 Cover Story (2017)](https://gameinformer.com/b/features/archive/2017/09/07/see-how-much-borderlands-changed-by-reading-our-original-2007-cover-story) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
@@ -589,6 +591,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [GamesBeat, Shadow of Mordor's Nemesis system draws from Burnout, football, and an architecture book, page 2 (2015)](https://gamesbeat.com/shadow-of-mordors-nemesis-system-draws-from-burnout-football-and-an-architecture-book/2/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Garst, Developing Spore: An oral history 10 years on (Game Developer, 2018)](https://www.gamedeveloper.com/audio/developing-i-spore-i-an-oral-sporal-history-10-years-on) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [GDC 2008: Kent Jolly, Procedural Music in SPORE (Internet Archive)](https://archive.org/details/GDC2008Jolly) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 6 | [GDC Vault](https://www.gdcvault.com/play/1026333/Into-the-Breach-Design) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 6 | [GDC Vault, 'Slay the Spire': Metrics Driven Design and Balance (session page, GDC 2019)](https://gdcvault.com/play/1025731/-Slay-the-Spire-Metrics) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-12-01 |
 | 6 | [GDC Vault, Exploring the Tech and Design of 'Noita' (session page)](https://gdcvault.com/play/1025695/Exploring-the-Tech-and-Design) | [examples/noita](examples/noita/README.md), [general/cellular-automata](general/cellular-automata.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [GDC Vault, Math for Game Developers: End-to-End Procedural Generation in 'Caves of Qud' (session page, GDC 2019)](https://gdcvault.com/play/1026313/Math-for-Game-Developers-End) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -621,6 +624,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Inigo Quilez, Simple two joint IK](https://iquilezles.org/articles/simpleik/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Inigo Quilez, Value noise derivatives](https://iquilezles.org/articles/morenoise/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [insta, Snapshot testing for Rust](https://insta.rs/docs/) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 6 | [Into the Breach Wiki, Missions](https://intothebreach.fandom.com/wiki/Missions) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 6 | [Item level](https://poedb.tw/us/Item_level) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Jakobsson, devlog, 11 April 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/056#1112) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Jakobsson, devlog, 12 October 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/039#777) | [examples/rain-world](examples/rain-world/README.md), [general/simulation](general/simulation.md) | 2026-12-01 |
@@ -953,6 +957,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Valevski et al., Diffusion Models Are Real-Time Game Engines (GameNGen, 2024)](https://arxiv.org/abs/2408.14837) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Valve, All I want for Christmas is an SDK](https://www.l4d.com/blog/post.php?id=3286) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [Valve, Steam Leaderboards (Steamworks documentation)](https://partner.steamgames.com/doc/features/leaderboards) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
+| 6 | [video](https://www.youtube.com/watch?v=s_I07Iq_2XM) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 6 | [Videocult, UPDATE: Rain World 1.5](https://steamcommunity.com/games/312520/announcements/detail/1482112225747905423) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Walker, Lessons from the original Rogue (rec.games.roguelike.development, 2009)](https://groups.google.com/g/rec.games.roguelike.development/c/xEICB75s6iE) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [Watabou, Medieval Fantasy City Generator](https://watabou.github.io/city-generator/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -976,7 +981,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1006 sources.
+1037 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1130,6 +1135,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Engadget, 2014](https://www.engadget.com/2014-03-17-rogue-legacy-dubbed-a-descendent-of-dark-souls-2d.html) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Engadget, Faliszek interview 2009](https://www.engadget.com/2009-09-15-interview-left-4-dead-2s-chet-faliszek.html) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [Eppstein, Lifelike Rules and Pattern Notation](https://ics.uci.edu/~eppstein/ca/lifelike.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
+| 5 | [Everything you need to know about Into the Breach](https://www.pcgamer.com/into-the-breach-preview/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Factorio team, Friday Facts #449 – 2.1 Stable](https://factorio.com/blog/post/fff-449) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Factorio Wiki, Aquilo](https://wiki.factorio.com/Aquilo) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Factorio Wiki, Enemies](https://wiki.factorio.com/Enemies) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
@@ -1168,6 +1174,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [FTL Wiki, FTL: Advanced Edition](https://ftl.fandom.com/wiki/FTL:_Advanced_Edition) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, Random Events](https://ftl.fandom.com/wiki/Random_Events) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, RNG](https://ftl.fandom.com/wiki/RNG) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 5 | [Game Developer, 2018](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-02 |
+| 5 | [Game Developer, 2018 (Harris)](https://www.gamedeveloper.com/business/how-subset-games-made-the-jump-from-i-ftl-i-to-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2021](https://www.gamedeveloper.com/game-platforms/-i-middle-earth-shadow-of-mordor-i-has-lost-its-online-features-including-vendetta-missions) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [Game Developer, Video: Animating Rain World and its many squishy, stretchy creatures (2017)](https://www.gamedeveloper.com/art/video-animating-i-rain-world-i-and-its-many-squishy-stretchy-creatures) | [examples/rain-world](examples/rain-world/README.md), [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Game Developer, Video: How abstraction gave Proteus its voice (Ed Key, GDC Europe 2012)](https://www.gamedeveloper.com/design/video-how-abstraction-gave-i-proteus-i-its-voice) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
@@ -1197,6 +1205,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ghost Ship Games, Update 25 - Status update + video! (Steam, 28 August 2019)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1609395807153124586) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [Ghost Ship Games, Update 32 - Hotfix 7 (Steam, 2 November 2020)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/2924485584698799546) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [GOG Database, Release Notes for FTL: Advanced Edition](https://www.gogdb.org/product/1207659102/releasenotes) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 5 | [GOG Database, Release Notes for Into the Breach](https://www.gogdb.org/product/2004253604/releasenotes) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [GOG forum, Rogue Legacy v1.2.0a](https://www.gog.com/forum/rogue_legacy/rogue_legacy_has_been_updated_to_version_120a/page1) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Golly](https://golly.sourceforge.io/) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Golly Help, QuickLife (rule notation)](https://golly.sourceforge.io/Help/Algorithms/QuickLife.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
@@ -1212,6 +1221,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [hvcc, Heavy Compiler Collection (GitHub)](https://github.com/Wasted-Audio/hvcc) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/cities](specific/cities/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/items](specific/items/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 5 | [Indie World interview: Teddy Lee](https://www.nintendo.com/us/whatsnew/indie-world-interview-rogue-legacy-2-game-designer-teddy-lee-talks-about-the-newly-available-heir/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [Into the Breach Preview: FTL's Creators Pit Mechs Against Aliens in Post-Apocalyptic Warfare](https://www.shacknews.com/article/99108/into-the-breach-preview-ftls-creators-pit-mechs-against-aliens-in-post-apocalyptic-warfare) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 5 | [Into the Breach Wiki, Archive, Inc.](https://intothebreach.fandom.com/wiki/Archive,_Inc.) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 5 | [Into the Breach Wiki, Difficulty](https://intothebreach.fandom.com/wiki/Difficulty) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 5 | [Into the Breach Wiki, Grid Power](https://intothebreach.fandom.com/wiki/Grid_Power) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 5 | [Into the Breach Wiki, Islands](https://intothebreach.fandom.com/wiki/Islands) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 5 | [Into the Breach Wiki, Time Pod](https://intothebreach.fandom.com/wiki/Time_Pod) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 5 | [Into the Breach Wiki, Vek](https://intothebreach.fandom.com/wiki/Vek) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Jakobsson, devlog, 11 April 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/056#1113) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Jakobsson, devlog, 15 October 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/071#1416) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Jakobsson, devlog, 25 January 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/077#1538) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
@@ -1495,6 +1511,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Slay the Spire Wiki, Map Locations](https://slaythespire.wiki.gg/wiki/Map_Locations) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Slay the Spire Wiki, Potions](https://slaythespire.wiki.gg/wiki/Potions) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Slay the Spire Wiki, Relics](https://slaythespire.wiki.gg/wiki/Relics) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 5 | [smog_alado, 2019](https://www.reddit.com/r/IntoTheBreach/comments/d38p5f/discussion_vekspawning_logic_and_differences/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 5 | [smog_alado, 2019](https://www.reddit.com/r/IntoTheBreach/comments/d88qsn/discussion_formulas_for_how_many_vek_emerge_from/) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 5 | [SpaceEngine (official site)](https://spaceengine.org/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [SpeedTree Modeler documentation, Level of Detail](https://docs.speedtree.com/doku.php?id=lod) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [spelunky.fyi, Overlunky game data: room templates (Spelunky 2)](https://spelunky-fyi.github.io/overlunky/game_data/room_templates.txt) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -1634,6 +1652,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wollay, New Cube World Screenshots (2013; copy of a deleted blog post on devtrackers.gg)](https://devtrackers.gg/cube-world/p/0e67ecc1-new-cube-world-screenshots) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Wolverson, Roguelike Tutorial in Rust: Voronoi Hive Maps](https://bfnightly.bracketproductions.com/chapter_32.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Wube, factorio-data, base/prototypes/entity/resources.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/base/prototypes/entity/resources.lua) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
+| 5 | [zasdarq, 2020](https://www.reddit.com/r/IntoTheBreach/comments/iqui4m/comment/g4vp4kx/) | [examples/into-the-breach](examples/into-the-breach/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-02 |
 | 5 | [zfedoran, pixel-sprite-generator (GitHub)](https://github.com/zfedoran/pixel-sprite-generator) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 5 | [zfedoran, pixel-sprite-generator.js (source)](https://github.com/zfedoran/pixel-sprite-generator/blob/master/pixel-sprite-generator.js) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 5 | [ZzFX (GitHub)](https://github.com/KilledByAPixel/ZzFX) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
@@ -1724,6 +1743,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [FTL Wiki, Store (event)](https://ftl.fandom.com/wiki/Store) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [FTL: Hyperspace, documentation home](https://ftl-hyperspace.github.io/FTL-Hyperspace/en/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [FTL: Hyperspace, Features](https://ftl-hyperspace.github.io/FTL-Hyperspace/en/features/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 4 | [Game Developer, 2018 (Francis)](https://www.gamedeveloper.com/design/-i-into-the-breach-s-i-designers-explain-how-to-follow-up-from-a-hit-game) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [Game Developer, 2019](https://www.gamedeveloper.com/design/behind-the-mashed-up-roguelike-charm-of-i-twinfold-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Game Developer, 7 design lessons from the history of Diablo (Holly Green, 2023)](https://www.gamedeveloper.com/design/7-design-lessons-from-the-history-of-diablo) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 4 | [Game Developer, Building Enter the Gungeon's dungeon-climbing spin-off Exit the Gungeon (2020)](https://www.gamedeveloper.com/design/building-i-enter-the-gungeon-i-s-dungeon-climbing-spin-off-i-exit-the-gungeon-i-) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [Game Developer, Developing a live game that never truly left Early Access with Deep Rock Galactic (report of a GDC 2023 talk by Mikhail Akopyan, 21 March 2023)](https://www.gamedeveloper.com/marketing/developing-a-live-game-that-never-truly-left-early-access-with-deep-rock-galactic) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
@@ -1770,12 +1791,21 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [hugomg, FTL Cheatsheet](https://hugomg.github.io/ftl-cheatsheet/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [hugomg, FTL Cheatsheet, generator.py](https://github.com/hugomg/ftl-cheatsheet/blob/master/generator.py) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [Ian Boudreau, Streamers helped balance Slay the Spire (PCGamesN, 2019)](https://www.pcgamesn.com/slay-the-spire/slay-the-spire-balance) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 4 | [Into the Breach Wiki, Corporate Reputation](https://intothebreach.fandom.com/wiki/Corporate_Reputation) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [Into the Breach Wiki, Detritus Disposal](https://intothebreach.fandom.com/wiki/Detritus_Disposal) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [Into the Breach Wiki, Environments](https://intothebreach.fandom.com/wiki/Environments) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [Into the Breach Wiki, R.S.T. Corporation](https://intothebreach.fandom.com/wiki/R.S.T._Corporation) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [Into the Breach Wiki, Reset Turn](https://intothebreach.fandom.com/wiki/Reset_Turn) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [Into the Breach Wiki, Spawn Tile](https://intothebreach.fandom.com/wiki/Spawn_Tile) | [examples/into-the-breach](examples/into-the-breach/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 4 | [Into the Breach Wiki, Squads](https://intothebreach.fandom.com/wiki/Squads) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [Into the Breach Wiki, Volcanic Hive](https://intothebreach.fandom.com/wiki/Volcanic_Hive) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Inverse, O'Driscoll interview (2021)](https://www.inverse.com/gaming/back-4-blood-matt-odriscoll-interview-ai-card-system) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [ItemDropObj.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Game%20Objects/ItemDropObj.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Josh Ge, Cogmind Alpha Access LAUNCHED! (2015)](https://www.gridsagegames.com/blog/2015/05/cogmind-alpha-access-launched/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Josh Ge, Year 10 of the Cogmind (2023)](https://www.gridsagegames.com/blog/2023/12/year-10-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Josh Ge, Year 9 of the Cogmind (2022)](https://www.gridsagegames.com/blog/2022/12/year-9-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 4 | [Kotaku, 2019](https://kotaku.com/the-creators-of-into-the-breach-came-very-close-to-givi-1833498295) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
 | 4 | [LineageScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/LineageScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Long Now, Will Wright and Brian Eno: Playing with Time (2006)](https://longnow.org/talks/02006-eno-wright/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -1886,6 +1916,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Shadows of Doubt Wiki, Apartment Tower](https://shadows-of-doubt.fandom.com/wiki/Apartment_Tower) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Shawn Farner, Borderlands 3 Has An Insane Amount Of Gun Possibilities (SVG, 2019)](https://www.svg.com/163056/borderlands-3-has-an-insane-amount-of-gun-possibilities/) | [examples/borderlands](examples/borderlands/README.md) | 2026-12-01 |
 | 4 | [Slay the Spire Wiki, Patch Notes](https://slaythespire.wiki.gg/wiki/Patch_Notes) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 4 | [smog_alado, 2019](https://www.reddit.com/r/IntoTheBreach/comments/dhxkzv/discussion_diving_deep_inside_the_final_mission/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [smog_alado, 2021](https://www.reddit.com/r/IntoTheBreach/comments/ovyja5/comment/h7dmrko/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Spore Community, Spore Creation PNG Decoder (Python)](https://github.com/Spore-Community/PNG-Decoder-Python) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Starbounder, Modding: Biomes](https://starbounder.org/Modding:Biomes) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Starbounder, Modding: Lua celestial table](https://starbounder.org/Modding:Lua/Tables/Celestial) | [examples/starbound](examples/starbound/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
@@ -1894,6 +1926,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Starbounder, Terraforming](https://starbounder.org/Terraforming) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Starbounder, Tiy](https://starbounder.org/Tiy) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Steam store, Deep Rock Galactic: Rogue Core](https://store.steampowered.com/app/2605790/Deep_Rock_Galactic_Rogue_Core/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
+| 4 | [Steam, 1.2.88](https://store.steampowered.com/news/app/590380/view/5035621474426108511) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Steam, Left 4 Dead](https://store.steampowered.com/app/500/Left_4_Dead/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [Steam, Spelunky 2 (store page)](https://store.steampowered.com/app/418530/Spelunky_2/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -1918,6 +1951,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Valve, Left 4 Dead 2 Beta is out of Beta!](https://www.l4d.com/blog/post.php?id=10993) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [Valve, Mutations](https://www.l4d.com/blog/post.php?id=3740) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [VGC, 2025](https://www.videogameschronicle.com/news/popular-nemesis-system-wasnt-coming-together-cancelled-wonder-woman-game/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 4 | [Vice, 2017](https://www.vice.com/en/article/why-it-took-subset-games-so-long-to-make-a-game-after-ftl/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Wes Fenlon, Unexplored weaves personal roguelike stories with clever random generation (PC Gamer, 2017)](https://www.pcgamer.com/unexplored-weaves-personal-roguelike-stories-with-clever-random-generation/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Wiki, Permadeath](https://watchdogs.fandom.com/wiki/Permadeath) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Wiki, Recruitment](https://watchdogs.fandom.com/wiki/Recruitment) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
@@ -1935,7 +1969,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Frontier: Elite II](https://en.wikipedia.org/wiki/Frontier:_Elite_II) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Frontier: First Encounters](https://en.wikipedia.org/wiki/Frontier:_First_Encounters) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Hack (video game)](https://en.wikipedia.org/wiki/Hack_%28video_game%29) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
-| 4 | [Wikipedia, Into the Breach](https://en.wikipedia.org/wiki/Into_the_Breach) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 4 | [Wikipedia, Into the Breach](https://en.wikipedia.org/wiki/Into_the_Breach) | [examples/ftl](examples/ftl/README.md), [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Left 4 Dead](https://en.wikipedia.org/wiki/Left_4_Dead) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Left 4 Dead 2](https://en.wikipedia.org/wiki/Left_4_Dead_2) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [Wikipedia, Left 4 Dead 2: AI Director 2.0](https://en.wikipedia.org/wiki/Left_4_Dead_2#AI_Director_2.0) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
@@ -1962,6 +1996,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Worthplaying, 'Dead Cells' Explains Its Procedural Generation (2017)](https://worthplaying.com/article/2017/3/29/news/103006-dead-cells-explains-its-procedural-generation-trailer/) | [examples/dead-cells](examples/dead-cells/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-11-29 |
 | 4 | [yurkth, Sprator (GitHub)](https://github.com/yurkth/sprator) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 4 | [Zach and Tarn Adams, Dwarf Fortress Design Inspirations (Roguelike Celebration 2016)](https://www.youtube.com/watch?v=ZMRsScwdPcE) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-29 |
+| 4 | [zasdarq, 2019](https://www.reddit.com/r/IntoTheBreach/comments/d88qsn/comment/f1977d2/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [zasdarq, 2020](https://www.reddit.com/r/IntoTheBreach/comments/i92ia2/belated_news_switch_version_has_the_localization/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 3 | [Brogue Wiki, History of Brogue](https://brogue.fandom.com/wiki/History_of_Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Brogue Wiki, Sunday Seed Contest](https://brogue.fandom.com/wiki/Sunday_Seed_Contest) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Chucklefish (mollygos), 7th July – Trippy Terrains (Starbound dev blog, 2015)](https://playstarbound.com/7th-july-trippy-terrains/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
