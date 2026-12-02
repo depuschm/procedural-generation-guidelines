@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-982 sources.
+992 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Blackman and Vigna, xoshiro / xoroshiro generators and the PRNG shootout](https://prng.di.unimi.it/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Bob Nystrom, Rooms and Mazes: A Procedural Dungeon Generator](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) | [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Booth, GDC 2009](https://steamcdn-a.akamaihd.net/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
-| 8 | [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 8 | [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) | [examples/delver](examples/delver/README.md), [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Browne, Evolutionary Game Design: Automated Game Design Comes of Age (SIGEVOlution 6(2), 2012)](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Bruce Dawson, Floating-Point Determinism](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Chen, Esch, Wonka, Müller and Zhang, Interactive Procedural Street Modeling (SIGGRAPH 2008)](https://web.engr.oregonstate.edu/~zhange/images/street_sig08.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
@@ -122,7 +122,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Steven Worley, A cellular texture basis function (SIGGRAPH 1996)](https://doi.org/10.1145/237170.237267) | [general/noise](general/noise.md) | 2026-11-29 |
 | 8 | [Stone Soup team, syntax.txt (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/syntax.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-30 |
 | 8 | [Summerville et al., Procedural Content Generation via Machine Learning (PCGML)](https://arxiv.org/abs/1702.00539) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
-| 8 | [Sébastien Bénard, Building the Level Design of a procedurally generated Metroidvania: a hybrid approach](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) | [examples/dead-cells](examples/dead-cells/README.md), [examples/ftl](examples/ftl/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 8 | [Sébastien Bénard, Building the Level Design of a procedurally generated Metroidvania: a hybrid approach](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) | [examples/dead-cells](examples/dead-cells/README.md), [examples/delver](examples/delver/README.md), [examples/ftl](examples/ftl/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Taylor and Parberry, Procedural Generation of Sokoban Levels (GAMEON-NA 2011)](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 8 | [Thompson, 2020](https://www.gamedeveloper.com/design/how-watch-dogs-legion-s-play-as-anyone-simulation-works) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [general/grammars](general/grammars.md), [general/simulation](general/simulation.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 8 | [Tippetts, 3D Cube World Level Generation (Accidental Noise Library)](https://accidentalnoise.sourceforge.net/minecraftworlds.html) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
@@ -195,13 +195,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Cubiomes (C library mimicking Minecraft biome and structure generation)](https://github.com/Cubitect/cubiomes) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
 | 7 | [Daniel Holden, Learned Motion Matching (2020)](https://theorangeduck.com/page/learned-motion-matching) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [Daniel Holden, Spring-It-On: The Game Developer's Spring-Roll-Call (2021)](https://theorangeduck.com/page/spring-roll-call) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
-| 7 | [Darius Kazemi, Spelunky Generator Lessons, part 1](https://tinysubversions.com/spelunkyGen/) | [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 7 | [Darius Kazemi, Spelunky Generator Lessons, part 1](https://tinysubversions.com/spelunkyGen/) | [examples/delver](examples/delver/README.md), [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [David Brevik, 'Diablo': A Classic Game Postmortem (GDC 2016, video)](https://www.youtube.com/watch?v=VscdPA6sUkc) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 7 | [David Rosen, An Indie Approach to Procedural Animation (GDC 2014, video)](https://www.youtube.com/watch?v=LNidsMesxSE) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [David Rosen, Animation Bootcamp: An Indie Approach to Procedural Animation (GDC 2014)](https://www.gdcvault.com/play/1020583/Animation-Bootcamp-An-Indie-Approach) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [de Plater, postmortem, 2015](https://www.gamedeveloper.com/audio/postmortem-monolith-productions-i-middle-earth-shadow-of-mordor-i-) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 7 | [DeBry, Goffin, Hecker, Quigley, Shodhan and Willmott, Player-Driven Procedural Texturing (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0311-PaintingModels.pdf) | [examples/spore](examples/spore/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Delaunator guide](https://mapbox.github.io/delaunator/) | [general/sampling](general/sampling.md) | 2026-11-28 |
+| 7 | [Delver Engine source code (Priority Interrupt, zlib licence)](https://github.com/Interrupt/delverengine) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 7 | [Delver Engine source code, DungeonGenerator.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/DungeonGenerator.java) | [examples/delver](examples/delver/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 7 | [Delver Engine source code, RoomGenerator.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/RoomGenerator.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 7 | [Derek Yu, The Full Spelunky on Spelunky (Make Games, 2011)](https://makegames.tumblr.com/post/4061040007/the-full-spelunky-on-spelunky) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 7 | [Designing Sound, The Programmed Music of Mini Metro: Interview with Rich Vreeland (2016)](https://designingsound.org/2016/02/18/the-programmed-music-of-mini-metro-interview-with-rich-vreeland-disasterpeace/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Deussen et al., Realistic modeling and rendering of plant ecosystems (SIGGRAPH 1998)](https://algorithmicbotany.org/papers/ecosys.sig98.pdf) | [general/simulation](general/simulation.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
@@ -345,7 +348,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Rogue 5.4.4 source code (Toy, Arnold and Wichman; GitHub archive by Davidslv)](https://github.com/Davidslv/rogue) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Rogue Legacy 2 patch notes](https://www.cellardoorgames.com/roguelegacy2-patch) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 7 | [Rogue Legacy source code](https://github.com/flibitijibibo/RogueLegacy1) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
-| 7 | [Rogue Legacy source code, LevelBuilder2.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/LevelBuilder2.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
+| 7 | [Rogue Legacy source code, LevelBuilder2.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/LevelBuilder2.cs) | [examples/delver](examples/delver/README.md), [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
 | 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [Ross, Generating the Universe in Elite: Dangerous (80 Level, 2018)](https://80.lv/articles/generating-the-universe-in-elite-dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Rune Skovbo Johansen, Locomotion System and thesis Automated Semi-Procedural Animation for Character Locomotion (2009)](https://runevision.com/tech/locomotion/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
@@ -509,6 +512,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Caves of Qud Wiki, World map](https://wiki.cavesofqud.com/wiki/World_map) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Caves of Qud Wiki, Zone tier](https://wiki.cavesofqud.com/wiki/Zone_tier) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Census: The Systemic Backbone Behind Play As Anyone in 'Watch Dogs: Legion'](https://www.gdcvault.com/play/1027018/Census-The-Systemic-Backbone-Behind) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 6 | [Chad Cuddigan, Update #9 - So Random! (Steam, 26 April 2015)](https://steamcommunity.com/games/249630/announcements/detail/225520863848096159) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 6 | [Choy et al., Rigblocks (slides)](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [Chucklefish, Hark, a Stable Update! v. Upbeat Giraffe (2015)](https://playstarbound.com/hark-a-stable-update-v-upbeat-giraffe/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 6 | [Chucklefish, Stable Pleased Giraffe is here (2015)](https://playstarbound.com/stable-pleased-giraffe-is-here/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -563,6 +567,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [DeBroglie, Features](https://boristhebrave.github.io/DeBroglie/articles/features.html) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [DeBry et al., Player-Driven Procedural Texturing (slides)](https://www.cs.cmu.edu/~ajw/s2007/0311-PaintingModels-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [DECA Games, Public Testing: Realm Rework!](https://remaster.realmofthemadgod.com/?p=3688) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
+| 6 | [Delver Engine source code, CaveRoom.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/CaveRoom.java) | [examples/delver](examples/delver/README.md), [general/agents](general/agents.md), [specific/caves](specific/caves/README.md) | 2026-12-02 |
+| 6 | [Delver Engine source code, DelverGameMode.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/gamemode/delver/DelverGameMode.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 6 | [Delver Engine source code, GenTheme.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/GenTheme.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 6 | [Delver Engine source code, GenTile.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/GenTile.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 6 | [Delver Engine source code, ItemManager.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/managers/ItemManager.java) | [examples/delver](examples/delver/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 6 | [Delver Engine source code, Level.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/Level.java) | [examples/delver](examples/delver/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 6 | [Derek Yu and Andy Hull, The Spelunky HD Postmortem (GDC 2011, video)](https://www.youtube.com/watch?v=RiDy6CgBKqs) | [examples/spelunky](examples/spelunky/README.md) | 2026-12-01 |
 | 6 | [Derek Yu, EXPLORER.GMK: An excerpt from the Spelunky book (Game Developer, 2016)](https://www.gamedeveloper.com/design/explorer-gmk-an-excerpt-from-the-spelunky-book) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Derek Yu, Spelunky (Boss Fight Books, 2016)](https://bossfightbooks.com/products/spelunky-by-derek-yu) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -1026,7 +1036,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1140 sources.
+1195 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1125,6 +1135,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Caves of Qud Wiki, Version history/2022](https://wiki.cavesofqud.com/wiki/Version_history/2022) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Version history/2024](https://wiki.cavesofqud.com/wiki/Version_history/2024) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [CDGMath.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/DS2DEngine/src/CDGMath.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [Chad Cuddigan, Level Editor (Steam discussion, September 2013)](https://steamcommunity.com/app/249630/discussions/1/135514402721397662/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [ChipTone (SFB Games, itch.io)](https://sfbgames.itch.io/chiptone) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Chris Burke, Does Borderlands 3 have too many guns? (GamesRadar+, Official Xbox Magazine interview, 2019)](https://www.gamesradar.com/does-borderlands-3-have-too-many-guns-we-definitely-reached-a-threshold-where-it-doesnt-matter-how-big-the-number-is/) | [examples/borderlands](examples/borderlands/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
 | 5 | [ChrisMiuchiz, CWSDK, modding SDK for the Cube World release (GitHub)](https://github.com/coremaze/CWSDK) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -1168,6 +1179,26 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [DEAP (GitHub repository and README)](https://github.com/DEAP/deap) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [DEAP documentation (1.4)](https://deap.readthedocs.io/en/master/) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [DECA Games, Update: 4.2.1.1 - Realm Rework](https://remaster.realmofthemadgod.com/?p=4117) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
+| 5 | [Delver Engine source code v1.0.0, DungeonGenerator.java](https://github.com/Interrupt/delverengine/blob/v1.0.0/Dungeoneer/src/com/interrupt/dungeoneer/generator/DungeonGenerator.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code v1.0.0, SectionDefinition.java](https://github.com/Interrupt/delverengine/blob/v1.0.0/Dungeoneer/src/com/interrupt/dungeoneer/generator/SectionDefinition.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code v1.4.0, Level.java](https://github.com/Interrupt/delverengine/blob/v1.4.0/Dungeoneer/src/com/interrupt/dungeoneer/game/Level.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, FilledRoom.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/FilledRoom.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, Game.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/Game.java) | [examples/delver](examples/delver/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, GenInfo.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/GenInfo.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, Hallway.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/halls/Hallway.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, HazardRoom.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/HazardRoom.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, LootListHelper.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/helpers/LootListHelper.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, Monster.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/entities/Monster.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, MonsterManager.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/managers/MonsterManager.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, OverworldChunk.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/OverworldChunk.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, OverworldTerrainGenerator.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/terrain/OverworldTerrainGenerator.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, Progression.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/Progression.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, RoomGeneratorTheme.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/themes/RoomGeneratorTheme.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, RoomTheme.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/themes/RoomTheme.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, SectionDefinition.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/SectionDefinition.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, SewerRoom.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/SewerRoom.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, TempleRoom.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/TempleRoom.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Delver Engine source code, TexturePainter.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/TexturePainter.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Designing 'Path of Exile' to Be Played Forever](https://gdcvault.com/play/1025784/Designing-Path-of-Exile-to) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Designing Sound, Procedural Audio: Interview with Andy Farnell (2012)](https://designingsound.org/2012/01/18/procedural-audio-interview-with-andy-farnell/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Devilution, Debug features (from the 12-21-96 debug build)](https://github.com/diasurgical/devilution/blob/master/docs/debug.md) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
@@ -1507,6 +1538,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PoEDB community wiki, Rarity](https://poedb.tw/us/Rarity) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [PoEDB, Body Armours (strength)](https://poedb.tw/us/Body_Armours_str) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Polygon, It's impossible to visit every planet in No Man's Sky (2014)](https://www.polygon.com/2014/8/19/6045933/its-impossible-to-visit-every-planet-in-no-mans-sky/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 5 | [Priority Interrupt, Delver v1.05 - Maintenance Update (itch.io, 18 September 2020)](https://priorityinterrupt.itch.io/delver/devlog/179761/delver-v105-maintenance-update) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Priority Interrupt, Update #10 - Something odd is happening... (Steam, 20 June 2015)](https://steamcommunity.com/games/249630/announcements/detail/224400198425354332) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Priority Interrupt, Update #11 - Sewer revamp! (Steam, 20 September 2015)](https://steamcommunity.com/games/249630/announcements/detail/100559632788149769) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Priority Interrupt, Update #12 - Undead! (Steam, 12 September 2016)](https://steamcommunity.com/games/249630/announcements/detail/575721801203946693) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Priority Interrupt, Update #13 - So Magical! (Steam, 24 December 2016)](https://steamcommunity.com/games/249630/announcements/detail/268360239770660422) | [examples/delver](examples/delver/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 5 | [Priority Interrupt, Update #6 is here! (Steam, 16 August 2014)](https://steamcommunity.com/games/249630/announcements/detail/243512524281453052) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [ProbableTrain, City Map Generator: Implementation Details](https://maps.probabletrain.com/#/algorithmoverview) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [ProbableTrain, MapGenerator (GitHub, LGPL-3.0)](https://github.com/probabletrain/mapgenerator) | [specific/cities](specific/cities/README.md) | 2026-11-30 |
 | 5 | [ProceduralLevelScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/ProceduralLevelScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -1701,6 +1738,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Darkest Dungeon II](https://en.wikipedia.org/wiki/Darkest_Dungeon_II) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Dead Cells](https://en.wikipedia.org/wiki/Dead_Cells) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Deep Rock Galactic](https://en.wikipedia.org/wiki/Deep_Rock_Galactic) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
+| 5 | [Wikipedia, Delver](https://en.wikipedia.org/wiki/Delver) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Demon's Souls](https://en.wikipedia.org/wiki/Demon%27s_Souls) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Development of No Man's Sky](https://en.wikipedia.org/wiki/Development_of_No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Diablo (video game)](https://en.wikipedia.org/wiki/Diablo_%28video_game%29) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
@@ -1788,6 +1826,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [AngbandPlus, the Angband Variant Repository (Nick McConnell)](https://nickmcconnell.github.io/AngbandPlus/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [ApacheThunder, ExpandTheGungeon (mod source code)](https://github.com/ApacheThunder/ExpandTheGungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Attendee's notes, GDC 2017 Part II: Main Conference Notes (blog)](https://blather-rinse-repeat.blogspot.com/2018/11/gdc-2017-part-ii-main-conference-notes.html) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 4 | [bargain, Level Editor Guide - Delver (Steam guide, September 2013)](https://steamcommunity.com/sharedfiles/filedetails/?id=178004868) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Bay 12 Games, Development log 2006](https://www.bay12games.com/dwarves/dev_2006.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 4 | [Bayer, Broguelike Dungeon Creation, Part 3 (2020)](https://anderoonies.github.io/2020/11/14/brogue-generation-3.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Bayer, rogue-monster (GitHub)](https://github.com/anderoonies/rogue-monster) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -1800,6 +1839,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Borderlands Wiki (Fandom), Material Grade](https://borderlands.fandom.com/wiki/Material_Grade) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Borderlands Wiki (Fandom), Prefix](https://borderlands.fandom.com/wiki/Prefix) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Borderlands Wiki (Fandom), Vault Hunter's Relic](https://borderlands.fandom.com/wiki/Vault_Hunter%27s_Relic) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [Brendan Caldwell, Premature Evaluation: Delver (Rock Paper Shotgun, 21 November 2016)](https://www.rockpapershotgun.com/premature-evaluation-delver) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Brent Sodman, tweet about deterministic generation for daily runs (July 2017)](https://x.com/DodgeRollBrent/status/883421656496189441) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Brogue CE 1.15.1, GlobalsBulletBrogue.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/variants/GlobalsBulletBrogue.c) | [examples/brogue](examples/brogue/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 4 | [Brogue CE 1.15.1, GlobalsRapidBrogue.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/variants/GlobalsRapidBrogue.c) | [examples/brogue](examples/brogue/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
@@ -1845,6 +1885,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [CWSDK, Zone.h](https://github.com/coremaze/CWSDK/blob/master/cube/Zone.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 2 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/06/10/anything-but-sports-the-making-of-ftl-chapter-2-of-4/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 3 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/07/10/anything-but-sports-the-making-of-ftl-chapter-3-of-4/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 4 | [Delver Engine source code, EditorApplication.java](https://github.com/Interrupt/delverengine/blob/master/editor/src/main/java/com/interrupt/dungeoneer/editor/EditorApplication.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Delver Engine source code, FoliageGenerator.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/terrain/FoliageGenerator.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Delver Engine source code, LakeGenerator.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/LakeGenerator.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Delver Engine source code, LevelGeneratorMenuItem.java](https://github.com/Interrupt/delverengine/blob/master/editor/src/main/java/com/interrupt/dungeoneer/editor/ui/menu/generator/LevelGeneratorMenuItem.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Delver Engine source code, OverworldLevel.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/OverworldLevel.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Delver Engine source code, TerrainNoise.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/terrain/TerrainNoise.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Delver Engine tags (GitHub)](https://github.com/Interrupt/delverengine/tags) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [dinodeck, rogue_dungeon_gen (C#, How to Make an RPG)](https://github.com/dinodeck/rogue_dungeon_gen) | [examples/rogue](examples/rogue/README.md) | 2026-12-01 |
 | 4 | [Dwarf Fortress Wiki, Engraving](https://dwarffortresswiki.org/index.php/Engraving) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 4 | [Dwarf Fortress Wiki, Legends](https://dwarffortresswiki.org/index.php/Legends) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
@@ -1871,6 +1918,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Game Developer, 2019](https://www.gamedeveloper.com/design/behind-the-mashed-up-roguelike-charm-of-i-twinfold-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Game Developer, 7 design lessons from the history of Diablo (Holly Green, 2023)](https://www.gamedeveloper.com/design/7-design-lessons-from-the-history-of-diablo) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 4 | [Game Developer, Building Enter the Gungeon's dungeon-climbing spin-off Exit the Gungeon (2020)](https://www.gamedeveloper.com/design/building-i-enter-the-gungeon-i-s-dungeon-climbing-spin-off-i-exit-the-gungeon-i-) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
+| 4 | [Game Developer, Delver devs release their tech publicly under open source license (16 November 2018)](https://www.gamedeveloper.com/design/-i-delver-i-devs-release-their-tech-publicly-under-open-source-license) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Game Developer, Developing a live game that never truly left Early Access with Deep Rock Galactic (report of a GDC 2023 talk by Mikhail Akopyan, 21 March 2023)](https://www.gamedeveloper.com/marketing/developing-a-live-game-that-never-truly-left-early-access-with-deep-rock-galactic) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Game Developer, Video: A postmortem look at the making of Spelunky HD (2017)](https://www.gamedeveloper.com/design/video-a-postmortem-look-at-the-making-of-i-spelunky-i-hd) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Game Informer, 2024](https://gameinformer.com/news/2024/04/05/footage-of-monoliths-canceled-nolan-batman-game-that-became-shadow-of-mordor) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
@@ -1928,13 +1976,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Into the Breach Wiki, Squads](https://intothebreach.fandom.com/wiki/Squads) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Into the Breach Wiki, Volcanic Hive](https://intothebreach.fandom.com/wiki/Volcanic_Hive) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Inverse, O'Driscoll interview (2021)](https://www.inverse.com/gaming/back-4-blood-matt-odriscoll-interview-ai-card-system) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
+| 4 | [itch.io, Delver](https://priorityinterrupt.itch.io/delver) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [ItemDropObj.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Game%20Objects/ItemDropObj.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Josh Ge, Cogmind Alpha Access LAUNCHED! (2015)](https://www.gridsagegames.com/blog/2015/05/cogmind-alpha-access-launched/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Josh Ge, Year 10 of the Cogmind (2023)](https://www.gridsagegames.com/blog/2023/12/year-10-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Josh Ge, Year 9 of the Cogmind (2022)](https://www.gridsagegames.com/blog/2022/12/year-9-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 4 | [Joshua Skelton, Delver (project page)](https://joshuaskelton.com/projects/delver/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [Kotaku, 2019](https://kotaku.com/the-creators-of-into-the-breach-came-very-close-to-givi-1833498295) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
+| 4 | [Liam Squires-Hand, First person dungeon-crawler 'Delver' properly open source again (GamingOnLinux, 21 September 2020)](https://www.gamingonlinux.com/2020/09/first-person-dungeon-crawler-delver-properly-open-source-again-pulls-in-lots-of-updates/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [LineageScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/LineageScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Long Now, Will Wright and Brian Eno: Playing with Time (2006)](https://longnow.org/talks/02006-eno-wright/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Ludeon, 1.1 and Royalty released (2020)](https://ludeon.com/blog/2020/02/rimworld-free-update-1-1-and-royalty-expansion-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -2021,6 +2072,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PoE2DB, Perfect Exalted Orb](https://poe2db.tw/us/Perfect_Exalted_Orb) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [PoEDB community wiki, Maps](https://poedb.tw/us/Maps) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [Priestman, Waypoint](https://www.vice.com/en/article/rain-world-is-like-stalker-but-a-platformer-and-youre-a-rodent/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 4 | [Priority Interrupt, Bugfix update 1.01 (Steam, 7 February 2018)](https://steamcommunity.com/games/249630/announcements/detail/1671268934745056250) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Priority Interrupt, Bugfix update 1.02 (Steam, 18 February 2018)](https://steamcommunity.com/games/249630/announcements/detail/3373630322310039763) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Priority Interrupt, Delver 1.0 is available now! (Steam, 2 February 2018)](https://steamcommunity.com/games/249630/announcements/detail/1671268301094702642) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Priority Interrupt, Delver v1.06 - Pathfinding Fix Update (itch.io, 11 January 2021)](https://priorityinterrupt.itch.io/delver/devlog/211984/delver-v106-pathfinding-fix-update) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Priority Interrupt, Update #14 - Modding and Steam Workshop Support (Steam, 4 April 2017)](https://steamcommunity.com/games/249630/announcements/detail/230088516635160875) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Priority Interrupt, Update #3 available now (Steam, 9 December 2013)](https://steamcommunity.com/games/249630/announcements/detail/1803986880968792126) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Priority Interrupt, Update #4 Available now (Steam, 5 April 2014)](https://steamcommunity.com/games/249630/announcements/detail/1693659463153135262) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Priority Interrupt, Update #5 is out! (Steam, 19 June 2014)](https://steamcommunity.com/games/249630/announcements/detail/1676777940227034693) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Priority Interrupt, Update #8 is OUT (Steam, 20 March 2015)](https://steamcommunity.com/games/249630/announcements/detail/225517692772920011) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Priority Interrupt, Update 1.03 (Steam, 9 March 2018)](https://steamcommunity.com/games/249630/announcements/detail/1669019670867262881) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Puck on itch.io](https://gamesbypuck.itch.io/puck) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Raw Fury, Patch notes v. 1.2.0](https://steamcommunity.com/games/1291340/announcements/detail/3681176566165200444) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Raw Fury, Patch notes v.1.20](https://steamcommunity.com/games/1291340/announcements/detail/3668793570632610486) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
@@ -2047,6 +2108,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [RPGFan, David Brevik Interview (Dave Yeager, 2014)](https://www.rpgfan.com/feature/david-brevik-interview/) | [examples/angband](examples/angband/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 4 | [Ruin or Redemption: The Making of 'Darkest Dungeon II'](https://gdcvault.com/play/1034208/Ruin-or-Redemption-The-Making) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [Ruud Schouten, Procedural Item Generation (analysis of Borderlands and Path of Exile)](https://ruudschouten.github.io/post/procedural-item-generation/) | [examples/borderlands](examples/borderlands/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
+| 4 | [Samuel Horti, First-person roguelike Delver emerges from four years of Early Access this week (PC Gamer, 30 January 2018)](https://www.pcgamer.com/first-person-roguelike-delver-emerges-from-four-years-of-early-access-this-week/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Shacknews, 2013](https://www.shacknews.com/article/80415/cellar-doors-teddy-lee-discusses-rogue-legacy-and-making-failure) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Shacknews, A Post-release Spore Interview (2008)](https://www.shacknews.com/article/54609/a-post-release-spore-interview) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -2065,6 +2127,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Stat](https://wildermyth.com/wiki/Stat) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Steam store, Deep Rock Galactic: Rogue Core](https://store.steampowered.com/app/2605790/Deep_Rock_Galactic_Rogue_Core/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Steam, 1.2.88](https://store.steampowered.com/news/app/590380/view/5035621474426108511) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [Steam, Delver](https://store.steampowered.com/app/249630/Delver/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Steam, Left 4 Dead](https://store.steampowered.com/app/500/Left_4_Dead/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [Steam, Spelunky 2 (store page)](https://store.steampowered.com/app/418530/Spelunky_2/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -2159,6 +2222,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Game Developer, 2017](https://www.gamedeveloper.com/design/take-a-look-at-the-early-design-notes-that-led-to-i-rogue-legacy-i-) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 3 | [John Walker, Impressions: Delver Alpha (Rock Paper Shotgun, 10 September 2013)](https://www.rockpapershotgun.com/impressions-delver-alpha) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 3 | [RogueBasin, Brogue CE](https://www.roguebasin.com/index.php/Brogue_Community_Edition) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, FAngband](https://www.roguebasin.com/index.php/FAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, NPPAngband](https://www.roguebasin.com/index.php/NPPAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -2167,6 +2231,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [RogueBasin, UnBrogue](https://www.roguebasin.com/index.php/UnBrogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Shadows of Doubt Wiki, Newspaper](https://shadows-of-doubt.fandom.com/wiki/Newspaper) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 3 | [Shaun Prescott, Cube World video offers glimpse of how questing will work (PC Gamer, 2014)](https://www.pcgamer.com/cube-world-video-offers-glimpse-of-how-questing-will-work/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 3 | [Steam, Now Available - Delver - Early Access (6 September 2013)](https://store.steampowered.com/oldnews/11414) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 3 | [Tom Senior, Terraria has received its last update (PC Gamer, 2012)](https://www.pcgamer.com/terraria-has-received-its-last-update-we-have-decided-that-it-is-time-to-move-on-says-dev/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Video Dev Diary: Random Level Generation](https://www.pathofexile.com/forum/view-thread/55129) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 3 | [Wollay, Xbox controller menus (2026)](https://wollay.com/blog/xbox-controller-menus/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |

@@ -116,6 +116,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [FTL: Faster Than Light](examples/ftl/README.md) | Sectors of beacons, text events dealt out by quotas from data files, and a rebel fleet that sweeps across each map |
 |  | [Rogue Legacy](examples/rogue-legacy/README.md) | A castle grown door by door from hand-made rooms for every heir, and heirs with random classes, spells and traits |
 |  | [Brotato](examples/brotato/README.md) | Hand-made waves, and a shop whose offers, tiers and prices are drawn from the wave number, the character and the player's Luck |
+|  | [Delver](examples/delver/README.md) | Floors of hand-made chunks placed by matching exits, with generated rooms in the same slots, from open-source engine code |
 | Action RPGs and dungeon crawlers | [Diablo](examples/diablo/README.md) | Sixteen levels from four stage generators, rebuilt from their seeds, and loot from item levels and affixes |
 |  | [Borderlands](examples/borderlands/README.md) | Guns built from weighted parts by manufacturer, rarity and level, with names from their parts |
 |  | [Path of Exile](examples/path-of-exile/README.md) | Modifiers drawn by weight from pools filtered by item level and tags, in groups and tiers, and currency items that reroll them |
