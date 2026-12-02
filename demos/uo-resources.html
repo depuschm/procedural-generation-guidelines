@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A world made of resources: chunks that add up what they hold, a fixed bank that creatures spawn from, and the faucet that replaced it, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* Ten steps: when the row has to wrap, Previous and Next share the last line with the step buttons. */
+  /* Nine steps: when the row has to wrap, Previous and Next share the last line with the step buttons. */
+  .cnav.tighter .steps { display: contents; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #timeLabel, .ckey #faucetLabel { min-width: 250px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A world made of resources: chunks that add up what they hold, a fixed bank that creatures spawn from, and the faucet that replaced it, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    In 1995 the designers of Ultima Online decided that every object in the world would be made of abstract resources, such as wood, fur and meat,
+    that creatures would eat, shelter in and collect them, and that new creatures would be spawned from whatever was in surplus, out of a bank holding a fixed amount of everything.
+    This page follows Raph Koster's account of that design,
+    <a href="https://www.raphkoster.com/2006/06/03/uos-resource-system/">UO's resource system</a>, and Zachary Booth Simpson's
+    <a href="https://gwern.net/doc/economics/mechanism-design/1999-04-07-simpson-theingameconomicsofultimaonline.html">The In-game Economics of Ultima Online</a>, step by step:
+    how it was built, how it behaved in the alpha, and how hoarding players emptied the bank after launch.
+    Click through the steps, drag the time, and change the number of players.
+    <strong>This is a toy model.</strong> The map, the four creatures, the players and every number are this page's own; only the structure is the sources'.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A world made of resources"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this world</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="timeLabel"><span class="lx">Time, in ticks of the toy simulation (steps 4 to 9)</span><span class="ls">Time</span> <output id="timeOut"></output>
+      <input type="range" id="time" min="0" max="400" step="1">
+    </label>
+    <label id="playersLabel"><span class="lx">Players who hunt for fur and keep it (steps 7 to 9)</span><span class="ls">Players</span> <output id="playersOut"></output>
+      <input type="range" id="players" min="0" max="8" step="1">
+    </label>
+    <label class="check" id="topupLabel"><input type="checkbox" id="topup"> <span class="lx">Add fur to the bank at tick 200 (step 8)</span><span class="ls">Add fur to the bank at tick 200</span></label>
+    <label id="faucetLabel"><span class="lx">Faucet: new fur each tick from tick 200, with twice as much meat (step 9)</span><span class="ls">Faucet</span> <output id="faucetOut"></output>
+      <input type="range" id="faucet" min="0.1" max="2" step="0.1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (numbers, targets, homes, the ledger)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why did a closed loop fail?</strong> A fixed amount of every resource was meant to stop inflation: what dies or breaks goes back to the bank and comes out again as something new.
+    But a loop only turns if things leave it as fast as they enter, and players keep what they make. A shirt in a chest is fur that no animal can be made of.
+    Koster's conclusion was that resources which renew themselves can't sit in a closed loop, and that what makes a world interesting is local scarcity, not a fixed total.
+    The other half of the system, creatures that act on their needs, was switched off for a different reason: searching and path-finding for every creature cost too much processor time.
+  </div>
+
+  <h2 data-full-only>Same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve worlds at the same step and time, with the same settings. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.raphkoster.com/2006/06/03/uos-resource-system/" target="_blank" rel="noopener">Koster, UO's resource system</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="uo-resources.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: Raph Koster's three posts on the resource system that he and Kristen Koster designed for Ultima Online (Origin Systems, 1997):
+      <a href="https://www.raphkoster.com/2006/06/03/uos-resource-system/">UO's resource system</a> (2006),
+      <a href="https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/">part 2</a> and
+      <a href="https://www.raphkoster.com/2006/06/05/uos-resource-system-part-3/">part 3</a>.
+      From them come the structure of every step: a static map in chunks of 8 × 8 tiles; one invisible chunk egg in each chunk that reads the static art and produces what it would be made of,
+      so that a chunk of nothing but grass produces 64 tiles' worth, and harvesting any tree draws on the whole chunk; the metal type that each egg later picked at random, with some types rare;
+      templates that list what an object produces, with a current amount, a maximum and a rate of regrowth, its food with a stomach size, a bite size and the smallest amount of interest, its shelter with a home, and its desires and aversions;
+      resources that move from object to object in crafting; spawning that follows surplus, first of grass and then of meat, with lists for each spawn region; the resource bank that every spawn is withdrawn from and that destroyed resources return to;
+      the order of needs, food, then shelter, then desires; packs that add up their bites and their needs; a hunter that looks farther from its home the longer it finds nothing; and the two reasons the system was lost.
+      The closed loop, the hoarding and the change to a faucet and a drain are from
+      <a href="https://gwern.net/doc/economics/mechanism-design/1999-04-07-simpson-theingameconomicsofultimaonline.html">The In-game Economics of Ultima Online</a> (Zachary Booth Simpson, 1999),
+      which also describes players who make goods to train a skill and not to sell them, the designers' first attempt of adding resources to the bank, and the hoards that kept growing afterwards, and from Koster's
+      <a href="https://www.raphkoster.com/games/snippets/did-players-destroy-the-uo-ecology/">Did players destroy the UO ecology?</a>, which says that the bank ran out of wool, and so of sheep, because of hoarded shirts.
+      The repository's page <a href="../examples/ultima-online/">Ultima Online</a> describes the whole game with these sources and the evidence for each step,
+      and <a href="../specific/ecosystems-and-economies/">Ecosystems and economies</a> holds the rules that follow from it.
+      Nothing is copied from the game or from those sources: the code is a new implementation, and the creatures are plain shapes with invented names.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>this is a toy model, and every number is this page's own</strong>: the size of the map, the yields of a tile, the creatures' stomachs, bites and hunger, the bank's amounts, the rates of spawning and regrowth, the faucet and the players. The sources give the structure and no values.
+      <strong>The game's map was made by hand</strong> in an editor; here the seed makes a small one from noise, so that seeds differ, with a village in the south-west and a cave in the north-east.
+      <strong>The creatures are invented.</strong> Koster's examples are a rabbit, a wolf and a dragon, and his account of the launch names sheep, deer and rabbits, wool and fur; here four creatures stand in, and fur stands in for wool, cloth and hides alike.
+      Only fur, meat and carnivore meat are kept in the bank here; grass grows back in the chunk eggs at a fixed rate, and wood, ore and water are counted and never used. Koster says that crops and other spawned objects came out of the bank too.
+      <strong>Spawning.</strong> The sources say that the spawner chose from the grass eaters where there was much grass and from the meat eaters once meat was in surplus; how much counts as surplus, the rule that every grass eater claims several stomachs of grass, and one attempt for each region every three ticks are this page's.
+      The two spawn regions are the west and east halves of the map. In steps 7 to 9 each region spawns from its list up to fixed numbers, which is this page's reading of spawn regions that ignore the resources; in the game they took over later, and the sources don't say what they counted.
+      <strong>Needs.</strong> The order is the sources'; the rest is simple: a creature is hungry below half a stomach and eats until it is full, grass eaters walk to the richest chunk nearby, a kill takes one tick, and nothing can fight back or escape.
+      Animals that grow stronger with every escape, attacks on players, beggars and bears are left out. The rule that a hungry prowler with nothing in reach drifts towards other prowlers is this page's, and so is every distance.
+      The glutton's desire for gold is not simulated: it stays at home when it is fed. Villagers are not made of banked resources here, and a raid only feeds the glutton.
+      Koster's example of a dragon that reaches a village after players hunt out the small game is shown as a mechanism, the growing circle of step 6; in this toy the spawner usually replaces what is eaten before the circle gets that far.
+      <strong>Players.</strong> Each player walks to the nearest animal with fur, a little farther for more fur, kills it, carries the fur home and keeps it. Markets, shops, gold, skills and crafting failures are left out;
+      a small share of the hoard (0.06% each tick) wears out, which stands in for the drains that Simpson lists. Meat is left on the ground and cleared away after 14 ticks.
+      In steps 7 to 9 the creatures only wander, because the needs had been switched off by launch; the world starts fully populated there.
+      <strong>The faucet.</strong> Simpson says that new resources flow in at a more or less constant rate and that everything that leaves is destroyed. Here the faucet fills a small pool that spawning draws on, and what doesn't fit in the pool is lost.
+      The sources disagree on why the ecology failed: this page follows Koster, who designed it, and not the accounts in which players killed everything faster than it could spawn.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact world at this exact tick.
+      See also the sibling demos, <a href="economy-agents.html">A market of agents</a>, <a href="rain-world-sim.html">Creatures that live on out of sight</a>
+      and <a href="falling-sand.html">A world where every pixel falls</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// One stream of random numbers for one purpose, named after what it is for.
+const stream = (seed, name) => mulberry32(hashString(seed + "/" + name));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+function hash2(h, x, y) {              // a number from 0 to 1 for a grid point
+  let n = h ^ Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1);
+  n = Math.imul(n ^ (n >>> 15), 0x85ebca6b); n = Math.imul(n ^ (n >>> 13), 0xc2b2ae35);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+function valueNoise(h, x, y) {
+  const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const a = hash2(h, x0, y0), b = hash2(h, x0 + 1, y0), c = hash2(h, x0, y0 + 1), d = hash2(h, x0 + 1, y0 + 1);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+}
+const fbm = (h, x, y) => (valueNoise(h, x, y) * 4 + valueNoise(h + 1, x * 2, y * 2) * 2 + valueNoise(h + 2, x * 4, y * 4)) / 7;
+
+// ---------------------------------------------------------------------------
+// The sources' facts, and this page's own numbers
+// ---------------------------------------------------------------------------
+const CHUNK = 8;                       // Koster: the world is broken up into chunks of 8 × 8 tiles
+const TW = 64, TH = 48, CW = TW / CHUNK, CHH = TH / CHUNK;   // this page's: a map of 8 × 6 chunks
+const T_GRASS = 0, T_TREE = 1, T_ROCK = 2, T_WATER = 3, T_HOUSE = 4, T_CAVE = 5, T_BUSH = 6;
+// Koster: a chunk egg produces what its static art would be made of. The amounts for one tile are this page's.
+const TILE_YIELD = [{ grass: 1 }, { grass: 1, wood: 3 }, { ore: 2 }, { water: 1 }, {}, { ore: 2 }, { grass: 1 }];
+const EGG_KEYS = ["grass", "wood", "ore", "water"];
+const METALS = [["iron", 60], ["copper", 25], ["silver", 11], ["skymetal", 4]];   // this page's names and weights; Koster: weighted so that some are rare
+const GRASS_REGROW = 0.012;            // this page's: a chunk egg regrows this share of its full grass each tick
+const TICKS = 400;                     // this page's: how long a run lasts
+const BANKED = ["F", "M", "C"];        // fur, meat and carnivore meat: what the bank holds here
+const RES_NAME = { F: "fur", M: "meat", C: "carnivore meat" };
+const BANK_START = { F: 140, M: 330, C: 110 };   // this page's: the fixed amount of each resource in the closed world
+const CARCASS_TICKS = 14;              // this page's: what lies on the ground is cleared away after this long
+const CHANGE_TICK = 200;               // this page's: the tick of the top-up (step 8) and of the faucet (step 9)
+const TOPUP = { F: 80, M: 0, C: 0 };   // this page's: what the top-up adds to the bank
+const HOARD_LEAK = 0.0006;             // this page's: the share of the hoard that wears out or is sold each tick
+const PLAYER_SPEED = 2;                // this page's: tiles a player walks in one tick
+const POOL_CAP = 30;                   // this page's: the faucet's pool never holds more fur than this (and twice that of meat)
+
+// Templates (Koster, part 1): what an object PRODUCES (is made of), its FOOD with a stomach size, a bite size and the
+// smallest amount worth noticing, its SHELTER, and its DESIRES and aversions. The creatures and all numbers are this page's.
+const KINDS = {
+  nib: { name: "Nibbler", plural: "nibblers", make: { F: 1, M: 3 }, eats: "grass", stomach: 6, bite: 2, min: 1, burn: 0.25, speed: 1, starve: 16,
+    shelter: "grass or bush; a bush is home", desire: "nothing; keeps away from carnivore meat" },
+  gra: { name: "Grazer", plural: "grazers", make: { F: 4, M: 8 }, eats: "grass", stomach: 16, bite: 4, min: 2, burn: 0.5, speed: 1, starve: 22,
+    shelter: "grass or tree; a tree is home", desire: "nothing; keeps away from carnivore meat" },
+  pro: { name: "Prowler", plural: "prowlers", make: { F: 3, C: 4 }, eats: "meat", stomach: 6, bite: 4, min: 2, burn: 0.1, speed: 2, starve: 40,
+    shelter: "tree or cave; a tree is home", desire: "other prowlers (a pack)" },
+  glu: { name: "Glutton", plural: "gluttons", make: { C: 30 }, eats: "meat or carnivore meat", stomach: 40, bite: 10, min: 6, burn: 0.3, speed: 2, starve: 1e9,
+    shelter: "rock or cave; its cave is home", desire: "gold, gems and magic" },
+};
+const KIND_ORDER = ["nib", "gra", "pro", "glu"];
+const VILLAGER_MEAT = 8;               // this page's: a villager is as much meat as a grazer
+// Spawn regions (Koster, part 2): invisible boxes, each with its own lists. The lists and weights are this page's.
+const REGION_LISTS = {
+  meadow: { name: "Meadow", grass: [["nib", 4], ["gra", 1]], meat: [["pro", 1]], target: { nib: 13, gra: 4, pro: 2 } },
+  woods: { name: "Woods", grass: [["gra", 3], ["nib", 1]], meat: [["pro", 1]], target: { nib: 5, gra: 9, pro: 3 } },
+};
+const SPAWN_EVERY = 3;                 // this page's: each region tries to spawn once every this many ticks
+const GRASS_CLAIM = 8;                 // this page's: a grass eater claims this many stomachs of grass before grass counts as surplus
+const GRASS_MARGIN = 30, MEAT_PER_HUNTER = 24;   // this page's: the surplus needed for one more grass eater, and the meat on legs one prowler claims
+
+// ---------------------------------------------------------------------------
+// The map. The game's map was made by hand in an editor; here the seed makes one, so that seeds differ.
+// ---------------------------------------------------------------------------
+const worldCache = new Map();
+function makeWorld(seed) {
+  if (worldCache.has(seed)) return worldCache.get(seed);
+  const h = hashString(seed + "/map"), tiles = new Uint8Array(TW * TH);
+  const idx = (x, y) => y * TW + x;
+  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+    const ne = Math.max(0, 1 - Math.hypot(TW - 1 - x, y * 1.2) / 30), sw = Math.max(0, 1 - Math.hypot(x, (TH - 1 - y) * 1.2) / 26);
+    const e = fbm(h, x / 13, y / 13), m = fbm(h + 77, x / 11, y / 11) + 0.2 * (x / TW) - 0.1;
+    let t = T_GRASS;
+    if (e + ne * 0.75 > 0.72) t = T_ROCK;
+    else if (e + ne * 0.3 + sw * 0.3 < 0.3) t = T_WATER;
+    else if (m - sw * 0.5 > 0.52 && hash2(h + 5, x, y) < 0.42 + (m - 0.52) * 2) t = T_TREE;
+    else if (hash2(h + 9, x, y) < 0.03) t = T_BUSH;
+    tiles[idx(x, y)] = t;
+  }
+  // The village: six houses in the south-west. The cave: the rock tile next to open ground that is nearest the north-east corner.
+  const rnd = stream(seed, "places");
+  const vx = 6 + Math.floor(rnd() * 8), vy = TH - 12 + Math.floor(rnd() * 5);
+  for (let y = vy - 3; y <= vy + 4; y++) for (let x = vx - 3; x <= vx + 5; x++) tiles[idx(x, y)] = hash2(h + 9, x, y) < 0.04 ? T_BUSH : T_GRASS;
+  const houses = [[0, 0], [2, 0], [4, 0], [0, 2], [2, 2], [4, 2]].map(([dx, dy]) => [vx - 1 + dx, vy + dy]);
+  for (const [x, y] of houses) tiles[idx(x, y)] = T_HOUSE;
+  for (let y = 0; y < 5; y++) for (let x = TW - 6; x < TW; x++) tiles[idx(x, y)] = T_ROCK;   // there is always rock in the corner
+  const walk = (x, y) => x >= 0 && y >= 0 && x < TW && y < TH && tiles[idx(x, y)] !== T_ROCK && tiles[idx(x, y)] !== T_WATER && tiles[idx(x, y)] !== T_HOUSE;
+  // Only the ground that can be reached from the village counts as open: creatures spawn and walk there.
+  const open = new Uint8Array(TW * TH);
+  const flood = () => {
+    const queue = [[vx + 1, vy + 1]];
+    let n = 1;
+    open.fill(0); open[idx(vx + 1, vy + 1)] = 1;
+    while (queue.length) {
+      const [x, y] = queue.pop();
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if ((dx || dy) && walk(nx, ny) && !open[idx(nx, ny)]) { open[idx(nx, ny)] = 1; queue.push([nx, ny]); n++; }
+      }
+    }
+    return n;
+  };
+  if (flood() < 1500) {                 // water or rock cuts the map in two: the water dries up and the rock keeps to its corner
+    for (let i = 0; i < tiles.length; i++) { const x = i % TW, y = (i - x) / TW; if (tiles[i] === T_WATER || (tiles[i] === T_ROCK && Math.hypot(TW - 1 - x, y) > 18)) tiles[i] = T_GRASS; }
+    flood();
+  }
+  let cave = null, best = 1e9;
+  const isOpen = (x, y) => x >= 0 && y >= 0 && x < TW && y < TH && open[idx(x, y)] === 1;
+  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+    if (tiles[idx(x, y)] !== T_ROCK) continue;
+    if (!(isOpen(x - 1, y) || isOpen(x, y + 1) || isOpen(x + 1, y) || isOpen(x, y - 1))) continue;
+    const d = Math.hypot(TW - 1 - x, y) + (Math.hypot(TW - 1 - x, y) < 7 ? 20 : 0);   // not right in the corner
+    if (d < best) { best = d; cave = [x, y]; }
+  }
+  if (!cave) {                          // the rock is cut off by water: the cave goes on the open ground nearest the corner, with rock behind it
+    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (open[idx(x, y)] && Math.hypot(TW - 1 - x, y) < best) { best = Math.hypot(TW - 1 - x, y); cave = [x, y]; }
+    for (const [dx, dy] of [[1, 0], [1, -1], [0, -1]]) { const nx = cave[0] + dx, ny = cave[1] + dy; if (nx < TW && ny >= 0 && !open[idx(nx, ny)]) tiles[idx(nx, ny)] = T_ROCK; }
+  }
+  tiles[idx(cave[0], cave[1])] = T_CAVE; open[idx(cave[0], cave[1])] = 1;
+  // Chunk eggs (Koster, part 2): one invisible object in each chunk reads the static art and sets what it produces.
+  const eggs = [], metalRnd = stream(seed, "metal");
+  for (let cy = 0; cy < CHH; cy++) for (let cx = 0; cx < CW; cx++) {
+    const egg = { cx, cy, grass: 0, wood: 0, ore: 0, water: 0, counts: [0, 0, 0, 0, 0, 0, 0], metal: null };
+    for (let y = cy * CHUNK; y < (cy + 1) * CHUNK; y++) for (let x = cx * CHUNK; x < (cx + 1) * CHUNK; x++) {
+      const t = tiles[idx(x, y)], yld = TILE_YIELD[t];
+      egg.counts[t]++;
+      for (const k in yld) egg[k] += yld[k];
+    }
+    if (egg.ore) {                      // Koster, part 3: an egg without a metal type picks one at random, weighted, and keeps it
+      let r = metalRnd() * 100;
+      for (const [name, w] of METALS) { if (r < w) { egg.metal = name; break; } r -= w; }
+    }
+    eggs.push(egg);
+  }
+  // Two spawn regions: the west half and the east half. The half with more wood gets the woods' lists.
+  const half = c => eggs.filter(e => (e.cx < CW / 2) === (c === 0)).reduce((a, e) => a + e.wood, 0);
+  const eastWoods = half(1) >= half(0);
+  const regions = [
+    { ...REGION_LISTS[eastWoods ? "meadow" : "woods"], id: 0, x0: 0, x1: TW / 2 },
+    { ...REGION_LISTS[eastWoods ? "woods" : "meadow"], id: 1, x0: TW / 2, x1: TW },
+  ];
+  for (const R of regions) {
+    R.cells = [];
+    for (let y = 0; y < TH; y++) for (let x = R.x0; x < R.x1; x++) if (open[idx(x, y)] && Math.hypot(x - vx - 1, y - vy - 1) > 7) R.cells.push([x, y]);
+  }
+  const W = { seed, tiles, open, eggs, regions, village: [vx + 1, vy + 1], houses, cave, idx,
+    walk: (x, y) => x >= 0 && y >= 0 && x < TW && y < TH && open[y * TW + x] === 1,
+    eggAt: (x, y) => eggs[Math.floor(y / CHUNK) * CW + Math.floor(x / CHUNK)] };
+  if (worldCache.size > 40) worldCache.clear();
+  worldCache.set(seed, W);
+  return W;
+}
+
+// ---------------------------------------------------------------------------
+// The toy simulation. One run is 400 ticks, and every tick is kept, so the time slider can show any of them.
+//   ai:      true  = creatures act on their needs, as in the alpha (steps 4 to 6)
+//            false = creatures only wander, as after the AI was switched off (steps 7 to 9)
+//   players: how many players hunt for fur and keep it
+//   topup:   the designers add fur to the bank at tick 200; faucet: from tick 200 the loop is cut, with this much fur a tick
+// ---------------------------------------------------------------------------
+const DIRS8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+const simCache = new Map();
+function simulate(W, cfg) {
+  const key = W.seed + "|" + [cfg.ai ? 1 : 0, cfg.players, cfg.topup ? 1 : 0, cfg.faucet].join(",");
+  if (simCache.has(key)) return simCache.get(key);
+  const t1 = typeof performance !== "undefined" ? performance.now() : 0;
+  const spawnRnd = stream(W.seed, "spawn"), moveRnd = stream(W.seed, "move"), playRnd = stream(W.seed, "players");
+  const grass = W.eggs.map(e => e.grass), grassMax = W.eggs.map(e => e.grass);
+  const bank = { ...BANK_START }, hoard = { F: 0, M: 0, C: 0 }, drained = { F: 0, M: 0, C: 0 }, poured = { F: 0, M: 0, C: 0 };
+  let open = false;                    // is the loop cut (the faucet running)?
+  const creatures = [], carcasses = [], players = [], events = [], frames = [];
+  let nextId = 1, raids = 0, added = 0;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const regionOf = x => W.regions[x < TW / 2 ? 0 : 1];
+  // What is destroyed goes back to the bank while the loop is closed, and to the drain once it is cut.
+  const destroy = (r, n) => { if (n <= 0) return; if (open) drained[r] += n; else bank[r] += n; };
+  const canAfford = k => BANKED.every(r => (KINDS[k].make[r] || 0) <= bank[r] + 1e-9);
+  function spawn(k, x, y, R, t) {
+    const K = KINDS[k];
+    for (const r of BANKED) bank[r] -= K.make[r] || 0;
+    const c = { id: nextId++, k, x, y, ox: x, oy: y, full: K.stomach * 0.6, hungry: false, hungryFor: 0, starving: 0, home: null, st: "idle", tx: -1, ty: -1, side: 1, sideFor: 0, pack: 1, born: t, region: R ? R.id : 1 };
+    if (k === "glu") { c.home = { x, y }; c.full = K.stomach * 0.9; }
+    creatures.push(c);
+    return c;
+  }
+  // One step towards a point, around rocks, water and houses: straight on if possible, else the nearest free direction, keeping to one side for a while.
+  function stepTo(a, tx, ty) {
+    const dx = tx - a.x, dy = ty - a.y;
+    if (!dx && !dy) return false;
+    const want = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) & 7;
+    const order = a.sideFor > 0 ? [0, a.side, 2 * a.side, 3 * a.side, -a.side, -2 * a.side] : [0, 1, -1, 2, -2, 3, -3];
+    for (const o of order) {
+      const d = DIRS8[(want + o + 8) & 7], nx = a.x + d[0], ny = a.y + d[1];
+      if (!W.walk(nx, ny)) continue;
+      if (o !== 0 && Math.abs(o) >= 2 && a.sideFor <= 0) { a.side = Math.sign(o); a.sideFor = 10; }
+      a.x = nx; a.y = ny;
+      if (a.sideFor > 0) a.sideFor--;
+      return true;
+    }
+    a.sideFor = 0;
+    return false;
+  }
+  // A whole path, for those who cross the map (players and the glutton): a breadth-first search over the open ground.
+  const prev = new Int32Array(TW * TH), bfsQ = new Int32Array(TW * TH);
+  function findPath(a, tx, ty) {
+    prev.fill(-1);
+    const from = a.y * TW + a.x, to = ty * TW + tx;
+    let head = 0, tail = 0;
+    bfsQ[tail++] = to; prev[to] = to;                 // searched from the goal, so the path reads forwards
+    while (head < tail && prev[from] < 0) {
+      const cur = bfsQ[head++], cx = cur % TW, cy = (cur - cx) / TW;
+      for (const d of DIRS8) {
+        const nx = cx + d[0], ny = cy + d[1];
+        if (nx < 0 || ny < 0 || nx >= TW || ny >= TH) continue;
+        const n = ny * TW + nx;
+        if (prev[n] >= 0 || !W.open[n]) continue;
+        prev[n] = cur; bfsQ[tail++] = n;
+      }
+    }
+    const path = [];
+    if (prev[from] < 0) return path;
+    for (let cur = from; cur !== to;) { cur = prev[cur]; path.push(cur); }
+    return path;
+  }
+  function pathTo(a, tx, ty, speed) {
+    a.tx = tx; a.ty = ty;
+    if (!W.open[ty * TW + tx]) { for (let i = 0; i < speed; i++) stepTo(a, tx, ty); return; }
+    if (!a.path || !a.path.length || Math.hypot(a.gx - tx, a.gy - ty) > 2) { a.path = findPath(a, tx, ty); a.gx = tx; a.gy = ty; }
+    for (let i = 0; i < speed && a.path.length; i++) { const n = a.path.shift(); a.x = n % TW; a.y = (n - a.x) / TW; }
+  }
+  function goTo(a, tx, ty, speed) { a.tx = tx; a.ty = ty; for (let i = 0; i < speed; i++) stepTo(a, tx, ty); }
+  function wander(a, rnd, keep) {
+    a.tx = -1;
+    if (rnd() < 0.5) return;
+    const d = DIRS8[Math.floor(rnd() * 8)], nx = a.x + d[0], ny = a.y + d[1];
+    if (!W.walk(nx, ny)) return;
+    if (keep && (Math.hypot(nx - a.ox, ny - a.oy) > keep && Math.hypot(nx - a.ox, ny - a.oy) > Math.hypot(a.x - a.ox, a.y - a.oy))) return;
+    a.x = nx; a.y = ny;
+  }
+  function nearestTile(a, types, radius) {
+    let best = null, bd = 1e9;
+    for (let y = Math.max(0, a.y - radius); y <= Math.min(TH - 1, a.y + radius); y++) for (let x = Math.max(0, a.x - radius); x <= Math.min(TW - 1, a.x + radius); x++) {
+      if (!types.includes(W.tiles[y * TW + x]) || !W.open[y * TW + x]) continue;
+      const d = Math.hypot(x - a.x, y - a.y);
+      if (d < bd) { bd = d; best = { x, y }; }
+    }
+    return best;
+  }
+  function kill(c, t, by) {
+    c.dead = true;
+    const res = { F: 0, M: 0, C: 0 };
+    for (const r of BANKED) res[r] = KINDS[c.k].make[r] || 0;
+    const body = { x: c.x, y: c.y, res, age: 0, k: c.k, by };
+    carcasses.push(body);
+    return body;
+  }
+  const edible = (c, body) => body.res.M + (c.k === "glu" ? body.res.C : 0);
+  function eatFrom(c, body) {
+    const K = KINDS[c.k];
+    let want = Math.min(K.bite, K.stomach - c.full);
+    for (const r of c.k === "glu" ? ["M", "C"] : ["M"]) {
+      const n = Math.min(want, body.res[r]);
+      body.res[r] -= n; want -= n; c.full += n; destroy(r, n);
+    }
+    c.st = "eat";
+  }
+
+  // --- The needs of the alpha (Koster, part 2): food first, then shelter, then desires ---
+  function actGrassEater(c, K, t) {
+    const egg = W.eggAt(c.x, c.y), e = egg.cy * CW + egg.cx;
+    if (c.hungry) {
+      if (grass[e] >= K.min && W.tiles[c.y * TW + c.x] !== T_CAVE) {
+        const n = Math.min(K.bite, K.stomach - c.full, grass[e]);
+        grass[e] -= n; c.full += n; c.st = "eat"; c.tx = -1;
+        return;
+      }
+      // not enough grass here: walk to the richest chunk nearby, looking farther the longer the hunger lasts
+      const reach = 1 + Math.floor(c.hungryFor / 12);
+      let best = -1, bv = K.min;
+      for (const g of W.eggs) {
+        if (Math.abs(g.cx - egg.cx) > reach || Math.abs(g.cy - egg.cy) > reach) continue;
+        const v = grass[g.cy * CW + g.cx] - 3 * Math.hypot(g.cx - egg.cx, g.cy - egg.cy);
+        if (v > bv) { bv = v; best = g; }
+      }
+      c.st = "seek";
+      if (best) goTo(c, best.cx * CHUNK + 2 + (c.id % 4), best.cy * CHUNK + 2 + ((c.id >> 2) % 4), K.speed); else wander(c, moveRnd);
+      return;
+    }
+    if (!c.home) { c.home = nearestTile(c, c.k === "nib" ? [T_BUSH] : [T_TREE], 7); }
+    if (c.home && Math.hypot(c.home.x - c.x, c.home.y - c.y) > 4) { c.st = "home"; goTo(c, c.home.x, c.home.y, K.speed); return; }
+    // sheltered and fed: the aversion. Keep away from whatever is made of carnivore meat.
+    let foe = null, fd = 6;
+    for (const o of creatures) if (!o.dead && KINDS[o.k].make.C) { const d = dist(c, o); if (d < fd) { fd = d; foe = o; } }
+    if (foe) { c.st = "flee"; goTo(c, clamp(c.x + Math.sign(c.x - foe.x) * 3, 0, TW - 1), clamp(c.y + Math.sign(c.y - foe.y) * 3, 0, TH - 1), 1); c.tx = foe.x; c.ty = foe.y; return; }
+    c.st = "idle"; wander(c, moveRnd);
+  }
+  function actProwler(c, K, t) {
+    // A pack adds up its bites and its smallest interesting amounts (Koster): two prowlers ignore a nibbler and take a grazer.
+    const mates = creatures.filter(o => !o.dead && o.k === "pro" && dist(c, o) <= 5);
+    c.pack = mates.length;
+    const sumBite = K.bite * c.pack, sumMin = K.min * c.pack;
+    if (c.hungry) {
+      const reach = Math.min(48, 10 + c.hungryFor * 0.4);
+      let target = null, td = reach, body = null;
+      for (const b of carcasses) if (b.res.M >= K.min) { const d = dist(c, b); if (d < td) { td = d; target = b; body = b; } }
+      for (const o of creatures) {
+        if (o.dead || !KINDS[o.k].make.M) continue;
+        const meat = KINDS[o.k].make.M;
+        if (meat < sumMin || meat > sumBite) continue;
+        const d = dist(c, o);
+        if (d < td) { td = d; target = o; body = null; }
+      }
+      if (target) {
+        c.st = "hunt";
+        if (td > 1.5) goTo(c, target.x, target.y, K.speed);
+        if (dist(c, target) <= 1.5) {
+          if (!body) { body = kill(target, t, "pro"); if (target.k === "gra") events.push({ t, type: "pack", x: target.x, y: target.y, n: c.pack }); }
+          eatFrom(c, body);
+        }
+        c.tx = target.x; c.ty = target.y;
+        return;
+      }
+      // nothing to eat within reach: this page's rule, drift towards other prowlers, so that the hungry gather into packs
+      let mate = null, md = 1e9;
+      for (const o of creatures) if (!o.dead && o.k === "pro" && o !== c) { const d = dist(c, o); if (d > 2 && d < md) { md = d; mate = o; } }
+      c.st = "seek";
+      if (mate && moveRnd() < 0.7) goTo(c, mate.x, mate.y, 1); else wander(c, moveRnd);
+      return;
+    }
+    if (!c.home) c.home = nearestTile(c, [T_TREE, T_CAVE], 8);
+    if (c.home && Math.hypot(c.home.x - c.x, c.home.y - c.y) > 5) { c.st = "home"; goTo(c, c.home.x, c.home.y, 1); return; }
+    let mate = null, md = 14;
+    for (const o of creatures) if (!o.dead && o.k === "pro" && o !== c) { const d = dist(c, o); if (d > 3 && d < md) { md = d; mate = o; } }
+    if (mate) { c.st = "desire"; goTo(c, mate.x, mate.y, 1); return; }
+    c.st = "idle"; wander(c, moveRnd);
+  }
+  function actGlutton(c, K, t) {
+    if (c.hungry) {
+      // It searches around its home, and farther the longer it has been hungry (Koster's dragon example).
+      const reach = Math.min(90, 14 + c.hungryFor * 0.55);
+      c.reach = reach;
+      let target = null, td = 1e9, body = null;
+      for (const b of carcasses) if (edible(c, b) >= K.min && dist(c.home, b) <= reach) { const d = dist(c, b); if (d < td) { td = d; target = b; body = b; } }
+      for (const o of creatures) {
+        if (o.dead || o === c) continue;
+        const meat = (KINDS[o.k].make.M || 0) + (KINDS[o.k].make.C || 0);
+        if (meat < K.min || dist(c.home, o) > reach) continue;
+        const d = dist(c, o);
+        if (d < td) { td = d; target = o; body = null; }
+      }
+      const village = { x: W.village[0], y: W.village[1] };
+      if (!target && dist(c.home, village) <= reach) {
+        c.st = "raid";
+        if (dist(c, village) > 2.5) pathTo(c, village.x, village.y, K.speed);
+        if (dist(c, village) <= 2.5) { c.full = Math.min(K.stomach, c.full + 2 * VILLAGER_MEAT); raids++; events.push({ t, type: "raid", x: c.x, y: c.y }); }
+        c.tx = village.x; c.ty = village.y;
+        return;
+      }
+      if (target) {
+        c.st = "hunt";
+        if (td > 1.5) pathTo(c, target.x, target.y, K.speed);
+        if (dist(c, target) <= 1.5) { if (!body) body = kill(target, t, "glu"); eatFrom(c, body); }
+        c.tx = target.x; c.ty = target.y;
+        return;
+      }
+      c.st = "seek"; wander(c, moveRnd, reach);
+      return;
+    }
+    c.reach = 0;
+    if (dist(c, c.home) > 1) { c.st = "home"; pathTo(c, c.home.x, c.home.y, K.speed); return; }
+    c.st = "desire"; c.tx = -1;         // at home on its pile of gold
+  }
+
+  // --- Players: a toy model. They walk out from the village, kill the nearest animal they are after, and walk back. ---
+  function actPlayer(p, t) {
+    if (p.st === "back") {
+      p.tx = p.hx; p.ty = p.hy;
+      pathTo(p, p.hx, p.hy, PLAYER_SPEED);
+      if (Math.hypot(p.x - p.hx, p.y - p.hy) <= 1.5) {
+        hoard.F += p.carry.F;           // made into shirts and kept in the house
+        p.carry.F = 0; p.st = "out"; p.rest = 2 + Math.floor(playRnd() * 4);
+      }
+      return;
+    }
+    if (p.rest > 0) { p.rest--; p.tx = -1; return; }
+    let target = null, td = 1e9;
+    for (const o of creatures) {
+      if (o.dead || o.claimed) continue;
+      if (!KINDS[o.k].make.F) continue;
+      const d = dist(p, o) - KINDS[o.k].make.F * 2;   // they walk a little farther for more fur
+      if (d < td) { td = d; target = o; }
+    }
+    if (!target) { p.tx = -1; if (playRnd() < 0.5) { const d = DIRS8[Math.floor(playRnd() * 8)]; if (W.walk(p.x + d[0], p.y + d[1])) { p.x += d[0]; p.y += d[1]; } } return; }
+    target.claimed = true;
+    p.tx = target.x; p.ty = target.y;
+    if (dist(p, target) > 1.5) pathTo(p, target.x, target.y, PLAYER_SPEED);
+    if (dist(p, target) <= 1.5) {
+      const body = kill(target, t, "player");
+      p.carry.F += body.res.F; body.res.F = 0;      // the blade takes the fur; the meat stays on the ground
+      p.kills++; p.st = "back"; p.path = null;
+    }
+  }
+
+  // --- Spawning ---
+  function pick(list, ok) {
+    const fit = list.filter(([k]) => ok(k));
+    let total = 0;
+    for (const [, w] of fit) total += w;
+    let r = spawnRnd() * total;
+    for (const [k, w] of fit) { if (r < w) return k; r -= w; }
+    return null;
+  }
+  const lastSpawn = [null, null];
+  function spawning(t) {
+    W.regions.forEach((R, ri) => {
+      if ((t + ri) % SPAWN_EVERY) return;
+      const here = creatures.filter(c => !c.dead && c.region === R.id);
+      const count = k => here.filter(c => c.k === k).length;
+      let k = null, why = "";
+      const info = { t, region: R.name };
+      if (cfg.ai) {
+        // Surplus (Koster): much grass about, so choose from the templates that eat grass; meat in surplus, so from the meat eaters.
+        let grassHere = 0;
+        for (const e of W.eggs) if ((e.cx < CW / 2) === (ri === 0)) grassHere += grass[e.cy * CW + e.cx];
+        const claimed = here.reduce((a, c) => a + (KINDS[c.k].eats === "grass" ? KINDS[c.k].stomach * GRASS_CLAIM : 0), 0);
+        const meat = here.reduce((a, c) => a + (KINDS[c.k].make.M || 0), 0), hunters = count("pro");
+        info.grass = grassHere; info.claimed = claimed; info.meat = meat; info.hunters = hunters;
+        if (meat - hunters * MEAT_PER_HUNTER > MEAT_PER_HUNTER) { k = pick(R.meat, () => true); why = "meat"; }
+        else if (grassHere - claimed > GRASS_MARGIN) { k = pick(R.grass, () => true); why = "grass"; }
+      } else {
+        // Later: the region's list and its numbers decide, and the resources are ignored, except for the bank.
+        k = pick([["nib", 1], ["gra", 1], ["pro", 1]].map(([n]) => [n, Math.max(0, R.target[n] - count(n))]), n => count(n) < R.target[n]);
+        why = "list";
+      }
+      info.kind = k; info.why = why;
+      if (k) {
+        if (canAfford(k)) {
+          const cell = R.cells[Math.floor(spawnRnd() * R.cells.length)];
+          spawn(k, cell[0], cell[1], R, t);
+          info.done = true;
+        } else { info.done = false; info.short = BANKED.filter(r => (KINDS[k].make[r] || 0) > bank[r] + 1e-9); }
+      }
+      lastSpawn[ri] = info;
+    });
+  }
+
+  function snapshot(t) {
+    const live = { F: 0, M: 0, C: 0 }, ground = { F: 0, M: 0, C: 0 }, carried = { F: 0, M: 0, C: 0 }, pops = { nib: 0, gra: 0, pro: 0, glu: 0 };
+    for (const c of creatures) { pops[c.k]++; for (const r of BANKED) live[r] += KINDS[c.k].make[r] || 0; }
+    for (const b of carcasses) for (const r of BANKED) ground[r] += b.res[r];
+    for (const p of players) carried.F += p.carry.F;
+    frames.push({
+      t, pops, live, ground, open,
+      bank: { ...bank }, hoard: { F: hoard.F + carried.F, M: 0, C: 0 }, drained: { ...drained }, poured: { ...poured }, added,
+      creatures: creatures.map(c => ({ id: c.id, k: c.k, x: c.x, y: c.y, st: c.st, tx: c.tx, ty: c.ty, hungry: c.hungry, full: c.full, pack: c.pack, home: c.home, reach: c.reach || 0, hungryFor: c.hungryFor })),
+      carcasses: carcasses.map(b => ({ x: b.x, y: b.y, k: b.k, by: b.by, meat: b.res.M + b.res.C, fur: b.res.F })),
+      players: players.map(p => ({ x: p.x, y: p.y, st: p.st, tx: p.tx, ty: p.ty, carry: p.carry.F, kills: p.kills })),
+      grass: Float32Array.from(grass), spawn: [lastSpawn[0], lastSpawn[1]], raids,
+    });
+  }
+
+  spawn("glu", W.cave[0], W.cave[1], null, 0);    // the cave's one glutton
+  if (!cfg.ai) {                                   // a world that is already populated: every region at its numbers
+    for (const R of W.regions) for (const k of ["nib", "gra", "pro"]) for (let i = 0; i < R.target[k]; i++) {
+      const cell = R.cells[Math.floor(spawnRnd() * R.cells.length)];
+      if (canAfford(k)) spawn(k, cell[0], cell[1], R, 0);
+    }
+  }
+  snapshot(0);
+  for (let t = 1; t <= TICKS; t++) {
+    if (t === CHANGE_TICK) {
+      if (cfg.topup) { for (const r of BANKED) bank[r] += TOPUP[r]; added += TOPUP.F; events.push({ t, type: "topup" }); }
+      if (cfg.faucet > 0) { open = true; for (const r of BANKED) { const cap = POOL_CAP * (r === "M" ? 2 : 1); if (bank[r] > cap) { drained[r] += bank[r] - cap; bank[r] = cap; } } events.push({ t, type: "faucet" }); }
+    }
+    if (open) {                         // the faucet: new resources at a steady rate, out of thin air
+      const rate = { F: cfg.faucet, M: cfg.faucet * 2, C: cfg.faucet };
+      for (const r of BANKED) { const n = Math.min(rate[r], Math.max(0, POOL_CAP * (r === "M" ? 2 : 1) - bank[r])); bank[r] += n; poured[r] += n; }
+    }
+    if (cfg.players && t === 1) {
+      for (let i = 0; i < cfg.players; i++) {
+        const hs = W.houses[i % W.houses.length];
+        players.push({ x: W.village[0], y: W.village[1], hx: W.village[0], hy: W.village[1], house: hs, st: "out", rest: i * 2, carry: { F: 0 }, kills: 0, tx: -1, ty: -1, side: i % 2 ? 1 : -1, sideFor: 0 });
+      }
+    }
+    for (let e = 0; e < grass.length; e++) grass[e] = Math.min(grassMax[e], grass[e] + grassMax[e] * GRASS_REGROW);
+    for (const c of creatures) c.claimed = false;
+    for (const c of creatures.slice()) {
+      if (c.dead) continue;
+      const K = KINDS[c.k];
+      if (!cfg.ai) { c.st = "idle"; wander(c, moveRnd, c.k === "glu" ? 3 : 9); continue; }
+      c.full = Math.max(0, c.full - K.burn);
+      if (c.full < K.stomach * 0.5) c.hungry = true;
+      c.hungryFor = c.hungry ? c.hungryFor + 1 : 0;
+      if (c.full <= 0) { if (++c.starving > K.starve) { kill(c, t, "hunger"); continue; } } else c.starving = 0;
+      if (c.k === "glu") actGlutton(c, K, t); else if (c.k === "pro") actProwler(c, K, t); else actGrassEater(c, K, t);
+      if (c.full >= K.stomach - 1e-6) c.hungry = false;   // it eats until it is full
+    }
+    for (const p of players) actPlayer(p, t);
+    for (let i = creatures.length - 1; i >= 0; i--) if (creatures[i].dead) creatures.splice(i, 1);
+    // Garbage collection: what lies on the ground is cleared away, and what it was made of is destroyed.
+    for (let i = carcasses.length - 1; i >= 0; i--) {
+      const b = carcasses[i];
+      if (++b.age > CARCASS_TICKS || b.res.F + b.res.M + b.res.C <= 0) { for (const r of BANKED) destroy(r, b.res[r]); carcasses.splice(i, 1); }
+    }
+    if (hoard.F > 0) { const n = hoard.F * HOARD_LEAK; hoard.F -= n; destroy("F", n); }
+    spawning(t);
+    snapshot(t);
+  }
+  const sim = { frames, events, cfg, ms: (typeof performance !== "undefined" ? performance.now() : 0) - t1 };
+  if (simCache.size > 60) simCache.clear();
+  simCache.set(key, sim);
+  return sim;
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Tiles", "A hand-made map of tiles, in chunks of 8 × 8",
+    "The world is a map of small tiles that designers placed by hand in an editor and that ships with the game. It is static: a tile or a tree is only a number in a table of pictures, so it can't hold properties, change or run scripts. The server handles the map in chunks of 8 × 8 tiles. The game's map was made by hand; this page lets the seed make a small one, so that seeds differ."],
+  ["Eggs", "A chunk egg adds up what its chunk is made of",
+    "The designers wanted trees made of wood, but a static tree can't store that. So one invisible object in each chunk, a chunk egg, reads the chunk's static art when the server starts and sets itself to produce what that art would be made of: grass for grass tiles, wood for trees, ore for bare rock and water for water. Cutting any tree draws on the wood of the whole chunk, so one tree can give a lot and leave its neighbours empty. Later, each egg with ore also picked a metal at random, with some metals rare."],
+  ["Objects", "Every object is made of resources",
+    "A resource is only a label, such as fur, meat or wood. Each kind of object lists what it produces, which is what it is made of. A creature also lists its food, with a stomach size, a bite size and the smallest amount worth noticing, its shelter, and its desires and aversions. Crafting moves resources from one object to another: a blade takes the fur and the meat from a carcass, and here the fur becomes shirts."],
+  ["Bank", "Creatures spawn from surplus, out of a fixed bank",
+    "No creature has a fixed place where it appears. Where much grass lies about, the spawner picks from the templates that eat grass, and once there is meat in surplus, from the meat eaters; invisible boxes on the map, the spawn regions, give each area its own lists. Every new creature is withdrawn from a bank that holds a fixed amount of each resource, and what is destroyed goes back to it. While the bank is short of a resource, nothing made of it can spawn."],
+  ["Needs", "Food first, then shelter, then desires",
+    "In the alpha of 1996, creatures acted on their needs, in this order. A hungry creature looks for something on its food list and eats it, or kills it first, and goes as far as it has to. A fed one looks for a shelter, remembers it as home and goes back there. One that is fed and sheltered follows its desires, or keeps away from what it is averse to. Hunger and greed were the only reasons to attack."],
+  ["Packs", "Bites and packs decide who eats whom",
+    "A creature ignores food that is too small to notice and leaves alone what is too big for its bite, so a lone prowler takes nibblers and no grazers. Prowlers in a pack add up their bites and their needs: two of them ignore a nibbler and take a grazer. The glutton only notices big game, and the longer it stays hungry, the farther from its cave it searches. That is the designers' famous example: if the game between the cave and the village is gone, the circle reaches the village."],
+  ["Players", "Players harvest and hoard",
+    "By launch the needs had been switched off to save processor time, so the creatures here only wander, and each region spawns its list out of the same bank. The players of this toy model kill animals for their fur and make shirts of it, as the game's players did to train their skills, not because anyone wanted shirts. They keep what they make. The meat is left on the ground, cleared away and returned to the bank; the fur stays in the houses."],
+  ["Dry", "The bank runs dry, and nothing comes back",
+    "The amount of each resource is fixed, so every shirt in a house is fur that the bank doesn't have. Once the bank is out of fur, no animal made of fur can spawn, however much meat it holds, and the world empties. The designers first added resources to the bank; these also flowed into the houses and stayed there. Tick the box to try it."],
+  ["Faucet", "A steady faucet, and a drain",
+    "The designers cut the loop. New resources now flow in at a more or less steady rate, out of thin air, and what is destroyed is simply gone. Spawning no longer waits for anything to come back, so the animals return. The hoards keep growing, though: the faucet fixed the world, not the size of the database."],
+];
+const S = { TILES: 0, EGGS: 1, OBJECTS: 2, BANK: 3, NEEDS: 4, PACKS: 5, PLAYERS: 6, DRY: 7, FAUCET: 8 };
+const DEFAULTS = { seed: "meadow-7", step: 9, time: -1, players: 4, topup: false, faucet: 0.6, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+// Which run a step shows: the alpha with its needs (4 to 6), the closed loop with players (7 and 8), or the loop cut at tick 200 (9).
+function configOf(P) {
+  if (P.step <= S.PACKS) return { ai: true, players: 0, topup: false, faucet: 0 };
+  if (P.step === S.FAUCET) return { ai: false, players: P.players, topup: false, faucet: P.faucet };
+  return { ai: false, players: P.players, topup: P.topup, faucet: 0 };
+}
+// The tick a step opens at, unless the reader has dragged the time.
+function defaultTime(s, sim) {
+  if (s === S.BANK) return 48;
+  if (s === S.NEEDS) return 150;
+  if (s === S.PACKS) {                  // a tick at which a pack takes a grazer, if possible while the glutton is out searching
+    const packs = sim.events.filter(e => e.type === "pack" && e.t >= 60);
+    const e = packs.find(e => sim.frames[e.t].creatures.some(c => c.k === "glu" && c.reach > 0)) || packs[0];
+    return e ? e.t : 200;
+  }
+  if (s === S.PLAYERS) return 70;
+  return TICKS;
+}
+const timeOf = (P, sim) => P.time >= 0 ? Math.min(P.time, TICKS) : defaultTime(P.step, sim);
+// The chunk that steps 1 and 2 enlarge: the one with the most kinds of tile, then the most wood.
+function focusEgg(W) {
+  let best = W.eggs[0], bv = -1;
+  for (const e of W.eggs) {
+    const v = [T_GRASS, T_TREE, T_ROCK, T_WATER].filter(t => e.counts[t] >= 4).length * 100 + e.wood + (e.counts[T_HOUSE] || e.counts[T_CAVE] ? -500 : 0);
+    if (v > bv) { bv = v; best = e; }
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+function mix(a, b, t) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const ch = sh => Math.round(((pa >> sh) & 255) * (1 - t) + ((pb >> sh) & 255) * t);
+  return "#" + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+}
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", edge: "#8d8778", faint: "#d8d2c3", line: "#e0dbce",
+    grass: "#b4d68f", bare: "#dccb9c", tree: "#3f7d4a", bush: "#6ea35a", rock: "#a39f95", rockEdge: "#8a867c", water: "#86b8de", house: "#a0522d", roof: "#6e3317", cave: "#22252b",
+    res: { grass: "#4f9a3c", wood: "#8a5a2b", ore: "#5f6670", water: "#2b6cb0", F: "#b8860b", M: "#c0392b", C: "#7b4bb3" },
+    where: { bank: "#2b6cb0", live: "#2f8f4e", ground: "#9a958a", hoard: "#d9822b" },
+    kind: { nib: "#f6e7b4", gra: "#ffffff", pro: "#6b3fa0", glu: "#c0392b" }, mark: "#1f2328", player: "#2b6cb0", playerEdge: "#ffffff",
+    need: { food: "#d9480f", shelter: "#1c6dd0", desire: "#c2255c" }, accent: "#2b6cb0", warn: "#c0392b", grid: "rgba(31,35,40,.28)", region: "#1f2328",
+  },
+  dark: {
+    bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", edge: "#7f8693", faint: "#3a404b", line: "#2c313a",
+    grass: "#3d6b3a", bare: "#5b5236", tree: "#8fd39a", bush: "#6fb86f", rock: "#6b6f78", rockEdge: "#858a94", water: "#2f5f8f", house: "#d98e6a", roof: "#8a4a2c", cave: "#050608",
+    res: { grass: "#7fcf6a", wood: "#c99a66", ore: "#a2a9b3", water: "#6fa8f0", F: "#e0b84a", M: "#f0766c", C: "#b794f4" },
+    where: { bank: "#6fa8f0", live: "#62c487", ground: "#7f8693", hoard: "#f0a25a" },
+    kind: { nib: "#f1dfa4", gra: "#ffffff", pro: "#c4a6ff", glu: "#ff7b6e" }, mark: "#0b0c0f", player: "#6fa8f0", playerEdge: "#0b0c0f",
+    need: { food: "#ff9d5c", shelter: "#7cc0ff", desire: "#ff8fc7" }, accent: "#6fa8f0", warn: "#f0766c", grid: "rgba(230,232,235,.3)", region: "#e6e8eb",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const WHERE = [["bank", "In the bank"], ["live", "In animals"], ["ground", "On the ground"], ["hoard", "In players' houses"]];
+const NEED_OF = { eat: "food", seek: "food", hunt: "food", raid: "food", home: "shelter", desire: "desire", flee: "desire" };
+
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.strokeStyle = o.halo; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+// A paragraph, wrapped to a width; returns the y under it.
+function para(ctx, s, x, y, w, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.4);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function ring(ctx, x, y, r, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore();
+}
+function disc(ctx, x, y, r, colour) { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function box(ctx, x, y, w, h, r, fill, stroke, width) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+}
+function arrow(ctx, x1, y1, x2, y2, colour, width) {
+  seg(ctx, x1, y1, x2, y2, colour, width);
+  const a = Math.atan2(y2 - y1, x2 - x1), s = 5;
+  ctx.fillStyle = colour; ctx.beginPath();
+  ctx.moveTo(x2 + Math.cos(a) * s, y2 + Math.sin(a) * s);
+  ctx.lineTo(x2 + Math.cos(a + 2.3) * s, y2 + Math.sin(a + 2.3) * s);
+  ctx.lineTo(x2 + Math.cos(a - 2.3) * s, y2 + Math.sin(a - 2.3) * s);
+  ctx.closePath(); ctx.fill();
+}
+// The four creatures and a player: plain shapes, this page's own.
+function mark(ctx, pal, k, x, y, s) {
+  ctx.save(); ctx.lineWidth = Math.max(0.8, s * 0.28); ctx.strokeStyle = pal.mark; ctx.lineJoin = "round";
+  ctx.beginPath();
+  if (k === "nib") { ctx.fillStyle = pal.kind.nib; ctx.arc(x, y, s * 0.72, 0, 7); }
+  else if (k === "gra") { ctx.fillStyle = pal.kind.gra; ctx.arc(x, y, s * 1.15, 0, 7); }
+  else if (k === "pro") { ctx.fillStyle = pal.kind.pro; ctx.moveTo(x, y - s * 1.35); ctx.lineTo(x + s * 1.25, y + s * 1.05); ctx.lineTo(x - s * 1.25, y + s * 1.05); ctx.closePath(); }
+  else if (k === "glu") { ctx.fillStyle = pal.kind.glu; ctx.moveTo(x, y - s * 2.2); ctx.lineTo(x + s * 2.2, y); ctx.lineTo(x, y + s * 2.2); ctx.lineTo(x - s * 2.2, y); ctx.closePath(); }
+  else { ctx.fillStyle = pal.player; ctx.strokeStyle = pal.playerEdge; ctx.rect(x - s, y - s, s * 2, s * 2); }
+  ctx.fill(); ctx.stroke(); ctx.restore();
+}
+const unit = (ctx, pal, r, x, y, s) => { ctx.fillStyle = pal.res[r]; ctx.fillRect(x, y, s, s); };
+// A row of legend entries that wraps; returns the y under it. With `dry`, nothing is drawn.
+function legendRow(ctx, pal, items, x, y, w, dry) {
+  setFont(ctx, 11);
+  let cx = x, cy = y + 8;
+  for (const it of items) {
+    const tw = ctx.measureText(it.text).width + 20;
+    if (cx > x && cx + tw > x + w + 1) { cx = x; cy += 17; }
+    if (!dry) { it.draw(ctx, pal, cx + 6, cy); T(ctx, it.text, cx + 16, cy + 0.5, { size: 11, color: pal.muted }); }
+    cx += tw + 7;
+  }
+  return cy + 9;
+}
+// The title line of a picture: a bold start and the rest. On a narrow picture the rest wraps underneath.
+function head(ctx, pal, bold, rest, L) {
+  if (L.narrow) {
+    T(ctx, bold, L.m, 16, { size: 13, bold: true, color: pal.ink, max: L.W - 2 * L.m });
+    return rest ? para(ctx, rest, L.m, 27, L.W - 2 * L.m, { size: 11.5, color: pal.muted }) + 4 : 30;
+  }
+  const w = T(ctx, bold, L.m, 16, { size: 13, bold: true, color: pal.ink });
+  if (rest) T(ctx, rest, L.m + w + 10, 16.5, { size: 11.5, color: pal.muted, max: L.W - 2 * L.m - w - 10 });
+  return 30;
+}
+
+// ---- The map: V.k pixels for one tile ----
+function drawTile(ctx, pal, t, x, y, k, ground) {
+  if (t === T_ROCK || t === T_CAVE) ctx.fillStyle = pal.rock; else if (t === T_WATER) ctx.fillStyle = pal.water; else ctx.fillStyle = ground;
+  ctx.fillRect(x, y, k + 0.5, k + 0.5);
+  if (t === T_TREE) { if (k < 5) { ctx.fillStyle = pal.tree; ctx.fillRect(x + k * 0.2, y + k * 0.2, k * 0.6, k * 0.6); } else disc(ctx, x + k / 2, y + k / 2, k * 0.36, pal.tree); }
+  else if (t === T_BUSH && k >= 5) disc(ctx, x + k / 2, y + k / 2, k * 0.22, pal.bush);
+  else if (t === T_HOUSE) {
+    ctx.fillStyle = pal.house; ctx.fillRect(x - k * 0.15, y + k * 0.1, k * 1.3, k * 0.95);
+    ctx.fillStyle = pal.roof; ctx.beginPath(); ctx.moveTo(x - k * 0.35, y + k * 0.2); ctx.lineTo(x + k / 2, y - k * 0.55); ctx.lineTo(x + k * 1.35, y + k * 0.2); ctx.closePath(); ctx.fill();
+  } else if (t === T_CAVE) {
+    ctx.fillStyle = pal.cave; ctx.beginPath(); ctx.arc(x + k / 2, y + k, k * 0.85, Math.PI, 0); ctx.closePath(); ctx.fill();
+  }
+}
+// o.grass: the grass left in each chunk egg, which shades the ground; o.dim: fade the map; o.grid: the chunk lines.
+function drawMap(ctx, pal, W, V, o) {
+  o = o || {};
+  const k = V.k;
+  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+    const t = W.tiles[y * TW + x];
+    if (t === T_HOUSE) { ctx.fillStyle = pal.grass; ctx.fillRect(V.x + x * k, V.y + y * k, k + 0.5, k + 0.5); continue; }
+    let ground = pal.grass;
+    if (o.grass) { const e = Math.floor(y / CHUNK) * CW + Math.floor(x / CHUNK), max = W.eggs[e].grass; ground = mix(pal.bare, pal.grass, max ? clamp(o.grass[e] / max, 0, 1) : 1); }
+    drawTile(ctx, pal, t, V.x + x * k, V.y + y * k, k, ground);
+  }
+  for (const [x, y] of W.houses) drawTile(ctx, pal, T_HOUSE, V.x + x * k, V.y + y * k, k, pal.grass);
+  if (o.dim) { ctx.save(); ctx.globalAlpha = o.dim; ctx.fillStyle = pal.bg; ctx.fillRect(V.x, V.y, TW * k, TH * k); ctx.restore(); }
+  if (o.grid) {
+    ctx.save(); ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for (let cx = 1; cx < CW; cx++) { const x = Math.round(V.x + cx * CHUNK * k) + 0.5; ctx.moveTo(x, V.y); ctx.lineTo(x, V.y + TH * k); }
+    for (let cy = 1; cy < CHH; cy++) { const y = Math.round(V.y + cy * CHUNK * k) + 0.5; ctx.moveTo(V.x, y); ctx.lineTo(V.x + TW * k, y); }
+    ctx.stroke(); ctx.restore();
+  }
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(V.x - 0.5, V.y - 0.5, TW * k + 1, TH * k + 1);
+}
+const at = (V, x, y) => [V.x + (x + 0.5) * V.k, V.y + (y + 0.5) * V.k];
+// Everything that moves at one tick. o.needs: a ring in the colour of the need a creature is acting on; o.fresh: mark the newly spawned;
+// o.packs: join the prowlers of a pack and draw the glutton's circle; o.inside: lines to targets and homes.
+function drawActors(ctx, pal, W, fr, V, o) {
+  o = o || {};
+  const k = V.k, s = Math.max(1.2, k * 0.42), small = k < 5;
+  ctx.save(); ctx.beginPath(); ctx.rect(V.x, V.y, TW * k, TH * k); ctx.clip();
+  if (o.packs) {
+    const glu = fr.creatures.find(c => c.k === "glu");
+    if (glu && glu.reach > 0) { const [gx, gy] = at(V, W.cave[0], W.cave[1]); ring(ctx, gx, gy, glu.reach * k, pal.kind.glu, 1.6, [6, 4]); }
+    const pros = fr.creatures.filter(c => c.k === "pro");
+    for (let i = 0; i < pros.length; i++) for (let j = i + 1; j < pros.length; j++) {
+      if (Math.hypot(pros[i].x - pros[j].x, pros[i].y - pros[j].y) > 5) continue;
+      const [ax, ay] = at(V, pros[i].x, pros[i].y), [bx, by] = at(V, pros[j].x, pros[j].y);
+      seg(ctx, ax, ay, bx, by, pal.kind.pro, 2.2);
+    }
+  }
+  if (o.inside && !small) {
+    for (const c of fr.creatures) {
+      const [x, y] = at(V, c.x, c.y), need = NEED_OF[c.st];
+      if (o.homes && c.home && c.k !== "glu") { const [hx, hy] = at(V, c.home.x, c.home.y); seg(ctx, x, y, hx, hy, pal.need.shelter, 0.8, [2, 3]); ctx.fillStyle = pal.need.shelter; ctx.fillRect(hx - 1.5, hy - 1.5, 3, 3); }
+      if (c.tx >= 0 && need && c.st !== "home") { const [tx, ty] = at(V, c.tx, c.ty); seg(ctx, x, y, tx, ty, pal.need[need], 1); }
+    }
+    for (const p of fr.players) if (p.tx >= 0) { const [x, y] = at(V, p.x, p.y), [tx, ty] = at(V, p.tx, p.ty); seg(ctx, x, y, tx, ty, pal.player, 1, p.st === "back" ? [3, 3] : null); }
+  }
+  for (const b of fr.carcasses) {
+    const [x, y] = at(V, b.x, b.y), r = small ? 1.5 : 3;
+    seg(ctx, x - r, y - r, x + r, y + r, pal.mark, small ? 1 : 1.6); seg(ctx, x - r, y + r, x + r, y - r, pal.mark, small ? 1 : 1.6);
+  }
+  for (const c of fr.creatures) {
+    let [x, y] = at(V, c.x, c.y);
+    if (!small && c.k !== "glu") { x += ((c.id * 7) % 5 - 2) * 0.8; y += ((c.id * 3) % 5 - 2) * 0.8; }   // so that creatures on one tile don't hide each other
+    if (o.fresh && fr.t - (o.born.get(c.id) || 0) <= 8 && c.k !== "glu") ring(ctx, x, y, s * 2.6, pal.ink, 1.4);
+    if (o.needs && NEED_OF[c.st] && !small) ring(ctx, x, y, s * (c.k === "glu" ? 3 : 2.1), pal.need[NEED_OF[c.st]], 2);
+    mark(ctx, pal, c.k, x, y, small ? s * 1.25 : s);
+  }
+  for (const p of fr.players) {
+    const [x, y] = at(V, p.x, p.y);
+    mark(ctx, pal, "player", x, y, small ? 1.8 : s * 0.95);
+    if (p.carry > 0 && !small) { ctx.fillStyle = pal.res.F; ctx.fillRect(x + s * 0.4, y - s * 2, 3.5, 3.5); }
+  }
+  ctx.restore();
+  if (o.packs && !small) {
+    const seen = new Set();
+    for (const c of fr.creatures) {
+      if (c.k !== "pro" || c.pack < 2 || seen.has(c.id)) continue;
+      for (const d of fr.creatures) if (d.k === "pro" && Math.hypot(c.x - d.x, c.y - d.y) <= 5) seen.add(d.id);
+      const [x, y] = at(V, c.x, c.y);
+      ring(ctx, x, y, 3.2 * k, pal.kind.pro, 1.6, [4, 3]);
+      T(ctx, "pack of " + c.pack + ": bite " + c.pack * KINDS.pro.bite, clamp(x, V.x + 44, V.x + TW * k - 44), Math.max(V.y + 8, y - 3.2 * k - 8), { size: 10.5, bold: true, color: pal.ink, halo: pal.bg, align: "center" });
+    }
+  }
+}
+// The fur in the players' houses, as a pile beside the village: one square for four units.
+function drawHoard(ctx, pal, W, fr, V) {
+  const n = Math.round(fr.hoard.F / 4), k = V.k, u = Math.max(2, k * 0.5), cols = 12;
+  const x0 = V.x + (W.village[0] - 3) * k, y0 = V.y + (W.village[1] + 3.6) * k;
+  for (let i = 0; i < n; i++) { ctx.fillStyle = pal.where.hoard; ctx.fillRect(x0 + (i % cols) * (u + 1), y0 + Math.floor(i / cols) * (u + 1), u, u); }
+}
+function regionLabels(ctx, pal, W, V, fr, inside) {
+  const k = V.k, mid = Math.round(V.x + TW / 2 * k) + 0.5;
+  seg(ctx, mid, V.y, mid, V.y + TH * k, pal.region, 1.6, [7, 5]);
+  W.regions.forEach((R, i) => {
+    const x = V.x + (i ? TW / 2 * k : 0) + 6, list = R.grass.map(([n, w]) => KINDS[n].plural + " ×" + w).join(", ");
+    T(ctx, R.name + ": " + list, x, V.y + 10, { size: 10.5, bold: true, color: pal.ink, halo: pal.bg, max: TW / 2 * k - 12 });
+    const sp = fr && fr.spawn[i];
+    if (inside && sp && sp.grass != null) {
+      T(ctx, "grass " + Math.round(sp.grass) + " − claimed " + sp.claimed + " = " + Math.round(sp.grass - sp.claimed), x, V.y + 24, { size: 10, color: pal.ink, halo: pal.bg, max: TW / 2 * k - 12 });
+      T(ctx, "meat on legs " + sp.meat + " − claimed " + sp.hunters * MEAT_PER_HUNTER + " = " + (sp.meat - sp.hunters * MEAT_PER_HUNTER), x, V.y + 37, { size: 10, color: pal.ink, halo: pal.bg, max: TW / 2 * k - 12 });
+    }
+  });
+}
+
+// ---- The panel beside the map ----
+const totalOf = (fr, r) => fr.bank[r] + fr.live[r] + fr.ground[r] + fr.hoard[r];
+// Where one resource is at this tick: a bar in four parts.
+function ledgerBar(ctx, pal, fr, r, x, y, w, scale) {
+  T(ctx, cap(RES_NAME[r]), x, y + 7, { size: 11.5, bold: true, color: pal.ink });
+  T(ctx, Math.round(fr.bank[r]) + (fr.open ? " in the pool" : " in the bank"), x + w, y + 7, { size: 11, color: fr.bank[r] < 2 ? pal.warn : pal.muted, align: "right", bold: fr.bank[r] < 2 });
+  let cx = x;
+  ctx.fillStyle = pal.card; ctx.fillRect(x, y + 15, w, 11);
+  for (const [key] of WHERE) {
+    const v = fr[key][r] / scale * w;
+    if (v > 0) { ctx.fillStyle = pal.where[key]; ctx.fillRect(cx, y + 15, v, 11); cx += v; }
+  }
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 15.5, w - 1, 10);
+  return y + 32;
+}
+// Where the fur has been at every tick: a stacked area, with the current tick marked.
+function furChart(ctx, pal, sim, t, x, y, w, h) {
+  let max = 1;
+  for (const fr of sim.frames) max = Math.max(max, totalOf(fr, "F"));
+  const px = i => x + i / TICKS * w, py = v => y + h - v / max * h;
+  const base = new Float32Array(TICKS + 1);
+  for (const [key] of WHERE) {
+    ctx.beginPath(); ctx.moveTo(px(0), py(base[0]));
+    for (let i = 0; i <= TICKS; i++) ctx.lineTo(px(i), py(base[i]));
+    for (let i = TICKS; i >= 0; i--) { base[i] += sim.frames[i][key].F; ctx.lineTo(px(i), py(base[i])); }
+    ctx.closePath(); ctx.fillStyle = pal.where[key]; ctx.fill();
+  }
+  chartFrame(ctx, pal, sim, t, x, y, w, h);
+}
+// How many of each creature at every tick.
+function popChart(ctx, pal, sim, t, x, y, w, h) {
+  let max = 4;
+  for (const fr of sim.frames) max = Math.max(max, fr.pops.nib, fr.pops.gra, fr.pops.pro);
+  ctx.fillStyle = pal.card; ctx.fillRect(x, y, w, h);
+  for (const e of sim.events) if (e.type === "pack" || e.type === "raid") seg(ctx, x + e.t / TICKS * w, y + h - 1, x + e.t / TICKS * w, y + h - (e.type === "raid" ? 12 : 5), e.type === "raid" ? pal.kind.glu : pal.muted, e.type === "raid" ? 2 : 1);
+  for (const k of ["nib", "gra", "pro"]) {
+    ctx.beginPath();
+    for (let i = 0; i <= TICKS; i++) { const X = x + i / TICKS * w, Y = y + h - 2 - sim.frames[i].pops[k] / max * (h - 6); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
+    ctx.strokeStyle = k === "nib" ? pal.res.F : k === "gra" ? pal.ink : pal.kind.pro; ctx.lineWidth = 1.6; ctx.lineJoin = "round"; ctx.stroke();
+  }
+  chartFrame(ctx, pal, sim, t, x, y, w, h);
+  T(ctx, String(max), x + 3, y + 7, { size: 9.5, color: pal.muted });
+}
+function chartFrame(ctx, pal, sim, t, x, y, w, h) {
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  for (const e of sim.events) if (e.type === "topup" || e.type === "faucet") {
+    const X = x + e.t / TICKS * w;
+    seg(ctx, X, y, X, y + h, pal.ink, 1.2, [3, 3]);
+    T(ctx, e.type === "topup" ? "fur added" : "faucet on", X + 4, y + 8, { size: 10, bold: true, color: pal.ink, halo: pal.bg });
+  }
+  const X = Math.round(x + t / TICKS * w) + 0.5;
+  seg(ctx, X, y - 3, X, y + h + 3, pal.ink, 2);
+  T(ctx, "0", x, y + h + 8, { size: 9.5, color: pal.muted });
+  T(ctx, "tick " + TICKS, x + w, y + h + 8, { size: 9.5, color: pal.muted, align: "right" });
+}
+function spawnLine(sp) {
+  if (!sp) return "";
+  if (!sp.kind) return sp.region + ": no surplus, nothing spawns.";
+  const what = "a " + KINDS[sp.kind].name.toLowerCase();
+  if (sp.done) return sp.region + ": spawned " + what + (sp.why === "grass" ? ", for the grass." : sp.why === "meat" ? ", for the meat." : ".");
+  return sp.region + ": " + what + " refused. The " + (sp.why === "list" ? "bank" : "bank") + " lacks " + sp.short.map(r => RES_NAME[r]).join(" and ") + ".";
+}
+// The panel of steps 4 to 9: the tick, the bank, a chart over time, and the last spawns.
+function drawPanel(ctx, pal, sim, fr, P, R) {
+  const s = P.step, x = R.x, w = R.w;
+  let y = R.y;
+  T(ctx, "Tick " + fr.t + " of " + TICKS, x, y + 7, { size: 12, bold: true, color: pal.ink });
+  T(ctx, fr.open ? "the loop is cut" : "a closed loop", x + w, y + 7, { size: 11, color: pal.muted, align: "right" });
+  y += 20;
+  for (const r of BANKED) {
+    let scale = BANK_START[r];
+    for (const f of sim.frames) scale = Math.max(scale, totalOf(f, r));
+    y = ledgerBar(ctx, pal, fr, r, x, y, w, scale);
+  }
+  y += 2;
+  const ch = R.narrow ? 84 : Math.max(60, R.y + R.h - y - 86);
+  T(ctx, s <= S.PACKS ? "Animals over time" : "Where the fur is, over time", x, y + 6, { size: 11.5, bold: true, color: pal.ink });
+  y += 16;
+  if (s <= S.PACKS) popChart(ctx, pal, sim, fr.t, x, y, w, ch); else furChart(ctx, pal, sim, fr.t, x, y, w, ch);
+  y += ch + 18;
+  const lines = [];
+  const p = fr.pops, furry = p.nib + p.gra + p.pro;
+  if (s === S.BANK) { lines.push(spawnLine(fr.spawn[0])); lines.push(spawnLine(fr.spawn[1])); }
+  else if (s === S.NEEDS) {
+    const n = { food: 0, shelter: 0, desire: 0, none: 0 };
+    for (const c of fr.creatures) n[NEED_OF[c.st] || "none"]++;
+    lines.push(n.food + " after food, " + n.shelter + " going home, " + n.desire + " on a desire or an aversion, " + n.none + " at ease.");
+  } else if (s === S.PACKS) {
+    const glu = fr.creatures.find(c => c.k === "glu"), packs = sim.events.filter(e => e.type === "pack" && e.t <= fr.t).length, raids = sim.events.filter(e => e.type === "raid" && e.t <= fr.t).length;
+    lines.push(plural(packs, "grazer") + " taken by packs so far" + (raids ? ", and " + plural(raids, "raid") + " on the village." : "."));
+    lines.push(glu && glu.reach > 0 ? "The glutton is hungry: it searches " + Math.round(glu.reach) + " tiles from its cave." : "The glutton is fed, at home.");
+  } else {
+    lines.push(plural(furry, "animal") + " with fur, of " + (W_TARGET) + ". " + Math.round(fr.hoard.F) + " fur in the houses.");
+    const refused = fr.spawn.filter(sp => sp && sp.kind && !sp.done);
+    if (s === S.FAUCET && fr.open) lines.push("Poured in so far: " + Math.round(fr.poured.F) + " fur. Destroyed: " + Math.round(fr.drained.F) + ".");
+    else lines.push(refused.length ? spawnLine(refused[0]) : fr.spawn[0] || fr.spawn[1] ? "The bank can still pay for every spawn." : "");
+  }
+  for (const line of lines) if (line) y = para(ctx, line, x, y, w, { size: 11, color: pal.muted, lh: 14.5 }) + 3;
+  return y;
+}
+const W_TARGET = Object.values(REGION_LISTS).reduce((a, R) => a + R.target.nib + R.target.gra + R.target.pro, 0);
+
+// ---- Legends ----
+const LG = {
+  tile: (t, text) => ({ text, draw: (ctx, pal, x, y) => { drawTile(ctx, pal, t, x - 5, y - 5, 10, pal.grass); } }),
+  kind: k => ({ text: KINDS[k].name, draw: (ctx, pal, x, y) => mark(ctx, pal, k, x, y, k === "glu" ? 2.6 : 3.6) }),
+  res: (r, text) => ({ text, draw: (ctx, pal, x, y) => unit(ctx, pal, r, x - 4, y - 4, 8) }),
+  where: (key, text) => ({ text, draw: (ctx, pal, x, y) => { ctx.fillStyle = pal.where[key]; ctx.fillRect(x - 5, y - 4, 10, 8); } }),
+  need: (key, text) => ({ text, draw: (ctx, pal, x, y) => ring(ctx, x, y, 4.5, pal.need[key], 2) }),
+  player: { text: "Player", draw: (ctx, pal, x, y) => mark(ctx, pal, "player", x, y, 3.4) },
+  carcass: { text: "Carcass", draw: (ctx, pal, x, y) => { seg(ctx, x - 3, y - 3, x + 3, y + 3, pal.mark === "#0b0c0f" ? pal.ink : pal.mark, 1.6); seg(ctx, x - 3, y + 3, x + 3, y - 3, pal.mark === "#0b0c0f" ? pal.ink : pal.mark, 1.6); } },
+  fresh: { text: "Just spawned", draw: (ctx, pal, x, y) => ring(ctx, x, y, 5, pal.ink, 1.4) },
+  chunk: { text: "Chunk of 8 × 8", draw: (ctx, pal, x, y) => { ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.strokeRect(x - 4.5, y - 4.5, 9, 9); } },
+  pack: { text: "Pack", draw: (ctx, pal, x, y) => ring(ctx, x, y, 5, pal.kind.pro, 1.6, [3, 2]) },
+  reach: { text: "The glutton's search", draw: (ctx, pal, x, y) => ring(ctx, x, y, 5, pal.kind.glu, 1.6, [3, 2]) },
+  line: (c, text) => ({ text, draw: (ctx, pal, x, y) => seg(ctx, x - 6, y, x + 6, y, c(pal), 1.8) }),
+};
+const TILE_ITEMS = [LG.tile(T_GRASS, "Grass"), LG.tile(T_TREE, "Tree"), LG.tile(T_BUSH, "Bush"), LG.tile(T_ROCK, "Rock"), LG.tile(T_WATER, "Water"), LG.tile(T_HOUSE, "House"), LG.tile(T_CAVE, "Cave")];
+function legendItems(s, P) {
+  if (s === S.TILES) return [...TILE_ITEMS, LG.chunk];
+  if (s === S.EGGS) return [LG.res("grass", "Grass"), LG.res("wood", "Wood"), LG.res("ore", "Ore"), LG.res("water", "Water"), LG.chunk];
+  if (s === S.OBJECTS) return [LG.res("F", "Fur"), LG.res("M", "Meat"), LG.res("C", "Carnivore meat")];
+  const animals = KIND_ORDER.map(LG.kind), places = WHERE.filter(([k]) => k !== "hoard" || s >= S.PLAYERS).map(([k, text]) => LG.where(k, text));
+  if (s === S.BANK) return [...animals, LG.fresh, LG.carcass, ...places];
+  if (s === S.NEEDS) return [...animals, LG.need("food", "After food"), LG.need("shelter", "Going home"), LG.need("desire", "Desire or aversion"), LG.carcass];
+  if (s === S.PACKS) return [...animals, LG.pack, LG.reach, LG.carcass, LG.line(pal => pal.res.F, "Nibblers"), LG.line(pal => pal.ink, "Grazers"), LG.line(pal => pal.kind.pro, "Prowlers")];
+  return [...animals, LG.player, LG.carcass, ...places];
+}
+
+// ---- The pictures ----
+function mapView(L, top) {
+  if (L.narrow) { const k = Math.floor((L.W - 2 * L.m) / TW * 2) / 2; return { x: Math.round((L.W - TW * k) / 2), y: top, k }; }
+  return { x: L.m, y: top, k: 7 };
+}
+// The panel's place: beside the map, or under it on a narrow picture.
+function panelRect(L, V) {
+  if (L.narrow) return { x: L.m, y: V.y + TH * V.k + 12, w: L.W - 2 * L.m, h: 0, narrow: true };
+  const x = V.x + TW * V.k + 14;
+  return { x, y: V.y, w: L.W - L.m - x, h: TH * V.k };
+}
+function enlarge(ctx, pal, W, egg, x, y, k, numbers) {
+  for (let ty = 0; ty < CHUNK; ty++) for (let tx = 0; tx < CHUNK; tx++) {
+    const t = W.tiles[(egg.cy * CHUNK + ty) * TW + egg.cx * CHUNK + tx];
+    drawTile(ctx, pal, t, x + tx * k, y + ty * k, k, pal.grass);
+  }
+  if (numbers) for (let ty = 0; ty < CHUNK; ty++) for (let tx = 0; tx < CHUNK; tx++) {
+    const t = W.tiles[(egg.cy * CHUNK + ty) * TW + egg.cx * CHUNK + tx];
+    T(ctx, String(t), x + (tx + 0.5) * k, y + (ty + 0.5) * k + 0.5, { size: Math.min(10, k * 0.6), color: pal.ink, halo: pal.bg, align: "center" });
+  }
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.strokeRect(x - 0.5, y - 0.5, CHUNK * k + 1, CHUNK * k + 1);
+}
+function outlineEgg(ctx, pal, V, egg) {
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 2;
+  ctx.strokeRect(V.x + egg.cx * CHUNK * V.k, V.y + egg.cy * CHUNK * V.k, CHUNK * V.k, CHUNK * V.k);
+}
+function paintTiles(ctx, pal, W, P, L) {
+  const top = head(ctx, pal, "A static map", TW + " × " + TH + " tiles in " + CW + " × " + CHH + " chunks; the seed makes it here, designers made the game's by hand", L);
+  const V = mapView(L, top), R = panelRect(L, V), egg = focusEgg(W);
+  drawMap(ctx, pal, W, V, { grid: true });
+  outlineEgg(ctx, pal, V, egg);
+  let y = R.y;
+  T(ctx, "The outlined chunk, enlarged", R.x, y + 7, { size: 12, bold: true, color: pal.ink });
+  const k = L.narrow ? 18 : Math.floor(Math.min(R.w, 200) / CHUNK);
+  enlarge(ctx, pal, W, egg, R.x + 1, y + 20, k, P.inside);
+  y += 28 + CHUNK * k;
+  y = para(ctx, "64 tiles, each one only a number in a table of pictures" + (P.inside ? " (the numbers are this page's)" : "") + ". Static art can't hold properties, change or run scripts.", R.x, y, R.w, { size: 11.5, color: pal.muted, lh: 15 });
+  y = Math.max(y, V.y + TH * V.k) + 8;
+  return legendRow(ctx, pal, legendItems(S.TILES, P), L.m, y, L.W - 2 * L.m);
+}
+function paintEggs(ctx, pal, W, P, L) {
+  const top = head(ctx, pal, "One chunk egg in every chunk", "it reads the static art and produces what that art would be made of", L);
+  const V = mapView(L, top), R = panelRect(L, V), egg = focusEgg(W), k = V.k, cs = CHUNK * k;
+  drawMap(ctx, pal, W, V, { grid: true, dim: 0.5 });
+  const max = { grass: 64, wood: 64 * 3, ore: 64 * 2, water: 64 };
+  for (const e of W.eggs) {
+    const x = V.x + e.cx * cs, y = V.y + e.cy * cs, bw = cs * 0.16, gap = cs * 0.06, x0 = x + (cs - 4 * bw - 3 * gap) / 2, h = cs * 0.62, y0 = y + cs * 0.82;
+    EGG_KEYS.forEach((key, i) => {
+      const v = e[key] / max[key] * h;
+      ctx.fillStyle = pal.card; ctx.globalAlpha = 0.4; ctx.fillRect(x0 + i * (bw + gap), y0 - h, bw, h); ctx.globalAlpha = 1;
+      if (v > 0) { ctx.fillStyle = pal.res[key]; ctx.fillRect(x0 + i * (bw + gap), y0 - Math.max(1.5, v), bw, Math.max(1.5, v)); }
+    });
+    if (P.inside && !L.narrow) {
+      T(ctx, e.grass + " " + e.wood + " " + e.ore + " " + e.water, x + cs / 2, y + cs - 5, { size: 9, color: pal.ink, halo: pal.bg, align: "center", max: cs - 2 });
+      if (e.metal) T(ctx, e.metal, x + cs / 2, y + 7, { size: 9, bold: true, color: pal.ink, halo: pal.bg, align: "center", max: cs - 2 });
+    }
+  }
+  outlineEgg(ctx, pal, V, egg);
+  let y = R.y;
+  T(ctx, "The outlined chunk and its egg", R.x, y + 7, { size: 12, bold: true, color: pal.ink });
+  const ek = L.narrow ? 12 : 11;
+  enlarge(ctx, pal, W, egg, R.x + 1, y + 20, ek, false);
+  const bx = R.x + CHUNK * ek + 16, bw = R.x + R.w - bx;
+  EGG_KEYS.forEach((key, i) => {
+    const yy = y + 22 + i * 22;
+    T(ctx, cap(key), bx, yy + 5, { size: 11, color: pal.ink });
+    T(ctx, String(egg[key]), bx + bw, yy + 5, { size: 11, bold: true, color: pal.ink, align: "right" });
+    ctx.fillStyle = pal.card; ctx.fillRect(bx, yy + 12, bw, 5);
+    ctx.fillStyle = pal.res[key]; ctx.fillRect(bx, yy + 12, egg[key] / max[key] * bw, 5);
+  });
+  y += 28 + CHUNK * ek;
+  const c = egg.counts;
+  y = para(ctx, plural(c[T_GRASS] + c[T_BUSH] + c[T_TREE], "tile") + " with grass, " + plural(c[T_TREE], "tree") + ", " + plural(c[T_ROCK] + c[T_CAVE], "tile") + " of rock and " + c[T_WATER] + " of water. A chunk of nothing but grass produces 64.", R.x, y, R.w, { size: 11.5, color: pal.muted, lh: 15 }) + 5;
+  y = para(ctx, "There are not " + c[T_TREE] + " trees to cut here, only one invisible store of " + egg.wood + " wood: whoever cuts first can empty it at a single tree.", R.x, y, R.w, { size: 11.5, color: pal.muted, lh: 15 }) + 5;
+  const metals = W.eggs.filter(e => e.metal);
+  y = para(ctx, P.inside ? "Numbers in each chunk: grass, wood, ore, water. Metals: " + METALS.map(([n]) => metals.filter(e => e.metal === n).length + " " + n).join(", ") + "." : metals.length + " of " + W.eggs.length + " eggs hold ore, and each of them picked a metal.", R.x, y, R.w, { size: 11.5, color: pal.muted, lh: 15 });
+  y = Math.max(y, V.y + TH * V.k) + 8;
+  return legendRow(ctx, pal, legendItems(S.EGGS, P), L.m, y, L.W - 2 * L.m);
+}
+// What an object is made of: one row for each resource, its amount and as many squares (at most `w` pixels of them).
+function units(ctx, pal, make, x, y, w, dry) {
+  for (const r of BANKED) {
+    const n = make[r] || 0;
+    if (!n) continue;
+    if (!dry) {
+      const tw = T(ctx, cap(RES_NAME[r]) + " " + n, x, y + 6.5, { size: 11, color: pal.ink }) + 7, fitN = Math.max(1, Math.floor((w - tw) / 8)), shown = Math.min(n, fitN);
+      for (let i = 0; i < shown; i++) unit(ctx, pal, r, x + tw + i * 8, y + 3, 7);
+      if (shown < n) T(ctx, "…", x + tw + shown * 8 - 8 + 9, y + 6, { size: 11, color: pal.muted });
+    }
+    y += 15;
+  }
+  return y;
+}
+function card(ctx, pal, k, x, y, w, h, inside, dry) {
+  const K = KINDS[k], px = x + 10, pw = w - 20;
+  if (!dry) { box(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 6, pal.card, pal.faint, 1); mark(ctx, pal, k, px + 8, y + 17, k === "glu" ? 3 : 4.4); T(ctx, K.name, px + 24, y + 17.5, { size: 13, bold: true, color: pal.ink }); }
+  let cy = y + 34;
+  const label = text => { if (!dry) T(ctx, text, px, cy + 6, { size: 9.5, bold: true, color: pal.muted }); cy += 14; };
+  const row = (name, text) => {
+    label(name);
+    if (dry) { setFont(ctx, 11); let line = "", n = 1; for (const word of text.split(" ")) { const next = line ? line + " " + word : word; if (line && ctx.measureText(next).width > pw) { n++; line = word; } else line = next; } cy += n * 14.5; }
+    else cy = para(ctx, text, px, cy, pw, { size: 11, color: pal.ink, lh: 14.5 });
+    cy += 5;
+  };
+  label("PRODUCES");
+  cy = units(ctx, pal, K.make, px, cy, pw - 8, dry);
+  if (k === "glu") { if (!dry) T(ctx, "Scales 6", px, cy + 6.5, { size: 11, color: pal.ink }); cy += 15; }
+  cy += 5;
+  row("FOOD", cap(K.eats) + (inside ? ": stomach " + K.stomach + ", bite " + K.bite + ", notices " + K.min + " or more" : ""));
+  row("SHELTER", cap(K.shelter));
+  row("DESIRES", cap(K.desire));
+  return cy + 3;
+}
+function paintObjects(ctx, pal, W, P, L) {
+  const top = head(ctx, pal, "Templates", "what each kind of object is made of, eats, shelters in and wants; the creatures and numbers are this page's", L);
+  const cols = L.narrow ? 1 : 4, gap = 8, w = (L.W - 2 * L.m - (cols - 1) * gap) / cols;
+  let y = top + 2;
+  for (let i = 0; i < KIND_ORDER.length; i += cols) {
+    const row = KIND_ORDER.slice(i, i + cols);
+    const h = Math.max(...row.map(k => card(ctx, pal, k, 0, 0, w, 0, P.inside, true)));
+    row.forEach((k, j) => card(ctx, pal, k, L.m + j * (w + gap), y, w, h, P.inside, false));
+    y += h + gap;
+  }
+  // Resources move from object to object.
+  y += 4;
+  T(ctx, "Crafting moves resources from one object to another", L.m, y + 7, { size: 12, bold: true, color: pal.ink });
+  y += 20;
+  const chain = [["Grazer", { F: 4, M: 8 }, ""], ["Carcass", { F: 4, M: 8 }, "killed"], ["Pelts", { F: 4 }, "a blade"], ["Shirts", { F: 4 }, "tailoring"]];
+  if (L.narrow) {
+    for (const [name, make, how] of chain) {
+      if (how) { arrow(ctx, L.m + 20, y, L.m + 20, y + 12, pal.muted, 1.5); T(ctx, how, L.m + 32, y + 7, { size: 10.5, color: pal.muted }); y += 20; }
+      const h = 12 + 15 * Object.keys(make).length;
+      box(ctx, L.m + 0.5, y + 0.5, L.W - 2 * L.m - 1, h - 1, 5, pal.card, pal.faint, 1);
+      T(ctx, name, L.m + 10, y + 13.5, { size: 12, bold: true, color: pal.ink });
+      units(ctx, pal, make, L.m + 90, y + 6, L.W - 2 * L.m - 100);
+      y += h + 3;
+    }
+  } else {
+    const bw = 132, ag = (L.W - 2 * L.m - 4 * bw) / 3;
+    chain.forEach(([name, make, how], i) => {
+      const x = L.m + i * (bw + ag);
+      if (how) { arrow(ctx, x - ag + 6, y + 30, x - 10, y + 30, pal.muted, 1.5); T(ctx, how, x - ag / 2 - 2, y + 19, { size: 10.5, color: pal.muted, align: "center" }); }
+      box(ctx, x + 0.5, y + 0.5, bw - 1, 57, 5, pal.card, pal.faint, 1);
+      T(ctx, name, x + 10, y + 13.5, { size: 12, bold: true, color: pal.ink });
+      units(ctx, pal, make, x + 10, y + 23, bw - 20);
+    });
+    y += 60;
+  }
+  y = para(ctx, "The meat that the blade leaves is eaten or lies on the ground until it is cleared away. Nothing is created on the way: the four fur of the shirts are the four fur of the grazer.", L.m, y + 4, L.W - 2 * L.m, { size: 11.5, color: pal.muted, lh: 15 }) + 6;
+  return legendRow(ctx, pal, legendItems(S.OBJECTS, P), L.m, y, L.W - 2 * L.m);
+}
+function paintWorld(ctx, pal, W, P, L) {
+  const s = P.step, sim = simulate(W, configOf(P)), t = timeOf(P, sim), fr = sim.frames[t];
+  const p = fr.pops;
+  const title = ["", "", "", "Spawning from surplus", "Creatures act on their needs", "Bites and packs", "Players harvest and hoard", fr.bank.F < 2 ? "The bank is out of fur" : "The bank is running dry", fr.open ? "The loop is cut: a faucet and a drain" : "Before the faucet: a closed loop"][s];
+  const rest = "tick " + fr.t + ": " + plural(p.nib, "nibbler") + ", " + plural(p.gra, "grazer") + ", " + plural(p.pro, "prowler") + (s >= S.PLAYERS ? "; a toy model" : "");
+  const top = head(ctx, pal, title, rest, L);
+  const V = mapView(L, top), R = panelRect(L, V);
+  drawMap(ctx, pal, W, V, { grid: s === S.BANK, grass: sim.cfg.ai ? fr.grass : null });
+  if (s === S.BANK) regionLabels(ctx, pal, W, V, fr, P.inside);
+  if (s >= S.PLAYERS) drawHoard(ctx, pal, W, fr, V);
+  let born = null;
+  if (s === S.BANK) { born = new Map(); for (let i = Math.max(0, t - 8); i <= t; i++) for (const c of sim.frames[i].creatures) if (!born.has(c.id) && (i > 0 || t === 0)) { if (i === Math.max(0, t - 8) && i > 0) born.set(c.id, -99); else born.set(c.id, i); } }
+  drawActors(ctx, pal, W, fr, V, { needs: s === S.NEEDS, fresh: s === S.BANK, born, packs: s === S.PACKS, inside: P.inside, homes: s === S.NEEDS });
+  let y = drawPanel(ctx, pal, sim, fr, P, R);
+  y = Math.max(y, V.y + TH * V.k) + 8;
+  return legendRow(ctx, pal, legendItems(s, P), L.m, y, L.W - 2 * L.m);
+}
+const PAINT = [paintTiles, paintEggs, paintObjects, paintWorld, paintWorld, paintWorld, paintWorld, paintWorld, paintWorld];
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), W = makeWorld(P.seed), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700;
+  const L = { W: width, H: 450, narrow, m: narrow ? 8 : 12 };
+  const run = ctx => { ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height); return PAINT[P.step](ctx, pal, W, P, L) + 4; };
+  canvas.width = width; canvas.height = narrow ? 1200 : 450;
+  const height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 200, 1200)); run(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  const sim = P.step >= S.BANK ? simulate(W, configOf(P)) : null;
+  return { W, sim, ms: performance.now() - t1, height };
+}
+// Gallery: the map of one seed, and from step 4 on the animals at the same tick.
+function drawMini(canvas, P) {
+  const pal = palette(), W = makeWorld(P.seed);
+  canvas.width = 210; canvas.height = 174;
+  const ctx = canvas.getContext("2d"), V = { x: 5, y: 4, k: 3.125 };
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 210, 174);
+  let text = W.eggs.filter(e => e.wood).length + " chunks with wood, " + W.eggs.filter(e => e.ore).length + " with ore";
+  if (P.step >= S.BANK) {
+    const sim = simulate(W, configOf(P)), fr = sim.frames[timeOf(P, sim)];
+    drawMap(ctx, pal, W, V, { grass: sim.cfg.ai ? fr.grass : null });
+    drawActors(ctx, pal, W, fr, V, {});
+    text = "tick " + fr.t + " · " + plural(fr.pops.nib + fr.pops.gra + fr.pops.pro, "animal") + " · bank: " + Math.round(fr.bank.F) + " fur";
+  } else drawMap(ctx, pal, W, V, { grid: true });
+  T(ctx, text, 105, 164, { size: 10.5, color: pal.ink, align: "center", max: 200 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(item) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  item.draw(ctx, pal, 9, 9);
+  li.append(c, el("span", item.text));
+  return li;
+}
+function renderSide(W, sim) {
+  const box_ = $("side"), s = state.step, P = state;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  for (const item of legendItems(s, P)) lg.append(legendItem(item));
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This world"));
+  const sum = key => W.eggs.reduce((a, e) => a + e[key], 0);
+  p("Seed “" + P.seed + "”: " + TW + " × " + TH + " tiles in " + W.eggs.length + " chunks. The eggs add up to " + sum("grass") + " grass, " + sum("wood") + " wood, " + sum("ore") + " ore and " + sum("water") + " water.");
+  p("Spawn regions: " + W.regions.map((R, i) => R.name.toLowerCase() + " in the " + (i ? "east" : "west")).join(", ") + ". The bank starts with " + BANKED.map(r => BANK_START[r] + " " + RES_NAME[r]).join(", ") + ".");
+  const fr = sim ? sim.frames[timeOf(P, sim)] : null;
+  if (fr) {
+    p("Tick " + fr.t + ": " + KIND_ORDER.map(k => plural(fr.pops[k], KINDS[k].name.toLowerCase())).join(", ") + (fr.players.length ? ", and " + plural(fr.players.length, "player") + " with " + plural(fr.players.reduce((a, q) => a + q.kills, 0), "kill") : "") + ".");
+    p("A toy model: every number here is this page's own.");
+  }
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.TILES) p("The number in each tile of the enlarged chunk is its entry in this page's table of pictures: " + ["grass", "tree", "rock", "water", "house", "cave", "bush"].map((n, i) => i + " " + n).join(", ") + ". Nothing else is stored for a tile.");
+  else if (s === S.EGGS) p("One tile yields: grass 1 from grass, bush and the ground under a tree; wood 3 from a tree; ore 2 from rock; water 1 from water. Each egg with ore drew its metal from the stream “" + P.seed + "/metal”, with weights " + METALS.map(([n, w]) => n + " " + w).join(", ") + ".");
+  else if (s === S.OBJECTS) p("Each tick a creature burns part of its stomach: " + KIND_ORDER.map(k => KINDS[k].name.toLowerCase() + " " + KINDS[k].burn).join(", ") + ". It is hungry below half a stomach and eats until it is full. A pack adds up its bites and its smallest amounts.");
+  else if (fr) {
+    const ledger = BANKED.map(r => RES_NAME[r] + " " + WHERE.map(([key, text]) => Math.round(fr[key][r]) + " " + text.toLowerCase()).join(", ") + (fr.open ? "" : " (total " + Math.round(totalOf(fr, r)) + ")")).join("; ");
+    if (s === S.BANK) {
+      p("Every " + SPAWN_EVERY + " ticks a region compares. Grass in its eggs, minus " + GRASS_CLAIM + " stomachs for every grass eater: above " + GRASS_MARGIN + ", it spawns a grass eater from its list. Meat on living grass eaters, minus " + MEAT_PER_HUNTER + " for every prowler: above " + MEAT_PER_HUNTER + ", it spawns a prowler first.");
+      for (const sp of fr.spawn) if (sp && sp.grass != null) p(sp.region + " at tick " + sp.t + ": grass " + Math.round(sp.grass) + ", claimed " + sp.claimed + "; meat " + sp.meat + ", claimed " + sp.hunters * MEAT_PER_HUNTER + ". " + spawnLine(sp));
+    } else if (s === S.NEEDS) {
+      p("Lines: from a creature to what it is after, in the colour of the need. Dotted lines and small squares: its home. The ground is shaded by the grass left in each chunk egg, which the game never drew.");
+      const hungry = fr.creatures.filter(c => c.hungry).length;
+      p(hungry + " of " + fr.creatures.length + " creatures are hungry. Stomachs: " + KIND_ORDER.map(k => { const list = fr.creatures.filter(c => c.k === k); return list.length ? KINDS[k].plural + " " + (list.reduce((a, c) => a + c.full, 0) / list.length).toFixed(1) + " of " + KINDS[k].stomach : null; }).filter(Boolean).join(", ") + " on average.");
+    } else if (s === S.PACKS) {
+      const packs = fr.creatures.filter(c => c.k === "pro" && c.pack >= 2).length, glu = fr.creatures.find(c => c.k === "glu");
+      p("Prowlers within 5 tiles of each other are a pack. A lone prowler takes meat from " + KINDS.pro.min + " to " + KINDS.pro.bite + ", so a nibbler (" + KINDS.nib.make.M + "); a pack of two takes " + 2 * KINDS.pro.min + " to " + 2 * KINDS.pro.bite + ", so a grazer (" + KINDS.gra.make.M + ") and no nibbler. " + packs + " prowlers are in a pack now.");
+      p("The glutton notices 6 or more. Its stomach holds " + (glu ? glu.full.toFixed(1) : "0") + " of 40" + (glu && glu.reach > 0 ? ", it has been hungry for " + glu.hungryFor + " ticks, and its search reaches " + Math.round(glu.reach) + " tiles from the cave; the village is " + Math.round(Math.hypot(W.cave[0] - W.village[0], W.cave[1] - W.village[1])) + " tiles away." : "."));
+    } else {
+      p("The ledger at tick " + fr.t + ": " + ledger + ".");
+      if (s === S.FAUCET) p("From tick " + CHANGE_TICK + " the faucet pours " + P.faucet.toFixed(1) + " fur, " + (P.faucet * 2).toFixed(1) + " meat and " + P.faucet.toFixed(1) + " carnivore meat a tick into a pool of at most " + POOL_CAP + " fur. So far " + Math.round(fr.poured.F) + " fur came in and " + Math.round(fr.drained.F) + " were destroyed.");
+      else p("While the loop is closed the totals never change: what is cleared from the ground returns to the bank" + (fr.added ? ", and the top-up added " + fr.added + " fur at tick " + CHANGE_TICK : "") + ". Lines: each player's way, dashed on the way home.");
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce worlds)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.time = q.has("time") ? Math.round(numq("time", 0, TICKS)) : -1;   // no time in the address: the step's own tick
+  state.players = Math.round(numq("players", 0, 8));
+  state.topup = flag("topup");
+  state.faucet = Math.round(numq("faucet", 0.1, 2) * 10) / 10;
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  if (state.time >= 0) q.set("time", state.time);
+  q.set("players", state.players); q.set("topup", state.topup ? 1 : 0); q.set("faucet", state.faucet); q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+// A new step opens at its own tick.
+function setStep(i) { if (i !== state.step) { state.step = i; state.time = -1; } update(); }
+
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => setStep(i));
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Static art: a tile is a number in a table and can't hold properties.",
+  "An invisible object adds up the grass, wood, ore and water of its 64 tiles.",
+  "A template lists what a thing produces, eats, shelters in and wants.",
+  "Much grass spawns grass eaters, much meat spawns meat eaters, all out of one bank.",
+  "A hungry creature seeks food; a fed one goes home; a sheltered one follows its desires.",
+  "A pack adds up its bites, and a hungry glutton searches farther from its cave.",
+  "A toy model: players kill for fur and keep it, and the fur never returns to the bank.",
+  "With no fur in the bank, nothing made of fur can spawn.",
+  "New resources at a steady rate, and what is destroyed is gone.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["inside", "seed"], ["inside"], ["time", "inside"], ["time", "inside"], ["time", "inside"], ["time", "players"], ["time", "topup"], ["faucet", "time"]];
+const CREDIT = ["Koster", "UO's resource system"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { W, sim, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(W, sim);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const t = sim ? timeOf(state, sim) : 0, fr = sim ? sim.frames[t] : null, egg = focusEgg(W);
+  const animals = fr ? plural(fr.pops.nib, "nibbler") + ", " + plural(fr.pops.gra, "grazer") + ", " + plural(fr.pops.pro, "prowler") + " and " + plural(fr.pops.glu, "glutton") : "";
+  const bankWords = fr ? "the bank holds " + BANKED.map(r => Math.round(fr.bank[r]) + " " + RES_NAME[r]).join(", ") : "";
+  const what = [
+    "A map of " + TW + " by " + TH + " tiles of grass, trees, rock and water with a village and a cave, divided into " + W.eggs.length + " chunks, and one chunk enlarged",
+    "The map with four small bars in every chunk for the grass, wood, ore and water its egg produces; the enlarged chunk produces " + egg.grass + " grass, " + egg.wood + " wood, " + egg.ore + " ore and " + egg.water + " water",
+    "Four cards for the nibbler, the grazer, the prowler and the glutton, each with what it produces, its food, its shelter and its desires, and a chain from a grazer to a carcass, pelts and shirts",
+    fr ? "The map at tick " + t + " with two spawn regions and " + animals + " spawned from surplus; " + bankWords : "",
+    fr ? "The map at tick " + t + " with " + animals + ", each ringed in the colour of the need it is acting on, and a chart of their numbers over time" : "",
+    fr ? "The map at tick " + t + " with " + animals + ", prowlers in packs joined by lines, and the glutton's search circle around its cave" : "",
+    fr ? "The map at tick " + t + " with " + animals + " and " + plural(fr.players.length, "player") + " who have " + Math.round(fr.hoard.F) + " fur in their houses; " + bankWords : "",
+    fr ? "The map at tick " + t + " with " + animals + "; " + bankWords + ", and " + Math.round(fr.hoard.F) + " fur lie in the players' houses" + (state.topup ? "; fur was added to the bank at tick " + CHANGE_TICK : "") : "",
+    fr ? "The map at tick " + t + " with " + animals + "; the loop " + (fr.open ? "is cut, the faucet has poured in " + Math.round(fr.poured.F) + " fur and " + Math.round(fr.drained.F) + " were destroyed" : "is still closed") + ", and " + Math.round(fr.hoard.F) + " fur lie in the players' houses" : "",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(k => k >= state.lo && k <= state.hi);
+  $("timeLabel").hidden = state.embed && state.hi < S.BANK;
+  $("playersLabel").hidden = state.embed && state.hi < S.PLAYERS;
+  $("topupLabel").hidden = state.embed && !any(S.DRY);
+  $("faucetLabel").hidden = state.embed && !any(S.FAUCET);
+  $("seed").value = state.seed;
+  $("time").value = t; $("time").disabled = !sim;
+  $("timeOut").textContent = sim ? "tick " + t : "steps 4 to 9";
+  $("players").value = state.players; $("players").disabled = s < S.PLAYERS; $("playersOut").textContent = s < S.PLAYERS ? "steps 7 to 9" : String(state.players);
+  $("topup").checked = state.topup; $("topup").disabled = s !== S.DRY;
+  $("faucet").value = state.faucet; $("faucet").disabled = s !== S.FAUCET; $("faucetOut").textContent = s !== S.FAUCET ? "step 9" : state.faucet.toFixed(1) + " a tick";
+  $("inside").checked = state.inside;
+  $("budget").textContent = fr ? "tick " + t + " · " + plural(fr.creatures.length, "creature") + " · bank: " + BANKED.map(r => Math.round(fr.bank[r]) + " " + RES_NAME[r]).join(", ") : W.eggs.length + " chunks of " + CHUNK + " × " + CHUNK + " tiles";
+  $("summary").textContent = (sim ? "simulated " + TICKS + " ticks in " + (sim.ms < 10 ? sim.ms.toFixed(1) : Math.round(sim.ms)) + " ms · " : "") + "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => setStep(Math.max(state.lo, state.step - 1)));
+  $("next").addEventListener("click", () => setStep(Math.min(state.hi, state.step + 1)));
+  $("reroll").addEventListener("click", () => {
+    const words = ["acre", "bramble", "clover", "dell", "elder", "fern", "glade", "heath", "ivy", "knoll", "larch", "meadow", "nettle", "orchard", "pasture", "quarry", "ridge", "sedge", "thicket", "vale"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("time").addEventListener("input", e => { state.time = Math.round(parseFloat(e.target.value)); update(); });
+  $("players").addEventListener("input", e => { state.players = Math.round(parseFloat(e.target.value)); update(); });
+  $("faucet").addEventListener("input", e => { state.faucet = Math.round(parseFloat(e.target.value) * 10) / 10; update(); });
+  for (const id of ["topup", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this world"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") setStep(Math.min(state.hi, state.step + 1));
+    if (e.key === "ArrowLeft") setStep(Math.max(state.lo, state.step - 1));
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

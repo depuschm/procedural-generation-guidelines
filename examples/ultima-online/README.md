@@ -67,6 +67,14 @@ How the ecology and the economy were designed and how they behaved, from 1995 to
 
 The sources disagree on why the ecology failed. Richard Garriott has said that players killed everything faster than the game could spawn it, so that the simulation never began and nobody noticed it ([Wikipedia, Ultima Online](https://en.wikipedia.org/wiki/Ultima_Online)), and Maher's history says that players hunted the deer and rabbits to extinction within days ([Maher, Part 3](https://www.filfre.net/2024/02/the-rise-of-pomg-part-3-competition-and-conflict/)). Koster, who designed the system, calls such accounts inaccurate: the AI was disabled because of its processor cost, and the ecology collapsed because of the closed loop and hoarding, which are separate causes ([Koster, Did players destroy the UO ecology?](https://www.raphkoster.com/games/snippets/did-players-destroy-the-uo-ecology/)). This page follows Koster on how the system worked. In 2018 he and Garriott still disagreed about whether such an ecology is feasible ([Koster, UO postmortem from GDC2018](https://www.raphkoster.com/2018/03/28/uo-postmortem-from-gdc2018/)).
 
+The demo below runs a toy version of the resource system, with every number its own: a map of chunks whose eggs add up their resources, objects made of resources, creatures that spawn from surplus out of a fixed bank, needs in the order food, shelter, desires, players who harvest and hoard, the bank running dry, and a steady faucet and a drain. It follows Koster's account of why the ecology failed.
+
+<div class="demo" data-demo="uo-resources" data-step="8" data-steps="1-9" markdown>
+
+[Interactive demo: a world made of resources, steps 1 to 9](../../demos/uo-resources.html#step=8&steps=1-9)
+
+</div>
+
 ## Family
 
 Where Ultima Online comes from, and what took its ideas, as far as sources say. The family tree on [Families of games](../families.md) holds the line that a source describes as a change in generation; the table is generated from [lineage.csv](../lineage.csv).

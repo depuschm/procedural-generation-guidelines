@@ -196,6 +196,7 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [A floor from a hand-made flow](demos/gungeon-flows.html) | Turn a hand-made graph of rooms into a floor: cut it into loops and trees, lay each out, then join them |
 | [Rooms in free rectangles](demos/nethack-rooms.html) | Place rooms in a shrinking list of free rectangles, join them by corridors, and see a dead hero's level come back as bones |
 | [Terrain from one noise with many knobs](demos/nms-uber-noise.html) | Turn the knobs of one big noise function, from octaves and sharpness to warping, and see a planet's terrain change |
+| [A world made of resources](demos/uo-resources.html) | Watch creatures spawn from a bank of resources, players hoard until it runs dry, and a faucet bring the world back |
 | [Levels by search: one winner, or the best of every kind](demos/map-elites.html) | Evolve a small level, watch the search settle on one kind, then fill a map of different good levels with MAP-Elites |
 | [New names from old ones](demos/markov-names.html) | Count which letter follows which in a list of place names, then make new names letter by letter |
 | [New board games, judged by playing themselves](demos/board-games.html) | Write a game as a tree of rules, let it play itself many times, score it, and evolve better games, then play the best one |
