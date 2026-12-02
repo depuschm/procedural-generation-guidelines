@@ -44,6 +44,14 @@ Rooms and mazes combines placement with a maze. Nystrom scatters rooms, fills th
 
 Agents can shape terrain too. In Doran and Parberry's generator, coastline agents raise a landmass above the sea, splitting into smaller agents until each works on about 1000 points, and each one favours points near a random attractor and away from a random repulsor and the map's edge. Smoothing agents then wander and average heights, beach agents flatten the shore, mountain and hill agents raise ridges as they walk, and river agents climb from the coast to a mountain and dig their way back down. Each agent has a number of tokens, the actions it may take, and each river agent makes one river. Their 512 × 512 heightmaps took about 20 seconds on a 3.2 GHz Pentium 4 ([Doran and Parberry, 2010](https://ianparberry.com/pubs/terrain.pdf)). The textbook presents their work as more controllable than fractal terrain, and describes city generators in which agents build the road network ([PCG book, chapter 4](https://www.pcgbook.com/chapter04.pdf)).
 
+The first Civilization (1991) builds its land from many short random walks, each up to 64 steps long, stacked like layers of crust until the land covers its share of the map ([darkpanda, Civ1 Map Generation explained](https://forums.civfanatics.com/threads/civ1-map-generation-explained.498630/)):
+
+<div class="demo" data-demo="civ-worlds" data-step="3" data-steps="2-4" markdown>
+
+[Interactive demo: land from random walks, as in Civilization, steps 2 to 4](../demos/civ-worlds.html#step=3&steps=2-4)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
