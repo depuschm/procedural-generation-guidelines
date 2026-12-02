@@ -88,6 +88,11 @@ flowchart LR
     g_watch_dogs_2["Watch Dogs 2<br/>2016"]
     g_watch_dogs_legion["Watch Dogs: Legion<br/>2020"]
   end
+  subgraph f_magic_survival ["Magic Survival's family"]
+    g_magic_survival["Magic Survival<br/>2018"]
+    g_vampire_survivors["Vampire Survivors<br/>2021"]
+    g_brotato["Brotato<br/>2022"]
+  end
   g_rogue -->|based on| g_hack
   g_rogue -->|based on| g_moria
   g_hack -->|fork| g_nethack
@@ -126,11 +131,13 @@ flowchart LR
   g_watch_dogs_2 -->|sequel| g_watch_dogs_legion
   g_left_4_dead -->|spiritual successor| g_back_4_blood
   g_darkest_dungeon -->|sequel| g_darkest_dungeon_2
+  g_magic_survival -->|based on| g_vampire_survivors
+  g_vampire_survivors -->|influence| g_brotato
   g_slay_the_spire -->|influence| g_balatro
   g_path_of_exile -->|sequel| g_path_of_exile_2
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato page
 ```
 
 <!-- /lineage-tree -->
@@ -153,5 +160,6 @@ flowchart LR
 | Middle-earth: Shadow of Mordor's family | 2 | 2014 to 2017 | [Family](shadow-of-mordor/README.md#family) |
 | Darkest Dungeon's family | 2 | 2015 to 2021 | [Family](darkest-dungeon/README.md#family) |
 | Watch Dogs 2's family | 2 | 2016 to 2020 | [Family](watch-dogs-legion/README.md#family) |
+| Magic Survival's family | 3 | 2018 to 2022 | [Family](vampire-survivors/README.md#family) |
 
 <!-- /lineage-families -->

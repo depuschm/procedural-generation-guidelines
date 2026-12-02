@@ -121,6 +121,7 @@ The demo below runs Doran and Parberry's market of agents, with money kept in wh
 | [Path of Exile](../../examples/path-of-exile/README.md) | Has no gold: the items that reroll and upgrade other items are the currency players trade with, and each is consumed when used, so each is its own sink | [Wilson, Rethinking Gold as a Currency](https://www.pathofexile.com/forum/view-thread/55102) |
 | [Brotato](../../examples/brotato/README.md) | Prices every shop offer from its base price and the wave, makes each reroll in a shop cost more than the last, and lets players lock offers and, since 1.1.13, ban items but not weapons, which gave them too much control in testing | [Brotato Wiki, Shop](https://brotato.wiki.spellsandguns.com/Shop), [Evil Empire, New Dawn beta](https://steamcommunity.com/games/1942280/announcements/detail/506216199297695952) |
 | [Balatro](../../examples/balatro/README.md) | Stocks each shop with two cards, two packs and a voucher; a reroll costs $5 and then $1 more each time, starts again in the next shop, and replaces only the cards | [Balatro Wiki, The Shop](https://balatrowiki.org/w/The_Shop#Reroll) |
+| [Vampire Survivors](../../examples/vampire-survivors/README.md) | Refills each minute's wave to its minimum count and otherwise adds one of each enemy kind, stops spawning at 300 enemies and everything at 500 | [Vampire Survivors Wiki, Enemies](https://vampire.survivors.wiki/w/Enemies) |
 
 ## Tutorials and further reading
 

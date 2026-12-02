@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1000 sources.
+1015 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -171,7 +171,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Brian Walker, Procedural level design in Brogue and beyond (Roguelike Celebration, video)](https://www.youtube.com/watch?v=Uo9-IcHhq_w) | [examples/brogue](examples/brogue/README.md) | 2026-11-30 |
 | 7 | [Brogue CE 1.15.1, Architect.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Architect.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 7 | [Brogue: Community Edition source code (GitHub)](https://github.com/tmewett/BrogueCE) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 7 | [Brotato Wiki, Shop (last edited May 2025)](https://brotato.wiki.spellsandguns.com/Shop) | [examples/brotato](examples/brotato/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 7 | [Brotato Wiki, Shop (last edited May 2025)](https://brotato.wiki.spellsandguns.com/Shop) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 7 | [Brotato Wiki, Shop: Rarity of Shop Items and Luck](https://brotato.wiki.spellsandguns.com/Shop#Rarity_of_Shop_Items_and_Luck) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 7 | [Bucklew and Grinblat, End-to-End Procedural Generation in Caves of Qud (GDC 2019, video)](https://www.youtube.com/watch?v=jV-DZqdKlnE) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
@@ -328,6 +328,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Petri Purho, Exploring the Tech and Design of Noita (GDC 2019, video)](https://www.youtube.com/watch?v=prXuyMCgbTc) | [examples/noita](examples/noita/README.md), [general/cellular-automata](general/cellular-automata.md), [general/showcase](general/showcase.md) | 2026-11-29 |
 | 7 | [Pharr, Jakob and Humphreys, Physically Based Rendering 4th edition, 8.5 Stratified Sampler](https://pbr-book.org/4ed/Sampling_and_Reconstruction/Stratified_Sampler) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 7 | [Piette et al., Ludii - The Ludemic General Game System (ECAI 2020)](https://arxiv.org/abs/1905.05013) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 7 | [poncle, Patch 1.0 (Steam, 20 October 2022)](https://steamcommunity.com/games/1794680/announcements/detail/6186282400405707304) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 7 | [Python documentation, random: Notes on reproducibility](https://docs.python.org/3/library/random.html#notes-on-reproducibility) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [PyTorch documentation, Reproducibility](https://docs.pytorch.org/docs/stable/notes/randomness.html) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Quilez, Smooth minimum](https://iquilezles.org/articles/smin/) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
@@ -409,6 +410,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Unity 6.6 Scripting API, Random](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [uo.com, Loot Generation](https://uo.com/wiki/ultima-online-wiki/items/loot-generation/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/items](specific/items/README.md) | 2026-12-01 |
 | 7 | [Valve, AI Content on Steam (Steamworks Development, January 2024)](https://store.steampowered.com/news/group/4145017/view/3862463747997849618) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 7 | [Vampire Survivors Wiki, Enemies (last edited October 2026)](https://vampire.survivors.wiki/w/Enemies) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
+| 7 | [Vampire Survivors Wiki, Level up (last edited October 2026)](https://vampire.survivors.wiki/w/Level_up) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 7 | [Vampire Survivors Wiki, Treasure Chest (last edited June 2026)](https://vampire.survivors.wiki/w/Treasure_Chest) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 7 | [Vanegas, Aliaga, Wonka, Müller, Waddell and Watson, Modelling the Appearance and Behaviour of Urban Spaces (CGF 2010)](https://www.cs.purdue.edu/cgvlab/www/resources/papers/Vanegas-CGF-2010-Modelling_the_Appearance_and_Behaviour_of_Urban_Spaces.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Vanegas, Kelly, Weber, Halatsch, Aliaga and Müller, Procedural Generation of Parcels in Urban Modeling (Eurographics 2012)](https://www.cs.purdue.edu/cgvlab/papers/aliaga/eg2012.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Volz et al., Evolving Mario Levels in the Latent Space of a Deep Convolutional GAN (GECCO 2018)](https://arxiv.org/abs/1805.00728) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
@@ -501,7 +505,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brotato Wiki, Shop: Item and Weapon Chances](https://brotato.wiki.spellsandguns.com/Shop#Item_.26_Weapon_Chances) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [Brotato Wiki, Shop: Reroll Price](https://brotato.wiki.spellsandguns.com/Shop#Reroll_Price) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [Brotato Wiki, Shop: Shop Prices And Inflation](https://brotato.wiki.spellsandguns.com/Shop#Shop_Prices_And_Inflation) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
-| 6 | [Brotato Wiki, Waves (last edited December 2025)](https://brotato.wiki.spellsandguns.com/Waves) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Brotato Wiki, Waves (last edited December 2025)](https://brotato.wiki.spellsandguns.com/Waves) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 6 | [Bruce et al., Genie: Generative Interactive Environments (2024)](https://arxiv.org/abs/2402.15391) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Bruins, Procedural patterns to use with Tilemaps, part 2 (Unity, 2018)](https://unity.com/blog/engine-platform/procedural-patterns-to-use-with-tilemaps-part-2) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
@@ -871,6 +875,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Peters, Free blue noise textures (2016)](https://momentsingraphics.de/BlueNoise.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [PoEDB community wiki, Modifiers](https://poedb.tw/us/Modifiers) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Polygon, Dwarf Fortress will crush your CPU because creating history is hard (2014)](https://www.polygon.com/2014/7/23/5926447/dwarf-fortress-will-crush-your-cpu-because-creating-history-is-hard/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/showcase](general/showcase.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-28 |
+| 6 | [poncle, Patch 0.2.7 (Steam, 10 January 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3140697776604238526) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 6 | [poncle, Patch 0.5.0 (Steam, 12 April 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3220644827975316292) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 6 | [poncle, Patch 1.1.0 (Steam, 24 November 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3497637038419981756) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 6 | [poncle, Patch 1.5.0 (Steam, 12 June 2023)](https://steamcommunity.com/games/1794680/announcements/detail/3680050666252039005) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
+| 6 | [poncle, Version 1.6: New engine & Local co-op (Steam, 17 August 2023)](https://steamcommunity.com/games/1794680/announcements/detail/3678929205875258039) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 6 | [Potassco, clingo](https://potassco.org/clingo/) | [general/constraint-solving](general/constraint-solving.md), [specific/game-design](specific/game-design/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
 | 6 | [Priestman, Rain World](https://www.gamedeveloper.com/design/crafting-the-complex-chaotic-ecosystem-of-i-rain-world-i-) | [examples/rain-world](examples/rain-world/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [PROCJAM](https://www.procjam.com/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
@@ -898,6 +907,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [redblobgames/mapgen2 (GitHub)](https://github.com/redblobgames/mapgen2) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 6 | [redblobgames/mapgen4 (GitHub)](https://github.com/redblobgames/mapgen4) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [RePoE, mods.json](https://github.com/repoe-fork/repoe/blob/master/RePoE/docs/mods.md) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
+| 6 | [Rich Stanton, Vampire Survivors creator 'didn't have a vision' (PC Gamer, 30 March 2022)](https://www.pcgamer.com/vampire-survivors-creator-didnt-have-a-vision-when-he-started-making-the-game-that-allowed-him-to-quit-his-job/) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 6 | [RimWorld Wiki, Cassandra Classic](https://rimworldwiki.com/wiki/Cassandra_Classic) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [RimWorld Wiki, Raid points: Adaption factor](https://rimworldwiki.com/wiki/Raid_points#Adaption_factor) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [RimWorld Wiki, Raid points: Other factors](https://rimworldwiki.com/wiki/Raid_points#Other_factors) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -1011,6 +1021,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Valevski et al., Diffusion Models Are Real-Time Game Engines (GameNGen, 2024)](https://arxiv.org/abs/2408.14837) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Valve, All I want for Christmas is an SDK](https://www.l4d.com/blog/post.php?id=3286) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [Valve, Steam Leaderboards (Steamworks documentation)](https://partner.steamgames.com/doc/features/leaderboards) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
+| 6 | [Vampire Survivors Wiki, Evolution (last edited October 2026)](https://vampire.survivors.wiki/w/Evolution) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 6 | [Vampire Survivors Wiki, Light source (last edited September 2026)](https://vampire.survivors.wiki/w/Light_source) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 6 | [Vampire Survivors Wiki, Luck (last edited December 2026)](https://vampire.survivors.wiki/w/Luck) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 6 | [Vampire Survivors Wiki, Mad Forest (last edited October 2026)](https://vampire.survivors.wiki/w/Mad_Forest) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 6 | [Vampire Survivors Wiki, Stages (last edited November 2026)](https://vampire.survivors.wiki/w/Stages) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [video](https://www.youtube.com/watch?v=s_I07Iq_2XM) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 6 | [Videocult, UPDATE: Rain World 1.5](https://steamcommunity.com/games/312520/announcements/detail/1482112225747905423) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Walker, Lessons from the original Rogue (rec.games.roguelike.development, 2009)](https://groups.google.com/g/rec.games.roguelike.development/c/xEICB75s6iE) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
@@ -1044,7 +1059,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1226 sources.
+1250 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1138,6 +1153,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Brotato Wiki, Materials (last edited November 2025)](https://brotato.wiki.spellsandguns.com/Materials) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Trees (last edited November 2024)](https://brotato.wiki.spellsandguns.com/Trees) | [examples/brotato](examples/brotato/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Upgrades (last edited January 2025)](https://brotato.wiki.spellsandguns.com/Upgrades) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Bryant Francis, Vampire Survivors development sounds like an open source-fueled fever dream (Game Developer, 14 August 2024)](https://www.gamedeveloper.com/design/vampire-survivors-development-sounds-like-an-open-source-fueled-fever-dream) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Caliko (FABRIK in Java, GitHub)](https://github.com/FedUni/caliko) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Camacho, Guimerà and Amaral](https://arxiv.org/abs/cond-mat/0102127) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [Carnevale, Rogue Creator Says We Need A Better Word For Permadeath (Kotaku, 2016)](https://kotaku.com/rogue-creator-says-we-need-a-better-word-for-permadeath-1786822855) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -1561,6 +1577,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PoEDB community wiki, Rarity](https://poedb.tw/us/Rarity) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [PoEDB, Body Armours (strength)](https://poedb.tw/us/Body_Armours_str) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Polygon, It's impossible to visit every planet in No Man's Sky (2014)](https://www.polygon.com/2014/8/19/6045933/its-impossible-to-visit-every-planet-in-no-mans-sky/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 5 | [poncle, Content Patch 1.9.0: Space 54 (Steam, 29 February 2024)](https://steamcommunity.com/games/1794680/announcements/detail/3944657442718143363) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [poncle, DLC & Patch 1.2.0 (Steam, 15 December 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3637250052887867400) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [poncle, Official Vampire Survivors Wiki now live (Steam, 13 March 2025)](https://steamcommunity.com/games/1794680/announcements/detail/529839807839340230) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [poncle, Patch 0.2.4 (Steam, 24 December 2021)](https://steamcommunity.com/games/1794680/announcements/detail/3140696417019271669) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [poncle, Patch 0.3.0 (Steam, 2 March 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3131695559731925287) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [poncle, Patch 0.4.2 (Steam, 5 April 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3215014689196568013) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [poncle, Patch 1.3.0 (Steam, 9 February 2023)](https://steamcommunity.com/games/1794680/announcements/detail/5662747178708901035) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [poncle, Road to v1.0: Day 1 (Steam, 7 October 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3301726014493165674) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [poncle, v1.6.0 patch notes (Steam, 17 August 2023)](https://steamcommunity.com/games/1794680/announcements/detail/3678929839479077755) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Priority Interrupt, Delver v1.05 - Maintenance Update (itch.io, 18 September 2020)](https://priorityinterrupt.itch.io/delver/devlog/179761/delver-v105-maintenance-update) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Priority Interrupt, Update #10 - Something odd is happening... (Steam, 20 June 2015)](https://steamcommunity.com/games/249630/announcements/detail/224400198425354332) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Priority Interrupt, Update #11 - Sewer revamp! (Steam, 20 September 2015)](https://steamcommunity.com/games/249630/announcements/detail/100559632788149769) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
@@ -1732,6 +1757,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Valve, Publications](https://www.valvesoftware.com/en/publications) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [Valve, The Extended Mutation System](https://www.l4d.com/blog/post.php?id=9915) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [Valve, WEEK 9](https://www.l4d.com/blog/post.php?id=3962) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
+| 5 | [Vampire Survivors Wiki, Banish (last edited December 2026)](https://vampire.survivors.wiki/w/Banish) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [Vampire Survivors Wiki, Dairy Plant (last edited June 2026)](https://vampire.survivors.wiki/w/Dairy_Plant) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [Vampire Survivors Wiki, Green Acres (last edited August 2026)](https://vampire.survivors.wiki/w/Green_Acres) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [Vampire Survivors Wiki, Random Events (last edited November 2026)](https://vampire.survivors.wiki/w/Random_Events) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [Vampire Survivors Wiki, Version history (last edited August 2026)](https://vampire.survivors.wiki/w/Version_history) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Vhati, FTL Profile Editor, SavedGameParser.java](https://github.com/Vhati/ftl-profile-editor/blob/master/src/main/java/net/blerf/ftl/parser/SavedGameParser.java) | [examples/ftl](examples/ftl/README.md), [general/randomness](general/randomness.md) | 2026-11-30 |
 | 5 | [Vhati, Slipstream Mod Manager, notes for mod developers (readme_modders.txt)](https://github.com/Vhati/Slipstream-Mod-Manager/blob/master/skel_common/readme_modders.txt) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [Watabou, Medieval Fantasy City Generator (itch.io)](https://watabou.itch.io/medieval-fantasy-city-generator) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
@@ -1756,7 +1786,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Balatro](https://en.wikipedia.org/wiki/Balatro) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Borderlands (video game)](https://en.wikipedia.org/wiki/Borderlands_%28video_game%29) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
-| 5 | [Wikipedia, Brotato](https://en.wikipedia.org/wiki/Brotato) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Brotato](https://en.wikipedia.org/wiki/Brotato) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Caves of Qud](https://en.wikipedia.org/wiki/Caves_of_Qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Cogmind](https://en.wikipedia.org/wiki/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
@@ -1801,6 +1831,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, The Binding of Isaac: Rebirth](https://en.wikipedia.org/wiki/The_Binding_of_Isaac:_Rebirth) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Ultima Online](https://en.wikipedia.org/wiki/Ultima_Online) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Unexplored](https://en.wikipedia.org/wiki/Unexplored) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Vampire Survivors](https://en.wikipedia.org/wiki/Vampire_Survivors) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Watch Dogs: Legion](https://en.wikipedia.org/wiki/Watch_Dogs:_Legion) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Wildermyth](https://en.wikipedia.org/wiki/Wildermyth) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Wildermyth Wiki, Legacy](https://wildermyth.com/wiki/Legacy) | [examples/wildermyth](examples/wildermyth/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
@@ -1835,7 +1866,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ZzFX, ZzFX.js source](https://github.com/KilledByAPixel/ZzFX/blob/master/ZzFX.js) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 4 | [80 Level, Building Warhammer Vermintide with Stingray (2015)](https://80.lv/articles/warhammer-vermintide-stingray-interview) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [80 Level, Tiny Glade developers interview (2024)](https://80.lv/articles/exclusive-tiny-glade-developers-discuss-bevy-proceduralism-publishers-cozy-games) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
-| 4 | [Alice O'Connor, Brotato scratches that Vampire Survivors itch (Rock Paper Shotgun, 15 November 2022)](https://www.rockpapershotgun.com/brotato-scratches-that-vampire-survivors-itch-faster-and-bloodier) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 4 | [Alice O'Connor, Brotato scratches that Vampire Survivors itch (Rock Paper Shotgun, 15 November 2022)](https://www.rockpapershotgun.com/brotato-scratches-that-vampire-survivors-itch-faster-and-bloodier) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Amidst (Minecraft seed map)](https://github.com/toolbox4minecraft/amidst) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 4 | [amitp/mapgen (GitHub)](https://github.com/amitp/mapgen) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 4 | [Angband 3.5.0, lib/edit/room_template.txt (GitHub)](https://github.com/angband/angband/blob/v3.5.0/lib/edit/room_template.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -1996,6 +2027,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hero](https://wildermyth.com/wiki/Hero) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Hook](https://wildermyth.com/wiki/Hook) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Horscht, Noita Wang Tiler](https://thehorscht.github.io/NoitaWangTiler/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
+| 4 | [How Vampire Survivors became a hit when creator poncle was ready to give up (Barclays Games and Creative, 10 August 2022)](https://games.creative.barclays/resource-hub/games/industry-insights/how-vampire-survivors-became-a-hit-when-creator-poncle-was-ready-to-give-up/) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [hugomg, FTL Cheatsheet](https://hugomg.github.io/ftl-cheatsheet/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [hugomg, FTL Cheatsheet, generator.py](https://github.com/hugomg/ftl-cheatsheet/blob/master/generator.py) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [Ian Boudreau, Streamers helped balance Slay the Spire (PCGamesN, 2019)](https://www.pcgamesn.com/slay-the-spire/slay-the-spire-balance) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -2109,6 +2141,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PoE2DB, Greater Exalted Orb](https://poe2db.tw/us/Greater_Exalted_Orb) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [PoE2DB, Perfect Exalted Orb](https://poe2db.tw/us/Perfect_Exalted_Orb) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [PoEDB community wiki, Maps](https://poedb.tw/us/Maps) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
+| 4 | [poncle, Patch 0.2.6b (Steam, 7 January 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3140697776596440305) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 4 | [poncle, What a horrible night to have a Patch 0.2.13 (Steam, 19 February 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3131694291128838803) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Priestman, Waypoint](https://www.vice.com/en/article/rain-world-is-like-stalker-but-a-platformer-and-youre-a-rodent/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 4 | [Priority Interrupt, Bugfix update 1.01 (Steam, 7 February 2018)](https://steamcommunity.com/games/249630/announcements/detail/1671268934745056250) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Priority Interrupt, Bugfix update 1.02 (Steam, 18 February 2018)](https://steamcommunity.com/games/249630/announcements/detail/3373630322310039763) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
@@ -2193,8 +2227,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Valve, July 29th Update](https://www.l4d.com/blog/post.php?id=5957) | [examples/left-4-dead](examples/left-4-dead/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-01 |
 | 4 | [Valve, Left 4 Dead 2 Beta is out of Beta!](https://www.l4d.com/blog/post.php?id=10993) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [Valve, Mutations](https://www.l4d.com/blog/post.php?id=3740) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
+| 4 | [Vampire Survivors Wiki, Gallo Tower (last edited October 2026)](https://vampire.survivors.wiki/w/Gallo_Tower) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 4 | [Vampire Survivors Wiki, Inlaid Library (last edited October 2026)](https://vampire.survivors.wiki/w/Inlaid_Library) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 4 | [Vampire Survivors Wiki, Updates](https://vampire.survivors.wiki/w/Updates) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [VGC, 2025](https://www.videogameschronicle.com/news/popular-nemesis-system-wasnt-coming-together-cancelled-wonder-woman-game/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [Vice, 2017](https://www.vice.com/en/article/why-it-took-subset-games-so-long-to-make-a-game-after-ftl/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [Wes Fenlon, So, so many Vampire Survivors clones came out this year (PC Gamer, 29 December 2022)](https://www.pcgamer.com/so-so-many-vampire-survivors-clones-came-out-this-year/) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Wes Fenlon, Unexplored weaves personal roguelike stories with clever random generation (PC Gamer, 2017)](https://www.pcgamer.com/unexplored-weaves-personal-roguelike-stories-with-clever-random-generation/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Wiki, Permadeath](https://watchdogs.fandom.com/wiki/Permadeath) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Wiki, Recruitment](https://watchdogs.fandom.com/wiki/Recruitment) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
@@ -2206,7 +2244,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Brogue](https://en.wikipedia.org/wiki/Brogue_%28video_game%29) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Chucklefish](https://en.wikipedia.org/wiki/Chucklefish) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Deep Rock Galactic: Rogue Core](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Rogue_Core) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
-| 4 | [Wikipedia, Deep Rock Galactic: Survivor](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Survivor) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
+| 4 | [Wikipedia, Deep Rock Galactic: Survivor](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Survivor) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Development of Spore](https://en.wikipedia.org/wiki/Development_of_Spore) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Elite Dangerous](https://en.wikipedia.org/wiki/Elite_Dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, FreeCell](https://en.wikipedia.org/wiki/FreeCell) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -2230,6 +2268,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Spore Creature Creator](https://en.wikipedia.org/wiki/Spore_Creature_Creator) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Tiny Tina's Wonderlands](https://en.wikipedia.org/wiki/Tiny_Tina%27s_Wonderlands) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Townscaper](https://en.wikipedia.org/wiki/Townscaper) | [examples/townscaper](examples/townscaper/README.md), [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Vampire Survivors–like](https://en.wikipedia.org/wiki/Vampire_Survivors%E2%80%93like) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Wired, Spore Universe Tops 100 Million Creations (2009)](https://www.wired.com/2009/05/spore-universe-tops-100-million-creations/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Wollay, A Little Development Update (2026)](https://wollay.com/blog/a-little-development-update/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Wollay, Cube World Landscape Screenshots (2012; copy of a deleted blog post on devtrackers.gg)](https://devtrackers.gg/cube-world/p/94587a85-cube-world-landscape-screenshots) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
