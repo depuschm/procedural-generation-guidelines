@@ -130,6 +130,7 @@ Constraints can also say only where things may go. A 0 A.D. map script makes eac
 | Infinite city (Marian Kleineberg, PROCJAM 2018) | Generates an infinite city with WFC in chunks around the player, and backtracks when a slot has no module left, because a restart would change what the player has already seen (Developer) | [Kleineberg, Infinite city with WFC](https://marian42.de/article/wfc/) |
 | [Watch Dogs: Legion](../examples/watch-dogs-legion/README.md) | Fills in a person's 19 demographic fields, each of which limits the others: the allowed values are stored as bits, and a flood fill spreads each choice to the other fields, starting from the field that matters most | [4Gamer, Census talk, 2021](https://www.4gamer.net/games/464/G046433/20210726074/) |
 | [Cataclysm: Dark Days Ahead](../examples/cataclysm-dda/README.md) | Grows mutable special locations, such as anthills, from overmap tiles whose typed joins must match, in phases that end by closing every open join | [OVERMAP.md](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/OVERMAP.md) |
+| [Tales of Maj'Eyal](../examples/tales-of-maj-eyal/README.md) | The orc Prides fill an area inside a hand-made frame with overlapping Wave Function Collapse, then add walls, doors and levers in a later pass | [ToME 1.7.6 source](https://te4.org/dl/t-engine/t-engine4-src-1.7.6-nomusic.tar.bz2) |
 
 ## Tutorials and further reading
 

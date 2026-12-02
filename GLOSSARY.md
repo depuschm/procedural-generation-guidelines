@@ -9,6 +9,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | 4X | Explore, expand, exploit, exterminate: strategy games in which players build an empire, such as Civilization | [Freeciv](examples/freeciv/README.md), [Mindustry](examples/mindustry/README.md) |
 | ADR | Architecture decision record: a short document that records one significant decision with its context and consequences | [Decisions](docs/decisions/README.md) |
 | AES | Audio Engineering Society: the professional society of audio engineers, which holds conferences and publishes standards | [Sound and music](specific/sound-and-music/README.md) |
+| AI | Artificial intelligence; in games, the code that decides what characters and opponents do | [Tales of Maj'Eyal](examples/tales-of-maj-eyal/README.md) |
 | AIIDE | Artificial Intelligence and Interactive Digital Entertainment: the yearly AAAI conference on AI in games, where much PCG research appears | [Search-based and evolutionary](general/search-based.md) |
 | ANL | Accidental Noise Library: Joshua Tippetts' library of noise and function modules that can be chained into graphs | [Density functions](general/density-functions.md) |
 | ASP | Answer set programming: a way of solving problems by declaring rules and constraints and letting a solver find every answer that satisfies them | [Constraint solving](general/constraint-solving.md) |
@@ -57,6 +58,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | MDN | MDN Web Docs: Mozilla's documentation of web technologies | [Randomness and seeds](general/randomness.md) |
 | MiB | Mebibyte: 1,048,576 bytes | [0 A.D.](examples/0-ad/README.md) |
 | MIDI | Musical Instrument Digital Interface: the standard way of sending notes and controls between instruments and programs | [.kkrieger](examples/kkrieger/README.md) |
+| MIT | The MIT License: a short, permissive open-source licence, named after the Massachusetts Institute of Technology | [Tales of Maj'Eyal](examples/tales-of-maj-eyal/README.md) |
 | MMORPG | Massively multiplayer online role-playing game: a role-playing game that many players play together in one persistent online world | [Examples](examples/README.md) |
 | MMX | Intel's set of processor instructions from 1997 that work on several small integers at once | [.kkrieger](examples/kkrieger/README.md) |
 | MP | Multiplayer, as in 0 A.D.'s filter of maps "Best for MP" | [0 A.D.](examples/0-ad/README.md) |
@@ -74,6 +76,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | PCGRL | Procedural content generation via reinforcement learning: training a generator by rewarding it for the levels it edits | [Machine learning](general/machine-learning.md) |
 | PD | Proportional-derivative: a controller that pushes a joint towards a target angle in proportion to the error, and slows it in proportion to its speed | [Procedural animation](specific/animation/README.md) |
 | PRNG | Pseudo-random number generator: an algorithm that produces a repeatable sequence of random-looking numbers from a seed | [Randomness and seeds](general/randomness.md) |
+| RC | Release candidate: a version that may become the final release if no serious bugs are found | [Tales of Maj'Eyal](examples/tales-of-maj-eyal/README.md) |
 | RMS | Random map script: the plain-text language in which Age of Empires II's random maps are written | [Age of Empires](examples/age-of-empires/README.md) |
 | RNG | Random number generator | [Randomness and seeds](general/randomness.md) |
 | RPG | Role-playing game: a game in which the player develops a character or party, often through levels, skills and equipment | [Examples](examples/README.md) |
@@ -88,6 +91,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | STAR | State of the Art Report: the survey format of the Eurographics conference | [Textures and sprites](specific/textures/README.md) |
 | STL | The C++ standard library; Microsoft's implementation is called the MSVC STL | [Randomness and seeds](general/randomness.md) |
 | TGP | TerraGenesis Perlin: OpenTTD's map generator since 2006, which builds the heightmap from several octaves of value noise | [OpenTTD](examples/openttd/README.md) |
+| ToME | Tales of Maj'Eyal (ToME4); also the older Tales of Middle Earth (ToME 1 and 2), a variant of Angband by the same author | [Tales of Maj'Eyal](examples/tales-of-maj-eyal/README.md) |
 | TPU | Tensor processing unit: a processor that Google designed for machine learning | [Machine learning](general/machine-learning.md) |
 | TTD | Transport Tycoon Deluxe: Chris Sawyer's game of 1995, which OpenTTD began by reverse engineering | [OpenTTD](examples/openttd/README.md) |
 | UIST | User Interface Software and Technology: the ACM's yearly conference on user interfaces | [Characters and NPCs](specific/characters/README.md) |

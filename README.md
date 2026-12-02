@@ -111,6 +111,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Cataclysm: Dark Days Ahead](examples/cataclysm-dda/README.md) | A world made overmap by overmap as the player explores, with cities, rivers, roads and JSON map pieces, from open-source code |
 |  | [HyperRogue](examples/hyperrogue/README.md) | A hyperbolic world generated in rings around the player, lands that spread and walls placed in unseen ground, from open-source code |
 |  | [Shattered Pixel Dungeon](examples/shattered-pixel-dungeon/README.md) | Floors built room first: rooms that state how they connect, laid out in loops by interchangeable builders, from open-source code |
+|  | [Tales of Maj'Eyal](examples/tales-of-maj-eyal/README.md) | Zone files that pick one of 17 map generators per level, with egos and random bosses scaled to the zone, from open-source code |
 | Action roguelikes and roguelites | [The Binding of Isaac](examples/the-binding-of-isaac/README.md) | Floors grown room by room on a small grid, with hand-made rooms placed afterwards |
 |  | [Spelunky](examples/spelunky/README.md) | A solution path through a 4×4 grid of rooms, hand-made templates with random chunks, and daily seeds |
 |  | [Noita](examples/noita/README.md) | Biomes filled with herringbone Wang tiles, then every pixel simulated as falling sand |

@@ -19,10 +19,13 @@ flowchart LR
     g_nethack["NetHack<br/>1987"]
     g_umoria["Umoria<br/>1987"]
     g_angband["Angband<br/>1990"]
+    g_zangband["Zangband<br/>1994"]
     g_linley_crawl["Linley's Dungeon Crawl<br/>1997"]
+    g_tome_middle_earth["ToME (Tales of Middle Earth)<br/>1998"]
     g_dungeonmaker["DungeonMaker<br/>2002"]
     g_dcss["Dungeon Crawl Stone Soup<br/>2006"]
     g_brogue["Brogue<br/>2009"]
+    g_tales_of_maj_eyal["Tales of Maj'Eyal (ToME4)<br/>2010"]
     g_angband_3_3["Angband 3.3<br/>2011"]
     g_cogmind["Cogmind<br/>2015"]
     g_angband_4_2["Angband 4.2<br/>2020"]
@@ -150,11 +153,13 @@ flowchart LR
   g_moria -->|port| g_umoria
   g_umoria -->|variant| g_angband
   g_elite -->|sequel| g_frontier_elite_2
+  g_angband -->|variant| g_zangband
   g_frontier_elite_2 -->|sequel| g_frontier_first_encounters
   g_civilization -->|sequel| g_civilization_ii
   g_angband -->|influence| g_diablo
   g_civilization -->|clone| g_freeciv
   g_nethack -->|influence| g_linley_crawl
+  g_zangband -->|variant| g_tome_middle_earth
   g_diablo -->|sequel| g_diablo_2
   g_civilization_ii -->|sequel| g_civilization_iii
   g_age_of_empires_ii -->|variant| g_star_wars_galactic_battlegrounds
@@ -170,6 +175,7 @@ flowchart LR
   g_civilization_iv -->|sequel| g_civilization_v
   g_minecraft -->|influence| g_luanti
   g_ufo_enemy_unknown -->|rewrite| g_openxcom
+  g_tome_middle_earth -->|rewrite| g_tales_of_maj_eyal
   g_angband -->|version| g_angband_3_3
   g_borderlands -->|sequel| g_borderlands_2
   g_spelunky -->|influence| g_ftl
@@ -212,7 +218,7 @@ flowchart LR
   g_borderlands_3 -->|sequel| g_borderlands_4
   g_civilization_vi -->|sequel| g_civilization_vii
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv,g_tales_of_maj_eyal page
 ```
 
 <!-- /lineage-tree -->
@@ -223,7 +229,7 @@ flowchart LR
 
 | Family | Games | Years | Table |
 | --- | --- | --- | --- |
-| Rogue's family | 14 | 1980 to 2020 | [Rogue's descendants](rogue/README.md#rogues-descendants) |
+| Rogue's family | 17 | 1980 to 2020 | [Rogue's descendants](rogue/README.md#rogues-descendants) |
 | Elite's family | 5 | 1984 to 2014 | [Elite's family](elite/README.md#elites-family) |
 | Civilization's family | 9 | 1991 to 2025 | [Family](civilization/README.md#family) |
 | UFO: Enemy Unknown (X-COM: UFO Defense)'s family | 5 | 1994 to 2016 | [Family](openxcom/README.md#family) |

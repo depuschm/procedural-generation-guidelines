@@ -18,6 +18,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Cataclysm: Dark Days Ahead](cataclysm-dda/README.md) (roguelike, survival horror): an open-source world without edges, made overmap by overmap as the player explores, with cities grown from crossroads, Bézier rivers, roads by path search, special locations in sectors, and local maps from weighted JSON pieces with palettes and nested chunks.
 - [HyperRogue](hyperrogue/README.md) (roguelike): an open-source roguelike on the hyperbolic plane, whose world is generated in rings around the player as a tree of cells, with lands that spread from cell to cell, Great Walls placed only in unseen ground, and danger tied to the treasure collected.
 - [Shattered Pixel Dungeon](shattered-pixel-dungeon/README.md) (roguelike): an open-source fork of Pixel Dungeon whose floors are built "room first": each floor chooses its rooms, each room states how it may connect, an interchangeable builder lays them out in loops, and each room paints itself; with run-wide queues for rooms and items, and seeds that players can type.
+- [Tales of Maj'Eyal](tales-of-maj-eyal/README.md) (roguelike): an open-source roguelike on the T-Engine 4 whose zone files choose a map, monster, object and trap generator for each level, from 17 map generators that include rooms joined in a ring, noise caves, mazes and Wave Function Collapse, with level ranges, egos and random bosses scaled to the zone.
 
 ### Action roguelikes and roguelites
 

@@ -135,6 +135,7 @@ NAV_ICONS = {
     "age-of-empires": "lucide/flag",
     "hyperrogue": "lucide/infinity",
     "shattered-pixel-dungeon": "lucide/flask-conical",
+    "tales-of-maj-eyal": "lucide/book-open",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",
