@@ -51,6 +51,14 @@ These steps describe the `werkkzeug3_kkrieger` folder at the `original` tag, in 
 
 So, in .kkrieger, people made everything: the textures, the models, the level, the placement, the animation rules and the music. The generator's job is to turn a very compact description of their work back into content, quickly and the same way every time. Chance is a tool inside the artists' recipes, never a source of variety between runs. The [texture demo](../../demos/textures.html) shows noise that tiles because every stage is periodic, and the [walking demo](../../demos/procedural-walk.html) shows feet that step when they lag too far behind the body.
 
+The demo below follows the texture and mesh operators of the released tool with recipes, parameters and noise tables of its own: noise and cells with each operator's own seed, distortion, blending, colour, a normal map and a light, results computed once and freed after their last reader, a mesh grown from a ring by extrusion and subdivision, and the size of the recipe in bytes against what it makes.
+
+<div class="demo" data-demo="kkrieger-operators" data-step="8" data-steps="1-12" markdown>
+
+[Interactive demo: content from a recipe of operators, steps 1 to 12](../../demos/kkrieger-operators.html#step=8&steps=1-12)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

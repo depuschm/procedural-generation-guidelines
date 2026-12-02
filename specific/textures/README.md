@@ -45,6 +45,14 @@ Textures that cover large areas must tile, and then they must hide that they rep
 
 </div>
 
+In the demoscene a texture is stored as its recipe. .kkrieger's tool builds each texture from a graph of operators, such as noise, cells, distortion, blending and colour, each with its own seed set by the artist, and keeps only the recipe, a few dozen bytes, in the game ([fr_public](https://github.com/farbrausch/fr_public)).
+
+<div class="demo" data-demo="kkrieger-operators" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: content from a recipe of operators, steps 1 to 8](../../demos/kkrieger-operators.html#step=5&steps=1-8)
+
+</div>
+
 Pixel sprites are small enough to generate cell by cell. Dave Bollinger's method, as ported to JavaScript, starts from a hand-made mask that marks each cell as always empty, always outline, or a random choice, fills the random cells, mirrors the result and draws an outline around the body ([zfedoran, pixel-sprite-generator](https://github.com/zfedoran/pixel-sprite-generator)). Sprator instead runs a cellular automaton on 4 × 8 cells of noise, then mirrors and outlines it ([Sprator](https://github.com/yurkth/sprator)).
 
 ## Techniques
