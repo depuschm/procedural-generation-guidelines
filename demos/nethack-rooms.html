@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rooms in free rectangles: how NetHack lays out an ordinary level, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #roomsLabel, .ckey #joinsLabel, .ckey #depthLabel { min-width: 250px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Rooms in free rectangles: how NetHack lays out an ordinary level, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Most levels of NetHack (the NetHack DevTeam, since 1987) are rooms joined by corridors on a map of 80 × 21 squares, made the first time the hero arrives.
+    The generator never backs up and never checks its result. It keeps a list of free rectangles, puts each room into one of them and splits the list around it,
+    sorts the rooms from left to right, joins them with corridors, and then adds the stairs, at most one special room and random contents.
+    This page follows the source code of NetHack 5.0.0, above all <a href="https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mklev.c">mklev.c</a>
+    and <a href="https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/rect.c">rect.c</a>, and uses the code's numbers.
+    Click through the steps, change the seed and the dungeon level. The squares and letters are this page's own, not the game's symbols.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="An ordinary level"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this level</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="depthLabel"><span class="lx">Dungeon level (1 to 20: it sets the lighting, the secret doors, the special room, the contents and the bones)</span><span class="ls">Dungeon level</span> <output id="depthOut"></output>
+      <input type="range" id="depth" min="1" max="20" step="1">
+    </label>
+    <label id="roomsLabel"><span class="lx">Which room to look at, in the order they were placed (steps 2 and 3)</span><span class="ls">Room</span> <output id="roomsOut"></output>
+      <input type="range" id="rooms" min="1" max="12" step="1">
+    </label>
+    <label id="joinsLabel"><span class="lx">Joins of this pass tried so far (steps 6 to 8; 0 shows them all)</span><span class="ls">Joins tried</span> <output id="joinsOut"></output>
+      <input type="range" id="joins" min="0" max="12" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the area checked for rock, the pieces thrown away, the order of placing, the groups of connected rooms, the rolls)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why a list of rectangles?</strong> To place a room, a generator must know where there is still space. Testing random places against the map works while the map is empty and
+    wastes more and more tries as it fills. The list answers the question directly: every entry is a place where a room is known to fit, so a level fills up evenly with few tries,
+    and the generator knows when to stop, because the list is empty. The price is that nothing is ever undone: a corridor that can't get through is left as it is.
+    The repository's <a href="../specific/dungeons/#layout">dungeon guidelines</a> have the rules on layout and on checking that a level can be finished.
+  </div>
+
+  <h2 data-full-only>Same dungeon level, twelve seeds</h2>
+  <p class="lede" data-full-only>The same dungeon level with twelve different seeds. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mklev.c" target="_blank" rel="noopener">NetHack 5.0.0, mklev.c</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="nethack-rooms.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: the source code of NetHack 5.0.0 (the NetHack DevTeam, 2026, developer source), released under the NetHack General Public License.
+      <a href="https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/rect.c">rect.c</a> keeps the list of free rectangles: its first entry, the whole map, the room for 56 entries, and the split that keeps the
+      pieces above, below, left and right of a room when they are big enough.
+      <a href="https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/sp_lev.c">sp_lev.c</a> places a room in a random rectangle (the sizes, the margins of 4 squares across and 3 down, the check for solid rock, the 100 tries)
+      and digs a corridor between two points.
+      <a href="https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mklev.c">mklev.c</a> runs the level: rooms until one fails, the vault spot, the sort, the stairs, the four passes of joins with their groups,
+      the niches, the vault, the order and chances of the special rooms, and the chances of each room's contents;
+      <a href="https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mkroom.c">mkroom.c</a> picks the room that becomes special, and
+      <a href="https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mkmap.c">mkmap.c</a> has the roll for a lit room.
+      <a href="https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/bones.c">bones.c</a> has the chances for saving and loading a bones level, and the curse on 4 belongings in 5.
+      <a href="https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/dat/themerms.lua">themerms.lua</a> is the script that makes each room in the Dungeons of Doom.
+      The repository's page <a href="../examples/nethack/">NetHack</a> describes the whole game's generation, the special levels, the Mines and the mazes, with its sources and the evidence for each step.
+      Nothing is copied from the game: the code here is a new implementation written from reading those files, and the map is drawn with plain squares and this page's own letters.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>a seed here will not give the game's level.</strong> The game draws its random numbers from ISAAC64, seeded by the operating system, and shows no seed; this page uses a small generator of its own, seeded from the seed text.
+      It also draws a number in a few places where the code skips the roll on shallow levels, and uses a second sequence from the special room on, so that the same seed gives the same rooms and corridors on every dungeon level.
+      <strong>The order of two steps is swapped.</strong> The code places the stairs right after the sort, before the corridors; this page computes them in that order and shows them after the corridors, as the repository's page tells it.
+      <strong>Every room is the plain room.</strong> In the Dungeons of Doom about 1 room in 28 is a themed room of another shape, sometimes with a themed filling; they are left out.
+      The rule that comes with the script is kept: a try whose surroundings aren't solid rock is given up, where levels without the script would shrink the room, and room making forgives eleven failures while there are fewer than six rooms.
+      <strong>Left out:</strong> branch stairs and portals (except the stairs up on level 1, which the code places as a branch), subrooms, door traps and the mimics that replace them, the kinds of shop and what each special room really holds
+      (here a special room gets a monster or an object on every square, and a temple an altar and a priest), the kinds of monster, trap and object, writing on the floor, the vault's guard and the portal that a vault can hold,
+      the mineral veins added to the rock afterwards, and the flips, which the code applies to special levels only. The code can put a monster, gold and objects on the same square; this page keeps one thing per square.
+      The Oracle is on level 5 to 9 and Medusa on 21 to 24; this page takes levels 1 to 4 as above the Oracle, and stops at level 20.
+      <strong>The bones step is a toy model.</strong> The chances are the code's, but the death, the belongings and the later games are invented to show them; in the game a bones file is also refused on levels with a branch,
+      on a dungeon's last level and on most special levels, and one item in eight goes to a nearby monster.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact level.
+      See also the sibling demos, <a href="rogue-levels.html">Rogue's nine rooms</a>, <a href="brogue-levels.html">Brogue's rooms, loops and lakes</a>
+      and <a href="diablo-cathedral.html">A cathedral level from a seed</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const thousands = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+// This page's generator (sfc32). The game uses ISAAC64; only the way numbers are asked for follows the code:
+// below(n) is a whole number from 0 to n - 1, the code's rn2(n).
+function makeRng(text) {
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1, n = 0;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    n++;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  n = 0;
+  return { below: v => (v <= 1 ? (next(), 0) : next() % v), draws: () => n };
+}
+
+// ---------------------------------------------------------------------------
+// The level generator, written from NetHack 5.0.0's rect.c, sp_lev.c, mklev.c and mkroom.c.
+// The numbers are the code's; the comments name the function each part follows.
+// ---------------------------------------------------------------------------
+const COLNO = 80, ROWNO = 21, CELLS = COLNO * ROWNO;   // the map; column 0 is never used
+const XLIM = 4, YLIM = 3;                               // the margin kept around a room, across and down
+const MAXROOMS = 40;                                    // the code's limit; room making stops at 39
+const MAXRECTS = Math.floor(COLNO * ROWNO / 30);        // room in the list of free rectangles: 56
+const STONE = 0, HWALL = 1, VWALL = 2, CORNER = 3, ROOM = 4, CORR = 5, SCORR = 6, DOOR = 7, SDOOR = 8, UP = 9, DOWN = 10, POOL = 11, BARS = 12;
+const P_ROOM = 0, P_STAIRS = 1, P_JOIN = 2, P_NICHE = 3, P_VAULT = 4, P_SPECIAL = 5, P_FILL = 6;   // which part of the generator changed a square
+const MEDUSA = 21;                                      // Medusa's level is 21 to 24; shops stop above it
+// The special rooms in the code's order: name, "below level", "1 chance in". The shop has rules of its own.
+const KINDS = [["Shop", 1, 0], ["Throne room", 4, 6], ["Leprechaun hall", 5, 8], ["Zoo", 6, 7], ["Temple", 8, 5], ["Beehive", 9, 5],
+  ["Graveyard", 11, 6], ["Ant hole", 12, 8], ["Barracks", 14, 4], ["Swamp", 15, 6], ["Cockatrice nest", 16, 8]];
+const copyRect = r => ({ lx: r.lx, ly: r.ly, hx: r.hx, hy: r.hy });
+const sameRect = (a, b) => a.lx === b.lx && a.ly === b.ly && a.hx === b.hx && a.hy === b.hy;
+const rectKey = r => r.lx + "," + r.ly + "," + r.hx + "," + r.hy;
+const isWallT = t => t === HWALL || t === VWALL || t === CORNER;
+const obstructed = t => t <= CORNER || t === SCORR || t === SDOOR;      // rock, walls and secret squares
+
+const levelCache = new Map();
+function genLevel(seed, depth) {
+  const key = seed + "\n" + depth;
+  if (levelCache.has(key)) return levelCache.get(key);
+  const t0 = performance.now();
+  const R = makeRng(seed + "|layout"), R2 = makeRng(seed + "|contents|" + depth);
+  let cur = R;
+  const rn2 = n => cur.below(n), rnd = n => 1 + rn2(n), rn1 = (x, y) => rn2(x) + y;
+  const typ = new Uint8Array(CELLS), dark = new Uint8Array(CELLS), log = [], objs = [], doorway = new Set();
+  const used = new Set();                               // squares that already hold something
+  let ph = P_ROOM, pk = 0;
+  const at = (x, y) => typ[y * COLNO + x];
+  const set = (x, y, t) => { typ[y * COLNO + x] = t; log.push({ i: y * COLNO + x, t, p: ph, k: pk }); };
+  const put = (x, y, g, more) => { used.add(y * COLNO + x); objs.push(Object.assign({ x, y, g, p: ph, k: pk }, more)); };
+  const isok = (x, y) => x >= 1 && x <= COLNO - 1 && y >= 0 && y <= ROWNO - 1;
+
+  // ---- rect.c: the list of free rectangles ----
+  const rects = [{ lx: 0, ly: 0, hx: COLNO - 1, hy: ROWNO - 1 }];
+  const removeRect = r => { const i = rects.findIndex(q => sameRect(q, r)); if (i >= 0) { rects[i] = rects[rects.length - 1]; rects.pop(); } };
+  const addRect = r => {
+    if (rects.length >= MAXRECTS) return;
+    if (rects.some(q => r.lx >= q.lx && r.ly >= q.ly && r.hx <= q.hx && r.hy <= q.hy)) return;   // already inside another one
+    rects.push(copyRect(r));
+  };
+  const intersect = (a, b) => {
+    if (b.lx > a.hx || b.ly > a.hy || b.hx < a.lx || b.hy < a.ly) return null;
+    const r = { lx: Math.max(a.lx, b.lx), ly: Math.max(a.ly, b.ly), hx: Math.min(a.hx, b.hx), hy: Math.min(a.hy, b.hy) };
+    return r.lx > r.hx || r.ly > r.hy ? null : r;
+  };
+  function splitRects(r1, r2) {                         // cut r2 out of r1, and out of every other rectangle it touches
+    const old = copyRect(r1);
+    removeRect(r1);
+    for (let i = rects.length - 1; i >= 0; i--) {
+      if (i >= rects.length) continue;
+      const r = intersect(rects[i], r2);
+      if (r) splitRects(rects[i], r);
+    }
+    if (r2.ly - old.ly - 1 > (old.hy < ROWNO - 1 ? 2 * YLIM : YLIM + 1) + 4) addRect({ lx: old.lx, ly: old.ly, hx: old.hx, hy: r2.ly - 2 });
+    if (r2.lx - old.lx - 1 > (old.hx < COLNO - 1 ? 2 * XLIM : XLIM + 1) + 4) addRect({ lx: old.lx, ly: old.ly, hx: r2.lx - 2, hy: old.hy });
+    if (old.hy - r2.hy - 1 > (old.ly > 0 ? 2 * YLIM : YLIM + 1) + 4) addRect({ lx: old.lx, ly: r2.hy + 2, hx: old.hx, hy: old.hy });
+    if (old.hx - r2.hx - 1 > (old.lx > 0 ? 2 * XLIM : XLIM + 1) + 4) addRect({ lx: r2.hx + 2, ly: old.ly, hx: old.hx, hy: old.hy });
+  }
+
+  // ---- sp_lev.c, check_room: is the area around the room solid rock? ----
+  // themed: the room comes from the themed-room script (every ordinary room in the Dungeons of Doom); it is never shrunk.
+  function checkRoom(o, isVault, themed) {
+    let hix = o.lowx + o.ddx, hiy = o.lowy + o.ddy;
+    const s = { lowx: o.lowx, ddx: o.ddx, lowy: o.lowy, ddy: o.ddy };
+    const xlim = XLIM + (isVault ? 1 : 0), ylim = YLIM + (isVault ? 1 : 0);
+    if (o.lowx < 3) o.lowx = 3;
+    if (o.lowy < 2) o.lowy = 2;
+    if (hix > COLNO - 3) hix = COLNO - 3;
+    if (hiy > ROWNO - 3) hiy = ROWNO - 3;
+    for (;;) {
+      if (hix <= o.lowx || hiy <= o.lowy) return false;
+      let again = false;
+      scan: for (let x = o.lowx - xlim; x <= hix + xlim; x++) {
+        if (x <= 0 || x >= COLNO) continue;
+        const y0 = Math.max(o.lowy - ylim, 0), y1 = Math.min(hiy + ylim, ROWNO - 1);
+        for (let y = y0; y <= y1; y++) {
+          if (at(x, y) !== STONE) {
+            if (!rn2(3)) return false;
+            if (themed) return false;
+            if (x < o.lowx) o.lowx = x + xlim + 1; else hix = x - xlim - 1;
+            if (y < o.lowy) o.lowy = y + ylim + 1; else hiy = y - ylim - 1;
+            again = true;
+            break scan;
+          }
+        }
+      }
+      if (!again) break;
+    }
+    o.ddx = hix - o.lowx; o.ddy = hiy - o.lowy;
+    if (themed && s.lowx !== o.lowx && s.ddx !== o.ddx && s.lowy !== o.lowy && s.ddy !== o.ddy) return false;
+    return true;
+  }
+
+  // ---- mklev.c, add_room: walls around a floor ----
+  const rooms = [], smeq = [];
+  function addRoom(lx, ly, hx, hy, lit, rtype) {
+    const room = { lx, ly, hx, hy, lit, rtype, doorct: 0, doors: [], up: false, down: false, placed: rooms.length, at: pk };
+    for (let x = lx - 1; x <= hx + 1; x++) { set(x, ly - 1, HWALL); set(x, hy + 1, HWALL); }
+    for (let y = ly; y <= hy; y++) { set(lx - 1, y, VWALL); set(hx + 1, y, VWALL); }
+    for (let x = lx; x <= hx; x++) for (let y = ly; y <= hy; y++) { set(x, y, ROOM); if (!lit) dark[y * COLNO + x] = 1; }
+    set(lx - 1, ly - 1, CORNER); set(hx + 1, ly - 1, CORNER); set(lx - 1, hy + 1, CORNER); set(hx + 1, hy + 1, CORNER);
+    rooms.push(room);
+    return room;
+  }
+
+  // ---- sp_lev.c, create_room: a room of random size at a random place in a random free rectangle ----
+  const placing = [];
+  let totalTries = 0;
+  function createRoom(isVault) {
+    const xlim = XLIM + (isVault ? 1 : 0), ylim = YLIM + (isVault ? 1 : 0);
+    const a = rnd(1 + depth) < 11, b = rn2(77) > 0, lit = a && b;      // mkmap.c, litstate_rnd (this page always draws both numbers)
+    const before = rects.map(copyRect), nroom = rooms.length;
+    let trycnt = 0, r1 = null, r2 = null, want = null, got = null, tries = 0;
+    do {
+      tries++;
+      if (!rects.length) return null;
+      r1 = rects[rn2(rects.length)];
+      const { lx, ly, hx, hy } = r1;
+      let dx, dy;
+      if (isVault) dx = dy = 1;
+      else {
+        dx = 2 + rn2(hx - lx > 28 ? 12 : 8);
+        dy = 2 + rn2(4);
+        if (dx * dy > 50) dy = Math.floor(50 / dx);
+      }
+      const xborder = lx > 0 && hx < COLNO - 1 ? 2 * xlim : xlim + 1, yborder = ly > 0 && hy < ROWNO - 1 ? 2 * ylim : ylim + 1;
+      if (hx - lx < dx + 3 + xborder || hy - ly < dy + 3 + yborder) { r1 = null; continue; }
+      let xabs = lx + (lx > 0 ? xlim : 3) + rn2(hx - (lx > 0 ? lx : 3) - dx - xborder + 1);
+      let yabs = ly + (ly > 0 ? ylim : 2) + rn2(hy - (ly > 0 ? ly : 2) - dy - yborder + 1);
+      if (ly === 0 && hy >= ROWNO - 1 && (!nroom || !rn2(nroom)) && yabs + dy > Math.floor(ROWNO / 2)) {
+        yabs = rn1(3, 2);
+        if (nroom < 4 && dy > 1) dy--;
+      }
+      const o = { lowx: xabs, ddx: dx, lowy: yabs, ddy: dy };
+      want = { lx: xabs, ly: yabs, hx: xabs + dx, hy: yabs + dy };
+      if (!checkRoom(o, isVault, !isVault)) { r1 = null; continue; }
+      got = { lx: o.lowx, ly: o.lowy, hx: o.lowx + o.ddx, hy: o.lowy + o.ddy };
+      r2 = { lx: got.lx - 1, ly: got.ly - 1, hx: got.hx + 1, hy: got.hy + 1 };      // the room with its walls
+    } while (++trycnt <= 100 && !r1);
+    totalTries += tries;
+    if (!r1) { placing.push({ kind: "fail", tries, vault: isVault, nroom }); return null; }
+    const rect = copyRect(r1);
+    splitRects(r1, r2);
+    const rec = { kind: isVault ? "vault" : "room", tries, rect, want, room: got, r2, before, after: rects.map(copyRect), index: placing.length, nroom, lit };
+    placing.push(rec);
+    if (!isVault) { smeq[rooms.length] = rooms.length; pk = rec.index; addRoom(got.lx, got.ly, got.hx, got.hy, lit, "ordinary"); }
+    return rec;
+  }
+
+  // ---- mklev.c, makerooms ----
+  let vaultSpot = null, triedVault = false, fails = 0, stop = "limit";
+  while (rooms.length < MAXROOMS - 1) {
+    if (!rects.length) { stop = "norects"; break; }
+    const coin = rooms.length >= Math.floor(MAXROOMS / 6) && rn2(2);
+    if (coin && !triedVault) {
+      triedVault = true;
+      const rec = createRoom(true);
+      if (rec) vaultSpot = { x: rec.room.lx, y: rec.room.ly };
+    } else if (!createRoom(false)) {
+      // the rule of the themed-room script: give up after a few failures, or at once when there are six rooms
+      if (fails++ > 10 || rooms.length >= Math.floor(MAXROOMS / 6)) { stop = "failed"; break; }
+    }
+  }
+  const finalRects = rects.map(copyRect);
+
+  // ---- mklev.c, sort_rooms: from left to right ----
+  rooms.sort((p, q) => p.lx - q.lx);
+  const nOrdinary = rooms.length;
+  const drawsRooms = R.draws();
+
+  // ---- mklev.c, generate_stairs (in the code this comes before the corridors) ----
+  ph = P_STAIRS; pk = 0;
+  const somexy = r => ({ x: rn1(r.hx - r.lx + 1, r.lx), y: rn1(r.hy - r.ly + 1, r.ly) });
+  function spot(r) {                                    // mkroom.c, somexyspace: a free floor square of the room
+    let n = 0;
+    do { const c = somexy(r); if (at(c.x, c.y) === ROOM && !used.has(c.y * COLNO + c.x)) return c; } while (n++ < 100);
+    return null;
+  }
+  function stairsRoom() {
+    for (let phase = 2; phase > -1; phase--) {
+      const good = rooms.filter(r => r.rtype === "ordinary" && ((!r.up && !r.down) || phase < 1));
+      if (good.length) return { room: good[rn2(good.length)], phase, count: good.length };
+    }
+    return { room: rooms[rn2(rooms.length)], phase: -1, count: rooms.length };
+  }
+  function makeStairs(up) {
+    const pick = stairsRoom(), c = spot(pick.room) || somexy(pick.room);
+    set(c.x, c.y, up ? UP : DOWN);
+    used.add(c.y * COLNO + c.x);
+    if (up) pick.room.up = true; else pick.room.down = true;
+    return { x: c.x, y: c.y, room: pick.room, phase: pick.phase, count: pick.count };
+  }
+  const stairs = { down: makeStairs(false), up: depth !== 1 ? makeStairs(true) : null, branch: false };
+
+  // ---- mklev.c: doors ----
+  const bydoor = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isok(x + dx, y + dy) && (at(x + dx, y + dy) === DOOR || at(x + dx, y + dy) === SDOOR));
+  const okdoor = (x, y) => (at(x, y) === HWALL || at(x, y) === VWALL)
+    && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isok(x + dx, y + dy) && !obstructed(at(x + dx, y + dy))) && !bydoor(x, y);
+  const maybeSecret = chance => { const r = rn2(Math.max(2, chance)); return depth > 2 && !r; };       // maybe_sdoor (always draws)
+  function makeDoor(x, y, room, type) {                 // dosdoor
+    if (!isWallT(at(x, y))) type = DOOR;                // a door that is already there stays a door
+    set(x, y, type);
+    if (type === DOOR) {
+      if (!rn2(3)) { if (!rn2(5)) { /* open */ } else rn2(6); doorway.delete(y * COLNO + x); }      // open, locked or closed
+      else doorway.add(y * COLNO + x);                  // an empty doorway
+    } else rn2(5);
+    room.doorct++; room.doors.push({ x, y });
+  }
+  const dodoor = (x, y, room) => makeDoor(x, y, room, maybeSecret(8) ? SDOOR : DOOR);
+  const DIRS = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] };
+  function finddpos(dir, r) {                           // a place for a door in one wall of a room
+    let x1, x2, y1, y2;
+    if (dir === "N") { x1 = r.lx; x2 = r.hx; y1 = y2 = r.ly - 1; }
+    else if (dir === "S") { x1 = r.lx; x2 = r.hx; y1 = y2 = r.hy + 1; }
+    else if (dir === "W") { x1 = x2 = r.lx - 1; y1 = r.ly; y2 = r.hy; }
+    else { x1 = x2 = r.hx + 1; y1 = r.ly; y2 = r.hy; }
+    const [ix, iy] = DIRS[dir].map(v => -v);            // the direction into the room
+    const good = (x, y) => {
+      if (!isok(x, y)) return false;
+      const t = at(x, y);
+      if (!(t === HWALL || t === VWALL || t === DOOR || t === SDOOR)) return false;
+      if (bydoor(x, y)) return false;
+      const tx = x + ix, ty = y + iy;
+      return isok(tx, ty) && !obstructed(at(tx, ty)) && tx >= r.lx && tx <= r.hx && ty >= r.ly && ty <= r.hy;
+    };
+    let tryct = 0;
+    do {
+      const x = x2 - x1 ? rn1(x2 - x1 + 1, x1) : x1, y = y2 - y1 ? rn1(y2 - y1 + 1, y1) : y1;
+      if (good(x, y)) return { ok: true, x, y };
+    } while (++tryct < 20);
+    for (let x = x1; x <= x2; x++) for (let y = y1; y <= y2; y++) if (good(x, y)) return { ok: true, x, y };
+    return { ok: false, x: x1, y: y1 };
+  }
+
+  // ---- sp_lev.c, dig_corridor ----
+  function dig(org, dest, nxcor) {
+    let dx = 0, dy = 0, xx = org.x, yy = org.y, cct = 0, n = 0;
+    const tx = dest.x, ty = dest.y;
+    const fail = why => ({ ok: false, why, n });
+    if (xx <= 0 || yy <= 0 || tx <= 0 || ty <= 0 || xx > COLNO - 1 || tx > COLNO - 1 || yy > ROWNO - 1 || ty > ROWNO - 1) return fail("off the map");
+    if (tx > xx) dx = 1; else if (ty > yy) dy = 1; else if (tx < xx) dx = -1; else dy = -1;
+    xx -= dx; yy -= dy;
+    const open = t => t === STONE || t === CORR || t === SCORR;
+    while (xx !== tx || yy !== ty) {
+      if (cct++ > 500) return fail("too long");
+      if (nxcor && !rn2(35)) return fail("stopped");
+      xx += dx; yy += dy;
+      if (xx >= COLNO - 1 || xx <= 0 || yy <= 0 || yy >= ROWNO - 1) return fail("edge of the map");
+      const t = at(xx, yy);
+      if (t === STONE) {
+        n++;
+        if (maybeSecret(100)) set(xx, yy, SCORR);
+        else { set(xx, yy, CORR); if (nxcor && !rn2(50)) put(xx, yy, "O"); }       // a boulder
+      } else if (t !== CORR && t !== SCORR) return fail("blocked");
+      let dix = Math.abs(xx - tx), diy = Math.abs(yy - ty);
+      if (dix > diy && diy && !rn2(dix - diy + 1)) dix = 0;
+      else if (diy > dix && dix && !rn2(diy - dix + 1)) diy = 0;
+      if (dy && dix > diy) {                            // change direction?
+        const ddx = xx > tx ? -1 : 1;
+        if (open(at(xx + ddx, yy))) { dx = ddx; dy = 0; continue; }
+      } else if (dx && diy > dix) {
+        const ddy = yy > ty ? -1 : 1;
+        if (open(at(xx, yy + ddy))) { dy = ddy; dx = 0; continue; }
+      }
+      if (open(at(xx + dx, yy + dy))) continue;         // straight on
+      if (dx) { dx = 0; dy = ty < yy ? -1 : 1; } else { dy = 0; dx = tx < xx ? -1 : 1; }
+      if (open(at(xx + dx, yy + dy))) continue;
+      dy = -dy; dx = -dx;
+    }
+    return { ok: true, why: "", n };
+  }
+
+  // ---- mklev.c, join and makecorridors ----
+  const joins = [];
+  function join(a, b, nxcor, pass) {
+    const J = { a, b, pass, nx: nxcor, ok: false, why: "", n: 0, k: joins.length, from: null, to: null, smeq: null };
+    joins.push(J);
+    ph = P_JOIN; pk = J.k;
+    const done = why => { J.why = why; J.smeq = smeq.slice(); };
+    const croom = rooms[a], troom = rooms[b];
+    let dx = 0, dy = 0, cc, tt;
+    if (troom.lx > croom.hx) { dx = 1; cc = finddpos("E", croom); if (!cc.ok) return done("no place for a door"); tt = finddpos("W", troom); }
+    else if (troom.hy < croom.ly) { dy = -1; cc = finddpos("N", croom); if (!cc.ok) return done("no place for a door"); tt = finddpos("S", troom); }
+    else if (troom.hx < croom.lx) { dx = -1; cc = finddpos("W", croom); if (!cc.ok) return done("no place for a door"); tt = finddpos("E", troom); }
+    else { dy = 1; cc = finddpos("S", croom); if (!cc.ok) return done("no place for a door"); tt = finddpos("N", troom); }
+    if (!tt.ok) return done("no place for a door");
+    J.from = { x: cc.x, y: cc.y }; J.to = { x: tt.x, y: tt.y };
+    if (nxcor && at(cc.x + dx, cc.y + dy) !== STONE) return done("its start is taken");
+    const res = dig({ x: cc.x + dx, y: cc.y + dy }, { x: tt.x - dx, y: tt.y - dy }, nxcor);
+    J.n = res.n;
+    if (res.n > 0 && (okdoor(cc.x, cc.y) || !nxcor)) dodoor(cc.x, cc.y, croom);
+    if (!res.ok) return done(res.why);
+    if (okdoor(tt.x, tt.y) || !nxcor) dodoor(tt.x, tt.y, troom);
+    if (smeq[a] < smeq[b]) smeq[b] = smeq[a]; else smeq[a] = smeq[b];
+    J.ok = true;
+    done("");
+  }
+  const nroom = rooms.length;
+  let early = false;
+  for (let a = 0; a < nroom - 1; a++) { join(a, a + 1, false, 1); if (!rn2(50)) { early = a < nroom - 2; break; } }
+  for (let a = 0; a < nroom - 2; a++) if (smeq[a] !== smeq[a + 2]) join(a, a + 2, false, 2);
+  for (let a = 0, any = true; any && a < nroom; a++) {
+    any = false;
+    for (let b = 0; b < nroom; b++) if (smeq[a] !== smeq[b]) { join(a, b, false, 3); any = true; }
+  }
+  if (nroom > 2) for (let i = rn2(nroom) + 4; i; i--) {
+    const a = rn2(nroom);
+    let b = rn2(nroom - 2);
+    if (b >= a) b += 2;
+    join(a, b, true, 4);
+  }
+  const groupsEnd = smeq.slice();
+
+  // ---- mklev.c, make_niches and makeniche ----
+  ph = P_NICHE; pk = 0;
+  const niches = [];
+  function makeNiche(trap) {
+    let vct = 8;
+    while (vct--) {
+      const room = rooms[rn2(rooms.length)];
+      if (room.rtype !== "ordinary") continue;
+      if (room.doorct === 1 && rn2(5)) continue;
+      const below = !!rn2(2), dy = below ? 1 : -1, dd = finddpos(below ? "S" : "N", room);
+      if (!dd.ok) continue;
+      const xx = dd.x, yy = dd.y;
+      if (!(isok(xx, yy + dy) && at(xx, yy + dy) === STONE && isok(xx, yy - dy) && at(xx, yy - dy) === ROOM)) continue;
+      const hidden = !rn2(4);                           // this page always draws; the code skips the roll for a trap
+      const N = { x: xx, y: yy + dy, door: { x: xx, y: yy }, room, kind: "" };
+      if (trap || hidden) {
+        set(xx, yy + dy, SCORR);
+        if (trap) put(xx, yy + dy, "T", { trap });
+        makeDoor(xx, yy, room, SDOOR);
+        N.kind = trap || "empty, behind a secret door";
+      } else {
+        set(xx, yy + dy, CORR);
+        if (rn2(7)) { const sec = !!rn2(5); makeDoor(xx, yy, room, sec ? SDOOR : DOOR); N.kind = sec ? "behind a secret door" : "behind a door"; }
+        else {
+          if (!rn2(5) && isWallT(at(xx, yy))) { set(xx, yy, BARS); rn2(3); N.kind = "sealed, behind iron bars, with a scroll"; }
+          else N.kind = "sealed, with a scroll";
+          put(xx, yy + dy, "o");
+          rn2(3);
+        }
+      }
+      niches.push(N);
+      return N;
+    }
+    return null;
+  }
+  {
+    let ct = rnd((rooms.length >> 1) + 1), ltptr = depth > 15, vamp = depth > 5 && depth < 25;
+    while (ct--) {
+      const r1 = rn2(6), r2 = rn2(6);                   // this page always draws both
+      if (ltptr && !r1) { ltptr = false; makeNiche("a level teleporter"); }
+      else if (vamp && !r2) { vamp = false; makeNiche("a trap door"); }
+      else makeNiche("");
+    }
+  }
+
+  // ---- mklev.c, makelevel: the vault ----
+  ph = P_VAULT;
+  let vault = null, vaultWhy = vaultSpot ? "" : triedVault ? "no place was found for it" : "no spot was set aside";
+  if (vaultSpot) {
+    const fill = o => {
+      const room = addRoom(o.lowx, o.lowy, o.lowx + o.ddx, o.lowy + o.ddy, true, "vault");
+      for (let x = room.lx; x <= room.hx; x++) for (let y = room.ly; y <= room.hy; y++) put(x, y, "g");
+      vault = { room, tele: null };
+      if (!rn2(3)) vault.tele = makeNiche("a teleport trap into the vault");
+    };
+    const o = { lowx: vaultSpot.x, ddx: 1, lowy: vaultSpot.y, ddy: 1 };
+    if (checkRoom(o, true, false)) fill(o);
+    else if (rects.length) {
+      const rec = createRoom(true);
+      vaultWhy = "a corridor came too close to the spot";
+      if (rec) { const o2 = { lowx: rec.room.lx, ddx: 1, lowy: rec.room.ly, ddy: 1 }; if (checkRoom(o2, true, false)) { vault = null; fill(o2); vault.moved = true; } }
+    } else vaultWhy = "a corridor came too close to the spot";
+  }
+  const drawsLayout = R.draws();
+
+  // ---- mklev.c, makelevel: at most one special room ----  (from here on: the second sequence of numbers)
+  cur = R2; ph = P_SPECIAL;
+  const threshold = (depth === 1 ? 4 : 3) + (vault ? 1 : 0);
+  const special = { rolls: [], kind: -1, rooms: [], why: "", threshold };
+  const hasStairs = r => r.up || r.down;
+  function pickRoom(strict) {                           // mkroom.c, pick_room
+    let i = rn2(rooms.length);
+    for (let n = rooms.length; n--; i = (i + 1) % rooms.length) {
+      const r = rooms[i];
+      if (r.rtype !== "ordinary") continue;
+      if (!strict) { if (r.up || (r.down && rn2(3))) continue; } else if (hasStairs(r)) continue;
+      if (r.doorct === 1 || !rn2(5)) return r;
+    }
+    return null;
+  }
+  const lightUp = r => { for (let x = r.lx; x <= r.hx; x++) for (let y = r.ly; y <= r.hy; y++) dark[y * COLNO + x] = 0; r.lit = true; };
+  const doorSide = (r, x, y) => { const d = r.doors[r.doors.length - 1]; return !!d && ((x === r.lx && d.x === x - 1) || (x === r.hx && d.x === x + 1) || (y === r.ly && d.y === y - 1) || (y === r.hy && d.y === y + 1)); };
+  for (let i = 0; i < KINDS.length; i++) {
+    const [name, below, n] = KINDS[i], row = { name, deep: depth > below, roll: -1, ok: false, note: "" };
+    special.rolls.push(row);
+    if (i === 0) {
+      if (depth > 1 && depth < MEDUSA && rooms.length >= threshold) { row.roll = rn2(depth); row.ok = row.roll < 3; }
+      else row.note = depth <= 1 ? "" : "too few rooms";
+    } else if (row.deep) { row.roll = rn2(n); row.ok = row.roll === 0; }
+    if (row.ok) { special.kind = i; break; }
+  }
+  if (special.kind === 0) {                             // mkroom.c, mkshop: the first room with exactly one door and no stairs
+    const r = rooms.find(q => q.rtype === "ordinary" && !hasStairs(q) && q.doorct === 1 && (q.hx - q.lx > 0 || q.hy - q.ly > 0));
+    if (r) {
+      r.rtype = "Shop"; lightUp(r); special.rooms.push(r);
+      const d = r.doors[0], kx = clamp(d.x, r.lx, r.hx), ky = clamp(d.y, r.ly, r.hy);
+      put(kx, ky, "M");
+      for (let x = r.lx; x <= r.hx; x++) for (let y = r.ly; y <= r.hy; y++) if (!(x === kx && y === ky) && !doorSide(r, x, y) && at(x, y) === ROOM) put(x, y, "o");
+    } else special.why = "no room has exactly one door and no stairs";
+  } else if (special.kind === 9) {                      // mkroom.c, mkswamp: up to five rooms
+    for (let i = 0; i < 5; i++) {
+      const r = rooms[rn2(rooms.length)];
+      if (r.rtype !== "ordinary" || hasStairs(r)) continue;
+      r.rtype = "Swamp"; special.rooms.push(r);
+      let eels = 0;
+      for (let x = r.lx; x <= r.hx; x++) for (let y = r.ly; y <= r.hy; y++) {
+        let nearDoor = false;
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const t = at(x + dx, y + dy); if (t === DOOR || t === SDOOR) nearDoor = true; }
+        if (at(x, y) !== ROOM || nearDoor) continue;
+        if ((x + y) % 2) { set(x, y, POOL); used.add(y * COLNO + x); if (!eels || !rn2(4)) { put(x, y, "M"); eels++; } }
+        else if (!rn2(4)) put(x, y, "M");
+      }
+    }
+    if (!special.rooms.length) special.why = "none of five random rooms was free";
+  } else if (special.kind > 0) {
+    const r = pickRoom(special.kind === 4);
+    if (r) {
+      r.rtype = KINDS[special.kind][0]; special.rooms.push(r);
+      if (special.kind === 4) {                         // a temple: an altar in the middle, and its priest
+        const ax = r.lx + ((r.hx - r.lx) >> 1), ay = r.ly + ((r.hy - r.ly) >> 1);
+        if (at(ax, ay) === ROOM) put(ax, ay, "A");
+        if (at(ax + 1, ay) === ROOM && ax + 1 <= r.hx) put(ax + 1, ay, "M");
+      } else for (let x = r.lx; x <= r.hx; x++) for (let y = r.ly; y <= r.hy; y++) if (at(x, y) === ROOM && !doorSide(r, x, y)) put(x, y, "M");
+    } else special.why = "no free room with one door turned up";
+  }
+  // On level 1 the stairs up lead out of the dungeon, and the code places them as a branch, after the special room.
+  if (depth === 1) { ph = P_STAIRS; stairs.up = makeStairs(true); stairs.branch = true; }
+
+  // ---- mklev.c, fill_ordinary_room ----
+  ph = P_FILL;
+  const TALLY = ["M", "T", "g", "F", "K", "A", "R", "S", "B", "o", "C"], tally = {};
+  for (const g of TALLY) tally[g] = { rooms: 0, n: 0 };
+  const fillable = rooms.filter(r => r.rtype === "ordinary");
+  let bonus = fillable.length ? rn2(fillable.length) : -1;
+  const trapOdds = Math.max(2, 8 - Math.floor(depth / 6)), graveOdds = Math.max(2, 80 - depth * 2), boxOdds = Math.max(1, Math.floor(nOrdinary * 5 / 2));
+  for (const r of fillable) {
+    const got = new Set();
+    const drop = g => { const c = spot(r); if (c) { put(c.x, c.y, g, { room: r }); tally[g].n++; got.add(g); } };
+    const furniture = g => {                            // not next to a door
+      for (let n = 0; n < 200; n++) { const c = spot(r); if (!c) return; if (!bydoor(c.x, c.y)) { put(c.x, c.y, g, { room: r }); tally[g].n++; got.add(g); return; } }
+    };
+    if (!rn2(3)) drop("M");
+    for (let n = 0; !rn2(trapOdds) && ++n < 1000;) drop("T");
+    if (!rn2(3)) drop("g");
+    if (!rn2(10)) furniture("F");
+    if (!rn2(60)) furniture("K");
+    if (!rn2(60)) furniture("A");
+    if (!rn2(graveOdds)) furniture("R");
+    if (!rn2(20)) drop("S");
+    let chest = false;
+    if (bonus-- === 0 && depth < 5 && rn2(3)) { drop("C"); chest = true; }
+    if (!chest && !rn2(boxOdds)) drop("B");
+    if (!rn2(3)) { drop("o"); for (let n = 0; !rn2(5) && ++n <= 100;) drop("o"); }
+    for (const g of got) tally[g].rooms++;
+  }
+
+  // ---- bones.c: a toy model of a death on this level and of the games that come after ----
+  const B = makeRng(seed + "|bones|" + depth);
+  const pool = fillable.length ? fillable : rooms, droom = pool[B.below(pool.length)];
+  let dspot = null;
+  for (let n = 0; n < 200 && !dspot; n++) { const x = droom.lx + B.below(droom.hx - droom.lx + 1), y = droom.ly + B.below(droom.hy - droom.ly + 1); if (typ[y * COLNO + x] === ROOM && !used.has(y * COLNO + x)) dspot = { x, y }; }
+  if (!dspot) dspot = { x: droom.lx, y: droom.ly };
+  const items = 5 + B.below(8);
+  let cursed = 0;
+  for (let i = 0; i < items; i++) if (B.below(5)) cursed++;
+  const odds = 1 + (depth >> 2), saveRoll = B.below(odds), saved = saveRoll !== 0;
+  const games = [];
+  let file = saved;
+  for (let g = 2; g <= 7; g++) {
+    if (file) { const roll = B.below(3); if (roll === 0) { games.push({ g, roll, loaded: true }); file = false; } else games.push({ g, roll, loaded: false, waiting: true }); }
+    else games.push({ g, roll: -1, loaded: false, waiting: false });
+  }
+  const bones = { spot: dspot, room: droom, items, cursed, odds, saveRoll, saved, games, left: file };
+
+  rooms.forEach((r, i) => { r.no = i; });
+  const roomAt = new Int8Array(CELLS).fill(-1);
+  rooms.forEach((r, i) => { for (let x = r.lx; x <= r.hx; x++) for (let y = r.ly; y <= r.hy; y++) roomAt[y * COLNO + x] = i; });
+  const L = { seed, depth, rooms, nOrdinary, placing, stop, fails, totalTries, finalRects, vaultSpot, triedVault, vault, vaultWhy, stairs, joins, early, groupsEnd, niches,
+    special, tally, odds: { trapOdds, graveOdds, boxOdds }, fillable: fillable.length, bones, log, objs, dark, doorway, roomAt, typ,
+    draws: drawsLayout + R2.draws(), drawsRooms, ms: performance.now() - t0 };
+  if (levelCache.size > 60) levelCache.clear();
+  levelCache.set(key, L);
+  return L;
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Free rectangle", "One free rectangle: the whole map",
+    "An ordinary level starts as a map of 80 × 21 squares of solid rock. Before any room exists, the generator starts a list of free rectangles: the parts of the map where a room may still go. At first the list has one entry, the whole map."],
+  ["A room", "A room goes into a random free rectangle",
+    "For each room, the generator picks one rectangle of the list at random and rolls a size: a floor 3 to 14 squares wide in a rectangle more than 28 wide and 3 to 10 otherwise, 3 to 6 squares high, and lower when it would cover more than 50 squares. It picks a random place inside the rectangle that keeps a margin to its edges, and checks that everything around the room is still solid rock. If the rectangle is too small or something is in the way, it tries again with a new rectangle and a new size, up to 100 times."],
+  ["Split", "The rectangles are split around the room",
+    "The room and its walls are cut out of every free rectangle they overlap. Of each one, up to four pieces remain: everything above the room, below it, left of it and right of it, with one square of rock left between. A piece joins the list only if it is big enough for another room and isn't already inside a rectangle of the list. The pieces overlap each other, and that is fine, because every new room is cut out of all of them."],
+  ["All rooms", "Rooms, until one doesn't fit",
+    "Rooms are added in the same way until one finds no place in its 100 tries, the list is empty, or the level has 39 rooms. While there are fewer than six rooms, eleven such failures are forgiven. Once there are six rooms, a coin is flipped before each further room: the first time it comes up, the generator sets a spot of 2 × 2 squares aside for a vault instead of making a room."],
+  ["Sort", "The rooms are sorted from left to right",
+    "The finished rooms are sorted by their left edge. The order matters for the corridors, which first join each room to the next one in the list: after the sort, the next room is a neighbour to the right, so those corridors are short and rarely cross."],
+  ["Neighbours", "Each room is joined to the next",
+    "Going down the sorted list, the generator joins room 1 to room 2, room 2 to room 3, and so on. For each join it picks a place for a door on the two facing walls and digs from one to the other: the corridor heads for its target, switches between horizontal and vertical at random, and steps around what is in its way. After each join there is 1 chance in 50 that this pass ends early. The generator notes which rooms are now connected, as groups."],
+  ["Further apart", "Then rooms further apart, if they aren't connected yet",
+    "A second pass joins each room to the one after next, but only if the two are in different groups. A third pass joins any two rooms that are still in different groups. On most levels the first pass has already connected every room, and these two dig nothing."],
+  ["Extras, failures", "Extra corridors, and joins that fail stay failed",
+    "Last, the generator tries 4 or more extra corridors between random pairs of rooms. Each has 1 chance in 35 of stopping at every square, and gives up at once if its first square isn't rock, so they add loops and dead ends. Nothing checks the finished level: a join that runs into something it can't step around is left as it is, and a room can stay cut off."],
+  ["Stairs", "Stairs down and up, in two different rooms",
+    "The stairs down go on a random square of a random ordinary room, and the stairs up into another one. When no room fits, the rules are relaxed one at a time: first a themed room is allowed, then the room that already has the other stairs. In the code this happens right after the sort, before the corridors are dug."],
+  ["Niches, vault", "Hidden niches and a vault",
+    "Next come niches: closets of one square cut into the rock above or below a room, most of them behind a secret door, some sealed with no door at all. One may hold a trap door (on levels 6 to 24) or a level teleporter (below level 15). If a spot was set aside for a vault and is still solid rock, it becomes a closed room of 2 × 2 squares full of gold, joined to nothing; one time in three, a niche gets a teleport trap that leads into it."],
+  ["Special room", "At most one special room, chosen by depth",
+    "The kinds of special room are tried in a fixed order, each only below its own level and with its own chance, and the first whose roll succeeds is made. A shop comes first: from level 2 on, with 3 chances in the level number, if the level has enough rooms. The roll only picks the kind. A shop then needs a room with exactly one door and no stairs, and when there is none, the level gets no special room at all."],
+  ["Contents", "Every ordinary room rolls for its contents",
+    "Each ordinary room rolls on its own: a monster one time in three, gold one time in three, traps for as long as a roll keeps succeeding, a fountain one time in ten, a sink or an altar one time in sixty each, sometimes a grave, a statue or a box, and objects one time in three. On levels above the Oracle, one random room may also get a chest of supplies."],
+  ["Bones", "Bones: a level left by a dead hero",
+    "When a hero dies, the level may be saved as a bones file: never above level 4, 1 time in 2 on levels 4 to 7, 2 times in 3 on levels 8 to 11, and so on. The file holds the level as it was, with the hero's ghost and belongings, most of them cursed. When a later game first arrives at the same place in the dungeon and finds the file, it loads it 1 time in 3 instead of making a new level, and then deletes it. The death and the later games shown here are a toy model."],
+];
+const S = { FREE: 0, ROOM: 1, SPLIT: 2, ALL: 3, SORT: 4, NEXT: 5, FAR: 6, EXTRA: 7, STAIRS: 8, NICHE: 9, SPECIAL: 10, FILL: 11, BONES: 12 };
+const DEFAULTS = { seed: "pebble-97", step: 12, depth: 7, rooms: 1, joins: 0, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+const roomRecs = L => L.placing.filter(p => p.kind === "room");
+const roomRec = (L, P) => { const list = roomRecs(L); return list[clamp(P.rooms, 1, list.length) - 1]; };
+const isJoinStep = s => s === S.NEXT || s === S.FAR || s === S.EXTRA;
+const stepJoins = (L, s) => L.joins.filter(j => (s === S.NEXT ? j.pass === 1 : s === S.FAR ? j.pass === 2 || j.pass === 3 : j.pass === 4));
+// Which joins a corridor step shows: all the passes before it, and the first k of its own.
+function joinsShown(L, P) {
+  const s = P.step, list = stepJoins(L, s), base = L.joins.filter(j => (s === S.NEXT ? false : s === S.FAR ? j.pass === 1 : j.pass < 4)).length;
+  const k = P.joins > 0 ? Math.min(P.joins, list.length) : list.length;
+  return { list, base, k, last: base + k - 1, latest: P.joins > 0 && k > 0 ? list[k - 1] : null };
+}
+const groupsAfter = (L, last) => (last >= 0 ? L.joins[last].smeq : L.rooms.slice(0, L.nOrdinary).map((r, i) => i));
+const groupCount = g => new Set(g).size;
+function viewFor(L, P) {
+  const s = P.step;
+  let f;
+  if (s === S.FREE) f = () => false;
+  else if (s === S.ROOM || s === S.SPLIT) { const at = roomRec(L, P).index; f = (p, k) => p === P_ROOM && k <= at; }
+  else if (s === S.ALL || s === S.SORT) f = p => p === P_ROOM;
+  else if (isJoinStep(s)) { const last = joinsShown(L, P).last; f = (p, k) => p === P_ROOM || (p === P_JOIN && k <= last); }
+  else if (s === S.STAIRS) f = p => p <= P_JOIN;
+  else if (s === S.NICHE) f = p => p <= P_VAULT;
+  else if (s === S.SPECIAL) f = p => p <= P_SPECIAL;
+  else f = () => true;
+  const typ = new Uint8Array(CELLS);
+  for (const e of L.log) if (f(e.p, e.k)) typ[e.i] = e.t;
+  return { typ, objs: L.objs.filter(o => f(o.p, o.k)) };
+}
+const finalView = L => ({ typ: L.typ, objs: L.objs });
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", line: "#e0dbce", soft: "#ece8dc",
+    rock: "#57555e", floor: "#efe8d6", dim: "#b5ad9a", wall: "#1d1e24", corr: "#c9a96a", newCorr: "#ff9d3c", door: "#e7b416", secret: "#e5484d", bars: "#7fb6c9",
+    up: "#2f8f4e", down: "#7b4bb3", pool: "#4d8fd6", glyph: "#1f2328", mon: "#b3261e", gold: "#8a6100", trap: "#7b4bb3",
+    free: "#7fd6ff", pick: "#ffd54a", fresh: ["#7fd6ff", "#ffb86b", "#9be28f", "#f5a3d6"], lost: "#c9c9d1", hi: "#ffffff", tint: "#f6c9a8", ghost: "#2b6cb0",
+    groups: ["#f1d98c", "#a8c8ea", "#a6dcb4", "#f0b3a1", "#cdb5ea", "#9fd3d6", "#e8b0cf", "#d4d98f"],
+    warn: "#c0392b", ok: "#2f8f4e", onRock: "#f1f2f4", accent: "#2b6cb0",
+  },
+  dark: {
+    bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", soft: "#272b34",
+    rock: "#0e0f13", floor: "#5d6170", dim: "#363944", wall: "#a3a8b5", corr: "#8a744a", newCorr: "#ff9d3c", door: "#e7b416", secret: "#ff6b6b", bars: "#7fb6c9",
+    up: "#62c487", down: "#b794f4", pool: "#3f78c0", glyph: "#f4f5f7", mon: "#ffa39b", gold: "#ffd866", trap: "#d6bcfa",
+    free: "#5cc8ff", pick: "#ffd54a", fresh: ["#5cc8ff", "#ffb86b", "#8fdc82", "#f5a3d6"], lost: "#8d95a1", hi: "#ffffff", tint: "#8a5a3c", ghost: "#9cc7ff",
+    groups: ["#8f7f3a", "#3f6c9e", "#3f8a5d", "#a25d4c", "#7558a8", "#3d8589", "#9c5580", "#7d8438"],
+    warn: "#f0766c", ok: "#62c487", onRock: "#f1f2f4", accent: "#6fa8f0",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+// A paragraph, wrapped to a width; returns the y under it.
+function para(ctx, s, x, y, w, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function ring(ctx, x, y, r, colour, width) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+// Map squares to pixels: whole pixels, so neighbouring squares leave no seams.
+function cellRect(g, x, y, w, h) {
+  const x0 = Math.round(g.ox + x * g.c), y0 = Math.round(g.oy + y * g.c);
+  return [x0, y0, Math.round(g.ox + (x + w) * g.c) - x0, Math.round(g.oy + (y + h) * g.c) - y0];
+}
+const GLYPH_COLOUR = { M: "mon", g: "gold", T: "trap", F: "pool", G: "ghost" };
+function drawGlyph(ctx, pal, ch, px, py, pw, ph, colour) {
+  if (pw >= 7) {
+    setFont(ctx, Math.round(pw * 1.12), true, true);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = colour || pal[GLYPH_COLOUR[ch] || "glyph"];
+    ctx.fillText(ch, px + pw / 2, py + ph / 2 + 0.5);
+  } else { ctx.fillStyle = colour || pal[GLYPH_COLOUR[ch] || "glyph"]; ctx.fillRect(px + 1, py + 1, Math.max(2, pw - 2), Math.max(2, ph - 2)); }
+}
+function drawSquare(ctx, pal, t, px, py, pw, ph, floor, doorway) {
+  if (t === HWALL || t === VWALL || t === CORNER) { ctx.fillStyle = pal.wall; ctx.fillRect(px, py, pw, ph); }
+  else if (t === ROOM) { ctx.fillStyle = floor; ctx.fillRect(px, py, pw, ph); }
+  else if (t === CORR || t === SCORR) {
+    ctx.fillStyle = floor; ctx.fillRect(px, py, pw, ph);
+    if (t === SCORR) { ctx.fillStyle = pal.secret; const d = Math.max(1, Math.round(pw / 3)); ctx.fillRect(px + d, py + d, pw - 2 * d, ph - 2 * d); }
+  } else if (t === DOOR) {
+    ctx.fillStyle = pal.door; ctx.fillRect(px, py, pw, ph);
+    if (doorway && pw >= 6) { ctx.fillStyle = pal.floor; ctx.fillRect(px + 2, py + 2, pw - 4, ph - 4); }
+  } else if (t === SDOOR) {
+    ctx.fillStyle = pal.wall; ctx.fillRect(px, py, pw, ph);
+    ctx.fillStyle = pal.secret; const d = Math.max(1, Math.round(pw / 4)); ctx.fillRect(px + d, py + d, pw - 2 * d, ph - 2 * d);
+  } else if (t === UP || t === DOWN) {
+    ctx.fillStyle = t === UP ? pal.up : pal.down; ctx.fillRect(px, py, pw, ph);
+    ctx.fillStyle = "#ffffff"; ctx.beginPath();
+    if (t === UP) { ctx.moveTo(px + pw / 2, py + 1.5); ctx.lineTo(px + pw - 1.5, py + ph - 1.5); ctx.lineTo(px + 1.5, py + ph - 1.5); }
+    else { ctx.moveTo(px + 1.5, py + 1.5); ctx.lineTo(px + pw - 1.5, py + 1.5); ctx.lineTo(px + pw / 2, py + ph - 1.5); }
+    ctx.fill();
+  } else if (t === POOL) { ctx.fillStyle = pal.pool; ctx.fillRect(px, py, pw, ph); }
+  else if (t === BARS) { ctx.fillStyle = pal.bars; ctx.fillRect(px, py, pw, ph); }
+}
+// The map. o.tint(i) may give a floor colour for square i; o.corr(i) a colour for a corridor square.
+function drawMap(ctx, pal, L, V, g, o) {
+  o = o || {};
+  const [bx, by, bw, bh] = cellRect(g, 0, 0, COLNO, ROWNO);
+  ctx.fillStyle = pal.rock; ctx.fillRect(bx, by, bw, bh);
+  for (let i = 0; i < CELLS; i++) {
+    const t = V.typ[i];
+    if (!t) continue;
+    const [px, py, pw, ph] = cellRect(g, i % COLNO, (i / COLNO) | 0, 1, 1);
+    const floor = t === CORR || t === SCORR ? (o.corr && o.corr(i)) || pal.corr : (o.tint && o.tint(i)) || (L.dark[i] ? pal.dim : pal.floor);
+    drawSquare(ctx, pal, t, px, py, pw, ph, floor, L.doorway.has(i));
+  }
+  if (o.noObjs) return;
+  for (const ob of V.objs) {
+    const [px, py, pw, ph] = cellRect(g, ob.x, ob.y, 1, 1);
+    drawGlyph(ctx, pal, ob.g, px, py, pw, ph, null);
+  }
+}
+// A rectangle given in squares (lx, ly, hx, hy, all inside it), as a frame and a light wash.
+function rectMark(ctx, g, r, colour, width, o) {
+  o = o || {};
+  const [x, y, w, h] = cellRect(g, r.lx, r.ly, r.hx - r.lx + 1, r.hy - r.ly + 1), d = o.inset || 0;
+  ctx.save();
+  if (o.wash) { ctx.globalAlpha = o.wash; ctx.fillStyle = colour; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
+  ctx.strokeStyle = colour; ctx.lineWidth = width; if (o.dash) ctx.setLineDash(o.dash);
+  ctx.strokeRect(x + d + width / 2, y + d + width / 2, w - 2 * d - width, h - 2 * d - width);
+  ctx.restore();
+}
+const roomCentre = (g, r) => { const [x, y, w, h] = cellRect(g, r.lx, r.ly, r.hx - r.lx + 1, r.hy - r.ly + 1); return [x + w / 2, y + h / 2]; };
+function roomLabel(ctx, pal, g, r, text, narrow, bg, fg) {
+  const [x, y] = roomCentre(g, r);
+  pill(ctx, text, x, y, bg || pal.card, fg || pal.ink, "center", narrow ? 8.5 : 10.5);
+}
+const clipRect = r => ({ lx: clamp(r.lx, 0, COLNO - 1), ly: clamp(r.ly, 0, ROWNO - 1), hx: clamp(r.hx, 0, COLNO - 1), hy: clamp(r.hy, 0, ROWNO - 1) });
+const span = r => "columns " + r.lx + " to " + r.hx + ", rows " + r.ly + " to " + r.hy;
+const sizeOf = r => (r.hx - r.lx + 1) + " × " + (r.hy - r.ly + 1);
+
+// The list of free rectangles, as small maps.
+function drawRectList(ctx, pal, L, list, box, o) {
+  const tw = 80, th = 21, gap = 6, per = Math.max(1, Math.floor((box.w + gap) / (tw + gap))), rowH = th + 18, maxRows = o.rows || 5;
+  let y = box.y;
+  T(ctx, o.title, box.x, y + 7, { size: 11, bold: true, color: pal.muted, max: box.w });
+  y += 18;
+  if (!list.length) { T(ctx, "The list is empty: no room can be added.", box.x, y + 8, { size: 12, color: pal.ink, max: box.w }); return y + 20; }
+  const max = per * maxRows, n = list.length > max ? max - 1 : list.length;
+  for (let i = 0; i < n; i++) {
+    const r = list[i], x = box.x + (i % per) * (tw + gap), yy = y + Math.floor(i / per) * rowH, key = rectKey(r);
+    ctx.fillStyle = pal.rock; ctx.fillRect(x, yy, tw, th);
+    ctx.fillStyle = pal.floor;
+    for (const p of L.placing) if (p.kind === "room" && p.index <= o.upto) ctx.fillRect(x + p.r2.lx, yy + p.r2.ly, p.r2.hx - p.r2.lx + 1, p.r2.hy - p.r2.ly + 1);
+    const colour = o.picked === key ? pal.pick : o.fresh && o.fresh.has(key) ? o.fresh.get(key) : pal.free;
+    ctx.save(); ctx.globalAlpha = 0.6; ctx.fillStyle = colour; ctx.fillRect(x + r.lx, yy + r.ly, r.hx - r.lx + 1, r.hy - r.ly + 1); ctx.restore();
+    frame(ctx, x + r.lx + 0.5, yy + r.ly + 0.5, r.hx - r.lx, r.hy - r.ly, colour, 1);
+    if (o.picked === key) frame(ctx, x - 1.5, yy - 1.5, tw + 3, th + 3, pal.ink, 1.5);
+    T(ctx, (i + 1) + ": " + sizeOf(r) + (o.picked === key ? " picked" : o.fresh && o.fresh.has(key) ? " new" : ""), x, yy + th + 8, { size: 10, color: o.picked === key || (o.fresh && o.fresh.has(key)) ? pal.ink : pal.muted, bold: o.picked === key, max: tw + gap - 2 });
+  }
+  if (n < list.length) {
+    const x = box.x + (n % per) * (tw + gap), yy = y + Math.floor(n / per) * rowH;
+    T(ctx, "+ " + (list.length - n) + " more", x, yy + th / 2, { size: 11, color: pal.muted });
+  }
+  return y + Math.ceil(Math.min(list.length, max) / per) * rowH;
+}
+// A row of chips that wraps; returns the y under it.
+function chips(ctx, items, box, y) {
+  let x = box.x;
+  const h = 20;
+  for (const it of items) {
+    setFont(ctx, 11, true);
+    const w = ctx.measureText(it.text).width + 14;
+    if (x + w > box.x + box.w && x > box.x) { x = box.x; y += h + 4; }
+    ctx.fillStyle = it.bg; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+    if (it.edge) { ctx.save(); ctx.strokeStyle = it.edge; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, 5); ctx.stroke(); ctx.restore(); }
+    T(ctx, it.text, x + 7, y + h / 2 + 0.5, { size: 11, bold: true, color: it.fg });
+    x += w + 5;
+  }
+  return y + h + 4;
+}
+function groupColours(pal, groups) {
+  const ids = [...new Set(groups)].sort((a, b) => a - b);
+  return groups.map(gid => pal.groups[ids.indexOf(gid) % pal.groups.length]);
+}
+const WHY = { stopped: "stopped short", blocked: "blocked", "its start is taken": "didn't start", "no place for a door": "no door place", "too long": "too long", "edge of the map": "ran into the edge", "off the map": "off the map" };
+const joinText = j => (j.a + 1) + "–" + (j.b + 1) + (j.ok ? " ✓" : " ✗");
+function miniLevel(ctx, pal, L, x, y, c, V) {
+  drawMap(ctx, pal, L, V || finalView(L), { ox: x, oy: y, c }, {});
+}
+
+// The panel under the map (beside nothing: the map is as wide as the picture): what the step did, in words and a small picture.
+function drawPanel(ctx, pal, L, P, x, y, w, wide) {
+  const s = P.step, tw = wide ? 250 : w, lines = [];
+  let lead = "", visual = null;
+  const recs = roomRecs(L), n = L.nOrdinary;
+  if (s === S.FREE) {
+    lead = "The list of free rectangles";
+    lines.push("1 entry: " + span({ lx: 0, ly: 0, hx: COLNO - 1, hy: ROWNO - 1 }) + ".");
+    lines.push("The list has room for " + MAXRECTS + " rectangles.");
+    lines.push("A room will keep " + XLIM + " squares of rock to its left and right and " + YLIM + " above and below: the code's XLIM and YLIM.");
+    visual = (box) => drawRectList(ctx, pal, L, [{ lx: 0, ly: 0, hx: COLNO - 1, hy: ROWNO - 1 }], box, { title: "FREE RECTANGLES: 1", upto: -1 });
+  } else if (s === S.ROOM) {
+    const rec = roomRec(L, P), k = recs.indexOf(rec) + 1, ri = rec.before.findIndex(r => sameRect(r, rec.rect)) + 1;
+    lead = "Room " + k + " of " + recs.length + ", in the order of placing";
+    lines.push("Rectangle " + ri + " of " + rec.before.length + " was picked: " + span(rec.rect) + ".");
+    lines.push("Its floor is " + sizeOf(rec.room) + " squares, at column " + rec.room.lx + ", row " + rec.room.ly + ". It is " + (rec.lit ? "lit" : "dark") + ".");
+    lines.push(rec.tries === 1 ? "It was placed at the first try." : "It was placed at try " + rec.tries + ": the tries before it picked a rectangle too small for the size they rolled, or found something in the way.");
+    visual = (box) => drawRectList(ctx, pal, L, rec.before, box, { title: "FREE RECTANGLES BEFORE THIS ROOM: " + rec.before.length, upto: rec.index - 1, picked: rectKey(rec.rect) });
+  } else if (s === S.SPLIT) {
+    const rec = roomRec(L, P), k = recs.indexOf(rec) + 1, fresh = freshOf(rec, pal), lost = rec.before.filter(r => !rec.after.some(q => sameRect(q, r))).length;
+    lead = "After room " + k + ": " + plural(rec.after.length, "free rectangle");
+    lines.push(plural(lost, "rectangle") + " overlapped the room and its walls and " + (lost === 1 ? "was" : "were") + " cut up. " + (fresh.size ? plural(fresh.size, "piece") + " joined the list." : "No piece was big enough to keep."));
+    lines.push("A piece above or below the room is kept when it is more than 10 rows high, a piece beside it when it is more than 12 columns wide; at the edge of the map, 8 rows or 9 columns are enough.");
+    visual = (box) => drawRectList(ctx, pal, L, rec.after, box, { title: "FREE RECTANGLES AFTER THIS ROOM: " + rec.after.length, upto: rec.index, fresh });
+  } else if (s === S.ALL) {
+    lead = plural(n, "room") + ", then room making stopped";
+    lines.push(L.stop === "failed" ? "A room found no place in its 100 tries" + (L.fails > 1 ? ", for the " + ordinal(L.fails) + " time" : "") + (n >= 6 ? ", and with six or more rooms that ends it." : ".")
+      : L.stop === "norects" ? "The list of free rectangles was empty." : "The level reached the limit of 39 rooms.");
+    lines.push(thousands(L.totalTries) + " tries at a place in all, for " + plural(n, "room") + (L.fails > 1 ? " and " + plural(L.fails, "failure") : "") + ".");
+    lines.push(L.vaultSpot ? "A coin set a spot aside for a vault at column " + L.vaultSpot.x + ", row " + L.vaultSpot.y + "."
+      : L.triedVault ? "A coin asked for a vault spot, but no place was found." : n >= 6 ? "No coin came up for a vault spot." : "With fewer than six rooms, no vault spot was tried.");
+    lines.push(L.finalRects.length ? plural(L.finalRects.length, "free rectangle") + " " + (L.finalRects.length === 1 ? "is" : "are") + " left over." : "No free rectangle is left.");
+    visual = (box) => drawRectList(ctx, pal, L, L.finalRects, box, { title: "FREE RECTANGLES LEFT: " + L.finalRects.length, upto: 1e9, rows: 5 });
+  } else if (s === S.SORT) {
+    lead = "Sorted by their left edge";
+    const moved = L.rooms.slice(0, n).filter(r => r.placed !== r.no).length;
+    lines.push("The numbers on the map are each room's place in the sorted list. " + (moved ? plural(moved, "room") + " changed place." : "No room changed place."));
+    lines.push("Room 1 starts at column " + L.rooms[0].lx + ", room " + n + " at column " + L.rooms[n - 1].lx + ".");
+    lines.push("The next steps join room 1 to 2, 2 to 3, and so on.");
+    visual = (box) => {
+      const bw = Math.min(30, Math.floor(box.w / Math.max(n, 1))), y0 = box.y + 22, y1 = y0 + 78;
+      T(ctx, "ORDER OF PLACING", box.x, box.y + 7, { size: 11, bold: true, color: pal.muted });
+      T(ctx, "SORTED FROM LEFT TO RIGHT", box.x, y1 + bw + 12, { size: 11, bold: true, color: pal.muted, max: box.w });
+      const byPlaced = L.rooms.slice(0, n).slice().sort((a, b) => a.placed - b.placed);
+      byPlaced.forEach((r, i) => seg(ctx, box.x + i * bw + bw / 2, y0 + bw - 3, box.x + r.no * bw + bw / 2, y1, r.placed === r.no ? pal.muted : pal.accent, 1.3));
+      const cell = (i, yy, text, moved) => {
+        ctx.fillStyle = pal.card; ctx.fillRect(box.x + i * bw + 1, yy, bw - 4, bw - 4);
+        frame(ctx, box.x + i * bw + 1.5, yy + 0.5, bw - 5, bw - 5, moved ? pal.accent : pal.muted, moved ? 1.6 : 1);
+        T(ctx, text, box.x + i * bw + (bw - 3) / 2, yy + (bw - 4) / 2 + 0.5, { size: bw < 22 ? 9 : 11, bold: true, color: pal.ink, align: "center" });
+      };
+      byPlaced.forEach((r, i) => cell(i, y0, String(r.no + 1), r.placed !== r.no));
+      L.rooms.slice(0, n).forEach((r, i) => cell(i, y1, String(i + 1), r.placed !== r.no));
+      return y1 + bw + 22;
+    };
+  } else if (isJoinStep(s)) {
+    const J = joinsShown(L, P), list = J.list, shown = list.slice(0, J.k), ok = shown.filter(j => j.ok).length, groups = groupsAfter(L, J.last), gc = groupCount(groups);
+    if (s === S.NEXT) {
+      lead = "Pass 1: " + plural(list.length, "join") + " of neighbours";
+      lines.push(J.k < list.length ? J.k + " of " + list.length + " tried so far, " + ok + " dug through." : ok === list.length ? "All of them were dug through." : ok + " dug through, " + (list.length - ok) + " failed.");
+      if (J.k === list.length) lines.push(L.early ? "After the join of rooms " + joinText(list[list.length - 1]).slice(0, -2) + ", the roll of 1 in 50 ended the pass early." : "The pass reached the last room.");
+    } else if (s === S.FAR) {
+      lead = "Passes 2 and 3: " + plural(list.length, "join");
+      if (!list.length) lines.push("Every room was already in one group, so these passes dug nothing.");
+      else lines.push(J.k < list.length ? J.k + " of " + list.length + " tried so far, " + ok + " dug through." : ok + " dug through" + (ok < list.length ? ", " + (list.length - ok) + " failed." : "."));
+    } else {
+      lead = "Pass 4: " + plural(list.length, "extra corridor");
+      const count = why => shown.filter(j => !j.ok && j.why === why).length, other = shown.length - ok - count("stopped") - count("its start is taken");
+      lines.push(ok + " reached " + (ok === 1 ? "its" : "their") + " room, " + count("stopped") + " stopped short, " + count("its start is taken") + " didn't start because the first square wasn't rock" + (other ? ", " + other + " failed otherwise" : "") + (J.k < list.length ? " (" + J.k + " of " + list.length + " tried so far)." : "."));
+    }
+    lines.push(gc === 1 ? "All " + n + " rooms are in one group: every room can be reached from every other." : "The rooms are in " + gc + " groups: " + (J.k === list.length && s === S.EXTRA ? "some stay cut off, and the level is kept as it is." : "not every room can be reached yet."));
+    if (J.latest) lines.push("Latest: rooms " + (J.latest.a + 1) + " and " + (J.latest.b + 1) + ", " + (J.latest.ok ? plural(J.latest.n, "new square") + " of corridor." : "failed (" + (WHY[J.latest.why] || J.latest.why) + ")" + (J.latest.n ? " after " + plural(J.latest.n, "square") + "." : ".")));
+    visual = (box) => {
+      let yy = box.y;
+      T(ctx, s === S.EXTRA ? "RANDOM PAIRS OF ROOMS, IN ORDER" : "JOINS TRIED, IN ORDER", box.x, yy + 7, { size: 11, bold: true, color: pal.muted });
+      yy += 18;
+      if (!list.length) { T(ctx, "None.", box.x, yy + 8, { size: 12, color: pal.ink }); yy += 22; }
+      else yy = chips(ctx, list.map((j, i) => i >= J.k ? { text: (j.a + 1) + "–" + (j.b + 1), bg: pal.soft, fg: pal.muted }
+        : { text: joinText(j), bg: j.ok ? pal.ok : pal.warn, fg: "#ffffff", edge: j === J.latest ? pal.ink : null }), box, yy);
+      yy += 6;
+      T(ctx, "GROUPS OF CONNECTED ROOMS: " + gc, box.x, yy + 7, { size: 11, bold: true, color: pal.muted });
+      yy += 18;
+      const cols = groupColours(pal, groups);
+      return chips(ctx, groups.map((gid, i) => ({ text: String(i + 1), bg: cols[i], fg: pal.ink })), box, yy);
+    };
+  } else if (s === S.STAIRS) {
+    const d = L.stairs.down, u = L.stairs.up;
+    lead = "Two stairs";
+    lines.push("Down: room " + (d.room.no + 1) + ", column " + d.x + ", row " + d.y + ", picked among " + plural(d.count, "room") + ".");
+    if (u) lines.push("Up: room " + (u.room.no + 1) + ", column " + u.x + ", row " + u.y + ", picked among " + plural(u.count, "room") + (L.stairs.branch ? ". On level 1 the stairs up lead out of the dungeon; the code places them later, as a branch, by the same rules." : "."));
+    if ((u && u.phase < 1) || d.phase < 1) lines.push("The rules had to be relaxed: both stairs are in the same room.");
+    visual = (box) => {
+      let yy = box.y;
+      T(ctx, "A ROOM IS GOOD FOR STAIRS IF IT IS", box.x, yy + 7, { size: 11, bold: true, color: pal.muted, max: box.w });
+      yy += 20;
+      const used = Math.min(d.phase, u ? u.phase : 2);
+      [["an ordinary room without stairs", 2], ["or, failing that, a themed room without stairs", 1], ["or, failing that, any such room, with stairs or not", 0], ["or, failing that, a room that is joined to nothing", -1]].forEach(([text, phase], i) => {
+        const on = phase >= used;
+        T(ctx, (i + 1) + ".", box.x, yy + 8, { size: 12, bold: true, color: on ? pal.ink : pal.muted });
+        yy = para(ctx, text + (phase === 2 ? " (" + plural(d.count, "room") + " for the stairs down)" : ""), box.x + 18, yy, box.w - 18, { size: 12, color: on ? pal.ink : pal.muted }) + 4;
+      });
+      return yy;
+    };
+  } else if (s === S.NICHE) {
+    lead = plural(L.niches.length, "niche") + (L.vault ? " and a vault" : ", no vault");
+    lines.push(L.vault ? "The vault is at column " + L.vault.room.lx + ", row " + L.vault.room.ly + (L.vault.moved ? ", at a new spot, because a corridor came too close to the first one" : "") + ": four squares of gold and no door." + (L.vault.tele ? " A niche of room " + (L.vault.tele.room.no + 1) + " holds a teleport trap that leads into it." : " No trap leads into it: a hero has to dig.")
+      : "No vault: " + L.vaultWhy + ".");
+    lines.push("The number of niches tried is a roll from 1 to half the number of rooms plus one. Each gets eight tries at a room and a wall.");
+    visual = (box) => {
+      let yy = box.y;
+      T(ctx, "NICHES", box.x, yy + 7, { size: 11, bold: true, color: pal.muted });
+      yy += 20;
+      if (!L.niches.length) return para(ctx, "None found a place.", box.x, yy, box.w, { size: 12, color: pal.ink });
+      for (const N of L.niches.slice(0, 9)) yy = para(ctx, "Room " + (N.room.no + 1) + ", " + (N.y < N.door.y ? "above" : "below") + ": " + (/^a /.test(N.kind) ? "holds " + N.kind + ", behind a secret door" : N.kind) + ".", box.x, yy, box.w, { size: 12, color: pal.ink }) + 3;
+      return yy;
+    };
+  } else if (s === S.SPECIAL) {
+    const sp = L.special, made = sp.kind >= 0 ? KINDS[sp.kind][0].toLowerCase() : "";
+    lead = sp.kind < 0 ? "No special room on this level" : sp.rooms.length ? "A " + made + (sp.rooms.length > 1 ? " of " + sp.rooms.length + " rooms" : ", in room " + (sp.rooms[0].no + 1)) : "A " + made + " was chosen, but not made";
+    if (sp.kind < 0) lines.push(L.depth === 1 ? "Level 1 is too shallow for every kind." : "No roll succeeded.");
+    else if (!sp.rooms.length) lines.push("The roll picked a " + made + ", but " + sp.why + ". The kinds after it are not tried.");
+    else lines.push(sp.kind === 0 ? "It is the first room in the list with exactly one door and no stairs. Shops are always lit."
+      : sp.kind === 9 ? "Up to five random rooms without stairs turn into swamp: every other square becomes a pool."
+        : "It is a random room without stairs up, taken at once if it has one door and one time in five otherwise.");
+    lines.push("A shop needs at least " + sp.threshold + " rooms on this level; there are " + L.rooms.length + (L.vault ? ", with the vault." : "."));
+    visual = (box) => {
+      let yy = box.y;
+      const c1 = box.x, c2 = box.x + Math.min(130, box.w * 0.36), c3 = box.x + Math.min(225, box.w * 0.6), rh = wide ? 16 : 17;
+      T(ctx, "KIND, IN ORDER", c1, yy + 7, { size: 10.5, bold: true, color: pal.muted, max: c2 - c1 - 4 });
+      T(ctx, "FROM LEVEL", c2, yy + 7, { size: 10.5, bold: true, color: pal.muted });
+      T(ctx, "ROLL ON LEVEL " + L.depth, c3, yy + 7, { size: 10.5, bold: true, color: pal.muted, max: box.x + box.w - c3 });
+      yy += 17;
+      KINDS.forEach(([name, below, odds], i) => {
+        const row = sp.rolls[i], hit = row && row.ok;
+        if (hit) { ctx.fillStyle = pal.soft; ctx.fillRect(box.x - 4, yy, box.w + 4, rh); }
+        const tried = !!row, colour = !tried ? pal.muted : pal.ink;
+        T(ctx, name, c1, yy + rh / 2 + 0.5, { size: 11.5, bold: hit, color: colour, max: c2 - c1 - 4 });
+        T(ctx, (below + 1) + (i === 0 ? " to " + (MEDUSA - 1) : ""), c2, yy + rh / 2 + 0.5, { size: 11.5, color: colour });
+        const odd = i === 0 ? "3 in " + L.depth : "1 in " + odds;
+        const text = !tried ? "not tried" : row.roll < 0 ? (row.note || "too shallow") : odd + (P.inside ? " (rolled " + row.roll + ")" : "") + (row.ok ? ": yes" : ": no");
+        T(ctx, text, c3, yy + rh / 2 + 0.5, { size: 11.5, bold: hit, color: hit ? pal.ok : colour, max: box.x + box.w - c3 });
+        yy += rh;
+      });
+      return yy;
+    };
+  } else if (s === S.FILL) {
+    lead = plural(L.fillable, "ordinary room") + " rolled for " + (L.fillable === 1 ? "its" : "their") + " contents";
+    const total = L.objs.filter(o => o.p === P_FILL).length;
+    lines.push(plural(total, "thing") + " were placed. Every chance is rolled for each room on its own, so a level can have three fountains or none.");
+    lines.push("Special rooms and the vault are filled by rules of their own.");
+    lines.push("The chances of traps, graves and boxes change with the level and the number of rooms.");
+    visual = (box) => {
+      let yy = box.y;
+      const c1 = box.x, c2 = box.x + 22, c3 = box.x + Math.min(150, box.w * 0.4), c4 = box.x + Math.min(300, box.w * 0.74), rh = wide ? 16 : 17;
+      T(ctx, "IN EACH ROOM", c1, yy + 7, { size: 10.5, bold: true, color: pal.muted });
+      T(ctx, "CHANCE", c3, yy + 7, { size: 10.5, bold: true, color: pal.muted });
+      T(ctx, "ROOMS, OF " + L.fillable, c4, yy + 7, { size: 10.5, bold: true, color: pal.muted, max: box.x + box.w - c4 });
+      yy += 17;
+      const O = L.odds, rows = [["M", "A monster", "1 in 3"], ["T", "Traps", "1 in " + O.trapOdds + ", again and again"], ["g", "Gold", "1 in 3"], ["F", "A fountain", "1 in 10"], ["K", "A sink", "1 in 60"],
+        ["A", "An altar", "1 in 60"], ["R", "A grave", "1 in " + O.graveOdds], ["S", "A statue", "1 in 20"], ["B", "A box or chest", "1 in " + O.boxOdds], ["o", "Objects", "1 in 3, then 1 in 5 each"],
+        ["C", "A supply chest", L.depth < 5 ? "2 in 3, one room only" : "above the Oracle only"]];
+      for (const [gl, name, odds] of rows) {
+        const t = L.tally[gl];
+        ctx.fillStyle = pal.floor; ctx.fillRect(c1, yy + 1, 14, rh - 2);
+        drawGlyph(ctx, pal, gl, c1, yy + 1, 14, rh - 2, null);
+        T(ctx, name, c2, yy + rh / 2 + 0.5, { size: 11.5, color: pal.ink, max: c3 - c2 - 4 });
+        T(ctx, odds, c3, yy + rh / 2 + 0.5, { size: 11.5, color: pal.ink, max: c4 - c3 - 4 });
+        T(ctx, t.rooms ? t.rooms + (t.n > t.rooms ? " (" + t.n + " in all)" : "") : "none", c4, yy + rh / 2 + 0.5, { size: 11.5, bold: t.rooms > 0, color: t.rooms ? pal.ink : pal.muted, max: box.x + box.w - c4 });
+        yy += rh;
+      }
+      return yy;
+    };
+  } else {
+    const b = L.bones;
+    lead = b.saved ? "A hero dies here, and the level is saved" : "A hero dies here, and no bones are saved";
+    lines.push(b.odds === 1 ? "Level " + L.depth + " is above level 4: the chance is 0, so nothing is saved." : "On level " + L.depth + " the chance is " + (b.odds - 1) + " in " + b.odds + (P.inside ? " (rolled " + b.saveRoll + " of 0 to " + (b.odds - 1) + "; 0 means no bones)" : "") + ", and the roll " + (b.saved ? "succeeded." : "failed."));
+    if (b.saved) {
+      lines.push("The file keeps the ghost and " + b.items + " belongings, " + b.cursed + " of them cursed (4 in 5 each).");
+      const hit = b.games.find(q => q.loaded);
+      lines.push(hit ? "Game " + hit.g + " loads the file and deletes it; the games after it make new levels." : "None of these six games loaded the file: it is still waiting.");
+    } else lines.push("Later games all make a new level here.");
+    lines.push("Toy model: the death, the belongings and the games are invented; the chances are the code's.");
+    visual = (box) => {
+      let yy = box.y;
+      T(ctx, "LATER GAMES ARRIVE AT THIS PLACE IN THE DUNGEON", box.x, yy + 7, { size: 10.5, bold: true, color: pal.muted, max: box.w });
+      yy += 18;
+      const c = 1.2, tw = Math.round(COLNO * c), th = Math.round(ROWNO * c), gap = 8, per = Math.max(1, Math.floor((box.w + gap) / (tw + gap))), rowH = th + 34;
+      b.games.forEach((q, i) => {
+        const x = box.x + (i % per) * (tw + gap), y0 = yy + Math.floor(i / per) * rowH;
+        T(ctx, "Game " + q.g, x, y0 + 7, { size: 11, bold: true, color: pal.ink });
+        const Lg = q.loaded ? L : genLevel(L.seed + "/game " + q.g, L.depth);
+        miniLevel(ctx, pal, Lg, x, y0 + 15, c);
+        if (q.loaded) { frame(ctx, x - 1.5, y0 + 13.5, tw + 3, th + 3, pal.ghost, 2.5); const [gx, gy] = [x + b.spot.x * c, y0 + 15 + b.spot.y * c]; ring(ctx, gx, gy, 5, pal.ghost, 2); }
+        T(ctx, q.loaded ? "the bones level" : q.waiting ? "new level, file kept" : "a new level", x, y0 + 15 + th + 9, { size: 10, bold: q.loaded, color: q.loaded ? pal.ink : pal.muted, max: tw + gap - 2 });
+        if (P.inside && q.roll >= 0) T(ctx, "rolled " + q.roll + " of 0 to 2", x + tw, y0 + 7, { size: 9, color: pal.muted, align: "right" });
+      });
+      return yy + Math.ceil(b.games.length / per) * rowH;
+    };
+  }
+  let yt = y;
+  yt = para(ctx, lead, x, yt, tw, { size: 13, bold: true, color: pal.ink }) + 4;
+  for (const line of lines) yt = para(ctx, line, x, yt, tw, { size: 12, color: pal.ink, lh: 16 }) + 5;
+  const box = wide ? { x: x + 268, y, w: w - 268 } : { x, y: yt + 6, w };
+  const yv = visual ? visual(box) : box.y;
+  return Math.max(yt, yv);
+}
+const ordinal = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
+// The pieces a room's split added to the list, each with a colour.
+function freshOf(rec, pal) {
+  const m = new Map();
+  rec.after.forEach(r => { if (!rec.before.some(q => sameRect(q, r))) m.set(rectKey(r), pal.fresh[m.size % pal.fresh.length]); });
+  return m;
+}
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), L = genLevel(P.seed, P.depth), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step;
+  const g = { ox: narrow ? 6 : 10, oy: 26, c: narrow ? 4.5 : 8.5 }, mapW = COLNO * g.c, mapH = ROWNO * g.c, n = L.nOrdinary;
+  const V = viewFor(L, P), recs = roomRecs(L);
+  const vaultMark = (upto) => {
+    const v = L.placing.find(p => p.kind === "vault");
+    if (!v || v.index > upto) return;
+    rectMark(ctx_, g, v.r2, pal.door, 1.6, { dash: [3, 2] });
+    if (!narrow) { const [x, y, w] = cellRect(g, v.r2.lx, v.r2.ly, 4, 4); pill(ctx_, "vault spot", clamp(x + w / 2, g.ox + 34, g.ox + mapW - 34), y - 9 > g.oy + 8 ? y - 9 : y + 4 * g.c + 9, pal.door, "#1f2328", "center", 9.5); }
+  };
+  let ctx_ = null;
+  const run = ctx => {
+    ctx_ = ctx;
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const status = [
+      "1 free rectangle", "", "", plural(n, "room"), "sorted from left to right", "", "", "", "stairs down and up", plural(L.niches.length, "niche") + (L.vault ? ", a vault" : ""),
+      L.special.rooms.length ? KINDS[L.special.kind][0].toLowerCase() : "no special room", "the finished level", L.bones.saved ? "a bones level" : "no bones",
+    ];
+    if (s === S.ROOM || s === S.SPLIT) status[s] = "room " + (recs.indexOf(roomRec(L, P)) + 1) + " of " + recs.length;
+    if (isJoinStep(s)) { const J = joinsShown(L, P); status[s] = J.k + " of " + plural(J.list.length, "join") + " · " + plural(groupCount(groupsAfter(L, J.last)), "group"); }
+    T(ctx, "Dungeon level " + P.depth + " · seed “" + P.seed + "”", g.ox, 13, { size: 12, bold: true, color: pal.ink, max: mapW * 0.6 });
+    T(ctx, status[s], g.ox + mapW, 13, { size: 12, color: pal.muted, align: "right", max: mapW * 0.38 });
+    const mapOpts = {};
+    let J = null;
+    if (isJoinStep(s)) {
+      J = joinsShown(L, P);
+      const fresh = new Map();
+      for (const e of L.log) if (e.p === P_JOIN && e.k >= J.base && e.k <= J.last && (e.t === CORR || e.t === SCORR)) fresh.set(e.i, J.latest && e.k === J.latest.k ? pal.pick : pal.newCorr);
+      mapOpts.corr = i => fresh.get(i);
+      if (P.inside) { const cols = groupColours(pal, groupsAfter(L, J.last)); mapOpts.tint = i => (L.roomAt[i] >= 0 && L.roomAt[i] < n ? cols[L.roomAt[i]] : null); }
+    }
+    if (s === S.SPECIAL || (s > S.SPECIAL && P.inside)) { const set = new Set(L.special.rooms.map(r => r.no)); mapOpts.tint = i => (set.has(L.roomAt[i]) && V.typ[i] === ROOM ? pal.tint : null); }
+    drawMap(ctx, pal, L, V, g, mapOpts);
+    ctx.save(); ctx.beginPath(); ctx.rect(...cellRect(g, 0, 0, COLNO, ROWNO)); ctx.clip();
+    if (s === S.FREE) {
+      rectMark(ctx, g, { lx: 0, ly: 0, hx: COLNO - 1, hy: ROWNO - 1 }, pal.free, 2, { wash: 0.14 });
+      pill(ctx, "free rectangle 1: the whole map", g.ox + mapW / 2, g.oy + mapH / 2, pal.free, "#10222c", "center", narrow ? 10 : 12);
+      if (P.inside) rectMark(ctx, g, { lx: 3, ly: 2, hx: COLNO - 3, hy: ROWNO - 3 }, pal.onRock, 1.2, { dash: [4, 3] });
+    } else if (s === S.ROOM) {
+      const rec = roomRec(L, P);
+      for (const r of rec.before) if (!sameRect(r, rec.rect)) rectMark(ctx, g, r, pal.free, 1, { wash: 0.05, inset: 1 });
+      rectMark(ctx, g, rec.rect, pal.pick, 2.4, { wash: 0.16 });
+      if (P.inside) rectMark(ctx, g, clipRect({ lx: rec.room.lx - XLIM, ly: rec.room.ly - YLIM, hx: rec.room.hx + XLIM, hy: rec.room.hy + YLIM }), pal.onRock, 1.3, { dash: [4, 3] });
+      rectMark(ctx, g, rec.r2, pal.hi, 2);
+      vaultMark(rec.index);
+    } else if (s === S.SPLIT) {
+      const rec = roomRec(L, P), fresh = freshOf(rec, pal);
+      if (P.inside) for (const r of rec.before) if (!rec.after.some(q => sameRect(q, r))) rectMark(ctx, g, r, pal.lost, 1.2, { dash: [2, 3] });
+      for (const r of rec.after) if (!fresh.has(rectKey(r))) rectMark(ctx, g, r, pal.free, 1, { wash: 0.04, inset: 1 });
+      let d = 0;
+      for (const r of rec.after) if (fresh.has(rectKey(r))) { rectMark(ctx, g, r, fresh.get(rectKey(r)), 2.2, { wash: 0.13, inset: d }); d += 2; }
+      rectMark(ctx, g, rec.r2, pal.hi, 2);
+      vaultMark(rec.index);
+    } else if (s === S.ALL) {
+      for (const r of L.finalRects) rectMark(ctx, g, r, pal.free, 1.2, { wash: 0.1, inset: 1 });
+      vaultMark(1e9);
+      if (P.inside) for (const r of L.rooms.slice(0, n)) roomLabel(ctx, pal, g, r, String(r.placed + 1), narrow);
+    } else if (s === S.SORT) {
+      for (const r of L.rooms.slice(0, n)) roomLabel(ctx, pal, g, r, P.inside ? (r.placed + 1) + "→" + (r.no + 1) : String(r.no + 1), narrow, r.placed !== r.no ? pal.accent : pal.card, r.placed !== r.no ? "#ffffff" : pal.ink);
+    } else if (isJoinStep(s)) {
+      const centre = p => { const [x, y, w, h] = cellRect(g, p.x, p.y, 1, 1); return [x + w / 2, y + h / 2]; };
+      for (const j of J.list.slice(0, J.k)) if (!j.ok) {
+        const a = j.from ? centre(j.from) : roomCentre(g, L.rooms[j.a]), b = j.to ? centre(j.to) : roomCentre(g, L.rooms[j.b]);
+        if (j === J.latest || P.inside) seg(ctx, a[0], a[1], b[0], b[1], pal.secret, j === J.latest ? 2 : 1.2, [3, 3]);
+      }
+      if (J.latest) for (const r of [L.rooms[J.latest.a], L.rooms[J.latest.b]]) rectMark(ctx, g, { lx: r.lx - 1, ly: r.ly - 1, hx: r.hx + 1, hy: r.hy + 1 }, pal.pick, 2);
+      for (const r of L.rooms.slice(0, n)) roomLabel(ctx, pal, g, r, String(r.no + 1), narrow);
+    } else if (s === S.STAIRS) {
+      for (const r of L.rooms.slice(0, n)) roomLabel(ctx, pal, g, r, String(r.no + 1), narrow);
+    } else if (s === S.NICHE) {
+      if (L.vault) rectMark(ctx, g, { lx: L.vault.room.lx - 1, ly: L.vault.room.ly - 1, hx: L.vault.room.hx + 1, hy: L.vault.room.hy + 1 }, pal.pick, 2);
+      if (L.vault && L.vault.tele && P.inside) { const [x, y, w, h] = cellRect(g, L.vault.tele.x, L.vault.tele.y, 1, 1), [vx, vy] = roomCentre(g, L.vault.room); seg(ctx, x + w / 2, y + h / 2, vx, vy, pal.pick, 1.5, [4, 3]); }
+    } else if (s === S.BONES) {
+      const [x, y, w, h] = cellRect(g, L.bones.spot.x, L.bones.spot.y, 1, 1);
+      ctx.fillStyle = L.bones.saved ? pal.ghost : pal.rock; ctx.fillRect(x, y, w, h);
+      drawGlyph(ctx, pal, L.bones.saved ? "G" : "x", x, y, w, h, "#ffffff");
+      ring(ctx, x + w / 2, y + h / 2, narrow ? 7 : 11, pal.ghost, 2.2);
+    }
+    ctx.restore();
+    // labels that may reach over the map's edge
+    if (s === S.STAIRS) for (const [st, name, colour] of [[L.stairs.down, "Down", pal.down], [L.stairs.up, "Up", pal.up]]) if (st) {
+      const r = st.room;
+      rectMark(ctx, g, { lx: r.lx - 1, ly: r.ly - 1, hx: r.hx + 1, hy: r.hy + 1 }, colour, 2.2);
+      const [x, y, w] = cellRect(g, r.lx - 1, r.ly - 1, r.hx - r.lx + 3, 1);
+      pill(ctx, name, x + w / 2 + (st === L.stairs.up && L.stairs.down.room === r ? 26 : 0), y - 1, colour, "#ffffff", "center", narrow ? 9 : 10.5);
+    }
+    if (s === S.SPECIAL) for (const r of L.special.rooms) {
+      rectMark(ctx, g, { lx: r.lx - 1, ly: r.ly - 1, hx: r.hx + 1, hy: r.hy + 1 }, pal.pick, 2.2);
+      const [x, y, w] = cellRect(g, r.lx - 1, r.ly - 1, r.hx - r.lx + 3, 1);
+      if (r === L.special.rooms[0]) pill(ctx, KINDS[L.special.kind][0], clamp(x + w / 2, g.ox + 40, g.ox + mapW - 40), y - 1, pal.pick, "#1f2328", "center", narrow ? 9 : 10.5);
+    }
+    if (s === S.NICHE) for (const N of L.niches) { const [x, y, w, h] = cellRect(g, N.x, N.y, 1, 1); ring(ctx, x + w / 2, y + h / 2, narrow ? 6 : 9, pal.pick, 2); }
+    if (s === S.NICHE && L.vault) { const r = L.vault.room, [x, y, w] = cellRect(g, r.lx - 1, r.ly - 1, 4, 1); pill(ctx, "vault", x + w / 2, y - 1, pal.pick, "#1f2328", "center", narrow ? 9 : 10.5); }
+    if (s === S.BONES) { const [x, y, w] = cellRect(g, L.bones.spot.x, L.bones.spot.y, 1, 1); pill(ctx, L.bones.saved ? "ghost and " + L.bones.items + " belongings" : "a hero died here", clamp(x + w / 2, g.ox + 70, g.ox + mapW - 70), y > g.oy + 30 ? y - 14 : y + g.c + 16, pal.ghost, themeName() === "dark" ? "#0d1117" : "#ffffff", "center", narrow ? 9 : 10.5); }
+    const py = g.oy + mapH + 12;
+    seg(ctx, g.ox, py - 5.5, g.ox + mapW, py - 5.5, pal.line, 1);
+    return drawPanel(ctx, pal, L, P, g.ox + 1, py, mapW - 2, !narrow) + 8;
+  };
+  canvas.width = width; canvas.height = narrow ? 1100 : 450;
+  const height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 260, 1100)); run(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { L, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: one finished level.
+function drawMiniLevel(canvas, P) {
+  const pal = palette(), L = genLevel(P.seed, P.depth);
+  canvas.width = 210; canvas.height = 78;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 210, 78);
+  miniLevel(ctx, pal, L, 5, 5, 2.5);
+  const sp = L.special.rooms.length ? " · " + KINDS[L.special.kind][0].toLowerCase() : "";
+  T(ctx, plural(L.nOrdinary, "room") + " · " + plural(groupCount(L.groupsEnd), "group") + sp + (L.vault ? " · vault" : ""), 105, 68, { size: 10.5, color: pal.ink, align: "center", max: 200 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(L) {
+  const box_ = $("side"), s = state.step, P = state, n = L.nOrdinary;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Sq = (t, text, o) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.rock; ctx.fillRect(0, 0, 18, 18); drawSquare(ctx, pal, t, 3, 3, 12, 12, (o && o.floor && pal[o.floor]) || (t === CORR || t === SCORR ? pal.corr : pal.floor), o && o.doorway); }, text));
+  const Box = (fill, text, edge, dash) => lg.append(legendItem((ctx, pal) => { const col = k => (Array.isArray(k) ? pal[k[0]][k[1]] : pal[k]); ctx.fillStyle = col(fill); ctx.fillRect(2, 2, 14, 14); if (edge) frame(ctx, 2.5, 2.5, 13, 13, col(edge), 1.5, dash); }, text));
+  const Letter = (g, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.floor; ctx.fillRect(2, 2, 14, 14); drawGlyph(ctx, pal, g, 2, 2, 14, 14, null); }, text));
+  Box("rock", "Solid rock");
+  if (s > S.FREE) { Sq(ROOM, "Floor, lit"); Sq(ROOM, "Floor, dark", { floor: "dim" }); Sq(HWALL, "Wall"); }
+  if (s <= S.ALL) Box("rock", "A free rectangle", "free");
+  if (s === S.FREE && P.inside) Box("rock", "Where a floor may lie", "onRock", [3, 2]);
+  if (s === S.ROOM) { Box("rock", "The rectangle picked", "pick"); Box("floor", "The new room", "hi"); if (P.inside) Box("rock", "Must be solid rock", "onRock", [3, 2]); }
+  if (s === S.SPLIT) { Box("rock", "A piece that was kept", ["fresh", 1]); if (P.inside) Box("rock", "A rectangle cut up", "lost", [2, 2]); }
+  if (s >= S.ROOM && s <= S.ALL && L.placing.some(q => q.kind === "vault" && (s === S.ALL || q.index <= roomRec(L, P).index))) Box("rock", "The vault spot", "door", [3, 2]);
+  if (s >= S.NEXT) { Sq(CORR, "Corridor"); Sq(DOOR, "Door"); Sq(DOOR, "Empty doorway", { doorway: true }); if (L.depth > 2 || s >= S.NICHE) { Sq(SDOOR, "Secret door"); Sq(SCORR, "Secret corridor"); } }
+  if (isJoinStep(s)) { Sq(CORR, "Dug in this step", { floor: "newCorr" }); if (P.joins > 0) Sq(CORR, "The latest join", { floor: "pick" }); Box("rock", "A join that failed", "secret", [3, 2]); if (L.objs.some(o => o.g === "O")) Letter("O", "Boulder"); }
+  if (s >= S.STAIRS) { Sq(UP, "Stairs up"); Sq(DOWN, "Stairs down"); }
+  if (s >= S.NICHE) { Letter("T", "Trap"); Letter("g", "Gold"); Letter("o", "Object"); if (L.log.some(e => e.t === BARS)) Sq(BARS, "Iron bars"); }
+  if (s === S.NICHE) Box("rock", "A niche", "pick");
+  if (s >= S.SPECIAL) { Letter("M", "Monster"); if (L.special.rooms.length) Box("tint", "The special room"); if (L.special.kind === 9 && L.special.rooms.length) Sq(POOL, "Pool"); }
+  if (s >= S.FILL) { Letter("F", "Fountain"); Letter("K", "Sink"); Letter("A", "Altar"); Letter("R", "Grave"); Letter("S", "Statue"); Letter("B", "Box or chest"); if (L.depth < 5) Letter("C", "Supply chest"); }
+  else if (s === S.SPECIAL && L.special.kind === 4 && L.special.rooms.length) Letter("A", "Altar");
+  if (s === S.BONES) lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.ghost; ctx.fillRect(2, 2, 14, 14); drawGlyph(ctx, pal, "G", 2, 2, 14, 14, "#ffffff"); }, "The ghost"));
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This level"));
+  const ok = L.joins.filter(j => j.ok).length, gc = groupCount(L.groupsEnd);
+  p("Seed “" + P.seed + "”, dungeon level " + L.depth + ". " + plural(n, "room") + " from " + thousands(L.totalTries) + " tries; " + plural(L.finalRects.length, "free rectangle") + " left over.");
+  p(L.joins.length + " joins tried, " + ok + " dug through; the rooms end in " + plural(gc, "group") + ". " + thousands(L.draws) + " random numbers were drawn.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.FREE) p("Dashed: where a floor can lie at all, columns 3 to 77 and rows 2 to 18. Column 0 is never used, and a room needs its wall and a way around it.");
+  else if (s === S.ROOM) p("Dashed: the area the code checks, the room and " + XLIM + " squares to each side, " + YLIM + " above and below. Anything there that isn't rock fails the try (in the Dungeons of Doom; elsewhere the room would be shrunk two times in three).");
+  else if (s === S.SPLIT) p("Dotted grey: the rectangles that overlapped the room and were taken off the list. Each coloured piece runs the full width or height of the rectangle it came from, which is why the pieces overlap at the corners.");
+  else if (s === S.ALL) p("Numbers: the order in which the rooms were placed. The first room often lands near the top, because the code moves a first room that would lie in the lower half of the empty map.");
+  else if (s === S.SORT) p("Each label reads: order of placing → place in the sorted list. Rooms with the same left edge keep the order they were placed in here; the game leaves that to its sorting function.");
+  else if (isJoinStep(s)) p("Room colours: the group each room belongs to after the joins shown. A group is the lowest room number it is connected to. Dashed red: joins that failed, from door place to door place. Failed because: " + (stepJoins(L, s).filter(j => !j.ok).map(j => (j.a + 1) + "–" + (j.b + 1) + " " + (WHY[j.why] || j.why)).join(", ") || "none failed") + ".");
+  else if (s === S.STAIRS) p("The code picks the two rooms before a single corridor exists, so it can't prefer rooms that are well connected. It only avoids putting both stairs in one room.");
+  else if (s === S.NICHE) p((L.vault && L.vault.tele ? "Dashed line: from the teleport trap to the vault. " : "") + "A niche needs rock above or below a wall, and floor on the other side of it. The vault's walls are checked with a margin one square wider than a room's.");
+  else if (s === S.SPECIAL) p("The table shows each roll: the shop rolls 0 to " + (L.depth - 1) + " and needs less than 3; the others need a 0. Rows after the first success are never rolled.");
+  else if (s === S.FILL) p("The special room keeps its tint. This page's contents use a second sequence of random numbers that depends on the dungeon level, so moving the level slider keeps the rooms and corridors and rolls the contents again.");
+  else p("The rolls behind the bones are shown in the panel. The file is named after the dungeon and the level, so it can only turn up at this same place.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce levels)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.depth = Math.round(numq("depth", 1, 20));
+  state.rooms = Math.round(numq("rooms", 1, MAXROOMS));
+  state.joins = Math.round(numq("joins", 0, 200));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, depth: state.depth, rooms: state.rooms, joins: state.joins, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { setStep(i); update(); });
+    box_.appendChild(b);
+  });
+}
+// The slider of joins counts within one pass, so it starts over when the step changes.
+function setStep(i) { if (i !== state.step) state.joins = 0; state.step = i; }
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The list of places where a room may still go starts with one entry.",
+  "A random rectangle of the list, a random size, and a place with rock all around.",
+  "Up to four pieces of each rectangle the room overlaps go back on the list.",
+  "Room making stops when a room finds no place in 100 tries.",
+  "Sorting by the left edge makes the next room in the list a neighbour.",
+  "Room 1 is joined to room 2, room 2 to room 3, and so on.",
+  "Rooms two apart, and then any two, are joined only if they aren't connected yet.",
+  "Four or more random corridors may stop short, and failed joins are kept.",
+  "Two random ordinary rooms get the stairs; the rules relax if none fits.",
+  "Closets behind secret doors, and a closed room of gold joined to nothing.",
+  "The kinds are tried in a fixed order; the first roll that succeeds picks one.",
+  "Monsters, gold, traps, fountains and objects, each by its own chance per room.",
+  "A level where a hero died can turn up in a later game, 1 time in 3 (toy model).",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["rooms", "inside"], ["rooms", "inside"], ["seed", "inside"], ["inside", "seed"], ["joins", "inside"], ["joins", "inside"], ["joins", "inside"],
+  ["inside", "seed"], ["inside", "seed"], ["depth", "inside"], ["depth", "seed"], ["depth", "inside"]];
+const CREDIT = ["NetHack 5.0.0", "mklev.c"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMiniLevel(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { newLevel(seed); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+// A new seed: the settings that point into one level start over.
+function newLevel(seed) { state.seed = seed; state.rooms = 1; state.joins = 0; }
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { L, ms } = draw(view, state, { narrow: state.narrow, main: true });
+  renderSide(L);
+  const s = state.step, [, title, text] = STEPS[s], n = L.nOrdinary, recs = roomRecs(L), rec = roomRec(L, state), k = recs.indexOf(rec) + 1;
+  const J = isJoinStep(s) ? joinsShown(L, state) : null, gc = groupCount(L.groupsEnd);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const where = "dungeon level " + state.depth;
+  const what = [
+    "An empty map of 80 by 21 squares of rock with one free rectangle, the whole map",
+    "The map with " + plural(k, "room") + ", the newest inside the free rectangle that was picked for it, and the list of " + plural(rec.before.length, "free rectangle") + " before it",
+    "The map with " + plural(k, "room") + " and the " + plural(rec.after.length, "free rectangle") + " left after the newest room was cut out of the list",
+    "The map with all " + plural(n, "room") + " and the " + plural(L.finalRects.length, "free rectangle") + " left over" + (L.vaultSpot ? ", with a spot set aside for a vault" : ""),
+    "The " + plural(n, "room") + " numbered from left to right, and a chart of the order of placing against the sorted order",
+    J ? "The rooms with the corridors of the first pass, " + J.k + " of " + plural(J.list.length, "join") + " between neighbours in the list" : "",
+    J ? "The rooms with the corridors of the second and third pass, " + J.k + " of " + plural(J.list.length, "join") + " between rooms not yet connected" : "",
+    J ? "The rooms with " + J.k + " of " + plural(J.list.length, "extra corridor") + ", and the rooms in " + plural(groupCount(groupsAfter(L, J.last)), "group") : "",
+    "The level with stairs down in room " + (L.stairs.down.room.no + 1) + (L.stairs.up ? " and stairs up in room " + (L.stairs.up.room.no + 1) : ""),
+    "The level with " + plural(L.niches.length, "niche") + (L.vault ? " and a vault of gold" : " and no vault"),
+    "The level with " + (L.special.rooms.length ? "a " + KINDS[L.special.kind][0].toLowerCase() : "no special room") + ", and the table of the kinds of special room with their levels and chances",
+    "The finished level with the contents of its " + plural(L.fillable, "ordinary room") + ", and a table of the chances",
+    "The level where a hero died, " + (L.bones.saved ? "saved as bones" : "not saved as bones") + ", and six later games that arrive at the same place",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ", " + where + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(q => q >= state.lo && q <= state.hi);
+  $("roomsLabel").hidden = state.embed && !any(S.ROOM, S.SPLIT);
+  $("joinsLabel").hidden = state.embed && !any(S.NEXT, S.FAR, S.EXTRA);
+  $("seed").value = state.seed;
+  $("depth").value = state.depth; $("depthOut").textContent = state.depth + " of 20";
+  $("rooms").max = recs.length; $("rooms").value = k; $("roomsOut").textContent = k + " of " + recs.length;
+  const jl = J ? J.list.length : 0;
+  $("joins").max = Math.max(jl, 1); $("joins").value = J && state.joins > 0 ? J.k : 0;
+  $("joinsOut").textContent = !J ? "–" : state.joins > 0 ? J.k + " of " + jl : "all " + jl;
+  $("inside").checked = state.inside;
+  $("rooms").disabled = s !== S.ROOM && s !== S.SPLIT;
+  $("joins").disabled = !J || jl === 0;
+  $("budget").textContent = plural(n, "room") + " · " + L.joins.filter(j => j.ok).length + " of " + L.joins.length + " joins dug · " + plural(gc, "group") + " · " + thousands(L.draws) + " random numbers";
+  $("summary").textContent = "generated in " + (L.ms < 10 ? L.ms.toFixed(1) : Math.round(L.ms)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { setStep(Math.max(state.lo, state.step - 1)); update(); });
+  $("next").addEventListener("click", () => { setStep(Math.min(state.hi, state.step + 1)); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    newLevel(words[r[0] % words.length] + "-" + (r[1] % 1000));
+    update();
+  });
+  $("seed").addEventListener("change", e => { newLevel(e.target.value.trim() || DEFAULTS.seed); update(); });
+  $("depth").addEventListener("input", e => { state.depth = parseFloat(e.target.value); update(); });
+  for (const id of ["rooms", "joins"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this level"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { setStep(Math.min(state.hi, state.step + 1)); update(); }
+    if (e.key === "ArrowLeft") { setStep(Math.max(state.lo, state.step - 1)); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
