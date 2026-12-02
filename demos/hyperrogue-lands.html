@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lands on the hyperbolic plane: how HyperRogue generates its world, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #turnLabel, .ckey #attLabel, .ckey #levelsLabel, .ckey #ringsLabel { min-width: 230px; }
+  .ckey label output { min-width: 3.2em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Lands on the hyperbolic plane: how HyperRogue generates its world, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    HyperRogue (Zeno Rogue, 2011) is an open-source roguelike played on the hyperbolic plane, where the number of cells within reach grows exponentially with the distance, so the world can't be stored, and can't even be given coordinates.
+    Its <a href="https://github.com/zenorogue/hyperrogue/tree/v13.1p">code</a> and its <a href="https://roguetemple.com/z/hyper/dev.php">programming page</a> describe what it does instead:
+    the map is a tree of heptagons made by a small automaton, cells are generated only in rings around the player, a new cell takes the land of the cell it was reached from,
+    and a Great Wall with a new land behind it is placed only where its whole line runs through ground nobody has seen.
+    This page follows version 13.1p step by step, in a Poincaré disk, with a toy player that walks by the seed. The cells and colours are plain shapes of the page's own.
+    Click through the steps, change the seed, or move the turn.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="1400" height="900" role="img" aria-label="Cells of the hyperbolic plane in a Poincaré disk"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this world</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="turnLabel"><span class="lx">Turns the toy player has walked (steps 3 to 8)</span><span class="ls">Turn</span> <output id="turnOut"></output>
+      <input type="range" id="turn" min="0" max="40" step="1">
+    </label>
+    <label id="levelsLabel"><span class="lx">Levels of the tree of heptagons (step 1)</span><span class="ls">Levels</span> <output id="levelsOut"></output>
+      <input type="range" id="levels" min="1" max="6" step="1">
+    </label>
+    <label id="ringsLabel"><span class="lx">Rings of cells around the start (step 2)</span><span class="ls">Rings</span> <output id="ringsOut"></output>
+      <input type="range" id="rings" min="1" max="12" step="1">
+    </label>
+    <label id="attLabel"><span class="lx">Which test of a Great Wall to show (steps 6 and 7)</span><span class="ls">Test</span> <output id="attOut"></output>
+      <input type="range" id="att" min="1" max="1" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="late"> <span class="lx">Later in a game: three more lands are open (Overgrown Woods, Blizzard, Red Rock Valley)</span><span class="ls">Three more lands open</span></label>
+    <label class="check"><input type="checkbox" id="stretch"> <span class="lx">Stretch the rim: equal steps of distance from the centre, instead of the Poincaré disk</span><span class="ls">Stretch the rim</span></label>
+    <label class="check"><input type="checkbox" id="pc"> <span class="lx">Keep the player in the centre (steps 6 and 7 put the wall there)</span><span class="ls">Player in the centre</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (distances, stages, where each land came from, the cells a wall's test visited, the cave's counts)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why a tree and not coordinates.</strong> Ten steps from the start there are already 1,288 cells in the ring, and each further step multiplies that by about 1.72, so numbers of a fixed size soon can't tell two neighbours apart.
+    A path in a tree names every cell exactly, and generating only what is within ten steps of the player keeps the rest of an endless world out of memory.
+    The price is that the map depends on the route: the same seed with another walk gives another world. The repository's <a href="../examples/hyperrogue/">HyperRogue page</a> has every step with its sources,
+    and the pages on <a href="../general/taxonomy/">online generation</a>, <a href="../general/constraint-solving/">constraints between parts</a> and <a href="../general/cellular-automata/">cellular automata</a> have the rules.
+  </div>
+
+  <h2 data-full-only>The same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve worlds at the same step and with the same settings. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/zenorogue/hyperrogue/tree/v13.1p" target="_blank" rel="noopener">HyperRogue 13.1p</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="hyperrogue-lands.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from the developer:
+      <a href="https://github.com/zenorogue/hyperrogue/tree/v13.1p">HyperRogue, tag v13.1p</a> (Zeno Rogue; source code):
+      <a href="https://github.com/zenorogue/hyperrogue/blob/v13.1p/heptagon.cpp">heptagon.cpp</a> for the automaton with the states origin, A and B, the neighbours found by walking around a corner, and each heptagon's distance from the origin;
+      <a href="https://github.com/zenorogue/hyperrogue/blob/v13.1p/cell.cpp">cell.cpp</a> for the game's cells on top of the heptagons and a hexagon's distance from its three heptagons;
+      <a href="https://github.com/zenorogue/hyperrogue/blob/v13.1p/landgen.cpp">landgen.cpp</a> for generation by distance from the player, the land taken from the cell a cell was reached from, the fix that first generates the neighbour on the origin's side, and the rules of the Icy Land, the Living Cave and the Alchemist Lab;
+      <a href="https://github.com/zenorogue/hyperrogue/blob/v13.1p/bigstuff.cpp">bigstuff.cpp</a> for the chance of a Great Wall and its two directions;
+      <a href="https://github.com/zenorogue/hyperrogue/blob/v13.1p/barriers.cpp">barriers.cpp</a> for the test of a wall's line and its extension;
+      <a href="https://github.com/zenorogue/hyperrogue/blob/v13.1p/landlock.cpp">landlock.cpp</a> for the table of the next land; and
+      <a href="https://github.com/zenorogue/hyperrogue/blob/v13.1p/complex.cpp">complex.cpp</a> for the Living Cave's rule during play.
+      <a href="https://roguetemple.com/z/hyper/dev.php">HyperRogue: Programming</a> (official site) explains the tree, the "minimum player distance" and the walls in words, and
+      <a href="https://archive.bridgesmathart.org/2017/bridges2017-9.pdf">HyperRogue: Playing with Hyperbolic Geometry</a> (Kopczyński, Celińska and Čtrnáct, Bridges 2017) gives the growth of about 1.72 per step and its recurrence.
+      The repository's page <a href="../examples/hyperrogue/">HyperRogue</a> describes the whole game's generation, with its sources and the evidence for each step.
+      Nothing is copied from the game: this is a new implementation that follows the method the code describes, drawn with plain polygons and colours of the page's own.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the seed and the player.</strong> The game has one random stream for generation and play, seeded from the clock unless a command-line option fixes it. This page draws the world from the seed in the address, and its player is a toy of the page's own with a random stream of its own:
+      it walks to the nearest land it hasn't stood in yet, and otherwise away from the start (in step 8 it stays in the cave). The map depends on that route, as in the game.
+      <strong>The start.</strong> The game starts in the Icy Land; step 8 starts a game of its own in a Living Cave, so that the rule has something to work on. The start cell is always open.
+      <strong>Lands.</strong> Only the eight lands that are open from the start are in the table, or eleven with the checkbox, which stands for a later game in which the Overgrown Woods, the Blizzard and the Red Rock Valley are open;
+      the game has 72 lands, unlocks them by treasure and kills, and has more pairs of lands that suit each other or must not meet. An Orb of Luck, sea lands and the special rules of some old lands are left out.
+      Only the Icy Land, the Living Cave and the Alchemist Lab have their terrain; the dunes of the Desert and every other land's terrain are left out and drawn as plain floor, and so are treasures, orbs and monsters,
+      so the cave's rule here only skips the player's cell, and counts every neighbour that is neither cave nor Great Wall as 5 floors, as the code does.
+      <strong>Structures.</strong> Only ordinary Great Walls: no crossing walls, circles (Camelot), horocycles or equidistants, none of the other land structures, and no forgetting of faraway cells.
+      <strong>The wall's test.</strong> The page follows the code's walk cell by cell, including its way of ending the test (after the fifth heptagon whose forward direction is its direction 0), so the tested stretch varies in length.
+      A reason shown for a failed test is the first check that failed. The picture shows the world at the end of the turn in which the test was made, so a few cells near the line may have been generated after it.
+      <strong>The distance to which walls are extended</strong> is the code's: 10, the generation range on a computer; the developer once wrote 9 from memory, as the repository's page notes.
+      <strong>Geometry.</strong> The game's logic never uses coordinates, and neither does this page's generator; positions are computed only for drawing, with every cell's edges equally long, which is not exactly the game's shape of the cells.
+      Edges are drawn as straight lines in the disk. The "stretched" view is this page's own: it places each point at its true distance from the centre, so that the outer rings can be seen.
+      <strong>The page's own safety net:</strong> a cell that would reach distance 9 without a land takes the land of a neighbour; this didn't happen in the page's tests.
+      The counts of cells per ring are measured on the generated map, and agree with the paper's recurrence.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact world.
+      See also the sibling demos, <a href="cellular-automata.html">Caves from cellular automata</a>, which runs a neighbour-counting rule once on a flat grid,
+      <a href="cataclysm-overmap.html">An overmap made next to its neighbours</a>, another world that is generated as the player explores, and <a href="townscaper-grid.html">An organic grid of quads</a>, another grid that isn't made of squares.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32: a separate stream for each name
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  return { below: n => (n <= 1 ? 0 : Math.floor(next() / 4294967296 * n)) };   // 0 to n - 1
+}
+
+// ---------------------------------------------------------------------------
+// Geometry. Points live on the hyperboloid w² − x² − y² = 1, and isometries are 3 × 3 matrices; the
+// Poincaré disk is only the projection used for drawing. The generator itself never looks at these numbers.
+// ---------------------------------------------------------------------------
+const TAU = Math.PI * 2, mod7 = d => ((d % 7) + 7) % 7;
+const HEP_STEP = 2 * Math.acosh(0.5 / Math.sin(Math.PI / 7));                       // between the centres of two heptagons that share an edge
+const HEP_CORNER = Math.acosh(1 / (Math.tan(Math.PI / 7) * Math.tan(Math.PI / 3))); // from a heptagon's centre to its corner
+const CUT = (() => {                   // how far from the centre a cell's corner lies, so that all edges of all cells are equally long
+  let lo = 0, hi = HEP_STEP / 2;
+  for (let i = 0; i < 60; i++) { const t = (lo + hi) / 2; if (2 * Math.asinh(Math.sinh(t) * Math.sin(Math.PI / 7)) > HEP_STEP - 2 * t) hi = t; else lo = t; }
+  return lo;
+})();
+const mul = (a, b) => { const r = new Float64Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]; return r; };
+const rot = a => Float64Array.of(Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1);
+const push = d => Float64Array.of(Math.cosh(d), 0, Math.sinh(d), 0, 1, 0, Math.sinh(d), 0, Math.cosh(d));
+const apply = (m, p) => [m[0] * p[0] + m[1] * p[1] + m[2] * p[2], m[3] * p[0] + m[4] * p[1] + m[5] * p[2], m[6] * p[0] + m[7] * p[1] + m[8] * p[2]];
+const polar = (angle, d) => [Math.cos(angle) * Math.sinh(d), Math.sin(angle) * Math.sinh(d), Math.cosh(d)];
+const CHILD = [0, 1, 2, 3, 4, 5, 6].map(d => mul(mul(rot(TAU * d / 7), push(HEP_STEP)), rot(Math.PI)));   // from a heptagon's frame to its neighbour's; the neighbour's edge 0 points back
+const CELL_CORNER = [0, 1, 2, 3, 4, 5, 6].map(d => polar(TAU * d / 7, CUT));                     // a cell's corner on the way to neighbour d
+const HEP_CORNERS = [0, 1, 2, 3, 4, 5, 6].map(c => polar(TAU * (c + .5) / 7, HEP_CORNER));       // a heptagon's corner between edges c and c + 1
+const midpoint = (p, q) => { const s = [p[0] + q[0], p[1] + q[1], p[2] + q[2]], n = Math.sqrt(s[2] * s[2] - s[0] * s[0] - s[1] * s[1]); return [s[0] / n, s[1] / n, s[2] / n]; };
+function viewAt(p, turn) {             // the isometry that moves point p to the centre, then turns the picture
+  const a = Math.atan2(p[1], p[0]), d = Math.acosh(Math.max(1, p[2]));
+  return mul(rot(turn || 0), mul(rot(a), mul(push(-d), rot(-a))));
+}
+
+// ---------------------------------------------------------------------------
+// The map: a tree of heptagons made by a small automaton (HyperRogue's heptagon.cpp), and the game's cells on
+// top of it, a heptagon in each heptagon and a hexagon at each corner (cell.cpp). Nothing exists until asked for.
+// ---------------------------------------------------------------------------
+const ORIGIN = 0, A = 1, B = 2, STATE_NAME = ["origin", "A", "B"];
+const NODIR = -1, INFD = 99, GEN = 10, SIGHT = 7;          // no wall direction; never near the player; the two ranges
+function makeMap() {
+  const M = { heps: [], cells: [] };
+  const newHep = (s, level, m) => { const h = { id: M.heps.length, s, dist: 0, level, m, mv: Array(7).fill(null), sp: new Int8Array(7), hex: Array(7).fill(null), c7: null }; M.heps.push(h); return h; };
+  M.origin = newHep(ORIGIN, 0, rot(0));
+  const connect = (h, d, h2, d2) => { h.mv[d] = h2; h.sp[d] = d2; h2.mv[d2] = h; h2.sp[d2] = d; };
+  // A child also gets its distance from the origin, counted in cells of the game: 2 more than its parent, except
+  // the last child (1 more) and the child before it of a heptagon in state B (3 more than the parent's last neighbour).
+  const build = (parent, d, s) => {
+    const h = newHep(s, parent.level + 1, mul(parent.m, CHILD[d]));
+    connect(h, 0, parent, d);
+    h.dist = parent.s === ORIGIN ? 2 : d === 5 ? parent.dist + 1 : d === 4 && parent.s === B ? step(parent, 6).dist + 3 : parent.dist + 2;
+    return h;
+  };
+  const addSpin = (h, d, from, r, spin) => { r = mod7(r); const h1 = step(from, r); connect(h, d, h1, mod7(from.sp[r] + spin)); };
+  // The neighbour of heptagon h across edge d. Edge 0 leads to the parent. The automaton says whether the neighbour
+  // is a new child (and in which state), or a heptagon that exists already and is found by walking around a corner.
+  function step(h, d) {
+    d = mod7(d);
+    if (h.mv[d]) return h.mv[d];
+    const p = h.mv[0], s0 = h.sp[0];
+    if (h.s === ORIGIN) build(h, d, A);
+    else if (d === 1) addSpin(h, d, p, s0 - 1, -1);
+    else if (d === 6) addSpin(h, d, p, s0 + 1, +1);
+    else if (d === 2) { const q = step(p, s0 - 1); addSpin(h, d, q, 5 + p.sp[mod7(s0 - 1)], -1); }
+    else if (d === 5 && h.s === B) { const q = step(p, s0 + 1); addSpin(h, d, q, 2 + p.sp[mod7(s0 + 1)], +1); }
+    else build(h, d, d === 5 || (h.s === B && d === 4) ? B : A);
+    return h.mv[d];
+  }
+  M.step = step;
+  const newCell = (hept, h) => { const c = { id: M.cells.length, hept, h, n: hept ? 7 : 6, tri: null, P: null, V: null, mpdist: INFD, land: 0, wall: 0, bardir: NODIR, barleft: 0, barright: 0,
+    from: null, src: 0, born: -1, chT: -1, prevMp: INFD, flipT: -1, hv: 0, hvT: -1, wallT: -1 }; M.cells.push(c); return c; };
+  // The cell in the middle of a heptagon.
+  M.c7 = h => {
+    if (h.c7) return h.c7;
+    const c = h.c7 = newCell(true, h);
+    c.P = apply(h.m, [0, 0, 1]); c.V = CELL_CORNER.map(v => apply(h.m, v));
+    return c;
+  };
+  // The hexagon at the corner of heptagon h between its edges k and k + 1, shared with two more heptagons.
+  M.hexAt = (h, k) => {
+    k = mod7(k);
+    if (h.hex[k]) return h.hex[k];
+    const n1 = step(h, k), n2 = step(h, k + 1), s1 = h.sp[k], s2 = h.sp[mod7(k + 1)];
+    const c = newCell(false, h);
+    c.tri = [[h, k], [n1, mod7(s1 - 1)], [n2, s2]];       // for each entry [g, j]: g's edge j leads to the next heptagon of the list, edge j + 1 to the one before
+    for (const [g, j] of c.tri) g.hex[j] = c;
+    const P = c.tri.map(([g]) => apply(g.m, [0, 0, 1]));
+    c.P = midpoint([P[0][0] + P[1][0], P[0][1] + P[1][1], P[0][2] + P[1][2]], P[2]);   // the middle: the sum of the three centres, put back on the hyperboloid
+    c.V = [[h, k], [n1, s1], [n1, s1 - 1], [n2, s2 + 1], [n2, s2], [h, k + 1]].map(([g, j]) => apply(g.m, CELL_CORNER[mod7(j)]));
+    return c;
+  };
+  // Neighbour i of a cell, counterclockwise. A heptagon cell's neighbour i is the hexagon opposite its edge i (as in
+  // the game, so direction 0 points away from the parent); a hexagon's neighbours are heptagon, hexagon, heptagon, ...
+  M.nb = (c, i) => {
+    if (c.hept) return M.hexAt(c.h, mod7(i) + 3);
+    i = ((i % 6) + 6) % 6;
+    const [g, j] = c.tri[i >> 1];
+    return i & 1 ? M.hexAt(g, j - 1) : M.c7(g);
+  };
+  // A walker (cell, direction) steps forward and turns around: the direction it then has leads back.
+  M.walk = (c, i) => {
+    const c2 = M.nb(c, i);
+    if (c.hept) return [c2, 2 * c2.tri.findIndex(e => e[0] === c.h)];
+    i = ((i % 6) + 6) % 6;
+    const k = i >> 1, [g, j] = c.tri[k];
+    if (!(i & 1)) return [c2, mod7(j + 4)];
+    const g2 = c.tri[(k + 1) % 3][0], a = c2.tri.findIndex(e => e[0] === g), b = c2.tri.findIndex(e => e[0] === g2);
+    return [c2, b === (a + 1) % 3 ? 2 * a + 1 : 2 * b + 1];
+  };
+  // Distance from the origin in cells, read off the tree: a heptagon knows it, a hexagon takes it from its three heptagons.
+  M.celldist = c => {
+    if (c.hept) return c.h.dist;
+    const dx = c.tri.map(e => e[0].dist), mi = Math.min(...dx);
+    if (dx.some(x => x === mi + 2)) return mi + 1;
+    return dx.filter(x => x === mi).length < 2 ? mi + 1 : mi;
+  };
+  // All cells within r steps of a cell, ring by ring (this creates them).
+  M.rings = (c0, r) => {
+    const seen = new Set([c0]), rings = [[c0]];
+    for (let d = 1; d <= r; d++) {
+      const ring = [];
+      for (const c of rings[d - 1]) for (let i = 0; i < c.n; i++) { const c2 = M.nb(c, i); if (!seen.has(c2)) { seen.add(c2); ring.push(c2); } }
+      rings.push(ring);
+    }
+    return rings;
+  };
+  return M;
+}
+
+// ---------------------------------------------------------------------------
+// Lands and terrain. The names and numbers are the game's (landlock.cpp, bigstuff.cpp, landgen.cpp); the colours are this page's.
+// ---------------------------------------------------------------------------
+const WALL = 1, ICE = 2, CAVE = 3, DESERT = 4, JUNGLE = 5, MOTION = 6, HUNT = 7, ALCH = 8, CROSS = 9, BLIZ = 10, OVER = 11, RED = 12;
+const LAND = [null, { name: "Great Wall", key: "gw" }, { name: "Icy Land", key: "ice" }, { name: "Living Cave", key: "cave" }, { name: "Desert", key: "desert" }, { name: "Jungle", key: "jungle" },
+  { name: "Land of Eternal Motion", short: "Eternal Motion", key: "motion" }, { name: "Hunting Ground", key: "hunt" }, { name: "Alchemist Lab", key: "alch" }, { name: "Crossroads", key: "cross" },
+  { name: "Blizzard", key: "bliz" }, { name: "Overgrown Woods", key: "over" }, { name: "Red Rock Valley", key: "red" }];
+const BASIC = [CROSS, ICE, DESERT, JUNGLE, MOTION, HUNT, ALCH, CAVE];          // open from the start, in the order of the code's list
+const LATE = [OVER, BLIZ, RED];                                               // three lands that open later, and suit one of the basic ones
+const LIKES = [[JUNGLE, OVER], [ICE, BLIZ], [DESERT, RED]];                    // each adds the other 5 more times
+const CLASH = [[JUNGLE, MOTION]];                                              // never side by side
+const wallChance = land => (land === CROSS ? 5000 : 50);                       // in 10,000, for each heptagon cell that reaches distance 10
+const W_NONE = 0, W_BARRIER = 1, W_ICE = 2, W_CAVEWALL = 3, W_CAVEFLOOR = 4, W_FLOORB = 5;
+const passable = c => c.wall === W_NONE || c.wall === W_CAVEFLOOR || c.wall === W_FLOORB;
+const MAX_TURNS = 40;
+
+// The table for the land beyond a new wall (getNewLand): every open land once, friends of the old land 5 more
+// times, then the old land and the lands that clash with it are removed, and one entry is drawn.
+function landTable(old, late, R) {
+  const rows = [], add = (land, n, why) => { const r = rows.find(x => x.land === land); if (r) { r.n += n; r.extra += why ? n : 0; } else rows.push({ land, n, extra: why ? n : 0, out: "" }); };
+  for (const l of BASIC) add(l, 1);
+  if (late) for (const l of [OVER, BLIZ, RED]) add(l, 1);
+  if (late) for (const [a, b] of LIKES) { if (old === a) add(b, 5, true); if (old === b) add(a, 5, true); }
+  for (const r of rows) r.out = r.land === old ? "the old land" : CLASH.some(([a, b]) => (a === old && b === r.land) || (b === old && a === r.land)) ? "clashes" : "";
+  const live = rows.filter(r => !r.out), total = live.reduce((s, r) => s + r.n, 0);
+  let roll = R.below(total), pick = live[0];
+  const rolled = roll;
+  for (const r of live) { if (roll < r.n) { pick = r; break; } roll -= r.n; }
+  return { old, rows, total, roll: rolled, land: pick.land };
+}
+
+// ---------------------------------------------------------------------------
+// One game: the map, the player and the turns. simulate() plays `turns` turns from the seed.
+// ---------------------------------------------------------------------------
+function simulate(seed, o) {
+  const M = makeMap(), R = makeRng(seed + "/world"), RW = makeRng(seed + "/walk");
+  const G = { M, turn: 0, attempts: [], stats: [], visited: new Set([o.start]), repairs: 0, first: o.start, trail: [] };
+  const hrand = n => R.below(n);
+  const hasbardir = c => c.bardir !== NODIR;
+  const setland = (c, land, src, from) => { if (c.land !== land) { c.land = land; c.src = src; c.from = from || null; } };
+  const touch = (c, d) => { if (c.chT !== G.turn) { c.chT = G.turn; c.prevMp = c.mpdist; } if (c.born < 0) c.born = G.turn; c.mpdist = d; };
+  const turnBy = (w, k) => [w[0], (w[1] + k + 42) % w[0].n];
+  const fwd = w => M.walk(w[0], w[1]);
+
+  // --- Great Walls (barriers.cpp). A wall is a straight line: heptagon, hexagon, hexagon, heptagon, then along an
+  // edge to the next heptagon, and so on. The two hexagons beside each such edge stay open: the way through.
+  const setbarrier = c => { c.land = WALL; c.wall = W_BARRIER; if (c.wallT < 0) c.wallT = G.turn; };
+  function checkCell(w, log) {           // may the line pass through this heptagon?
+    const c = w[0];
+    if (c.mpdist < GEN) return [c, "it runs through ground that is already generated"];
+    if (hasbardir(c)) return [c, "it meets another wall"];
+    for (let i = 0; i < 7; i++) {
+      let w2 = fwd(turnBy(w, i));
+      if (hasbardir(w2[0])) return [w2[0], "it comes too close to another wall"];
+      w2 = fwd(turnBy(w2, 4));
+      if (hasbardir(w2[0])) return [w2[0], "it comes too close to another wall"];
+    }
+    return null;
+  }
+  function checkFront(w, q, log) {       // walk forward from a heptagon, through two hexagons
+    while (true) {
+      log.push(w[0]);
+      if (w[0].mpdist < GEN) return [w[0], "it runs through ground that is already generated"];
+      if (hasbardir(w[0])) return [w[0], "it meets another wall"];
+      if (w[1] === 0) { q--; if (!q) return null; }          // the code's own way of ending the test, after a few heptagons
+      let bad = checkCell(w, log); if (bad) return bad;
+      w = fwd(w); log.push(w[0]); w = fwd(turnBy(w, 3)); log.push(w[0]); w = fwd(turnBy(w, 3));
+      // the far heptagon, then on along the edge to the next one
+      log.push(w[0]);
+      bad = checkCell(w, log); if (bad) return bad;
+      w = fwd(turnBy(w, 3)); w = turnBy(fwd(turnBy(w, 4)), 3);
+    }
+  }
+  function checkBack(w, q, log) {        // the other way: first along the edge, then as above
+    const bad = checkCell(w, log); if (bad) return bad;
+    w = fwd(turnBy(w, 3)); w = turnBy(fwd(turnBy(w, 4)), 3);
+    return checkFront(w, q, log);
+  }
+  function extendFront(c) {
+    let w = [c, c.bardir]; setbarrier(c);
+    w = fwd(w);
+    w[0].barleft = c.barleft; w[0].barright = c.barright; setbarrier(w[0]);
+    setland(M.nb(w[0], w[1] + 2), c.barleft, 2, w[0]); setland(M.nb(w[0], w[1] + 4), c.barright, 2, w[0]);
+    w = fwd(turnBy(w, 3));
+    w[0].barleft = c.barright; w[0].barright = c.barleft; setbarrier(w[0]);
+    w = fwd(turnBy(w, 3));
+    w[0].bardir = w[1]; w[0].barleft = c.barright; w[0].barright = c.barleft;
+    extendBarrier(w[0]);
+    for (let a = -3; a <= 3; a++) if (a) setland(M.nb(c, c.bardir + a + 7), a > 0 ? c.barright : c.barleft, 2, c);
+  }
+  function extendBack(c) {
+    let w = [c, c.bardir]; setbarrier(c);
+    w = turnBy(fwd(turnBy(w, 3)), 4);
+    setland(w[0], c.barright, 2, c);
+    w = turnBy(fwd(w), 3);
+    w[0].bardir = w[1]; w[0].barleft = c.barright; w[0].barright = c.barleft;
+    const w2 = fwd(w); w2[0].barleft = c.barright; w2[0].barright = c.barleft;
+    extendBarrier(w[0]);
+  }
+  function extendBarrier(c) {            // only while the wall's end is within the generated range; called again when the player comes near
+    if (c.land === WALL) return;
+    if (c.mpdist > GEN) return;
+    extendFront(c); extendBack(c);
+  }
+  function buildWalls(c) {
+    if (!c.hept || !c.land || c.land === WALL) return;
+    if (M.celldist(c) < 3) return;                                   // no wall right at the start
+    if (hrand(10000) >= wallChance(c.land)) return;
+    const bd = 2 + hrand(2) * 3, log = [], at = { turn: G.turn, cell: c, bd, old: c.land, line: log, ok: false, fail: null, land: 0, table: null };
+    G.attempts.push(at);
+    at.fail = checkFront([c, bd], 5, log) || checkBack([c, bd], 5, log);
+    if (at.fail) return;
+    at.ok = true;
+    at.table = landTable(c.land, o.late, R); at.land = at.table.land;
+    c.bardir = bd;
+    if (bd >= 4) { c.barleft = c.land; c.barright = at.land; } else { c.barleft = at.land; c.barright = c.land; }
+  }
+
+  // --- Each land's own rules, for the lands shown here (landgen.cpp).
+  function landRules(c, d) {
+    if (d !== 9) return;
+    if (c.land === ICE) {
+      if (hrand(100) < 5 && c.wall !== W_BARRIER) {
+        c.wall = W_ICE;
+        for (let i = 0; i < c.n; i++) if (hrand(100) < 50) {
+          const c2 = M.nb(c, i);
+          setdist(c2, d + 1, c);
+          if (c2.wall === W_BARRIER || c2.land !== ICE) continue;
+          c2.wall = W_ICE;
+          for (let j = 0; j < c2.n; j++) if (hrand(100) < 20) {
+            const c3 = M.nb(c2, j);
+            if (c3.wall === W_BARRIER || c3.land !== ICE) continue;
+            c3.wall = W_ICE;
+          }
+        }
+      }
+    } else if (c.land === CAVE) c.wall = hrand(100) < 55 ? W_CAVEWALL : W_CAVEFLOOR;
+    else if (c.land === ALCH) c.wall = hrand(2) ? W_NONE : W_FLOORB;
+  }
+
+  // --- Generation by distance from the player (setdist in landgen.cpp). d is the smallest distance from the
+  // player this cell has ever had; every time it drops, the cell goes through one more stage.
+  function setdist(c, d, from) {
+    if (c.mpdist <= d) return;
+    if (c.mpdist > d + 1 && d < GEN) setdist(c, d + 1, from);
+    touch(c, d);
+    // Reached from the side away from the origin: first bring a neighbour on the origin's side to the same stage (the fix of 2017).
+    if (from && d >= 7 && c.land) {
+      const cd = M.celldist(c);
+      if (M.celldist(from) > cd) for (let i = 0; i < c.n; i++) { const c2 = M.nb(c, i); if (M.celldist(c2) < cd) { setdist(c2, d, c); from = c2; break; } }
+    }
+    if (d >= GEN) {
+      if (!c.land && from && from.land !== WALL && !hasbardir(c)) setland(c, from.land, 1, from);
+    }
+    if (d === GEN && c !== G.player) { buildWalls(c); if (hasbardir(c)) extendBarrier(c); }
+    if (d < GEN) {
+      if (!c.land) {                       // this page's own safety net: a cell that was first reached from a wall and got no land
+        for (let i = 0; i < c.n && !c.land; i++) { const c2 = M.nb(c, i); if (c2.land && c2.land !== WALL) setland(c, c2.land, 1, c2); }
+        G.repairs++;
+      }
+      for (let i = 0; i < c.n; i++) setdist(M.nb(c, i), d + 1, c);
+    }
+    landRules(c, d);
+  }
+
+  // --- The Living Cave's rule, run every turn on the cave cells near the player (livecaves in complex.cpp).
+  function livecaves() {
+    const rings = M.rings(G.player, SIGHT + 1), list = [];
+    for (const ring of rings) for (const c of ring) {
+      if (c.wall !== W_CAVEWALL && c.wall !== W_CAVEFLOOR) continue;
+      c.hvT = G.turn; c.hv = 0;
+      if (c === G.player) continue;
+      for (let i = 0; i < c.n; i++) { const w = M.nb(c, i).wall; c.hv += w === W_CAVEFLOOR ? 1 : w === W_CAVEWALL ? -1 : w === W_BARRIER ? 0 : 5; }
+      list.push(c);
+    }
+    let flips = 0;                         // all counts first, then all changes
+    for (const c of list) { const w = c.hv > 0 ? W_CAVEFLOOR : c.hv < 0 ? W_CAVEWALL : c.wall; if (w !== c.wall) { c.wall = w; c.flipT = G.turn; flips++; } }
+    return [list.length, flips];
+  }
+
+  // --- A toy player, this page's own: it heads for the nearest land it hasn't stood in, and otherwise away from the start.
+  function choose() {
+    const p = G.player, seen = new Map([[p, null]]), queue = [p];
+    let goal = null;
+    for (let k = 0; k < queue.length && !goal && !o.stay; k++) {
+      const c = queue[k];
+      for (let i = 0; i < c.n; i++) {
+        const c2 = M.nb(c, i);
+        if (seen.has(c2) || !c2.land || !passable(c2) || c2.mpdist > GEN) continue;
+        seen.set(c2, c); queue.push(c2);
+        if (!G.visited.has(c2.land)) { goal = c2; break; }
+      }
+    }
+    if (goal) { while (seen.get(goal) !== p) goal = seen.get(goal); return goal; }
+    let best = [], far = -1;
+    for (let i = 0; i < p.n; i++) {
+      const c2 = M.nb(p, i);
+      if (!passable(c2) || !c2.land || c2 === G.prev || (o.stay && c2.land !== o.start)) continue;
+      const d = M.celldist(c2);
+      if (d > far) { far = d; best = [c2]; } else if (d === far) best.push(c2);
+    }
+    if (!best.length && G.prev && passable(G.prev)) return G.prev;
+    return best.length ? best[RW.below(best.length)] : null;
+  }
+  const count = () => { let n = 0; for (const c of M.cells) if (c.mpdist <= GEN) n++; return n; };
+
+  G.player = G.start = M.c7(M.origin); G.prev = null;
+  G.player.land = o.start; G.player.src = 0;
+  setdist(G.player, 0, null);
+  G.player.wall = o.start === CAVE ? W_CAVEFLOOR : W_NONE;      // the start cell is always open
+  const cv0 = livecaves();
+  G.stats.push({ cells: count(), made: M.cells.length, cave: cv0[0], flips: cv0[1], moved: false });
+  G.trail.push(G.player);
+  for (let t = 1; t <= o.turns; t++) {
+    G.turn = t;
+    const next = choose();
+    if (next) { G.prev = G.player; G.player = next; setdist(next, 0, G.prev); G.visited.add(next.land); }
+    const cv = livecaves();
+    G.stats.push({ cells: count(), made: M.cells.length, cave: cv[0], flips: cv[1], moved: !!next });
+    G.trail.push(G.player);
+  }
+  return G;
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Tree", "The map is a tree of heptagons",
+    "Under the game's cells lies a tiling of heptagons, three at each corner. Every heptagon has one of three states, and its edge 0 leads to its parent. When the game asks for a neighbour that doesn't exist yet, a small automaton answers: the origin has 7 children, a heptagon in state A has 3 (A, A and B), one in state B has 2 (A and B), and every other neighbour exists already and is found by walking around a shared corner. The path from the origin names each heptagon exactly, where coordinates would run out of digits."],
+  ["Growth", "The game's cells, and how fast they multiply",
+    "The game puts a heptagon cell in each heptagon and a hexagon cell at each corner. The number of cells at each distance from the start runs 1, 7, 14, 28, 49, 84, 147, and from then on grows about 1.72 times with each step. That is why the world is generated only around the player, and why nobody finds the same place twice by accident."],
+  ["Rings", "Only the cells near the player exist",
+    "Every cell remembers the smallest distance from the player it has ever had. A cell first exists at 10, where it gets its land and where large structures start. At 9 its land places the terrain, and from 7, the sight range, the cell is final. Nothing further away exists at all. At the start of a game every cell within 10 steps passes through all the stages it needs in one go."],
+  ["Walk", "The player moves, and the rim follows",
+    "After each move the game walks outwards from the player again. Cells that are now closer than they ever were move on a stage, and new cells appear at distance 10. A cell never goes back a stage, so ground once seen stays as it is. Because every cell draws from the one random stream when it is first reached, the map depends on the route the player takes."],
+  ["Inherit", "A new cell takes the land of the cell it was reached from",
+    "A cell that reaches distance 10 without a land takes the land of the cell from which the game came to it, unless that cell is part of a wall. So a land spreads outwards for as long as the player explores, and changes only where a structure says so. The lines show which cell each cell took its land from."],
+  ["Wall", "A Great Wall, tested before it is built",
+    "When a heptagon cell reaches distance 10, it may start a Great Wall: a chance of 50 in 10,000 in most lands, 5,000 in the Crossroads, and none within 3 cells of the start. The direction is one of two. The game then walks along the straight line both ways: every heptagon it passes must be at distance 10 or beyond, and none may be next to another wall. If the line doesn't fit, there is no wall. A wall that fits is built only as far as distance 10, and is extended whenever the player comes near."],
+  ["Table", "The land behind the wall, drawn from a table",
+    "A wall remembers a land for each side: the land it started in, and a new one for the far side. The game fills a table with every land the player has unlocked, once each, adds lands that suit the old land 5 more times, removes the old land and the lands that must never touch it, and draws one entry. The cells along the far side get the new land, and later cells take it over from them."],
+  ["Cave", "The Living Cave: a rule that runs during play",
+    "In the Living Cave each cell is rock with a chance of 55% when it reaches distance 9. Then, every turn, each cave cell near the player counts its neighbours: open cave counts +1, rock −1, a Great Wall 0 and anything else +5. A positive sum makes the cell open, a negative one rock, and all sums are taken before any cell changes. The cave keeps moving as new cells come into range, and in the game picking up gold or killing a troll changes it too."],
+];
+const S = { TREE: 0, GROWTH: 1, RINGS: 2, WALK: 3, INHERIT: 4, WALLS: 5, TABLE: 6, CAVE: 7 };
+const DEFAULTS = { seed: "compass", step: 1, turn: -1, levels: 4, rings: 8, att: 0, late: false, stretch: -1, pc: false, inside: false };
+// The outer rings are a few pixels wide in the Poincaré disk, so the two steps about them start in the stretched view (stretch = -1 means "as the step likes").
+const stretched = P => (P.stretch < 0 ? P.step === S.RINGS || P.step === S.WALK : P.stretch > 0);
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Worlds are remembered by their settings, so stepping back and forth doesn't generate them again.
+// ---------------------------------------------------------------------------
+const MEMO = new Map();
+function memo(key, make) {
+  if (MEMO.has(key)) { const v = MEMO.get(key); MEMO.delete(key); MEMO.set(key, v); return v; }
+  const v = make(); v.fresh = true;
+  MEMO.set(key, v);
+  if (MEMO.size > 10) MEMO.delete(MEMO.keys().next().value);
+  return v;
+}
+function world(seed, late, turns, cave) {
+  return memo([seed, late ? 1 : 0, turns, cave ? 1 : 0].join("|"), () => {
+    const t0 = performance.now(), G = simulate(seed, { start: cave ? CAVE : ICE, late, turns, stay: cave });
+    G.ms = performance.now() - t0;
+    return G;
+  });
+}
+function plainMap(kind, n) {              // steps 1 and 2: the map alone, without a game
+  return memo("map|" + kind + "|" + n, () => {
+    const t0 = performance.now(), M = makeMap(), out = { M };
+    if (kind === "tree") {
+      for (let k = 0; k < M.heps.length; k++) { const h = M.heps[k]; if (h.level < n) for (let d = 0; d < 7; d++) M.step(h, d); }
+      out.heps = M.heps.filter(h => h.level <= n);
+      out.cells = M.rings(M.c7(M.origin), 2 * n).flat();
+    } else out.rings = M.rings(M.c7(M.origin), n);
+    out.ms = performance.now() - t0;
+    return out;
+  });
+}
+// The tests of Great Walls of a world. With a turn: all of them up to that turn. Without: up to the first wall that was built.
+function attemptsOf(seed, late, upto) {
+  if (upto != null) return world(seed, late, upto, false).attempts;
+  for (const t of [0, 6, 16, MAX_TURNS]) { const a = world(seed, late, t, false).attempts; if (a.some(x => x.ok) || t === MAX_TURNS) return a; }
+}
+// What a step shows: which game, which turn, which test of a wall.
+function resolve(P) {
+  const s = P.step, cave = s === S.CAVE, wallStep = s === S.WALLS || s === S.TABLE;
+  const auto = [0, 0, 0, 4, 2, 0, 0, 6][s];
+  let turn = P.turn < 0 ? auto : P.turn, att = null, attNo = 0, attCount = 0;
+  if (wallStep) {
+    const all = attemptsOf(P.seed, P.late, P.gallery ? null : MAX_TURNS);
+    attCount = all.length;
+    let k = P.att > 0 ? Math.min(P.att, attCount) - 1 : all.findIndex(a => a.ok);
+    if (k < 0) k = 0;
+    if (s === S.TABLE && attCount && !all[k].ok) { const j = all.findIndex((a, i) => i > k && a.ok); k = j >= 0 ? j : Math.max(0, all.findIndex(a => a.ok)); }
+    if (attCount) { attNo = k + 1; turn = Math.max(P.turn < 0 ? 0 : P.turn, all[k].turn); }
+  }
+  const G = world(P.seed, P.late, turn, cave);
+  if (wallStep && attNo) att = G.attempts[attNo - 1];
+  return { G, turn, att, attNo, attCount, cave, wallStep };
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#ddd8ca", card: "#fffdf7", space: "#ebe7dc", rim: "#b9b3a2",
+    ice: "#cfe6f5", iceWall: "#6fa3cf", cave: "#dcc6a2", caveWall: "#7a5a3a", desert: "#ecd98a", jungle: "#8fcf7a", motion: "#c9b6ea", hunt: "#b9c35a",
+    alch: "#f0aaa2", alchB: "#a3b8ee", cross: "#c6cad1", bliz: "#f2f6fb", over: "#4f9a57", red: "#d98a66", gw: "#343944",
+    s10: "#dbe7f5", s9: "#a9c8ea", s8: "#6fa3d8", s7: "#2b6cb0", hsO: "#e0a030", hsA: "#9ec3ea", hsB: "#e7a6b4", ringA: "#bcd3ec", ringB: "#dfe9f5",
+    plus: "#3f9a58", minus: "#b5533c", ok: "#2f8f4e", warn: "#c0392b", accent: "#2b6cb0", hot: "#e0621f", on: "#ffffff", player: "#111318", playerRing: "#ffffff",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", card: "#22252d", space: "#111317", rim: "#4a505c",
+    ice: "#3f6f8f", iceWall: "#1c3448", cave: "#8a704c", caveWall: "#3a2a1b", desert: "#9a8a3c", jungle: "#3f8a3a", motion: "#6f5aa6", hunt: "#7d8a2e",
+    alch: "#a8544c", alchB: "#4c64b0", cross: "#6a7078", bliz: "#a9bdd0", over: "#245c2c", red: "#9a4f33", gw: "#dfe2e7",
+    s10: "#243447", s9: "#2f5378", s8: "#3f77b0", s7: "#6fa8f0", hsO: "#e0a030", hsA: "#3d6a99", hsB: "#9a5566", ringA: "#35506e", ringB: "#27384c",
+    plus: "#62c487", minus: "#d0705a", ok: "#62c487", warn: "#f0766c", accent: "#6fa8f0", hot: "#ff9a4d", on: "#0d1117", player: "#ffffff", playerRing: "#0d1117",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function mix(a, b, t) {                  // between two #rrggbb colours
+  const f = i => { const x = parseInt(a.slice(i, i + 2), 16), y = parseInt(b.slice(i, i + 2), 16); return Math.round(x + (y - x) * clamp(t, 0, 1)).toString(16).padStart(2, "0"); };
+  return "#" + f(1) + f(3) + f(5);
+}
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+const num = n => n.toLocaleString("en-US");
+const landName = (l, short) => (short && LAND[l].short) || LAND[l].name;
+function cellColour(pal, c) {            // a cell as the player would see it
+  if (c.land === WALL) return pal.gw;
+  if (c.wall === W_ICE) return pal.iceWall;
+  if (c.wall === W_CAVEWALL) return pal.caveWall;
+  if (c.wall === W_FLOORB) return pal.alchB;
+  return c.land ? pal[LAND[c.land].key] : pal.card;
+}
+const stageColour = (pal, d) => (d <= SIGHT ? pal.s7 : d === 8 ? pal.s8 : d === 9 ? pal.s9 : pal.s10);
+const DMAX = 6.3;                        // the stretched view shows this far, in units of the plane
+
+// The disk: cells drawn as polygons after an isometry V and a projection.
+function makeDisk(ctx, pal, V, cx, cy, R, stretch) {
+  const D = { cx, cy, R };
+  D.pt = p => {
+    const x = V[0] * p[0] + V[1] * p[1] + V[2] * p[2], y = V[3] * p[0] + V[4] * p[1] + V[5] * p[2], w = V[6] * p[0] + V[7] * p[1] + V[8] * p[2];
+    if (!stretch) { const k = R / (1 + w); return [cx + x * k, cy - y * k]; }
+    const d = Math.acosh(Math.max(1, w)), n = Math.sqrt(x * x + y * y) || 1, r = R * Math.min(1, d / DMAX);
+    return [cx + x / n * r, cy - y / n * r];
+  };
+  const wOf = p => V[6] * p[0] + V[7] * p[1] + V[8] * p[2];
+  const wMax = stretch ? Math.cosh(DMAX + .5) : Math.cosh(7.2);
+  // size of a cell on screen, in pixels, from how far it is from the centre
+  D.size = c => { const w = wOf(c.P); if (!stretch) return R * .62 / (1 + w); const d = Math.acosh(Math.max(1, w)); return R * .6 / DMAX * (d > .01 ? d / Math.sinh(d) : 1); };
+  D.visible = c => wOf(c.P) <= wMax;
+  D.path = pts => { ctx.beginPath(); for (let i = 0; i < pts.length; i++) { const q = D.pt(pts[i]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } ctx.closePath(); };
+  D.cell = (c, fill, edge) => {
+    if (!D.visible(c)) return false;
+    D.path(c.V);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    const sz = D.size(c);
+    if (edge && sz > 2.2) { ctx.strokeStyle = edge; ctx.lineWidth = sz > 9 ? 1 : .5; ctx.stroke(); }
+    else if (fill) { ctx.strokeStyle = fill; ctx.lineWidth = .6; ctx.stroke(); }     // close the hairline gaps between small cells
+    return true;
+  };
+  D.outline = (c, colour, width, dash) => { if (!D.visible(c)) return; D.path(c.V); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); };
+  D.label = (c, text, colour, min) => { const sz = D.size(c); if (sz < (min || 11) || !D.visible(c)) return; const q = D.pt(c.P); T_(ctx, String(text), q[0], q[1] + .5, { size: clamp(sz * .62, 7.5, 13), color: colour, align: "center", bold: true }); };
+  D.link = (p, q, colour, width) => {      // a straight line of the plane, bent by the projection: drawn through its midpoint
+    const a = D.pt(p), m = D.pt(midpoint(p, q)), b = D.pt(q);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2, b[0], b[1]);
+    ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke();
+  };
+  D.begin = () => { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = pal.space; ctx.fill(); ctx.clip(); };
+  D.end = () => { ctx.restore(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.strokeStyle = pal.rim; ctx.lineWidth = 1.5; ctx.stroke(); };
+  D.player = c => {
+    if (!D.visible(c)) return;
+    const q = D.pt(c.P), r = clamp(D.size(c) * .42, 3.2, 7);
+    ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, TAU); ctx.fillStyle = pal.player; ctx.fill(); ctx.strokeStyle = pal.playerRing; ctx.lineWidth = 1.5; ctx.stroke();
+  };
+  return D;
+}
+
+// What the picture shows for the cells of a game at each step.
+function drawGame(ctx, pal, D, X, P, mini) {
+  const { G, att } = X, s = P.step, M = G.M, turn = G.turn, edge = mix(pal.space, pal.ink, .25);
+  const stages = P.inside && (s === S.RINGS || s === S.WALK);
+  for (const c of M.cells) {
+    const gen = c.mpdist <= GEN;
+    if (!gen && !(c.land && (s === S.TABLE || s === S.WALLS || (s === S.INHERIT && P.inside)))) continue;
+    if (!D.visible(c)) continue;
+    let fill;
+    if (stages) fill = stageColour(pal, c.mpdist);
+    else if (s === S.CAVE && P.inside && c.hvT === turn && c !== G.player) fill = c.hv > 0 ? mix(pal.card, pal.plus, clamp(c.hv / 7, .25, 1)) : c.hv < 0 ? mix(pal.card, pal.minus, clamp(-c.hv / 6, .25, 1)) : pal.card;
+    else {
+      fill = cellColour(pal, c);
+      if (!gen) fill = mix(fill, pal.space, .72);
+      else if (c.mpdist > SIGHT && s !== S.INHERIT && s !== S.WALLS && s !== S.TABLE) fill = mix(fill, pal.space, c.mpdist === GEN ? .8 : c.mpdist === 9 ? .6 : .42);
+    }
+    D.cell(c, fill, edge);
+    if (mini) continue;
+    if (s === S.WALK && c.born === turn && turn > 0) D.cell(c, pal.hot, null);
+    if (P.inside && (s === S.RINGS || s === S.WALK || s === S.WALLS)) D.label(c, c.mpdist, c.mpdist <= SIGHT && stages ? pal.on : pal.ink, 12);
+    if (s === S.CAVE && P.inside && c.hvT === turn && c !== G.player) D.label(c, (c.hv > 0 ? "+" : "") + c.hv, pal.ink, 13);
+  }
+  if (mini) { D.player(G.player); return; }
+  if (s === S.INHERIT) {
+    for (const c of M.cells) {
+      if (c.mpdist > GEN && !P.inside) continue;
+      if (!c.from || !D.visible(c) || !D.visible(c.from) || D.size(c) < 1.6) continue;
+      if (c.src === 1) D.link(c.from.P, c.P, pal.ink, D.size(c) > 8 ? 1.3 : .7);
+      else if (c.src === 2 && D.size(c) > 3) { const q = D.pt(c.P); ctx.beginPath(); ctx.arc(q[0], q[1], clamp(D.size(c) * .22, 1.2, 4), 0, TAU); ctx.fillStyle = pal.hot; ctx.fill(); }
+    }
+  }
+  if (s === S.CAVE) for (const c of M.cells) if (c.flipT === turn && c.mpdist <= GEN) D.outline(c, pal.hot, D.size(c) > 8 ? 2 : 1);
+  if ((s === S.WALLS || s === S.TABLE) && att) {
+    if (s === S.WALLS) {
+      const seen = new Set();
+      for (const c of att.line) if (!seen.has(c)) { seen.add(c); D.outline(c, att.ok ? pal.accent : pal.muted, D.size(c) > 8 ? 2.2 : 1.2, c.land === WALL ? [] : [3, 2]); }
+      if (att.fail) D.outline(att.fail[0], pal.warn, 3);
+    }
+    D.outline(att.cell, s === S.WALLS && !att.ok ? pal.warn : pal.hot, 3);
+  }
+  if (s === S.WALK || s === S.INHERIT) {   // the way the player came
+    ctx.setLineDash([4, 3]);
+    for (let t = 1; t < G.trail.length; t++) if (G.trail[t] !== G.trail[t - 1] && D.visible(G.trail[t]) && D.visible(G.trail[t - 1])) D.link(G.trail[t - 1].P, G.trail[t].P, pal.player, 1.6);
+    ctx.setLineDash([]);
+  }
+  D.player(G.player);
+}
+function viewOf(X, P) {                  // the centre of the picture: the player, or the cell that started the wall with its line lying flat
+  const { G, att, wallStep } = X;
+  if (wallStep && att && !P.pc) {
+    const V0 = viewAt(att.cell.P), q = apply(V0, G.M.nb(att.cell, att.bd).P);
+    return viewAt(att.cell.P, -Math.atan2(q[1], q[0]));
+  }
+  return viewAt(G.player.P);
+}
+
+function draw(canvas, P, o) {
+  const pal = palette(), narrow = !!o.narrow, s = P.step, SS = 2;
+  const width = narrow ? 372 : 700, R = narrow ? 180 : 216, cx = narrow ? 186 : 228, cy = narrow ? 186 : 225;
+  const px = narrow ? 12 : 468, pw = narrow ? 348 : 222, py = narrow ? 2 * R + 20 : 14;
+  const X = s >= S.RINGS ? resolve(P) : null, info = { X };
+  const tree = s === S.TREE ? plainMap("tree", P.levels) : null, grow = s === S.GROWTH ? plainMap("rings", P.rings) : null;
+  info.ms0 = X ? X.G.ms : (tree || grow).ms; info.fresh = X ? X.G.fresh : (tree || grow).fresh;
+  if (X) X.G.fresh = false; else (tree || grow).fresh = false;
+  const t2 = performance.now();
+
+  const run = ctx => {
+    ctx.setTransform(SS, 0, 0, SS, 0, 0);
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, width, canvas.height / SS);
+    ctx.lineJoin = "round";
+    const V = X ? viewOf(X, P) : rot(0), D = makeDisk(ctx, pal, V, cx, cy, R, stretched(P)), edge = mix(pal.space, pal.ink, .25);
+    D.begin();
+    if (s === S.TREE) {
+      const col = [pal.hsO, pal.hsA, pal.hsB];
+      for (const h of tree.heps) { D.path(HEP_CORNERS.map(v => apply(h.m, v))); ctx.fillStyle = col[h.s]; ctx.fill(); ctx.strokeStyle = pal.space; ctx.lineWidth = h.level < 3 ? 1.5 : .7; ctx.stroke(); }
+      if (P.inside) for (const c of tree.cells) if (D.size(c) > 3 && (c.hept ? c.h.level <= P.levels : c.tri.every(e => e[0].level <= P.levels))) D.outline(c, mix(pal.ink, pal.space, .45), .8, [2, 2]);
+      for (const h of tree.heps) if (h.level) D.link(h.mv[0].m && apply(h.mv[0].m, [0, 0, 1]), apply(h.m, [0, 0, 1]), pal.ink, h.level < 3 ? 2 : h.level < 4 ? 1.3 : .8);
+      for (const h of tree.heps) {
+        const q = D.pt(apply(h.m, [0, 0, 1])), sz = stretched(P) ? R * 1.1 / DMAX : R * 1.1 / (1 + apply(h.m, [0, 0, 1])[2]);
+        if (sz < 3) continue;
+        ctx.beginPath(); ctx.arc(q[0], q[1], clamp(sz * .1, 1.2, 4), 0, TAU); ctx.fillStyle = pal.ink; ctx.fill();
+        if (P.inside && sz > 15) T_(ctx, String(h.dist), q[0] + sz * .2, q[1] - sz * .2, { size: clamp(sz * .3, 8, 13), color: pal.ink, bold: true, align: "center" });
+      }
+    } else if (s === S.GROWTH) {
+      grow.rings.forEach((ring, d) => { for (const c of ring) { D.cell(c, d === 0 ? pal.hsO : d % 2 ? pal.ringA : pal.ringB, edge); if (P.inside) D.label(c, d, pal.ink, 12); } });
+    } else drawGame(ctx, pal, D, X, P, false);
+    D.end();
+    info.label = stretched(P) ? "stretched: equal steps of distance" : "Poincaré disk";
+    T_(ctx, info.label, cx + R, cy + R - (narrow ? -9 : 4), { size: 10.5, color: pal.muted, align: "right" });
+    return panel(ctx, pal, P, X, tree, grow, px, py, pw, info, narrow);
+  };
+  canvas.width = width * SS; canvas.height = (narrow ? 1000 : 450) * SS;
+  let height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 8, 300, 1000)) * SS; run(canvas.getContext("2d")); }
+  info.ms = performance.now() - t2;
+  return info;
+}
+
+// The panel beside the picture: the numbers behind the step.
+function panel(ctx, pal, P, X, tree, grow, x, y, w, info, narrow) {
+  const s = P.step, head = text => { T_(ctx, text, x, y + 8, { size: 13, bold: true, color: pal.ink, max: w }); y += 24; };
+  const line = (text, o) => { y = para(ctx, text, x, y, w, { size: 11.5, color: pal.muted, ...(o || {}) }) + 4; };
+  const sw = (colour, text, value, extra) => {
+    ctx.fillStyle = colour; ctx.fillRect(x, y + 1, 12, 12); ctx.strokeStyle = pal.muted; ctx.lineWidth = .7; ctx.strokeRect(x + .5, y + 1.5, 11, 11);
+    if (extra) extra(x, y + 1);
+    T_(ctx, text, x + 18, y + 7.5, { size: 11.5, color: pal.ink, max: w - 18 - (value ? 52 : 0) });
+    if (value != null) T_(ctx, value, x + w, y + 7.5, { size: 11.5, color: pal.ink, align: "right", bold: true });
+    y += 17;
+  };
+  const bars = (rows, colourOf, h) => {    // [label, value, note]
+    const max = Math.max(1, ...rows.map(r => r[1])), bw = w - 96;
+    rows.forEach((r, i) => {
+      T_(ctx, String(r[0]), x + 14, y + h / 2, { size: 10.5, color: pal.muted, align: "right" });
+      ctx.fillStyle = colourOf(i); ctx.fillRect(x + 20, y + 1, Math.max(1.5, bw * r[1] / max), h - 2);
+      T_(ctx, num(r[1]), x + 24 + bw * r[1] / max, y + h / 2, { size: 10.5, color: pal.ink, bold: true });
+      if (r[2]) T_(ctx, r[2], x + w, y + h / 2, { size: 10.5, color: pal.muted, align: "right" });
+      y += h;
+    });
+    y += 6;
+  };
+  if (s === S.TREE) {
+    const n = [0, 0, 0], per = [];
+    for (const h of tree.heps) { n[h.s]++; per[h.level] = (per[h.level] || 0) + 1; }
+    head("Heptagons by state");
+    sw(pal.hsO, "Origin: 7 children, all A", num(n[0]));
+    sw(pal.hsA, "A: 3 children (A, A, B)", num(n[1]));
+    sw(pal.hsB, "B: 2 children (A, B)", num(n[2]));
+    y += 6; head("Heptagons on each level");
+    bars(per.map((v, i) => [i, v, i > 1 ? "× " + (v / per[i - 1]).toFixed(2) : ""]), i => (i ? pal.hsA : pal.hsO), narrow ? 14 : 16);
+    line("The lines are the tree: each heptagon is joined to its parent." + (P.inside ? " The numbers are distances from the origin, in cells of the game; the dotted outlines are those cells." : ""));
+    info.tree = { n, per };
+  } else if (s === S.GROWTH) {
+    const counts = grow.rings.map(r => r.length), total = counts.reduce((a, b) => a + b, 0);
+    head("Cells at each distance");
+    bars(counts.map((v, i) => [i, v, i > 1 ? "× " + (v / counts[i - 1]).toFixed(2) : ""]), i => (i === 0 ? pal.hsO : i % 2 ? pal.ringA : pal.ringB), counts.length > 11 ? 15 : 17);
+    line(num(total) + " cells within " + plural(P.rings, "step") + ". From ring 5 on, each ring is the three before it added up, less the one before those.");
+    info.grow = { counts, total };
+  } else {
+    const { G, turn, att, attNo, attCount } = X, M = G.M, st = G.stats[turn];
+    if (s === S.RINGS || s === S.WALK) {
+      const n = [0, 0, 0, 0]; let born = 0, moved = 0;
+      for (const c of M.cells) if (c.mpdist <= GEN) { n[c.mpdist <= SIGHT ? 0 : c.mpdist - 7]++; if (c.born === turn) born++; else if (c.chT === turn) moved++; }
+      head(s === S.RINGS ? "Turn " + turn + ": stages of the cells" : "Turn " + turn + " of the walk");
+      const rows = [["≤ 7", n[0], "final"], ["8", n[1], ""], ["9", n[2], "terrain"], ["10", n[3], "land"]];
+      if (s === S.RINGS || P.inside) bars(rows, i => [pal.s7, pal.s8, pal.s9, pal.s10][i], 17);
+      if (s === S.RINGS) {
+        line(num(st.cells) + " cells exist around the player. " + (P.inside ? "Each number is the smallest distance from the player the cell has had." : "Bright cells are in sight and final; pale ones exist, but aren't finished."));
+        line("Beyond distance 10 there is nothing: " + num(st.made - st.cells) + " more cells were only touched by a test for a wall.");
+      } else {
+        sw(pal.hot, "New this turn", num(born));
+        line(turn ? num(moved) + " cells moved on a stage. " + num(st.cells) + " cells exist." : "Move the turn: " + num(st.cells) + " cells exist at the start.");
+        y += 2; T_(ctx, "Cells that exist, turn by turn", x, y + 6, { size: 10.5, color: pal.muted }); y += 16;
+        const hh = 46, bw = w / (MAX_TURNS + 1), top = G.stats[turn].cells;
+        for (let t = 0; t <= turn; t++) { const v = G.stats[t].cells / Math.max(top, 1) * hh; ctx.fillStyle = t === turn ? pal.accent : pal.s9; ctx.fillRect(x + t * bw, y + hh - v, Math.max(1, bw - 1), v); }
+        ctx.fillStyle = pal.line; ctx.fillRect(x, y + hh, w, 1); y += hh + 8;
+        if (!st.moved && turn) line("The toy player found no open cell to move to this turn.");
+      }
+      info.n = n; info.born = born;
+    } else if (s === S.INHERIT) {
+      const by = new Map(); let inh = 0, fromWall = 0;
+      for (const c of M.cells) if (c.mpdist <= GEN && c.land) { by.set(c.land, (by.get(c.land) || 0) + 1); if (c.src === 1) inh++; else if (c.src === 2) fromWall++; }
+      head("Turn " + turn + ": lands so far");
+      [...by].sort((a, b) => b[1] - a[1]).slice(0, narrow ? 6 : 8).forEach(([l, n]) => sw(pal[LAND[l].key], landName(l, true), num(n)));
+      y += 4;
+      line(num(inh) + " cells took their land from the cell they were reached from (lines).");
+      sw(pal.card, "Land given by a wall", num(fromWall), (bx, by_) => { ctx.beginPath(); ctx.arc(bx + 6, by_ + 6, 2.6, 0, TAU); ctx.fillStyle = pal.hot; ctx.fill(); });
+      info.lands = by; info.inh = inh;
+    } else if (s === S.WALLS) {
+      if (!att) { head("No wall was tested"); line("In " + MAX_TURNS + " turns no heptagon cell rolled a Great Wall with this seed."); return y; }
+      head("Test " + attNo + " of " + attCount + ", turn " + att.turn);
+      line("A heptagon cell in the " + landName(att.old) + " reached distance 10 and rolled under " + num(wallChance(att.old)) + " in 10,000. Direction " + att.bd + " of 2 or 5." + (P.pc ? "" : " The picture is turned so that the line lies flat."));
+      const hep = new Set(att.line.filter(c => c.hept)).size;
+      sw(pal.card, "The cell that rolled", null, (bx, by_) => { ctx.strokeStyle = att.ok ? pal.hot : pal.warn; ctx.lineWidth = 2.2; ctx.strokeRect(bx + 1, by_ + 1, 10, 10); });
+      sw(pal.card, "Cells the test walked over", num(new Set(att.line).size), (bx, by_) => { ctx.strokeStyle = att.ok ? pal.accent : pal.muted; ctx.lineWidth = 1.6; ctx.setLineDash([3, 2]); ctx.strokeRect(bx + 1, by_ + 1, 10, 10); ctx.setLineDash([]); });
+      if (att.ok) {
+        sw(pal.gw, "Wall built so far", null);
+        y += 2; line("It fits: " + plural(hep, "heptagon") + " tested, all at distance 10 or beyond, none beside another wall.", { color: pal.ok, bold: true });
+        line("The wall separates the " + landName(att.old) + " from the " + landName(att.land) + ". It is built while its end is within distance 10" + (turn > att.turn ? " (turn " + turn + " now)." : "; move the turn to see it grow."));
+      } else {
+        sw(pal.card, "Where the test failed", null, (bx, by_) => { ctx.strokeStyle = pal.warn; ctx.lineWidth = 2.6; ctx.strokeRect(bx + 1, by_ + 1, 10, 10); });
+        y += 2; line("No wall: " + att.fail[1] + ".", { color: pal.warn, bold: true });
+        line("Nothing is changed, and the cell stays ordinary ground.");
+      }
+      if (P.inside) line("Each number is the smallest distance from the player the cell has had; the line may only pass cells at 10 or without a number.");
+      info.hep = hep;
+    } else if (s === S.TABLE) {
+      if (!att || !att.ok) { head("No wall yet"); line("In " + MAX_TURNS + " turns no Great Wall was built with this seed."); return y; }
+      const tb = att.table;
+      head("The table, from the " + landName(att.old, true));
+      for (const r of tb.rows) {
+        const colour = pal[LAND[r.land].key], pick = r.land === tb.land;
+        ctx.globalAlpha = r.out ? .35 : 1;
+        for (let k = 0; k < r.n; k++) { ctx.fillStyle = colour; ctx.fillRect(x + k * 9, y + 2, 8, 10); ctx.strokeStyle = pal.muted; ctx.lineWidth = .6; ctx.strokeRect(x + k * 9 + .5, y + 2.5, 7, 9); }
+        const tx = x + Math.max(1, r.n) * 9 + 6, tw = T_(ctx, landName(r.land, true) + (r.n > 1 ? " × " + r.n : ""), tx, y + 7.5, { size: 11.5, color: pal.ink, bold: pick, max: w - (tx - x) - (r.out ? 62 : pick ? 44 : 0) });
+        ctx.globalAlpha = 1;
+        if (r.out) { ctx.fillStyle = pal.muted; ctx.fillRect(x, y + 7, tx - x + tw, 1); T_(ctx, r.out === "clashes" ? "never beside" : "old land", x + w, y + 7.5, { size: 10.5, color: pal.muted, align: "right" }); }
+        if (pick) T_(ctx, "← drawn", x + w, y + 7.5, { size: 11, color: pal.hot, align: "right", bold: true });
+        y += narrow ? 15 : 16;
+      }
+      y += 5;
+      line(plural(tb.total, "entry", "entries") + " left; entry " + (tb.roll + 1) + " was drawn: the " + landName(tb.land) + "." + (P.late ? " A land that suits the old one is in the table 6 times." : ""));
+      if (P.inside) line("Dots mark cells whose land was set by the wall; the others took it from a neighbour.");
+      info.tb = tb;
+    } else if (s === S.CAVE) {
+      let open = 0, rock = 0;
+      for (const c of M.cells) if (c.hvT === turn) { if (c.wall === W_CAVEFLOOR) open++; else rock++; }
+      head("Turn " + turn + " in the cave");
+      sw(pal.cave, "Open cave", num(open)); sw(pal.caveWall, "Rock", num(rock));
+      sw(pal.card, "Changed this turn", num(st.flips), (bx, by_) => { ctx.strokeStyle = pal.hot; ctx.lineWidth = 2.2; ctx.strokeRect(bx + 1, by_ + 1, 10, 10); });
+      y += 2;
+      if (P.inside) { sw(pal.plus, "Sum above 0: becomes open", null); sw(pal.minus, "Sum below 0: becomes rock", null); line("The numbers are this turn's sums, taken before any cell changed. A sum of 0 changes nothing."); }
+      else line("The rule ran on the " + num(st.cave) + " cave cells within 8 steps of the player. It skips the player's own cell.");
+      y += 2; T_(ctx, "Cells changed, turn by turn", x, y + 6, { size: 10.5, color: pal.muted }); y += 16;
+      const hh = 40, bw = w / (MAX_TURNS + 1), top = Math.max(1, ...G.stats.map(q => q.flips));
+      for (let t = 0; t <= turn; t++) { const v = G.stats[t].flips / top * hh; ctx.fillStyle = t === turn ? pal.hot : pal.s9; ctx.fillRect(x + t * bw, y + hh - v, Math.max(1, bw - 1), v); }
+      ctx.fillStyle = pal.line; ctx.fillRect(x, y + hh, w, 1); y += hh + 8;
+      info.open = open; info.rock = rock;
+    }
+  }
+  return y;
+}
+function drawMini(canvas, P) {
+  const pal = palette(), s = P.step, size = 160, SS = 2;
+  canvas.width = size * SS; canvas.height = size * SS;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(SS, 0, 0, SS, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, size, size);
+  const Q = { ...P, step: s < S.RINGS ? S.RINGS : s, inside: false, gallery: true }, X = resolve(Q);
+  const D = makeDisk(ctx, pal, viewOf(X, Q), size / 2, size / 2, size / 2 - 4, stretched(Q));
+  D.begin(); drawGame(ctx, pal, D, X, Q, true); D.end();
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the world in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(info) {
+  const box_ = $("side"), s = state.step, X = info.X;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Sq = (col, text, extra) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal[col]; ctx.fillRect(2, 2, 14, 14); ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.strokeRect(2.5, 2.5, 13, 13); if (extra) extra(ctx, pal); }, text));
+  const Ring = (col, text, dash) => Sq("card", text, (ctx, pal) => { ctx.strokeStyle = pal[col]; ctx.lineWidth = 2.4; ctx.setLineDash(dash || []); ctx.strokeRect(4, 4, 10, 10); });
+  const Player = () => lg.append(legendItem((ctx, pal) => { ctx.beginPath(); ctx.arc(9, 9, 5, 0, TAU); ctx.fillStyle = pal.player; ctx.fill(); ctx.strokeStyle = pal.playerRing; ctx.lineWidth = 1.5; ctx.stroke(); }, "Player"));
+  const p = text => box_.append(el("p", text));
+  if (s === S.TREE) { Sq("hsO", "Origin"); Sq("hsA", "State A"); Sq("hsB", "State B"); }
+  else if (s === S.GROWTH) { Sq("hsO", "Start"); Sq("ringA", "Odd distance"); Sq("ringB", "Even distance"); }
+  else {
+    const G = X.G, lands = new Set();
+    for (const c of G.M.cells) if (c.land && (c.mpdist <= GEN || X.wallStep)) lands.add(c.land);
+    const stages = state.inside && (s === S.RINGS || s === S.WALK);
+    if (stages) { Sq("s7", "In sight (≤ 7)"); Sq("s8", "Distance 8"); Sq("s9", "Distance 9"); Sq("s10", "Distance 10"); }
+    else {
+      for (const l of [ICE, CAVE, DESERT, JUNGLE, MOTION, HUNT, ALCH, CROSS, BLIZ, OVER, RED]) if (lands.has(l)) Sq(LAND[l].key, landName(l, true));
+      if (lands.has(ICE)) Sq("iceWall", "Ice wall");
+      if (lands.has(CAVE)) Sq("caveWall", "Cave rock");
+      if (lands.has(WALL)) Sq("gw", "Great Wall");
+    }
+    Player();
+    if (s === S.WALK) Sq("hot", "New this turn");
+    if (s === S.INHERIT) Sq("card", "Land set by a wall", (ctx, pal) => { ctx.beginPath(); ctx.arc(9, 9, 3, 0, TAU); ctx.fillStyle = pal.hot; ctx.fill(); });
+    if (s === S.WALLS) { Ring("hot", "Cell that rolled"); Ring("accent", "Tested", [3, 2]); Ring("warn", "Failed here"); }
+    if (s === S.CAVE) Ring("hot", "Changed this turn");
+    box_.append(lg);
+    box_.append(el("h3", "This world"));
+    const st = G.stats[X.turn], built = G.attempts.filter(a => a.ok).length;
+    p("Seed “" + state.seed + "”, turn " + X.turn + (X.cave ? ", started in a Living Cave" : ", started in the Icy Land") + ": " + num(st.cells) + " cells exist, of " + num(st.made) + " ever asked for.");
+    p(plural(G.attempts.length, "test") + " of a Great Wall so far, " + built + " built. The player has stood in: " + [...G.visited].map(l => landName(l, true)).join(", ") + ".");
+    if (!state.inside) return;
+    box_.append(el("h3", "Inside"));
+    p([, , "Every cell is coloured by its stage, and large cells show the smallest distance from the player they have had.",
+      "Cells are coloured by stage, with the new ones on top; the numbers are the smallest distances so far.",
+      "Cells beyond distance 10 that already have a land are shown too, paler: a wall gave it to them.",
+      "The numbers are the smallest distances from the player. The test fails on any heptagon below 10.",
+      "Dots would mark cells whose land the wall set; here the panel says which entry was drawn.",
+      "Each cave cell near the player shows this turn's sum, green for open and red for rock."][s]);
+    return;
+  }
+  box_.append(lg);
+  box_.append(el("h3", "This map"));
+  if (s === S.TREE) p(plural(state.levels, "level") + " of the tree: " + num(info.tree.n[0] + info.tree.n[1] + info.tree.n[2]) + " heptagons. The tree has no random choices, so the seed doesn't change it.");
+  else p(plural(state.rings, "ring") + " around the start: " + num(info.grow.total) + " cells, " + num(info.grow.counts[state.rings]) + " of them in the last ring. The seed doesn't change this picture either.");
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(s === S.TREE ? "Numbers are each heptagon's distance from the origin in cells of the game, which the tree gives for free. Dotted outlines are the game's cells." : "Each cell shows its distance from the start, counted in steps from cell to cell.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce worlds)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.turn = Math.round(numq("turn", -1, MAX_TURNS));
+  state.levels = Math.round(numq("levels", 1, 6));
+  state.rings = Math.round(numq("rings", 1, 12));
+  state.att = Math.round(numq("att", 0, 9999));
+  for (const k of ["late", "pc", "inside"]) state[k] = flag(k);
+  state.stretch = q.get("stretch") === "1" ? 1 : q.get("stretch") === "0" ? 0 : -1;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, turn: state.turn, levels: state.levels, rings: state.rings, att: state.att,
+    late: state.late ? 1 : 0, stretch: state.stretch, pc: state.pc ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The origin has 7 children, state A has 3 and state B has 2; all other neighbours exist already.",
+  "Each ring of cells is about 1.72 times as large as the one before.",
+  "A cell exists from distance 10, gets its terrain at 9 and is final from 7.",
+  "New cells appear at distance 10; no cell ever goes back a stage.",
+  "A land spreads from cell to cell, until a structure says otherwise.",
+  "The whole line must run through ground at distance 10 or beyond, away from other walls.",
+  "Every open land once, friends of the old land 5 more times, clashing lands removed.",
+  "Every turn, each cave cell near the player turns into what most of its neighbours are.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["levels", "inside"], ["rings", "stretch"], ["stretch", "inside"], ["turn", "stretch"], ["turn", "inside"], ["att", "inside"], ["late", "att"], ["turn", "inside"]];
+const CREDIT = ["HyperRogue 13.1p", "(Zeno Rogue)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const s = state.step, key = [state.seed, Math.max(s, S.RINGS), state.turn, state.late, stretched({ ...state, step: Math.max(s, S.RINGS) }), state.pc, themeName()].join("/");
+  if (key === galleryKey) return;
+  galleryKey = key;
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed, att: 0 });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.att = 0; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const info = draw(view, state, { narrow: state.narrow }), X = info.X;
+  renderSide(info);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text + (s === S.CAVE ? " This step starts a game of its own inside a Living Cave, with a toy player that stays in it." : s >= S.WALK ? " The player here is a toy that walks by the seed." : "");
+  const disk = stretched(state) ? "a disk with equal steps of distance" : "a Poincaré disk";
+  let what;
+  if (s === S.TREE) what = "The tiling of heptagons in " + disk + ", " + plural(state.levels, "level") + " deep, coloured by the automaton's state and joined to their parents by the lines of a tree: " + info.tree.per.join(", ") + " heptagons per level";
+  else if (s === S.GROWTH) what = "The game's heptagon and hexagon cells in " + disk + ", " + plural(state.rings, "ring") + " around the start: " + info.grow.counts.join(", ") + " cells per ring";
+  else {
+    const G = X.G, st = G.stats[X.turn], lands = [...new Set(G.M.cells.filter(c => c.mpdist <= GEN && c.land > WALL).map(c => c.land))].map(l => landName(l)).join(", ");
+    const base = "The world around the player in " + disk + " at turn " + X.turn + ", " + num(st.cells) + " cells";
+    what = [, , base + ", " + (state.inside ? "coloured by stage" : "bright within sight and pale beyond") + ": " + num(info.n ? info.n[0] : 0) + " final, " + num(info.n ? info.n[3] : 0) + " at distance 10",
+      base + ", with the " + num(info.born || 0) + " cells that are new this turn highlighted at the rim",
+      base + " in the lands " + lands + ", with a line from each cell to the cell it took its land from",
+      X.att ? "The line of a Great Wall lying across " + disk + ", test " + X.attNo + " of " + X.attCount + " at turn " + X.att.turn + ": " + (X.att.ok ? "it fits, between the " + landName(X.att.old) + " and the " + landName(X.att.land) : "no wall, because " + X.att.fail[1]) : "No Great Wall was tested in this world",
+      X.att && X.att.ok ? "A Great Wall between the " + landName(X.att.old) + " and the " + landName(X.att.land) + ", with the table the new land was drawn from: " + X.att.table.rows.map(r => landName(r.land) + " " + r.n + (r.out ? " (removed)" : "")).join(", ") : "No Great Wall was built in this world",
+      "A Living Cave around the player at turn " + X.turn + ": " + num(info.open || 0) + " open cells and " + num(info.rock || 0) + " of rock near the player, " + num(st.flips) + " changed this turn"][s];
+  }
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  const game = s >= S.RINGS, wallStep = s === S.WALLS || s === S.TABLE;
+  $("turn").value = X ? X.turn : 0; $("turn").disabled = !game; $("turnOut").textContent = game ? X.turn + " of " + MAX_TURNS : "–";
+  $("levels").value = state.levels; $("levels").disabled = s !== S.TREE; $("levelsOut").textContent = String(state.levels);
+  $("rings").value = state.rings; $("rings").disabled = s !== S.GROWTH; $("ringsOut").textContent = String(state.rings);
+  $("att").max = Math.max(1, X ? X.attCount : 1); $("att").value = X ? X.attNo : 1; $("att").disabled = !wallStep || !X.attCount;
+  $("attOut").textContent = wallStep && X.att ? X.attNo + " of " + X.attCount + (X.att.ok ? ", fits" : ", fails") : "–";
+  $("late").checked = state.late; $("late").disabled = !game;
+  $("stretch").checked = stretched(state);
+  $("pc").checked = state.pc; $("pc").disabled = !wallStep;
+  $("inside").checked = state.inside;
+  $("budget").textContent = game ? "turn " + X.turn + " · " + num(X.G.stats[X.turn].cells) + " cells exist · " + plural(X.G.attempts.filter(a => a.ok).length, "Great Wall") + " · " + info.label
+    : s === S.TREE ? num(info.tree.per.reduce((a, b) => a + b, 0)) + " heptagons · " + info.label : num(info.grow.total) + " cells · " + info.label;
+  $("summary").textContent = (info.fresh ? "generated in " + (info.ms0 < 10 ? info.ms0.toFixed(1) : Math.round(info.ms0)) + " ms · " : "") + "drawn in " + (info.ms < 10 ? info.ms.toFixed(1) : Math.round(info.ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "atlas", "beacon", "compass", "ember", "flint", "garnet", "harbour", "lantern", "marble", "meridian", "pebble", "quill", "rune", "tessera", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    state.att = 0; state.turn = -1;
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; state.att = 0; state.turn = -1; update(); });
+  for (const id of ["turn", "levels", "rings"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("att").addEventListener("input", e => { state.att = parseFloat(e.target.value); state.turn = -1; update(); });
+  $("late").addEventListener("change", e => { state.late = e.target.checked; state.att = 0; update(); });
+  for (const id of ["pc", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  $("stretch").addEventListener("change", e => { state.stretch = e.target.checked ? 1 : 0; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this world"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

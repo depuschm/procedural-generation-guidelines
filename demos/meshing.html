@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshes from a field, and from voxels: marching cubes, dual contouring and greedy meshing, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #mergeLabel, .ckey #marginLabel, .ckey #layerLabel, .ckey #pullLabel, .ckey #blendLabel, .ckey #resLabel, .ckey #turnLabel { min-width: 230px; }
+  .ckey label output { min-width: 3.2em; }
+  .counts { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .counts td { padding: 1px 0; vertical-align: top; }
+  .counts td + td { text-align: right; padding-left: 8px; white-space: nowrap; }
+  .counts tr.now td { font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Meshes from a field, and from voxels: marching cubes, dual contouring and greedy meshing, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A game that lets players dig, or that builds its world from a formula, keeps the world as a field: a number at every point, negative inside the solid.
+    A graphics card draws triangles, so something has to turn the field into a mesh. This page builds one small shape from a seed and meshes it in the ways the sources describe:
+    marching cubes (<a href="https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf">Lorensen and Cline, 1987</a>), surface nets and dual contouring
+    (<a href="https://www.cse.wustl.edu/~taoju/research/dualContour.pdf">Ju and others, 2002</a>), two blocks meshed apart, and the three blocky meshes of
+    <a href="https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/">Mikola Lysenko's post</a>. Most steps work on a flat cut through the shape, and say how the idea carries to 3D.
+    Click through the steps, change the seed or the grid, and turn the 3D views.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="420" role="img" aria-label="A shape made from a field, and its mesh"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this shape</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="resLabel"><span class="lx">Cells along each side of the grid</span><span class="ls">Grid</span> <output id="resOut"></output>
+      <input type="range" id="res" min="8" max="28" step="2">
+    </label>
+    <label id="blendLabel"><span class="lx">Smooth minimum: how far the two round shapes melt together</span><span class="ls">Blend</span> <output id="blendOut"></output>
+      <input type="range" id="blend" min="0" max="0.25" step="0.01">
+    </label>
+    <label id="turnLabel"><span class="lx">Turn the 3D views</span><span class="ls">Turn</span> <output id="turnOut"></output>
+      <input type="range" id="turn" min="-180" max="180" step="5">
+    </label>
+    <label class="check"><input type="checkbox" id="fix"> <span class="lx">Marching cubes: use a table whose cases agree on every face (step 5)</span><span class="ls">Table that agrees on every face</span></label>
+    <label class="check"><input type="checkbox" id="keep"> <span class="lx">Dual contouring: limit the solve to the cell (steps 7 and 8)</span><span class="ls">Limit the solve to the cell</span></label>
+    <label id="pullLabel"><span class="lx">Dual contouring: pull towards the cell's centre (steps 7 and 8)</span><span class="ls">Pull to centre</span> <output id="pullOut"></output>
+      <input type="range" id="pull" min="0" max="1" step="0.01">
+    </label>
+    <label id="marginLabel"><span class="lx">Samples a block stores beyond one per cell (step 9)</span><span class="ls">Margin</span> <output id="marginOut"></output>
+      <input type="range" id="margin" min="0" max="2" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="dual"> <span class="lx">Mesh the two blocks with a dual method, surface nets (step 9)</span><span class="ls">Dual method (surface nets)</span></label>
+    <label id="layerLabel"><span class="lx">Layer of upward faces shown beside the voxels (steps 10 to 13)</span><span class="ls">Layer</span> <output id="layerOut"></output>
+      <input type="range" id="layer" min="0" max="16" step="1">
+    </label>
+    <label id="mergeLabel"><span class="lx">What two faces must share to merge (step 13)</span><span class="ls">Merge</span> <output id="mergeOut"></output>
+      <input type="range" id="merge" min="0" max="2" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the shapes behind the field, the samples' values, cases, normals, what a block stores, the order of the rectangles)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>How to choose.</strong> Marching cubes needs only the samples and gives smooth shapes, but its table must agree on every face, and it cuts corners off.
+    Surface nets need no table and give fewer vertices. Dual contouring keeps sharp corners, at the price of normals and of a solve that has to be kept inside its cell.
+    Culled and greedy faces are for worlds that should look like cubes. Whatever the method, a block needs the samples just beyond its border.
+    The repository's page <a href="../specific/meshes/">Meshes and models</a> has the rules (<code>MESH-2</code> to <code>MESH-6</code>) and their sources,
+    and <a href="../general/density-functions/">density functions</a> has the fields.
+  </div>
+
+  <h2 data-full-only>The same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve shapes, meshed with marching cubes on the same grid. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf" target="_blank" rel="noopener">Lorensen and Cline, Ju and others, Lysenko</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="meshing.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf">Lorensen and Cline, Marching Cubes: A High Resolution 3D Surface Construction Algorithm</a> (SIGGRAPH 1987)
+      for the cases of a cube, the table of crossed edges, the reduction of 256 cases to 14 patterns by treating a case and its complement alike, and vertices placed on the edges by linear interpolation;
+      <a href="https://paulbourke.net/geometry/polygonise/">Paul Bourke, Polygonising a scalar field</a> for the index made of one bit per corner, the interpolation formula, and the warning that a shape thinner than a cell can be missed;
+      Boris the Brave's tutorials, <a href="https://www.boristhebrave.com/2018/04/15/marching-cubes-tutorial/">Marching Cubes</a> for the 2D version with its 16 cases, first with vertices in the middle of the edges and then moved,
+      <a href="https://www.boristhebrave.com/2018/04/15/marching-cubes-3d-tutorial/">Marching Cubes 3D</a> for the holes that inverted cases leave between cubes, and
+      <a href="https://www.boristhebrave.com/2018/04/15/dual-contouring-tutorial/">Dual Contouring</a> for one vertex per cell, the normals at the crossings, the least-squares fit, the vertex that leaves its cell, and the two remedies (a solve limited to the cell, and a pull towards its centre);
+      <a href="https://www.cse.wustl.edu/~taoju/research/dualContour.pdf">Ju, Losasso, Schaefer and Warren, Dual Contouring of Hermite Data</a> (SIGGRAPH 2002) for the method itself and for solving about the mean of the crossings;
+      Mikola Lysenko's posts on 0 FPS, <a href="https://0fps.net/2012/07/12/smooth-voxel-terrain-part-2/">Smooth Voxel Terrain (Part 2)</a> for primal and dual methods, surface nets with the vertex at the average of the crossings, and the comparison of vertex counts,
+      <a href="https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/">Meshing in a Minecraft Game</a> for a cube per voxel, culling and greedy meshing with its order of rectangles and its bound of eight times the best mesh, and
+      <a href="https://0fps.net/2013/07/03/ambient-occlusion-for-minecraft-like-worlds/">Ambient occlusion for Minecraft-like worlds</a> for the light of a corner from its three neighbours and for merging only faces whose corners match;
+      Inigo Quilez, <a href="https://iquilezles.org/articles/distfunctions/">Distance functions</a> and <a href="https://iquilezles.org/articles/smin/">Smooth minimum</a> (the quadratic one) for the field;
+      and <a href="https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu">Ryan Geiss, Generating Complex Procedural Terrains Using the GPU</a> (GPU Gems 3) for a block of 32 cells that stores 33 samples per side, and more as a margin.
+      The repository's page <a href="../specific/meshes/">Meshes and models</a> lists these sources with the rules <code>MESH-2</code> to <code>MESH-6</code>, which steps 5, 8, 9 and 13 show.
+      Nothing is copied from the sources: this is a new implementation, with a shape and colours of the page's own.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the sign.</strong> Distance functions are negative inside, and so is this page; Boris the Brave's tutorials count positive as solid, and Lorensen and Cline mark a corner when its value reaches the surface's value.
+      <strong>Cross-sections.</strong> Steps 1 to 4 and 6 to 9 work on the cut through the middle of the field, where a cube becomes a square, a triangle a line and a face of a cube an edge; the small 3D views run the same methods on the whole grid.
+      Dual contouring is only run on the cut; in 3D it puts its vertices in cubes and makes one quad per crossed edge, as surface nets do.
+      <strong>The tables.</strong> This page doesn't use the paper's drawings or the table of Bloyd and Bourke that most programs copy. It generates its own: on each face of a cube it draws the lines that the 16 cases of a square give,
+      follows them into closed loops, and fills each loop with a fan of triangles. The table that agrees on every face always cuts off the inside corners of an ambiguous face.
+      The table "by symmetry" does the same for cases with up to four corners inside and takes the inverse of the complement for the rest, which is how the paper reduces the cases; its triangles aren't the paper's, but its holes come from the same cause.
+      Neither table tries to choose the better of the two ways by looking at the field, and marching tetrahedra aren't shown.
+      <strong>The hole.</strong> Ambiguous faces are rare on a smooth shape. The saw cut in the box is there to make some: its angle is drawn again from the seed, up to 24 times, until the table by symmetry leaves a hole on the default grid with the default blend.
+      On other grids there may be none, and the page then shows a made-up pair of cubes.
+      <strong>The fit.</strong> The normals come from the formula, by central differences at each crossing, not from the samples. The least-squares fit is solved about the mean of the crossings, and a direction in which the normals say nothing stays at that mean, as in Ju and others, without their cut-off for small singular values.
+      The pull is towards the cell's centre, as the tutorial's text says; its code pulls towards the mean of the crossings, with a strength of 0.01.
+      <strong>The blocks.</strong> The split into two blocks, the rule that an edge of the grid belongs to the block of its lower cell, and counting the margin from "one sample per cell" are this page's own; real engines add the margin on every side, and more for normals and occlusion.
+      <strong>The voxels.</strong> The three colours (one per shape, and one for voxels with air above) are the page's own. Vertices are counted as four per quad. Greedy meshing here sweeps each of the six directions on its own; Lysenko's code sweeps three axes and handles both directions at once, with the same result.
+      With "same colour and light", two faces merge only if all four corners carry the same light, which is the post's rule. The quads' diagonals aren't turned, and the light is drawn as four flat quarters per face.
+      <strong>Left out:</strong> octrees and levels of detail, shared vertices and normals for smooth shading, texture coordinates, and every optimisation for speed.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact shape.
+      See also the sibling demos, <a href="terrain-pipeline.html">A world from one function</a>, which builds such a field for terrain,
+      <a href="minecraft-overworld.html">The overworld from density functions</a> and <a href="drg-caves.html">Caves from templates of spheres</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32: a separate stream for each name
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = { float: () => next() / 4294967296, range: (lo, hi) => lo + (hi - lo) * R.float(), sign: () => (R.float() < 0.5 ? -1 : 1) };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The field: signed distance functions (negative inside), joined with a smooth minimum.
+// The space is the cube from -1 to 1 on each axis; the 2D steps look at the cut z = 0.
+// ---------------------------------------------------------------------------
+const GAP_CELLS = 0.55;                 // the slot between the blob and the box, in cells of the default grid
+const DEFAULT_RES = 16, DEFAULT_BLEND = 0.1, SLOT_CELLS = 0.6, CUT_TRIES = 24;
+function smin(a, b, k) {               // quadratic polynomial smooth minimum; k is the thickness of the blend
+  if (k <= 0) return Math.min(a, b);
+  k *= 4;
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.min(a, b) - h * h * k * 0.25;
+}
+function sceneField(P, blend) {      // the field of a set of shapes
+  const { A, B, C, D, K } = P;
+  const sphere = (S, x, y, z) => Math.hypot(x - S.x, y - S.y, z - S.z) - S.r;
+  const box = (x, y, z) => {
+    const dx = x - C.x, dy = y - C.y;
+    const qx = Math.abs(dx * C.cos + dy * C.sin) - C.hx, qy = Math.abs(-dx * C.sin + dy * C.cos) - C.hy, qz = Math.abs(z - C.z) - C.hz;
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0);
+  };
+  const cut = (x, y, z) => {            // a thin slab, as long as the box is deep
+    const dx = x - K.x, dy = y - K.y, dz = z - K.z;
+    const along = dx * K.cos + dy * K.sin, across = (-dx * K.sin + dy * K.cos) * K.ct + dz * K.st;
+    return Math.max(Math.abs(along) - K.len, Math.abs(across) - K.half);
+  };
+  const blob = (x, y, z) => smin(sphere(A, x, y, z), sphere(B, x, y, z), blend);
+  const carved = (x, y, z) => Math.max(box(x, y, z), -sphere(D, x, y, z), -cut(x, y, z));
+  const f = (x, y, z) => Math.min(blob(x, y, z), carved(x, y, z));
+  return { ...P, blend, f, blob, carved, box, cut, sphere, part: (x, y, z) => (blob(x, y, z) <= carved(x, y, z) ? 1 : 2) };
+}
+const SHAPES = new Map();
+function makeShapes(seed) {            // the shapes of a seed: the same for every blend and resolution
+  if (SHAPES.has(seed)) return SHAPES.get(seed);
+  const R = makeRng("scene/" + seed);
+  const A = { x: R.range(-0.44, -0.38), y: R.range(-0.2, -0.04), z: R.range(-0.05, 0.05), r: R.range(0.33, 0.38) };
+  const ang = R.range(0.9, 2.3), lift = R.range(-0.25, 0.25), rb = R.range(0.19, 0.25), far = A.r + rb * R.range(0.5, 0.95);
+  const B = { x: A.x + Math.cos(ang) * Math.cos(lift) * far, y: A.y + Math.sin(ang) * Math.cos(lift) * far, z: A.z + Math.sin(lift) * far, r: rb };
+  const rot = R.sign() * R.range(0.16, 0.5), hx = R.range(0.25, 0.3), hy = R.range(0.3, 0.38), hz = R.range(0.26, 0.32);
+  const C = { x: 0, y: R.range(-0.16, 0.02), z: R.range(-0.04, 0.04), hx, hy, hz, rot, cos: Math.cos(rot), sin: Math.sin(rot) };
+  // The box stands beside the blob, with a slot between them that is thinner than a cell of the default grid.
+  const gap = GAP_CELLS * 2 / DEFAULT_RES * R.range(0.85, 1.15);
+  C.x = A.x + A.r + gap + (Math.abs(C.cos) * hx + Math.abs(C.sin) * hy) * R.range(0.92, 1.0);
+  C.gap = gap;
+  // centre the pair of shapes in the cube
+  const ex = Math.abs(C.cos) * hx + Math.abs(C.sin) * hy, ey = Math.abs(C.sin) * hx + Math.abs(C.cos) * hy;
+  const sx = -(Math.min(A.x - A.r, B.x - B.r) + C.x + ex) / 2, sy = -(Math.min(A.y - A.r, B.y - B.r, C.y - ey) + Math.max(A.y + A.r, B.y + B.r, C.y + ey)) / 2;
+  for (const S of [A, B, C]) { S.x += sx; S.y += sy; }
+  const D = { r: R.range(0.15, 0.2) };  // a bite out of the box's upper outer corner
+  const cx = hx * R.range(0.8, 1.05), cy = hy * R.range(0.8, 1.05);
+  D.x = C.x + cx * C.cos - cy * C.sin; D.y = C.y + cx * C.sin + cy * C.cos; D.z = C.z + R.range(-0.08, 0.08);
+  // A saw cut into the box from below, thinner than a cell of the default grid and at a slant to the grid. Its
+  // angle is drawn again, up to CUT_TRIES times, until the table built by symmetry leaves a hole at the default
+  // settings, so that the default picture of step 5 always has one to show.
+  let P = null;
+  for (let t = 0; t < CUT_TRIES; t++) {
+    const K = { ang: rot + R.sign() * R.range(0.6, 0.95), half: SLOT_CELLS / DEFAULT_RES * R.range(0.9, 1.1), len: R.range(0.2, 0.26), tilt: R.range(-0.5, 0.5), tries: t + 1 };
+    K.cos = Math.cos(K.ang); K.sin = Math.sin(K.ang); K.ct = Math.cos(K.tilt); K.st = Math.sin(K.tilt);
+    K.x = C.x + hx * 0.55 * C.cos + hy * C.sin; K.y = C.y + hx * 0.55 * C.sin - hy * C.cos; K.z = C.z;
+    const Q = { A, B, C, D, K };
+    if (!P) P = Q;
+    if (openEdges(marchingCubes(sampleBlock(sceneField(Q, DEFAULT_BLEND), DEFAULT_RES), "symmetry")).length) { P = Q; K.found = true; break; }
+  }
+  if (SHAPES.size > 40) SHAPES.clear();
+  SHAPES.set(seed, P);
+  return P;
+}
+const makeScene = (seed, blend) => sceneField(makeShapes(seed), blend);
+const grad3 = (f, x, y, z) => { const d = 1e-4; return [f(x + d, y, z) - f(x - d, y, z), f(x, y + d, z) - f(x, y - d, z), f(x, y, z + d) - f(x, y, z - d)]; };
+
+// ---------------------------------------------------------------------------
+// The square: 4 corners, 4 edges, 16 cases. The same rule draws the lines on each face of a cube.
+// Corners go round the square: 0 low-low, 1 high-low, 2 high-high, 3 low-high; edge e joins corner e and e + 1.
+// ---------------------------------------------------------------------------
+// Which crossed edges are joined. With four crossings the case is ambiguous: `around` 1 cuts off each
+// inside corner (the two inside corners stay apart), `around` 0 cuts off each outside corner (they join).
+function squarePairs(inside, around) {
+  const cross = [];
+  for (let e = 0; e < 4; e++) if (inside[e] !== inside[(e + 1) % 4]) cross.push(e);
+  if (cross.length === 2) return [cross];
+  if (cross.length !== 4) return [];
+  const pairs = [];
+  for (let c = 0; c < 4; c++) if (inside[c] === !!around) pairs.push([(c + 3) % 4, c]);   // the two edges that meet at corner c
+  return pairs;
+}
+const SQUARE_CASES = [];                // [case][rule] -> pairs of edges
+for (let c = 0; c < 16; c++) { const ins = [0, 1, 2, 3].map(b => !!(c >> b & 1)); SQUARE_CASES.push([squarePairs(ins, 0), squarePairs(ins, 1)]); }
+
+// One slice: samples on (n + 1) x (n + 1) points of the cut z = 0.
+function sampleSlice(scene, n) {
+  const v = new Float64Array((n + 1) * (n + 1)), at = i => -1 + 2 * i / n;
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) v[j * (n + 1) + i] = scene.f(at(i), at(j), 0);
+  return { n, v, at, val: (i, j) => v[j * (n + 1) + i] };
+}
+// The four corners of cell (i, j), in the order of the square, and its crossings.
+const CORNER = [[0, 0], [1, 0], [1, 1], [0, 1]];
+function cellInfo(G, i, j, lerp) {
+  const val = CORNER.map(([a, b]) => G.val(i + a, j + b)), ins = val.map(x => x < 0);
+  let code = 0; ins.forEach((s, b) => { if (s) code |= 1 << b; });
+  const cut = [];                       // cut[e]: where the surface crosses edge e, in grid units
+  for (let e = 0; e < 4; e++) {
+    const a = e, b = (e + 1) % 4;
+    if (ins[a] === ins[b]) { cut.push(null); continue; }
+    const t = lerp ? val[a] / (val[a] - val[b]) : 0.5;
+    cut.push([i + CORNER[a][0] + (CORNER[b][0] - CORNER[a][0]) * t, j + CORNER[a][1] + (CORNER[b][1] - CORNER[a][1]) * t, t]);
+  }
+  return { val, ins, code, cut };
+}
+// Marching squares: lines inside each cell, from the table. `allow(i, j)` limits the cells (for the blocks).
+function marchingSquares(G, lerp, allow) {
+  const segs = [], count = new Array(16).fill(0), n = G.n;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    if (allow && !allow(i, j)) continue;
+    const c = cellInfo(G, i, j, lerp);
+    count[c.code]++;
+    for (const [a, b] of SQUARE_CASES[c.code][1]) segs.push({ a: c.cut[a], b: c.cut[b], i, j, code: c.code, block: allow ? allow(i, j) : 1 });
+  }
+  return { segs, count };
+}
+
+// Least squares in 2D: the point that best fits the lines through p[k] with normals nrm[k], in cell units.
+// Solved about the mean of the crossings; a direction in which the normals say nothing is left at that mean.
+function solveQef2(p, nrm, cell, pull, keep) {
+  const m = [0, 0]; for (const q of p) { m[0] += q[0] / p.length; m[1] += q[1] / p.length; }
+  const build = (w) => {
+    let a = w, b = 0, c = w, r0 = w * (cell[0] + 0.5 - m[0]), r1 = w * (cell[1] + 0.5 - m[1]);
+    for (let k = 0; k < p.length; k++) {
+      const [nx, ny] = nrm[k], d = nx * (p[k][0] - m[0]) + ny * (p[k][1] - m[1]);
+      a += nx * nx; b += nx * ny; c += ny * ny; r0 += nx * d; r1 += ny * d;
+    }
+    return { a, b, c, r0, r1 };
+  };
+  const Q = build(pull * pull);
+  const err = (x, y) => {               // the error of a point (relative to the mean), bias included
+    let e = pull * pull * ((x - (cell[0] + 0.5 - m[0])) ** 2 + (y - (cell[1] + 0.5 - m[1])) ** 2);
+    for (let k = 0; k < p.length; k++) e += (nrm[k][0] * (x - (p[k][0] - m[0])) + nrm[k][1] * (y - (p[k][1] - m[1]))) ** 2;
+    return e;
+  };
+  // eigen-decomposition of the symmetric 2 x 2 matrix, and its pseudo-inverse
+  const tr = Q.a + Q.c, df = Math.hypot((Q.a - Q.c) / 2, Q.b), l1 = tr / 2 + df, l2 = tr / 2 - df;
+  let ex = Q.b, ey = l1 - Q.a;
+  if (Math.abs(ex) + Math.abs(ey) < 1e-12) { ex = Q.a >= Q.c ? 1 : 0; ey = Q.a >= Q.c ? 0 : 1; }
+  const el = Math.hypot(ex, ey); ex /= el; ey /= el;
+  let x = 0, y = 0, rank = 0;
+  if (l1 > 1e-12) { const t = (ex * Q.r0 + ey * Q.r1) / l1; x += ex * t; y += ey * t; rank++; }
+  if (l2 > 1e-7 * l1) { const t = (-ey * Q.r0 + ex * Q.r1) / l2; x += -ey * t; y += ex * t; rank++; }
+  let out = [x + m[0], y + m[1]];
+  const inside = q => q[0] >= cell[0] - 1e-9 && q[0] <= cell[0] + 1 + 1e-9 && q[1] >= cell[1] - 1e-9 && q[1] <= cell[1] + 1 + 1e-9;
+  const free = out, wasInside = inside(out);
+  if (keep && !wasInside) {
+    // constrained: the best point on each of the four lines that border the cell, then the best corner
+    const cand = [];
+    for (const fx of [cell[0], cell[0] + 1]) { const X = fx - m[0], den = Q.c; if (den > 1e-12) { const Y = (Q.r1 - Q.b * X) / den; cand.push([X, Y]); } }
+    for (const fy of [cell[1], cell[1] + 1]) { const Y = fy - m[1], den = Q.a; if (den > 1e-12) { const X = (Q.r0 - Q.b * Y) / den; cand.push([X, Y]); } }
+    let best = null, bestE = Infinity;
+    for (const [X, Y] of cand) { const q = [X + m[0], Y + m[1]]; if (inside(q)) { const e = err(X, Y); if (e < bestE) { bestE = e; best = q; } } }
+    if (!best) for (const [a, b2] of CORNER) { const q = [cell[0] + a, cell[1] + b2], e = err(q[0] - m[0], q[1] - m[1]); if (e < bestE) { bestE = e; best = q; } }
+    out = best;
+  }
+  return { pos: out, free, wasInside, rank, mass: m };
+}
+
+// Dual methods in 2D: one vertex per crossed cell, and a line across every crossed edge of the grid.
+// mode "nets": the vertex is the mean of the crossings. mode "dual": the least-squares fit to the normals.
+function dualSlice(scene, G, mode, opt) {
+  const n = G.n, cells = new Map(), o = opt || {}, canCell = o.canCell, owns = o.owns;
+  const normalAt = (gx, gy) => {
+    const g = grad3(scene.f, G.at(gx), G.at(gy), 0), l = Math.hypot(g[0], g[1]) || 1;
+    return [g[0] / l, g[1] / l];
+  };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const c = cellInfo(G, i, j, true), pts = c.cut.filter(Boolean);
+    if (!pts.length) continue;
+    const V = { i, j, code: c.code, pts, cut: c.cut };
+    V.mean = [0, 0]; for (const q of pts) { V.mean[0] += q[0] / pts.length; V.mean[1] += q[1] / pts.length; }
+    if (mode === "dual") {
+      V.nrm = pts.map(q => normalAt(q[0], q[1]));
+      const s = solveQef2(pts, V.nrm, [i, j], o.pull || 0, !!o.keep);
+      V.pos = s.pos; V.free = s.free; V.wasInside = s.wasInside; V.rank = s.rank;
+      V.out = Math.max(i - s.free[0], s.free[0] - i - 1, j - s.free[1], s.free[1] - j - 1, 0);   // how far the plain answer is outside, in cells
+    } else V.pos = V.mean;
+    cells.set(j * n + i, V);
+  }
+  const segs = [];
+  const join = (i1, j1, i2, j2, flip) => {
+    const a = cells.get(j1 * n + i1), b = cells.get(j2 * n + i2);
+    if (a && b) segs.push({ a: flip ? b.pos : a.pos, b: flip ? a.pos : b.pos, ca: a, cb: b });
+  };
+  // vertical grid edges (between cells left and right of them), then horizontal ones
+  for (let j = 0; j < n; j++) for (let i = 1; i < n; i++) if ((G.val(i, j) < 0) !== (G.val(i, j + 1) < 0)) join(i - 1, j, i, j, G.val(i, j) < 0);
+  for (let j = 1; j < n; j++) for (let i = 0; i < n; i++) if ((G.val(i, j) < 0) !== (G.val(i + 1, j) < 0)) join(i, j - 1, i, j, G.val(i + 1, j) < 0);
+  return { cells, segs };
+}
+
+// ---------------------------------------------------------------------------
+// The cube: 8 corners (bit 0 = x, bit 1 = y, bit 2 = z), 12 edges, 6 faces, 256 cases.
+// The table is generated, not typed in: on every face the square's rule draws the lines, the lines join
+// into closed loops over the cube's edges, and each loop is filled with a fan of triangles.
+// ---------------------------------------------------------------------------
+const CUBE_EDGES = [];                  // [corner a, corner b]
+for (let a = 0; a < 8; a++) for (let ax = 0; ax < 3; ax++) if (!(a >> ax & 1)) CUBE_EDGES.push([a, a | 1 << ax]);
+const edgeIndex = (a, b) => CUBE_EDGES.findIndex(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a));
+const CUBE_FACES = [];                  // four corners going round each face
+for (let ax = 0; ax < 3; ax++) for (let side = 0; side < 2; side++) {
+  const u = (ax + 1) % 3, v = (ax + 2) % 3, base = side << ax;
+  CUBE_FACES.push({ ax, side, corners: [base, base | 1 << u, base | 1 << u | 1 << v, base | 1 << v] });
+}
+function cubeCase(code, rule) {        // rule 1: cut off inside corners on ambiguous faces; 0: outside corners
+  const link = new Map();              // edge -> the edges it is joined to (always two)
+  let ambiguous = 0;
+  for (const F of CUBE_FACES) {
+    const ins = F.corners.map(c => !!(code >> c & 1));
+    const pairs = squarePairs(ins, rule);
+    if (pairs.length === 2) ambiguous++;
+    for (const [e1, e2] of pairs) {
+      const a = edgeIndex(F.corners[e1], F.corners[(e1 + 1) % 4]), b = edgeIndex(F.corners[e2], F.corners[(e2 + 1) % 4]);
+      if (!link.has(a)) link.set(a, []); if (!link.has(b)) link.set(b, []);
+      link.get(a).push(b); link.get(b).push(a);
+    }
+  }
+  const loops = [], seen = new Set();
+  for (const start of [...link.keys()].sort((p, q) => p - q)) {
+    if (seen.has(start)) continue;
+    const loop = [start]; seen.add(start);
+    let prev = -1, cur = start;
+    for (;;) {
+      const [p, q] = link.get(cur), next = p !== prev ? p : q;
+      if (next === start || seen.has(next)) break;
+      loop.push(next); seen.add(next); prev = cur; cur = next;
+    }
+    loops.push(loop);
+  }
+  // Turn every loop so that its triangles face away from the inside corners.
+  const cpos = c => [c & 1, c >> 1 & 1, c >> 2 & 1], mid = e => { const a = cpos(CUBE_EDGES[e][0]), b = cpos(CUBE_EDGES[e][1]); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; };
+  for (const L of loops) {
+    const out = [0, 0, 0], nrm = [0, 0, 0], P = L.map(mid);
+    for (const e of L) { const [a, b] = CUBE_EDGES[e], i = code >> a & 1 ? a : b, o = i === a ? b : a, pi = cpos(i), po = cpos(o); for (let x = 0; x < 3; x++) out[x] += po[x] - pi[x]; }
+    for (let k = 0; k < P.length; k++) { const p = P[k], q = P[(k + 1) % P.length]; nrm[0] += (p[1] - q[1]) * (p[2] + q[2]); nrm[1] += (p[2] - q[2]) * (p[0] + q[0]); nrm[2] += (p[0] - q[0]) * (p[1] + q[1]); }
+    if (nrm[0] * out[0] + nrm[1] * out[1] + nrm[2] * out[2] < 0) L.reverse();
+  }
+  const tris = [];
+  for (const L of loops) for (let k = 1; k + 1 < L.length; k++) tris.push([L[0], L[k], L[k + 1]]);
+  return { loops, tris, ambiguous };
+}
+const popcount = c => { let k = 0; for (let b = 0; b < 8; b++) k += c >> b & 1; return k; };
+// Two tables. "faces": every ambiguous face is resolved the same way, whichever cube looks at it.
+// "symmetry": a case with more than four corners inside is treated as the inverse of its complement,
+// so the same face can be resolved one way by one cube and the other way by its neighbour.
+const MC_TABLE = { faces: [], symmetry: [] };
+for (let c = 0; c < 256; c++) { MC_TABLE.faces.push(cubeCase(c, 1)); MC_TABLE.symmetry.push(cubeCase(c, popcount(c) > 4 ? 0 : 1)); }
+
+function sampleBlock(scene, n) {       // (n + 1)^3 samples
+  const m = n + 1, v = new Float64Array(m * m * m), at = i => -1 + 2 * i / n;
+  for (let k = 0; k < m; k++) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) v[(k * m + j) * m + i] = scene.f(at(i), at(j), at(k));
+  return { n, m, v, at, val: (i, j, k) => v[(k * m + j) * m + i] };
+}
+// Marching cubes. Returns indexed vertices (one per crossed edge of the grid) and triangles.
+function marchingCubes(G, table, allow) {
+  const n = G.n, m = G.m, verts = [], vid = new Map(), tris = [], T = MC_TABLE[table];
+  let ambiguousCells = 0;
+  const vertex = (i, j, k, e) => {
+    const [a, b] = CUBE_EDGES[e], ax = Math.log2(a ^ b) | 0;
+    const x = i + (a & 1), y = j + (a >> 1 & 1), z = k + (a >> 2 & 1), key = ((z * m + y) * m + x) * 3 + ax;
+    let id = vid.get(key);
+    if (id === undefined) {
+      const va = G.val(x, y, z), vb = G.val(x + (ax === 0), y + (ax === 1), z + (ax === 2)), t = va / (va - vb);
+      id = verts.length; vid.set(key, id);
+      verts.push([x + (ax === 0) * t, y + (ax === 1) * t, z + (ax === 2) * t]);
+    }
+    return id;
+  };
+  for (let k = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const blk = allow ? allow(i, j, k) : 1;
+    if (!blk) continue;
+    let code = 0;
+    for (let c = 0; c < 8; c++) if (G.val(i + (c & 1), j + (c >> 1 & 1), k + (c >> 2 & 1)) < 0) code |= 1 << c;
+    if (code === 0 || code === 255) continue;
+    const C = T[code];
+    if (C.ambiguous) ambiguousCells++;
+    for (const t of C.tris) tris.push({ v: [vertex(i, j, k, t[0]), vertex(i, j, k, t[1]), vertex(i, j, k, t[2])], cell: [i, j, k], block: blk });
+  }
+  return { verts, tris, ambiguousCells };
+}
+// Edges that only one triangle uses: on a closed surface there are none, so each one borders a hole.
+function openEdges(mesh) {
+  const use = new Map();
+  for (const t of mesh.tris) for (let e = 0; e < 3; e++) {
+    const a = t.v[e], b = t.v[(e + 1) % 3], key = a < b ? a * 1e7 + b : b * 1e7 + a;
+    const u = use.get(key); if (u) u.n++; else use.set(key, { a, b, n: 1, cell: t.cell });
+  }
+  return [...use.values()].filter(u => u.n === 1);
+}
+// Surface nets in 3D: one vertex per crossed cube, at the mean of its crossed edges; a quad per crossed edge of the grid.
+function surfaceNets(G, canCell, canQuad) {
+  const n = G.n, verts = [], vid = new Map(), quads = [];
+  for (let k = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    if (canCell && !canCell(i, j, k)) continue;
+    let sx = 0, sy = 0, sz = 0, cnt = 0;
+    for (const [a, b] of CUBE_EDGES) {
+      const ax = a >> 0 & 1, ay = a >> 1 & 1, az = a >> 2 & 1, bx = b & 1, by = b >> 1 & 1, bz = b >> 2 & 1;
+      const va = G.val(i + ax, j + ay, k + az), vb = G.val(i + bx, j + by, k + bz);
+      if ((va < 0) === (vb < 0)) continue;
+      const t = va / (va - vb);
+      sx += ax + (bx - ax) * t; sy += ay + (by - ay) * t; sz += az + (bz - az) * t; cnt++;
+    }
+    if (!cnt) continue;
+    vid.set((k * n + j) * n + i, verts.length);
+    verts.push([i + sx / cnt, j + sy / cnt, k + sz / cnt]);
+  }
+  const cellV = (i, j, k) => (i < 0 || j < 0 || k < 0 || i >= n || j >= n || k >= n ? undefined : vid.get((k * n + j) * n + i));
+  for (let ax = 0; ax < 3; ax++) {
+    const u = (ax + 1) % 3, v = (ax + 2) % 3;
+    for (let k = 0; k <= n; k++) for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+      const p = [i, j, k]; if (p[ax] >= n) continue;
+      const q = p.slice(); q[ax]++;
+      if ((G.val(p[0], p[1], p[2]) < 0) === (G.val(q[0], q[1], q[2]) < 0)) continue;
+      const blk = canQuad ? canQuad(p, ax) : 1;
+      if (!blk) continue;
+      const ids = [[0, 0], [-1, 0], [-1, -1], [0, -1]].map(([du, dv]) => { const c = p.slice(); c[u] += du; c[v] += dv; return cellV(c[0], c[1], c[2]); });
+      if (ids.some(x => x === undefined)) continue;
+      quads.push({ v: ids, block: blk, ax, sign: G.val(p[0], p[1], p[2]) < 0 ? 1 : -1 });
+    }
+  }
+  return { verts, quads };
+}
+
+// ---------------------------------------------------------------------------
+// Blocky voxels: a voxel is solid when the field is negative at its centre.
+// ---------------------------------------------------------------------------
+const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+function voxelise(scene, n) {
+  const mat = new Uint8Array(n * n * n), at = i => -1 + (2 * i + 1) / n;
+  let solid = 0;
+  for (let k = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = at(i), y = at(j), z = at(k);
+    if (scene.f(x, y, z) < 0) { mat[(k * n + j) * n + i] = scene.part(x, y, z); solid++; }
+  }
+  const get = (i, j, k) => (i < 0 || j < 0 || k < 0 || i >= n || j >= n || k >= n ? 0 : mat[(k * n + j) * n + i]);
+  // a third colour for solid voxels with air above, like grass on earth
+  for (let k = 0; k < n; k++) for (let j = n - 1; j >= 0; j--) for (let i = 0; i < n; i++) if (get(i, j, k) && !get(i, j + 1, k)) mat[(k * n + j) * n + i] = 3;
+  return { n, mat, get, solid };
+}
+// Ambient occlusion of one corner of a face, from the three voxels in front of the face that touch the corner: 0 (dark) to 3 (open).
+const vertexAO = (side1, side2, corner) => (side1 && side2 ? 0 : 3 - (side1 + side2 + corner));
+// The faces of one direction in one layer, as a mask of keys (0 = no face). merge 0: any two faces may merge;
+// 1: only faces of the same colour; 2: the same colour and the same light on all four corners.
+function faceMask(V, d, layer, merge) {
+  const n = V.n, dir = DIRS[d], ax = d >> 1, u = (ax + 2) % 3, v = (ax + 1) % 3, key = new Int32Array(n * n), ao = new Uint8Array(n * n * 4), mats = new Uint8Array(n * n);
+  const p = [0, 0, 0];
+  for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
+    p[ax] = layer; p[u] = a; p[v] = b;
+    const m = V.get(p[0], p[1], p[2]);
+    if (!m) continue;
+    const f = [p[0] + dir[0], p[1] + dir[1], p[2] + dir[2]];
+    if (V.get(f[0], f[1], f[2])) continue;                       // hidden between two solid voxels
+    let aoKey = 0;
+    for (let c = 0; c < 4; c++) {
+      const su = c & 1 ? 1 : -1, sv = c & 2 ? 1 : -1, s1 = f.slice(), s2 = f.slice(), cr = f.slice();
+      s1[u] += su; s2[v] += sv; cr[u] += su; cr[v] += sv;
+      const val = vertexAO(V.get(s1[0], s1[1], s1[2]) ? 1 : 0, V.get(s2[0], s2[1], s2[2]) ? 1 : 0, V.get(cr[0], cr[1], cr[2]) ? 1 : 0);
+      ao[(b * n + a) * 4 + c] = val; aoKey |= val << (2 * c);
+    }
+    mats[b * n + a] = m;
+    key[b * n + a] = merge === 0 ? 1 : merge === 1 ? m : m * 256 + aoKey + 1;
+  }
+  return { key, ao, mats, u, v, ax };
+}
+// Greedy meshing of one mask: take the first free face in reading order, make it as wide as it goes, then as tall.
+function greedyMask(key, n) {
+  const used = new Uint8Array(n * n), rects = [];
+  for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
+    const k0 = key[b * n + a];
+    if (!k0 || used[b * n + a]) continue;
+    let w = 1; while (a + w < n && key[b * n + a + w] === k0 && !used[b * n + a + w]) w++;
+    let h = 1;
+    grow: for (; b + h < n; h++) for (let x = a; x < a + w; x++) if (key[(b + h) * n + x] !== k0 || used[(b + h) * n + x]) break grow;
+    for (let y = b; y < b + h; y++) for (let x = a; x < a + w; x++) used[y * n + x] = 1;
+    rects.push({ a, b, w, h, key: k0 });
+  }
+  return rects;
+}
+// All three ways of meshing the voxels, with their counts.
+function voxelMeshes(V, merge) {
+  const n = V.n, faceQuad = new Int32Array(6 * n * n * n).fill(-1), quads = [], masks = [];
+  let culled = 0;
+  for (let d = 0; d < 6; d++) for (let layer = 0; layer < n; layer++) {
+    const M = faceMask(V, d, layer, merge), rects = greedyMask(M.key, n);
+    masks.push(M); M.rects = rects; M.first = quads.length;
+    for (const r of rects) {
+      const id = quads.length; quads.push({ d, layer, ...r });
+      for (let y = r.b; y < r.b + r.h; y++) for (let x = r.a; x < r.a + r.w; x++) { faceQuad[((d * n + layer) * n + y) * n + x] = id; culled++; }
+    }
+  }
+  return { cubes: V.solid * 6, culled, greedy: quads.length, quads, masks, faceQuad, mask: (d, layer) => masks[d * n + layer] };
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Field", "A field from distance functions",
+    "Each shape is a signed distance function: a formula that gives, for any point, its distance to the shape's surface, negative inside. A minimum joins two shapes, a smooth minimum melts them together over a set distance, and a maximum with a negated shape cuts it away. The solid is wherever the result is negative, and its surface is where the result crosses zero. The large picture is the cut through the middle of a 3D field."],
+  ["Samples", "Samples on a grid",
+    "The mesher never sees the formula, only its value at the points of a grid. Anything smaller than a cell can fall between the points: the saw cut in the box and the slot beside it are thinner than a cell of the default grid, so some samples catch them and others miss them. In 3D the grid is a block of samples, one more than the cells along each side."],
+  ["Cases", "Sixteen cases for a square",
+    "Marching squares takes one cell at a time. Each of its four corners is inside or outside, which gives 16 cases, and a table says which edges the surface crosses and how to join them. Here every vertex sits in the middle of its edge. In 3D the cell is a cube with eight corners and 256 cases, which the paper of 1987 reduces by symmetry to 14 patterns of triangles."],
+  ["Interpolate", "Vertices slid along the edges",
+    "Each vertex moves along its edge to the point where a straight line between the two samples crosses zero. The table and the lines stay the same, only the positions change, and the outline now follows the shape. Corners are still cut off, because the line inside a cell is always straight. In 3D the vertices sit on the cube's edges in the same way, and the table joins them into triangles."],
+  ["Holes", "Ambiguous faces, and holes",
+    "When two opposite corners of a square are inside and the other two outside, its lines can be joined in two ways. In 3D such a square is a face that two cubes share, and both must choose the same way. A table that treats a case with more than four corners inside as the inverse of its complement doesn't: where such a cube meets one with four or fewer, the two draw different lines on the face they share, and the surface has a hole. A table whose cases agree on every face closes it."],
+  ["Surface nets", "Surface nets: one vertex per cell",
+    "A dual method puts one vertex inside every cell that the surface crosses, and joins the vertices of the two cells on either side of every crossed edge of the grid. It needs no table and has no ambiguous case. Surface nets put the vertex at the average of the cell's edge crossings, which rounds corners off. In 3D every crossed edge gives one quad between the four cubes around it, and the mesh has far fewer vertices than marching cubes makes."],
+  ["Dual contouring", "Dual contouring: normals keep the corners",
+    "Dual contouring also reads the surface's normal at every edge crossing. A crossing and its normal give a line that the surface follows there, a plane in 3D, and the cell's vertex goes where it fits all of them best, by least squares. Where two walls meet inside a cell, that point is the corner itself, so sharp corners and edges survive."],
+  ["In its cell", "A vertex kept inside its cell",
+    "The best fit isn't always inside the cell. Where the normals nearly agree, their lines meet far away, and where a corner lies just outside a cell that sees both of its walls, the fit lands on that corner. A vertex outside its cell can fold the mesh over itself, so the solve is limited to the cell, or a small pull towards the cell's centre is added to it. Where the solid or a gap is thinner than a cell, two surfaces still share one vertex."],
+  ["Seam", "Two blocks, and a margin of samples",
+    "A large world is cut into blocks that are sampled and meshed apart. A block that stores one sample per cell can't finish its last row of cells, which needs the samples beyond, so a strip stays open between two blocks. One more sample closes it for marching squares and cubes, because both blocks then work out the border from the same values. A dual method joins each cell to its neighbours, so it needs the neighbouring block's first cells as well: one sample more."],
+  ["Cubes", "A cube for every voxel",
+    "A blocky world keeps one value per voxel, here solid where the field is negative at the voxel's centre. The simplest mesh draws a whole cube, six quads, for every solid voxel. Most of those quads lie between two solid voxels, where nobody can see them. The cubes are drawn a little smaller than they are, so that each one shows."],
+  ["Culled", "Only the faces that show",
+    "Culling keeps a face only where a solid voxel touches an empty one. The number of quads then grows with the surface of the shape and no longer with its volume. From outside the picture is the same as with whole cubes."],
+  ["Greedy", "Greedy rectangles",
+    "Greedy meshing looks at one layer of faces at a time, all facing the same way, as a flat picture of filled and empty squares. It takes the first free square in reading order, makes a rectangle as wide as it can, then as tall as it can, and repeats until no square is left. The result isn't always the smallest mesh, but it is proven to use at most eight times as many quads."],
+  ["Vertex data", "What stops a merge",
+    "Two faces can share a rectangle only if everything stored on their vertices matches. With a colour per voxel, a rectangle stops where the colour changes. With light stored on the vertices, here ambient occlusion from the neighbouring voxels, it also stops wherever the light on the corners differs. Moving colour and light into a texture lets any two neighbouring faces merge again."],
+];
+const S = { FIELD: 0, SAMPLES: 1, CASES: 2, LERP: 3, HOLES: 4, NETS: 5, DUAL: 6, KEEP: 7, SEAM: 8, CUBES: 9, CULLED: 10, GREEDY: 11, DATA: 12 };
+const DEFAULTS = { seed: "candle", step: 1, res: DEFAULT_RES, blend: DEFAULT_BLEND, turn: 30, fix: false, keep: true, pull: 0.01, margin: 0, dual: false, layer: 0, merge: 2, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+const MERGE_WORDS = ["anything (texture)", "same colour", "same colour and light"];
+
+// ---------------------------------------------------------------------------
+// The model of one address: the field, its samples and every mesh, made once and kept.
+// ---------------------------------------------------------------------------
+const MEMO = new Map();
+function memo(key, make) {
+  if (MEMO.has(key)) return MEMO.get(key);
+  if (MEMO.size > 80) MEMO.clear();
+  const v = make(); MEMO.set(key, v); return v;
+}
+function model(P) {
+  const key = [P.seed, P.blend, P.res].join("|");
+  return memo("model|" + key, () => {
+    const t = performance.now(), scene = makeScene(P.seed, P.blend), n = P.res;
+    const D = { scene, n, key, G2: sampleSlice(scene, n), G3: sampleBlock(scene, n) };
+    D.ms = marchingSquares(D.G2, true);
+    D.nets = dualSlice(scene, D.G2, "nets");
+    D.mcF = marchingCubes(D.G3, "faces"); D.mcS = marchingCubes(D.G3, "symmetry");
+    D.openS = openEdges(D.mcS); D.openF = openEdges(D.mcF);
+    D.sn = surfaceNets(D.G3);
+    D.V = voxelise(scene, n);
+    D.vm = m => memo("vm|" + key + "|" + m, () => voxelMeshes(D.V, m));
+    D.bad = badFaces(D.G3);
+    D.ms0 = performance.now() - t;
+    return D;
+  });
+}
+// Faces between two cubes that are ambiguous and that the table "by symmetry" resolves in two ways.
+function cubeCode(G, i, j, k) { let c = 0; for (let b = 0; b < 8; b++) if (G.val(i + (b & 1), j + (b >> 1 & 1), k + (b >> 2 & 1)) < 0) c |= 1 << b; return c; }
+function badFaces(G) {
+  const n = G.n, bad = [], amb = [];
+  for (let ax = 0; ax < 3; ax++) for (let k = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const p = [i, j, k]; if (p[ax] + 1 >= n) continue;
+    const F = CUBE_FACES[ax * 2 + 1], ins = F.corners.map(c => G.val(i + (c & 1), j + (c >> 1 & 1), k + (c >> 2 & 1)) < 0);
+    if (!(ins[0] === ins[2] && ins[1] === ins[3] && ins[0] !== ins[1])) continue;
+    const q = p.slice(); q[ax]++;
+    const a = cubeCode(G, i, j, k), b = cubeCode(G, q[0], q[1], q[2]), item = { ax, p, q, a, b };
+    amb.push(item);
+    if ((popcount(a) > 4) !== (popcount(b) > 4)) bad.push(item);
+  }
+  return { bad, amb };
+}
+// The two blocks of step 9. Cells 0 to h - 1 belong to block 1 and the rest to block 2; a block stores one sample
+// per cell along x, from its first, plus `margin` more.
+function blocks(n, margin) {
+  const h = n >> 1, first = [0, 0, h], cells = [0, h, n - h];
+  const owner = i => (i < h ? 1 : 2);
+  const stored = (b, i) => i >= first[b] && i <= Math.min(n, first[b] + cells[b] - 1 + margin);
+  const canCell = (b, i) => stored(b, i) && stored(b, i + 1);
+  return { h, owner, stored, canCell, first, cells, last: b => Math.min(n, first[b] + cells[b] - 1 + margin) };
+}
+function seamSlice(D, P) {
+  const B = blocks(D.n, P.margin), n = D.n, G = D.G2, out = { B, segs: [], ends: [] }, deg = new Map();
+  const touch = (key, pt) => { const d = deg.get(key); if (d) d.n++; else deg.set(key, { n: 1, pt }); };
+  if (!P.dual) {
+    for (const sg of marchingSquares(G, true, (i) => (B.canCell(B.owner(i), i) ? B.owner(i) : 0)).segs) {
+      out.segs.push(sg);
+      for (const q of [sg.a, sg.b]) touch(Math.round(q[0] * 1e6) + "/" + Math.round(q[1] * 1e6), q);
+    }
+  } else {
+    const nets = D.nets;
+    for (const sg of nets.segs) {
+      const i1 = Math.min(sg.ca.i, sg.cb.i), b = B.owner(i1);
+      if (!(B.canCell(b, sg.ca.i) && B.canCell(b, sg.cb.i))) continue;
+      out.segs.push({ a: sg.a, b: sg.b, block: b });
+      touch(sg.ca.j * n + sg.ca.i, sg.a); touch(sg.cb.j * n + sg.cb.i, sg.b);
+    }
+    out.verts = [...nets.cells.values()].map(c => ({ c, by: [1, 2].filter(b => B.canCell(b, c.i)) }));
+  }
+  // every vertex of a closed outline has two lines: a vertex with one is an open end (as is a cell that should have a line and has none)
+  out.ends = [...deg.values()].filter(d => d.n === 1).map(d => d.pt);
+  const full = P.dual ? D.nets.segs.length : D.ms.segs.length;
+  out.missing = full - out.segs.length;
+  return out;
+}
+function seamBlock(D, P) {
+  const B = blocks(D.n, P.margin);
+  return memo("seam3|" + D.key + "|" + P.margin + "|" + (P.dual ? 1 : 0), () => {
+    if (!P.dual) return { tris: marchingCubes(D.G3, "faces", (i) => (B.canCell(B.owner(i), i) ? B.owner(i) : 0)), full: D.mcF.tris.length };
+    const canQuad = (p, ax) => {
+      // the cells around this edge: the block of the lowest one owns the quad and must be able to make all four vertices
+      const xs = ax === 0 ? [p[0]] : [p[0] - 1, p[0]];
+      const b = B.owner(Math.max(0, xs[0]));
+      return xs.every(x => x >= 0 && x < D.n && B.canCell(b, x)) ? b : 0;
+    };
+    return { quads: surfaceNets(D.G3, null, canQuad), full: D.sn.quads.length };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#ddd8ca", card: "#fffdf7", panel: "#fbf9f2", grid: "#e4dfd0",
+    solid: "#d9d2bb", solid2: "#c9c0a4", outside: "#fbf9f2", truth: "#8a8370", mesh: "#2b6cb0", vert: "#1d4f86", ghost: "#a9a595",
+    surf: "#8fb0d6", back: "#b5483c", edge: "#35506e", warn: "#c0392b", ok: "#2f8f4e", accent: "#2b6cb0", on: "#ffffff", amber: "#b7791f",
+    blockA: "#2b6cb0", blockB: "#c2571a", surfA: "#8fb0d6", surfB: "#e3a46f", normal: "#2f8f4e",
+    mat: ["", "#9fb3c8", "#c9a36f", "#8fbf6a"], vox: "#b8c2cc", soft: "rgba(43,108,176,.14)", warnSoft: "rgba(192,57,43,.16)",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", card: "#22252d", panel: "#1e2027", grid: "#2b2f38",
+    solid: "#3b3f48", solid2: "#4a4f5a", outside: "#1e2027", truth: "#8e96a3", mesh: "#6fa8f0", vert: "#a9cbf7", ghost: "#5d6470",
+    surf: "#5f86b8", back: "#b4544a", edge: "#0f1319", warn: "#f0766c", ok: "#62c487", accent: "#6fa8f0", on: "#0d1117", amber: "#e0a84a",
+    blockA: "#6fa8f0", blockB: "#f0a060", surfA: "#5f86b8", surfB: "#b97a48", normal: "#62c487",
+    mat: ["", "#70839a", "#a07a48", "#5f9448"], vox: "#7c8794", soft: "rgba(111,168,240,.16)", warnSoft: "rgba(240,118,108,.2)",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const rgb = hex => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+function mix(a, b, t) {                  // between two #rrggbb colours
+  const f = i => { const x = parseInt(a.slice(i, i + 2), 16), y = parseInt(b.slice(i, i + 2), 16); return Math.round(x + (y - x) * clamp(t, 0, 1)).toString(16).padStart(2, "0"); };
+  return "#" + f(1) + f(3) + f(5);
+}
+const tone = (hex, f) => { const c = rgb(hex); return "rgb(" + c.map(x => Math.round(clamp(x * f, 0, 255))).join(",") + ")"; };
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold, o.mono); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]);
+}
+function disc(ctx, x, y, r, fill, stroke, width) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+}
+function poly(ctx, pts, fill, stroke, width) {
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+}
+function arrow(ctx, x1, y1, x2, y2, colour, width) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 3 + (width || 1) * 2;
+  seg(ctx, x1, y1, x2, y2, colour, width);
+  poly(ctx, [[x2, y2], [x2 - h * Math.cos(a - 0.45), y2 - h * Math.sin(a - 0.45)], [x2 - h * Math.cos(a + 0.45), y2 - h * Math.sin(a + 0.45)]], colour);
+}
+function pill(ctx, text, x, y, bg, fg, align, size, bold) {
+  setFont(ctx, size || 11, bold);
+  const w = ctx.measureText(text).width + 10, h = (size || 11) + 7, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T_(ctx, text, x0 + 5, y + 0.5, { size: size || 11, color: fg, bold });
+  return w;
+}
+function panel(ctx, pal, R, fill) { ctx.fillStyle = fill || pal.panel; ctx.fillRect(R.x, R.y, R.w, R.h); }
+function label(ctx, pal, R, text, bottom) {
+  const y = bottom ? R.y + R.h - 11 : R.y + 12;
+  setFont(ctx, 11);
+  ctx.globalAlpha = 0.82; ctx.fillStyle = pal.card; ctx.fillRect(R.x + 3, y - 9, Math.min(R.w - 6, ctx.measureText(text).width + 10), 18); ctx.globalAlpha = 1;
+  T_(ctx, text, R.x + 8, y, { size: 11, color: pal.muted, max: R.w - 16 });
+}
+
+// The field painted pixel by pixel. mode "bands": bands of distance; "flat": the solid as a soft shape with its true outline.
+function paintField(ctx, R, f, win, pal, mode) {
+  const w = Math.round(R.w), h = Math.round(R.h), img = ctx.createImageData(w, h), d = img.data;
+  const px = (win.x1 - win.x0) / w, cIn = rgb(pal.solid), cIn2 = rgb(pal.solid2), cOut = rgb(pal.outside), cLine = rgb(pal.truth), cGrid = rgb(pal.grid);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = f(win.x0 + (x + 0.5) * px, win.y1 - (y + 0.5) * px), o = (y * w + x) * 4;
+    let c;
+    if (mode === "bands") {
+      const band = Math.floor(Math.abs(v) / 0.05) % 2;
+      c = v < 0 ? (band ? cIn : cIn2) : band ? cOut : cGrid;
+      if (v >= 0) { const fade = clamp(v / 0.5, 0, 1); c = [0, 1, 2].map(i => c[i] + (cOut[i] - c[i]) * fade); }
+    } else c = v < 0 ? cIn : cOut;
+    const a = clamp(1.6 - Math.abs(v) / px, 0, 1) * (mode === "bands" ? 1 : 0.75);
+    d[o] = c[0] + (cLine[0] - c[0]) * a; d[o + 1] = c[1] + (cLine[1] - c[1]) * a; d[o + 2] = c[2] + (cLine[2] - c[2]) * a; d[o + 3] = 255;
+  }
+  return img;
+}
+const FIELD_IMAGES = new Map();
+function fieldImage(ctx, D, size, pal, mode) {
+  const key = [D.key.split("|").slice(0, 2).join("|"), size, themeName(), mode].join("/");
+  if (!FIELD_IMAGES.has(key)) {
+    if (FIELD_IMAGES.size > 24) FIELD_IMAGES.clear();
+    FIELD_IMAGES.set(key, paintField(ctx, { w: size, h: size }, (x, y) => D.scene.f(x, y, 0), { x0: -1, x1: 1, y1: 1 }, pal, mode));
+  }
+  return FIELD_IMAGES.get(key);
+}
+
+// ---- 3D: an orthographic view, turned about the upright axis and tipped towards the viewer ----
+const TIP = 0.5, LIGHT = (() => { const l = [-0.45, 0.75, 0.55], n = Math.hypot(...l); return l.map(x => x / n); })();
+function view3(R, turn, radius, lift) {
+  const th = turn * Math.PI / 180, ct = Math.cos(th), st = Math.sin(th), cp = Math.cos(TIP), sp = Math.sin(TIP);
+  const s = Math.min(R.w, R.h * 1.3) / 2 / radius, cx = R.x + R.w / 2, cy = R.y + R.h / 2 + (lift || 0);
+  const rot = (x, y, z) => { const x1 = x * ct + z * st, z1 = -x * st + z * ct; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; };
+  const P = (x, y, z) => { const r = rot(x, y, z); return [cx + s * r[0], cy - s * r[1], r[2]]; };
+  return { rot, P, s, R };
+}
+const lambert = n => 0.6 + 0.42 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+// Polygons of a mesh in world coordinates, with a normal that points out of the solid.
+function meshPolys(mesh, n, scene) {
+  const w = g => -1 + 2 * g / n, list = mesh.tris || mesh.quads, out = [];
+  for (const t of list) {
+    const pts = t.v.map(id => { const v = mesh.verts[id]; return [w(v[0]), w(v[1]), w(v[2])]; });
+    const a = pts[0], b = pts[1], c = pts[2], d = pts[pts.length - 1];
+    const u = pts.length === 4 ? [c[0] - a[0], c[1] - a[1], c[2] - a[2]] : [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const v = pts.length === 4 ? [d[0] - b[0], d[1] - b[1], d[2] - b[2]] : [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0];
+    const l = Math.hypot(nx, ny, nz) || 1, m = [0, 0, 0];
+    for (const p of pts) for (let i = 0; i < 3; i++) m[i] += p[i] / pts.length;
+    // triangles come from the table already facing outwards; a quad faces the outside sample of the edge it was made for
+    const flip = t.ax === undefined ? 1 : ([nx, ny, nz][t.ax] < 0 ? -1 : 1) * t.sign;
+    out.push({ pts, n: [nx / l * flip, ny / l * flip, nz / l * flip], m, block: t.block || 1 });
+  }
+  return out;
+}
+function paint3(ctx, V, polys, o) {      // back to front; the inside of the surface gets its own colour
+  const items = polys.map(p => { const q = p.pts.map(a => V.P(a[0], a[1], a[2])); let z = 0; for (const a of q) z += a[2] / q.length; return { p, q, z }; });
+  items.sort((a, b) => a.z - b.z);
+  ctx.lineJoin = "round";
+  for (const it of items) {
+    if (o.when && !o.when(it.p)) continue;
+    const nv = V.rot(it.p.n[0], it.p.n[1], it.p.n[2]), front = nv[2] >= 0;
+    const base = front ? o.colour(it.p) : o.back, col = tone(base, lambert(front ? nv : [-nv[0], -nv[1], -nv[2]]));
+    poly(ctx, it.q, col, o.edge || col, o.edge ? 0.6 : 0.8);
+  }
+}
+
+// ---- blocky voxels, drawn voxel by voxel from the back to the front, so that nearer faces cover farther ones ----
+function paintVoxels(ctx, V3, D, o) {
+  const V = D.V, n = V.n, pal = o.pal, w = g => -1 + 2 * g / n;
+  const axz = [V3.rot(1, 0, 0)[2], V3.rot(0, 1, 0)[2], V3.rot(0, 0, 1)[2]];
+  const order = a => { const l = []; for (let i = 0; i < n; i++) l.push(axz[a] >= 0 ? i : n - 1 - i); return l; };
+  const ox = order(0), oy = order(1), oz = order(2);
+  const vis = [0, 1, 2, 3, 4, 5].filter(d => V3.rot(DIRS[d][0], DIRS[d][1], DIRS[d][2])[2] > 1e-6);
+  const shade = DIRS.map(d => lambert(V3.rot(d[0], d[1], d[2])));
+  const half = o.shrink ? 0.36 : 0.5, VM = o.vm;
+  ctx.lineJoin = "round";
+  for (const k of oz) for (const j of oy) for (const i of ox) {
+    const m = V.get(i, j, k);
+    if (!m) continue;
+    const p = [i, j, k];
+    for (const d of vis) {
+      const dir = DIRS[d], ax = d >> 1, u = (ax + 2) % 3, v = (ax + 1) % 3;
+      if (!o.shrink && V.get(i + dir[0], j + dir[1], k + dir[2])) continue;
+      const c = [i + 0.5 + dir[0] * half, j + 0.5 + dir[1] * half, k + 0.5 + dir[2] * half];
+      const corner = (su, sv) => { const q = c.slice(); q[u] += su * half; q[v] += sv * half; return V3.P(w(q[0]), w(q[1]), w(q[2])); };
+      const pts = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+      const base = o.colours ? pal.mat[m] : pal.vox;
+      if (o.light) {                     // ambient occlusion: a quarter of the face for each corner
+        const M = VM.mask(d, p[ax]), a = p[u], b = p[v], mid = V3.P(w(c[0]), w(c[1]), w(c[2]));
+        const e = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([su, sv]) => { const q = c.slice(); q[u] += su * half; q[v] += sv * half; return V3.P(w(q[0]), w(q[1]), w(q[2])); });
+        [[0, pts[0], e[0], e[3]], [1, pts[1], e[1], e[0]], [3, pts[2], e[2], e[1]], [2, pts[3], e[3], e[2]]].forEach(([ci, cp, e1, e2]) => {
+          const col = tone(base, shade[d] * (0.55 + 0.15 * M.ao[(b * n + a) * 4 + ci]));
+          poly(ctx, [cp, e1, mid, e2], col, col, 0.7);
+        });
+      } else {
+        let col = tone(base, shade[d]);
+        if (o.tint && VM) { const id = VM.faceQuad[((d * n + p[ax]) * n + p[v]) * n + p[u]]; col = tone(base, shade[d] * (0.9 + 0.2 * ((Math.imul(id + 7, 2654435761) >>> 0) % 1000) / 1000)); }
+        poly(ctx, pts, col, o.rects ? col : pal.edge, o.rects ? 0.7 : 0.5);
+      }
+      const onLayer = o.layer === p[1] && d === 2;
+      if (onLayer) poly(ctx, pts, pal.soft, null);
+      if (o.rects) {                     // the border of each rectangle: the sides of a face where the next face belongs to another one
+        const fq = (a, b) => (a < 0 || b < 0 || a >= n || b >= n ? -1 : VM.faceQuad[((d * n + p[ax]) * n + b) * n + a]), id = fq(p[u], p[v]);
+        [[0, -1, 0, 1], [1, 0, 1, 2], [0, 1, 2, 3], [-1, 0, 3, 0]].forEach(([da, db, c1, c2]) => {
+          if (fq(p[u] + da, p[v] + db) !== id) seg(ctx, pts[c1][0], pts[c1][1], pts[c2][0], pts[c2][1], onLayer ? pal.accent : pal.edge, onLayer ? 1.8 : 1.3);
+        });
+      } else if (onLayer) poly(ctx, pts, null, pal.accent, 1.2);
+    }
+  }
+}
+
+// ---- the picture ----
+function draw(canvas, P, o) {
+  const t0 = performance.now(), pal = palette(), narrow = !!o.narrow, s = P.step, n = P.res, D = model(P), scene = D.scene;
+  const W = narrow ? 372 : 700, MS = narrow ? 352 : 400;
+  const M = { x: 10, y: 10, w: MS, h: MS }, X = narrow ? { x: 10, y: MS + 20, w: 352, h: 300 } : { x: 420, y: 10, w: 270, h: 400 };
+  canvas.width = W; canvas.height = narrow ? X.y + X.h + 10 : 420;
+  const ctx = canvas.getContext("2d"), info = { D };
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  panel(ctx, pal, M); panel(ctx, pal, X, pal.card);
+  const cell = M.w / n, gx = g => M.x + g * cell, gy = g => M.y + M.h - g * cell;
+  const clipTo = (R, body) => { ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip(); body(); ctx.restore(); };
+  const G = D.G2;
+
+  // -- parts shared by the flat steps --
+  const backdrop = mode => ctx.putImageData(fieldImage(ctx, D, MS, pal, mode), M.x, M.y);
+  const gridLines = () => { for (let i = 0; i <= n; i++) { seg(ctx, gx(i), M.y, gx(i), M.y + M.h, pal.grid, 1); seg(ctx, M.x, gy(i), M.x + M.w, gy(i), pal.grid, 1); } };
+  const dotR = clamp(cell * 0.13, 1.4, 3.2);
+  const samples = (colourOf) => {
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+      const v = G.val(i, j), x = clamp(gx(i), M.x + dotR, M.x + M.w - dotR), y = clamp(gy(j), M.y + dotR, M.y + M.h - dotR);
+      const c = colourOf ? colourOf(i, j, v) : null;
+      if (v < 0) disc(ctx, x, y, dotR, c || pal.ink); else disc(ctx, x, y, dotR, pal.card, c || pal.muted, 1);
+    }
+  };
+  const lines = (segs, colour, width, dash) => { for (const g of segs) seg(ctx, gx(g.a[0]), gy(g.a[1]), gx(g.b[0]), gy(g.b[1]), typeof colour === "function" ? colour(g) : colour, width, dash); };
+  const vertDot = (p, colour, r, hollow) => disc(ctx, gx(p[0]), gy(p[1]), r || 2.6, hollow ? pal.card : colour, hollow ? colour : null, 1.4);
+  const cellBox = (i, j, fill, stroke) => { if (fill) { ctx.fillStyle = fill; ctx.fillRect(gx(i), gy(j + 1), cell, cell); } if (stroke) frame(ctx, gx(i) + 0.5, gy(j + 1) + 0.5, cell - 1, cell - 1, stroke, 1.4); };
+  const stat = (R, text, colour) => { setFont(ctx, 11.5, true); const w = ctx.measureText(text).width + 12; ctx.globalAlpha = 0.9; ctx.fillStyle = pal.card; ctx.fillRect(R.x + 4, R.y + R.h - 24, Math.min(w, R.w - 8), 20); ctx.globalAlpha = 1; T_(ctx, text, R.x + 10, R.y + R.h - 14, { size: 11.5, bold: true, color: colour || pal.ink, max: R.w - 20 }); };
+
+  // -- 3D pieces --
+  const meshView = (R, mesh, opt) => {
+    const V3 = view3(R, P.turn, opt.radius || 0.93, opt.lift || 0), polys = memo("polys|" + opt.key, () => meshPolys(mesh, opt.n || n, scene));
+    clipTo(R, () => paint3(ctx, V3, polys, { colour: opt.colour || (() => pal.surf), back: pal.back, edge: opt.edge === false ? null : pal.edge, when: opt.when }));
+    return V3;
+  };
+  const cutPlane = (V3, fill) => {
+    const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => V3.P(x, y, 0));
+    poly(ctx, q, fill ? pal.soft : null, pal.accent, 1.2);
+  };
+  // a zoom on one cell of the cut, three cells wide: the crossings, their normals and lines, and where each method puts the vertex
+  const zoomCell = (R, c, dual) => {
+    const side = Math.min(R.w - 16, R.h - 96), Z = { x: R.x + (R.w - side) / 2, y: R.y + 26, w: side, h: side }, win = { x0: G.at(c.i - 1), x1: G.at(c.i + 2), y1: G.at(c.j + 2) };
+    const zx = g => Z.x + (g - (c.i - 1)) / 3 * Z.w, zy = g => Z.y + Z.h - (g - (c.j - 1)) / 3 * Z.h;
+    ctx.putImageData(paintField(ctx, Z, (x, y) => scene.f(x, y, 0), win, pal, "flat"), Z.x, Z.y);
+    clipTo(Z, () => {
+      for (let k = 0; k <= 3; k++) { seg(ctx, zx(c.i - 1 + k), Z.y, zx(c.i - 1 + k), Z.y + Z.h, pal.grid, 1); seg(ctx, Z.x, zy(c.j - 1 + k), Z.x + Z.w, zy(c.j - 1 + k), pal.grid, 1); }
+      frame(ctx, zx(c.i), zy(c.j + 1), Z.w / 3, Z.h / 3, pal.ink, 1.5);
+      for (let j = c.j - 1; j <= c.j + 2; j++) for (let i = c.i - 1; i <= c.i + 2; i++) if (i >= 0 && j >= 0 && i <= n && j <= n) {
+        if (G.val(i, j) < 0) disc(ctx, zx(i), zy(j), 4, pal.ink); else disc(ctx, zx(i), zy(j), 4, pal.card, pal.muted, 1.2);
+      }
+      c.pts.forEach((q, k) => {
+        const [nx, ny] = c.nrm[k], x = zx(q[0]), y = zy(q[1]), L = Z.w * 2;
+        seg(ctx, x + ny * L, y + nx * L, x - ny * L, y - nx * L, pal.normal, 1, [5, 4]);       // the line through the crossing, at right angles to its normal
+        arrow(ctx, x, y, x + nx * 26, y - ny * 26, pal.normal, 1.8);
+        disc(ctx, x, y, 3.4, pal.card, pal.normal, 1.8);
+      });
+      disc(ctx, zx(c.mean[0]), zy(c.mean[1]), 4.5, pal.card, pal.muted, 1.8);
+      const free = dual.cells.get(c.j * n + c.i), fx = zx(free.free[0]), fy = zy(free.free[1]);
+      if (!free.wasInside) {
+        const far = fx < Z.x || fx > Z.x + Z.w || fy < Z.y || fy > Z.y + Z.h, kx = zx(free.pos[0]), ky = zy(free.pos[1]);
+        let ex = fx, ey = fy;
+        if (far) { const t = Math.min(...[(Z.x + 8 - kx) / (fx - kx), (Z.x + Z.w - 8 - kx) / (fx - kx), (Z.y + 8 - ky) / (fy - ky), (Z.y + Z.h - 8 - ky) / (fy - ky)].filter(v => v > 0)); ex = kx + (fx - kx) * t; ey = ky + (fy - ky) * t; }
+        if (Math.hypot(ex - kx, ey - ky) > 9) arrow(ctx, ex, ey, kx + (ex - kx) * 6 / Math.hypot(ex - kx, ey - ky), ky + (ey - ky) * 6 / Math.hypot(ex - kx, ey - ky), pal.warn, 1.4);
+        if (!far) disc(ctx, fx, fy, 5, pal.warn, pal.card, 1.2);
+      }
+      disc(ctx, zx(free.pos[0]), zy(free.pos[1]), 5, pal.mesh, pal.card, 1.2);
+    });
+    frame(ctx, Z.x + 0.5, Z.y + 0.5, Z.w - 1, Z.h - 1, pal.line, 1);
+    return { Z, free: dual.cells.get(c.j * n + c.i) };
+  };
+  const key = (R, y, items) => {          // a row of small legend marks under a panel's picture
+    let x = R.x + 10;
+    for (const [draw_, text] of items) {
+      setFont(ctx, 11); const w = ctx.measureText(text).width;
+      if (x + 16 + w > R.x + R.w - 4) { x = R.x + 10; y += 17; }
+      draw_(x + 5, y); T_(ctx, text, x + 14, y, { size: 11, color: pal.muted }); x += 26 + w;
+    }
+    return y + 17;
+  };
+  const dualOpt = { pull: P.pull, keep: P.keep };
+
+  if (s === S.FIELD) {
+    backdrop("bands");
+    if (P.inside) {
+      // the shapes behind the field: each one's own outline
+      const w2g = x => (x + 1) * n / 2, circle = (S_, colour) => { ctx.beginPath(); const r2 = S_.r * S_.r - S_.z * S_.z; if (r2 <= 0) return; ctx.arc(gx(w2g(S_.x)), gy(w2g(S_.y)), Math.sqrt(r2) * M.w / 2, 0, Math.PI * 2); ctx.strokeStyle = colour; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]); };
+      clipTo(M, () => {
+        circle(scene.A, pal.mesh); circle(scene.B, pal.mesh); circle(scene.D, pal.warn);
+        const C = scene.C, K = scene.K, turned = (cx, cy, hx, hy, cos, sin) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [gx(w2g(cx + a * hx * cos - b * hy * sin)), gy(w2g(cy + a * hx * sin + b * hy * cos))]);
+        ctx.setLineDash([5, 4]); poly(ctx, turned(C.x, C.y, C.hx, C.hy, C.cos, C.sin), null, pal.amber, 1.4); poly(ctx, turned(K.x, K.y, K.len, K.half / K.ct, K.cos, K.sin), null, pal.warn, 1.2); ctx.setLineDash([]);
+      });
+    }
+    label(ctx, pal, M, "The cut through the middle: bands every 0.05 of distance");
+    const V3 = view3({ x: X.x, y: X.y + 18, w: X.w, h: X.h - 100 }, P.turn, 1.06, 0);
+    const fine = memo("fine|" + D.key.split("|").slice(0, 2).join("|"), () => { const g = sampleBlock(scene, 28); return meshPolys(marchingCubes(g, "faces"), 28, scene); });
+    const front = Math.cos(P.turn * Math.PI / 180) >= 0;
+    clipTo(X, () => {
+      paint3(ctx, V3, fine, { colour: () => pal.surf, back: pal.back, when: p => (p.m[2] < 0) === front });
+      cutPlane(V3, true);
+      paint3(ctx, V3, fine, { colour: () => pal.surf, back: pal.back, when: p => (p.m[2] < 0) !== front });
+      cutPlane(V3, false);
+    });
+    label(ctx, pal, X, "The whole shape, and the plane of the cut");
+    para(ctx, "min(smooth min(ball, ball), max(box, −bite, −saw cut)). The blend is " + P.blend.toFixed(2) + (P.blend ? ": the two balls melt together over that distance." : ": a plain minimum, with a crease where the balls meet."), X.x + 10, X.y + X.h - 74, X.w - 20, { size: 11.5, color: pal.muted });
+    info.what = "A field of signed distances in the cut through the middle of the shape, drawn as bands, with the surface where it crosses zero; beside it the whole shape in 3D";
+  } else if (s === S.SAMPLES) {
+    backdrop("flat"); gridLines();
+    const big = cell >= 22;
+    samples(P.inside ? (i, j, v) => (v < 0 ? mix(pal.mesh, pal.ink, clamp(-v / 0.3, 0, 1)) : mix(pal.warn, pal.muted, clamp(v / 0.4, 0, 1))) : null);
+    if (P.inside && big) for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+      const v = G.val(i, j); if (Math.abs(v) > 0.45) continue;
+      T_(ctx, (v < 0 ? "−" : "") + Math.abs(v).toFixed(2).slice(1), clamp(gx(i), M.x + 10, M.x + M.w - 10), clamp(gy(j) - 8, M.y + 6, M.y + M.h - 6), { size: 8.5, color: pal.ink, align: "center" });
+    }
+    label(ctx, pal, M, (n + 1) + " × " + (n + 1) + " samples of the cut: filled = inside (negative)");
+    const R3 = { x: X.x, y: X.y + 18, w: X.w, h: X.h - 100 }, V3 = view3(R3, P.turn, 1.06, 0), G3 = D.G3, pts = [], mid = n >> 1;
+    for (let k = 0; k <= n; k++) for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) if (G3.val(i, j, k) < 0) { const q = V3.P(G3.at(i), G3.at(j), G3.at(k)); pts.push([q[0], q[1], q[2], k === mid]); }
+    pts.sort((a, b) => a[2] - b[2]);
+    const r3 = clamp(V3.s * 2 / n * 0.2, 1.2, 3);
+    clipTo(X, () => { for (const q of pts) disc(ctx, q[0], q[1], r3, q[3] ? pal.mesh : tone(pal.vox, 0.75 + 0.3 * clamp((q[2] + 1) / 2, 0, 1)), q[3] ? null : pal.card, 0.5); cutPlane(V3, false); });
+    label(ctx, pal, X, "The block: only the samples inside are drawn");
+    para(ctx, fmt((n + 1) ** 3) + " samples for " + fmt(n ** 3) + " cells; " + fmt(pts.length) + " are inside. Those of the cut are blue. A cell here is " + (2 / n).toFixed(3) + " wide, the saw cut " + (scene.K.half * 2).toFixed(3) + ".", X.x + 10, X.y + X.h - 74, X.w - 20, { size: 11.5, color: pal.muted });
+    info.what = "The cut with a grid of " + (n + 1) + " by " + (n + 1) + " samples, filled where the field is negative; beside it the block of samples in 3D";
+  } else if (s === S.CASES || s === S.LERP) {
+    const lerp = s === S.LERP, ms = lerp ? D.ms : marchingSquares(G, false);
+    backdrop("flat"); gridLines();
+    for (const sg of ms.segs) if (sg.code === 5 || sg.code === 10) cellBox(sg.i, sg.j, pal.warnSoft);
+    if (lerp && P.inside) lines(marchingSquares(G, false).segs, pal.ghost, 1.2, [4, 3]);
+    lines(ms.segs, pal.mesh, 2.2);
+    samples();
+    for (const sg of ms.segs) for (const q of [sg.a, sg.b]) ctx.fillStyle = pal.vert, ctx.fillRect(gx(q[0]) - 2.2, gy(q[1]) - 2.2, 4.4, 4.4);
+    if (P.inside && cell >= 15) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const c = cellInfo(G, i, j, true); if (c.code === 0 || c.code === 15) continue;
+      if (!lerp) T_(ctx, String(c.code), gx(i + 0.5), gy(j + 0.5), { size: clamp(cell * 0.42, 8, 11), bold: true, color: pal.amber, align: "center" });
+      else c.cut.forEach((q, e) => { if (q && cell >= 22) T_(ctx, q[2].toFixed(2).slice(1), gx(q[0]) + (e % 2 ? 9 : 0), gy(q[1]) - (e % 2 ? 0 : 7), { size: 8, color: pal.amber, align: "center" }); });
+    }
+    label(ctx, pal, M, lerp ? "Marching squares, vertices where the samples' line crosses zero" : "Marching squares, vertices in the middle of the edges");
+    const amb = ms.count[5] + ms.count[10];
+    stat(M, plural(ms.segs.length, "line") + (amb ? " · " + plural(amb, "ambiguous cell") : ""));
+    if (!lerp) {
+      // the table of 16 cases, with the number of cells of this cut that use each
+      const cw = X.w / 4, chh = (X.h - 44) / 4, q = Math.min(cw, chh) - 30;
+      for (let c = 0; c < 16; c++) {
+        const x0 = X.x + (c % 4) * cw + (cw - q) / 2, y0 = X.y + 30 + Math.floor(c / 4) * chh, used = ms.count[c] > 0, amb_ = c === 5 || c === 10;
+        const cx = [x0, x0 + q, x0 + q, x0], cy = [y0 + q, y0 + q, y0, y0], mid = e => [(cx[e] + cx[(e + 1) % 4]) / 2, (cy[e] + cy[(e + 1) % 4]) / 2];
+        ctx.globalAlpha = used ? 1 : 0.45;
+        ctx.fillStyle = amb_ ? pal.warnSoft : pal.panel; ctx.fillRect(x0, y0, q, q); frame(ctx, x0 + 0.5, y0 + 0.5, q - 1, q - 1, amb_ ? pal.warn : pal.line, 1);
+        for (const [a, b] of SQUARE_CASES[c][1]) { const p1 = mid(a), p2 = mid(b); seg(ctx, p1[0], p1[1], p2[0], p2[1], pal.mesh, 2); }
+        if (amb_ && P.inside) for (const [a, b] of SQUARE_CASES[c][0]) { const p1 = mid(a), p2 = mid(b); seg(ctx, p1[0], p1[1], p2[0], p2[1], pal.warn, 1.3, [3, 3]); }
+        for (let b = 0; b < 4; b++) if (c >> b & 1) disc(ctx, cx[b], cy[b], 3.2, pal.ink); else disc(ctx, cx[b], cy[b], 3.2, pal.card, pal.muted, 1);
+        T_(ctx, c + (ms.count[c] ? " · " + ms.count[c] + "×" : ""), x0 + q / 2, y0 + q + 12, { size: 10.5, color: used ? pal.ink : pal.muted, align: "center", bold: used });
+        ctx.globalAlpha = 1;
+      }
+      label(ctx, pal, X, "The 16 cases · cells of the cut that use each");
+    } else {
+      meshView({ x: X.x, y: X.y + 18, w: X.w, h: X.h - 100 }, D.mcF, { key: "mcF|" + D.key });
+      label(ctx, pal, X, "Marching cubes on the whole block");
+      para(ctx, fmt(D.mcF.tris.length) + " triangles on " + fmt(D.mcF.verts.length) + " vertices, one on every crossed edge of the grid. " + fmt(D.mcF.ambiguousCells) + " of the cubes have an ambiguous face.", X.x + 10, X.y + X.h - 74, X.w - 20, { size: 11.5, color: pal.muted });
+    }
+    info.what = "The cut meshed by marching squares with vertices " + (lerp ? "moved along the edges by interpolation" : "in the middle of the edges") + ": " + plural(ms.segs.length, "line") + "; beside it " + (lerp ? "the block meshed by marching cubes" : "the table of 16 cases");
+  } else if (s === S.HOLES) {
+    const mesh = P.fix ? D.mcF : D.mcS, open = P.fix ? D.openF : D.openS, w = g => -1 + 2 * g / n;
+    const V3 = meshView(M, mesh, { key: (P.fix ? "mcF|" : "mcS|") + D.key, lift: 6 });
+    const face = D.bad.bad[0];
+    clipTo(M, () => {
+      if (P.inside) for (const f of D.bad.amb) {          // every ambiguous face of the block
+        const F = CUBE_FACES[f.ax * 2 + 1];
+        poly(ctx, F.corners.map(c => V3.P(w(f.p[0] + (c & 1)), w(f.p[1] + (c >> 1 & 1)), w(f.p[2] + (c >> 2 & 1)))), null, pal.amber, 1.2);
+      }
+      for (const e of open) { const a = mesh.verts[e.a], b = mesh.verts[e.b], p = V3.P(w(a[0]), w(a[1]), w(a[2])), q = V3.P(w(b[0]), w(b[1]), w(b[2])); seg(ctx, p[0], p[1], q[0], q[1], pal.card, 4.5); seg(ctx, p[0], p[1], q[0], q[1], pal.warn, 2.4); }
+      if (face) { const c = face.q.map((v, a) => v + (a === face.ax ? 0 : 0.5)), q = V3.P(w(c[0]), w(c[1]), w(c[2])); disc(ctx, q[0], q[1], 13, null, pal.warn, 1.6); }
+    });
+    label(ctx, pal, M, "Marching cubes with the table " + (P.fix ? "that agrees on every face" : "built by symmetry"));
+    stat(M, open.length ? plural(open.length, "open edge") + " around " + plural(open.length / 4, "hole") + " (red; seen through the shape)" : "Closed: no open edge", open.length ? pal.warn : pal.ok);
+    // the two cubes on either side of one such face
+    const Z = { x: X.x, y: X.y + 20, w: X.w, h: X.h - 150 };
+    const made = !face, pair = face || { ax: 0, p: [0, 0, 0], q: [1, 0, 0] };
+    const Gz = made ? { val: (i, j, k) => (i === 0 ? -1 : i === 2 ? 1 : (j + k) % 2 ? 1 : -1) } : D.G3;      // made up: solid on the left, two opposite corners of the face inside
+    const mid = pair.q.map((v, a) => v + (a === pair.ax ? 0 : 0.5)), Vz = view3(Z, P.turn, 1.45, 4), loc = p => Vz.P(...[0, 1, 2].map(a => p[a] - mid[a]));
+    const cubes = [pair.p, pair.q].map((p, idx) => {
+      let code = 0; for (let b = 0; b < 8; b++) if (Gz.val(p[0] + (b & 1), p[1] + (b >> 1 & 1), p[2] + (b >> 2 & 1)) < 0) code |= 1 << b;
+      const rule = P.fix || popcount(code) <= 4 ? 1 : 0, C = cubeCase(code, rule);
+      const pt = e => { const [a, b] = CUBE_EDGES[e], A = [p[0] + (a & 1), p[1] + (a >> 1 & 1), p[2] + (a >> 2 & 1)], B = [p[0] + (b & 1), p[1] + (b >> 1 & 1), p[2] + (b >> 2 & 1)], va = Gz.val(...A), vb = Gz.val(...B), t = va / (va - vb); return A.map((x, i) => x + (B[i] - x) * t); };
+      const F = CUBE_FACES[pair.ax * 2 + (idx ? 0 : 1)], ins = F.corners.map(c => !!(code >> c & 1));
+      const onFace = squarePairs(ins, rule).map(([e1, e2]) => [pt(edgeIndex(F.corners[e1], F.corners[(e1 + 1) % 4])), pt(edgeIndex(F.corners[e2], F.corners[(e2 + 1) % 4]))]);
+      return { p, code, rule, tris: C.tris.map(t => t.map(pt)), onFace, colour: idx ? pal.surfB : pal.surfA, lineColour: idx ? pal.blockB : pal.blockA };
+    });
+    clipTo(X, () => {
+      const items = [];
+      for (const c of cubes) for (const t of c.tris) { const q = t.map(loc); items.push({ q, z: (q[0][2] + q[1][2] + q[2][2]) / 3, c }); }
+      items.sort((a, b) => a.z - b.z);
+      const F = CUBE_FACES[pair.ax * 2], faceQ = F.corners.map(c => loc([pair.q[0] + (c & 1), pair.q[1] + (c >> 1 & 1), pair.q[2] + (c >> 2 & 1)]));
+      ctx.globalAlpha = 0.85; for (const it of items) poly(ctx, it.q, it.c.colour, pal.edge, 0.7); ctx.globalAlpha = 1;
+      poly(ctx, faceQ, pal.soft, pal.accent, 1.3);
+      if (cubes[0].rule !== cubes[1].rule && cubes[0].onFace.length === 2 && cubes[1].onFace.length === 2) {
+        // the hole: the square that the two cubes' lines outline between them
+        const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-9, ring = [cubes[0].onFace[0][0], cubes[0].onFace[0][1]];
+        for (let turn_ = 1; turn_ < 3; turn_++) { const sg = cubes[turn_ % 2].onFace.find(g => (same(g[0], ring[ring.length - 1]) && !same(g[1], ring[ring.length - 2])) || (same(g[1], ring[ring.length - 1]) && !same(g[0], ring[ring.length - 2]))); if (sg) ring.push(same(sg[0], ring[ring.length - 1]) ? sg[1] : sg[0]); }
+        poly(ctx, ring.map(loc), pal.warnSoft, null);
+        poly(ctx, ring.map(loc), pal.warnSoft, null);
+      }
+      for (const c of cubes) for (const [a, b] of CUBE_EDGES) { const A = loc([c.p[0] + (a & 1), c.p[1] + (a >> 1 & 1), c.p[2] + (a >> 2 & 1)]), B = loc([c.p[0] + (b & 1), c.p[1] + (b >> 1 & 1), c.p[2] + (b >> 2 & 1)]); seg(ctx, A[0], A[1], B[0], B[1], pal.muted, 0.8); }
+      cubes.forEach((c, idx) => { for (const [a, b] of c.onFace) { const A = loc(a), B = loc(b); seg(ctx, A[0], A[1], B[0], B[1], c.lineColour, idx ? 2.2 : 4.2, idx ? [5, 3] : []); } });
+      const seen = new Set();
+      for (const c of cubes) for (let b = 0; b < 8; b++) {
+        const q = [c.p[0] + (b & 1), c.p[1] + (b >> 1 & 1), c.p[2] + (b >> 2 & 1)], k = q.join(","); if (seen.has(k)) continue; seen.add(k);
+        const A = loc(q); if (Gz.val(...q) < 0) disc(ctx, A[0], A[1], 4, pal.ink, pal.card, 1); else disc(ctx, A[0], A[1], 4, pal.card, pal.muted, 1.3);
+      }
+    });
+    label(ctx, pal, X, made ? "No such face here: a made-up pair of cubes" : "The two cubes at the ring, and their shared face");
+    const agree = cubes[0].rule === cubes[1].rule;
+    let y = key(X, X.y + X.h - 122, [[(x, yy) => seg(ctx, x - 5, yy, x + 6, yy, pal.blockA, 4), popcount(cubes[0].code) + " corners inside"], [(x, yy) => seg(ctx, x - 5, yy, x + 6, yy, pal.blockB, 2.2, [5, 3]), popcount(cubes[1].code) + " corners inside"]]);
+    para(ctx, agree ? "Both cubes cut off the inside corners of the shared face, so their lines on it are the same and the surface is closed." : "On the shared face one cube cuts off the two inside corners and the other the two outside corners. Neither closes the square between their lines: a hole.", X.x + 10, y, X.w - 20, { size: 11.5, color: agree ? pal.muted : pal.warn });
+    info.open = open.length;
+    info.what = "The block meshed by marching cubes with the table " + (P.fix ? "that agrees on every face: a closed surface" : "built by symmetry: " + plural(open.length, "open edge") + " around holes") + "; beside it two cubes and the lines each draws on the face they share";
+  } else if (s === S.NETS) {
+    const nets = D.nets;
+    backdrop("flat"); gridLines();
+    for (const c of nets.cells.values()) if (c.pts.length === 4) cellBox(c.i, c.j, pal.warnSoft);
+    if (P.inside) { lines(D.ms.segs, pal.ghost, 1.2, [4, 3]); for (const c of nets.cells.values()) for (const q of c.pts) seg(ctx, gx(q[0]), gy(q[1]), gx(c.pos[0]), gy(c.pos[1]), pal.amber, 1); }
+    lines(nets.segs, pal.mesh, 2.2);
+    samples();
+    if (P.inside) for (const c of nets.cells.values()) for (const q of c.pts) ctx.fillStyle = pal.amber, ctx.fillRect(gx(q[0]) - 1.8, gy(q[1]) - 1.8, 3.6, 3.6);
+    for (const c of nets.cells.values()) vertDot(c.pos, pal.vert, clamp(cell * 0.14, 2, 3.2));
+    label(ctx, pal, M, "Surface nets: one vertex in every crossed cell");
+    const shared = [...nets.cells.values()].filter(c => c.pts.length === 4).length;
+    stat(M, plural(nets.cells.size, "vertex", "vertices") + ", " + plural(nets.segs.length, "line") + (shared ? " · " + plural(shared, "cell") + " shared by two surfaces" : ""));
+    meshView({ x: X.x, y: X.y + 18, w: X.w, h: X.h - 100 }, D.sn, { key: "sn|" + D.key });
+    label(ctx, pal, X, "Surface nets on the whole block");
+    para(ctx, fmt(D.sn.quads.length) + " quads on " + fmt(D.sn.verts.length) + " vertices. Marching cubes: " + fmt(D.mcF.tris.length) + " triangles on " + fmt(D.mcF.verts.length) + " vertices, one for each quad here.", X.x + 10, X.y + X.h - 74, X.w - 20, { size: 11.5, color: pal.muted });
+    info.what = "The cut meshed by surface nets: " + plural(nets.cells.size, "vertex", "vertices") + ", one in each crossed cell, joined across the crossed edges; beside it the block meshed the same way, " + fmt(D.sn.quads.length) + " quads";
+  } else if (s === S.DUAL || s === S.KEEP) {
+    const dual = dualSlice(scene, G, "dual", dualOpt), cells = [...dual.cells.values()], outs = cells.filter(c => !c.wasInside);
+    backdrop("flat"); gridLines();
+    if (s === S.KEEP) for (const c of outs) cellBox(c.i, c.j, pal.warnSoft, pal.warn);
+    if (s === S.DUAL) lines(D.nets.segs, pal.ghost, 1.3, [4, 3]);
+    lines(dual.segs, pal.mesh, 2.2);
+    samples();
+    if (P.inside) for (const c of cells) c.pts.forEach((q, k) => { const x = gx(q[0]), y = gy(q[1]), L = clamp(cell * 0.55, 8, 16); arrow(ctx, x, y, x + c.nrm[k][0] * L, y - c.nrm[k][1] * L, pal.normal, 1.2); });
+    clipTo(M, () => { if (s === S.KEEP) for (const c of outs) if (P.keep || true) { const fx = gx(c.free[0]), fy = gy(c.free[1]); if (P.keep) seg(ctx, fx, fy, gx(c.pos[0]), gy(c.pos[1]), pal.warn, 1.2, [3, 3]); disc(ctx, fx, fy, 3.4, P.keep ? pal.card : pal.warn, pal.warn, 1.5); } });
+    for (const c of cells) if (c.wasInside || P.keep || s === S.DUAL) vertDot(c.pos, pal.vert, clamp(cell * 0.14, 2, 3.2));
+    // the cell shown beside: where the fit differs most from the average (step 7), or leaves its cell furthest (step 8)
+    const far = c => Math.hypot(c.pos[0] - c.mean[0], c.pos[1] - c.mean[1]);
+    const C = scene.C, tips = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [C.x + a * C.hx * C.cos - b * C.hy * C.sin, C.y + a * C.hx * C.sin + b * C.hy * C.cos]).filter(q => Math.abs(scene.f(q[0], q[1], 0)) < 1e-6);
+    const atTip = c => tips.some(q => { const x = (q[0] + 1) * n / 2 - c.i, y = (q[1] + 1) * n / 2 - c.j; return x >= 0 && x <= 1 && y >= 0 && y <= 1; });
+    const clean = cells.filter(c => c.wasInside && c.pts.length === 2).sort((a, b) => far(b) - far(a));
+    const corner = clean.filter(atTip)[0] || clean[0] || cells[0];
+    const worst = outs.slice().sort((a, b) => Math.min(b.out, 3) - Math.min(a.out, 3) || b.pts.length - a.pts.length)[0];
+    const pick = s === S.KEEP && worst ? worst : corner;
+    frame(ctx, gx(pick.i - 1) + 0.5, gy(pick.j + 2) + 0.5, cell * 3 - 1, cell * 3 - 1, pal.ink, 1.2, [4, 3]);
+    label(ctx, pal, M, s === S.DUAL ? "Dual contouring; dashed: surface nets" : "Dual contouring: red, the best fit left its cell");
+    const maxOut = outs.reduce((m, c) => Math.max(m, c.out), 0);
+    stat(M, s === S.DUAL ? plural(cells.length, "vertex", "vertices") + ", " + plural(dual.segs.length, "line") : outs.length ? outs.length + " of " + cells.length + " fits left their cell, by up to " + (maxOut >= 10 ? Math.round(maxOut) : maxOut.toFixed(1)) + " cells" + (P.keep ? "; all brought back" : "") : "Every fit is inside its cell", s === S.KEEP && outs.length && !P.keep ? pal.warn : pal.ink);
+    const z = zoomCell(X, pick, dual);
+    label(ctx, pal, X, "The cell in the dashed frame, enlarged");
+    let y = key(X, z.Z.y + z.Z.h + 14, [[(x, yy) => disc(ctx, x, yy, 4, pal.card, pal.normal, 1.8), "crossing and normal"], [(x, yy) => disc(ctx, x, yy, 4, pal.card, pal.muted, 1.8), "average"], [(x, yy) => disc(ctx, x, yy, 4.5, pal.mesh, pal.card, 1), "vertex"]].concat(pick.wasInside ? [] : [[(x, yy) => disc(ctx, x, yy, 4.5, pal.warn, pal.card, 1), "best fit, outside"]]));
+    para(ctx, pick.wasInside ? "The dashed lines pass through the crossings at right angles to the normals. The vertex goes where they meet, " + far(pick).toFixed(2) + " cells from the average." : "The lines meet " + (pick.out >= 10 ? Math.round(pick.out) : pick.out.toFixed(2)) + " cells outside the cell" + (P.keep ? ", so the vertex takes the best point on the cell's border." : ", and the vertex is left there."), X.x + 10, y, X.w - 20, { size: 11.5, color: pal.muted });
+    info.outs = outs.length; info.cells = cells.length;
+    info.what = "The cut meshed by dual contouring, " + plural(cells.length, "vertex", "vertices") + (s === S.KEEP ? ", with the " + outs.length + " cells marked whose best fit lies outside them" : ", with surface nets dashed for comparison") + "; beside it one cell enlarged with its crossings, normals and vertex";
+  } else if (s === S.SEAM) {
+    const sm = seamSlice(D, P), B = sm.B, colour = b => (b === 1 ? pal.blockA : pal.blockB);
+    backdrop("flat");
+    ctx.globalAlpha = 0.07; ctx.fillStyle = pal.blockA; ctx.fillRect(M.x, M.y, gx(B.h) - M.x, M.h); ctx.fillStyle = pal.blockB; ctx.fillRect(gx(B.h), M.y, M.x + M.w - gx(B.h), M.h); ctx.globalAlpha = 1;
+    gridLines();
+    seg(ctx, gx(B.h), M.y, gx(B.h), M.y + M.h, pal.ink, 1.5, [6, 4]);
+    lines(P.dual ? D.nets.segs : D.ms.segs, pal.warn, 1.4, [2, 3]);                   // what a single mesh of the whole grid would be
+    lines(sm.segs, g => colour(g.block), 2.4);
+    // the samples each block stores: a dot for block 1, a ring for block 2, both where the margins overlap
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+      const x = clamp(gx(i), M.x + dotR, M.x + M.w - dotR), y = clamp(gy(j), M.y + dotR, M.y + M.h - dotR), a = B.stored(1, i), b = B.stored(2, i);
+      if (a) disc(ctx, x, y, dotR * 0.9, pal.blockA);
+      if (b) disc(ctx, x, y, dotR * (a ? 1.5 : 0.9), a ? null : pal.blockB, a ? pal.blockB : null, 1.1);
+      if (!a && !b) disc(ctx, x, y, dotR * 0.8, pal.card, pal.ghost, 1);
+    }
+    if (sm.verts) for (const v of sm.verts) { if (!v.by.length) vertDot(v.c.pos, pal.warn, 2.6, true); else vertDot(v.c.pos, colour(v.by[0]), 2.8); }
+    for (const q of sm.ends) disc(ctx, gx(q[0]), gy(q[1]), 6.5, null, pal.warn, 1.8);
+    if (P.inside) { pill(ctx, "block 1 stores columns 0–" + B.last(1), M.x + 8, M.y + 34, pal.blockA, pal.on, "left", 10.5, true); pill(ctx, "block 2 stores columns " + B.h + "–" + B.last(2), M.x + M.w - 8, M.y + 34, pal.blockB, pal.on, "right", 10.5, true); }
+    label(ctx, pal, M, (P.dual ? "Surface nets" : "Marching squares") + ", two blocks, margin " + P.margin);
+    stat(M, sm.missing ? plural(sm.missing, "line") + " missing, " + plural(sm.ends.length, "open end") : "No seam: the two meshes meet", sm.missing ? pal.warn : pal.ok);
+    const s3 = seamBlock(D, P), mesh3 = s3.tris || s3.quads, got = (mesh3.tris || mesh3.quads).length;
+    meshView({ x: X.x, y: X.y + 18, w: X.w, h: X.h - 118 }, mesh3, { key: "seam|" + D.key + "|" + P.margin + "|" + (P.dual ? 1 : 0), colour: p => (p.block === 1 ? pal.surfA : pal.surfB) });
+    label(ctx, pal, X, "The same two blocks in 3D");
+    para(ctx, (s3.full - got ? fmt(s3.full - got) + " of " + fmt(s3.full) + (P.dual ? " quads" : " triangles") + " are missing: you can see into the shape through the strip." : "All " + fmt(s3.full) + (P.dual ? " quads" : " triangles") + " are there.") + " Each block of " + B.h + " cells stores " + (B.last(1) + 1) + " samples along x" + (P.margin ? ", " + P.margin + " beyond one per cell." : ", one per cell."), X.x + 10, X.y + X.h - 92, X.w - 20, { size: 11.5, color: pal.muted });
+    info.missing = sm.missing; info.ends = sm.ends.length;
+    info.what = "The cut split into two blocks meshed apart by " + (P.dual ? "surface nets" : "marching squares") + " with a margin of " + plural(P.margin, "sample") + ": " + (sm.missing ? plural(sm.missing, "line") + " missing at the border" : "the two meshes meet") + "; beside it the two blocks in 3D";
+  } else {
+    // ---- blocky voxels ----
+    const merge = s === S.DATA ? P.merge : 0, vm = D.vm(merge), V = D.V, counts = [D.vm(0).cubes, D.vm(0).culled, vm.greedy];
+    let layer = P.layer - 1;
+    if (layer < 0 || layer >= n) { let best = -1; for (let l = 0; l < n; l++) { const c = vm.mask(2, l).rects.reduce((a, r) => a + r.w * r.h, 0); if (c > best) { best = c; layer = l; } } }
+    const V3 = view3(M, P.turn, 0.93, 8);
+    clipTo(M, () => paintVoxels(ctx, V3, D, { pal, vm, shrink: s === S.CUBES, rects: s >= S.GREEDY, tint: s === S.GREEDY, colours: s === S.DATA, light: s === S.DATA, layer: s >= S.GREEDY || P.inside ? layer : -1 }));
+    label(ctx, pal, M, ["One cube for every solid voxel, drawn smaller", "Only the faces between a solid voxel and an empty one", "Faces merged into rectangles, layer by layer", "Rectangles stop where " + ["nothing differs: colour and light are in a texture", "the colour changes", "the colour or the light on a corner changes"][merge]][s - S.CUBES]);
+    const now = s === S.CUBES ? 0 : s === S.CULLED ? 1 : 2;
+    stat(M, fmt(counts[now]) + " quads, " + fmt(counts[now] * 4) + " vertices for " + fmt(V.solid) + " solid voxels");
+    // one layer of upward faces, from above
+    const Mk = vm.mask(2, layer), side = Math.min(X.w - 40, X.h - 176), Q = { x: X.x + (X.w - side) / 2, y: X.y + 26, w: side, h: side }, c2 = side / n;
+    ctx.fillStyle = pal.panel; ctx.fillRect(Q.x, Q.y, Q.w, Q.h);
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
+      const m = V.get(a, layer, b); if (!m) continue;
+      const x = Q.x + a * c2, y = Q.y + b * c2, shown = Mk.mats[b * n + a] > 0;
+      if (s === S.CUBES) { ctx.fillStyle = shown ? pal.vox : pal.solid; ctx.fillRect(x + 1, y + 1, c2 - 2, c2 - 2); frame(ctx, x + 1.5, y + 1.5, c2 - 3, c2 - 3, shown ? pal.edge : pal.ghost, 0.8); }
+      else if (!shown) { ctx.fillStyle = pal.solid; ctx.fillRect(x, y, c2 + 0.5, c2 + 0.5); }
+      else if (s === S.CULLED) { ctx.fillStyle = pal.vox; ctx.fillRect(x, y, c2, c2); frame(ctx, x + 0.5, y + 0.5, c2, c2, pal.edge, 0.8); }
+    }
+    if (s >= S.GREEDY) Mk.rects.forEach((r, idx) => {
+      const x = Q.x + r.a * c2, y = Q.y + r.b * c2, m = Mk.mats[r.b * n + r.a];
+      ctx.fillStyle = s === S.DATA ? pal.mat[m] : tone(pal.vox, 0.9 + 0.2 * ((Math.imul(vm.mask(2, layer).first + idx + 7, 2654435761) >>> 0) % 1000) / 1000);
+      ctx.fillRect(x, y, r.w * c2, r.h * c2); frame(ctx, x + 0.75, y + 0.75, r.w * c2 - 1.5, r.h * c2 - 1.5, pal.edge, 1.5);
+      if ((P.inside || Mk.rects.length <= 12) && Math.min(r.w, r.h) * c2 >= 11) T_(ctx, String(idx + 1), x + r.w * c2 / 2, y + r.h * c2 / 2, { size: clamp(c2 * 0.8, 8, 11), bold: true, color: pal.ink, align: "center" });
+    });
+    if (s === S.DATA && merge === 2 && P.inside) for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) if (Mk.mats[b * n + a]) for (let c = 0; c < 4; c++) {
+      const ao = Mk.ao[(b * n + a) * 4 + c]; if (ao < 3) disc(ctx, Q.x + (a + (c & 1 ? 0.78 : 0.22)) * c2, Q.y + (b + (c & 2 ? 0.78 : 0.22)) * c2, clamp(c2 * 0.11, 1, 2), tone(pal.ink, 1), null);
+    }
+    frame(ctx, Q.x + 0.5, Q.y + 0.5, Q.w - 1, Q.h - 1, pal.line, 1);
+    const faces = Mk.rects.reduce((a, r) => a + r.w * r.h, 0), inLayer = (() => { let c = 0; for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) if (V.get(a, layer, b)) c++; return c; })();
+    label(ctx, pal, X, "Layer " + (layer + 1) + " from above, its upward faces");
+    T_(ctx, s === S.CUBES ? plural(inLayer, "voxel") + ", each with a top face; " + faces + " can be seen" : s === S.CULLED ? faces + " upward faces of " + plural(inLayer, "voxel") + " show" : faces + " faces in " + plural(Mk.rects.length, "rectangle") + (P.inside || Mk.rects.length <= 12 ? ", numbered in order" : ""), X.x + X.w / 2, Q.y + Q.h + 13, { size: 11, color: pal.muted, align: "center", max: X.w - 12 });
+    // the three meshes compared
+    const names = ["A cube per voxel", "Culled faces", "Greedy rectangles"], y0 = Q.y + Q.h + 34, bw = X.w - 24, maxLog = Math.log(counts[0]);
+    names.forEach((name, i) => {
+      const y = y0 + i * 34, on = i === now, frac = counts[i] / counts[0];
+      T_(ctx, name, X.x + 12, y, { size: 11.5, bold: on, color: on ? pal.ink : pal.muted });
+      T_(ctx, fmt(counts[i]) + " quads", X.x + X.w - 12, y, { size: 11.5, bold: on, color: on ? pal.ink : pal.muted, align: "right" });
+      ctx.fillStyle = pal.line; ctx.fillRect(X.x + 12, y + 9, bw, 7);
+      ctx.fillStyle = on ? pal.mesh : pal.ghost; ctx.fillRect(X.x + 12, y + 9, Math.max(2, bw * frac), 7);
+    });
+    info.counts = counts; info.layer = layer; info.solid = V.solid;
+    info.what = "The shape as " + fmt(V.solid) + " solid voxels, meshed " + ["with a cube for every voxel", "with only the faces that show", "with greedy rectangles", "with greedy rectangles that stop where " + ["nothing differs", "the colour changes", "the colour or the light changes"][merge]][s - S.CUBES] + ": " + fmt(counts[now]) + " quads; beside it one layer of upward faces and the counts of the three meshes";
+  }
+  frame(ctx, M.x + 0.5, M.y + 0.5, M.w - 1, M.h - 1, pal.line, 1); frame(ctx, X.x + 0.5, X.y + 0.5, X.w - 1, X.h - 1, pal.line, 1);
+  info.ms = performance.now() - t0;
+  return info;
+}
+function drawMini(canvas, P) {
+  const pal = palette(), D = model(P);
+  canvas.width = 160; canvas.height = 130;
+  const ctx = canvas.getContext("2d"), R = { x: 0, y: 0, w: 160, h: 130 };
+  ctx.fillStyle = pal.panel; ctx.fillRect(0, 0, 160, 130);
+  paint3(ctx, view3(R, P.turn, 1.0, 4), memo("polys|mcF|" + D.key, () => meshPolys(D.mcF, D.n, D.scene)), { colour: () => pal.surf, back: pal.back, edge: pal.edge });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, the shape in words, and the counts of every mesh.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(info) {
+  const box_ = $("side"), s = state.step, D = info.D, sc = D.scene, n = D.n;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Sq = (col, text, extra) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = typeof col === "function" ? col(pal) : pal[col]; ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.muted, 1); if (extra) extra(ctx, pal); }, text));
+  const Ln = (col, text, dash, width) => lg.append(legendItem((ctx, pal) => seg(ctx, 2, 9, 16, 9, pal[col], width || 2.2, dash), text));
+  const Dt = (fill, stroke, text) => lg.append(legendItem((ctx, pal) => disc(ctx, 9, 9, 4, fill ? pal[fill] : pal.card, stroke ? pal[stroke] : null, 1.4), text));
+  const flat = s <= S.LERP || (s >= S.NETS && s <= S.SEAM);
+  if (flat) {
+    Sq("solid", "Solid (true shape)");
+    if (s > S.FIELD) { Dt("ink", null, "Sample inside"); Dt(null, "muted", "Sample outside"); }
+    if (s >= S.CASES && s !== S.SEAM) Ln("mesh", "Mesh");
+    if (s === S.CASES || s === S.LERP) Sq("warnSoft", "Ambiguous cell");
+    if (s === S.NETS) Sq("warnSoft", "Two surfaces, one vertex");
+    if (s === S.DUAL) Ln("ghost", "Surface nets", [4, 3], 1.4);
+    if (s === S.KEEP) { Dt("card", "warn", "Best fit, outside"); Sq("warnSoft", "Its cell"); }
+    if ((s === S.DUAL || s === S.KEEP) && state.inside) Ln("normal", "Normal", null, 1.5);
+    if (s === S.SEAM) { Ln("blockA", "Block 1"); Ln("blockB", "Block 2"); Ln("warn", "Missing", [2, 3], 1.4); lg.append(legendItem((ctx, pal) => disc(ctx, 9, 9, 5.5, null, pal.warn, 1.6), "Open end")); }
+  }
+  if (s === S.HOLES) { Sq("surf", "Surface, outside"); Sq("back", "Surface, inside"); Ln("warn", "Open edge"); if (state.inside) Ln("amber", "Ambiguous face", null, 1.4); }
+  if (s >= S.CUBES) {
+    if (s === S.DATA) { Sq(p => p.mat[1], "Balls"); Sq(p => p.mat[2], "Box"); Sq(p => p.mat[3], "Air above"); } else Sq("vox", "Face");
+    if (s <= S.CULLED) Sq("solid", "Hidden face");
+    if (s >= S.GREEDY || state.inside) Sq("soft", "Layer shown", (ctx, pal) => frame(ctx, 2.5, 2.5, 13, 13, pal.accent, 1.4));
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This shape"));
+  const deg = x => Math.round(Math.abs(x) * 180 / Math.PI) + "°";
+  p("Seed “" + state.seed + "”: two balls of radius " + sc.A.r.toFixed(2) + " and " + sc.B.r.toFixed(2) + ", blended over " + state.blend.toFixed(2) + "; a box turned " + deg(sc.C.rot) + ", with a bite out of one corner and a saw cut " + (sc.K.half * n).toFixed(1) + " cells wide. The slot between the balls and the box is about " + (sc.C.gap * n / 2).toFixed(1) + " cells wide.");
+  box_.append(el("h3", "Every mesh of it, on " + n + " cells a side"));
+  const tb = el("table", null, "counts");
+  const row = (name, value, now) => { const tr = el("tr", null, now ? "now" : ""); tr.append(el("td", name), el("td", value)); tb.append(tr); };
+  row("Marching squares", plural(D.ms.segs.length, "line"), s === S.CASES || s === S.LERP);
+  row("Surface nets, cut", plural(D.nets.cells.size, "vertex", "vertices"), s === S.NETS);
+  row("Marching cubes", fmt(D.mcF.tris.length) + " tris, " + fmt(D.mcF.verts.length) + " verts", s === S.LERP || s === S.HOLES);
+  row("… by symmetry", plural(D.openS.length, "open edge"), s === S.HOLES);
+  row("Surface nets", fmt(D.sn.quads.length) + " quads, " + fmt(D.sn.verts.length) + " verts", s === S.NETS);
+  row("A cube per voxel", fmt(D.vm(0).cubes) + " quads", s === S.CUBES);
+  row("Culled faces", fmt(D.vm(0).culled) + " quads", s === S.CULLED);
+  row("Greedy rectangles", fmt(D.vm(0).greedy) + " quads", s === S.GREEDY || (s === S.DATA && state.merge === 0));
+  row("… same colour", fmt(D.vm(1).greedy) + " quads", s === S.DATA && state.merge === 1);
+  row("… and same light", fmt(D.vm(2).greedy) + " quads", s === S.DATA && state.merge === 2);
+  box_.append(tb);
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(["Dashed outlines show each shape on its own: the balls, the box, the bite and the saw cut.", "The samples are tinted by their value, and the values near the surface are written out on grids of up to 18 cells.",
+    "The number in each crossed cell is its case; in the table, the dashed lines show the other way to join an ambiguous case.", "The dashed outline is the one with vertices in the middle of the edges, and the numbers say how far along its edge each vertex sits.",
+    "Amber squares mark every ambiguous face of the block, also those that both cubes resolve the same way.", "Small squares mark the edge crossings, joined to the vertex that is their average; the dashed outline is marching squares.",
+    "Arrows show the normal read at each edge crossing.", "Arrows show the normal read at each edge crossing.", "The labels say which columns of samples each block stores.",
+    "The layer shown beside the voxels is outlined on them.", "The layer shown beside the voxels is outlined on them.", "Every rectangle of the layer is numbered in the order in which greedy meshing made it.",
+    "Every rectangle is numbered, and with light on the vertices a dot marks each corner that neighbouring voxels shade."][s]);
+  if (sc.K.tries > 1) p("The saw cut's angle was drawn " + sc.K.tries + " times to get a hole on the default grid" + (sc.K.found ? "." : ", without success."));
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce shapes)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.res = Math.round(numq("res", 8, 28) / 2) * 2;
+  state.blend = Math.round(numq("blend", 0, 0.25) * 100) / 100;
+  state.turn = Math.round(numq("turn", -180, 180) / 5) * 5;
+  state.pull = Math.round(numq("pull", 0, 1) * 100) / 100;
+  state.margin = Math.round(numq("margin", 0, 2));
+  state.layer = Math.round(numq("layer", 0, 28));
+  state.merge = Math.round(numq("merge", 0, 2));
+  for (const k of ["fix", "keep", "dual", "inside"]) state[k] = flag(k);
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, res: state.res, blend: state.blend, turn: state.turn, fix: state.fix ? 1 : 0, keep: state.keep ? 1 : 0, pull: state.pull,
+    margin: state.margin, dual: state.dual ? 1 : 0, layer: state.layer, merge: state.merge, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Shapes are formulas for distance, joined by a minimum or a smooth one; the surface is where the result is zero.",
+  "The mesher only sees the field's value at the points of a grid.",
+  "Four corners in or out give 16 cases; a table says which edges to join.",
+  "Each vertex moves to where the line between its two samples crosses zero.",
+  "Two cubes that join an ambiguous face in different ways leave a hole.",
+  "One vertex per crossed cell, at the average of its edge crossings.",
+  "The vertex goes where it best fits the normals, so corners stay sharp.",
+  "The best fit can leave its cell; limiting the solve, or a pull to the centre, keeps it in.",
+  "A block needs the samples just beyond its cells, or a strip stays open.",
+  "Six quads for every solid voxel, most of them hidden.",
+  "Keep a face only between a solid voxel and an empty one.",
+  "In each layer, grow rectangles as wide and then as tall as they go.",
+  "Faces merge only if all that their vertices store is the same.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["blend", "seed"], ["res", "inside"], ["res", "inside"], ["res", "inside"], ["fix", "turn"], ["res", "inside"], ["inside", "res"], ["keep", "pull"], ["margin", "dual"], ["turn", "res"], ["turn", "res"], ["layer", "turn"], ["merge", "turn"]];
+const CREDIT = ["Lorensen and Cline, Ju and others, Lysenko", ""];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the counts on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the counts, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const key = [state.seed, state.res, state.blend, state.turn, themeName()].join("/");
+  if (key === galleryKey) return;             // the gallery shows whole shapes: steps and their own settings don't change it
+  galleryKey = key;
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label_ = document.createElement("span");
+    label_.textContent = seed;
+    b.append(cv, label_);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const info = draw(view, state, { narrow: state.narrow }), D = info.D;
+  renderSide(info);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", info.what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ", " + state.res + " cells a side" + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("res").value = state.res; $("resOut").textContent = state.res + " cells";
+  $("blend").value = state.blend; $("blendOut").textContent = state.blend ? state.blend.toFixed(2) : "0, plain min";
+  $("turn").value = state.turn; $("turnOut").textContent = state.turn + "°";
+  $("pull").value = state.pull; $("pullOut").textContent = state.pull.toFixed(2);
+  $("margin").value = state.margin; $("marginOut").textContent = ["0: one sample per cell", "1 more sample", "2 more samples"][state.margin];
+  $("layer").max = state.res; $("layer").value = Math.min(state.layer, state.res);
+  $("layerOut").textContent = s >= S.CUBES ? (info.layer + 1) + " of " + state.res + (state.layer >= 1 && state.layer <= state.res ? "" : ", the fullest") : state.layer >= 1 && state.layer <= state.res ? state.layer + " of " + state.res : "the fullest";
+  $("merge").value = state.merge; $("mergeOut").textContent = MERGE_WORDS[state.merge];
+  for (const k of ["fix", "keep", "dual", "inside"]) $(k).checked = state[k];
+  const k2 = D.scene.K;
+  $("budget").textContent = [
+    "blend " + state.blend.toFixed(2) + " · the cut at z = 0",
+    fmt((state.res + 1) ** 2) + " samples in the cut · " + fmt((state.res + 1) ** 3) + " in the block",
+    plural(D.ms.segs.length, "line") + " from " + plural(D.ms.count.filter((c, i) => c && i && i < 15).length, "case") + " of 16",
+    plural(D.ms.segs.length, "line") + " · in 3D " + fmt(D.mcF.tris.length) + " triangles",
+    (state.fix ? "table that agrees on every face" : "table built by symmetry") + " · " + plural(info.open || 0, "open edge") + " · " + plural(D.bad.amb.length, "ambiguous face") + ", " + D.bad.bad.length + " resolved two ways",
+    plural(D.nets.cells.size, "vertex", "vertices") + " · in 3D " + fmt(D.sn.quads.length) + " quads on " + fmt(D.sn.verts.length) + " vertices",
+    plural(info.cells || 0, "vertex", "vertices") + " · solve " + (state.keep ? "limited to the cell" : "not limited") + " · pull " + state.pull.toFixed(2),
+    (info.outs || 0) + " of " + (info.cells || 0) + " best fits outside their cell · solve " + (state.keep ? "limited to the cell" : "not limited") + " · pull " + state.pull.toFixed(2),
+    (state.dual ? "surface nets" : "marching squares") + " · margin " + state.margin + " · " + plural(info.missing || 0, "line") + " missing",
+    "", "", "", "merge: " + MERGE_WORDS[state.merge],
+  ][s] || (info.counts ? fmt(info.solid) + " solid voxels · " + fmt(info.counts[0]) + " → " + fmt(info.counts[1]) + " → " + fmt(info.counts[2]) + " quads" : "");
+  $("summary").textContent = "meshes made in " + (D.ms0 < 10 ? D.ms0.toFixed(1) : Math.round(D.ms0)) + " ms · drawn in " + (info.ms < 10 ? info.ms.toFixed(1) : Math.round(info.ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["res", "blend", "turn", "pull", "margin", "layer", "merge"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  for (const id of ["fix", "keep", "dual", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this shape"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

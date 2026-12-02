@@ -52,6 +52,14 @@ Falling-sand games run a cellular automaton during play. Noita gives every pixel
 
 </div>
 
+HyperRogue runs one during play too, on the hyperbolic plane: the Living Cave starts with rock on 55% of its cells, and each turn a weighted majority rule reshapes the walls near the player ([HyperRogue v13.1p, landgen.cpp](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landgen.cpp), [complex.cpp](https://github.com/zenorogue/hyperrogue/blob/v13.1p/complex.cpp)):
+
+<div class="demo" data-demo="hyperrogue-lands" data-step="8" data-steps="8-8" markdown>
+
+[Interactive demo: the Living Cave, as in HyperRogue, step 8](../demos/hyperrogue-lands.html#step=8&steps=8-8)
+
+</div>
+
 A cell's next state depends on its neighbours, so a cellular automaton is not a function of position alone, and a chunked world needs a neighbour-aware pass ([`DENS-2`](density-functions.md#DENS-2), [`CAVE-5`](../specific/caves/README.md#CAVE-5)). In many cellular automata an effect spreads at most one cell per generation, the "speed of light" ([Wikipedia, Spaceship](https://en.wikipedia.org/wiki/Spaceship_%28cellular_automaton%29)). With a neighbourhood of size M that is M cells per generation, so after n generations a cell depends on the first generation within n × M cells of it. Johnson et al. handle borders differently. Whenever they generate a base grid, they also generate its four neighbours to the north, south, east and west. Where two grids don't connect, they dig a tunnel between the floor cells closest to the border, and then run two more iterations over the joined grids ([Johnson et al.](https://julian.togelius.com/Johnson2010Cellular.pdf)). The textbook describes the same step with all nine neighbouring rooms ([PCG book, chapter 3](https://www.pcgbook.com/chapter03.pdf)). Those extra iterations change grids that were already generated, so the cave depends on the order in which the player visits it, unless the changed grids are stored.
 
 <div class="demo" data-demo="cellular-automata" data-step="8" data-steps="8-8" markdown>

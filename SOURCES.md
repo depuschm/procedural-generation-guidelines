@@ -280,7 +280,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [HyperRogue 13.1p, bigstuff.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/bigstuff.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 7 | [HyperRogue 13.1p, cell.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/cell.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 7 | [HyperRogue 13.1p, heptagon.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/heptagon.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
-| 7 | [HyperRogue 13.1p, landgen.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landgen.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md), [specific/caves](specific/caves/README.md) | 2026-12-02 |
+| 7 | [HyperRogue 13.1p, landgen.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landgen.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-12-02 |
 | 7 | [HyperRogue 13.1p, landlock.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landlock.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 7 | [Ian Parberry, Agent Based Procedural Terrain Generation (project page)](https://ianparberry.com/research/terrain/) | [general/agents](general/agents.md) | 2026-11-28 |
 | 7 | [Inigo Quilez, Bandlimiting](https://iquilezles.org/articles/bandlimiting/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |

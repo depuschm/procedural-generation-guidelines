@@ -68,7 +68,7 @@ Evaluating one point at a time has a price: the function cannot ask about its su
 | Interpolate or upscale | Sample the input on a coarser grid and interpolate inside each cell | Cheaper evaluation of smooth fields | [Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function) |
 | Signed distance function | Returns the distance to a shape's surface, negative inside | Exact geometric shapes, combined with noise | [Quilez, Distance functions](https://iquilezles.org/articles/distfunctions/) |
 | Smooth minimum | A union of two fields that blends them where they come close | Melting shapes together without a sharp crease | [Quilez, Smooth minimum](https://iquilezles.org/articles/smin/) |
-| Marching cubes | Builds a triangle mesh where a 3D field crosses its threshold | Rendering smooth density terrain | [Bourke, Polygonising a scalar field](https://paulbourke.net/geometry/polygonise/), [Geiss, GPU Gems 3](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) |
+| Marching cubes | Builds a triangle mesh where a 3D field crosses its threshold (see the [meshing demo](../demos/meshing.html#step=3&steps=1-5)) | Rendering smooth density terrain | [Bourke, Polygonising a scalar field](https://paulbourke.net/geometry/polygonise/), [Geiss, GPU Gems 3](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) |
 
 ## Key rules
 
