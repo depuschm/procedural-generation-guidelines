@@ -50,6 +50,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 
 - [Deep Rock Galactic](deep-rock-galactic/README.md) (cooperative first-person shooter): caves carved from hand-made room templates of spheres and planes, roughened by each biome's noise, in destructible terrain, with enemy pools chosen per mission and waves on timers.
 - [Left 4 Dead](left-4-dead/README.md) (cooperative first-person shooter): hand-made maps, and an AI Director that decides during play when and where the Infected attack and which items exist, pacing the game from an estimate of each Survivor's intensity.
+- [Risk of Rain 2](risk-of-rain-2/README.md) (third-person shooter, roguelike): hand-made stages with variants, and directors that earn credits from a difficulty that grows with time and spend them on chests, shrines, monsters, elites and the teleporter's boss.
 
 ### Sandbox and survival
 

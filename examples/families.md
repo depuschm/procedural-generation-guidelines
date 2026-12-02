@@ -73,6 +73,11 @@ flowchart LR
     g_minecraft["Minecraft<br/>2009"]
     g_deep_rock_galactic["Deep Rock Galactic<br/>2018"]
   end
+  subgraph f_risk_of_rain ["Risk of Rain's family"]
+    g_risk_of_rain["Risk of Rain<br/>2013"]
+    g_risk_of_rain_2["Risk of Rain 2<br/>2019"]
+    g_risk_of_rain_returns["Risk of Rain Returns<br/>2023"]
+  end
   subgraph f_rogue_legacy ["Rogue Legacy's family"]
     g_rogue_legacy["Rogue Legacy<br/>2013"]
     g_rogue_legacy_2["Rogue Legacy 2<br/>2020"]
@@ -126,6 +131,7 @@ flowchart LR
   g_slay_the_spire -->|influence| g_hades
   g_ftl -->|influence| g_into_the_breach
   g_borderlands_2 -->|sequel| g_borderlands_3
+  g_risk_of_rain -->|sequel| g_risk_of_rain_2
   g_ftl -->|influence| g_wildermyth
   g_angband_3_3 -->|version| g_angband_4_2
   g_brogue -->|continuation| g_brogue_ce
@@ -135,11 +141,12 @@ flowchart LR
   g_darkest_dungeon -->|sequel| g_darkest_dungeon_2
   g_magic_survival -->|based on| g_vampire_survivors
   g_vampire_survivors -->|influence| g_brotato
+  g_risk_of_rain -->|remake| g_risk_of_rain_returns
   g_slay_the_spire -->|influence| g_balatro
   g_path_of_exile -->|sequel| g_path_of_exile_2
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2 page
 ```
 
 <!-- /lineage-tree -->
@@ -158,6 +165,7 @@ flowchart LR
 | Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |
 | Spelunky's family | 8 | 2008 to 2024 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
 | Minecraft's family | 2 | 2009 to 2018 | [Minecraft's family](minecraft/README.md#minecrafts-family) |
+| Risk of Rain's family | 3 | 2013 to 2023 | [Family](risk-of-rain-2/README.md#family) |
 | Rogue Legacy's family | 2 | 2013 to 2020 | [Family](rogue-legacy/README.md#family) |
 | Middle-earth: Shadow of Mordor's family | 2 | 2014 to 2017 | [Family](shadow-of-mordor/README.md#family) |
 | Darkest Dungeon's family | 2 | 2015 to 2021 | [Family](darkest-dungeon/README.md#family) |

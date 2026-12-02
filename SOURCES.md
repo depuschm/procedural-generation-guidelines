@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1027 sources.
+1037 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Ken Perlin, Noise Hardware (SIGGRAPH 2002 course notes)](https://userpages.cs.umbc.edu/olano/s2002c36/ch02.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [McKendrick, Continuous World Generation in No Man's Sky (GDC 2017)](https://gdcvault.com/play/1024265/Continuous-World-Generation-in-No) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 8 | [Melissa O'Neill, PCG, A Family of Better Random Number Generators](https://www.pcg-random.org/) | [general/randomness](general/randomness.md) | 2026-11-28 |
-| 8 | [Michael Booth, The AI Systems of Left 4 Dead (Valve, 2009, slides)](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md), [examples/rimworld](examples/rimworld/README.md), [general/randomness](general/randomness.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
+| 8 | [Michael Booth, The AI Systems of Left 4 Dead (Valve, 2009, slides)](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md), [examples/rimworld](examples/rimworld/README.md), [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [general/randomness](general/randomness.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 8 | [Mossmouth, Spelunky Classic (original freeware and source code download)](https://spelunkyworld.com/original.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 8 | [Murray, Building Worlds in No Man's Sky Using Math(s) (GDC 2017, YouTube)](https://www.youtube.com/watch?v=C9RyEiEzMiU) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/showcase](general/showcase.md) | 2026-12-01 |
 | 8 | [Murray, Building Worlds Using Math(s) (GDC Vault)](https://gdcvault.com/play/1024514/Building-Worlds-Using) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -141,6 +141,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Accidental Noise Library, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html) | [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 7 | [Adobe Substance 3D Designer, Graph parameters](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/graph-parameters) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Alex Wiltshire, How Hades plays with Greek myths (Rock Paper Shotgun, 2020)](https://www.rockpapershotgun.com/how-hades-plays-with-greek-myths) | [examples/hades](examples/hades/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
+| 7 | [Alex Wiltshire, How Risk Of Rain Increases Difficulty Over Time (Rock Paper Shotgun, 2016)](https://www.rockpapershotgun.com/risk-of-rain-difficulty) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 7 | [Alex Wiltshire, How Unexplored generates great roguelike dungeons (Rock Paper Shotgun, 2017)](https://www.rockpapershotgun.com/how-unexplored-generates-great-roguelike-dungeons) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 7 | [Amit Patel, Mapgen4: elevation](https://simblob.blogspot.com/2018/08/mapgen4-elevation.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 7 | [Amit Patel, Polygon map generation FAQ](https://simblob.blogspot.com/2012/02/polygon-map-generation-faq.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
@@ -349,6 +350,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Rick Lane, PC Gamer, The challenges of developing the colony sim (PC Gamer #305, 2017)](https://www.pcgamer.com/games/strategy/the-challenges-of-developing-the-colony-sim-from-dungeon-keeper-to-dwarf-fortress-and-beyond/) | [examples/left-4-dead](examples/left-4-dead/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 7 | [Riedl and Bulitko, Interactive Narrative: An Intelligent Systems Approach (AI Magazine 2013, copy on cs.uky.edu)](https://cs.uky.edu/~sgware/reading/papers/riedl2013interactive.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [RimWorld Wiki, Raid points](https://rimworldwiki.com/wiki/Raid_points) | [examples/rimworld](examples/rimworld/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
+| 7 | [Risk of Rain 2 Wiki, Directors](https://riskofrain2.wiki.gg/wiki/Directors) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 7 | [Rogue 5.4.4 source code (Toy, Arnold and Wichman; GitHub archive by Davidslv)](https://github.com/Davidslv/rogue) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Rogue Legacy 2 patch notes](https://www.cellardoorgames.com/roguelegacy2-patch) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 7 | [Rogue Legacy source code](https://github.com/flibitijibibo/RogueLegacy1) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -675,6 +677,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hello Games, Update 1.03 (2016)](https://www.nomanssky.com/2016/08/update-1-03/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Worlds Part I Update (5.0)](https://www.nomanssky.com/worlds-part-i-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hocking, Game Developer, 2019](https://www.gamedeveloper.com/design/why-clint-hocking-wanted-every-npc-in-i-watch-dogs-legion-i-to-be-playable) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 6 | [Hopoo Games, Development Thoughts #2 (Steam, 8 April 2019)](https://steamcommunity.com/games/632360/announcements/detail/1764756677254082128) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 6 | [Hopoo Games, Early Access Artifacts Content Update (Steam, 31 March 2020)](https://steamcommunity.com/games/632360/announcements/detail/2098055393562282872) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 6 | [Hopoo Games, Early Access Hidden Realms Content Update (Steam, 17 December 2019)](https://steamcommunity.com/games/632360/announcements/detail/3724971346869698315) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [Ian Parberry, Procedural Sokoban Level Generation (project page)](https://ianparberry.com/research/sokoban/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Iassenev, S.T.A.L.K.E.R. interview](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) | [examples/rain-world](examples/rain-world/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [Inigo Quilez, Gradient noise derivatives](https://iquilezles.org/articles/gradientnoise/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/noise](general/noise.md) | 2026-11-28 |
@@ -710,7 +715,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Jason Webb, Morphogenesis Resources (GitHub)](https://github.com/jasonwebb/morphogenesis-resources) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Jeremy Peel, Making it in Unreal: how Minecraft met Left 4 Dead in the caves of Deep Rock Galactic (PCGamesN, 5 March 2018)](https://www.pcgamesn.com/deep-rock-galactic/deep-rock-galactic-unreal-engine-4) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/minecraft](examples/minecraft/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md) | 2026-11-30 |
 | 6 | [Joel Couture, Road to the IGF: Nolla Games' Noita (Game Developer, 2019)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-nolla-games-i-noita-i-) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
+| 6 | [John Harris, How moving from 2D to 3D shaped the design of Risk of Rain 2 (Game Developer, 2019)](https://www.gamedeveloper.com/design/how-moving-from-2d-to-3d-shaped-the-design-of-i-risk-of-rain-2-i-) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [John Harris, Tapping into the potential of procedural generation in Caves of Qud (Game Developer, March 2022)](https://www.gamedeveloper.com/design/tapping-into-the-potential-of-procedural-generation-in-caves-of-qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 6 | [John Harris, Why Risk of Rain Returns is taking the series back to 2D (Game Developer, 2024)](https://www.gamedeveloper.com/design/risk-of-rain-interview) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [Joris Dormans, Engineering Emergence: Applied Theory for Game Design (PhD thesis, University of Amsterdam, 2012)](https://eprints.illc.uva.nl/id/eprint/2118/1/DS-2012-12.text.pdf) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 6 | [Joris Dormans, Generating World Maps for Unexplored 2 (Ludomotion, 2019)](https://www.ludomotion.com/blogs/generating-world-maps/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 6 | [Joris Dormans, How Unexplored: Unlocked Edition Generates a Startling Amount of Surprising Dungeons (Xbox Wire, 2019)](https://news.xbox.com/en-us/2019/02/22/unexplored-unlocked-edition-dungeons/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
@@ -920,6 +927,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [RimWorld Wiki, Randy Random](https://rimworldwiki.com/wiki/Randy_Random) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [RimWorld Wiki, World generation](https://rimworldwiki.com/wiki/World_generation) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [RimWorld Wiki, World generation: Create world](https://rimworldwiki.com/wiki/World_generation#Create_world) | [examples/rimworld](examples/rimworld/README.md), [general/randomness](general/randomness.md) | 2026-11-30 |
+| 6 | [Risk of Rain 2 Wiki, Chests](https://riskofrain2.wiki.gg/wiki/Chests) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 6 | [Risk of Rain 2 Wiki, Difficulty](https://riskofrain2.wiki.gg/wiki/Difficulty) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 6 | [Risk of Rain 2 Wiki, Environments](https://riskofrain2.wiki.gg/wiki/Environments) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [Robert Friis, Dev Blog: Biomes (Ghost Ship Games, Steam, 23 March 2017)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/244724582836678600) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 6 | [Robert Heaton, The Wavefunction Collapse Algorithm explained very clearly](https://robertheaton.com/2018/12/17/wavefunction-collapse-algorithm/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [Rock Paper Shotgun, The Making of Wildermyth (2022)](https://www.rockpapershotgun.com/the-making-of-wildermyth-how-two-ex-riot-devs-and-a-college-grad-built-the-most-innovative-rpg-in-years) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -1071,7 +1081,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1285 sources.
+1309 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1106,6 +1116,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Angband Releases: 4.0.0 (official site)](https://rephial.org/release/4.0.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband Releases: 4.1.1 (official site)](https://rephial.org/release/4.1.1) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Armagon, July 17th – The challenges of making a microdungeon (Starbound dev blog, 2014)](https://playstarbound.com/july-17th-the-challenges-of-making-a-microdungeon/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Austin Wood, We finally get our first look at Risk of Rain 2 (PC Gamer, 2017)](https://www.pcgamer.com/we-finally-get-our-first-look-at-risk-of-rain-2/) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 5 | [Bad North (official site)](https://www.badnorth.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Balatro Wiki, Blinds and Antes: Boss Blind](https://balatrowiki.org/w/Blinds_and_Antes#Boss_Blind) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Balatro Wiki, Blinds and Antes: List of Antes](https://balatrowiki.org/w/Blinds_and_Antes#List_of_Antes) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
@@ -1342,6 +1353,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [GDC Vault, Classic Game Postmortem: Diablo (session summary)](https://gdcvault.com/play/1023469/Classic-Game-Postmortem) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [GDC Vault, Procedural Grass in 'Ghost of Tsushima' (session page, GDC 2021)](https://gdcvault.com/play/1027214/Advanced-Graphics-Summit-Procedural-Grass) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-30 |
 | 5 | [GDC Vault, RimWorld: Contrarian, Ridiculous, and Impossible Game Design Methods (session summary)](https://gdcvault.com/play/1024686/-RimWorld-Contrarian-Ridiculous-and) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
+| 5 | [Gearbox, Alloyed Collective release notes (Steam, 18 November 2025)](https://steamcommunity.com/games/632360/announcements/detail/534364965583192573) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 5 | [Gearbox, Hallowed Concepts release notes (Steam, 8 October 2026)](https://steamcommunity.com/games/632360/announcements/detail/703281025618280509) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 5 | [Gearbox, Seekers of the Storm Patch Notes V1.3.1 (Steam, 27 August 2024)](https://steamcommunity.com/games/632360/announcements/detail/4281321170606899294) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 5 | [Generative Artistry, tutorials](https://generativeartistry.com/tutorials/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Genuary](https://genuary.art/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [George Buckenham, tracery-grammar (Node.js port of Tracery)](https://github.com/v21/tracery) | [general/grammars](general/grammars.md) | 2026-11-28 |
@@ -1378,6 +1392,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Hello Games, Cosmos Update (7.0)](https://www.nomanssky.com/cosmos-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Hello Games, No Man's Sky release log](https://www.nomanssky.com/release-log/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Henrik Glass, erodr (GitHub)](https://github.com/henrikglass/erodr) | [general/simulation](general/simulation.md) | 2026-11-28 |
+| 5 | [Hopoo Games, Early Access Patch 3830295 (Steam, 21 May 2019)](https://steamcommunity.com/games/632360/announcements/detail/2703761105582794818) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 5 | [Hopoo Games, Early Access Scorched Acres Content Update (Steam, 25 June 2019)](https://steamcommunity.com/games/632360/announcements/detail/1595878665982945764) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 5 | [Hopoo Games, Early Access Skills 2.0 Content Update (Steam, 17 September 2019)](https://steamcommunity.com/games/632360/announcements/detail/3629261603725096696) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 5 | [Hopoo Games, Survivors of the Void Patch 1.2.2 (Steam, 11 March 2022)](https://steamcommunity.com/games/632360/announcements/detail/3114807061149729827) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 5 | [How Watch Dogs: Legion's quantum systems create near infinite possibilities](https://www.pcgamesn.com/watch-dogs-legion/missions) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
 | 5 | [hvcc, Heavy Compiler Collection (GitHub)](https://github.com/Wasted-Audio/hvcc) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/cities](specific/cities/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/items](specific/items/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
@@ -1658,6 +1676,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [RimWorld Wiki, World generation: Generation process](https://rimworldwiki.com/wiki/World_generation#Generation_process) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [RimWorld Wiki, World generation: Roads](https://rimworldwiki.com/wiki/World_generation#Roads) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [RimWorld Wiki, World generation: Settlements](https://rimworldwiki.com/wiki/World_generation#Settlements) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Risk of Rain 2 Wiki, Artifacts](https://riskofrain2.wiki.gg/wiki/Artifacts) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 5 | [Risk of Rain 2 Wiki, Family Events](https://riskofrain2.wiki.gg/wiki/Family_Events) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 5 | [Risk of Rain 2 Wiki, Interactables](https://riskofrain2.wiki.gg/wiki/Interactables) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 5 | [Risk of Rain 2 Wiki, Prismatic Trials](https://riskofrain2.wiki.gg/wiki/Prismatic_Trials) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 5 | [Risk of Rain 2 Wiki, Shrine of the Mountain](https://riskofrain2.wiki.gg/wiki/Shrine_of_the_Mountain) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 5 | [Risk of Rain 2 Wiki, Teleporter](https://riskofrain2.wiki.gg/wiki/Teleporter) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 5 | [Rock Paper Shotgun, Booth interview (2022)](https://www.rockpapershotgun.com/left-4-dead-creator-mike-booth-says-there-still-arent-enough-co-op-games) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [Rogue 3.6.3, command.c (Rogue Collection)](https://github.com/mikeyk730/Rogue-Collection/blob/main/src/RogueVersions/Rogue_3_6_3/command.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Rogue 3.6.3, newlevel.c (Rogue Collection)](https://github.com/mikeyk730/Rogue-Collection/blob/main/src/RogueVersions/Rogue_3_6_3/newlevel.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -1852,6 +1876,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Rain World](https://en.wikipedia.org/wiki/Rain_World) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Realm of the Mad God](https://en.wikipedia.org/wiki/Realm_of_the_Mad_God) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, RimWorld](https://en.wikipedia.org/wiki/RimWorld) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
+| 5 | [Wikipedia, Risk of Rain](https://en.wikipedia.org/wiki/Risk_of_Rain) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Risk of Rain 2](https://en.wikipedia.org/wiki/Risk_of_Rain_2) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Rogue (video game)](https://en.wikipedia.org/wiki/Rogue_%28video_game%29) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Rogue Legacy](https://en.wikipedia.org/wiki/Rogue_Legacy) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Rogue Legacy 2](https://en.wikipedia.org/wiki/Rogue_Legacy_2) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -2031,6 +2057,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [GamingBolt, 2024](https://gamingbolt.com/path-of-exile-2s-new-endgame-detailed-waystones-towers-corruption-and-more-revealed) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [GamingBolt, Vermintide 2 interview (2017)](https://gamingbolt.com/warhammer-vermintide-2-interview-rat-kings-crew) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [GDC Vault, Designing Without a Pitch - FTL Postmortem (2013)](https://www.gdcvault.com/play/1018034/Designing-Without-a-Pitch-FTL) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 4 | [Gearbox, 1.5.1 Update (Steam, 30 November 2026)](https://steamcommunity.com/games/632360/announcements/detail/680768104678034191) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 4 | [Gearbox, Seekers of the Storm Dev Diary (Steam, 10 November 2023)](https://steamcommunity.com/games/632360/announcements/detail/3778017276247723534) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [Generic Campaign](https://wildermyth.com/wiki/Generic_Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Ghost Ship Games, 2018 Roadmap Revealed (Steam, 29 August 2018)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1707314854877092386) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, DRG: Survivor, DarkSwarm, and SpellRogue announced from Ghost Ship Publishing (Steam, 3 March 2023)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3662027393121456129) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
@@ -2070,6 +2098,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [her website](https://lizengland.com/blog/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Hero](https://wildermyth.com/wiki/Hero) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Hook](https://wildermyth.com/wiki/Hook) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 4 | [Hopoo Games, Development Thoughts #1 (Steam, 30 March 2019)](https://steamcommunity.com/games/632360/announcements/detail/1720845946887212685) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 4 | [Hopoo Games, Development Thoughts #9 (Steam, 20 September 2019)](https://steamcommunity.com/games/632360/announcements/detail/1578998409607878826) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 4 | [Hopoo Games, Early Access Content Update 5 (Steam, 11 August 2020)](https://steamcommunity.com/games/632360/announcements/detail/2744334079861093223) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 4 | [Hopoo Games, Survivors of the Void Patch 1.2.4 (Steam, 26 May 2022)](https://steamcommunity.com/games/632360/announcements/detail/3199256164902936129) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [Horscht, Noita Wang Tiler](https://thehorscht.github.io/NoitaWangTiler/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 4 | [How Vampire Survivors became a hit when creator poncle was ready to give up (Barclays Games and Creative, 10 August 2022)](https://games.creative.barclays/resource-hub/games/industry-insights/how-vampire-survivors-became-a-hit-when-creator-poncle-was-ready-to-give-up/) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [hugomg, FTL Cheatsheet](https://hugomg.github.io/ftl-cheatsheet/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
@@ -2206,6 +2238,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [RimWorld Wiki, Modding Tutorials/Quests](https://rimworldwiki.com/wiki/Modding_Tutorials/Quests) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [RimWorld Wiki, Scenario system](https://rimworldwiki.com/wiki/Scenario_system) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [RimWorld Wiki, Sculptures: Story generation](https://rimworldwiki.com/wiki/Sculptures#Story_generation) | [examples/rimworld](examples/rimworld/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-30 |
+| 4 | [Risk of Rain 2 Wiki, Bazaar Between Time](https://riskofrain2.wiki.gg/wiki/Bazaar_Between_Time) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 4 | [Risk of Rain 2 Wiki, Void Seed](https://riskofrain2.wiki.gg/wiki/Void_Seed) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [RogueBasin, Angband](https://www.roguebasin.com/index.php/Angband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Brogue](https://www.roguebasin.com/index.php/Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Cogmind](https://www.roguebasin.com/index.php/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |

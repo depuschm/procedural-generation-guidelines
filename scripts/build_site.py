@@ -115,6 +115,7 @@ NAV_ICONS = {
     "balatro": "lucide/spade",
     "vampire-survivors": "lucide/hourglass",
     "hades": "lucide/door-closed",
+    "risk-of-rain-2": "lucide/zap",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",

@@ -128,6 +128,7 @@ The chance of each rarity can also follow the player's progress rather than the 
 | [Balatro](../../examples/balatro/README.md) | Draws each shop card's type by weight, then a joker's rarity (70% common, 25% uncommon, 5% rare), then one joker evenly within that rarity, with no duplicates unless a joker allows them | [Balatro Wiki, The Shop](https://balatrowiki.org/w/The_Shop#Weights), [Balatro Wiki, Jokers](https://balatrowiki.org/w/Jokers#Rarities) |
 | [Vampire Survivors](../../examples/vampire-survivors/README.md) | Draws level-up offers by rarity weight without repeats, with extra checks for items the player owns and a fourth offer from Luck; a chest tries five items, then three, then one, and the first chests of a save have fixed sizes | [Vampire Survivors Wiki, Level up](https://vampire.survivors.wiki/w/Level_up), [Vampire Survivors Wiki, Treasure Chest](https://vampire.survivors.wiki/w/Treasure_Chest) |
 | [Hades](../../examples/hades/README.md) | Offers boons from each god's pool, with prerequisites for duo and legendary boons, rarer boons in harder chambers, and limits per run such as two hammers | [Hades Wiki, Boons](https://hades.fandom.com/wiki/Boons), [Hades Wiki, Daedalus Hammer](https://hades.fandom.com/wiki/Daedalus_Hammer) |
+| [Risk of Rain 2](../../examples/risk-of-rain-2/README.md) | Rolls a chest's item from one list weighted by rarity, so a rarity's real odds depend on how many items it holds | [Risk of Rain 2 Wiki, Chests](https://riskofrain2.wiki.gg/wiki/Chests) |
 
 ## Tutorials and further reading
 

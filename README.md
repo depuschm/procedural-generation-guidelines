@@ -129,6 +129,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | Online role-playing games | [Ultima Online](examples/ultima-online/README.md) | An ecology of creatures spawned from surplus resources, the economy of sources and drains that replaced it, and loot from budgets |
 | Shooters | [Deep Rock Galactic](examples/deep-rock-galactic/README.md) | Caves carved from hand-made room templates and roughened by noise, with enemy pools and waves per mission |
 |  | [Left 4 Dead](examples/left-4-dead/README.md) | Hand-made maps and an AI Director that paces the Infected and places items during play from the Survivors' intensity |
+|  | [Risk of Rain 2](examples/risk-of-rain-2/README.md) | Directors that buy monsters, elites and chests from credit budgets that grow with time |
 | Sandbox and survival | [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |
 |  | [Terraria](examples/terraria/README.md) | A finite side-view world built by a long, ordered list of generation passes |
 |  | [Starbound](examples/starbound/README.md) | Wrapping side-view planets addressed by coordinates, caves from noise, hand-made dungeon parts and planned quests |
