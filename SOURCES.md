@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-992 sources.
+1000 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -277,6 +277,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Lane and Prusinkiewicz, Generating Spatial Distributions for Multilevel Models of Plant Communities (Graphics Interface 2002)](https://algorithmicbotany.org/papers/eco.gi2002.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Lengyel, The Transvoxel Algorithm for Voxel Terrain](https://transvoxel.org/) | [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Liu et al., Deep Learning for Procedural Content Generation (2020)](https://arxiv.org/abs/2010.04548) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 7 | [LocalThunk, Balatro 1.0.1f patch notes (2024)](https://steamcommunity.com/games/2379780/announcements/detail/4208127528883891676) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 7 | [Luo and Reiss, Procedural Music Generation Systems in Games (AES AIMLA 2025, arXiv)](https://arxiv.org/abs/2512.12834) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Making Discrete Overland Tiles](http://yonderinglands.blogspot.com/2018/01/making-discrete-overland-tiles.html) | [examples/wildermyth](examples/wildermyth/README.md), [general/sampling](general/sampling.md) | 2026-12-02 |
 | 7 | [Maxim Gumin, MarkovJunior (GitHub)](https://github.com/mxgmn/MarkovJunior) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -455,6 +456,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Anthony Giovannetti, 'Slay the Spire': Metrics Driven Design and Balance (GDC 2019, video)](https://www.youtube.com/watch?v=7rqfbvnO_H0) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 6 | [Antoun et al., Generating Natural Language Retellings from Prom Week Play Traces (PCG Workshop 2015)](https://www.pcgworkshop.com/archive/antoun2015generating.pdf) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Azgaar's Fantasy Map Generator](https://azgaar.github.io/Fantasy-Map-Generator/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 6 | [Balatro Wiki, Blinds and Antes](https://balatrowiki.org/w/Blinds_and_Antes) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 6 | [Balatro Wiki, Booster Packs](https://balatrowiki.org/w/Booster_Packs) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 6 | [Balatro Wiki, Card modifiers: Appearance rates](https://balatrowiki.org/w/Card_modifiers#Appearance_rates) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 6 | [Balatro Wiki, Seed](https://balatrowiki.org/w/Seed) | [examples/balatro](examples/balatro/README.md), [examples/spelunky](examples/spelunky/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 6 | [Balatro Wiki, The Shop](https://balatrowiki.org/w/The_Shop) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 6 | [Barot et al., Bardic: Generating Multimedia Narrative Reports for Game Logs (AIIDE 2017 workshop)](https://cdn.aaai.org/ojs/12987/12987-52-16504-1-2-20201228.pdf) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Bay 12 Games, Dwarf Fortress Development](https://www.bay12games.com/dwarves/dev.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 6 | [Bayer, Broguelike Dungeon Creation, Part 1 (2020)](https://anderoonies.github.io/2020/03/17/brogue-generation.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -623,6 +629,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Game Developer, 2023](https://www.gamedeveloper.com/design/15-years-later-chet-faliszek-dishes-on-the-making-of-left-4-dead) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [Game Developer, 2024](https://www.gamedeveloper.com/design/how-a-theme-of-a-road-trip-from-hell-would-shape-darkest-dungeon-ii) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 6 | [Game Developer, How Slay the Spire's devs use data to balance their roguelike deck-builder (2018)](https://www.gamedeveloper.com/design/how-i-slay-the-spire-i-s-devs-use-data-to-balance-their-roguelike-deck-builder) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 6 | [Game Informer, Balatro was almost called Joker Poker (interview, 2024)](https://gameinformer.com/interview/2024/03/21/balatro-was-almost-called-joker-poker-and-other-details-from-its-creator) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 6 | [Game Informer, See How Much Borderlands Changed By Reading Our Original 2007 Cover Story (2017)](https://gameinformer.com/b/features/archive/2017/09/07/see-how-much-borderlands-changed-by-reading-our-original-2007-cover-story) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 6 | [Game Informer, The Technology Behind The Elder Scrolls V: Skyrim (January 2011)](https://gameinformer.com/games/the_elder_scrolls_v_skyrim/b/xbox360/archive/2011/01/17/the-technology-behind-elder-scrolls-v-skyrim) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [GameBanshee, Borderlands 2 Creative Director on Loot (2013, excerpts of Paul Hellquist's Inside the Box posts)](https://www.gamebanshee.com/news/112395-borderlands-2-creative-director-on-loot.html) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
@@ -736,6 +743,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [libnoise, Perlin module reference](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Perlin.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [libnoise, Tutorial 5: Creating more complex terrain](https://libnoise.sourceforge.net/tutorials/tutorial5.html) | [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [LineageObj.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Game%20Objects/LineageObj.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 6 | [LocalThunk, The Balatro Timeline (2025)](https://localthunk.com/blog/balatro-timeline-3aarh) | [examples/balatro](examples/balatro/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 6 | [Locbones, D2R Data Guide (Corrected)](https://locbones.github.io/D2R_DataGuide/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [Love et al., General Game Playing: Game Description Language Specification (Stanford, 2008)](http://ggp.stanford.edu/readings/gdl_spec.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [Ludeon, Alpha 16 notes (2016)](https://ludeon.com/blog/2016/12/rimworld-alpha-16-wanderlust-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -1036,7 +1044,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1197 sources.
+1226 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1072,6 +1080,18 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Angband Releases: 4.1.1 (official site)](https://rephial.org/release/4.1.1) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Armagon, July 17th – The challenges of making a microdungeon (Starbound dev blog, 2014)](https://playstarbound.com/july-17th-the-challenges-of-making-a-microdungeon/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Bad North (official site)](https://www.badnorth.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 5 | [Balatro Wiki, Blinds and Antes: Boss Blind](https://balatrowiki.org/w/Blinds_and_Antes#Boss_Blind) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [Balatro Wiki, Blinds and Antes: List of Antes](https://balatrowiki.org/w/Blinds_and_Antes#List_of_Antes) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [Balatro Wiki, Booster Packs: rates](https://balatrowiki.org/w/Booster_Packs#Booster_Pack_rates) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [Balatro Wiki, Jokers: Rarities](https://balatrowiki.org/w/Jokers#Rarities) | [examples/balatro](examples/balatro/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 5 | [Balatro Wiki, Seed: Format](https://balatrowiki.org/w/Seed#Format) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [Balatro Wiki, Spectral cards](https://balatrowiki.org/w/Spectral_cards) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [Balatro Wiki, Stakes](https://balatrowiki.org/w/Stakes) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [Balatro Wiki, Tags](https://balatrowiki.org/w/Tags) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [Balatro Wiki, The Shop: Reroll](https://balatrowiki.org/w/The_Shop#Reroll) | [examples/balatro](examples/balatro/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-02 |
+| 5 | [Balatro Wiki, The Shop: Weights](https://balatrowiki.org/w/The_Shop#Weights) | [examples/balatro](examples/balatro/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 5 | [Balatro Wiki, The Soul](https://balatrowiki.org/w/The_Soul) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [Balatro Wiki, Vouchers](https://balatrowiki.org/w/Vouchers) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Basement Renovator (room editor for The Binding of Isaac)](https://github.com/Basement-Renovator/basement-renovator) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Bay 12 Games, Development log 2007](https://www.bay12games.com/dwarves/dev_2007.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Bay 12 Games, Development log 2014](https://www.bay12games.com/dwarves/dev_2014.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
@@ -1370,6 +1390,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [libnoise, Turbulence module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Turbulence.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 5 | [libpd (GitHub)](https://github.com/libpd/libpd) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [LoadingScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/LoadingScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [LocalThunk, Balatro 1.0.0k patch notes (2024)](https://steamcommunity.com/games/2379780/announcements/detail/4177721893486551589) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [LocalThunk, Balatro Update 0.8.7 (2023)](https://steamcommunity.com/games/2379780/announcements/detail/3648527372267131791) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [LocalThunk, Balatro Update 0.9.0q-DEMO (2023)](https://steamcommunity.com/games/2379780/announcements/detail/7306585773997600102) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Locbones, D2R Data Guide: ItemRatio.txt](https://locbones.github.io/D2R_DataGuide/#ItemRatio) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: Levels.txt](https://locbones.github.io/D2R_DataGuide/#Levels) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: LvlMaze.txt](https://locbones.github.io/D2R_DataGuide/#LvlMaze) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
@@ -1609,6 +1632,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [RogueBasin, Berlin Interpretation (2008)](https://www.roguebasin.com/index.php/Berlin_Interpretation) | [examples](examples/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [RogueBasin, Names from a high order Markov Process and a simplified Katz back-off scheme](https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme) | [general/grammars](general/grammars.md), [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [RogueBasin, Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation) | [general/agents](general/agents.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 5 | [Rogueliker, Balatro interview with LocalThunk (2024)](https://rogueliker.com/balatro-interview/) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [rot.js manual, Cellular automata generator](https://ondras.github.io/rot.js/manual/#map/cellular) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [rot.js manual, Dungeon generators (Digger)](https://ondras.github.io/rot.js/manual/#map/dungeon) | [general/agents](general/agents.md) | 2026-11-28 |
 | 5 | [rot.js manual, Maze generators](https://ondras.github.io/rot.js/manual/#map/maze) | [general/agents](general/agents.md) | 2026-11-28 |
@@ -1730,6 +1754,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wiki, Stress (Darkest Dungeon II)](https://darkestdungeon.wiki.gg/wiki/Stress_%28Darkest_Dungeon_II%29) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Wikipedia](https://en.wikipedia.org/wiki/Path_of_Exile) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Balatro](https://en.wikipedia.org/wiki/Balatro) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Borderlands (video game)](https://en.wikipedia.org/wiki/Borderlands_%28video_game%29) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Wikipedia, Brotato](https://en.wikipedia.org/wiki/Brotato) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Caves of Qud](https://en.wikipedia.org/wiki/Caves_of_Qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -1828,6 +1853,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [AngbandPlus, the Angband Variant Repository (Nick McConnell)](https://nickmcconnell.github.io/AngbandPlus/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [ApacheThunder, ExpandTheGungeon (mod source code)](https://github.com/ApacheThunder/ExpandTheGungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Attendee's notes, GDC 2017 Part II: Main Conference Notes (blog)](https://blather-rinse-repeat.blogspot.com/2018/11/gdc-2017-part-ii-main-conference-notes.html) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 4 | [Balatro Wiki, Erratic Deck](https://balatrowiki.org/w/Erratic_Deck) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 4 | [Balatro Wiki, Planet cards](https://balatrowiki.org/w/Planet_cards) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 4 | [Balatro Wiki, Spectral cards: Usage notes](https://balatrowiki.org/w/Spectral_cards#Usage_Notes) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 4 | [Balatro Wiki, Updates](https://balatrowiki.org/w/Updates) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [bargain, Level Editor Guide - Delver (Steam guide, September 2013)](https://steamcommunity.com/sharedfiles/filedetails/?id=178004868) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Bay 12 Games, Development log 2006](https://www.bay12games.com/dwarves/dev_2006.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 4 | [Bayer, Broguelike Dungeon Creation, Part 3 (2020)](https://anderoonies.github.io/2020/11/14/brogue-generation-3.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -1925,6 +1954,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Game Developer, Video: A postmortem look at the making of Spelunky HD (2017)](https://www.gamedeveloper.com/design/video-a-postmortem-look-at-the-making-of-i-spelunky-i-hd) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Game Informer, 2024](https://gameinformer.com/news/2024/04/05/footage-of-monoliths-canceled-nolan-batman-game-that-became-shadow-of-mordor) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [GameOverScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/GameOverScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 4 | [gameplay.tips, Balatro – RNG Mechanics Guide (2024)](https://gameplay.tips/guides/balatro-rng-mechanics-guide.html) | [examples/balatro](examples/balatro/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 4 | [Gameranx, Enter the Gungeon Interview With Dodge Roll's Dave Crooks (April 2016)](https://gameranx.com/features/id/48447/article/enter-the-gungeon-interview-with-dodge-rolls-dave-crooks-the-past-present-and-future/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Games by ANGELINA on itch.io](https://gamesbyangelina.itch.io/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [GamesRadar+, Borderlands 4 dev says the way we've done guns before is great (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-dev-says-the-way-weve-done-guns-before-is-great-but-gearbox-is-still-overhauling-its-weapons-to-offer-even-more-opportunity-for-surprise/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
@@ -1989,6 +2019,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
 | 4 | [Liam Squires-Hand, First person dungeon-crawler 'Delver' properly open source again (GamingOnLinux, 21 September 2020)](https://www.gamingonlinux.com/2020/09/first-person-dungeon-crawler-delver-properly-open-source-again-pulls-in-lots-of-updates/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [LineageScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/LineageScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 4 | [LocalThunk, 2 Million Units Sold + Gameplay Update Announcement (2024)](https://steamcommunity.com/games/2379780/announcements/detail/4363510595754936380) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 4 | [LocalThunk, Balatro 1.0.0n patch notes (2024)](https://steamcommunity.com/games/2379780/announcements/detail/4119176366787029187) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 4 | [LocalThunk, Balatro Demo now available! (2023)](https://steamcommunity.com/games/2379780/announcements/detail/5973509503906551877) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 4 | [LocalThunk, Balatro Update 0.8.6c (2023)](https://steamcommunity.com/games/2379780/announcements/detail/7208622092874636937) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [Long Now, Will Wright and Brian Eno: Playing with Time (2006)](https://longnow.org/talks/02006-eno-wright/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Ludeon, 1.1 and Royalty released (2020)](https://ludeon.com/blog/2020/02/rimworld-free-update-1-1-and-royalty-expansion-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [Ludeon, Alpha 1 released (2014)](https://ludeon.com/blog/2014/01/alpha-1-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -2062,7 +2096,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, 2016](https://www.pcgamer.com/why-hasnt-anyone-copied-shadow-of-mordors-nemesis-system/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [PC Gamer, 2024](https://www.pcgamer.com/games/roguelike/the-developer-of-rogue-legacy-has-officially-released-its-source-code-in-the-pursuit-of-sharing-knowledge/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [PC Gamer, Back 4 Blood has bigger ambitions (2021)](https://www.pcgamer.com/back-4-blood-has-bigger-ambitions-than-being-left-4-dead-3/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
+| 4 | [PC Gamer, Balatro's code uses mouse jitter for random number generation (2026)](https://www.pcgamer.com/software/balatros-mind-bending-code-uses-mouse-jitter-for-random-number-generation-along-with-a-bunch-of-clever-maths-im-too-dense-to-fully-appreciate/) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [PC Gamer, Diablo 3: Reaper of Souls loot system designed to 'cut the legs out from the auction house' (2013)](https://www.pcgamer.com/diablo-3-reaper-of-souls-loot-system-designed-to-cut-the-legs-out-from-the-auction-house/) | [specific/items](specific/items/README.md) | 2026-11-29 |
+| 4 | [PC Gamer, LocalThunk on the 1.1 update (2026)](https://www.pcgamer.com/games/card-games/balatro-developer-localthunk-turns-up-on-discord-to-talk-about-the-1-1-update-and-life-after-burnout-i-truly-am-having-the-best-time-making-the-game-now/) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [PC Gamer, Lord of the Hunt](https://www.pcgamer.com/shadow-of-mordor-lord-of-the-hunt-dlc-pack-adds-new-warchiefs-and-mounts/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [PC Gamer, Spelunky custom seed utility lets you generate and repeat your own set of levels (2014)](https://www.pcgamer.com/spelunky-custom-seed-utility-lets-you-generate-and-repeat-your-own-set-of-levels/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [PC Gamer, Starbound: an ambitious 2D sandbox game set in a procedurally generated infinite universe (2013)](https://www.pcgamer.com/starbound-an-ambitious-2d-sandbox-game-set-in-a-procedurallygenerated-infinite-universe/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -2207,6 +2243,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Worldwalker, Tower Map and Keyboard Love](http://yonderinglands.blogspot.com/2015/03/tower-map-and-keyboard-love.html) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Worldwalker, Welcome to the Yondering Lands](https://wildermyth.itch.io/wildermyth/devlog/69777/welcome-to-the-yondering-lands) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Worthplaying, 'Dead Cells' Explains Its Procedural Generation (2017)](https://worthplaying.com/article/2017/3/29/news/103006-dead-cells-explains-its-procedural-generation-trailer/) | [examples/dead-cells](examples/dead-cells/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-11-29 |
+| 4 | [WYXkk, balatro-bug-seed: effects.md](https://github.com/WYXkk/balatro-bug-seed/blob/main/effects.md) | [examples/balatro](examples/balatro/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 4 | [yurkth, Sprator (GitHub)](https://github.com/yurkth/sprator) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 4 | [Zach and Tarn Adams, Dwarf Fortress Design Inspirations (Roguelike Celebration 2016)](https://www.youtube.com/watch?v=ZMRsScwdPcE) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-29 |
 | 4 | [zasdarq, 2019](https://www.reddit.com/r/IntoTheBreach/comments/d88qsn/comment/f1977d2/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |

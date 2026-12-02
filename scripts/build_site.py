@@ -112,6 +112,7 @@ NAV_ICONS = {
     "wildermyth": "lucide/feather",
     "brotato": "lucide/shopping-basket",
     "delver": "lucide/grid-2x2",
+    "balatro": "lucide/spade",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",

@@ -29,6 +29,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Rogue Legacy](rogue-legacy/README.md) (platform, roguelike, Metroidvania): a castle grown door by door from hand-made rooms, zone by zone, a new castle for every heir unless the Architect locks it, and heirs with random classes, spells and genetic traits; and what Rogue Legacy 2 changed.
 - [Brotato](brotato/README.md) (shoot 'em up, roguelite): runs of 20 hand-made waves, in which the shop's offers, their tiers and prices are drawn from the wave number and the player's Luck, pools filtered by the character, guaranteed weapons in the first shops, and elite and horde waves in fixed windows.
 - [Delver](delver/README.md) (first-person roguelike, dungeon crawler): floors of 4 × 4 hand-made chunks placed by matching exits, rooms built from scratch in the same slots since 2015, cave rooms dug by random walks, loot weighted by the player's stats, and the engine's whole generator released as open source.
+- [Balatro](balatro/README.md) (roguelike deck-building): runs from a seed that players can see and type, with a separate random stream for each kind of draw, bosses chosen from those seen least, and shops of jokers, packs and vouchers drawn by weight and rarity.
 
 ### Action RPGs and dungeon crawlers
 
