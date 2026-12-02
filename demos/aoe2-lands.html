@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lands grown to their share: how an Age of Empires II random map script builds a map, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: nowrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"], select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  input:disabled { opacity: .55; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 3.2em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"], .ckey select { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; min-height: 30px; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #growLabel, .ckey #shareLabel, .ckey #spacingLabel, .ckey #playersLabel { min-width: 230px; }
+  .ckey #modeLabel { flex: 1 1 300px; max-width: 420px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Lands grown to their share: how an Age of Empires II random map script builds a map, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Every random map of Age of Empires II is made by a short script, in a small language that map makers have used since 2000. The game's code is closed, so this page follows what
+    <a href="https://docs.google.com/document/d/1jnhZXoeL9mkRUJxcGlKnO98fIwFKStP_OBozpr0CHXo/edit">Zetnus's scripting guide</a> documents and what
+    <a href="https://twharris.dev/2021/05/02/aoe2-random-map-scripting-part-2-arabia/">Thomas Harris's reading of Arabia</a> found, with a script of its own on a map of 100 × 100 tiles,
+    and it fills the gaps with rules of its own, which the notes at the end list. Click through the steps, change the seed, the number of players or the share of the map that their lands get.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A square random map of 100 by 100 tiles"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="playersLabel"><span class="lx">Players: each gets a land, a ring of forests and the same starting objects</span><span class="ls">Players</span> <output id="playersOut"></output>
+      <input type="range" id="players" min="2" max="6" step="1">
+    </label>
+    <label id="shareLabel"><span class="lx">Share of the map for the player lands (land_percent), split equally between the players</span><span class="ls">Players' share</span> <output id="shareOut"></output>
+      <input type="range" id="share" min="8" max="60" step="2">
+    </label>
+    <label id="growLabel"><span class="lx">Growth shown, from the origins to the last round (step 4)</span><span class="ls">Growth shown</span> <output id="growOut"></output>
+      <input type="range" id="grow" min="0" max="100" step="1">
+    </label>
+    <label id="modeLabel"><span class="lx">How a resource "at least" a distance away picks its tile (steps 9 to 11)</span><span class="ls">Tile choice</span>
+      <select id="mode">
+        <option value="fixed">Closest tile, with placeholders (the fix)</option>
+        <option value="axes">Closest tile, square minimum (July 2020)</option>
+        <option value="band">Random tile in a band (before)</option>
+      </select>
+    </label>
+    <label id="spacingLabel"><span class="lx">Spacing that every resource and animal keeps around itself (min_distance_group_placement)</span><span class="ls">Spacing</span> <output id="spacingOut"></output>
+      <input type="range" id="spacing" min="0" max="10" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (circles, borders and keep-out tiles, failed tries, temporary terrains, placeholders)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Fair by construction, and still biased.</strong> A script can't see the map it makes: it has no loops and no way to measure. So fairness is built in beforehand: an equal share of land for every player,
+    the same starting objects from one shared file, distances drawn once for everyone, and a temporary terrain per player where each must get exactly the same forests.
+    Biases hid in rules that looked fair all the same: a square minimum distance with a circular "closest" put every resource on four axes until placeholders fixed it.
+    The repository's page on <a href="../examples/age-of-empires/">Age of Empires</a> has the whole series, with the evidence for each step,
+    and the pages on <a href="../specific/terrain/">terrain</a> and <a href="../general/taxonomy/#generate-and-test">generate and test</a> have the rules.
+  </div>
+
+  <h2 data-full-only>The same script, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve finished maps with the same settings. The theme is drawn from the seed too. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://docs.google.com/document/d/1jnhZXoeL9mkRUJxcGlKnO98fIwFKStP_OBozpr0CHXo/edit" target="_blank" rel="noopener">Zetnus's scripting guide for Age of Empires II</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="aoe2-lands.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      Zetnus, <a href="https://docs.google.com/document/d/1jnhZXoeL9mkRUJxcGlKnO98fIwFKStP_OBozpr0CHXo/edit">Definitive Random Map Scripting Guide</a> (the community's reference, read in its version for the update of September 2026),
+      for the sections and their fixed order, the commands and attributes with their defaults, how origins are placed and lands grow together, zones and borders, what hills and terrains avoid, how objects are placed and dropped, and the standard starting resources;
+      Thomas Harris, <a href="https://twharris.dev/2021/04/11/aoe2-random-map-scripting-part-1-the-basics/">AOE2 Random Map Scripting Part 1 – The Basics</a> and
+      <a href="https://twharris.dev/2021/05/02/aoe2-random-map-scripting-part-2-arabia/">Part 2 – Arabia</a> (2021, analysis), for the seed, the themes, the temporary terrains that give each player three forests, and the bias of the closest tile with its fix;
+      and Forgotten Empires, <a href="https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/rms-features">RMS Features</a> (official), for the circle radius of the player lands.
+      The repository's page <a href="../examples/age-of-empires/">Age of Empires</a> describes the generation of the whole series, with its sources and the evidence for each step.
+      The game's code is closed and no leaked or decompiled code was used. Nothing is copied from the game or its scripts: the script, the themes, the shapes and the colours are this page's own.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>this is not the game's generator.</strong> The sources document what the commands do, not the code behind them, so wherever a rule isn't published the page uses one of its own, and says so here.
+      <strong>The map</strong> is one size, 100 × 100 tiles, the size that the scripts' scaling refers to; the game's sizes run from 120 to 480 tiles, and it draws the map as a diamond with tile 0 0 at the west corner, where the page draws a plain square.
+      <strong>The script</strong> and its terrain names (GROUND, START, ROUGH, CLEAR, RING_1) are the page's own, as are the three themes; real scripts use the game's terrains and a shared file of about twenty themes. <code>start.inc</code> is a short stand-in for the shared file of starting objects.
+      <strong>Players</strong> stand at equal angles on a circle of 33 tiles, from a random first angle; the game's default placement varies the circle, and it can also group teams or place players directly.
+      <strong>Origins.</strong> The size of the cross-shaped area where random origins fall, and the limit of 40 tries before a land goes to the centre, are the page's.
+      <strong>Growth.</strong> The guide says that all lands grow at the same time until they reach their size, a border or another land, and that a clumping factor makes them round or ragged; it doesn't say how the next tile is chosen.
+      Here each land takes one tile per round, the best of up to eight random tiles of its edge, scored by its neighbours in the land times the clumping factor plus noise. The page counts the origin in a land's share, as <code>behavior_version 1</code> does.
+      A tile beyond a border is allowed with a chance that falls with its depth and with <code>border_fuzziness</code>, a formula of the page's; the game also cuts the corners of a land held by borders into an octagon, which is left out.
+      <strong>Hills.</strong> A hill is a clump of 100 tiles on the base ground, one level higher for each tile in from its edge, up to 4: the page's rule. The lean of hills to the south and the effect of <code>enable_balanced_elevation</code> aren't modelled; the command is only written in the script.
+      <strong>Left out:</strong> cliffs, connections (the paths cut between lands), layered and masked terrains, beaches, teams, scaling by map size, walls, and everything about water objects.
+      <strong>Terrains.</strong> A clump starts on the valid tile, of four random ones, that is furthest from the command's earlier clumps, so that three forests stay three; the guide notes that neighbouring clumps may merge. A count of 999 clumps at 100% is treated as "every valid tile".
+      The page keeps every forest tile of a ring 8 tiles from the origin. Arabia's script, as Harris read it in 2021, made its player lands of water first and turned them to rock, gave each ring 200 tiles of forest, and repeated its clean-up many times; here the lands are smaller, so the rings get 96 tiles. Today's Arabia has changed.
+      <strong>Objects.</strong> Objects draw from a random stream of their own, so that the tile choice and the spacing never change the land; the game seems to use one stream for everything.
+      The numbers and distances of the starting objects are the guide's standard ones for the Definitive Edition, without the wolf; neutral gold, stone and relics keep 30 and 25 tiles from players, not 40, because the map is smaller.
+      A town centre takes 3 × 3 tiles, a group stays within 2 tiles of its first object, resources keep 2 tiles from forest, and a player's objects go only where the origin can reach without crossing water or forest.
+      One spacing slider stands for <code>min_distance_group_placement</code> on every resource and animal; the shared file uses several such rules. The band of the "random tile" choice is 3 tiles wide.
+      The placeholders are placed once for each player; the game's file repeats them for each resource. A number from <code>rnd</code> is drawn once and used for every player, and where two tiles are equally close the page takes the first by rows from the top: both are the page's reading.
+      <strong>This page's own additions:</strong> the counts of forest and resources near each start, and the plots of where resources land over twelve seeds.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact map.
+      See also the sibling demos, <a href="0ad-maps.html">A map from placers, painters and constraints</a>, a script language with loops and constraints for the same kind of game,
+      <a href="freeciv-islands.html">Fair islands and scored starts</a>, where fairness comes from scoring and copying instead, and <a href="sampling-and-voronoi.html">Points, cells and a map graph</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+const TAU = Math.PI * 2;
+function makeRng(seed) {               // mulberry32, with a count of the numbers drawn
+  let a = seed >>> 0;
+  const R = { n: 0 };
+  R.f = () => {
+    R.n++;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  R.int = (lo, hi) => lo + Math.floor(R.f() * (hi - lo + 1));   // the script's rnd(lo,hi), both ends included
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The map: 100 x 100 tiles, the size that the scripts' scaling refers to (the game's smallest lobby size is 120 x 120).
+// Terrains of the page's own. START is the temporary terrain of the player lands; CLEAR and RING_1... are the
+// temporary terrains of the trick that gives every player three forests.
+// ---------------------------------------------------------------------------
+const N = 100, NN = N * N, CEN = 50;
+const T = { GROUND: 0, START: 1, WATER: 2, ROUGH: 3, FOREST: 4, CLEAR: 5, RING: 6 };
+const THEMES = {
+  MEADOW: { title: "Meadow", chance: 40, ground: "#a8c97f", rough: "#cbb98a", forest: "#2f6f3e", water: "#5f9fd6" },
+  DRY: { title: "Dry plain", chance: 35, ground: "#e3d19a", rough: "#c59f69", forest: "#5c7d38", water: "#58a5c8" },
+  SNOWY: { title: "Snow", chance: 25, ground: "#e6ecf1", rough: "#b7c3cc", forest: "#3d6a61", water: "#7fb4dd" },
+};
+const MODES = { fixed: "Closest tile, with placeholders", axes: "Closest tile, square minimum", band: "Random tile in a band" };
+const CIRCLE = 33, AVOID = 4, HILL_KEEP = 9, FOREST_KEEP = 8, RING_FOREST = 96, NEAR = 20;
+
+// Chebyshev distance (in tiles, capped at 250) from every tile to the nearest tile that passes a test.
+function chebDist(test) {
+  const d = new Uint8Array(NN).fill(250), q = new Int32Array(NN);
+  let head = 0, tail = 0;
+  for (let k = 0; k < NN; k++) if (test(k)) { d[k] = 0; q[tail++] = k; }
+  while (head < tail) {
+    const k = q[head++], x = k % N, y = (k / N) | 0, v = d[k] + 1;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const X = x + dx, Y = y + dy;
+      if (X < 0 || Y < 0 || X >= N || Y >= N) continue;
+      const j = Y * N + X;
+      if (d[j] > v) { d[j] = v; q[tail++] = j; }
+    }
+  }
+  return d;
+}
+
+// Everything up to the end of terrain generation: the random code, the lands, the hills and the terrains.
+function genLand(P) {
+  const t0 = performance.now(), rng = makeRng(hashString(P.seed)), n = P.players;
+  const G = { n, seed: P.seed, share: P.share, fresh: true };
+
+  // ---- The script is read: random blocks choose code, rnd(min,max) draws a number.
+  G.roll = Math.floor(rng.f() * 100);
+  G.themeKey = G.roll < 40 ? "MEADOW" : G.roll < 75 ? "DRY" : "SNOWY";
+  G.theme = THEMES[G.themeKey];
+  G.far = rng.int(14, 24); G.farDeer = rng.int(14, 24); G.deer = rng.int(3, 4); G.blank = rng.int(220, 320);
+  G.drawsRead = rng.n;
+
+  const terr = new Uint8Array(NN), landOf = new Int8Array(NN).fill(-1), roundOf = new Uint16Array(NN);
+  const mark = new Int32Array(NN);
+  let markId = 0;
+  // A clump: tiles grown one at a time from a seed tile. Each new tile is the best of a few random tiles of the edge;
+  // the score is the number of neighbours already in the clump times the clumping factor, plus some noise.
+  const growClump = (seed, size, ok, clump) => {
+    const id = ++markId, tiles = [seed], F = [];
+    mark[seed] = id;
+    const add = k => { if (mark[k] !== id && mark[k] !== -id && ok(k)) { mark[k] = -id; F.push(k); } };
+    const push = k => { const x = k % N, y = (k / N) | 0; if (x > 0) add(k - 1); if (x < N - 1) add(k + 1); if (y > 0) add(k - N); if (y < N - 1) add(k + N); };
+    push(seed);
+    while (tiles.length < size && F.length) {
+      let best = 0, bs = -1;
+      for (let t = 0; t < 6; t++) {
+        const i = Math.floor(rng.f() * F.length), k = F[i], x = k % N, y = (k / N) | 0;
+        let nb = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < N && Y < N && mark[Y * N + X] === id) nb++; }
+        const s = nb * clump + rng.f() * 20;
+        if (s > bs) { bs = s; best = i; }
+      }
+      const k = F[best];
+      F[best] = F[F.length - 1]; F.pop();
+      mark[k] = id; tiles.push(k); push(k);
+    }
+    return tiles;
+  };
+
+  // ---- LAND_GENERATION, first half: the origin of every land, in the order of the script.
+  const lands = [];
+  G.a0 = rng.f() * TAU;
+  for (let i = 0; i < n; i++) {
+    const a = G.a0 + i * TAU / n;
+    lands.push({ id: i, kind: "player", name: "Player " + (i + 1), terr: T.START, target: Math.floor(NN * P.share / 100 / n), base: 3,
+      ox: clamp(Math.round(CEN + CIRCLE * Math.cos(a)), 3, N - 4), oy: clamp(Math.round(CEN + CIRCLE * Math.sin(a)), 3, N - 4), zone: 100 + i, avoid: AVOID, clump: 15, tries: [] });
+  }
+  lands.push({ id: n, kind: "lake", name: "Lake", terr: T.WATER, target: 500, base: 3, ox: CEN, oy: CEN, zone: 1, avoid: AVOID, clump: 6, border: 40, fuzz: 15, tries: [] });
+  for (let j = 0; j < 2; j++) {
+    const L = { id: n + 1 + j, kind: "rough", name: "Rough " + (j + 1), terr: T.ROUGH, target: 300, base: 3, zone: 0, avoid: 0, clump: 8, tries: [], fallback: false };
+    let ok = false;
+    for (let t = 0; t < 40 && !ok; t++) {
+      let x, y;
+      do { x = rng.int(3, N - 4); y = rng.int(3, N - 4); } while (Math.abs(x - CEN) > 22 && Math.abs(y - CEN) > 22);   // a cross-shaped area: never the corners
+      ok = lands.every(M => Math.hypot(M.ox - x, M.oy - y) >= 20);
+      if (ok) { L.ox = x; L.oy = y; } else L.tries.push([x, y]);
+    }
+    if (!ok) { L.ox = CEN; L.oy = CEN; L.fallback = true; }      // no valid origin: the centre of the map, whatever is there
+    lands.push(L);
+  }
+  for (const L of lands) for (let y = L.oy - L.base; y <= L.oy + L.base; y++) for (let x = L.ox - L.base; x <= L.ox + L.base; x++) { landOf[y * N + x] = L.id; }
+  G.originOf = landOf.slice();
+
+  // ---- LAND_GENERATION, second half: all lands grow at the same time, one tile each per round.
+  const front = lands.map(() => []), inFront = lands.map(() => new Uint8Array(NN)), allow = new Uint8Array(NN);
+  const addFront = (L, k) => {
+    const x = k % N, y = (k / N) | 0, F = front[L.id], I = inFront[L.id];
+    const a = j => { if (landOf[j] < 0 && !I[j]) { I[j] = 1; F.push(j); } };
+    if (x > 0) a(k - 1); if (x < N - 1) a(k + 1); if (y > 0) a(k - N); if (y < N - 1) a(k + N);
+  };
+  for (const L of lands) { L.got = 0; L.block = [0, 0, 0, 0]; L.done = false; }
+  for (let k = 0; k < NN; k++) if (landOf[k] >= 0) { lands[landOf[k]].got++; addFront(lands[landOf[k]], k); }
+  for (const L of lands) L.gotBase = L.got;
+  const reason = (L, k) => {                                    // 0: free to take; 1: another land; 2: beyond the border; 3: too close to another zone
+    if (landOf[k] >= 0) return 1;
+    const x = k % N, y = (k / N) | 0;
+    if (L.border != null) {
+      const d = Math.max(L.border - x, x - (N - 1 - L.border), L.border - y, y - (N - 1 - L.border));
+      if (d > 0) { if (!allow[k]) allow[k] = rng.f() < Math.pow(1 - L.fuzz / 100, 4 * d) ? 1 : 2; if (allow[k] === 2) return 2; }
+    }
+    if (L.avoid) for (let dy = -AVOID; dy <= AVOID; dy++) for (let dx = -AVOID; dx <= AVOID; dx++) {
+      const X = x + dx, Y = y + dy;
+      if (X < 0 || Y < 0 || X >= N || Y >= N) continue;
+      const o = landOf[Y * N + X];
+      if (o < 0 || o === L.id) continue;
+      const M = lands[o], d = Math.min(L.avoid, M.avoid);
+      if (M.zone !== L.zone && d && Math.max(Math.abs(dx), Math.abs(dy)) <= d) return 3;
+    }
+    return 0;
+  };
+  let round = 0, active = lands.length;
+  while (active > 0) {
+    round++;
+    for (const L of lands) {
+      if (L.done) continue;
+      if (L.got >= L.target) { L.done = true; L.why = 0; L.round = round - 1; active--; continue; }
+      const F = front[L.id];
+      let best = -1, bs = -1, tries = 0;
+      while (tries < 8 && F.length) {
+        const i = Math.floor(rng.f() * F.length), k = F[i], r = landOf[k] === L.id ? 4 : reason(L, k);
+        if (r) { if (r < 4) L.block[r]++; F[i] = F[F.length - 1]; F.pop(); continue; }
+        const x = k % N, y = (k / N) | 0;
+        let nb = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < N && Y < N && landOf[Y * N + X] === L.id) nb++; }
+        const s = nb * L.clump + rng.f() * 20;
+        if (s > bs) { bs = s; best = k; }
+        tries++;
+      }
+      if (best < 0) { L.done = true; L.why = L.block.indexOf(Math.max(L.block[1], L.block[2], L.block[3]), 1); L.round = round - 1; active--; continue; }
+      landOf[best] = L.id; roundOf[best] = round; L.got++;
+      addFront(L, best);
+    }
+  }
+  G.rounds = Math.max(1, ...lands.map(L => L.round));
+  for (let k = 0; k < NN; k++) terr[k] = landOf[k] >= 0 ? lands[landOf[k]].terr : T.GROUND;
+  G.lands = lands; G.players = lands.slice(0, n); G.landOf = landOf; G.roundOf = roundOf;
+  G.snap = { LAND: terr.slice() };
+  G.drawsLand = rng.n;
+  const nearStart = (k, d) => { const x = k % N, y = (k / N) | 0; for (let i = 0; i < n; i++) if (Math.hypot(x - lands[i].ox, y - lands[i].oy) < d) return true; return false; };
+
+  // ---- ELEVATION_GENERATION: hills on the base terrain only, away from the players' origins.
+  const hill = new Uint8Array(NN), okHill = k => terr[k] === T.GROUND && !hill[k] && !nearStart(k, HILL_KEEP);
+  const groundList = []; for (let k = 0; k < NN; k++) if (okHill(k)) groundList.push(k);
+  G.hills = [];
+  for (let c = 0; c < 6 && groundList.length; c++) {
+    let seed = -1;
+    for (let t = 0; t < 30 && seed < 0; t++) { const k = groundList[Math.floor(rng.f() * groundList.length)]; if (okHill(k)) seed = k; }
+    if (seed < 0) continue;
+    const tiles = growClump(seed, 100, okHill, 20);
+    for (const k of tiles) hill[k] = 1;
+    G.hills.push(tiles);
+  }
+  const hd = chebDist(k => !hill[k]);
+  G.height = new Uint8Array(NN);
+  G.top = 0; G.hillTiles = 0;
+  for (let k = 0; k < NN; k++) if (hill[k]) { G.height[k] = Math.min(4, hd[k]); G.top = Math.max(G.top, G.height[k]); G.hillTiles++; }
+
+  // ---- TERRAIN_GENERATION: terrains replace terrains, command by command.
+  const createTerrain = o => {
+    const dist = o.spacing ? chebDist(k => terr[k] !== o.base && terr[k] !== o.type) : null;
+    const ok = k => terr[k] === o.base && (!dist || dist[k] > o.spacing) && (!o.avoid || !nearStart(k, o.avoid));
+    const list = []; for (let k = 0; k < NN; k++) if (ok(k)) list.push(k);
+    const total = o.tiles != null ? o.tiles : Math.round(NN * o.percent / 100), res = { asked: Math.min(total, NN), got: 0, clumps: [], skipped: 0 };
+    if (o.clumps >= 999) { for (const k of list) terr[k] = o.type; res.got = list.length; return res; }   // far more clumps than tiles: every tile that may change does
+    const per = Math.floor(total / o.clumps), seeds = [];
+    for (let c = 0; c < o.clumps; c++) {
+      let best = -1, bd = -1, found = 0;
+      for (let t = 0; t < 30 && found < 4 && list.length; t++) {   // of four valid tiles, the one furthest from the clumps so far
+        const k = list[Math.floor(rng.f() * list.length)];
+        if (!ok(k)) continue;
+        found++;
+        let d = 1e9; for (const s of seeds) d = Math.min(d, Math.hypot(s % N - k % N, ((s / N) | 0) - ((k / N) | 0)));
+        if (d > bd) { bd = d; best = k; }
+      }
+      if (best < 0) { res.skipped++; continue; }
+      seeds.push(best);
+      const tiles = growClump(best, per, ok, o.clump == null ? 20 : o.clump);
+      for (const k of tiles) terr[k] = o.type;
+      res.got += tiles.length; res.clumps.push(tiles);
+    }
+    return res;
+  };
+  G.scatter = createTerrain({ type: T.FOREST, base: T.GROUND, percent: 5, clumps: 7, spacing: 3 });
+  G.snap.FOR = terr.slice();
+  // Three forests for every player: clear the middle of each player land, give each ring a terrain of its own,
+  // grow three clumps on each, and turn what is left of the temporary terrains into ground.
+  G.clear = createTerrain({ type: T.CLEAR, base: T.START, percent: 100, clumps: 999, spacing: 5 });
+  G.snap.CLEAR = terr.slice();
+  createTerrain({ type: T.GROUND, base: T.CLEAR, percent: 100, clumps: 999 });
+  for (let i = 0; i < n - 1; i++) createTerrain({ type: T.RING + i, base: T.START, percent: 100, clumps: 1 });
+  G.snap.RING = terr.slice();
+  G.ringTiles = new Array(n).fill(0); G.ringTerr = new Array(n).fill(-1);
+  for (let k = 0; k < NN; k++) if (terr[k] === T.START || terr[k] >= T.RING) { const o = landOf[k]; if (o >= 0 && o < n) { G.ringTiles[o]++; G.ringTerr[o] = terr[k]; } }
+  G.ringForest = lands.slice(0, n).map(() => ({ clumps: 0, tiles: 0 }));
+  for (let i = 0; i < n; i++) {
+    const r = createTerrain({ type: T.FOREST, base: i < n - 1 ? T.RING + i : T.START, tiles: RING_FOREST, clumps: 3, avoid: FOREST_KEEP });
+    for (const c of r.clumps) { const o = landOf[c[0]]; if (o >= 0 && o < n) { G.ringForest[o].clumps++; G.ringForest[o].tiles += c.length; } }
+  }
+  G.snap.RF = terr.slice();
+  for (let i = 0; i < n - 1; i++) createTerrain({ type: T.GROUND, base: T.RING + i, percent: 100, clumps: 999 });
+  createTerrain({ type: T.GROUND, base: T.START, percent: 100, clumps: 999 });
+  G.snap.CLEAN = terr.slice();
+  G.terr = terr;
+  // This page's own count: the tiles of the scattered forests within 20 tiles of each player's origin.
+  G.scatterNear = lands.slice(0, n).map(L => { let c = 0; for (const cl of G.scatter.clumps) for (const k of cl) if (Math.hypot(k % N - L.ox, ((k / N) | 0) - L.oy) <= NEAR) c++; return c; });
+  G.draws = rng.n;
+  G.ms = performance.now() - t0;
+  return G;
+}
+
+// ---------------------------------------------------------------------------
+// OBJECTS_GENERATION. The objects draw from a stream of their own, so that an object setting never changes the land.
+// "mode" is how the starting resources that must be "at least" a distance away choose their tile.
+// ---------------------------------------------------------------------------
+const OFFS = (() => {                 // offsets around an origin, the nearest first (by rows from the top where the distance is equal)
+  const a = [];
+  for (let dy = -30; dy <= 30; dy++) for (let dx = -30; dx <= 30; dx++) a.push([dx, dy, dx * dx + dy * dy]);
+  a.sort((p, q) => p[2] - q[2] || p[1] - q[1] || p[0] - q[0]);
+  return a;
+})();
+function commands(G, mode) {
+  const res = (id, name, kind, nObj, min, extra) => ({ id, name, kind, n: nObj, min, max: mode === "band" ? min + 3 : -1, tight: true, find: true, forest: 2, sp: true, ...(extra || {}) });
+  const list = [
+    { id: "tc", name: "TOWN_CENTER", kind: "tc", n: 1, min: 0, max: 0 },
+    { id: "vil", name: "VILLAGER", kind: "vil", n: 3, single: true, min: 6, max: 7 },
+    { id: "scout", name: "SCOUT", kind: "scout", n: 1, min: 7, max: 9 },
+    res("berry", "FORAGE", "berry", 6, 10),
+    res("gold7", "GOLD", "gold", 7, 10),
+    res("stone5", "STONE", "stone", 5, 12),
+    res("gold4a", "GOLD", "gold", 4, 18),
+    res("stone4", "STONE", "stone", 4, 16),
+    res("gold4b", "GOLD", "gold", 4, 21),
+    { id: "herd4", name: "HERD", kind: "herd", n: 4, loose: true, min: 7, max: 8, sp: true },
+    { id: "herd2", name: "HERD", kind: "herd", n: 2, groups: 2, loose: true, circ: true, min: G.far, max: G.far + 3, sp: true },
+    res("boar", "BOAR", "boar", 1, 16, { groups: 2, tight: false, forest: 1 }),
+    { id: "deer", name: "DEER", kind: "deer", n: G.deer, loose: true, circ: true, min: G.farDeer, max: G.farDeer + 3, sp: true },
+    { id: "tree2", name: "TREE", kind: "tree", n: 2, single: true, min: 4, max: 5 },
+    { id: "tree3", name: "TREE", kind: "tree", n: 3, single: true, min: 6, max: 8 },
+    { id: "relic", name: "RELIC", kind: "relic", n: 5, single: true, neutral: true, far: 25, temp: 20 },
+    { id: "ngold", name: "GOLD", kind: "gold", n: 3, groups: 2, tight: true, neutral: true, far: 30, temp: 25, sp: true },
+    { id: "nstone", name: "STONE", kind: "stone", n: 2, groups: 2, tight: true, neutral: true, far: 30, temp: 25, sp: true },
+  ];
+  return list;
+}
+function genObjects(G, mode, space, upto) {
+  const t0 = performance.now(), rng = makeRng(hashString(G.seed + "\u0001objects")), n = G.n, terr = G.terr;
+  const occ = new Int16Array(NN).fill(-1), keep = new Uint8Array(NN), blank = new Uint8Array(NN);
+  const pass = k => terr[k] !== T.WATER && terr[k] !== T.FOREST;
+  const fdist = G.fdist || (G.fdist = chebDist(k => terr[k] === T.FOREST));
+  // Where each player's land objects can go: the tiles that the origin reaches without crossing water or forest.
+  const reach = G.reach || (G.reach = G.players.map(p => {
+    const r = new Uint8Array(NN), q = [p.oy * N + p.ox];
+    r[q[0]] = 1;
+    for (let h = 0; h < q.length; h++) {
+      const k = q[h], x = k % N, y = (k / N) | 0;
+      const a = j => { if (!r[j] && pass(j)) { r[j] = 1; q.push(j); } };
+      if (x > 0) a(k - 1); if (x < N - 1) a(k + 1); if (y > 0) a(k - N); if (y < N - 1) a(k + N);
+    }
+    return r;
+  }));
+  const ents = [], cmds = commands(G, mode), log = [];
+  const O = { ents, cmds, log, blank, keep, mode, space, centres: {}, dropped: 0, asked: 0, blankCount: 0 };
+  const put = (c, k, owner, ord) => { occ[k] = ents.length; ents.push({ kind: c.kind, x: k % N, y: (k / N) | 0, owner, ord }); };
+
+  // One group of a command, for one player (p >= 0) or for nobody. Returns the number of objects placed and the centre tile.
+  const place = (c, p, ord, nObj, prev) => {
+    const o = p >= 0 ? G.players[p] : null, closest = c.find && mode !== "band";
+    const memberOk = k => occ[k] < 0 && pass(k) && (!c.forest || fdist[k] > c.forest);
+    const centreOk = k => {
+      if (!memberOk(k) || keep[k]) return false;
+      const x = k % N, y = (k / N) | 0;
+      if (o) {
+        if (!reach[p][k]) return false;
+        const dx = Math.abs(x - o.ox), dy = Math.abs(y - o.oy), d = c.circ ? Math.hypot(dx, dy) : Math.max(dx, dy);
+        if (d < c.min || (c.max >= 0 && d > c.max)) return false;
+        if (c.find && mode === "fixed" && (blank[k] >> p & 1)) return false;
+      } else {
+        for (const q of G.players) if (Math.max(Math.abs(x - q.ox), Math.abs(y - q.oy)) < c.far) return false;
+        for (const j of prev) if (Math.max(Math.abs(x - j % N), Math.abs(y - ((j / N) | 0))) < c.temp) return false;
+      }
+      return true;
+    };
+    let centre = -1;
+    if (closest) {                                              // the nearest valid tile; where two are as near, the first by rows from the top
+      for (const [dx, dy] of OFFS) {
+        const X = o.ox + dx, Y = o.oy + dy;
+        if (X < 0 || Y < 0 || X >= N || Y >= N) continue;
+        if (centreOk(Y * N + X)) { centre = Y * N + X; break; }
+      }
+    } else {
+      const list = [], r = o && c.max >= 0 ? Math.ceil(c.max) : N;
+      const ax = o ? Math.max(0, o.ox - r) : 0, bx = o ? Math.min(N - 1, o.ox + r) : N - 1, ay = o ? Math.max(0, o.oy - r) : 0, by = o ? Math.min(N - 1, o.oy + r) : N - 1;
+      for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) if (centreOk(y * N + x)) list.push(y * N + x);
+      if (list.length) centre = list[Math.floor(rng.f() * list.length)];
+    }
+    if (centre < 0) return { got: 0, centre };
+    const members = [centre], cx = centre % N, cy = (centre / N) | 0;
+    put(c, centre, p, ord);
+    if (c.kind === "tc") for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = (cy + dy) * N + cx + dx; if (occ[j] < 0) occ[j] = occ[centre]; }
+    const near = [];
+    const gather = () => {
+      near.length = 0;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const X = cx + dx, Y = cy + dy;
+        if (X < 0 || Y < 0 || X >= N || Y >= N) continue;
+        const j = Y * N + X;
+        if (!memberOk(j)) continue;
+        if (c.tight && !members.some(m => Math.max(Math.abs(m % N - X), Math.abs(((m / N) | 0) - Y)) === 1)) continue;   // tight: next to a member
+        near.push(j);
+      }
+    };
+    while (members.length < nObj) {
+      gather();
+      if (!near.length) break;
+      const j = near[Math.floor(rng.f() * near.length)];
+      put(c, j, p, ord); members.push(j);
+    }
+    if (c.sp && space > 0) for (const m of members) {
+      const mx = m % N, my = (m / N) | 0;
+      for (let dy = -space; dy <= space; dy++) for (let dx = -space; dx <= space; dx++) { const X = mx + dx, Y = my + dy; if (X >= 0 && Y >= 0 && X < N && Y < N) keep[Y * N + X] = 1; }
+    }
+    return { got: members.length, centre };
+  };
+
+  cmds.forEach((c, ord) => {
+    if (upto != null && ord > upto) return;
+    // Before the first resource, the placeholders: a number of invisible objects on the nearest free tiles outside a square of 9 tiles.
+    if (c.id === "berry" && mode === "fixed") for (let p = 0; p < n; p++) {
+      const o = G.players[p];
+      let left = G.blank;
+      for (const [dx, dy] of OFFS) {
+        if (!left) break;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) continue;
+        const X = o.ox + dx, Y = o.oy + dy;
+        if (X < 0 || Y < 0 || X >= N || Y >= N) continue;
+        const k = Y * N + X;
+        if (occ[k] >= 0 || !pass(k) || !reach[p][k]) continue;
+        blank[k] |= 1 << p; left--; O.blankCount++;
+      }
+    }
+    const row = { c, ord, got: [], asked: c.n * (c.groups || 1) };
+    const groups = c.single ? c.n : (c.groups || 1), per = c.single ? 1 : c.n;
+    if (c.neutral) {
+      const prev = []; let got = 0;
+      for (let g = 0; g < groups; g++) { const r = place(c, -1, ord, per, prev); got += r.got; if (r.centre >= 0) prev.push(r.centre); }
+      row.got.push(got); O.asked += row.asked; O.dropped += row.asked - got;
+    } else for (let p = 0; p < n; p++) {
+      let got = 0;
+      for (let g = 0; g < groups; g++) { const r = place(c, p, ord, per, null); got += r.got; if (g === 0) (O.centres[c.id] = O.centres[c.id] || [])[p] = r.centre; }
+      row.got.push(got); O.asked += row.asked; O.dropped += row.asked - got;
+    }
+    log.push(row);
+  });
+  O.lastOwn = cmds.findIndex(c => c.neutral) - 1;
+  if (upto != null) return O;
+  // This page's own count of what lies near each player at the end.
+  O.near = G.players.map(p => {
+    const c = { forest: 0, gold: 0, stone: 0, food: 0 };
+    for (let k = 0; k < NN; k++) if (terr[k] === T.FOREST && Math.hypot(k % N - p.ox, ((k / N) | 0) - p.oy) <= 25) c.forest++;
+    for (const e of ents) if (Math.hypot(e.x - p.ox, e.y - p.oy) <= 25) { if (e.kind === "gold") c.gold++; else if (e.kind === "stone") c.stone++; else if (e.kind === "berry" || e.kind === "herd" || e.kind === "boar" || e.kind === "deer") c.food++; }
+    return c;
+  });
+  O.ms = performance.now() - t0;
+  return O;
+}
+
+const MEMO = new Map(), OMEMO = new Map();
+function landFor(P) {
+  const key = [P.seed, P.players, P.share].join("\u0001");
+  let G = MEMO.get(key);
+  if (G) { G.fresh = false; return G; }
+  if (MEMO.size > 40) MEMO.clear();
+  G = genLand(P); MEMO.set(key, G);
+  return G;
+}
+function objectsFor(G, mode, space, upto) {
+  const key = [G.seed, G.n, G.share, mode, space, upto == null ? "" : upto].join("\u0001");
+  let O = OMEMO.get(key);
+  if (O) return O;
+  if (OMEMO.size > 120) OMEMO.clear();
+  O = genObjects(G, mode, space, upto); OMEMO.set(key, O);
+  return O;
+}
+// Where the first three resources land, measured over twelve seeds: the offsets of their group centres from the town centre.
+const SMEMO = new Map();
+function measure(P) {
+  const key = [P.seed, P.players, P.share, P.spacing].join("\u0001");
+  if (SMEMO.has(key)) return SMEMO.get(key);
+  if (SMEMO.size > 6) SMEMO.clear();
+  const out = { fixed: [], axes: [], band: [] };
+  for (let i = 1; i <= 12; i++) {
+    const G = landFor({ seed: P.seed + "-" + i, players: P.players, share: P.share });
+    for (const mode of Object.keys(out)) {
+      const O = objectsFor(G, mode, P.spacing, 5);
+      ["berry", "gold7", "stone5"].forEach((id, j) => G.players.forEach((p, pi) => { const k = (O.centres[id] || [])[pi]; if (k >= 0) out[mode].push([k % N - p.ox, ((k / N) | 0) - p.oy, j]); }));
+    }
+  }
+  SMEMO.set(key, out);
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The script, as it is written in the file: the page's own, in the style of the language. [text, theme of a random branch]
+// ---------------------------------------------------------------------------
+const SCRIPT = [
+  ["/* lands.rms, this page's own */"], ["start_random"], [" percent_chance 40 #define MEADOW", "MEADOW"], [" percent_chance 35 #define DRY", "DRY"],
+  [" percent_chance 25 #define SNOWY", "SNOWY"], ["end_random"], ["#include_drs themes.inc"],
+  ["<PLAYER_SETUP>"], [" random_placement"], [" behavior_version 1"],
+  ["<LAND_GENERATION>"], [" base_terrain GROUND"], [" create_player_lands {"], ["  terrain_type START"], ["  land_percent {share}"], ["  circle_radius 33 0"],
+  ["  clumping_factor 15"], ["  other_zone_avoidance_distance 4"], [" }"],
+  [" create_land {"], ["  terrain_type WATER"], ["  land_percent 5"], ["  land_position 50 50"], ["  left_border 40 right_border 40"], ["  top_border 40 bottom_border 40"],
+  ["  border_fuzziness 15"], ["  zone 1"], ["  other_zone_avoidance_distance 4"], [" }"],
+  [" create_land { /* written twice */"], ["  terrain_type ROUGH"], ["  land_percent 3"], ["  min_placement_distance 20"], [" }"],
+  ["<TERRAIN_GENERATION>"], [" create_terrain FOREST {"], ["  base_terrain GROUND"], ["  land_percent 5"], ["  number_of_clumps 7"], ["  spacing_to_other_terrain_types 3"], [" }"],
+  [" /* three forests per player */"], [" create_terrain CLEAR {"], ["  base_terrain START"], ["  land_percent 100"], ["  number_of_clumps 999"], ["  spacing_to_other_terrain_types 5"], [" }"],
+  [" /* CLEAR becomes GROUND again */"], [" /* one such pair per player: */"], [" create_terrain RING_1 {"], ["  base_terrain START"], ["  land_percent 100"], ["  number_of_clumps 1"], [" }"],
+  [" create_terrain FOREST {"], ["  base_terrain RING_1"], ["  number_of_tiles 96"], ["  number_of_clumps 3"], ["  set_avoid_player_start_areas 8"], [" }"],
+  [" /* every RING_n becomes GROUND */"],
+  ["<OBJECTS_GENERATION>"], [" create_object TOWN_CENTER {"], ["  set_place_for_every_player"], ["  max_distance_to_players 0"], [" }"], [" #include_drs start.inc"],
+  [" /* then relics, far gold, stone */"],
+  ["<ELEVATION_GENERATION>"], [" create_elevation 4 {"], ["  base_terrain GROUND"], ["  number_of_tiles 600"], ["  number_of_clumps 6"], ["  enable_balanced_elevation"], [" }"],
+];
+const SPLIT = 34;                       // the first column ends before <TERRAIN_GENERATION>
+// The lines that matter at each step, shown beside the map.
+const EXCERPT = [
+  null, null,
+  ["<LAND_GENERATION>", " base_terrain GROUND", " create_player_lands {", "  circle_radius 33 0", " create_land {", "  land_position 50 50", " create_land { /* written twice */", "  min_placement_distance 20"],
+  [" create_player_lands {", "  land_percent {share}", "  clumping_factor 15", "  other_zone_avoidance_distance 4", " create_land {  /* the lake */", "  land_percent 5", "  left_border 40 right_border 40 ...", "  border_fuzziness 15"],
+  ["<ELEVATION_GENERATION>", " create_elevation 4 {", "  base_terrain GROUND", "  number_of_tiles 600", "  number_of_clumps 6", "  enable_balanced_elevation"],
+  ["<TERRAIN_GENERATION>", " create_terrain FOREST {", "  base_terrain GROUND", "  land_percent 5", "  number_of_clumps 7", "  spacing_to_other_terrain_types 3"],
+  [" create_terrain CLEAR {", "  base_terrain START", "  land_percent 100", "  spacing_to_other_terrain_types 5", " create_terrain RING_1 {", "  base_terrain START", "  number_of_clumps 1"],
+  [" create_terrain FOREST {", "  base_terrain RING_1", "  number_of_tiles 96", "  number_of_clumps 3", " /* every RING_n becomes GROUND */"],
+  [" create_object FORAGE {", "  number_of_objects 6", "  set_tight_grouping", "  set_place_for_every_player", "  min_distance_to_players 10"],
+  null, null,
+];
+const ST = { SCRIPT: 0, ORDER: 1, ORIGINS: 2, GROW: 3, HILLS: 4, FORESTS: 5, RINGS: 6, THREE: 7, OBJECTS: 8, CLOSEST: 9, FINAL: 10 };
+const SECTIONS = [
+  ["PLAYER_SETUP", "how players are placed", 0], ["LAND", "origins, then growth", 1], ["ELEVATION", "hills", 4], ["CLIFF", "", -1],
+  ["TERRAIN", "terrains replace terrains", 2], ["CONNECTION", "", -1], ["OBJECTS", "units and resources", 3],
+];
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Script", "A map type is a short script",
+    "Each map type of Age of Empires II is a plain-text script. Before anything is built, random blocks choose code by percentages and rnd(min,max) draws numbers, all from the one seed of the game. This script is the page's own. Like the game's Arabia, it starts by drawing a theme, which sets the colours of the ground, the forest and the water."],
+  ["Order", "Sections run in a fixed order",
+    "A script has up to seven sections, and its author may write them in any order. The game always runs them the same way: player setup, land, elevation, cliffs, terrain, connections, objects. So the hills written at the end of this file are made before its forests, and objects always come last, on a finished map."],
+  ["Origins", "Every land gets its origin first",
+    "A base terrain fills the map. Then each land gets an origin, a square of 7 × 7 tiles, one land after another in the order of the script. Player lands go on a circle around the centre. The lake has a set position. The two patches of rough ground take random places, at least 20 tiles from every origin before them."],
+  ["Growth", "All lands grow together to their share",
+    "Only when every origin is in place do the lands grow, all at the same time, a tile each per round. A land stops when it has its share of the map, or when it has nowhere to go: at its border, at another land, or 4 tiles from a land of another zone. The players' share is split equally between them."],
+  ["Hills", "Hills keep off the starts",
+    "Elevation comes next, although the script wrote it last. A hill is a clump on one terrain, here the base ground, so the player lands, the lake and the rough ground stay flat. Hills also keep about 9 tiles from every player's origin. In the game they used to lean to the south of the map, and a command reduces that."],
+  ["Forests", "Terrains replace terrains",
+    "The terrain section replaces one terrain with clumps of another, command by command. Seven clumps of forest replace base ground and keep 3 tiles from other terrains. The clumps fall where they fall: count the forest near each start, and the players don't get the same."],
+  ["Rings", "A temporary terrain for each player",
+    "Arabia's script gave every player the same forests with a trick, used here too. The middle of each player land, 5 tiles in from its edge, becomes clear ground. What is left is a ring around each start, and each ring gets a terrain of its own. These terrains exist only so that the next commands can tell the players apart."],
+  ["Three forests", "Exactly three forests each",
+    "Now one command per ring grows three clumps of forest, 96 tiles in all, on that ring's terrain. Every player gets three forests of the same size at the same distance, wherever the scattered forests fell. Then the temporary terrains turn into ground. The language has no loops, so the script repeats the commands for every player."],
+  ["Objects", "Objects by groups, at distances from each player",
+    "Objects come last, in the order of the script, one per tile. A command places a number of objects, alone or in a tight group, for every player: the town centre on the origin, then villagers, a scout, food, gold and stone. Each has a minimum and a maximum distance from the origin, measured as a square unless the command asks for a circle."],
+  ["Closest", "The closest tile, and a hidden bias",
+    "\"At least 10 tiles away\" means the free tile closest to the player beyond a square of 10 tiles. Closeness is measured as a circle, so the closest tiles are the middles of the square's four sides, and in July 2020 the resources of most maps lined up on four axes. The fix places invisible objects first, so the closest free tile lies on a circle."],
+  ["No tile", "An object that finds no tile is left out",
+    "An object that finds no valid tile isn't generated, and the script goes on. So authors place what matters most first. Raise the spacing that every resource keeps around itself: the room around each start runs out, and the objects at the end of the list are the ones that go missing. Relics and far gold and stone come last, for no player in particular."],
+];
+const DEFAULTS = { seed: "marble", step: 1, players: 4, share: 24, grow: 100, mode: "fixed", spacing: 3, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#d5d0c2", card: "#fffdf7", edge: "#1f2328",
+    ok: "#2f8f4e", warn: "#c0392b", accent: "#2b6cb0", on: "#ffffff", soft: "rgba(43,108,176,.14)", zone: [192, 57, 43, 78], paper: [255, 253, 247],
+    gold: "#e6ac1e", stone: "#dedfda", berry: "#c2378a", herd: "#ffffff", boar: "#5b3a22", deer: "#c68f4e", relic: "#7d3fc0", blank: [60, 64, 72, 105],
+    players: ["#2f6fd6", "#d23c3c", "#8e44ad", "#e67e22", "#0f9d9d", "#e64980"],
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", card: "#22252d", edge: "#0d1117",
+    ok: "#62c487", warn: "#f0766c", accent: "#6fa8f0", on: "#0d1117", soft: "rgba(111,168,240,.16)", zone: [240, 118, 108, 92], paper: [70, 74, 84],
+    gold: "#f0bd3e", stone: "#e4e5e0", berry: "#e85fae", herd: "#ffffff", boar: "#6b4426", deer: "#d6a160", relic: "#b07be0", blank: [235, 238, 242, 105],
+    players: ["#5a93f0", "#ee6060", "#b07be0", "#f2994a", "#35c2c2", "#f06fa0"],
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const tone = (c, to, t) => [0, 1, 2].map(i => Math.round(c[i] + (to[i] - c[i]) * t));
+const css = c => "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+const pack = c => ((255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
+const fmt = x => Math.round(x).toLocaleString("en-US");
+const one = x => (Math.round(x * 10) / 10).toString();
+const pct = x => Math.round(x * 100) + "%";
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold, o.mono); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width, dash) {
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, fill, stroke, width) {
+  ctx.save(); ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.stroke(); }
+  ctx.restore();
+}
+function arrow(ctx, x1, y1, x2, y2, colour, width) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 7;
+  seg(ctx, x1, y1, x2 - 3 * Math.cos(a), y2 - 3 * Math.sin(a), colour, width || 2);
+  poly(ctx, [[x2, y2], [x2 - h * Math.cos(a - 0.5), y2 - h * Math.sin(a - 0.5)], [x2 - h * Math.cos(a + 0.5), y2 - h * Math.sin(a + 0.5)]], colour);
+}
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T_(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+function cross(ctx, x, y, r, colour, width) { seg(ctx, x - r, y - r, x + r, y + r, colour, width || 1.5); seg(ctx, x - r, y + r, x + r, y - r, colour, width || 1.5); }
+// A text column for the panel beside (or under) the picture.
+function flow(ctx, pal, x, y, w) {
+  const F = {
+    x, y, w,
+    h(text) { F.y += F.y > y ? 7 : 0; T_(ctx, text.toUpperCase(), x, F.y + 7, { size: 10.5, bold: true, color: pal.muted, max: w }); F.y += 18; },
+    p(text, o) { F.y = para(ctx, text, x, F.y, w, { size: 11.5, color: pal.ink, ...(o || {}) }) + 4; },
+    kv(label, value, colour) {
+      setFont(ctx, 11.5, true);
+      const vw = Math.min(ctx.measureText(String(value)).width, w * 0.62);
+      T_(ctx, label, x, F.y + 7, { size: 11.5, color: pal.muted, max: w - vw - 8 });
+      T_(ctx, String(value), x + w, F.y + 7, { size: 11.5, bold: true, color: colour || pal.ink, align: "right", max: w * 0.62 }); F.y += 16;
+    },
+    gap(n) { F.y += n; },
+  };
+  return F;
+}
+
+// The marks of the objects, in plain shapes. "u" scales them: 1 on the whole map, more in a close view.
+function drawEnt(ctx, pal, C, e, x, y, u) {
+  const k = e.kind, pc = e.owner >= 0 ? pal.players[e.owner] : pal.muted, sq = (r, fill, w) => { ctx.fillStyle = fill; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); frame(ctx, x - r, y - r, 2 * r, 2 * r, pal.edge, w); };
+  if (k === "tc") sq(4.6 * u, pc, 1);
+  else if (k === "vil") disc(ctx, x, y, 1.7 * u, pc, pal.edge, 0.6);
+  else if (k === "scout") poly(ctx, [[x, y - 2.9 * u], [x + 2.6 * u, y + 2.1 * u], [x - 2.6 * u, y + 2.1 * u]], pc, pal.edge, 0.7);
+  else if (k === "berry") disc(ctx, x, y, 1.9 * u, pal.berry, pal.edge, 0.5);
+  else if (k === "gold") sq(1.8 * u, pal.gold, 0.6);
+  else if (k === "stone") sq(1.8 * u, pal.stone, 0.6);
+  else if (k === "herd") disc(ctx, x, y, 1.9 * u, pal.herd, pal.edge, 0.8);
+  else if (k === "boar") disc(ctx, x, y, 2.4 * u, pal.boar, pal.herd, 0.8);
+  else if (k === "deer") disc(ctx, x, y, 1.9 * u, pal.deer, pal.edge, 0.6);
+  else if (k === "tree") disc(ctx, x, y, 1.9 * u, css(C.forest), pal.edge, 0.6);
+  else if (k === "relic") poly(ctx, [[x, y - 3.6 * u], [x + 3.6 * u, y], [x, y + 3.6 * u], [x - 3.6 * u, y]], pal.relic, "#ffffff", 0.9);
+}
+// The colours of a map: the theme's terrains, a tint of each player's colour for the player lands and the rings.
+function themeCols(G, dark) {
+  const key = dark ? "cD" : "cL";
+  if (G[key]) return G[key];
+  const th = G.theme, pal = PALETTES[dark ? "dark" : "light"], d = c => (dark ? tone(rgb(c), [0, 0, 0], 0.24) : rgb(c));
+  const C = { ground: d(th.ground), rough: d(th.rough), forest: d(th.forest), water: d(th.water) };
+  C.clear = tone(C.ground, pal.paper, 0.6);
+  C.start = pal.players.map(p => tone(tone(C.ground, dark ? [0, 0, 0] : [255, 255, 255], 0.3), rgb(p), 0.5));
+  C.ring = pal.players.map(p => tone(C.ground, rgb(p), 0.82));
+  return (G[key] = C);
+}
+function landRGB(G, C, id, strong) {
+  const L = G.lands[id];
+  return L.kind === "player" ? (strong ? C.ring[id] : C.start[id]) : L.kind === "lake" ? C.water : C.rough;
+}
+function tileRGB(G, C, t, k, hts) {
+  let c = t === T.GROUND ? C.ground : t === T.WATER ? C.water : t === T.ROUGH ? C.rough : t === T.FOREST ? C.forest : t === T.CLEAR ? C.clear : (t === T.START ? C.start : C.ring)[Math.max(0, Math.min(G.n - 1, G.landOf[k]))];
+  if (hts && hts[k] && t !== T.FOREST) c = tone(c, [104, 78, 44], 0.1 * hts[k]);
+  return c;
+}
+// A picture of the tiles at 4 pixels a tile, with a thin line where the height changes; kept for each stage and theme.
+function mapImage(G, key, colour, hts) {
+  G.img = G.img || new Map();
+  if (key && G.img.has(key)) return G.img.get(key);
+  if (G.img.size > 10) G.img.clear();
+  const S4 = N * 4, cv = document.createElement("canvas");
+  cv.width = cv.height = S4;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(S4, S4), px = new Uint32Array(img.data.buffer);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const k = y * N + x, c = colour(k), v = pack(c), row = y * 4 * S4 + x * 4;
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) px[row + j * S4 + i] = v;
+    if (hts) {
+      const e = pack(tone(c, [0, 0, 0], 0.34));
+      if (x > 0 && hts[k - 1] !== hts[k]) for (let j = 0; j < 4; j++) px[row + j * S4] = e;
+      if (y > 0 && hts[k - N] !== hts[k]) for (let i = 0; i < 4; i++) px[row + i] = e;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  if (key) G.img.set(key, cv);
+  return cv;
+}
+// A translucent layer over the map: one colour for every tile that passes a test.
+function overlayImage(test) {
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = N;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(N, N), px = new Uint32Array(img.data.buffer);
+  for (let k = 0; k < NN; k++) { const c = test(k); if (c) px[k] = ((c[3] << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0; }
+  ctx.putImageData(img, 0, 0);
+  return cv;
+}
+// Lines of the script in a fixed-width font: section headers in the accent colour, comments muted, the chosen random branch marked.
+function scriptLines(ctx, pal, G, P, lines, x, y, w, lh, size) {
+  setFont(ctx, size, false, true);
+  const cw = ctx.measureText("M").width;
+  for (const [raw, theme] of lines) {
+    const text = raw.replace("{share}", String(P.share)), cy = y + lh / 2, at = text.indexOf("/*");
+    if (theme) {
+      const on = theme === G.themeKey;
+      if (on) { ctx.fillStyle = pal.soft; ctx.fillRect(x - 3, y, w + 3, lh); }
+      T_(ctx, text, x, cy, { size, mono: true, bold: on, color: on ? pal.ink : pal.muted });
+      if (on) T_(ctx, "←", x + w - 4, cy, { size: size + 1, bold: true, color: pal.accent, align: "right" });
+    } else if (text.startsWith("<")) T_(ctx, text, x, cy, { size, mono: true, bold: true, color: pal.accent, max: w });
+    else if (at < 0) T_(ctx, text, x, cy, { size, mono: true, color: pal.ink, max: w });
+    else { T_(ctx, text.slice(0, at), x, cy, { size, mono: true, color: pal.ink }); T_(ctx, text.slice(at), x + at * cw, cy, { size, mono: true, color: pal.muted, max: w - at * cw }); }
+    y += lh;
+  }
+  return y;
+}
+const WHY = ["its share", "another land", "its border", "zone distance"];
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), dark = themeName() === "dark", narrow = !!o.narrow, s = P.step;
+  const G = landFor(P), n = G.n, C = themeCols(G, dark), O = s >= ST.OBJECTS || s === ST.ORDER ? objectsFor(G, P.mode, P.spacing) : null;
+  const W = narrow ? clamp(Math.round(o.width || 358), 300, 520) : 700;
+  const MX = 8, MY = 8, MS = narrow ? W - 16 : 434, PX = narrow ? 10 : 456, PW = narrow ? W - 20 : 236, t = MS / N;
+  const X = x => MX + x * t, Y = y => MY + y * t, U = narrow ? 0.85 : 1, th = dark ? "D" : "L";
+  const info = {};
+  const round = Math.round(G.rounds * clamp(P.grow, 0, 100) / 100);
+
+  const image = (name, hts) => mapImage(G, name + (hts ? "H" : "") + th, k => tileRGB(G, C, G.snap[name][k], k, hts ? G.height : null), hts ? G.height : null);
+  const put = (ctx, im, x, y, sz) => { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, x, y, sz, sz); frame(ctx, x + 0.5, y + 0.5, sz - 1, sz - 1, pal.muted, 1); };
+  const mapAt = (ctx, im) => put(ctx, im, MX, MY, MS);
+  const overlay = (ctx, test) => { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(overlayImage(test), MX, MY, MS, MS); ctx.restore(); };
+  const entsAt = (ctx, upto) => { for (const e of O.ents) if (e.ord <= upto && e.kind !== "tc") drawEnt(ctx, pal, C, e, X(e.x + 0.5), Y(e.y + 0.5), U); };
+  // Where the players are: a numbered disc before the objects exist, the town centre after.
+  const starts = (ctx, tc) => {
+    for (const p of G.players) {
+      const x = X(p.ox + 0.5), y = Y(p.oy + 0.5);
+      if (tc) drawEnt(ctx, pal, C, { kind: "tc", owner: p.id }, x, y, U * 1.15); else disc(ctx, x, y, 6.5 * U, pal.players[p.id], pal.edge, 1);
+      T_(ctx, String(p.id + 1), x, y + 0.5, { size: 8.5 * U, bold: true, color: "#ffffff", align: "center" });
+    }
+  };
+  const ring = (ctx, x, y, r, colour, dash, width) => disc(ctx, X(x + 0.5), Y(y + 0.5), r * t, null, colour, width || 1, dash);
+  const square = (ctx, x, y, r, colour, dash, width) => frame(ctx, X(x - r), Y(y - r), (2 * r + 1) * t, (2 * r + 1) * t, colour, width || 1, dash);
+  const clipMap = (ctx, f) => { ctx.save(); ctx.beginPath(); ctx.rect(MX, MY, MS, MS); ctx.clip(); f(); ctx.restore(); };
+  // A close view of part of the map: tiles as squares of z pixels around a centre, with a callback for what goes on top.
+  const zoom = (ctx, x0, y0, w, h, cx, cy, z, colour, top) => {
+    z = Math.max(z, w / 96);
+    cx = clamp(cx, w / 2 / z, N - w / 2 / z); cy = clamp(cy, h / 2 / z, N - h / 2 / z);
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+    ctx.fillStyle = pal.card; ctx.fillRect(x0, y0, w, h);
+    const TX = x => x0 + w / 2 + (x - cx) * z, TY = y => y0 + h / 2 + (y - cy) * z;
+    const ax = Math.max(0, Math.floor(cx - w / 2 / z)), bx = Math.min(N - 1, Math.ceil(cx + w / 2 / z)), ay = Math.max(0, Math.floor(cy - h / 2 / z)), by = Math.min(N - 1, Math.ceil(cy + h / 2 / z));
+    for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) { ctx.fillStyle = css(colour(y * N + x)); ctx.fillRect(Math.floor(TX(x)), Math.floor(TY(y)), Math.ceil(z), Math.ceil(z)); }
+    if (top) top(TX, TY);
+    ctx.restore();
+    frame(ctx, x0 + 0.5, y0 + 0.5, w - 1, h - 1, pal.line, 1);
+  };
+  const excerpt = F => { F.h("In the script"); F.y = scriptLines(F.ctx, pal, G, P, EXCERPT[s].map(l => [l]), F.x, F.y, F.w, 11.5, 9.5) + 5; };
+  const swatch = (ctx, x, y, c) => { ctx.fillStyle = typeof c === "string" ? c : css(c); ctx.fillRect(x, y, 9, 9); frame(ctx, x + 0.5, y + 0.5, 8, 8, pal.muted, 0.6); };
+  const p1 = G.players[0];
+
+  // ------------------------------------------------------------------ step 1: the script
+  const scriptStage = ctx => {
+    const size = 9.5;
+    if (!narrow) {
+      const lh = (450 - 14) / Math.max(SPLIT, SCRIPT.length - SPLIT);
+      ctx.fillStyle = pal.card; ctx.fillRect(MX, MY, MS, MS); frame(ctx, MX + 0.5, MY + 0.5, MS - 1, MS - 1, pal.line, 1);
+      seg(ctx, MX + MS / 2, MY + 6, MX + MS / 2, MY + MS - 6, pal.line, 1);
+      scriptLines(ctx, pal, G, P, SCRIPT.slice(0, SPLIT), MX + 8, MY + 3, MS / 2 - 14, lh, size);
+      scriptLines(ctx, pal, G, P, SCRIPT.slice(SPLIT), MX + MS / 2 + 8, MY + 3, MS / 2 - 14, lh, size);
+      return 450;
+    }
+    const lh = 11.5, h = SCRIPT.length * lh + 10;
+    ctx.fillStyle = pal.card; ctx.fillRect(MX, MY, MS, h); frame(ctx, MX + 0.5, MY + 0.5, MS - 1, h - 1, pal.line, 1);
+    scriptLines(ctx, pal, G, P, SCRIPT, MX + 10, MY + 5, MS - 20, lh, size);
+    return MY + h;
+  };
+  const scriptPanel = F => {
+    F.h("The settings of the game");
+    F.kv("Map", "100 × 100 tiles");
+    F.kv("Players", String(n));
+    F.kv("Seed", "“" + P.seed + "”");
+    F.h("Random code, when the script is read");
+    F.kv("Theme: drew " + G.roll + " of 0 to 99", G.themeKey);
+    Object.keys(THEMES).forEach(key => {
+      const th_ = THEMES[key], on = key === G.themeKey, d = c => (dark ? tone(rgb(c), [0, 0, 0], 0.24) : rgb(c));
+      if (on) { F.ctx.fillStyle = pal.soft; F.ctx.fillRect(F.x - 3, F.y - 1, F.w + 6, 15); }
+      [th_.ground, th_.rough, th_.forest, th_.water].forEach((c, i) => swatch(F.ctx, F.x + i * 12, F.y + 2, d(c)));
+      T_(F.ctx, th_.title + ", " + th_.chance + " in 100", F.x + 54, F.y + 7, { size: 11, bold: on, color: on ? pal.ink : pal.muted });
+      F.y += 15;
+    });
+    F.gap(4);
+    F.kv("Far herd, rnd(14,24)", G.far + " tiles");
+    F.kv("Deer, rnd(14,24)", G.farDeer + " tiles");
+    F.kv("Deer in the group, rnd(3,4)", String(G.deer));
+    F.kv("Placeholders, rnd(220,320)", String(G.blank));
+    F.p("The four numbers belong to start.inc, the page's short version of the file of starting objects that the game's standard maps share. Each is drawn once and holds for every player.", { color: pal.muted, size: 11 });
+    if (P.inside) {
+      F.h("Inside: random numbers used");
+      F.kv("Reading the script", String(G.drawsRead));
+      F.kv("Lands, hills and terrains", fmt(G.draws - G.drawsRead));
+      F.p("The objects draw from a second stream, a choice of this page.", { color: pal.muted, size: 11 });
+    }
+  };
+
+  // ------------------------------------------------------------------ step 2: the order of the sections
+  const thumb = (ctx, i, x, y, sz) => {
+    if (i === 0) { put(ctx, mapImage(G, "BASE" + th, () => C.ground), x, y, sz); disc(ctx, x + sz / 2, y + sz / 2, CIRCLE * sz / N, null, pal.muted, 1, [3, 3]); }
+    else if (i === 1) put(ctx, image("LAND", false), x, y, sz);
+    else if (i === 2) put(ctx, image("LAND", true), x, y, sz);
+    else if (i === 4) put(ctx, image("CLEAN", true), x, y, sz);
+    else if (i === 6) { put(ctx, image("CLEAN", true), x, y, sz); const z = sz / N; for (const e of O.ents) if (e.kind === "tc" || e.kind === "gold" || e.kind === "stone" || e.kind === "relic") drawEnt(ctx, pal, C, e, x + (e.x + 0.5) * z, y + (e.y + 0.5) * z, e.kind === "tc" ? 0.7 : 0.5); }
+    else {
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, sz, sz); ctx.clip();
+      for (let d = -sz; d < sz; d += 7) seg(ctx, x + d, y + sz, x + d + sz, y, pal.line, 1);
+      ctx.restore(); frame(ctx, x + 0.5, y + 0.5, sz - 1, sz - 1, pal.line, 1, [3, 3]);
+    }
+  };
+  const runCount = [0, n + 3, 1, 0, 3 * n + 2, 0, O ? O.cmds.length : 0];
+  const orderStage = ctx => {
+    if (!narrow) {
+      const slot = 98, bw = 92, ax = i => 8 + i * slot, wy = 30, ry = 132, bh = 30;
+      T_(ctx, "AS WRITTEN IN THE FILE", 8, 16, { size: 10.5, bold: true, color: pal.muted });
+      T_(ctx, "AS THE GAME RUNS THEM, ALWAYS", 8, ry - 13, { size: 10.5, bold: true, color: pal.muted });
+      const written = SECTIONS.map((sec, i) => [sec, i]).filter(a => a[0][2] >= 0).sort((a, b) => a[0][2] - b[0][2]);
+      written.forEach(([sec, i], j) => arrow(ctx, ax(j + 1) + bw / 2, wy + bh, ax(i) + bw / 2, ry - 1, i === 2 ? pal.warn : pal.accent, i === 2 ? 2 : 1.5));
+      written.forEach(([sec], j) => { ctx.fillStyle = pal.card; ctx.fillRect(ax(j + 1), wy, bw, bh); frame(ctx, ax(j + 1) + 0.5, wy + 0.5, bw - 1, bh - 1, pal.muted, 1); T_(ctx, sec[0], ax(j + 1) + bw / 2, wy + bh / 2 + 0.5, { size: 10, bold: true, mono: true, color: pal.ink, align: "center", max: bw - 6 }); });
+      SECTIONS.forEach((sec, i) => {
+        const used = sec[2] >= 0, x = ax(i);
+        ctx.fillStyle = used ? pal.accent : pal.card; ctx.fillRect(x, ry, bw, bh);
+        frame(ctx, x + 0.5, ry + 0.5, bw - 1, bh - 1, used ? pal.accent : pal.muted, 1, used ? null : [3, 3]);
+        T_(ctx, (i + 1) + " " + sec[0], x + bw / 2, ry + bh / 2 + 0.5, { size: 10, bold: true, mono: true, color: used ? pal.on : pal.muted, align: "center", max: bw - 6 });
+        thumb(ctx, i, x, ry + bh + 8, bw);
+        const ty = ry + bh + 8 + bw + 5;
+        const end = para(ctx, used ? sec[1] : "not in this script", x, ty, bw, { size: 10.5, color: used ? pal.ink : pal.muted, lh: 13 });
+        if (P.inside && used) T_(ctx, plural(runCount[i], "command"), x, Math.max(end, ty + 26) + 8, { size: 10.5, bold: true, color: pal.accent, max: bw });
+      });
+      const by = ry + bh + 8 + bw + 5 + (P.inside ? 46 : 32);
+      para(ctx, "Names are short for LAND_GENERATION and so on. The red arrow is the section written last and run third: hills exist before any forest. A section the script leaves out does nothing; this one has no cliffs and no connections, the paths that some maps cut between lands.", 8, by, 684, { size: 11.5, color: pal.ink, lh: 15.5 });
+      return 450;
+    }
+    let y = 8;
+    T_(ctx, "AS THE GAME RUNS THEM, ALWAYS", 10, y + 7, { size: 10.5, bold: true, color: pal.muted }); y += 20;
+    SECTIONS.forEach((sec, i) => {
+      const used = sec[2] >= 0;
+      ctx.fillStyle = used ? pal.accent : pal.card; ctx.fillRect(10, y, 132, 24);
+      frame(ctx, 10.5, y + 0.5, 131, 23, used ? pal.accent : pal.muted, 1, used ? null : [3, 3]);
+      T_(ctx, (i + 1) + " " + sec[0], 76, y + 12.5, { size: 10, bold: true, mono: true, color: used ? pal.on : pal.muted, align: "center", max: 124 });
+      T_(ctx, used ? sec[1] : "not in this script", 10, y + 36, { size: 11, color: used ? pal.ink : pal.muted, max: W - 96 });
+      T_(ctx, used ? "written " + ["first", "second", "third", "fourth", "last"][sec[2]] + (P.inside ? ", " + plural(runCount[i], "command") : "") : "", 10, y + 51, { size: 11, bold: i === 2, color: i === 2 ? pal.warn : pal.muted, max: W - 96 });
+      thumb(ctx, i, W - 74, y, 62);
+      y += 70;
+    });
+    return para(ctx, "Hills are written last in this file and run third. A section the script leaves out does nothing.", 10, y, W - 20, { size: 11.5, color: pal.ink }) + 4;
+  };
+
+  // ------------------------------------------------------------------ step 3: the origins
+  const labels = ctx => G.lands.forEach((L, i) => {
+    const x = X(L.ox + 0.5), y = Y(L.oy + 0.5);
+    if (L.kind === "player") { disc(ctx, x, y, 6.5 * U, pal.players[L.id], pal.edge, 1); T_(ctx, String(i + 1), x, y + 0.5, { size: 8.5 * U, bold: true, color: "#ffffff", align: "center" }); }
+    else pill(ctx, String(i + 1), x, y, pal.card, pal.ink, "center", 9.5 * U);
+  });
+  const originsStage = ctx => {
+    mapAt(ctx, mapImage(G, "ORI" + th, k => (G.originOf[k] >= 0 ? landRGB(G, C, G.originOf[k], true) : C.ground)));
+    for (const L of G.lands) square(ctx, L.ox, L.oy, L.base, pal.edge, null, 1);
+    if (P.inside) clipMap(ctx, () => {
+      overlay(ctx, k => (Math.abs(k % N - CEN) > 22 && Math.abs(((k / N) | 0) - CEN) > 22 ? [0, 0, 0, dark ? 90 : 46] : 0));
+      ring(ctx, CEN - 0.5, CEN - 0.5, CIRCLE, pal.ink, [5, 4], 1.2);
+      G.lands.forEach((L, i) => { if (i < G.lands.length - 1) ring(ctx, L.ox, L.oy, 20, pal.warn, [2, 3], 1); });
+      for (const L of G.lands) for (const [x, y] of L.tries) cross(ctx, X(x + 0.5), Y(y + 0.5), 3.2, pal.warn, 1.5);
+    });
+    labels(ctx);
+    return MY + MS;
+  };
+  const originsPanel = F => {
+    excerpt(F);
+    F.h("Origins, in the order of the script");
+    F.kv("Each origin", "7 × 7 tiles, the default");
+    F.kv("1 to " + n + ", the players", "on a circle, 33 tiles out");
+    F.kv((n + 1) + ", the lake", "at 50 50, the centre");
+    G.lands.slice(n + 1).forEach(L => F.kv((L.id + 1) + ", rough ground", L.fallback ? "no place found" : L.tries.length ? plural(L.tries.length, "failed try", "failed tries") : "first try", L.fallback ? pal.warn : null));
+    if (G.lands.some(L => L.fallback)) F.p("After 40 tries without a valid place, a land takes the centre of the map, on top of what is there. The limit of 40 is the page's.", { color: pal.warn, size: 11 });
+    else F.p("A random origin never falls in a corner of the map. One that finds no valid place goes to the centre, on top of what is there.", { color: pal.muted, size: 11 });
+    if (P.inside) { F.h("Inside"); F.p("The players' circle, the corners where no random origin falls (darker), the 20 tiles around each origin where the rough ground can't start, and a cross for every failed try."); }
+  };
+
+  // ------------------------------------------------------------------ step 4: growth
+  const shownLand = k => (G.originOf[k] >= 0 ? G.originOf[k] : G.landOf[k] >= 0 && G.roundOf[k] <= round ? G.landOf[k] : -1);
+  const growStage = ctx => {
+    mapAt(ctx, mapImage(G, "GROW" + round + th, k => { const l = shownLand(k); return l >= 0 ? landRGB(G, C, l, false) : C.ground; }));
+    if (P.inside) clipMap(ctx, () => {
+      const d = chebDist(k => { const l = shownLand(k); return l >= 0 && G.lands[l].avoid > 0; });
+      overlay(ctx, k => (shownLand(k) < 0 && d[k] <= AVOID ? pal.zone : 0));
+      frame(ctx, X(40), Y(40), 20 * t, 20 * t, pal.ink, 1.3, [5, 4]);
+    });
+    labels(ctx);
+    return MY + MS;
+  };
+  const growPanel = F => {
+    const ctx = F.ctx, got = G.lands.map(() => 0);
+    for (let k = 0; k < NN; k++) { const l = shownLand(k); if (l >= 0) got[l]++; }
+    if (narrow || n <= 4 || !P.inside) excerpt(F);
+    F.h("Round " + fmt(round) + " of " + fmt(G.rounds) + ": what stopped each");
+    for (const L of G.lands) {
+      const done = L.round <= round, y = F.y;
+      swatch(ctx, F.x, y + 2, landRGB(G, C, L.id, false));
+      T_(ctx, L.name, F.x + 14, y + 7, { size: 11, color: pal.ink, max: 58 });
+      T_(ctx, fmt(got[L.id]) + " of " + fmt(L.target), F.x + 134, y + 7, { size: 11, bold: true, color: pal.ink, align: "right" });
+      T_(ctx, done ? WHY[L.why] : "growing", F.x + F.w, y + 7, { size: 11, color: done ? (L.why ? pal.warn : pal.ok) : pal.muted, align: "right", max: 92 });
+      ctx.fillStyle = pal.line; ctx.fillRect(F.x, y + 14, F.w, 2);
+      ctx.fillStyle = L.kind === "player" ? pal.players[L.id] : pal.muted; ctx.fillRect(F.x, y + 14, F.w * Math.min(1, got[L.id] / L.target), 2);
+      F.y += 19;
+    }
+    F.gap(2);
+    if (narrow || n <= 4) F.p("How a land picks its next tile isn't published. Here it is the best of a few tiles on its edge, and a higher clumping factor prefers tiles with more neighbours.", { color: pal.muted, size: 11 });
+    if (P.inside) { F.h("Inside"); F.p("Red: free tiles within 4 tiles of a land that keeps its distance. Dashed: the lake's borders, 40% in from every side."); }
+  };
+
+  // ------------------------------------------------------------------ step 5: hills
+  const hillsStage = ctx => {
+    mapAt(ctx, image("LAND", true));
+    if (P.inside) clipMap(ctx, () => { for (const p of G.players) ring(ctx, p.ox, p.oy, HILL_KEEP, pal.warn, [3, 3], 1.4); });
+    starts(ctx, false);
+    return MY + MS;
+  };
+  const hillsPanel = F => {
+    const by = [0, 0, 0, 0, 0];
+    for (let k = 0; k < NN; k++) by[G.height[k]]++;
+    excerpt(F);
+    F.h("Hills");
+    F.kv("Clumps placed", G.hills.length + " of 6");
+    F.kv("Base tiles", fmt(G.hillTiles) + " of 600");
+    F.kv("Highest level", G.top + " of 4");
+    F.kv("Tiles at levels 1, 2, 3, 4", by.slice(1).join(", "));
+    F.p("The lines are where the height changes. A hill's height is the page's own rule: one level for each tile in from its edge, so a small hill stays low, as the guide says of the game.", { color: pal.muted, size: 11 });
+    F.p("Hills only replace the terrain they name. Arabia once made its player lands of water for a like reason, it seems: cliffs don't go on water.", { color: pal.muted, size: 11 });
+    if (P.inside) { F.h("Inside"); F.p("The 9 tiles around each origin that hills keep away from. With the lands at this size, the land's own terrain already keeps them further out."); }
+  };
+
+  // ------------------------------------------------------------------ step 6: scattered forests
+  const bars = (F, values, unit) => {
+    const ctx = F.ctx, max = Math.max(1, ...values);
+    G.players.forEach((p, i) => {
+      disc(ctx, F.x + 5, F.y + 7, 4.5, pal.players[i], pal.edge, 0.8);
+      T_(ctx, "Player " + (i + 1), F.x + 14, F.y + 7, { size: 11, color: pal.ink });
+      ctx.fillStyle = pal.line; ctx.fillRect(F.x + 68, F.y + 3, F.w - 68 - 34, 8);
+      ctx.fillStyle = css(C.forest); ctx.fillRect(F.x + 68, F.y + 3, (F.w - 68 - 34) * values[i] / max, 8);
+      T_(ctx, String(values[i]), F.x + F.w, F.y + 7, { size: 11, bold: true, color: pal.ink, align: "right" });
+      F.y += 15;
+    });
+    F.gap(3);
+  };
+  const forestsStage = ctx => {
+    mapAt(ctx, image("FOR", true));
+    clipMap(ctx, () => { for (const p of G.players) ring(ctx, p.ox, p.oy, NEAR, P.inside ? pal.ink : pal.muted, [4, 4], P.inside ? 1.4 : 1); });
+    if (P.inside) clipMap(ctx, () => { const d = chebDist(k => G.snap.LAND[k] !== T.GROUND); overlay(ctx, k => (G.snap.LAND[k] === T.GROUND && d[k] <= 3 ? pal.zone : 0)); });
+    starts(ctx, false);
+    return MY + MS;
+  };
+  const forestsPanel = F => {
+    excerpt(F);
+    F.h("Scattered forests");
+    F.kv("Clumps placed", G.scatter.clumps.length + " of 7");
+    F.kv("Tiles (5% of the map is 500)", fmt(G.scatter.got));
+    F.h("Forest within 20 tiles of each start");
+    bars(F, G.scatterNear);
+    F.p("The count is the page's own, inside the dashed circles. Nothing in the command knows where the players are.", { color: pal.muted, size: 11 });
+    if (P.inside) { F.h("Inside"); F.p("Red: base ground within 3 tiles of another terrain, where these clumps can't go."); }
+  };
+
+  // ------------------------------------------------------------------ step 7: the rings
+  const landZoom = (ctx, x, y, w, h, z, name, top) => zoom(ctx, x, y, w, h, p1.ox + 0.5, p1.oy + 0.5, z, k => tileRGB(G, C, G.snap[name][k], k, G.height), top);
+  const ringsStage = ctx => {
+    mapAt(ctx, image("RING", true));
+    starts(ctx, false);
+    if (P.inside) G.players.forEach((p, i) => { if (G.ringTerr[i] >= 0) pill(ctx, G.ringTerr[i] === T.START ? "START" : "RING_" + (G.ringTerr[i] - T.RING + 1), clamp(X(p.ox + 0.5), MX + 26, MX + MS - 26), clamp(Y(p.oy + 0.5) - 15 * U, MY + 9, MY + MS - 9), pal.card, pal.ink, "center", 9.5); });
+    return MY + MS;
+  };
+  const ringsPanel = F => {
+    const ctx = F.ctx, w = Math.floor((F.w - 12) / 3), z = w / 38;
+    excerpt(F);
+    F.h("Player 1's land, in three moments");
+    ["LAND", "CLEAR", "RING"].forEach((name, i) => {
+      landZoom(ctx, F.x + i * (w + 6), F.y, w, w, z, name, (TX, TY) => disc(ctx, TX(p1.ox + 0.5), TY(p1.oy + 0.5), 3, pal.players[0], pal.edge, 0.8));
+      T_(ctx, ["grown", "middle cleared", "ring renamed"][i], F.x + i * (w + 6) + w / 2, F.y + w + 9, { size: 10.5, color: pal.ink, align: "center", max: w + 4 });
+    });
+    F.y += w + 22;
+    F.kv("Tiles in each ring", G.ringTiles.join(", "));
+    F.p("The clearing command names START as its base and keeps 5 tiles from every other terrain, so it takes the middle and leaves the rim. One clump at 100% then floods one whole ring. The last ring keeps START.", { color: pal.muted, size: 11 });
+    if (P.inside) { F.h("Inside"); F.p("The terrain of each ring. Which ring gets which is random; that every ring gets its own is what matters."); }
+  };
+
+  // ------------------------------------------------------------------ step 8: three forests each
+  const threeStage = ctx => {
+    mapAt(ctx, image(P.inside ? "RF" : "CLEAN", true));
+    starts(ctx, false);
+    return MY + MS;
+  };
+  const threePanel = F => {
+    const ctx = F.ctx;
+    excerpt(F);
+    F.h("Player 1's ring, before the clean-up");
+    const zh = !narrow && n > 4 && P.inside ? 62 : 96;
+    landZoom(ctx, F.x, F.y, F.w, zh, 2.9, "RF", (TX, TY) => disc(ctx, TX(p1.ox + 0.5), TY(p1.oy + 0.5), 4, pal.players[0], pal.edge, 0.8));
+    F.y += zh + 7;
+    F.h("Forests for each player");
+    const cols = [0.6, 0.76, 1].map(f => F.x + F.w * f);
+    ["on the ring", "tiles", "scattered"].forEach((hname, i) => T_(ctx, hname, cols[i], F.y + 6, { size: 10.5, color: pal.muted, align: "right" }));
+    F.y += 15;
+    G.players.forEach((p, i) => {
+      disc(ctx, F.x + 5, F.y + 7, 4.5, pal.players[i], pal.edge, 0.8);
+      T_(ctx, "Player " + (i + 1), F.x + 14, F.y + 7, { size: 11, color: pal.ink });
+      const r = G.ringForest[i];
+      T_(ctx, String(r.clumps), cols[0], F.y + 7, { size: 11, bold: true, color: r.clumps === 3 ? pal.ok : pal.warn, align: "right" });
+      T_(ctx, String(r.tiles), cols[1], F.y + 7, { size: 11, bold: true, color: r.tiles === RING_FOREST ? pal.ok : pal.warn, align: "right" });
+      T_(ctx, String(G.scatterNear[i]), cols[2], F.y + 7, { size: 11, color: pal.muted, align: "right" });
+      F.y += 15;
+    });
+    F.gap(3);
+    if (G.ringForest.some(r => r.clumps !== 3 || r.tiles !== RING_FOREST) && (narrow || n <= 4 || !P.inside)) F.p("A ring too small or too thin can't hold its forests: the trick depends on the size of the land.", { color: pal.warn, size: 11 });
+    else if (n <= 4) F.p("Equal by construction. The scattered forests of step 6 still differ.", { color: pal.muted, size: 11 });
+    if (P.inside) { F.h("Inside"); F.p("The map before the clean-up, with the rings still in their temporary terrains."); }
+  };
+
+  // ------------------------------------------------------------------ steps 9 to 11: objects
+  const blankOverlay = ctx => overlay(ctx, k => (O.blank[k] ? pal.blank : 0));
+  const baseZoom = (ctx, x, y, w, h, z, upto, rings) => zoom(ctx, x, y, w, h, p1.ox + 0.5, p1.oy + 0.5, z, k => tileRGB(G, C, G.terr[k], k, G.height), (TX, TY) => {
+    if (P.inside && O.mode === "fixed") { ctx.fillStyle = "rgba(" + pal.blank.slice(0, 3).join(",") + ",.6)"; for (let k = 0; k < NN; k++) if (O.blank[k] & 1) ctx.fillRect(TX(k % N + 0.5) - 0.9, TY(((k / N) | 0) + 0.5) - 0.9, 1.8, 1.8); }
+    if (rings) for (const r of rings) frame(ctx, TX(p1.ox - r), TY(p1.oy - r), (2 * r + 1) * z, (2 * r + 1) * z, pal.ink, 1, [3, 3]);
+    if (rings && P.inside) disc(ctx, TX(p1.ox + 0.5), TY(p1.oy + 0.5), G.far * z, null, pal.accent, 1.2, [2, 3]);
+    for (const e of O.ents) if (e.ord <= upto) drawEnt(ctx, pal, C, e, TX(e.x + 0.5), TY(e.y + 0.5), e.kind === "tc" ? 1 : 1.15);
+    T_(ctx, "1", TX(p1.ox + 0.5), TY(p1.oy + 0.5) + 0.5, { size: 8.5, bold: true, color: "#ffffff", align: "center" });
+  });
+  const objectsStage = ctx => {
+    mapAt(ctx, image("CLEAN", true));
+    clipMap(ctx, () => {
+      if (P.inside && s !== ST.FINAL && O.mode === "fixed") blankOverlay(ctx);
+      if (P.inside && s === ST.FINAL) overlay(ctx, k => (O.keep[k] ? pal.zone : 0));
+      if (s === ST.OBJECTS) for (const p of G.players) square(ctx, p.ox, p.oy, 10, pal.ink, [3, 3], 1);
+      entsAt(ctx, s === ST.FINAL ? 99 : O.lastOwn);
+    });
+    starts(ctx, true);
+    return MY + MS;
+  };
+  const objectsPanel = F => {
+    const ctx = F.ctx, own = O.ents.filter(e => e.owner === 0 && e.ord <= O.lastOwn).length;
+    excerpt(F);
+    F.h("Player 1's start, close up");
+    baseZoom(ctx, F.x, F.y, F.w, 172, 4.1, O.lastOwn, [10, 18]);
+    F.y += 179;
+    F.kv("Commands for every player", String(O.lastOwn + 1));
+    F.kv("Objects placed for player 1", String(own));
+    F.kv("Far herd and deer, for all", G.far + " and " + G.farDeer + " tiles");
+    if (!P.inside) F.p("Dashed: the squares 10 and 18 tiles out. A minimum distance is a square unless the command asks for a circle.", { color: pal.muted, size: 11 });
+    else { F.h("Inside"); F.p("Dots: the invisible placeholders. Dotted circle: the far herd's distance, measured as a circle."); }
+  };
+  const closestPanel = F => {
+    const ctx = F.ctx, M = measure(P), w = Math.floor((F.w - 12) / 3), z = w / 38, keys = ["band", "axes", "fixed"], names = ["band", "closest", "placeholders"];
+    F.h("Now: " + MODES[P.mode].toLowerCase());
+    baseZoom(ctx, F.x, F.y, F.w, 120, 3.3, 5, [10]);
+    F.y += 127;
+    F.h("Berries, gold and stone over 12 seeds");
+    keys.forEach((key, i) => {
+      const x0 = F.x + i * (w + 6), y0 = F.y, cx = x0 + w / 2, cy = y0 + w / 2, on = key === P.mode;
+      ctx.fillStyle = pal.card; ctx.fillRect(x0, y0, w, w);
+      frame(ctx, cx - 10.5 * z, cy - 10.5 * z, 21 * z, 21 * z, pal.muted, 1, [2, 2]);
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, w); ctx.clip();
+      for (const [dx, dy, j] of M[key]) { ctx.fillStyle = [pal.berry, pal.gold, pal.stone][j]; ctx.fillRect(cx + dx * z - 1.6, cy + dy * z - 1.6, 3.2, 3.2); if (j === 2) frame(ctx, cx + dx * z - 1.6, cy + dy * z - 1.6, 3.2, 3.2, pal.edge, 0.4); }
+      ctx.restore();
+      ctx.fillStyle = pal.ink; ctx.fillRect(cx - 2, cy - 2, 4, 4);
+      frame(ctx, x0 + 0.5, y0 + 0.5, w - 1, w - 1, on ? pal.accent : pal.line, on ? 2 : 1);
+      T_(ctx, names[i], cx, y0 + w + 9, { size: 10.5, bold: on, color: on ? pal.accent : pal.ink, align: "center", max: w + 4 });
+    });
+    F.y += w + 20;
+    F.p({ band: "Before July 2020: a random tile in a square band. Fair on average, but a corner of the square is far from the town.",
+      axes: "July 2020: the closest tile outside the square. Every resource heads for the middle of a side.",
+      fixed: "The fix: " + G.blank + " invisible objects fill the closest tiles first, so the closest free tile lies on a rough circle." }[P.mode], { size: 11 });
+    if (!narrow && F.y < 400) F.p("Each dot is where a group landed, seen from its town centre (the square in the middle), in " + plural(12 * n, "start") + ".", { color: pal.muted, size: 11 });
+    if (P.inside) { F.h("Inside"); F.p(P.mode === "fixed" ? "Dots on the map: the placeholders around every start." : "No placeholders in this mode."); }
+  };
+  const finalPanel = F => {
+    const ctx = F.ctx, x0 = F.x + 104, cw = Math.min(20, (F.w - 104) / n);
+    F.h("Placed, in the order of the script");
+    G.players.forEach((p, i) => disc(ctx, x0 + i * cw + cw / 2, F.y + 5, 4.5, pal.players[i], pal.edge, 0.8));
+    F.y += 13;
+    const rh = P.inside || n > 4 ? 11.2 : 12.4;
+    for (const r of O.log) {
+      const c = r.c, y = F.y + rh / 2;
+      drawEnt(ctx, pal, C, { kind: c.kind, owner: c.neutral ? -1 : 0 }, F.x + 5, y, c.kind === "tc" ? 0.8 : 1.1);
+      T_(ctx, c.name + (c.groups ? " " + c.groups + " × " + c.n : r.asked > 1 ? " × " + r.asked : ""), F.x + 14, y + 0.5, { size: 10, mono: true, color: pal.ink, max: 88 });
+      if (c.neutral) T_(ctx, r.got[0] + " of " + r.asked + ", for nobody", x0 + 2, y + 0.5, { size: 10.5, bold: r.got[0] < r.asked, color: r.got[0] < r.asked ? pal.warn : pal.muted, max: F.w - 106 });
+      else r.got.forEach((g, i) => {
+        const cx = x0 + i * cw + cw / 2;
+        if (g === r.asked) disc(ctx, cx, y, 2.6, pal.ok);
+        else if (g === 0) cross(ctx, cx, y, 3.2, pal.warn, 1.8);
+        else T_(ctx, String(g), cx, y + 0.5, { size: 10, bold: true, color: pal.warn, align: "center" });
+      });
+      F.y += rh;
+    }
+    F.gap(5);
+    F.kv("Left out", O.dropped + " of " + O.asked + " objects", O.dropped ? pal.warn : pal.ok);
+    if (O.dropped) F.p("A cross: no valid tile, so nothing was placed. A number: the group began but ran out of room.", { color: pal.muted, size: 11 });
+    else F.p("Everything found a tile. Raise the spacing to see what gives way first.", { color: pal.muted, size: 11 });
+    if (P.inside) { F.h("Inside"); F.p("Red: the tiles within " + P.spacing + " of a resource, where no later group may start."); }
+    else if (n <= 4) {
+      F.h("Within 25 tiles of each start");
+      const cols = [0.46, 0.64, 0.82, 1].map(f => F.x + F.w * f), heads = ["forest", "gold", "stone", "food"];
+      heads.forEach((hname, i) => T_(ctx, hname, cols[i], F.y + 6, { size: 10.5, color: pal.muted, align: "right" }));
+      F.y += 14;
+      G.players.forEach((p, i) => {
+        disc(ctx, F.x + 5, F.y + 6, 4.5, pal.players[i], pal.edge, 0.8);
+        T_(ctx, "Player " + (i + 1), F.x + 14, F.y + 6, { size: 10.5, color: pal.ink });
+        heads.forEach((hname, j) => T_(ctx, String(O.near[i][hname]), cols[j], F.y + 6, { size: 10.5, bold: true, color: pal.ink, align: "right" }));
+        F.y += 13;
+      });
+    }
+  };
+
+  const stages = [scriptStage, orderStage, originsStage, growStage, hillsStage, forestsStage, ringsStage, threeStage, objectsStage, objectsStage, objectsStage];
+  const panels = [scriptPanel, null, originsPanel, growPanel, hillsPanel, forestsPanel, ringsPanel, threePanel, objectsPanel, closestPanel, finalPanel];
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const bottom = stages[s](ctx);
+    const F = flow(ctx, pal, PX, narrow ? bottom + 12 : 10, PW);
+    F.ctx = ctx;
+    if (panels[s]) panels[s](F);
+    info.panelBottom = F.y;
+    return narrow ? (panels[s] ? F.y + 8 : bottom + 8) : 450;
+  };
+  canvas.width = W; canvas.height = narrow ? 1600 : 450;
+  let height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 260, 1600)); height = run(canvas.getContext("2d")); }
+  return { G, O, info, round, ms: performance.now() - t1 };
+}
+// Gallery: a finished map with its town centres and mines, scaled to the thumbnail.
+function drawMini(canvas, P) {
+  const pal = palette(), dark = themeName() === "dark", G = landFor(P), C = themeCols(G, dark), O = objectsFor(G, P.mode, P.spacing);
+  canvas.width = 160; canvas.height = 160;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 160, 160);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(mapImage(G, "CLEANH" + (dark ? "D" : "L"), k => tileRGB(G, C, G.terr[k], k, G.height), G.height), 4, 4, 152, 152);
+  const z = 152 / N;
+  for (const e of O.ents) if (e.kind === "tc" || e.kind === "gold" || e.kind === "stone" || e.kind === "relic") drawEnt(ctx, pal, C, e, 4 + (e.x + 0.5) * z, 4 + (e.y + 0.5) * z, e.kind === "tc" ? 0.8 : 0.55);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the map in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, G = D.G, O = D.O, dark = themeName() === "dark", C = themeCols(G, dark);
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Sq = (c, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = typeof c === "string" ? c : css(c); ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.muted, 1); }, text));
+  const Mk = (kind, text, u) => lg.append(legendItem((ctx, pal) => drawEnt(ctx, pal, C, { kind, owner: 0 }, 9, 9, u || 2), text));
+  const zoneRGB = pal => "rgba(" + pal.zone[0] + "," + pal.zone[1] + "," + pal.zone[2] + ",.45)";
+  if (s === ST.SCRIPT) { Sq(palette().accent, "Section header"); Sq(palette().soft, "Chosen random branch"); Sq(C.ground, "Ground of the theme"); Sq(C.forest, "Forest"); Sq(C.water, "Water"); Sq(C.rough, "Rough ground"); }
+  else {
+    Sq(C.ground, "Base terrain, ground");
+    if (s === ST.ORIGINS) Sq(C.ring[0], "Origin of a player land");
+    if (s >= ST.GROW && s <= ST.RINGS || s === ST.ORDER) Sq(C.start[0], "Player land (START)");
+    if (s === ST.RINGS || (s === ST.THREE && state.inside)) { Sq(C.ring[0], "Ring with its own terrain"); }
+    if (s === ST.RINGS) Sq(C.clear, "Cleared middle");
+    Sq(C.water, "Lake"); Sq(C.rough, "Rough ground");
+    if (s >= ST.HILLS || s === ST.ORDER) Sq(tone(C.ground, [104, 78, 44], 0.3), "Hill, darker when higher");
+    if (s >= ST.FORESTS || s === ST.ORDER) Sq(C.forest, "Forest");
+    if (s < ST.OBJECTS && s !== ST.ORDER) lg.append(legendItem((ctx, pal) => { disc(ctx, 9, 9, 6.5, pal.players[0], pal.edge, 1); T_(ctx, "1", 9, 9.5, { size: 8, bold: true, color: "#fff", align: "center" }); }, s === ST.ORIGINS || s === ST.GROW ? "Land, by its place in the script" : "Player's origin"));
+    if (s >= ST.OBJECTS || s === ST.ORDER) { Mk("tc", "Town centre", 1.2); Mk("gold", "Gold"); Mk("stone", "Stone"); }
+    if (s >= ST.OBJECTS) { Mk("vil", "Villager"); Mk("scout", "Scout"); Mk("berry", "Berry bush"); Mk("herd", "Herd animal"); Mk("boar", "Boar"); Mk("deer", "Deer"); Mk("tree", "Single tree"); }
+    if (s === ST.FINAL) Mk("relic", "Relic", 1.6);
+    if (state.inside && (s === ST.GROW || s === ST.FORESTS || s === ST.FINAL)) Sq(zoneRGB(palette()), "Keep-out tiles");
+    if (state.inside && s === ST.ORIGINS) lg.append(legendItem((ctx, pal) => cross(ctx, 9, 9, 4, pal.warn, 2), "Failed try"));
+    if (state.inside && (s === ST.OBJECTS || s === ST.CLOSEST) && state.mode === "fixed") lg.append(legendItem((ctx, pal) => { ctx.fillStyle = "rgba(" + pal.blank.slice(0, 3).join(",") + ",.7)"; for (const [x, y] of [[5, 6], [9, 11], [13, 7], [8, 4]]) ctx.fillRect(x, y, 2, 2); }, "Placeholder"));
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This map"));
+  p("Seed “" + state.seed + "”, " + G.n + " players, 100 × 100 tiles, theme " + G.theme.title + " (drew " + G.roll + " of 100). The player lands share " + G.share + "% of the map: " + fmt(G.players[0].target) + " tiles each.");
+  p("The lake has " + fmt(G.lands[G.n].got) + " of 500 tiles, " + plural(G.hills.length, "hill") + ", " + plural(G.scatter.clumps.length, "scattered forest") + ", and "
+    + G.ringForest.reduce((a, r) => a + r.clumps, 0) + " forests on the rings." + (O ? " Objects: " + (O.asked - O.dropped) + " of " + O.asked + " placed." : ""));
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(["How many random numbers reading the script used, and how many the lands, hills and terrains used after it.",
+    "The number of commands that each section runs for this number of players.",
+    "The players' circle, the corners where no random origin falls, the 20 tiles around each origin where the rough ground can't start, and every failed try.",
+    "The free tiles within 4 tiles of a land that keeps its distance from other zones, and the lake's borders.",
+    "The 9 tiles around each player's origin that hills keep away from.",
+    "The base ground within 3 tiles of another terrain, where the scattered forests can't go.",
+    "The name of the temporary terrain on each ring.",
+    "The map before the clean-up, with the rings still in their temporary terrains.",
+    "The placeholders around every start, and the circle of the far herd in the close view.",
+    "The placeholders around every start, where the mode uses them.",
+    "The tiles around every resource where no later group may start."][s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce maps)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.players = Math.round(numq("players", 2, 6));
+  state.share = Math.round(numq("share", 8, 60) / 2) * 2;
+  state.grow = Math.round(numq("grow", 0, 100));
+  state.mode = MODES[q.get("mode")] ? q.get("mode") : DEFAULTS.mode;
+  state.spacing = Math.round(numq("spacing", 0, 10));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, players: state.players, share: state.share, grow: state.grow, mode: state.mode, spacing: state.spacing, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Random blocks and rnd(min,max) choose from one seed; here they pick a theme.",
+  "Written in any order, run in one: setup, land, elevation, cliffs, terrain, connections, objects.",
+  "A 7 × 7 square for each land, in script order: players on a circle, the rest at set or random places.",
+  "One tile per land per round, until its share, its border, another land or a zone's distance stops it.",
+  "Clumps on the base ground only, about 9 tiles clear of every player's origin.",
+  "Seven clumps replace base ground wherever they fall, so the players' shares differ.",
+  "Each start's middle is cleared, and the ring that remains gets a terrain of its own.",
+  "One command per ring grows three clumps, 96 tiles: the same for everyone.",
+  "For every player, in script order, each between a minimum and a maximum distance.",
+  "A square minimum with a circular “closest” put resources on four axes.",
+  "Nothing is retried: raise the spacing, and the last objects in the script go missing.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["players", "inside"], ["players", "inside"], ["grow", "share"], ["share", "inside"], ["seed", "inside"], ["players", "inside"], ["inside", "players"], ["inside", "players"], ["mode", "inside"], ["spacing", "players"]];
+const CREDIT = ["Zetnus's scripting guide", "for Age of Empires II"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const key = [state.seed, state.players, state.share, state.mode, state.spacing, themeName()].join("/");
+  if (key === galleryKey) return;             // the gallery shows finished maps: steps and the inside don't change it
+  galleryKey = key;
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const D = draw(view, state, { narrow: state.narrow, width: view.parentElement.clientWidth }), { G, O, ms } = D;
+  renderSide(D);
+  const s = state.step, [, title, text] = STEPS[s], map = "A square map of 100 by 100 tiles with " + G.n + " players";
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const placed = O ? (O.asked - O.dropped) + " of " + O.asked + " objects placed" : "";
+  const what = [
+    "The text of a random map script in the page's own words, in two columns, with the random branch that was chosen marked: the theme " + G.theme.title + ", and the numbers drawn by rnd",
+    "Five sections in the order they are written in the file, with arrows to the seven sections in the order the game runs them, and a small map after each section that the script uses",
+    map + ": the base terrain and the square origin of every land, numbered in the order of the script, " + G.n + " player origins on a circle, a lake at the centre and two patches of rough ground",
+    map + ": the lands at round " + D.round + " of " + G.rounds + " of their growth, and a table of each land's tiles, its share and what stopped it",
+    map + " and its lands, with " + plural(G.hills.length, "hill") + " on the base ground, shaded by height",
+    map + ", lands and hills, with " + plural(G.scatter.clumps.length, "scattered forest") + ", and a chart of the forest within 20 tiles of each start",
+    map + ": the middle of each player land cleared and a ring of temporary terrain around each start, with player 1's land in three moments",
+    map + ": three forests on the ring around each start, " + (state.inside ? "with the rings still in their temporary terrains" : "the temporary terrains turned into ground") + ", and a table of forests for each player",
+    map + " with a town centre, villagers, a scout, berries, gold, stone and animals around each start, and a close view of player 1's start with the squares 10 and 18 tiles out",
+    map + " with the starting resources placed by the rule “" + MODES[state.mode].toLowerCase() + "”, and three plots of where berries, gold and stone land around the town centre over 12 seeds, one for each rule",
+    "The finished map of 100 by 100 tiles with " + G.n + " players, " + placed + ", and a table of every command in the order of the script with what was placed for each player",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("players").value = state.players; $("playersOut").textContent = String(state.players);
+  $("share").value = state.share; $("shareOut").textContent = state.share + "%";
+  $("grow").value = state.grow; $("growOut").textContent = "round " + D.round;
+  $("mode").value = state.mode;
+  $("spacing").value = state.spacing; $("spacingOut").textContent = plural(state.spacing, "tile");
+  $("inside").checked = state.inside;
+  $("budget").textContent = G.n + " players · " + G.theme.title + " · player lands " + G.share + "% · " + fmt(G.draws) + " random numbers for the land" + (O ? " · " + placed : "");
+  $("summary").textContent = (G.fresh ? "land generated in " + Math.round(G.ms) + " ms · " : "") + "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount, panelBottom: D.info.panelBottom };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["players", "share", "grow", "spacing"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("mode").addEventListener("change", e => { state.mode = e.target.value; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  let lastWidth = 0;
+  window.addEventListener("resize", () => { const w = view.parentElement.clientWidth; if (isNarrow() !== state.narrow || (state.narrow && w !== lastWidth)) { lastWidth = w; update(); } });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

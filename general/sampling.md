@@ -56,6 +56,14 @@ Factorio places its ore patches region by region with spot noise: candidate poin
 
 </div>
 
+How a position is measured matters as much as how it is drawn. Age of Empires II puts a starting resource on the free tile closest to the player beyond a minimum distance, but measures closeness in a circle and the minimum distance in a square, so for a time resources lined up on the four sides of the town centre; the fix scattered hidden placeholders on a random ring ([Harris, Part 2](https://twharris.dev/2021/05/02/aoe2-random-map-scripting-part-2-arabia/), [Zetnus](https://docs.google.com/document/d/1jnhZXoeL9mkRUJxcGlKnO98fIwFKStP_OBozpr0CHXo/edit)):
+
+<div class="demo" data-demo="aoe2-lands" data-step="10" data-steps="9-11" markdown>
+
+[Interactive demo: objects at distances from each player, as in Age of Empires II, steps 9 to 11](../demos/aoe2-lands.html#step=10&steps=9-11)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
