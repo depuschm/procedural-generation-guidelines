@@ -116,6 +116,7 @@ Text grammars expand symbols into words. In Tracery, a grammar maps each symbol 
 | [Elite](../examples/elite/README.md) | Writes each system's description by expanding text tokens inside tokens, with the random generator reseeded from the system's seeds so that a system always gets the same text (Analysis; all versions except the BBC Micro cassette and the Electron) | [Moxon, Extended system descriptions](https://elite.bbcelite.com/deep_dives/extended_system_descriptions.html) |
 | [Rogue](../examples/rogue/README.md) | Names each kind of scroll anew in every game with a title of 2 to 4 words made of random syllables (Developer, source code of 5.4.4) | [Rogue 5.4.4, init.c](https://github.com/Davidslv/rogue/blob/master/init.c) |
 | [OpenTTD](../examples/openttd/README.md) | Builds each town's name from a 32-bit number, taking each part from its table with a different range of the number's bits, and filters rude results | [townname.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/townname.cpp) |
+| [Obsidian](../examples/obsidian/README.md) | Grows every room of a Doom level with a shape grammar of more than 800 rules, each a small before-and-after pattern on a grid of 128 units, applied in passes that start rooms, grow them, sprout new ones and decorate them | [Obsidian v21, grower.lua](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/grower.lua) |
 
 ## Tutorials and further reading
 

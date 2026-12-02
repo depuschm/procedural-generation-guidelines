@@ -30,6 +30,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | FDG | Foundations of Digital Games: the yearly academic games conference that hosts the PCG Workshop | [Reading list](general/reading-list.md) |
 | FLAIRS | The yearly conference of the Florida Artificial Intelligence Research Society | [Puzzles](specific/puzzles/README.md) |
 | FMA | Fused multiply-add: a processor instruction that computes a × b + c with one rounding, which can change floating-point results between platforms | [Randomness and seeds](general/randomness.md) |
+| FNV-1a | Fowler–Noll–Vo, version 1a: a simple, fast hash of a string, used for example to turn a text seed into a number | [Obsidian](examples/obsidian/README.md) |
 | GAN | Generative adversarial network: two neural networks trained against each other, one making samples and one telling them apart from real ones | [Machine learning](general/machine-learning.md) |
 | GDC | Game Developers Conference: the yearly conference whose talks are archived in the GDC Vault | [Reading list](general/reading-list.md) |
 | GDL | Game Description Language: a logic language for writing the rules of games, used in general game playing | [Game rules and whole games](specific/game-design/README.md) |
@@ -72,6 +73,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | RPG | Role-playing game: a game in which the player develops a character or party, often through levels, skills and equipment | [Examples](examples/README.md) |
 | RTS | Real-time strategy: strategy games in which players act at the same time instead of taking turns | [Mindustry](examples/mindustry/README.md) |
 | SGDL | Strategy Game Description Language: a language for writing the rules of strategy games so that they can be generated | [Game rules and whole games](specific/game-design/README.md) |
+| SVG | Scalable Vector Graphics: a text format for vector images that web browsers draw | [Obsidian](examples/obsidian/README.md) |
 | SWG | Star Wars Galaxies: Sony Online Entertainment's online role-playing game of 2003, designed by Raph Koster after Ultima Online | [Ultima Online](examples/ultima-online/README.md) |
 | SIGGRAPH | The yearly ACM conference on computer graphics and interactive techniques | [Noise](general/noise.md) |
 | SIMD | Single instruction, multiple data: processor instructions that apply one operation to several values at once | [Noise](general/noise.md) |
@@ -88,5 +90,6 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | VGDL | Video Game Description Language: a language for writing simple 2D arcade games, used by GVGAI | [Game rules and whole games](specific/game-design/README.md) |
 | VGLC | Video Game Level Corpus: a public collection of levels from classic games, written as text for machine learning | [Machine learning](general/machine-learning.md) |
 | VMS | The operating system of DEC's VAX computers, on which Moria was first written | [Angband](examples/angband/README.md) |
+| WAD | The file format of Doom and the games built on its engine, which holds levels, textures and sounds | [Obsidian](examples/obsidian/README.md) |
 | WFC | Wave Function Collapse: a constraint-solving algorithm that fills a grid so that every neighbourhood matches an example | [Taxonomy](general/taxonomy.md) |
 | WG21 | The ISO working group that standardises C++ | [Randomness and seeds](general/randomness.md) |

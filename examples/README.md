@@ -90,3 +90,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 ### Immersive sims
 
 - [Shadows of Doubt](shadows-of-doubt/README.md) (immersive sim, first-person detective stealth game): a city of blocks and buildings with every interior furnished, citizens with homes, jobs, routines and memories, and murders simulated among them, whose clues are what the simulation leaves.
+
+### Tools and other media
+
+- [Obsidian](obsidian/README.md) (level generator for Doom and Heretic): the open-source continuation of the OBLIGE Level Maker, which grows every room with a shape grammar, cuts the finished rooms into quests with keys and switches, and sets monsters, health and ammo from a simulation of the fights.

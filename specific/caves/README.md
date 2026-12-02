@@ -109,6 +109,7 @@ Deep Rock Galactic builds its caves from hand-made room templates instead: each 
 | [Veloren](../../examples/veloren/README.md) | Builds caves as a network of curved tunnels on five levels, between nodes at hashed positions in large cells, and chooses a cave biome for each part by humidity, temperature, depth and minerals | [Veloren 0.18.0, layer/cave.rs](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/world/src/layer/cave.rs) |
 | [Screeps](../../examples/screeps/README.md) | Checks every new room with a flood fill over its open cells, builds it again when they aren't all connected, and switches to another terrain type after 100 failures | [Screeps backend, map.js](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cli/map.js) |
 | [Luanti](../../examples/luanti/README.md) | Carves tunnels where the ridges of two 3D noises meet, fades in large caverns with depth, and adds random-walk caves that reach into neighbouring chunks | [Luanti 5.18.1, cavegen.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/cavegen.cpp) |
+| [Obsidian](../../examples/obsidian/README.md) | Shapes cave rooms in Doom levels with a cellular automaton | [Obsidian v21, automata.lua](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/automata.lua) |
 
 ## Tutorials and further reading
 

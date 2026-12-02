@@ -39,7 +39,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1188 sources.
+1211 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -107,6 +107,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Murray, Building Worlds in No Man's Sky Using Math(s) (GDC 2017, YouTube)](https://www.youtube.com/watch?v=C9RyEiEzMiU) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/showcase](general/showcase.md) | 2026-12-01 |
 | 8 | [Murray, Building Worlds Using Math(s) (GDC Vault)](https://gdcvault.com/play/1024514/Building-Worlds-Using) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 8 | [NetHack DevTeam, NetHack source code at release 5.0.0 (GitHub)](https://github.com/NetHack/NetHack/tree/NetHack-5.0.0_Released) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 8 | [Obsidian team, Obsidian source code at build 2025.12.26 (GitHub, GTD-Carthage/Obsidian-Content)](https://github.com/GTD-Carthage/Obsidian-Content/tree/Obsidian-v21-20251226) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 8 | [OpenTTD Team, OpenTTD source code at release 15.3 (GitHub)](https://github.com/OpenTTD/OpenTTD/tree/15.3) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 8 | [Parish and Müller, Procedural Modeling of Cities (SIGGRAPH 2001)](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf) | [general/grammars](general/grammars.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 8 | [part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/) | [examples/ultima-online](examples/ultima-online/README.md), [general/simulation](general/simulation.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -164,6 +165,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Amit Patel, Mapgen4: elevation](https://simblob.blogspot.com/2018/08/mapgen4-elevation.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 7 | [Amit Patel, Polygon map generation FAQ](https://simblob.blogspot.com/2012/02/polygon-map-generation-faq.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Anders Hoff (inconvergent), On Generative Algorithms](https://inconvergent.net/generative/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 7 | [Andrew Apted, OBLIGE History](https://oblige.sourceforge.net/doc_history.html) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 7 | [Andrew Apted, OBLIGE Level Maker home page and news](https://oblige.sourceforge.net/) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 7 | [Angband 4.2.6, lib/gamedata/dungeon_profile.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/dungeon_profile.txt) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 7 | [Angband 4.2.6, lib/gamedata/room_template.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/room_template.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 7 | [Angband 4.2.6, lib/gamedata/vault.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/vault.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -356,6 +359,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Nielsen, Barros, Togelius and Nelson, Towards Generating Arcade Game Rules with VGDL (2015)](https://www.kmjn.org/publications/GeneratingVGDL_CIG15.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Noita Wiki, Modding: Making a custom environment](https://noita.wiki.gg/wiki/Modding:_Making_a_custom_environment) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 7 | [NumPy, Parallel random number generation](https://numpy.org/doc/stable/reference/random/parallel.html) | [general/agents](general/agents.md), [general/randomness](general/randomness.md) | 2026-11-28 |
+| 7 | [Obsidian v21 build 2025.12.26, scripts/fight.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/fight.lua) | [examples/obsidian](examples/obsidian/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 7 | [Obsidian v21 build 2025.12.26, scripts/grower.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/grower.lua) | [examples/obsidian](examples/obsidian/README.md), [general/grammars](general/grammars.md) | 2026-12-02 |
+| 7 | [Obsidian v21 build 2025.12.26, scripts/level.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/level.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 7 | [Obsidian v21 build 2025.12.26, scripts/monster.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/monster.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 7 | [Obsidian v21 build 2025.12.26, scripts/quest.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/quest.lua) | [examples/obsidian](examples/obsidian/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 7 | [Obsidian wiki, Shape Grammars (GitHub)](https://github.com/obsidian-level-maker/Obsidian/wiki/Shape-Grammars) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 7 | [OpenTTD 15.3, src/genworld.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/genworld.cpp) | [examples/openttd](examples/openttd/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 7 | [OpenTTD 15.3, src/industry_cmd.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/industry_cmd.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 7 | [OpenTTD 15.3, src/landscape.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/landscape.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
@@ -398,7 +407,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Rogue Legacy 2 patch notes](https://www.cellardoorgames.com/roguelegacy2-patch) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 7 | [Rogue Legacy source code](https://github.com/flibitijibibo/RogueLegacy1) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 7 | [Rogue Legacy source code, LevelBuilder2.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/LevelBuilder2.cs) | [examples/delver](examples/delver/README.md), [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
-| 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [examples/screeps](examples/screeps/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [examples/obsidian](examples/obsidian/README.md), [examples/screeps](examples/screeps/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [Ross, Generating the Universe in Elite: Dangerous (80 Level, 2018)](https://80.lv/articles/generating-the-universe-in-elite-dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Rune Skovbo Johansen, Locomotion System and thesis Automated Semi-Procedural Animation for Character Locomotion (2009)](https://runevision.com/tech/locomotion/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Schuller, How did Rogue Generate its Random Dungeons? (How to Make an RPG)](https://howtomakeanrpg.com/r/a/rogue-dungeon-generation.html) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -560,6 +569,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Boris the Brave, How does Cave/Glade Generator Work](https://www.boristhebrave.com/2023/11/19/how-does-cave-glade-generator-work/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Boris the Brave, How does Planet Work](https://www.boristhebrave.com/2022/12/18/how-does-planet-work/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Boris the Brave, Infinite Modifying in Blocks](https://www.boristhebrave.com/2021/11/08/infinite-modifying-in-blocks/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 6 | [Boris the Brave, Level Generation in SLIGE (2020)](https://www.boristhebrave.com/2020/06/24/level-generation-in-slige/) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 6 | [Boris the Brave, Lock and Key Dungeons](https://www.boristhebrave.com/2021/02/27/lock-and-key-dungeons/) | [examples/unexplored](examples/unexplored/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 6 | [Boris the Brave, Marching Cubes 3d Tutorial (2018)](https://www.boristhebrave.com/2018/04/15/marching-cubes-3d-tutorial/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 6 | [Boris the Brave, Minimal Neighborhoods for Evaluating Jittered Voronoi Grids (2026)](https://www.boristhebrave.com/2026/09/26/minimal-neighborhoods-for-evaluating-jittered-voronoi-grids/) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -676,6 +686,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [DevilutionX (diasurgical), port of Diablo and Hellfire](https://github.com/diasurgical/devilutionX) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [Dirk Jagdmann, The Farbrausch Way to make Demos (TNG Big Tech Day, 2008)](https://llg.cubic.org/docs/farbrauschDemos/) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 6 | [Dodge Roll, comment on Boris the Brave, Dungeon Generation in Enter The Gungeon (2019)](https://www.boristhebrave.com/2019/07/28/dungeon-generation-in-enter-the-gungeon/#comment-27) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
+| 6 | [Doom Wiki, OBLIGE](https://doomwiki.org/wiki/OBLIGE) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 6 | [DrPetter, Basic sound theory and synthesis (2010)](https://www.drpetter.se/article_sound.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Dwarf Fortress Wiki, Advanced world generation: Seed notes](https://dwarffortresswiki.org/index.php/Advanced_world_generation#Seed_notes) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [Dwarf Fortress Wiki, Advanced world generation: Seed values](https://dwarffortresswiki.org/index.php/Advanced_world_generation#Seed_values) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
@@ -986,6 +997,18 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Noita Wiki, Parallel Worlds](https://noita.wiki.gg/wiki/Parallel_Worlds) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 6 | [Noita Wiki, Wand Generation](https://noita.wiki.gg/wiki/Wand_Generation) | [examples/noita](examples/noita/README.md), [specific/items](specific/items/README.md) | 2026-11-28 |
 | 6 | [NumPy, NEP 19, Random number generator policy](https://numpy.org/neps/nep-0019-rng-policy.html) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 6 | [OBLIGE 0.94 planner as kept in Obsidian v20, scripts/094/planner.lua (GitHub)](https://github.com/obsidian-level-maker/Obsidian/blob/Obsidian-v20-20250522/scripts/094/planner.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 6 | [Obsidian v21 build 2025.12.26, games/doom/monsters.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/games/doom/monsters.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 6 | [Obsidian v21 build 2025.12.26, modules/ui_arch.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/modules/ui_arch.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 6 | [Obsidian v21 build 2025.12.26, modules/ui_mons.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/modules/ui_mons.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 6 | [Obsidian v21 build 2025.12.26, scripts/area.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/area.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 6 | [Obsidian v21 build 2025.12.26, scripts/automata.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/automata.lua) | [examples/obsidian](examples/obsidian/README.md), [specific/caves](specific/caves/README.md) | 2026-12-02 |
+| 6 | [Obsidian v21 build 2025.12.26, scripts/defs.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/defs.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 6 | [Obsidian v21 build 2025.12.26, scripts/item.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/item.lua) | [examples/obsidian](examples/obsidian/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 6 | [Obsidian v21 build 2025.12.26, scripts/prefab.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/prefab.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 6 | [Obsidian v21 build 2025.12.26, scripts/room.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/room.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 6 | [Obsidian v21 build 2025.12.26, scripts/shapes.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/shapes.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 6 | [Obsidian wiki, Prefabs (GitHub)](https://github.com/obsidian-level-maker/Obsidian/wiki/Prefabs) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 6 | [Official Dead Cells Wiki, Biomes](https://deadcells.wiki.gg/wiki/Biomes) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 6 | [Official Dead Cells Wiki, Objects](https://deadcells.wiki.gg/wiki/Objects) | [examples/dead-cells](examples/dead-cells/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 6 | [Official Deep Rock Galactic Wiki, Difficulty Scaling](https://deeprockgalactic.wiki.gg/wiki/Difficulty_Scaling) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
@@ -1234,7 +1257,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1548 sources.
+1581 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1257,6 +1280,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [alter_ukko, noita-world-maker (GitLab, 2021)](https://gitlab.com/alter_ukko/noita-world-maker) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Amit Patel, Mapgen4: threads](https://simblob.blogspot.com/2018/09/mapgen4-threads.html) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [amitp/mapgen2 (GitHub)](https://github.com/amitp/mapgen2) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
+| 5 | [Andrew Apted, OBLIGE FAQ](https://oblige.sourceforge.net/doc_faq.html) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Andrew Apted, OBLIGE Glossary](https://oblige.sourceforge.net/doc_glossary.html) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Andrew Apted, OBLIGE Usage](https://oblige.sourceforge.net/doc_usage.html) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Andrew Doull, Unangband Dungeon Generation - Part One (History & Manifesto) (Ascii Dreams, 2007)](https://roguelikedeveloper.blogspot.com/2007/11/unangband-dungeon-generation-part-one.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband 3.0.9, src/generate.c (GitHub)](https://github.com/angband/angband/blob/v3.0.9/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband 3.3.0, src/generate.c (GitHub)](https://github.com/angband/angband/blob/v3.3.0/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -1339,6 +1365,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Brotato Wiki, Trees (last edited November 2024)](https://brotato.wiki.spellsandguns.com/Trees) | [examples/brotato](examples/brotato/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Upgrades (last edited January 2025)](https://brotato.wiki.spellsandguns.com/Upgrades) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Bryant Francis, Vampire Survivors development sounds like an open source-fueled fever dream (Game Developer, 14 August 2024)](https://www.gamedeveloper.com/design/vampire-survivors-development-sounds-like-an-open-source-fueled-fever-dream) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [Caligari87, fan-maintained OBLIGE 7.70 repository (GitHub)](https://github.com/caligari87/Oblige) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Caliko (FABRIK in Java, GitHub)](https://github.com/FedUni/caliko) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Camacho, Guimerà and Amaral](https://arxiv.org/abs/cond-mat/0102127) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [Carnevale, Rogue Creator Says We Need A Better Word For Permadeath (Kotaku, 2016)](https://kotaku.com/rogue-creator-says-we-need-a-better-word-for-permadeath-1786822855) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -1463,6 +1490,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [DevilutionX, test/random_test.cpp (Diablo's random number generator)](https://github.com/diasurgical/devilutionX/blob/master/test/random_test.cpp) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [DFHack, export-worldgen](https://docs.dfhack.org/en/stable/docs/tools/export-worldgen.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [dgreenheck/ez-tree (GitHub)](https://github.com/dgreenheck/ez-tree) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 5 | [Doom Wiki, ObHack](https://doomwiki.org/wiki/ObHack) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Doom Wiki, OBSIDIAN](https://doomwiki.org/wiki/OBSIDIAN) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Doom Wiki, SLIGE](https://doomwiki.org/wiki/SLIGE) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Doucet, BazaarBot](https://www.gamedeveloper.com/design/bazaarbot-an-open-source-economics-engine) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [DungeonMaker 2.0 manual, Tunneler demos (Peter Henningsen)](https://dungeonmaker.sourceforge.net/DM2_Manual/manual3.html) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-30 |
 | 5 | [Dwarf Fortress Wiki, Advanced world generation: World painter](https://dwarffortresswiki.org/index.php/Advanced_world_generation#World_painter) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
@@ -1660,6 +1690,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Locbones, D2R Data Guide: MagicPrefix.txt and MagicSuffix.txt](https://locbones.github.io/D2R_DataGuide/#MagicAffix) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Locbones, D2R Data Guide: TreasureClassEx.txt](https://locbones.github.io/D2R_DataGuide/#TreasureClassEx) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Loguidice and Barton, The History of Rogue: Have @ You, You Deadly Zs (Game Developer, 2009)](https://www.gamedeveloper.com/design/the-history-of-rogue-have-you-you-deadly-zs) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 5 | [Lua 5.4 Reference Manual, next](https://www.lua.org/manual/5.4/manual.html#pdf-next) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Luanti 5.18.1 release (GitHub)](https://github.com/luanti-org/luanti/releases/tag/5.18.1) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 5 | [Luanti 5.18.1, doc/world_format.md (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/doc/world_format.md) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 5 | [Luanti 5.18.1, src/map_settings_manager.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/map_settings_manager.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
@@ -1798,6 +1829,22 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Notes on McKendrick's GDC 2017 talk (Jianshu, in Chinese)](https://www.jianshu.com/p/ea0fbd7abd6d) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/meshes](specific/meshes/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 5 | [Notes on Murray's GDC 2017 talk (Jianshu, in Chinese)](https://www.jianshu.com/p/91649b05d90d) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [NumPy, numpy.roll](https://numpy.org/doc/stable/reference/generated/numpy.roll.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 5 | [OBLIGE design note, attic/Quests.txt (GitHub, Obsidian v20 tag)](https://github.com/obsidian-level-maker/Obsidian/blob/Obsidian-v20-20250522/attic/Quests.txt) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian releases (GitHub, obsidian-level-maker/Obsidian)](https://github.com/obsidian-level-maker/Obsidian/releases) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian v20 build 2025.05.22, modules/historical_versions.lua (GitHub)](https://github.com/obsidian-level-maker/Obsidian/blob/Obsidian-v20-20250522/modules/historical_versions.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian v21 build 2025.12.26, games/doom/levels.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/games/doom/levels.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian v21 build 2025.12.26, libraries/minilua/minilua.c (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/libraries/minilua/minilua.c) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian v21 build 2025.12.26, modules/alt_shape_grammars.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/modules/alt_shape_grammars.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian v21 build 2025.12.26, modules/miscellaneous.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/modules/miscellaneous.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian v21 build 2025.12.26, README.md (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/README.md) | [examples/obsidian](examples/obsidian/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 5 | [Obsidian v21 build 2025.12.26, scripts/layout.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/layout.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian v21 build 2025.12.26, scripts/seed.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/seed.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian v21 build 2025.12.26, source/g_doom.cc (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/source/g_doom.cc) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian v21 build 2025.12.26, source/main.cc (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/source/main.cc) | [examples/obsidian](examples/obsidian/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 5 | [Obsidian v21 build 2025.12.26, source/sys_twister.cc (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/source/sys_twister.cc) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian wiki, OBSIDIAN Glossary (GitHub)](https://github.com/obsidian-level-maker/Obsidian/wiki/OBSIDIAN-Glossary) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [Obsidian-Content releases (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/releases) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 5 | [obsidian-level-maker/Obsidian repository (GitHub)](https://github.com/obsidian-level-maker/Obsidian) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Official Dead Cells Wiki, Affixes](https://deadcells.wiki.gg/wiki/Affixes) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Official Dead Cells Wiki, Blueprints](https://deadcells.wiki.gg/wiki/Blueprints) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Official Dead Cells Wiki, Custom Mode](https://deadcells.wiki.gg/wiki/Custom_Mode) | [examples/dead-cells](examples/dead-cells/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
@@ -2231,6 +2278,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Alissa McAloon, How Supergiant weaves narrative rewards into Hades' cycle of perpetual death (Game Developer, 2020)](https://www.gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Amidst (Minecraft seed map)](https://github.com/toolbox4minecraft/amidst) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 4 | [amitp/mapgen (GitHub)](https://github.com/amitp/mapgen) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
+| 4 | [Andrew Apted, About OBLIGE](https://oblige.sourceforge.net/doc_about.html) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 4 | [Angband 3.5.0, lib/edit/room_template.txt (GitHub)](https://github.com/angband/angband/blob/v3.5.0/lib/edit/room_template.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Angband 4.2.1, lib/gamedata/dungeon_profile.txt (GitHub)](https://github.com/angband/angband/blob/4.2.1/lib/gamedata/dungeon_profile.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Angband 4.2.1, src/generate.c (GitHub)](https://github.com/angband/angband/blob/4.2.1/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -2278,6 +2326,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Brotato Wiki, Primal Dread DLC (last edited November 2026)](https://brotato.wiki.spellsandguns.com/Primal_Dread_DLC) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Brotato Wiki, Updates (list of patches)](https://brotato.wiki.spellsandguns.com/Updates) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Calamity](https://wildermyth.com/wiki/Calamity) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 4 | [Caligari87, ObAddon repository (GitHub)](https://github.com/caligari87/ObAddon) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 4 | [Campaign](https://wildermyth.com/wiki/Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Cataclysm-DDA 0.I-1, data/credits/en.credits (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/credits/en.credits) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [Cataclysm-DDA release 0.I-1 (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/releases/tag/0.I-1) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -2522,6 +2571,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [NME, Left 4 Dead veterans reveal AI Director 2.0 (2021)](https://www.nme.com/news/left-4-dead-veterans-reveal-ai-director-2-0-3097693) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [No Man's Sky Wiki, Procedural generation](https://nomanssky.fandom.com/wiki/Procedural_generation) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [Noita Wiki, Nightmare mode](https://noita.wiki.gg/wiki/Nightmare_mode) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
+| 4 | [Obsidian v20 build 2025.05.22, README.md (GitHub)](https://github.com/obsidian-level-maker/Obsidian/blob/Obsidian-v20-20250522/README.md) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 4 | [Obsidian v21 build 2025.12.26, AUTHORS.md (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/AUTHORS.md) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 4 | [Obsidian v21 build 2025.12.26, games/doom/fabs/stairs/curve_32.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/games/doom/fabs/stairs/curve_32.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 4 | [Obsidian v21 build 2025.12.26, scripts/util.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/util.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 4 | [Obsidian v21 build 2025.12.26, source/bsp.cc (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/source/bsp.cc) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 4 | [Obsidian v21 build 2025.12.26, source/lib_util.h (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/source/lib_util.h) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 4 | [Obsidian wiki, FAQ (GitHub)](https://github.com/obsidian-level-maker/Obsidian/wiki/FAQ) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 4 | [Official Deep Rock Galactic Wiki, Hazard Bonus](https://deeprockgalactic.wiki.gg/wiki/Hazard_Bonus) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 4 | [Official Enter the Gungeon Wiki, Unused and Cut Content/Misc](https://enterthegungeon.wiki.gg/wiki/Unused_and_Cut_Content/Misc) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [OpenTTD 15.3, src/clear_cmd.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/clear_cmd.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |

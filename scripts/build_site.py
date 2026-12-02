@@ -125,6 +125,7 @@ NAV_ICONS = {
     "freeciv": "lucide/scroll",
     "mindustry": "lucide/cog",
     "luanti": "lucide/blocks",
+    "obsidian": "lucide/hammer",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",

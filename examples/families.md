@@ -61,6 +61,10 @@ flowchart LR
     g_dwarf_fortress["Dwarf Fortress<br/>2006"]
     g_rimworld["RimWorld<br/>2013"]
   end
+  subgraph f_oblige ["OBLIGE Level Maker's family"]
+    g_oblige["OBLIGE Level Maker<br/>2007"]
+    g_obsidian["Obsidian<br/>2021"]
+  end
   subgraph f_left_4_dead ["Left 4 Dead's family"]
     g_left_4_dead["Left 4 Dead<br/>2008"]
     g_left_4_dead_2["Left 4 Dead 2<br/>2009"]
@@ -163,6 +167,7 @@ flowchart LR
   g_watch_dogs_2 -->|sequel| g_watch_dogs_legion
   g_left_4_dead -->|spiritual successor| g_back_4_blood
   g_darkest_dungeon -->|sequel| g_darkest_dungeon_2
+  g_oblige -->|fork| g_obsidian
   g_magic_survival -->|based on| g_vampire_survivors
   g_vampire_survivors -->|influence| g_brotato
   g_risk_of_rain -->|remake| g_risk_of_rain_returns
@@ -170,7 +175,7 @@ flowchart LR
   g_path_of_exile -->|sequel| g_path_of_exile_2
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_freeciv,g_luanti page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_freeciv,g_luanti,g_obsidian page
 ```
 
 <!-- /lineage-tree -->
@@ -188,6 +193,7 @@ flowchart LR
 | Diablo's family | 8 | 1996 to 2025 | [Diablo's family](diablo/README.md#diablos-family) |
 | Ultima Online's family | 2 | 1997 to 2003 | [Family](ultima-online/README.md#family) |
 | Dwarf Fortress's family | 2 | 2006 to 2013 | [Dwarf Fortress's family](dwarf-fortress/README.md#dwarf-fortresss-family) |
+| OBLIGE Level Maker's family | 2 | 2007 to 2021 | [Family](obsidian/README.md#family) |
 | Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |
 | Spelunky's family | 8 | 2008 to 2024 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
 | Minecraft's family | 3 | 2009 to 2018 | [Family](luanti/README.md#family) |

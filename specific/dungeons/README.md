@@ -181,6 +181,7 @@ Rooms and mazes grows the corridors instead of choosing them: it scatters rooms 
 | [Risk of Rain 2](../../examples/risk-of-rain-2/README.md) | Buys a stage's chests and shrines, and its first monsters, from credit budgets that grow with the stage, each kind priced by a credit cost | [Risk of Rain 2 Wiki, Directors](https://riskofrain2.wiki.gg/wiki/Directors) |
 | [Cataclysm: Dark Days Ahead](../../examples/cataclysm-dda/README.md) | Builds local maps from hand-made JSON pieces chosen by weight and filled from palettes, nested chunks (one of which can be "nothing") and parameters | [MAPGEN.md](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/MAPGEN.md) |
 | [Screeps](../../examples/screeps/README.md) | Copies a new room's exits from the neighbours that already exist, so that rooms join wherever the world grows, and places strongholds from five fixed layouts only where every structure fits | [Screeps backend, map.js](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cli/map.js), [Screeps backend, strongholds.js](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/strongholds.js) |
+| [Obsidian](../../examples/obsidian/README.md) | Grows the whole layout first, then cuts the tree of rooms into quests by locking the best-scoring door and putting its key or switch in a free dead end on the near side | [Obsidian v21, quest.lua](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/quest.lua) |
 
 ## Tutorials and further reading
 
