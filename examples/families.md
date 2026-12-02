@@ -37,7 +37,13 @@ flowchart LR
   end
   subgraph f_civilization ["Civilization's family"]
     g_civilization["Civilization<br/>1991"]
+    g_civilization_ii["Civilization II<br/>1996"]
     g_freeciv["Freeciv<br/>1996"]
+    g_civilization_iii["Civilization III<br/>2001"]
+    g_civilization_iv["Civilization IV<br/>2005"]
+    g_civilization_v["Civilization V<br/>2010"]
+    g_civilization_vi["Civilization VI<br/>2016"]
+    g_civilization_vii["Civilization VII<br/>2025"]
   end
   subgraph f_transport_tycoon_deluxe ["Transport Tycoon Deluxe's family"]
     g_transport_tycoon_deluxe["Transport Tycoon Deluxe<br/>1995"]
@@ -137,19 +143,23 @@ flowchart LR
   g_umoria -->|variant| g_angband
   g_elite -->|sequel| g_frontier_elite_2
   g_frontier_elite_2 -->|sequel| g_frontier_first_encounters
+  g_civilization -->|sequel| g_civilization_ii
   g_angband -->|influence| g_diablo
   g_civilization -->|clone| g_freeciv
   g_nethack -->|influence| g_linley_crawl
   g_diablo -->|sequel| g_diablo_2
+  g_civilization_ii -->|sequel| g_civilization_iii
   g_age_of_empires_ii -->|variant| g_star_wars_galactic_battlegrounds
   g_ultima_online -->|influence| g_star_wars_galaxies
   g_elite -->|clone| g_oolite
   g_transport_tycoon_deluxe -->|rewrite| g_openttd
+  g_civilization_iii -->|sequel| g_civilization_iv
   g_linley_crawl -->|fork| g_dcss
   g_diablo -->|influence| g_borderlands
   g_rogue -->|rewrite| g_brogue
   g_left_4_dead -->|sequel| g_left_4_dead_2
   g_age_of_empires_ii -->|influence| g_0_ad
+  g_civilization_iv -->|sequel| g_civilization_v
   g_minecraft -->|influence| g_luanti
   g_angband -->|version| g_angband_3_3
   g_borderlands -->|sequel| g_borderlands_2
@@ -161,6 +171,7 @@ flowchart LR
   g_pixel_dungeon -->|fork| g_shattered_pixel_dungeon
   g_dungeonmaker -->|influence| g_cogmind
   g_left_4_dead -->|influence| g_vermintide
+  g_civilization_v -->|sequel| g_civilization_vi
   g_spelunky -->|influence| g_dead_cells
   g_left_4_dead -->|influence| g_dead_cells
   g_shadow_of_mordor -->|sequel| g_shadow_of_war
@@ -186,8 +197,9 @@ flowchart LR
   g_slay_the_spire -->|influence| g_balatro
   g_path_of_exile -->|sequel| g_path_of_exile_2
   g_borderlands_3 -->|sequel| g_borderlands_4
+  g_civilization_vi -->|sequel| g_civilization_vii
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_freeciv,g_luanti,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad page
 ```
 
 <!-- /lineage-tree -->
@@ -200,7 +212,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | Rogue's family | 14 | 1980 to 2020 | [Rogue's descendants](rogue/README.md#rogues-descendants) |
 | Elite's family | 5 | 1984 to 2014 | [Elite's family](elite/README.md#elites-family) |
-| Civilization's family | 2 | 1991 to 1996 | [Family](freeciv/README.md#family) |
+| Civilization's family | 8 | 1991 to 2025 | [Family](civilization/README.md#family) |
 | Transport Tycoon Deluxe's family | 2 | 1995 to 2004 | [Family](openttd/README.md#family) |
 | Diablo's family | 8 | 1996 to 2025 | [Diablo's family](diablo/README.md#diablos-family) |
 | Ultima Online's family | 2 | 1997 to 2003 | [Family](ultima-online/README.md#family) |

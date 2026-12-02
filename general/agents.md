@@ -110,6 +110,7 @@ Agents can shape terrain too. In Doran and Parberry's generator, coastline agent
 | [Cogmind](../examples/cogmind/README.md) | Digs its maps with tunnelers that change their own settings, such as width, as they move, an idea its developer credits to DungeonMaker (Developer, 2014) | [Ge, Mapgen: Tunneling Algorithm](https://www.gridsagegames.com/blog/2014/06/mapgen-tunneling-algorithm/) |
 | [Delver](../examples/delver/README.md) | Digs each cave room inside its chunk with a random walk of twice as many steps as the room has tiles, which never steps the same way twice in a row | [Delver Engine, CaveRoom.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/CaveRoom.java) |
 | [Freeciv](../examples/freeciv/README.md) | Runs each river as a walker that picks its next tile by an ordered list of tests, such as no loops, away from hills and towards the sea, because the map has no real slopes | [Freeciv 3.2.7, mapgen.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c) |
+| [Civilization](../examples/civilization/README.md) | The 1991 game builds its land from random walks of up to 64 steps, stacked like layers of crust, and makes rivers as walks that are undone when they fail | [darkpanda, Civ1 Map Generation explained](https://forums.civfanatics.com/threads/civ1-map-generation-explained.498630/) |
 
 ## Tutorials and further reading
 

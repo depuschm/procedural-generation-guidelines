@@ -123,6 +123,7 @@ NAV_ICONS = {
     "veloren": "lucide/trees",
     "cataclysm-dda": "lucide/biohazard",
     "screeps": "lucide/code",
+    "civilization": "lucide/globe",
     "freeciv": "lucide/scroll",
     "mindustry": "lucide/cog",
     "luanti": "lucide/blocks",

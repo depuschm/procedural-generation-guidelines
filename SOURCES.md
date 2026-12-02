@@ -39,7 +39,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1286 sources.
+1290 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -190,6 +190,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Blizzard Entertainment, US 10,456,680 B2: Determining play of the game based on gameplay events (Google Patents)](https://patents.google.com/patent/US10456680B2/en) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 7 | [Blobfish, Patch 0.5.11c (Steam, 10 October 2022)](https://steamcommunity.com/games/1942280/announcements/detail/3328747612262322174) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 7 | [Blobfish, Update 0.6.0.7 (Steam, 30 October 2022)](https://steamcommunity.com/games/1942280/announcements/detail/3363652502337855074) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 7 | [Bob Thomas (Sirian), Civilization IV: Map Scripts Guide (CivFanatics, 2005)](https://civfanatics.com/civ4/map-scripts-guide/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 7 | [Boris the Brave, all posts](https://www.boristhebrave.com/all-posts/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Constraint-Based Tile Generators](https://www.boristhebrave.com/2021/10/31/constraint-based-tile-generators/) | [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Dungeon Generation in Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/) | [examples/diablo](examples/diablo/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
@@ -262,9 +263,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Evil Empire, Update 1.2 (Steam, 2 November 2026)](https://steamcommunity.com/games/1942280/announcements/detail/719046160957835975) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 7 | [Fabian Giesen, Debris: Opening the box (2012)](https://fgiesen.wordpress.com/2012/02/13/debris-opening-the-box/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Farbrausch, fr_public (GitHub)](https://github.com/farbrausch/fr_public) | [examples/kkrieger](examples/kkrieger/README.md), [specific/meshes](specific/meshes/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 7 | [Firaxis (Ken Pruiksma), Improved Map Generation (Civilization VII, 1.2.5)](https://civilization.2k.com/civ-vii/game-guide/gameplay/map-generation/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [Florian Himsl, Binding of Isaac: Room Generation Explained! (video)](https://www.youtube.com/watch?v=1-HIA6-LBJc) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 7 | [FMOD Studio documentation 2.03, Authoring events](https://www.fmod.com/docs/2.03/studio/authoring-events.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
-| 7 | [Freeciv 3.2.7, server/generator/mapgen.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c) | [examples/freeciv](examples/freeciv/README.md), [general/agents](general/agents.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 7 | [Freeciv 3.2.7, server/generator/mapgen.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [general/agents](general/agents.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [Freeciv 3.2.7, server/generator/startpos.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/startpos.c) | [examples/freeciv](examples/freeciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [FTL Wiki, Sectors](https://ftl.fandom.com/wiki/Sectors) | [examples/ftl](examples/ftl/README.md), [examples/spelunky](examples/spelunky/README.md), [general/sampling](general/sampling.md) | 2026-11-30 |
 | 7 | [Galin, Peytavie, Guérin and Beneš, Authoring Hierarchical Road Networks (Pacific Graphics 2011)](https://www.cs.purdue.edu/homes/bbenes/papers/Galin11CGF.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
@@ -769,6 +771,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [FastNoiseLite, Documentation (wiki)](https://github.com/Auburn/FastNoiseLite/wiki/Documentation) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Finn Brice, Dungeon Generation (Starbound dev blog, 2012)](https://playstarbound.com/dungeon-generation/) | [examples/starbound](examples/starbound/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [Finn Brice, Final Approach to 1.0 (Starbound dev blog, 2016)](https://playstarbound.com/final-approach-to-1-0/) | [examples/starbound](examples/starbound/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
+| 6 | [Firaxis, Civilization VII guide: Map Types](https://civilization.2k.com/civ-vii/game-guide/gameplay/map-types/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 6 | [Firaxis, Civilization VII Update 1.2.5 notes (2025)](https://civilization.2k.com/civ-vii/game-update-notes/2025-sep-30-patch-1-2-5/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 6 | [Florian Himsl, Binding of Isaac Explained! Doors and Room Transitions. (video)](https://www.youtube.com/watch?v=C_a_aOPlsRs) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 6 | [Forgotten Empires, RMS Features (Age of Empires II: Definitive Edition)](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/rms-features) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 6 | [ForgottenArbiter, Correlated Randomness in Slay the Spire (2020)](https://forgottenarbiter.github.io/Correlated-Randomness/) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
@@ -1332,7 +1336,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1721 sources.
+1755 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1550,7 +1554,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [cuwo, convert.cpp (loads the alpha's Server.exe)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/convert.cpp) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, tgen.h (terrain generator interface)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/tgen.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Darius Kazemi, Tutorial: Modding Spelunky's Level Generator (2010)](https://www.tinysubversions.com/2010/01/tutorial-modding-spelunkys-level-generator/index.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
-| 5 | [darkpanda, Civ1 Map Generation explained (CivFanatics, 2013)](https://forums.civfanatics.com/threads/civ1-map-generation-explained.498630/) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [darkpanda, Civ1 Advanced hacking: special resource and hut patterns (CivFanatics, 2013)](https://forums.civfanatics.com/threads/civ1-advanced-hacking-special-resource-and-hut-patterns.512002/) | [examples/civilization](examples/civilization/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 5 | [darkpanda, Civ1 Map Generation explained (CivFanatics, 2013)](https://forums.civfanatics.com/threads/civ1-map-generation-explained.498630/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [general/agents](general/agents.md), [general/simulation](general/simulation.md) | 2026-12-02 |
 | 5 | [DDA Docs: Mapgen](https://docs.cataclysmdda.org/JSON/MAPGEN.html) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [DDA Docs: Overmap Generation](https://docs.cataclysmdda.org/JSON/OVERMAP.html) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [DEAP (GitHub repository and README)](https://github.com/DEAP/deap) | [general/search-based](general/search-based.md) | 2026-11-28 |
@@ -1654,6 +1659,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Fehr and Courant, fast-wfc](https://github.com/math-fehr/fast-wfc) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 5 | [FFmpeg filters documentation, ebur128](https://ffmpeg.org/ffmpeg-filters.html#ebur128) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Finn Brice, Experimental changes (Starbound dev blog, 2016)](https://playstarbound.com/experimental-changes/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Firaxis, Civilization VI update notes](https://civilization.2k.com/civ-vi/update-notes/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 5 | [Firaxis, Civilization VII Update 1.1.1 notes (2025)](https://civilization.2k.com/civ-vii/game-update-notes/2025-mar-25-patch-1-1-1/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 5 | [Firaxis, Civilization VII Update 1.2.0 notes (2025)](https://civilization.2k.com/civ-vii/game-update-notes/2025-apr-22-patch-1-2-0/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 5 | [Firaxis, Civilization VII Update 1.3.1 notes (2025)](https://civilization.2k.com/civ-vii/game-update-notes/2025-dec-09-patch-1-3-1/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [general/simulation](general/simulation.md) | 2026-12-02 |
+| 5 | [Firaxis, Civilization VII Update 1.4.0 notes (2026)](https://civilization.2k.com/civ-vii/game-update-notes/2026-may-19-patch-1-4-0/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 5 | [Firaxis, Civilization VII Update 1.4.1 notes (2026)](https://civilization.2k.com/civ-vii/game-update-notes/2026-jun-23-patch-1-4-1/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 5 | [Firaxis, Civilization VII Update 1.5.0 notes (Steam, 2026)](https://store.steampowered.com/news/app/1295660/view/683012924902474392) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 5 | [Firaxis, Civilization VII Update 1.5.1 notes (Steam, 2026)](https://steamcommunity.com/games/1295660/announcements/detail/672885171308987154) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [Five on Friday, 10 August 2007](https://www.uoguide.com/Five_on_Friday_-_August_10,_2007) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [ForgottenArbiter, Is Every Game of Slay the Spire Winnable? (2020)](https://forgottenarbiter.github.io/Is-Every-Seed-Winnable/) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [ForgottenArbiter, SeedSearch (Slay the Spire seed-search mod)](https://github.com/ForgottenArbiter/SeedSearch) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -1690,6 +1703,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [GamesBeat, 2017](https://gamesbeat.com/path-of-exiles-storied-road-to-success/) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [general/grammars](general/grammars.md) | 2026-12-01 |
 | 5 | [GamesIndustry.biz, 2025](https://www.gamesindustry.biz/warner-bros-shuttering-monolith-productions-player-first-games-and-warner-bros-san-diego) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [GameSkinny, interview with Tynan Sylvester (2013)](https://www.gameskinny.com/news/bioshock-infinite-dev-talks-about-his-kickstarter-rimworld-in-this-exclusive-interview/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [GameSpot, How Civilization 6 Balances Civics, Science, and Mayhem (2016)](https://www.gamespot.com/articles/how-civilization-6-balances-civics-science-and-may/1100-6441166/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 5 | [GameSpy (Kosak), The Beat Goes On: Dynamic Music in Spore (2008, copy)](https://moredarkthanshark.org/eno_int_gspy-feb08.html) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [GamesRadar+, Exclusive interview with the Lead Designer of Halo Wars, page 3 (2009)](https://www.gamesradar.com/exclusive-interview-with-the-lead-designer-of-halo-wars/3/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [GamesRadar+, Faliszek interview 2009, page 2](https://www.gamesradar.com/left-4-dead-2-dev-interview/2/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
@@ -2181,6 +2195,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Sean Barrett, stb_herringbone_wang_tile.h](https://github.com/nothings/stb/blob/master/stb_herringbone_wang_tile.h) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 5 | [Sebastian Lague, Hydraulic Erosion (interactive demo, itch.io)](https://sebastian.itch.io/hydraulic-erosion) | [general/simulation](general/simulation.md) | 2026-12-01 |
 | 5 | [SeedcrackerX (Minecraft seed cracking mod)](https://github.com/19MisterX98/SeedcrackerX) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
+| 5 | [SevenSpirits, Cause of BTS All-forest One-resource Starts (CivFanatics, 2007)](https://forums.civfanatics.com/threads/cause-of-bts-all-forest-one-resource-starts.252429/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [Shacknews, 2020](https://www.shacknews.com/article/117448/how-rogue-legacy-2-aims-to-go-from-a-castle-to-a-full-kingdom) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Shadows of Doubt Wiki, Citizen Profile](https://shadows-of-doubt.fandom.com/wiki/Citizen_Profile) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Shadows of Doubt Wiki, Jobs](https://shadows-of-doubt.fandom.com/wiki/Jobs) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -2201,10 +2216,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Shattered Pixel Dungeon 4.0.3, SewerBossLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/SewerBossLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [Shattered Pixel Dungeon 4.0.3, SewerLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/SewerLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [Shattered Pixel Dungeon 4.0.3, VaultLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/VaultLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Sid Meier, memoir excerpt on the making of Civilization (PCGamesN, 2020)](https://www.pcgamesn.com/sid-meiers-memoir-civilization) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [SideFX, Houdini 22.0 documentation, Groups](https://www.sidefx.com/docs/houdini/model/groups.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [SideFX, Houdini Engine (product page)](https://www.sidefx.com/products/houdini-engine/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [Simon Tatham, Portable Puzzle Collection developer documentation: Interface to the back end](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/backend.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [Simon Tatham, Portable Puzzle Collection manual: Mines](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/mines.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 5 | [Sirian, Sirian's Map Info Reference (CivFanatics, 2005)](https://forums.civfanatics.com/threads/sirians-map-info-reference.134226/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [Slay the Spire Wiki, Elites](https://slaythespire.wiki.gg/wiki/Elites) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Slay the Spire Wiki, Map Generation](https://slaythespire.wiki.gg/wiki/Map_Generation) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Slay the Spire Wiki, Map Locations](https://slaythespire.wiki.gg/wiki/Map_Locations) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -2265,6 +2282,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Sylves, Relax Modifier](https://www.boristhebrave.com/docs/sylves/1/articles/modifiers/relaxmodifier.html) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [Søren Lundgaard, interviewed by Screen Rant, Deep Rock Galactic Interview (22 May 2024)](https://screenrant.com/deep-rock-galactic-interview/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [Tag Reference](https://wildermyth.com/wiki/Tag_Reference) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 5 | [Temudjin, The map building process (CivFanatics, 2010)](https://forums.civfanatics.com/threads/the-map-building-process.353005/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [Terraria Wiki, 1.4.5.0 (Bigger and Boulder)](https://terraria.wiki.gg/wiki/1.4.5.0) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 5 | [Terraria Wiki, Desktop version history](https://terraria.wiki.gg/wiki/Desktop_version_history) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 5 | [Terraria Wiki, Secret world seeds](https://terraria.wiki.gg/wiki/Secret_world_seeds) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
@@ -2353,8 +2371,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Brotato](https://en.wikipedia.org/wiki/Brotato) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Cataclysm: Dark Days Ahead](https://en.wikipedia.org/wiki/Cataclysm:_Dark_Days_Ahead) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Caves of Qud](https://en.wikipedia.org/wiki/Caves_of_Qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
-| 5 | [Wikipedia, Civilization (video game)](https://en.wikipedia.org/wiki/Civilization_%28video_game%29) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
-| 5 | [Wikipedia, Civilization II](https://en.wikipedia.org/wiki/Civilization_II) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Civilization (series)](https://en.wikipedia.org/wiki/Civilization_%28series%29) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Civilization (video game)](https://en.wikipedia.org/wiki/Civilization_%28video_game%29) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Civilization II](https://en.wikipedia.org/wiki/Civilization_II) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Civilization IV](https://en.wikipedia.org/wiki/Civilization_IV) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Civilization V](https://en.wikipedia.org/wiki/Civilization_V) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Civilization VI](https://en.wikipedia.org/wiki/Civilization_VI) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Cogmind](https://en.wikipedia.org/wiki/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Cube World](https://en.wikipedia.org/wiki/Cube_World) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -2371,7 +2393,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Elite (video game)](https://en.wikipedia.org/wiki/Elite_%28video_game%29) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Enter the Gungeon](https://en.wikipedia.org/wiki/Enter_the_Gungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Factorio](https://en.wikipedia.org/wiki/Factorio) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
-| 5 | [Wikipedia, Freeciv](https://en.wikipedia.org/wiki/Freeciv) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Freeciv](https://en.wikipedia.org/wiki/Freeciv) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, FTL: Faster Than Light](https://en.wikipedia.org/wiki/FTL:_Faster_Than_Light) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [Wikipedia, Hades (video game)](https://en.wikipedia.org/wiki/Hades_%28video_game%29) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, HyperRogue](https://en.wikipedia.org/wiki/HyperRogue) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
@@ -2479,6 +2501,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Anuken, Arc framework at 7445105cd2, Ridged.java (GitHub)](https://github.com/Anuken/Arc/blob/7445105cd2/arc-core/src/arc/util/noise/Ridged.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [ApacheThunder, ExpandTheGungeon (mod source code)](https://github.com/ApacheThunder/ExpandTheGungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Attendee's notes, GDC 2017 Part II: Main Conference Notes (blog)](https://blather-rinse-repeat.blogspot.com/2018/11/gdc-2017-part-ii-main-conference-notes.html) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 4 | [azum4roll, AssignStartingPlots defaults for VP (CivFanatics, 2020)](https://forums.civfanatics.com/threads/assignstartingplots-defaults-for-vp.662444/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 4 | [Balatro Wiki, Erratic Deck](https://balatrowiki.org/w/Erratic_Deck) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [Balatro Wiki, Planet cards](https://balatrowiki.org/w/Planet_cards) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [Balatro Wiki, Spectral cards: Usage notes](https://balatrowiki.org/w/Spectral_cards#Usage_Notes) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
@@ -2530,6 +2553,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Chucklefish, Starbound 1.1 changelog (2016)](https://playstarbound.com/starbound-1-1-changelog/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Chucklefish, Starbound 1.4 Bounty Hunter Update (2019)](https://playstarbound.com/starbound-1-4-bounty-hunter-update/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Chucklefish, v. Enraged Koala patch notes (2014)](https://playstarbound.com/v-enraged-koala-patch-notes/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [CivFanatics, [Civ2] Land mass? Earth's age? Climate? (2018, quoting the manual)](https://forums.civfanatics.com/threads/land-mass-earths-age-climate-how-do-they-affect-terrains.635201/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 4 | [CivFanatics, Civilization VI Base Game Patch Notes (February 2018, repost)](https://forums.civfanatics.com/threads/base-game-patch-notes-february-2018.628045/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 4 | [Civilization Modding Wiki, CIV5Civilizations](https://modiki.civfanatics.com/index.php/CIV5Civilizations) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 25: Closed Alpha Conclusions (2021)](https://colepowered.com/shadows-of-doubt-devblog-25-closed-alpha-conclusions/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 3: Moving Forward (2018)](https://colepowered.com/shadows-of-doubt-devblog-3-moving-forward/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 41: 1.0! (2024)](https://colepowered.com/shadows-of-doubt-devblog-1-0/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -2545,6 +2571,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [CWSDK, Field.h](https://github.com/coremaze/CWSDK/blob/master/cube/Field.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [CWSDK, World.h](https://github.com/coremaze/CWSDK/blob/master/cube/World.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [CWSDK, Zone.h](https://github.com/coremaze/CWSDK/blob/master/cube/Zone.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 4 | [darkpanda, Civ1 Land Value calculation explained (CivFanatics, 2013)](https://forums.civfanatics.com/threads/civ1-land-value-calculation-explained.498532/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 4 | [Darkvater, OpenTTD 0.5.0 (Final) out (openttd.org, 2007)](https://www.openttd.org/news/2007/02/27/openttd-0-5-0-final-out) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 4 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 2 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/06/10/anything-but-sports-the-making-of-ftl-chapter-2-of-4/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 3 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/07/10/anything-but-sports-the-making-of-ftl-chapter-3-of-4/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
@@ -2577,6 +2604,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Finn Brice, Biomes (Starbound dev blog, 2012)](https://playstarbound.com/biomes/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Finn Brice, Part parameters (Starbound dev blog, 2014)](https://playstarbound.com/part-parameters/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Finn Brice, Procedurally generated guns, pewpew (Starbound dev blog, 2012)](https://playstarbound.com/procedurally-generated-guns-pewpew/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Firaxis, Civilization V Mac update (Steam, September 2011)](https://store.steampowered.com/oldnews/6381) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 4 | [Firaxis, Civilization VII Update 1.2.1 notes (2025)](https://civilization.2k.com/civ-vii/game-update-notes/2025-may-27-patch-1-2-1/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 4 | [Firaxis, Civilization VII Update 1.2.2 notes (2025)](https://civilization.2k.com/civ-vii/game-update-notes/2025-jun-23-patch-1-2-2/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 4 | [Forgotten Empires, .xs scripting in Age of Empires II: Definitive Edition](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/xs-scripting-in-age-of-empires-ii-definitive-edition) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Freeciv 3.2.7, civ1 terrain.ruleset](https://github.com/freeciv/freeciv/blob/R3_2_7/data/civ1/terrain.ruleset) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 4 | [Freeciv 3.2.7, common/extras.c](https://github.com/freeciv/freeciv/blob/R3_2_7/common/extras.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
@@ -2633,6 +2663,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ghost Ship Games, UPDATE 34 - Hotfix 4 (Steam, 5 May 2021)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3068617895596460554) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, Update 9: Drill You Later! (Steam, 9 March 2018)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1671271470677582983) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Godot Engine showcase, Brotato](https://godotengine.org/showcase/brotato/) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 4 | [Gowron, Modding Civilization I: Patterns for Huts and Special Resources (CivFanatics, 2009)](https://forums.civfanatics.com/threads/modding-civilization-i-patterns-for-huts-and-special-resources.339049/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 4 | [Greg Kasavin and Darren Korb, Breathing Life into Greek Myth: The Dialogue of 'Hades' (GDC 2021, session page)](https://www.gdcvault.com/play/1026975/Breathing-Life-into-Greek-Myth) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Grid Sage Games development blog (home)](https://www.gridsagegames.com/blog/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Grinding Gear Games' post](https://www.pathofexile.com/forum/view-thread/2753965) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -2805,6 +2836,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, Starbound: an ambitious 2D sandbox game set in a procedurally generated infinite universe (2013)](https://www.pcgamer.com/starbound-an-ambitious-2d-sandbox-game-set-in-a-procedurallygenerated-infinite-universe/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [PC Gamer, Wonder Woman](https://www.pcgamer.com/wonder-woman-game-trailer-nemesis-system/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [PCG Workshop, call for papers (held with FDG)](https://www.pcgworkshop.com/cfp.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 4 | [PCGamesN, Civ 6 game speed, map types and difficulty settings explained (2020)](https://www.pcgamesn.com/civilization-vi/civ-6-difficulties-speeds-map-types-options) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 4 | [Phosit, PR #8104 Make rmgen2 modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8104) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Pixel Dungeon, Patch.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Patch.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Pixel Dungeon, Room.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Room.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
@@ -2860,6 +2892,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [RPGFan, David Brevik Interview (Dave Yeager, 2014)](https://www.rpgfan.com/feature/david-brevik-interview/) | [examples/angband](examples/angband/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 4 | [Ruin or Redemption: The Making of 'Darkest Dungeon II'](https://gdcvault.com/play/1034208/Ruin-or-Redemption-The-Making) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [Ruud Schouten, Procedural Item Generation (analysis of Borderlands and Path of Exile)](https://ruudschouten.github.io/post/procedural-item-generation/) | [examples/borderlands](examples/borderlands/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
+| 4 | [Sam Trenholme, Civ4 Map Script API reference, part 1](https://samiam.org/Civ4/MapScript.reference.part1.html) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 4 | [Sam Trenholme, Civ4 Map Script API reference, part 2](https://samiam.org/Civ4/MapScript.reference.part2.html) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 4 | [Samuel Horti, First-person roguelike Delver emerges from four years of Early Access this week (PC Gamer, 30 January 2018)](https://www.pcgamer.com/first-person-roguelike-delver-emerges-from-four-years-of-early-access-this-week/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Screeps API docs, Deposit](https://docs.screeps.com/api/#Deposit) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
@@ -2891,6 +2925,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Screeps forum, Edge sectors closing (2017)](https://screeps.com/forum/topic/2037/edge-sectors-closing-with-active-inhabitants-without-warning-signs) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 4 | [Screeps storage 5.1.4, lib/db.js](https://github.com/screeps/storage/blob/ef80787c074e11589e9541ae5db99e57f9457417/lib/db.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 4 | [Screeps storage, commit history of db.original.json](https://github.com/screeps/storage/commits/master/db.original.json) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
+| 4 | [SevenSpirits, Civilization Start Bias, from the XML (CivFanatics, 2010)](https://forums.civfanatics.com/threads/civilization-start-bias-from-the-xml.382261/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 4 | [Shacknews, 2013](https://www.shacknews.com/article/80415/cellar-doors-teddy-lee-discusses-rogue-legacy-and-making-failure) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Shacknews, A Post-release Spore Interview (2008)](https://www.shacknews.com/article/54609/a-post-release-spore-interview) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Shadows of Doubt Wiki, Apartment Tower](https://shadows-of-doubt.fandom.com/wiki/Apartment_Tower) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -2966,6 +3001,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Borderlands: The Pre-Sequel](https://en.wikipedia.org/wiki/Borderlands:_The_Pre-Sequel) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Brogue](https://en.wikipedia.org/wiki/Brogue_%28video_game%29) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Chucklefish](https://en.wikipedia.org/wiki/Chucklefish) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Civilization III](https://en.wikipedia.org/wiki/Civilization_III) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
+| 4 | [Wikipedia, Civilization VII](https://en.wikipedia.org/wiki/Civilization_VII) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Deep Rock Galactic: Rogue Core](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Rogue_Core) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Deep Rock Galactic: Survivor](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Survivor) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Development of Spore](https://en.wikipedia.org/wiki/Development_of_Spore) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -3024,6 +3061,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Chucklefish, How the beta is going to work (2013)](https://playstarbound.com/how-the-beta-is-going-to-work/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Chucklefish, October 21st – Terrain Generation (Starbound dev blog, 2014)](https://playstarbound.com/october-21st-terrain-generation/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Chucklefish, Starbound now available on Xbox Series X\|S and Xbox One (2024)](https://playstarbound.com/starbound-now-available-on-xbox-series-xs-xbox-one/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 3 | [Civilization Modding Wiki, AssignStartingPlots (Civ5 Type)](https://modiki.civfanatics.com/index.php/AssignStartingPlots_%28Civ5_Type%29) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 3 | [Concerns about the dungeon-randomization method (forum, 2011)](https://www.pathofexile.com/forum/view-thread/2351) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 3 | [Cube World Wiki, Realm](https://cubeworld.fandom.com/wiki/Realm) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [devtrackers.gg, Cube World dev tracker (copies of Wollay's posts)](https://devtrackers.gg/cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |

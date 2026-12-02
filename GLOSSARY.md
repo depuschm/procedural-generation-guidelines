@@ -16,6 +16,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | BFS | Breadth-first search: visiting a graph or grid ring by ring outward from a start, used for flood fills and distances | [Dungeons and levels](specific/dungeons/README.md) |
 | BSD | Berkeley Software Distribution: the version of Unix from the University of California, Berkeley, which spread Rogue to many universities | [Rogue](examples/rogue/README.md) |
 | BSP | Binary space partitioning: splitting an area in two again and again, for example to place dungeon rooms | [Dungeons and levels](specific/dungeons/README.md) |
+| BTS | Beyond the Sword: an expansion of Civilization IV, from 2007 | [Civilization](examples/civilization/README.md) |
 | CC BY-SA | Creative Commons Attribution-ShareAlike: a licence that lets anyone share and adapt a work if they credit it and share the result under the same licence | [0 A.D.](examples/0-ad/README.md) |
 | CC0 | Creative Commons Zero: a dedication that places a work in the public domain as far as the law allows | [Sound and music](specific/sound-and-music/README.md) |
 | CCD | Cyclic coordinate descent: an inverse kinematics method that turns one joint at a time, from the end of the chain back, to point the end at the target | [Procedural animation](specific/animation/README.md) |
@@ -92,6 +93,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | UIST | User Interface Software and Technology: the ACM's yearly conference on user interfaces | [Characters and NPCs](specific/characters/README.md) |
 | UO | Ultima Online: Origin Systems' online role-playing game of 1997, whose designers built a simulated ecology and economy | [Ecosystems and economies](specific/ecosystems-and-economies/README.md) |
 | USGS | United States Geological Survey | [Spore](examples/spore/README.md) |
+| VP | Vox Populi: a large community mod of Civilization V | [Civilization](examples/civilization/README.md) |
 | VR | Virtual reality: a headset that shows a 3D world around the player, as in Townscaper VR | [Townscaper](examples/townscaper/README.md) |
 | VGDL | Video Game Description Language: a language for writing simple 2D arcade games, used by GVGAI | [Game rules and whole games](specific/game-design/README.md) |
 | VGLC | Video Game Level Corpus: a public collection of levels from classic games, written as text for machine learning | [Machine learning](general/machine-learning.md) |
