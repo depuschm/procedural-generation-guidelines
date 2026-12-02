@@ -1036,7 +1036,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1195 sources.
+1197 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1632,6 +1632,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [smog_alado, 2019](https://www.reddit.com/r/IntoTheBreach/comments/d88qsn/discussion_formulas_for_how_many_vek_emerge_from/) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 5 | [SpaceEngine (official site)](https://spaceengine.org/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [SpeedTree Modeler documentation, Level of Detail](https://docs.speedtree.com/doku.php?id=lod) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 5 | [Spelunky Classic 1.1 source, scrEntityGen.gml (Derek Yu, in an unofficial port's copy)](https://github.com/twangodev/spelunky/blob/main/references/classic-1.1/Scripts/Level%20Generation/scrEntityGen.gml) | [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
+| 5 | [Spelunky Classic 1.1 source, scrLevelGen.gml (Derek Yu, in an unofficial port's copy)](https://github.com/twangodev/spelunky/blob/main/references/classic-1.1/Scripts/Level%20Generation/scrLevelGen.gml) | [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md) | 2026-12-02 |
 | 5 | [spelunky.fyi, Overlunky game data: room templates (Spelunky 2)](https://spelunky-fyi.github.io/overlunky/game_data/room_templates.txt) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Spore Wiki, Terraforming](https://spore.fandom.com/wiki/Terraforming) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [Starbounder, Difficulty](https://starbounder.org/Difficulty) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
