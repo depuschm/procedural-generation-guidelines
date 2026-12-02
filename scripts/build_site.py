@@ -106,6 +106,7 @@ NAV_ICONS = {
     "path-of-exile": "lucide/diamond",
     "shadow-of-mordor": "lucide/axe",
     "rogue-legacy": "lucide/door-open",
+    "watch-dogs-legion": "lucide/users-round",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",

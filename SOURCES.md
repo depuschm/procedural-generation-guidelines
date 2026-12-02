@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-923 sources.
+932 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -123,6 +123,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Summerville et al., Procedural Content Generation via Machine Learning (PCGML)](https://arxiv.org/abs/1702.00539) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [Sébastien Bénard, Building the Level Design of a procedurally generated Metroidvania: a hybrid approach](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) | [examples/dead-cells](examples/dead-cells/README.md), [examples/ftl](examples/ftl/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Taylor and Parberry, Procedural Generation of Sokoban Levels (GAMEON-NA 2011)](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 8 | [Thompson, 2020](https://www.gamedeveloper.com/design/how-watch-dogs-legion-s-play-as-anyone-simulation-works) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [general/simulation](general/simulation.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 8 | [Tippetts, 3D Cube World Level Generation (Accidental Noise Library)](https://accidentalnoise.sourceforge.net/minecraftworlds.html) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 8 | [UO's resource system](https://www.raphkoster.com/2006/06/03/uos-resource-system/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 8 | [Walter Pullen, Think Labyrinth: Maze Algorithms](https://www.astrolog.org/labyrnth/algrithm.htm) | [general/agents](general/agents.md) | 2026-11-28 |
@@ -407,9 +408,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [0.6.0](https://www.cellardoorgames.com/roguelegacy2-patch/v060) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [0.7.1](https://www.cellardoorgames.com/roguelegacy2-patch/v071) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [1.1.0](https://www.cellardoorgames.com/roguelegacy2-patch/v110) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 6 | [4Gamer, Census talk, 2021](https://www.4gamer.net/games/464/G046433/20210726074/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [general/constraint-solving](general/constraint-solving.md), [general/simulation](general/simulation.md) | 2026-12-02 |
 | 6 | [80 Level, Interview With the Developers of Dead Cells (Steve Filby, 2017)](https://80.lv/articles/interview-with-the-developers-of-dead-cells) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 6 | [Adobe Substance 3D Designer, Output size](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/output-size) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Adobe Substance 3D Designer, Substance graphs](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/substance-compositing-graphs) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 6 | [AI Summit: Missions Played As Anyone in 'Watch Dogs: Legion'](https://gdcvault.com/play/1027145/AI-Summit-Missions-Played-As) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 6 | [Alex Calvin, 10 years of FTL: The making of an enduring spaceship simulator (Ars Technica, 2022)](https://arstechnica.com/gaming/2022/11/ten-years-of-ftl-the-making-of-an-enduring-spaceship-simulator/) | [examples/ftl](examples/ftl/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/quests](specific/quests/README.md) | 2026-11-30 |
 | 6 | [Alex Wiltshire, How Grow Home Uses Maths To Generate A Personality (Rock Paper Shotgun, 2016)](https://www.rockpapershotgun.com/how-grow-home-uses-maths-to-generate-a-personality) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Alvarez, Dahlskog, Font and Togelius, Empowering Quality Diversity in Dungeon Design with Interactive Constrained MAP-Elites (IEEE CoG 2019)](https://arxiv.org/abs/1906.05175) | [general/search-based](general/search-based.md) | 2026-12-01 |
@@ -480,6 +483,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Caves of Qud Wiki, World generation](https://wiki.cavesofqud.com/wiki/World_generation) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Caves of Qud Wiki, World map](https://wiki.cavesofqud.com/wiki/World_map) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Caves of Qud Wiki, Zone tier](https://wiki.cavesofqud.com/wiki/Zone_tier) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 6 | [Census: The Systemic Backbone Behind Play As Anyone in 'Watch Dogs: Legion'](https://www.gdcvault.com/play/1027018/Census-The-Systemic-Backbone-Behind) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 6 | [Choy et al., Rigblocks (slides)](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [Chucklefish, Hark, a Stable Update! v. Upbeat Giraffe (2015)](https://playstarbound.com/hark-a-stable-update-v-upbeat-giraffe/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 6 | [Chucklefish, Stable Pleased Giraffe is here (2015)](https://playstarbound.com/stable-pleased-giraffe-is-here/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -608,6 +612,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hello Games, Origins Update (3.0)](https://www.nomanssky.com/origins-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Update 1.03 (2016)](https://www.nomanssky.com/2016/08/update-1-03/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Worlds Part I Update (5.0)](https://www.nomanssky.com/worlds-part-i-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 6 | [Hocking, Game Developer, 2019](https://www.gamedeveloper.com/design/why-clint-hocking-wanted-every-npc-in-i-watch-dogs-legion-i-to-be-playable) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 6 | [Ian Parberry, Procedural Sokoban Level Generation (project page)](https://ianparberry.com/research/sokoban/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Iassenev, S.T.A.L.K.E.R. interview](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) | [examples/rain-world](examples/rain-world/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [Inigo Quilez, Gradient noise derivatives](https://iquilezles.org/articles/gradientnoise/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/noise](general/noise.md) | 2026-11-28 |
@@ -904,6 +909,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Stålberg, Hello World](https://steamcommunity.com/games/1291340/announcements/detail/2757842885801153630) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 6 | [Sudhakaran et al., MarioGPT: Open-Ended Text2Level Generation through Large Language Models (NeurIPS 2023)](https://arxiv.org/abs/2302.05981) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Summerville, Snodgrass, Mateas and Ontañón, The VGLC: The Video Game Level Corpus (2016)](https://arxiv.org/abs/1606.07487) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 6 | [Sunshine-Hill and Badler, 2010](https://ojs.aaai.org/index.php/AIIDE/article/view/12389) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 6 | [Swift, Gamasutra 2009](https://www.gamedeveloper.com/game-platforms/q-a-valve-s-swift-on-i-left-4-dead-2-i-s-production-ai-boost) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [Søren Lundgaard, interviewed by GamingBolt, Deep Rock Galactic Interview: Heigh-Ho, Off To Plunder We Go (2 November 2017)](https://gamingbolt.com/deep-rock-galactic-interview-heigh-ho-off-to-plunder-we-go) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 6 | [Terraria Wiki, Special world seeds](https://terraria.wiki.gg/wiki/Special_world_seeds) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
@@ -930,6 +936,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Toy and Arnold, A Guide to the Dungeons of Doom (4.4BSD documents)](https://docs-archive.freebsd.org/44doc/usd/30.rogue/paper.pdf) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [TraitType.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Types/TraitType.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [Tyler Hobbs, Probability Distributions for Algorithmic Artists](https://www.tylerxhobbs.com/words/probability-distributions-for-algorithmic-artists) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 6 | [Ubisoft News, 2021](https://news.ubisoft.com/en-us/article/4po3S9Pwp1YcgBmGPmQxAh/watch-dogs-legion-the-tools-that-built-london) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 6 | [Ubisoft News, 2023](https://news.ubisoft.com/en-us/article/7b1jdUkg7ctAgg2NqW4tsy/how-watch-dogs-legion-told-a-story-without-a-main-character) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 6 | [Ultima Online at 20: Classic Game Postmortem (GDC)](https://www.raphkoster.com/games/presentations/ultima-online-at-20-classic-game-postmortem-gdc/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 6 | [Unity 6.6 manual, Configurable Joint component reference](https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/joints-section/create-configurable-joint/class-configurable-joint) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Unity 6.6 manual, Physics articulations](https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/articulations-section/physics-articulations) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
@@ -951,6 +959,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Watabou, One Page Dungeon Generator](https://watabou.github.io/one-page-dungeon/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Watabou, Procgen Arcana](https://watabou.github.io/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Watabou, TownGeneratorOS (source of the Medieval Fantasy City Generator, GPL-3.0)](https://github.com/watabou/TownGeneratorOS) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 6 | [Watch Dogs: Legion and the Player Attention System](https://toronto.ubisoft.com/watch-dogs-legion-and-the-player-attention-system/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 6 | [Wichman, A Brief History of Rogue (1997)](https://wichman.org/roguehistory.html) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Wilson, End-game Maps (2012)](https://www.pathofexile.com/forum/view-thread/55194) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Wilson, Rethinking Gold as a Currency](https://www.pathofexile.com/forum/view-thread/55102) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -967,7 +976,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-994 sources.
+1006 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1170,6 +1179,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [GameSpy (Kosak), The Beat Goes On: Dynamic Music in Spore (2008, copy)](https://moredarkthanshark.org/eno_int_gspy-feb08.html) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [GamesRadar+, Faliszek interview 2009, page 2](https://www.gamesradar.com/left-4-dead-2-dev-interview/2/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [GamesRadar+, Faliszek interview 2009, page 3](https://www.gamesradar.com/left-4-dead-2-dev-interview/3/) | [examples/left-4-dead](examples/left-4-dead/README.md), [specific/items](specific/items/README.md) | 2026-12-01 |
+| 5 | [GDC 2021 report: how the generated missions of a Watch Dogs with no main character work](https://www.4gamer.net/games/464/G046433/20210721106/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 5 | [GDC Vault](https://gdcvault.com/play/1020541/Rogue-Legacy-Design-Postmortem-Budget) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [GDC Vault summary](https://www.gdcvault.com/play/1025150/Helping-Players-Hate-or-Love) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [GDC Vault, Classic Game Postmortem: Diablo (session summary)](https://gdcvault.com/play/1023469/Classic-Game-Postmortem) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
@@ -1198,6 +1208,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Hello Games, Cosmos Update (7.0)](https://www.nomanssky.com/cosmos-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Hello Games, No Man's Sky release log](https://www.nomanssky.com/release-log/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Henrik Glass, erodr (GitHub)](https://github.com/henrikglass/erodr) | [general/simulation](general/simulation.md) | 2026-11-28 |
+| 5 | [How Watch Dogs: Legion's quantum systems create near infinite possibilities](https://www.pcgamesn.com/watch-dogs-legion/missions) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
 | 5 | [hvcc, Heavy Compiler Collection (GitHub)](https://github.com/Wasted-Audio/hvcc) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/cities](specific/cities/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/items](specific/items/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 5 | [Indie World interview: Teddy Lee](https://www.nintendo.com/us/whatsnew/indie-world-interview-rogue-legacy-2-game-designer-teddy-lee-talks-about-the-newly-available-heir/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -1272,6 +1283,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Max Bittker, Sandspiel](https://sandspiel.club/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Max Kreminski, Felt (GitHub)](https://github.com/mkremins/felt) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 5 | [Maxis, Interview with Cyril Saint Girons (Spore.com, October 2008)](https://www.spore.com/comm/updates/update101508) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [McAloon, Game Developer, 2020](https://www.gamedeveloper.com/design/clever-game-dev-tech-is-at-the-core-of-i-watch-dogs-legion-i-s-london) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [Mega Crit, Slay the Spire 1.0: Farewell Early Access (Steam, 23 January 2019)](https://steamcommunity.com/games/646570/announcements/detail/1714084208003916507) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Mega Crit, Slay the Spire Patch V2.0: The Watcher (Steam, 14 January 2020)](https://steamcommunity.com/games/646570/announcements/detail/1708485147042638404) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Mega Crit, Slay the Spire Weekly Patch 20: Immolate (Steam, 13 April 2018)](https://steamcommunity.com/games/646570/announcements/detail/1667896941894635355) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -1378,6 +1390,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ondřej Nepožitek, Edgar for Unity: (PRO) Dead Cells](https://ondrejnepozitek.github.io/Edgar-Unity/docs/examples/dead-cells/) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Ondřej Nepožitek, Edgar for Unity: (PRO) Enter the Gungeon](https://ondrejnepozitek.github.io/Edgar-Unity/docs/examples/enter-the-gungeon/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Oolite (GitHub)](https://github.com/OoliteProject/oolite) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 5 | [Operatives](https://watchdogs.fandom.com/wiki/Category:Operatives) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [Oskar Stalberg, Townscaper web demo](https://oskarstalberg.com/Townscaper/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Patch notes, 0.1.1](https://www.cellardoorgames.com/roguelegacy2-patch/v011) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Patch notes, 0.6.1](https://www.cellardoorgames.com/roguelegacy2-patch/v061) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -1537,6 +1550,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Therrien, devlog, March 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/080#1597) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Therrien, devlog, October 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/086#1700) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [TheVGLC/TheVGLC (GitHub)](https://github.com/TheVGLC/TheVGLC) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 5 | [Thompson, Watch Dogs 2, 2020](https://www.gamedeveloper.com/design/how-spreadsheets-power-civilian-ai-in-watch-dogs-2) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [TOGoS, Friday Facts #207 – Lua noise specification](https://factorio.com/blog/post/fff-207) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Tommy Thompson, Unexplored's Secret: 'Cyclic Dungeon Generation'](https://www.gamedeveloper.com/design/unexplored-s-secret-cyclic-dungeon-generation-) | [examples/unexplored](examples/unexplored/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
 | 5 | [Tulleken, Poisson Disk Sampling (Dev.Mag, 2008)](http://devmag.org.za/2009/05/03/poisson-disk-sampling/) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -1547,6 +1561,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Unity 6.6 Manual, Add trees to the terrain](https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/script-terrain/terrain-trees/terrain-trees) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [Unity Animation Rigging 1.2, Damped Transform](https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.2/manual/constraints/DampedTransform.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Unity Mathematics 1.3, noise class](https://docs.unity3d.com/Packages/com.unity.mathematics@1.3/api/Unity.Mathematics.noise.html) | [general/noise](general/noise.md) | 2026-11-28 |
+| 5 | [Update 4.0](https://news.ubisoft.com/en-us/article/6y2ZiNTzXjULQqLnZWz9JU/watch-dogs-legion-gets-new-dlc-and-title-update-on-may-4) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 5 | [Update 5.5](https://news.ubisoft.com/en-us/article/6OwfxETzbL8ITXYUBcAx8M/watch-dogs-legion-assassins-creed-crossover-available-now) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [Valve, Doubling Down On the Updates](https://www.l4d.com/blog/post.php?id=10682) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [Valve, July 15th Update](https://www.l4d.com/blog/post.php?id=5852) | [examples/left-4-dead](examples/left-4-dead/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-01 |
 | 5 | [Valve, Publications](https://www.valvesoftware.com/en/publications) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
@@ -1559,6 +1575,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Watabou, TownGeneratorOS: Model.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/building/Model.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watabou, TownGeneratorOS: Slum.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Slum.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watabou, TownGeneratorOS: Ward.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Ward.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 5 | [Watch Dogs: Legion \| The Design and Tech Behind Play As Anyone](https://www.youtube.com/watch?v=mMFqK7dn5Wo) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [Wiki, Fortress](https://shadowofwar.fandom.com/wiki/Fortress) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [Wikipedia](https://en.wikipedia.org/wiki/Path_of_Exile) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -1604,6 +1621,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, The Binding of Isaac: Rebirth](https://en.wikipedia.org/wiki/The_Binding_of_Isaac:_Rebirth) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Ultima Online](https://en.wikipedia.org/wiki/Ultima_Online) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Unexplored](https://en.wikipedia.org/wiki/Unexplored) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Watch Dogs: Legion](https://en.wikipedia.org/wiki/Watch_Dogs:_Legion) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [Wildermyth Wiki, Legacy](https://wildermyth.com/wiki/Legacy) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 5 | [Will Wright, Spore, birth of a game (TED 2007)](https://www.ted.com/talks/will_wright_spore_birth_of_a_game) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 5 | [Willmott, Swarm and Procedural Content (EA procedural content workshop, 2005)](https://www.andrewwillmott.com/talks/swarm-procedural-content) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -1747,6 +1765,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Guinness World Records, First use of procedural generation in a videogame](https://www.guinnessworldrecords.com/world-records/first-use-of-procedural-generation-in-a-video-game/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Guzdial, Shah and Riedl, Towards Automated Let's Play Commentary (arXiv, 2018)](https://arxiv.org/abs/1809.09424) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 4 | [Hello Games, Holiday Expeditions 2026](https://www.nomanssky.com/news/holiday-expeditions-2026/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 4 | [her website](https://lizengland.com/blog/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Horscht, Noita Wang Tiler](https://thehorscht.github.io/NoitaWangTiler/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 4 | [hugomg, FTL Cheatsheet](https://hugomg.github.io/ftl-cheatsheet/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [hugomg, FTL Cheatsheet, generator.py](https://github.com/hugomg/ftl-cheatsheet/blob/master/generator.py) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
@@ -1900,6 +1919,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Valve, Mutations](https://www.l4d.com/blog/post.php?id=3740) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [VGC, 2025](https://www.videogameschronicle.com/news/popular-nemesis-system-wasnt-coming-together-cancelled-wonder-woman-game/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [Wes Fenlon, Unexplored weaves personal roguelike stories with clever random generation (PC Gamer, 2017)](https://www.pcgamer.com/unexplored-weaves-personal-roguelike-stories-with-clever-random-generation/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 4 | [Wiki, Permadeath](https://watchdogs.fandom.com/wiki/Permadeath) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 4 | [Wiki, Recruitment](https://watchdogs.fandom.com/wiki/Recruitment) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Borderlands 2](https://en.wikipedia.org/wiki/Borderlands_2) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Borderlands 3](https://en.wikipedia.org/wiki/Borderlands_3) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Borderlands 4](https://en.wikipedia.org/wiki/Borderlands_4) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |

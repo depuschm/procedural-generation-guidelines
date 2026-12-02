@@ -65,6 +65,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 ### Action-adventure
 
 - [Middle-earth: Shadow of Mordor](shadow-of-mordor/README.md) (action-adventure): the Nemesis system, an army of generated orc captains with names, traits, strengths and weaknesses, which promotes the orc who kills the player, brings captains back with scars, and lets each one remember the last meeting; and what Shadow of War added.
+- [Watch Dogs: Legion](watch-dogs-legion/README.md) (action-adventure): a London of generated people, each a possible recruit, with a profile filled in on demand, a job, a schedule, relations and memories that the game keeps consistent as the player meets, recruits or harms them.
 
 ### Immersive sims
 

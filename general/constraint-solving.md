@@ -112,6 +112,7 @@ Wang tiles are the simplest case: square tiles with labelled edges, placed left 
 | [Caves of Qud](../examples/caves-of-qud/README.md) | Generates ruins in several passes: coarse architecture first, details with WFC in the middle passes, then connectivity and population (Developer, GDC 2019) | [Bucklew, Tile-Based Map Generation using WFC in Caves of Qud](https://www.gdcvault.com/play/1026263/Math-for-Game-Developers-Tile) |
 | [Noita](../examples/noita/README.md) | Fills each biome with hand-drawn tiles laid in a herringbone pattern with Sean Barrett's herringbone Wang tiles, which the developers chose because the pattern hides the edges between tiles (Developer, 2019) | [80 Level, Noita](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation) |
 | Infinite city (Marian Kleineberg, PROCJAM 2018) | Generates an infinite city with WFC in chunks around the player, and backtracks when a slot has no module left, because a restart would change what the player has already seen (Developer) | [Kleineberg, Infinite city with WFC](https://marian42.de/article/wfc/) |
+| [Watch Dogs: Legion](../examples/watch-dogs-legion/README.md) | Fills in a person's 19 demographic fields, each of which limits the others: the allowed values are stored as bits, and a flood fill spreads each choice to the other fields, starting from the field that matters most | [4Gamer, Census talk, 2021](https://www.4gamer.net/games/464/G046433/20210726074/) |
 
 ## Tutorials and further reading
 

@@ -135,6 +135,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Factorio](examples/factorio/README.md) | An endless map from noise expressions that mods can replace, with ore, enemies and landforms that grow with the distance from the start |
 |  | [Townscaper](examples/townscaper/README.md) | Blocks on an irregular grid of quads, turned into houses by a constraint solver that picks hand-made pieces from the corners the player fills |
 | Action-adventure | [Middle-earth: Shadow of Mordor](examples/shadow-of-mordor/README.md) | The Nemesis system: generated orc captains that are promoted when they kill the player, come back with scars and remember the last meeting |
+|  | [Watch Dogs: Legion](examples/watch-dogs-legion/README.md) | A city of generated people, each a possible recruit, with profiles, schedules, relations and memories made on demand |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |
 
 To add an example, copy [`examples/_template`](examples/_template/README.md).
