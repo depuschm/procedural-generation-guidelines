@@ -133,6 +133,7 @@ Rules on causes and story sifting are in [quests, stories and histories](../ques
 | [Wildermyth](../../examples/wildermyth/README.md) (Worldwalker Games) | Heroes who survive a campaign can be promoted into the player's legacy with their history, and later campaigns offer them for recruitment, weakened to fit the chapter (Wiki) | [Wildermyth Wiki, Legacy](https://wildermyth.com/wiki/Legacy) |
 | SimCity 2000 (Maxis, 1993) | Newspapers made of prewritten articles with variable terms, including opinion polls that point to the city's problems, in place of the first game's score (Wiki) | [Wikipedia, SimCity 2000](https://en.wikipedia.org/wiki/SimCity_2000) |
 | Sheldon County (James Ryan, research project from 2018) | A podcast generated for each listener from the simulated history of a county, with a narrator that selects what to tell (Developer, dissertation) | [Ryan](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) |
+| [KeeperRL](../../examples/keeperrl/README.md) | Places dungeons that other players retired as main villains in a new campaign, at least 40 tiles from home, and keeps the game complete without them | [KeeperRL 1.0, campaign_builder.cpp](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/campaign_builder.cpp), [Brzozowski, Keeper vs Keeper](https://keeperrl.com/keeper-vs-keeper/) |
 
 ## Tutorials and further reading
 

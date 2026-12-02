@@ -122,6 +122,7 @@ A cell's next state depends on its neighbours, so a cellular automaton is not a 
 | [Screeps](../examples/screeps/README.md) | Fills a share of a room's cells with wall at random, then smooths it for a few generations with a rule on each 3 × 3 block, the 4-5 rule among others, and smooths swamps in a pass of their own | [Screeps backend, map.js](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cli/map.js) |
 | [Mindustry](../examples/mindustry/README.md) | Smooths each sector's walls with four rounds of an automaton that counts walls in a disc of radius 3 around each tile, 24 neighbours | [Mindustry v160.8, BasicGenerator.java](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/generators/BasicGenerator.java) |
 | [HyperRogue](../examples/hyperrogue/README.md) | Runs a weighted majority rule on the Living Cave's walls every turn near the player, on a hyperbolic grid, reading the states from a copy | [HyperRogue v13.1p, complex.cpp](https://github.com/zenorogue/hyperrogue/blob/v13.1p/complex.cpp) |
+| [KeeperRL](../examples/keeperrl/README.md) | Defines a cellular automaton once, as a macro of its map scripting language: four rounds in which a cell stays or becomes set when at least 5 of the 9 cells around it are, used for the world map's lakes and islands and for caves | [KeeperRL 1.0, random_layouts.txt](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/random_layouts.txt) |
 
 ## Tutorials and further reading
 

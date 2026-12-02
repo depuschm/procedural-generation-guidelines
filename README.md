@@ -150,6 +150,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Factorio](examples/factorio/README.md) | An endless map from noise expressions that mods can replace, with ore, enemies and landforms that grow with the distance from the start |
 |  | [Townscaper](examples/townscaper/README.md) | Blocks on an irregular grid of quads, turned into houses by a constraint solver that picks hand-made pieces from the corners the player fills |
 |  | [OpenTTD](examples/openttd/README.md) | Heightmaps from value noise, rivers, and towns that grow along their own roads, from open-source code |
+|  | [KeeperRL](examples/keeperrl/README.md) | A world map and sites built from composable level makers and a map scripting language, from open-source code |
 | Strategy | [Into the Breach](examples/into-the-breach/README.md) | Hand-made maps with random details, enemies from limits and formulas, and every attack shown in advance |
 |  | [Wildermyth](examples/wildermyth/README.md) | Story events cast from generated heroes by their traits and relationships, and heroes who change and carry over between campaigns |
 |  | [Screeps](examples/screeps/README.md) | Rooms grown by a cellular automaton with exits matched to their neighbours, from the open-source server |

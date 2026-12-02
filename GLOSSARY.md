@@ -91,6 +91,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | TPU | Tensor processing unit: a processor that Google designed for machine learning | [Machine learning](general/machine-learning.md) |
 | TTD | Transport Tycoon Deluxe: Chris Sawyer's game of 1995, which OpenTTD began by reverse engineering | [OpenTTD](examples/openttd/README.md) |
 | UIST | User Interface Software and Technology: the ACM's yearly conference on user interfaces | [Characters and NPCs](specific/characters/README.md) |
+| UMG | Universal Map Generator: Michał Brzozowski's scripting language for generating maps on a grid, used in KeeperRL | [KeeperRL](examples/keeperrl/README.md) |
 | UO | Ultima Online: Origin Systems' online role-playing game of 1997, whose designers built a simulated ecology and economy | [Ecosystems and economies](specific/ecosystems-and-economies/README.md) |
 | USGS | United States Geological Survey | [Spore](examples/spore/README.md) |
 | VP | Vox Populi: a large community mod of Civilization V | [Civilization](examples/civilization/README.md) |

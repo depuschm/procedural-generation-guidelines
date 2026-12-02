@@ -120,6 +120,7 @@ NAV_ICONS = {
     "risk-of-rain-2": "lucide/zap",
     "kkrieger": "lucide/boxes",
     "openttd": "lucide/train-front",
+    "keeperrl": "lucide/wand-sparkles",
     "veloren": "lucide/trees",
     "cataclysm-dda": "lucide/biohazard",
     "screeps": "lucide/code",

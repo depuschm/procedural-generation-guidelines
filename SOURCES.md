@@ -39,7 +39,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1290 sources.
+1318 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -60,6 +60,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) | [examples/delver](examples/delver/README.md), [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Browne, Evolutionary Game Design: Automated Game Design Comes of Age (SIGEVOlution 6(2), 2012)](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Bruce Dawson, Floating-Point Determinism](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 8 | [Brzozowski, Universal Map Generator documentation (2020)](https://keeperrl.com/~michal/umg/docs/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 8 | [Cataclysm-DDA 0.I-1, doc/JSON/MAPGEN.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/MAPGEN.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 8 | [Cataclysm-DDA 0.I-1, doc/JSON/OVERMAP.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/OVERMAP.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-02 |
 | 8 | [Cataclysm: Dark Days Ahead, source tree at tag 0.I-1 (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/tree/0.I-1) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -97,6 +98,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Karth and Smith, WaveFunctionCollapse is Constraint Solving in the Wild](https://dl.acm.org/doi/pdf/10.1145/3102071.3110566) | [general/constraint-solving](general/constraint-solving.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 8 | [Karth and Smith, WaveFunctionCollapse is Constraint Solving in the Wild (FDG 2017, authors' copy)](https://adamsmith.as/papers/wfc_is_constraint_solving_in_the_wild.pdf) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 8 | [KdotJPG, OpenSimplex2](https://github.com/KdotJPG/OpenSimplex2) | [general/noise](general/noise.md) | 2026-11-28 |
+| 8 | [KeeperRL, source tree at tag 1_0_hotfix_19 (GitHub)](https://github.com/miki151/keeperrl/tree/1_0_hotfix_19) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 8 | [Ken Perlin, Noise Hardware (SIGGRAPH 2002 course notes)](https://userpages.cs.umbc.edu/olano/s2002c36/ch02.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Kopczyński, Celińska and Čtrnáct, HyperRogue: Playing with Hyperbolic Geometry (Bridges 2017)](https://archive.bridgesmathart.org/2017/bridges2017-9.pdf) | [examples/hyperrogue](examples/hyperrogue/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-02 |
 | 8 | [Lorensen and Cline, Marching Cubes (free copy, Jonathan Shewchuk's course site)](https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
@@ -127,7 +129,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Quilez, Distance functions](https://iquilezles.org/articles/distfunctions/) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 8 | [Red Blob Games](https://www.redblobgames.com/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 8 | [Red Blob Games, Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
-| 8 | [Red Blob Games, Introduction to the A* Algorithm (breadth-first search, flood fill)](https://www.redblobgames.com/pathfinding/a-star/introduction.html) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-11-28 |
+| 8 | [Red Blob Games, Introduction to the A* Algorithm (breadth-first search, flood fill)](https://www.redblobgames.com/pathfinding/a-star/introduction.html) | [examples/keeperrl](examples/keeperrl/README.md), [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-11-28 |
 | 8 | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 8 | [Red Blob Games, Mapgen2 Procedural Island Map Generator](https://www.redblobgames.com/maps/mapgen2/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 8 | [Red Hook, Modding Guide](https://steamcommunity.com/sharedfiles/filedetails/?id=819597757) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/characters](specific/characters/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
@@ -185,6 +187,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Angband 4.2.6, src/gen-room.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/gen-room.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 7 | [Angband 4.2.6, src/generate.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 7 | [Angband developer documentation, How It Works (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/hacking/how-it-works.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 7 | [Barnes, Lehman and Mulla, Priority-Flood (arXiv, 2014)](https://arxiv.org/abs/1511.04463) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 7 | [BLCMods Wiki, Borderlands 3 Item and Weapon Parts](https://github.com/BLCM/BLCMods/wiki/Borderlands-3-Item-and-Weapon-Parts) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
 | 7 | [BLCMods Wiki, Understanding Item and Weapon Parts Definitions (Borderlands 2 and The Pre-Sequel)](https://github.com/BLCM/BLCMods/wiki/Understanding-Item-and-Weapon-Parts-Definitions) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 7 | [Blizzard Entertainment, US 10,456,680 B2: Determining play of the game based on gameplay events (Google Patents)](https://patents.google.com/patent/US10456680B2/en) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
@@ -208,6 +211,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Brogue: Community Edition source code (GitHub)](https://github.com/tmewett/BrogueCE) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 7 | [Brotato Wiki, Shop (last edited May 2025)](https://brotato.wiki.spellsandguns.com/Shop) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 7 | [Brotato Wiki, Shop: Rarity of Shop Items and Luck](https://brotato.wiki.spellsandguns.com/Shop#Rarity_of_Shop_Items_and_Luck) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 7 | [Brzozowski, Upcoming features in KeeperRL 1.0 (August 2023)](https://keeperrl.com/upcoming-features-in-keeperrl-1-0/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 7 | [Brzozowski, Z-levels and other new goodies coming in Alpha 27 (January 2019)](https://keeperrl.com/z-levels-and-other-new-goodies-coming-in-alpha-27/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 7 | [Bucklew and Grinblat, End-to-End Procedural Generation in Caves of Qud (GDC 2019, video)](https://www.youtube.com/watch?v=jV-DZqdKlnE) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
 | 7 | [Cataclysm-DDA 0.I-1, data/json/regional_map_settings.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/json/regional_map_settings.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -323,6 +328,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Josh Ge, Mapgen: Tunneling Algorithm (2014)](https://www.gridsagegames.com/blog/2014/06/mapgen-tunneling-algorithm/) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md), [general/agents](general/agents.md) | 2026-11-29 |
 | 7 | [Josh Ge, Roguelike Level Design Addendum: Procedural Layouts (2019)](https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-procedural-layouts/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 7 | [Josh Ge, Working with Seeds (2017)](https://www.gridsagegames.com/blog/2017/05/working-seeds/) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
+| 7 | [KeeperRL 1.0 hotfix 19, campaign.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/campaign.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 7 | [KeeperRL 1.0 hotfix 19, campaign_builder.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/campaign_builder.cpp) | [examples/keeperrl](examples/keeperrl/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-02 |
+| 7 | [KeeperRL 1.0 hotfix 19, data_free/game_config/random_layouts.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/random_layouts.txt) | [examples/keeperrl](examples/keeperrl/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-02 |
+| 7 | [KeeperRL 1.0 hotfix 19, layout_generator.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/layout_generator.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 7 | [KeeperRL 1.0 hotfix 19, level_maker.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/level_maker.cpp) | [examples/keeperrl](examples/keeperrl/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 7 | [Keith Schwarz, Darts, Dice, and Coins: Sampling from a Discrete Distribution (2011)](https://www.keithschwarz.com/darts-dice-coins/) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [Khalifa, Lee, Nealen and Togelius, Talakat: Bullet Hell Generation through Constrained Map-Elites (GECCO 2018)](https://arxiv.org/abs/1806.04718) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 7 | [Khatchadourian, World Without End (The New Yorker, 2015)](https://www.newyorker.com/magazine/2015/05/18/world-without-end-raffi-khatchadourian) | [examples/elite](examples/elite/README.md), [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -403,7 +413,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Patch notes 3.30.0](https://www.pathofexile.com/forum/view-thread/4013680) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 7 | [Paul Merrell, Model Synthesis (project page)](https://paulmerrell.org/model-synthesis/) | [general/constraint-solving](general/constraint-solving.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 7 | [PCG book, chapter 11: Mixed-initiative content creation](https://www.pcgbook.com/chapter11.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
-| 7 | [PCG book, chapter 4: Fractals, noise and agents](https://www.pcgbook.com/chapter04.pdf) | [examples/freeciv](examples/freeciv/README.md), [general/agents](general/agents.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
+| 7 | [PCG book, chapter 4: Fractals, noise and agents](https://www.pcgbook.com/chapter04.pdf) | [examples/freeciv](examples/freeciv/README.md), [examples/keeperrl](examples/keeperrl/README.md), [general/agents](general/agents.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 7 | [PCG Workshop](https://www.pcgworkshop.com/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 7 | [Pelanek, Difficulty Rating of Sudoku Puzzles by a Computational Model (FLAIRS 2011)](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [Persson, Terrain generation, Part 1 (The Word of Notch, 2011, archived)](https://web.archive.org/web/20120129194417/http://notch.tumblr.com/post/3746989361/terrain-generation-part-1) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
@@ -416,7 +426,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Quilez, Smooth minimum](https://iquilezles.org/articles/smin/) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 7 | [Rain World devlog archive](https://candlesign.github.io/Rain-World-Devlog/Full%20devlog) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 7 | [Red Blob Games, 2D Point Sets (jittered grid vs Poisson disc)](https://www.redblobgames.com/x/1830-jittered-grid/) | [general/sampling](general/sampling.md) | 2026-11-28 |
-| 7 | [Red Blob Games, Breadth First Search: multiple start points](https://www.redblobgames.com/pathfinding/distance-to-any/) | [general/constraint-solving](general/constraint-solving.md), [specific/cities](specific/cities/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
+| 7 | [Red Blob Games, Breadth First Search: multiple start points](https://www.redblobgames.com/pathfinding/distance-to-any/) | [examples/keeperrl](examples/keeperrl/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/cities](specific/cities/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 7 | [Red Blob Games, Making maps with noise functions: Demo](https://www.redblobgames.com/maps/terrain-from-noise/#demo) | [general/noise](general/noise.md) | 2026-11-28 |
 | 7 | [Red Blob Games, Making maps with noise functions: Frequency](https://www.redblobgames.com/maps/terrain-from-noise/#frequency) | [general/noise](general/noise.md) | 2026-11-28 |
 | 7 | [Red Blob Games, Making maps with noise functions: Octaves](https://www.redblobgames.com/maps/terrain-from-noise/#octaves) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -434,7 +444,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Rogue Legacy 2 patch notes](https://www.cellardoorgames.com/roguelegacy2-patch) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 7 | [Rogue Legacy source code](https://github.com/flibitijibibo/RogueLegacy1) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 7 | [Rogue Legacy source code, LevelBuilder2.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/LevelBuilder2.cs) | [examples/delver](examples/delver/README.md), [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
-| 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [examples/obsidian](examples/obsidian/README.md), [examples/screeps](examples/screeps/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [examples/keeperrl](examples/keeperrl/README.md), [examples/obsidian](examples/obsidian/README.md), [examples/screeps](examples/screeps/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [Ross, Generating the Universe in Elite: Dangerous (80 Level, 2018)](https://80.lv/articles/generating-the-universe-in-elite-dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Rune Skovbo Johansen, Locomotion System and thesis Automated Semi-Procedural Animation for Character Locomotion (2009)](https://runevision.com/tech/locomotion/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Schuller, How did Rogue Generate its Random Dungeons? (How to Make an RPG)](https://howtomakeanrpg.com/r/a/rogue-dungeon-generation.html) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -634,6 +644,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brotato Wiki, Waves (last edited December 2025)](https://brotato.wiki.spellsandguns.com/Waves) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [Bruce et al., Genie: Generative Interactive Environments (2024)](https://arxiv.org/abs/2402.15391) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Bruins, Procedural patterns to use with Tilemaps, part 2 (Unity, 2018)](https://unity.com/blog/engine-platform/procedural-patterns-to-use-with-tilemaps-part-2) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
+| 6 | [Brzozowski, Areas of influence and other overworld features (17 March 2016)](https://keeperrl.com/areas-of-influence-and-other-overworld-features/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [Brzozowski, Development continues (12 February 2016)](https://keeperrl.com/development-continues/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [Brzozowski, Keeper vs Keeper (24 March 2016)](https://keeperrl.com/keeper-vs-keeper/) | [examples/keeperrl](examples/keeperrl/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-02 |
+| 6 | [Brzozowski, KeeperRL Alpha 31 is out! (12 October 2020)](https://keeperrl.com/keeperrl-alpha-31-is-out/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [Brzozowski, More news on the upcoming v1.0 patch (8 February 2024)](https://keeperrl.com/more-news-on-the-upcoming-v1-0-patch/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [Brzozowski, Steeds and z-level overhaul (4 February 2022)](https://keeperrl.com/steeds-and-z-level-overhaul/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [Brzozowski, Warlord mode and moddable map generation (24 September 2020)](https://keeperrl.com/warlord-mode-and-moddable-map-generation/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [Butler et al., Automatic Game Progression Design through Analysis of Solution Features (CHI 2015)](https://adamsmith.as/papers/pn1061-butlerA.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Carlini et al., Extracting Training Data from Diffusion Models (2023)](https://arxiv.org/abs/2301.13188) | [general/machine-learning](general/machine-learning.md) | 2026-12-01 |
@@ -899,6 +916,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Kartal, Sohre and Guy, Data Driven Sokoban Puzzle Generation with Monte Carlo Tree Search (AIIDE 2016)](https://ojs.aaai.org/index.php/AIIDE/article/view/12859) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Kate Compton, Tracery](https://tracery.io/) | [general/grammars](general/grammars.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Kate Compton, Tracery (GitHub)](https://github.com/galaxykate/tracery) | [general/grammars](general/grammars.md), [specific/characters](specific/characters/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
+| 6 | [KeeperRL 1.0 hotfix 19, data_free/game_config/biomes.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/biomes.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [KeeperRL 1.0 hotfix 19, data_free/game_config/campaign_villains.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/campaign_villains.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [KeeperRL 1.0 hotfix 19, data_free/game_config/enemies.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/enemies.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [KeeperRL 1.0 hotfix 19, data_free/game_config/zlevels.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/zlevels.txt) | [examples/keeperrl](examples/keeperrl/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 6 | [KeeperRL 1.0 hotfix 19, enemy_factory.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/enemy_factory.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [KeeperRL 1.0 hotfix 19, furniture_on_built.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/furniture_on_built.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [KeeperRL 1.0 hotfix 19, main_loop.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/main_loop.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [KeeperRL 1.0 hotfix 19, model_builder.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/model_builder.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [KeeperRL 1.0 hotfix 19, perlin_noise.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/perlin_noise.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 6 | [KeeperRL 1.0 hotfix 19, zlevel.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/zlevel.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Kevin Kelly, SXSW: Creating 87 bazillion guns for Borderlands (Engadget, 2010)](https://www.engadget.com/2010-03-16-sxsw-creating-87-bazillion-guns-for-borderlands.html) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 6 | [Khalifa et al., PCGRL: Procedural Content Generation via Reinforcement Learning (2020)](https://arxiv.org/abs/2001.09212) | [general/machine-learning](general/machine-learning.md) | 2026-12-01 |
 | 6 | [Khalifa, Green, Perez-Liebana and Togelius, General Video Game Rule Generation (2019)](https://arxiv.org/abs/1906.05160) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
@@ -964,6 +991,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [microsoft/STL issue 3541, uniform_int_distribution output changed from VS 17.4 to 17.5](https://github.com/microsoft/STL/issues/3541) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 6 | [Middle-earth: Shadow of War postmortem](https://gamesbeat.com/game-boss-interview-michael-de-platers-postmortem-on-middle-earth-shadow-of-war/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
 | 6 | [Middle-earth: Shadow Preview: Six Big Takeaways](https://gameinformer.com/games/middle-earth_shadow_of_war/b/playstation4/archive/2017/03/12/six-big-takeaways-from-seeing-middle-earth-shadow-of-war-in-action) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 6 | [miki151/UMG (GitHub)](https://github.com/miki151/UMG) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Mikkel Martin Pedersen, The Beginning of The Endgame (Steam, 11 October 2019)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3033663093810259961) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
 | 6 | [Mikola Lysenko, Ambient occlusion for Minecraft-like worlds (0 FPS, 2013)](https://0fps.net/2013/07/03/ambient-occlusion-for-minecraft-like-worlds/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 6 | [Mindustry v160.8, core/assets/planets/serpulo.json (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/assets/planets/serpulo.json) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -1042,7 +1070,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [NetHack 5.0.0, src/rect.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/rect.c) | [examples/nethack](examples/nethack/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [NetHack DevTeam, NetHack 5.0.0 release notes](https://www.nethack.org/v500/release.html) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack Learning Environment (GitHub)](https://github.com/NetHack-LE/nle) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
-| 6 | [NetHack Wiki, Bones](https://nethackwiki.com/wiki/Bones) | [examples/nethack](examples/nethack/README.md), [examples/rogue](examples/rogue/README.md), [general/taxonomy](general/taxonomy.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
+| 6 | [NetHack Wiki, Bones](https://nethackwiki.com/wiki/Bones) | [examples/keeperrl](examples/keeperrl/README.md), [examples/nethack](examples/nethack/README.md), [examples/rogue](examples/rogue/README.md), [general/taxonomy](general/taxonomy.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
 | 6 | [NetHack Wiki, Des-file format](https://nethackwiki.com/wiki/Des-file_format) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack Wiki, Mazes of Menace](https://nethackwiki.com/wiki/Mazes_of_Menace) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack Wiki, NetHack 5.0.0](https://nethackwiki.com/wiki/NetHack_5.0.0) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
@@ -1336,7 +1364,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1755 sources.
+1795 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1472,6 +1500,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Brotato Wiki, Trees (last edited November 2024)](https://brotato.wiki.spellsandguns.com/Trees) | [examples/brotato](examples/brotato/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Upgrades (last edited January 2025)](https://brotato.wiki.spellsandguns.com/Upgrades) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Bryant Francis, Vampire Survivors development sounds like an open source-fueled fever dream (Game Developer, 14 August 2024)](https://www.gamedeveloper.com/design/vampire-survivors-development-sounds-like-an-open-source-fueled-fever-dream) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [Brzozowski, Campaign progress (3 March 2016)](https://keeperrl.com/campaign-progress/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [Brzozowski, KeeperRL Alpha 27 is released! (27 March 2019)](https://keeperrl.com/keeperrl-alpha-27-is-released/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [Brzozowski, KeeperRL Alpha 29 is released! (15 October 2019)](https://keeperrl.com/keeperrl-alpha-29-is-released/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [Brzozowski, KeeperRL Alpha 33 is out! (14 September 2021)](https://keeperrl.com/keeperrl-alpha-33-is-out/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [Brzozowski, KeeperRL Alpha 34 is out! (18 February 2022)](https://keeperrl.com/keeperrl-alpha-34-is-out/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [Brzozowski, KeeperRL v1.0 is released! (29 February 2024)](https://keeperrl.com/keeperrl-v1-0-is-released/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [Brzozowski, Summary of development in February (1 March 2019)](https://keeperrl.com/summary-of-development-in-february/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [Brzozowski, UMG online playground](https://keeperrl.com/~michal/umg/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [Caligari87, fan-maintained OBLIGE 7.70 repository (GitHub)](https://github.com/caligari87/Oblige) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Caliko (FABRIK in Java, GitHub)](https://github.com/FedUni/caliko) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Camacho, Guimerà and Amaral](https://arxiv.org/abs/cond-mat/0102127) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -1808,6 +1844,20 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [JTippetts, accidental-noise-library (GitHub)](https://github.com/JTippetts/accidental-noise-library) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Kate Compton, tracery.js (getRandomIndex uses Math.random)](https://github.com/galaxykate/tracery/blob/master/tracery.js) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 5 | [kchapelier/poisson-disk-sampling (GitHub)](https://github.com/kchapelier/poisson-disk-sampling) | [general/sampling](general/sampling.md) | 2026-11-28 |
+| 5 | [KeeperRL 1.0 hotfix 19, content_factory.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/content_factory.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, data_free/game_config/campaign_info.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/campaign_info.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, data_free/game_config/keeper_creatures.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/keeper_creatures.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, data_free/game_config/layout_mapping.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/layout_mapping.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, data_free/game_config/map_layouts (GitHub)](https://github.com/miki151/keeperrl/tree/1_0_hotfix_19/data_free/game_config/map_layouts) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, data_free/game_config/resources.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/resources.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, enemy_info.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/enemy_info.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, main.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/main.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, options.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/options.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, sokoban_input.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/sokoban_input.cpp) | [examples/keeperrl](examples/keeperrl/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, util.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/util.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, village_behaviour.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/village_behaviour.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL 1.0 hotfix 19, z_level_info.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/z_level_info.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 5 | [KeeperRL, commit 95d2be4 on master (27 October 2025, GitHub)](https://github.com/miki151/keeperrl/commit/95d2be4e97db2243210a71918e36a533ad94dcd1) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [Ken Perlin, Noise and Turbulence (Academy Award page)](https://mrl.cs.nyu.edu/~perlin/doc/oscar.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Koster, How UO rares were born](https://www.raphkoster.com/2010/11/24/how-uo-rares-were-born/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [Koster, Ultima Online is fifteen](https://www.raphkoster.com/2012/09/25/ultima-online-is-fifteen/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
@@ -1962,6 +2012,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [NetHack DevTeam, Information (FAQ)](https://www.nethack.org/common/info.html) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack Learning Environment, nle/nethack/nethack.py (GitHub)](https://github.com/NetHack-LE/nle/blob/main/nle/nethack/nethack.py) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack Wiki forum, Motivation for move to LUA?](https://nethackwiki.com/wiki/Forum:Motivation_for_move_to_LUA%3F) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 5 | [NetHack Wiki, Sokoban](https://nethackwiki.com/wiki/Sokoban) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [New Release: 0 A.D. Release 28: Boiorix (play0ad.com)](https://play0ad.com/new-release-0-a-d-release-28-boiorix/) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [New Release: Alpha 5 Edetania (Wildfire Games forums)](https://wildfiregames.com/forum/topic/14739-new-release-alpha-5-edetania/) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Nicolas Cannasse, CastleDB (GitHub)](https://github.com/ncannasse/castle) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
@@ -2245,6 +2296,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Steam forum, HyperRogue: Procedural generation consistent? (2017)](https://steamcommunity.com/app/342610/discussions/0/1470840994970724215/) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 5 | [Steam, Caves of Qud (store page)](https://store.steampowered.com/app/333640/Caves_of_Qud/) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Steam, Cube World (store page)](https://store.steampowered.com/app/1128000/Cube_World/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 5 | [Steam, KeeperRL store page](https://store.steampowered.com/app/329970/KeeperRL/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [Steam, Left 4 Dead 2](https://store.steampowered.com/app/550/Left_4_Dead_2/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [Steam, Noita (store page)](https://store.steampowered.com/app/881100/Noita/) | [examples/noita](examples/noita/README.md) | 2026-11-29 |
 | 5 | [Steam, Rain World: Downpour](https://store.steampowered.com/app/1933390/Rain_World_Downpour/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
@@ -2389,6 +2441,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Development of No Man's Sky](https://en.wikipedia.org/wiki/Development_of_No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Diablo (video game)](https://en.wikipedia.org/wiki/Diablo_%28video_game%29) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Dungeon Crawl Stone Soup](https://en.wikipedia.org/wiki/Dungeon_Crawl_Stone_Soup) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Dungeon Keeper](https://en.wikipedia.org/wiki/Dungeon_Keeper) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Dwarf Fortress](https://en.wikipedia.org/wiki/Dwarf_Fortress) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Elite (video game)](https://en.wikipedia.org/wiki/Elite_%28video_game%29) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Enter the Gungeon](https://en.wikipedia.org/wiki/Enter_the_Gungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
@@ -2424,6 +2477,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Spelunky 2](https://en.wikipedia.org/wiki/Spelunky_2) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Spore (2008 video game)](https://en.wikipedia.org/wiki/Spore_%282008_video_game%29) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Starbound](https://en.wikipedia.org/wiki/Starbound) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Summed-area table](https://en.wikipedia.org/wiki/Summed-area_table) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, The Binding of Isaac (video game)](https://en.wikipedia.org/wiki/The_Binding_of_Isaac_%28video_game%29) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, The Binding of Isaac: Rebirth](https://en.wikipedia.org/wiki/The_Binding_of_Isaac:_Rebirth) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Transport Tycoon](https://en.wikipedia.org/wiki/Transport_Tycoon) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
@@ -2532,6 +2586,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Brotato Wiki, Harvesting (last edited November 2024)](https://brotato.wiki.spellsandguns.com/Harvesting) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Brotato Wiki, Primal Dread DLC (last edited November 2026)](https://brotato.wiki.spellsandguns.com/Primal_Dread_DLC) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Brotato Wiki, Updates (list of patches)](https://brotato.wiki.spellsandguns.com/Updates) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 4 | [Brzozowski, New content in KeeperRL Alpha 29 (3 September 2019)](https://keeperrl.com/new-content-in-keeperrl-alpha-29/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [Calamity](https://wildermyth.com/wiki/Calamity) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Caligari87, ObAddon repository (GitHub)](https://github.com/caligari87/ObAddon) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 4 | [Campaign](https://wildermyth.com/wiki/Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -2709,6 +2764,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Josh Ge, Year 9 of the Cogmind (2022)](https://www.gridsagegames.com/blog/2022/12/year-9-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Joshua Skelton, Delver (project page)](https://joshuaskelton.com/projects/delver/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 4 | [KeeperRL 1.0 hotfix 19, COPYING-MEDIA.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/COPYING-MEDIA.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [KeeperRL 1.0 hotfix 19, data_free/game_config/world_maps.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/world_maps.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [KeeperRL 1.0 hotfix 19, data_free/sokoban_input.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/sokoban_input.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [KeeperRL 1.0 hotfix 19, game.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/game.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [KeeperRL 1.0 hotfix 19, gui_builder.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/gui_builder.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [KeeperRL 1.0 hotfix 19, level_builder.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/level_builder.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [KeeperRL 1.0 hotfix 19, villain_type.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/villain_type.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [KeeperRL 1.1 Black Mass update devlog (itch.io, 22 October 2024)](https://miki151.itch.io/keeperrl/devlog/820071/keeperrl-11-black-mass-update-is-here) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [KeeperRL wiki, Alpha18](https://miki151.github.io/keeperrl_wiki/Alpha18/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [KeeperRL wiki, Campaign Mode](https://miki151.github.io/keeperrl_wiki/Campaign_Mode/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [KeeperRL wiki, Underground Features](https://miki151.github.io/keeperrl_wiki/Underground_Features/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [Kotaku, 2019](https://kotaku.com/the-creators-of-into-the-breach-came-very-close-to-givi-1833498295) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
 | 4 | [Liam Squires-Hand, After years in development v8 of the factory management RTS Mindustry is out (GamingOnLinux, 15 April 2026)](https://www.gamingonlinux.com/2026/04/after-years-in-development-v8-of-the-factory-management-rts-mindustry-is-out/) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -2830,6 +2896,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, Back 4 Blood has bigger ambitions (2021)](https://www.pcgamer.com/back-4-blood-has-bigger-ambitions-than-being-left-4-dead-3/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [PC Gamer, Balatro's code uses mouse jitter for random number generation (2026)](https://www.pcgamer.com/software/balatros-mind-bending-code-uses-mouse-jitter-for-random-number-generation-along-with-a-bunch-of-clever-maths-im-too-dense-to-fully-appreciate/) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [PC Gamer, Diablo 3: Reaper of Souls loot system designed to 'cut the legs out from the auction house' (2013)](https://www.pcgamer.com/diablo-3-reaper-of-souls-loot-system-designed-to-cut-the-legs-out-from-the-auction-house/) | [specific/items](specific/items/README.md) | 2026-11-29 |
+| 4 | [PC Gamer, KeeperRL is a Dungeon Keeper inspired building sim and roguelike (15 September 2014)](https://www.pcgamer.com/keeperrl-is-a-dungeon-keeper-inspired-building-sim-and-roguelike/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [PC Gamer, LocalThunk on the 1.1 update (2026)](https://www.pcgamer.com/games/card-games/balatro-developer-localthunk-turns-up-on-discord-to-talk-about-the-1-1-update-and-life-after-burnout-i-truly-am-having-the-best-time-making-the-game-now/) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [PC Gamer, Lord of the Hunt](https://www.pcgamer.com/shadow-of-mordor-lord-of-the-hunt-dlc-pack-adds-new-warchiefs-and-mounts/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [PC Gamer, Spelunky custom seed utility lets you generate and repeat your own set of levels (2014)](https://www.pcgamer.com/spelunky-custom-seed-utility-lets-you-generate-and-repeat-your-own-set-of-levels/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -2878,6 +2945,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [RogueBasin, Cataclysm](https://www.roguebasin.com/index.php/Cataclysm) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [RogueBasin, Cogmind](https://www.roguebasin.com/index.php/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, FAangband](https://www.roguebasin.com/index.php/FAangband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [RogueBasin, KeeperRL](https://roguebasin.com/index.php/KeeperRL) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [RogueBasin, Level feelings (2009)](https://www.roguebasin.com/index.php/Level_feelings) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Linley's Dungeon Crawl](https://www.roguebasin.com/index.php/Linley%27s_Dungeon_Crawl) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 4 | [RogueBasin, Moria](https://www.roguebasin.com/index.php/Moria) | [examples/angband](examples/angband/README.md) | 2026-11-29 |

@@ -75,6 +75,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Factorio](factorio/README.md) (construction and management simulation, real-time strategy): an endless map of tiles from noise expressions of position and seed that mods can replace, a predictable start, and ore, enemies and landforms that grow with the distance from it.
 - [Townscaper](townscaper/README.md) (city-building game): blocks that the player places on an irregular, endless grid of quads, turned into houses, arches and stairs by Wave Function Collapse, which picks hand-made pieces from the corners that are filled, with no randomness, at every click.
 - [OpenTTD](openttd/README.md) (business simulation): the open-source remake of Transport Tycoon Deluxe, with heightmaps from octaves of value noise and the sea level set from a histogram, rivers, towns that grow along their own roads, and names built from tables of parts.
+- [KeeperRL](keeperrl/README.md) (dungeon building, roguelike): an open-source dungeon-keeper game whose world map comes from noise cut by shares and cellular automata, with sites placed by distance and difficulty, and each site's level built from a queue of composable level makers, its own map scripting language and settlements built on the remains of others.
 
 ### Strategy
 
