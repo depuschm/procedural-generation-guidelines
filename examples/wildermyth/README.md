@@ -58,6 +58,14 @@ The steps for version 1.16, in the order a generic campaign runs them. Steps 1 t
 
 The [points, cells and map graph demo](../../demos/sampling-and-voronoi.html) shows the first steps of an overland map like step 2, and the [text grammar demo](../../demos/text-grammars.html) shows the kind of expansion that fills in an event's lines in step 10. Neither demo is a model of Wildermyth.
 
+The demo below follows steps 5 to 12 with a small library of events, lines and heroes of its own, in a toy campaign of eight tiles: three history lines, the personality stats and hooks they give, relationships, a situation, roles cast like a casting call, the choice among events that fit, lines that follow the cast, and outcomes that change the heroes for the next story.
+
+<div class="demo" data-demo="wildermyth-casting" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: stories cast from the heroes, steps 1 to 10](../../demos/wildermyth-casting.html#step=5&steps=1-10)
+
+</div>
+
 ## Family
 
 Where Wildermyth comes from, as far as sources say. No source found for this page says that a later game took Wildermyth's generator.

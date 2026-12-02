@@ -43,6 +43,14 @@ When a quest takes place in a level with locks and keys, its tasks form a missio
 
 **Storylets.** Many games assemble their story from small pieces, storylets, each with content, preconditions on the world and effects on it. A storylet plays when its preconditions hold, chosen by the player or by how well it fits the moment ([Short, Beyond Branching](https://emshort.blog/2016/04/12/beyond-branching-quality-based-and-salience-based-narrative-structures/), [Short, Storylets: You Want Them](https://emshort.blog/2019/11/29/storylets-you-want-them/), [Kreminski and Wardrip-Fruin](https://mkremins.github.io/publications/Storylets_SketchingAMap.pdf)).
 
+Wildermyth keeps a library of such events for each situation, such as scouting an empty tile, and casts each event's roles from the heroes, by their personality, hooks and relationships: "One play might require a leader, a hothead, and a goofball" ([Turn Based Lovers, interview with Nate and Annie Austin (2019)](https://turnbasedlovers.com/10-turns-interview/with-wildermyth-developer)). The demo below does the same with a toy library.
+
+<div class="demo" data-demo="wildermyth-casting" data-step="5" data-steps="4-7" markdown>
+
+[Interactive demo: stories cast from the heroes, steps 4 to 7](../../demos/wildermyth-casting.html#step=5&steps=4-7)
+
+</div>
+
 **Directors and drama managers.** A drama manager is an agent that watches the game world and steps in to move the story forward. When the player leaves the story, for example by killing a character it needs, the manager can intervene, steering the player back, or accommodate, changing the story, for example by giving the dead character's role to someone else ([Riedl and Bulitko](https://cs.uky.edu/~sgware/reading/papers/riedl2013interactive.pdf)). Left 4 Dead's AI Director is a director for pacing rather than plot. It raises each survivor's intensity when they are hurt or when enemies die near them, and alternates full and minimal enemy populations: build up until intensity peaks, hold the peak for 3 to 5 seconds, let it fade, then relax for 30 to 45 seconds ([Booth](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf)). RimWorld's storytellers choose events from the colony's wealth, its people and the time since the last major event, and Cassandra follows a rising curve of tension with breaks in between ([RimWorld Wiki, AI Storytellers](https://rimworldwiki.com/wiki/AI_Storytellers)).
 
 The demo below paces a toy team in the manner of Left 4 Dead's Director: one intensity for each survivor, and the four phases that it drives.
