@@ -31,6 +31,14 @@ The demo below keeps its seed in the page address, so a copied link reproduces t
 
 </div>
 
+Balatro shows the same idea in a run of a card game: each kind of draw has its own stream, started by hashing the run's seed with a name that often includes the ante, so a choice in one ante doesn't change the offers of the next ([WYXkk, effects.md](https://github.com/WYXkk/balatro-bug-seed/blob/main/effects.md)).
+
+<div class="demo" data-demo="balatro-seed" data-step="2" data-steps="1-3" data-hash="rerolls=2" markdown>
+
+[Interactive demo: one seed, a stream for each kind of draw, steps 1 to 3](../demos/balatro-seed.html#step=2&steps=1-3&rerolls=2)
+
+</div>
+
 Determinism also has to survive new compilers, new platforms and new versions of the game. The engines of the C++ standard library, such as `std::mt19937`, are specified exactly, but its distributions, many language runtimes' default generators, and floating-point maths are not. And any change to the generator itself changes every seed's world.
 
 ## Techniques

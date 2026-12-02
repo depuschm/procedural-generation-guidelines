@@ -69,6 +69,14 @@ RimWorld's storytellers are directors that pace raids and other events from the 
 
 </div>
 
+Risk of Rain 2's combat directors pace by budget instead: each earns credits every second from a difficulty number that grows with time, and spends them on a group of one kind of monster, buying the dearest version it can pay for, elites included ([Risk of Rain 2 Wiki, Directors](https://riskofrain2.wiki.gg/wiki/Directors)).
+
+<div class="demo" data-demo="ror2-directors" data-step="5" data-steps="5-7" markdown>
+
+[Interactive demo: directors that buy monsters with credits, steps 5 to 7](../../demos/ror2-directors.html#step=5&steps=5-7)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

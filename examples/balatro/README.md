@@ -57,6 +57,14 @@ These steps follow a run of version 1.0.1o in the order the game plays it: the s
 
 So, in version 1.0.1o, the Jokers, consumable cards, vouchers, tags, blinds, decks and stakes are made by hand, and so are the table of scores and all the weights. The seed fixes the order of every draw: the shops, packs, tags, bosses and the cards dealt. What a draw gives also depends on the deck, the stake, what the profile has unlocked and what the player holds. The [Brotato shop demo](../../demos/brotato-shop.html) shows a related shop, whose tiers follow the wave instead of staying fixed.
 
+The demo below follows the seed, the streams and the shop with a hash and stream names of its own, since the game's are not used, and with invented cards and bosses: the seed, a stream for each kind of draw, an ante left alone by choices in another, card types by weight, a joker's rarity and then an even pick, packs, rerolls, the boss from those seen least, resampling, the fallback, and a run of eight antes.
+
+<div class="demo" data-demo="balatro-seed" data-step="2" data-steps="1-11" markdown>
+
+[Interactive demo: one seed, a stream for each kind of draw, steps 1 to 11](../../demos/balatro-seed.html#step=2&steps=1-11)
+
+</div>
+
 ### What one seed fixes
 
 | Question | Answer | Evidence | Source |
