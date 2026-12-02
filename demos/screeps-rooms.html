@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A room that fits its neighbours: how Screeps generates a room, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #whenLabel, .ckey #typeLabel, .ckey #swampLabel, .ckey #genLabel, .ckey #sgenLabel, .ckey #tryLabel, .ckey #roomsLabel { min-width: 230px; }
+  .ckey label output { min-width: 3.2em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A room that fits its neighbours: how Screeps generates a room, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Screeps (Screeps, LLC, 2016) is a strategy game played by programming, in a persistent world of rooms of 50 × 50 cells joined by exits.
+    Its open-source server has a short and complete room generator, <code>map.generateRoom</code> in
+    <a href="https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cli/map.js">map.js</a>:
+    exits copied from the rooms next door, walls grown by a cellular automaton and tested with a flood fill, swamps on a second layer,
+    and objects placed by drawing random cells until one passes its checks. This page follows that code step by step for the room in the middle of a small sector of 3 × 3 rooms.
+    The tiles and marks are plain shapes of the page's own. Click through the steps, change the seed, the terrain type, or when the room is made.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A room of 50 by 50 cells and the edges of its neighbours"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this room</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="whenLabel"><span class="lx">When the room is made, among the 9 rooms of the sector: later, more neighbours exist</span><span class="ls">Made as room</span> <output id="whenOut"></output>
+      <input type="range" id="when" min="1" max="9" step="1">
+    </label>
+    <label id="typeLabel"><span class="lx">Terrain type asked for, 1 to 28, or left out (random)</span><span class="ls">Terrain type</span> <output id="typeOut"></output>
+      <input type="range" id="type" min="0" max="28" step="1">
+    </label>
+    <label id="swampLabel"><span class="lx">Swamp type asked for, 0 (none) to 14, or left out (random)</span><span class="ls">Swamp type</span> <output id="swampOut"></output>
+      <input type="range" id="swamp" min="-1" max="14" step="1">
+    </label>
+    <label id="genLabel"><span class="lx">Generations of smoothing shown for the walls (step 4)</span><span class="ls">Generation</span> <output id="genOut"></output>
+      <input type="range" id="gen" min="0" max="20" step="1">
+    </label>
+    <label id="tryLabel"><span class="lx">Which try of the walls to test (step 5)</span><span class="ls">Try</span> <output id="tryOut"></output>
+      <input type="range" id="try" min="1" max="1" step="1">
+    </label>
+    <label id="sgenLabel"><span class="lx">Generations of smoothing shown for the swamps (step 6)</span><span class="ls">Swamp generation</span> <output id="sgenOut"></output>
+      <input type="range" id="sgen" min="0" max="30" step="1">
+    </label>
+    <label id="roomsLabel"><span class="lx">Rooms of the sector made so far (step 9)</span><span class="ls">Rooms made</span> <output id="roomsOut"></output>
+      <input type="range" id="rooms" min="1" max="9" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="lairs"> <span class="lx">Ask for keeper lairs (the default is none)</span><span class="ls">Keeper lairs</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the rolls, the counts in each 3 × 3 block, the order of the flood fill, the cells that pass each check)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why the neighbours come first.</strong> A persistent world can't be regenerated to make a new piece fit, so the new piece has to fit what is there.
+    This generator does it with the smallest possible contract: only the open cells of a shared edge are copied, and everything behind the edge is grown separately on each side.
+    The rest is generate and test: throw the walls away until a flood fill finds them connected, and draw cells until one passes.
+    The repository's pages on <a href="../general/cellular-automata/">cellular automata</a> and <a href="../specific/caves/#connectivity">cave connectivity</a> have the rules,
+    and the <a href="../examples/screeps/">Screeps page</a> has the whole game.
+  </div>
+
+  <h2 data-full-only>The same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>The middle room of twelve sectors, with the same options and made at the same point in the order. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cli/map.js" target="_blank" rel="noopener">the Screeps server's map.js</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="screeps-rooms.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Source:
+      <a href="https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cli/map.js">the Screeps private server's backend, lib/cli/map.js</a>
+      (Screeps developers, backend 3.3.3, commit <code>723767a</code>; developer's source code) for all of <code>generateRoom</code>: its help text, the exits copied from the neighbours or drawn new,
+      the tables of 28 terrain types and 14 swamp types, the rule on each 3 × 3 block, the forced-open cells, the flood fill, the switch to another type after 100 failed tries,
+      the placement of sources, keeper lairs, the controller and the mineral, and the swamp cells kept when the room is stored; and
+      <a href="https://github.com/screeps/common/blob/15f61fbc04f06f3c6e3371d71dde5cea16c8ecd7/lib/constants.js">the server's constants.js</a> (common 2.17.0, commit <code>15f61fb</code>)
+      for the chances and amounts of the mineral's density. The rule with a threshold of 5 is the 4-5 rule of
+      <a href="https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels">RogueBasin's cellular automata method</a>.
+      The repository's page <a href="../examples/screeps/">Screeps</a> describes the whole game's generation, with its sources and the evidence for each step.
+      The server's README says that only its engine is shared with the official server, so this is the private server's generator; no source says how the official world's rooms were made.
+      Nothing is copied from the game: this is a new implementation that follows the method the code describes, drawn with plain tiles and shapes of the page's own.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the seed.</strong> The server's generator has no seed: every choice comes from JavaScript's <code>Math.random</code>, so a room can't be made again. This page draws every choice from the seed in the address,
+      with a generator of its own and a separate stream for the options, the exits, each try of the walls, the swamps, the changes of type and the objects. The code uses one stream for everything,
+      in which the walls and the swamp fill of a try are drawn cell by cell in turn; here, changing the swamp type leaves the walls alone, and any try can be shown again.
+      <strong>The help text and the code.</strong> The help text gives 1 to 28 for a random terrain type and 0 to 14 for a random swamp type; the code draws 1 to 27 and 0 to 13. This page does what the code does and shows both.
+      <strong>The sector.</strong> The code makes one room for one call. The sector of 3 × 3 rooms, their names, the order they are made in and the slider that moves the middle room in that order are this page's own;
+      the eight other rooms are made with every option left out. Rooms outside the sector don't exist, so the outer sides get new exits.
+      <strong>Options.</strong> The call can also give the exits, the number of sources, the mineral's type or none, and no controller; this page only offers the terrain type, the swamp type and the lairs.
+      <strong>Limits.</strong> The code's searches for a connected room, a controller and a mineral have no limit on their tries. So that the page can never hang, it stops after 6,000 tries of the walls,
+      60 new starts of the terrain and 200,000 draws for an object; none of these was reached in this page's tests.
+      <strong>Small points of the code that the page keeps:</strong> the cell just inside an exit gets a random value in the fill and is forced open from the first generation on;
+      the first terrain type gets 100 tries and every later one 101; the walk that looks for a lair takes the newest cell first, so its step counts follow the walk, not the shortest way;
+      a cut in a drawn exit that would come within 5 cells of the stretch's end is shortened, sometimes to nothing, so about 2 new exits in 5 end up cut (this page's count), not 3 in 5; and the mineral's checks don't look at lairs.
+      <strong>Left out:</strong> the picture of the room drawn for the world map, the world's cached terrain data, the amounts of energy in a source, and everything the server adds during play.
+      The counts of types that are the same three numbers are this page's own, as on the repository's page.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact room.
+      See also the sibling demos, <a href="cellular-automata.html">Caves from cellular automata</a>, which explains the rule itself and what to do with separate regions,
+      <a href="delver-chunks.html">A floor from chunks with matching exits</a> and <a href="rooms-and-mazes.html">Rooms and mazes</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32: a separate stream for each name
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    float: () => next() / 4294967296,                      // 0 up to 1
+    below: n => (n <= 1 ? 0 : Math.floor(R.float() * n)),  // 0 to n - 1
+    pick: list => list[R.below(list.length)],
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The numbers of the generator (Screeps backend 3.3.3, lib/cli/map.js): a terrain type and a swamp type
+// are a fill chance, a number of generations and a threshold, and nothing else.
+// ---------------------------------------------------------------------------
+const N = 50, NN = N * N;
+const T = (fill, gens, need) => ({ fill, gens, need });
+const WALL_TYPES = [null,
+  T(.4, 10, 5), T(.2, 20, 4), T(.2, 20, 4), T(.3, 18, 4), T(.3, 10, 4), T(.3, 10, 4), T(.3, 10, 4), T(.35, 15, 4), T(.3, 2, 4), T(.35, 2, 4),
+  T(.35, 5, 4), T(.35, 5, 4), T(.25, 5, 4), T(.4, 3, 5), T(.5, 3, 5), T(.45, 4, 5), T(.45, 6, 5), T(.45, 10, 5), T(.5, 10, 5), T(.4, 3, 5),
+  T(.5, 2, 5), T(.45, 4, 5), T(.45, 6, 5), T(.45, 10, 5), T(.5, 10, 5), T(.45, 10, 5), T(.45, 6, 5), T(.2, 20, 4)];
+const SWAMP_TYPES = [null,
+  T(.3, 3, 5), T(.35, 3, 5), T(.45, 3, 5), T(.25, 1, 5), T(.25, 30, 4), T(.52, 30, 5), T(.45, 3, 5),
+  T(.3, 1, 5), T(.3, 1, 4), T(.3, 3, 5), T(.3, 3, 5), T(.3, 1, 5), T(.25, 1, 5), T(.35, 3, 5)];
+const MINERALS = [["H", 6], ["O", 6], ["Z", 3], ["K", 3], ["U", 3], ["L", 3], ["X", 1]];     // 25 tickets
+const DENSITY = [["low", .1, 15000], ["moderate", .5, 35000], ["high", .9, 70000], ["ultra", 1, 100000]];   // cumulative chances
+const SIDES = ["top", "right", "bottom", "left"];
+const MAX_TRIES = 6000, MAX_DRAWS = 200000;      // limits of this page's own, so that a page can never hang; the code has none
+
+// One side's exit when there is no neighbour: one stretch of open edge, cut by up to two pieces of wall.
+function drawExit(R) {
+  const len = R.below(43) + 1, cuts = [0, 0, 1, 1, 2][R.below(5)], start = R.below(46 - len) + 2, gaps = [];
+  let cur = start;
+  for (let j = 0; j < cuts; j++) {
+    cur += Math.floor(R.float() * (len / (cuts * 2))) + 5;
+    let size = Math.floor(R.float() * (len / (cuts * 2))) + 5;
+    if (size + cur >= start + len - 5) size = start + len - cur - 5;
+    gaps.push([cur, size]);
+    cur += size + 1;
+  }
+  const cells = [];
+  for (let x = start; x <= start + len; x++) {
+    if (gaps.some(([g, size]) => size > 0 && x >= g && x <= g + size)) continue;
+    if (x >= 2 && x <= 47) cells.push(x);
+  }
+  return { cells, start, end: start + len, cuts, gaps: gaps.filter(g => g[1] > 0 && g[0] <= start + len).map(([g, size]) => [g, Math.min(g + size, start + len)]) };
+}
+// The open cells of one edge of a finished room: what the room on the other side copies.
+function edgeCells(wall, side) {
+  const out = [];
+  for (let i = 0; i < N; i++) {
+    const k = side === "top" ? i : side === "bottom" ? 49 * N + i : side === "left" ? i * N : i * N + 49;
+    if (!wall[k]) out.push(i);
+  }
+  return out;
+}
+const OPPOSITE = { top: "bottom", right: "left", bottom: "top", left: "right" };
+
+// One generation of the rule on one layer: a cell is set when at least `need` of the 9 cells of its 3 x 3 block are.
+// For walls, cells beyond the edge count, the edge is wall, and forced cells stay open. For swamps, none of that.
+function smooth(layer, need, force) {
+  const out = new Uint8Array(NN), walls = !!force;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let c = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx < 0 || yy < 0 || xx > 49 || yy > 49) { if (walls) c++; } else c += layer[yy * N + xx];
+    }
+    let v = c >= need ? 1 : 0;
+    if (walls) { if (x === 0 || x === 49 || y === 0 || y === 49) v = 1; if (force[y * N + x]) v = 0; }
+    out[y * N + x] = v;
+  }
+  return out;
+}
+function blockCount(layer, x, y, beyond) {
+  let c = 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const xx = x + dx, yy = y + dy;
+    if (xx < 0 || yy < 0 || xx > 49 || yy > 49) { if (beyond) c++; } else c += layer[yy * N + xx];
+  }
+  return c;
+}
+// The flood fill of the test: from one open cell, in all eight directions. Returns the order in which cells were reached.
+function flood(wall) {
+  const seen = new Int32Array(NN).fill(-1), stack = [];
+  let start = -1, open = 0, reached = 0;
+  for (let k = 0; k < NN; k++) if (!wall[k]) { open++; if (start < 0) start = k; }
+  if (start >= 0) { stack.push(start); seen[start] = 0; reached = 1; }
+  while (stack.length) {
+    const k = stack.pop(), x = k % N, y = (k - x) / N;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx < 0 || yy < 0 || xx > 49 || yy > 49) continue;
+      const j = yy * N + xx;
+      if (!wall[j] && seen[j] < 0) { seen[j] = reached++; stack.push(j); }
+    }
+  }
+  return { seen, start, open, reached, ok: reached === open };
+}
+const touchesOpen = (wall, x, y) => blockCount(wall, x, y, true) < 9;
+
+// The masks that the exits give: the exit cells themselves, and those plus the cell just inside each, which are forced open.
+function exitMasks(exits) {
+  const exit = new Uint8Array(NN), force = new Uint8Array(NN);
+  for (const x of exits.top.cells) { exit[x] = 1; force[x] = force[N + x] = 1; }
+  for (const x of exits.bottom.cells) { exit[49 * N + x] = 1; force[49 * N + x] = force[48 * N + x] = 1; }
+  for (const y of exits.left.cells) { exit[y * N] = 1; force[y * N] = force[y * N + 1] = 1; }
+  for (const y of exits.right.cells) { exit[y * N + 49] = 1; force[y * N + 49] = force[y * N + 48] = 1; }
+  return { exit, force };
+}
+// The walls of one try, after a number of generations. Every try has its own stream, so any try can be made again.
+function wallsOf(key, tryNo, type, exitMask, force, gens) {
+  const R = makeRng(key + "/walls/" + tryNo), t = WALL_TYPES[type];
+  let wall = new Uint8Array(NN);
+  for (let k = 0; k < NN; k++) if (!exitMask[k]) wall[k] = R.float() < t.fill ? 1 : 0;
+  const n = gens == null ? t.gens : Math.min(gens, t.gens);
+  for (let i = 0; i < n; i++) wall = smooth(wall, t.need, force);
+  return wall;
+}
+function swampOf(key, swampType, exitMask, gens) {
+  const R = makeRng(key + "/swamp"), t = SWAMP_TYPES[swampType];
+  let swamp = new Uint8Array(NN);
+  if (!t) return swamp;
+  for (let k = 0; k < NN; k++) if (!exitMask[k]) swamp[k] = R.float() < t.fill ? 1 : 0;
+  const n = gens == null ? t.gens : Math.min(gens, t.gens);
+  for (let i = 0; i < n; i++) swamp = smooth(swamp, t.need, null);
+  return swamp;
+}
+
+// One room. `given` holds the exits copied from the neighbours that exist: { top: { cells, from }, ... }.
+// `ask` holds the options of the call: type and swamp (null: draw at random), lairs.
+function genRoom(seed, name, ask, given) {
+  const t0 = performance.now(), key = seed + "/" + name;
+  const RO = makeRng(key + "/options"), RE = makeRng(key + "/exits"), RT = makeRng(key + "/types"), RJ = makeRng(key + "/objects");
+  const exits = {};
+  for (const side of SIDES) {
+    if (given[side]) exits[side] = { cells: given[side].cells.slice(), from: given[side].from };
+    else exits[side] = drawExit(RE);
+  }
+  // Options left out: note the ranges. The help text promises 1 to 28 and 0 to 14.
+  const rolls = { type: RO.below(27) + 1, swamp: RO.below(14), sources: RO.float() > 0.5 ? 1 : 2 };
+  const firstType = ask.type || rolls.type, swampType = ask.swamp == null ? rolls.swamp : ask.swamp, wantSources = rolls.sources;
+  const { exit, force } = exitMasks(exits);
+  const tries = [];            // every try of the walls: { type, ok, pass }
+  const passes = [];           // every time the whole terrain was started again: { type, why }
+  let type = firstType, wall = null, objects = null, gaveUp = false, pass = 0, switches = 0;
+  for (;;) {
+    passes.push({ type, first: tries.length });
+    // Walls: fill, smooth, test; again until the flood fill reaches every open cell.
+    let count = 0;
+    for (;;) {
+      count++;
+      if (count > 100) { type = RT.below(27) + 1; count = 0; switches++; }
+      wall = wallsOf(key, tries.length, type, exit, force);
+      const f = flood(wall);
+      tries.push({ type, ok: f.ok, pass, sw: switches, missed: f.open - f.reached });
+      if (f.ok) break;
+      if (tries.length >= MAX_TRIES) { gaveUp = true; break; }
+    }
+    // Sources, and a lair for each if asked for.
+    objects = { sources: [], lairs: [], controller: null, mineral: null, draws: { sources: [], controller: 0, mineral: 0 }, walks: [] };
+    let again = "";
+    const isSource = new Uint8Array(NN), isLair = new Uint8Array(NN);
+    for (let i = 0; i < wantSources && !again; i++) {
+      let x, y, n = 0;
+      for (;;) {
+        n++;
+        x = RJ.below(44) + 3; y = RJ.below(44) + 3;
+        if (n > 1000) { again = "no place for a source in 1,000 draws"; break; }
+        if (wall[y * N + x] && touchesOpen(wall, x, y)) break;
+      }
+      if (again) break;
+      objects.draws.sources.push(n);
+      isSource[y * N + x] = 1; objects.sources.push([x, y]);
+      if (ask.lairs) {
+        // Walk out from the source over open ground, last found first, counting steps along the walk.
+        const dist = new Int16Array(NN).fill(-1), stack = [[x, y]], spots = [];
+        dist[y * N + x] = 0;
+        while (stack.length) {
+          const [cx, cy] = stack.pop(), d = dist[cy * N + cx] + 1;
+          for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+            const xx = cx + dx, yy = cy + dy;
+            if ((!dx && !dy) || xx < 0 || yy < 0 || xx > 49 || yy > 49 || dist[yy * N + xx] >= 0) continue;
+            dist[yy * N + xx] = d;
+            if (d >= 3 && d <= 5 && wall[yy * N + xx] && !isSource[yy * N + xx] && xx > 0 && xx < 49 && yy > 0 && yy < 49) spots.push([xx, yy]);
+            if (!wall[yy * N + xx] && d < 5) stack.push([xx, yy]);
+          }
+        }
+        objects.walks.push({ dist, spots });
+        if (!spots.length) { again = "no place for a lair near a source"; break; }
+        const [lx, ly] = spots[RJ.below(spots.length)];
+        isLair[ly * N + lx] = 1; objects.lairs.push([lx, ly]);
+      }
+    }
+    if (again && !gaveUp && passes.length < 60) { passes[passes.length - 1].why = again; type = RT.below(27) + 1; pass++; switches++; continue; }
+    // The controller: a wall cell that touches open ground, at least 5 cells from the edge.
+    for (let n = 1; n <= MAX_DRAWS; n++) {
+      const x = RJ.below(40) + 5, y = RJ.below(40) + 5, k = y * N + x;
+      if (wall[k] && touchesOpen(wall, x, y) && !isSource[k] && !isLair[k]) { objects.controller = [x, y]; objects.draws.controller = n; break; }
+    }
+    // The mineral: at least 4 cells from the edge, and at least 5 cells from every source and the controller.
+    const kind = (() => { let r = RJ.below(25); for (const [m, w] of MINERALS) { r -= w; if (r < 0) return m; } })();
+    const near = [...objects.sources, ...(objects.controller ? [objects.controller] : [])];
+    for (let n = 1; n <= MAX_DRAWS; n++) {
+      const x = RJ.below(42) + 4, y = RJ.below(42) + 4;
+      if (wall[y * N + x] && touchesOpen(wall, x, y) && !near.some(([ox, oy]) => Math.abs(ox - x) < 5 && Math.abs(oy - y) < 5)) {
+        const roll = RJ.float(), d = DENSITY.findIndex(e => roll <= e[1]);
+        objects.mineral = { x, y, kind, density: d, roll }; objects.draws.mineral = n; break;
+      }
+    }
+    break;
+  }
+  const swamp = swampOf(key, swampType, exit);
+  // Stored: 0 plain, 1 wall, 2 swamp, 3 both. A swamp cell is kept only if open ground lies in its 3 x 3 block.
+  const code = new Uint8Array(NN), count = [0, 0, 0, 0];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const k = y * N + x;
+    code[k] = wall[k] | (swamp[k] && touchesOpen(wall, x, y) ? 2 : 0);
+    count[code[k]]++;
+  }
+  return { name, key, exits, exit, force, rolls, asked: { type: ask.type || 0, swamp: ask.swamp, lairs: !!ask.lairs }, firstType, type, swampType, wantSources,
+    tries, passes, switches, wall, swamp, code, count, objects, gaveUp, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// The sector: 3 x 3 rooms made one at a time. The room in the middle is the one the steps follow;
+// `when` says at which point of the order it is made. Each room copies the exits of the neighbours that exist.
+// ---------------------------------------------------------------------------
+const FOCUS = 4;
+const roomName = i => "W" + (3 - i % 3) + "N" + (3 - Math.floor(i / 3));
+const neighbour = (i, side) => side === "top" ? (i >= 3 ? i - 3 : -1) : side === "bottom" ? (i < 6 ? i + 3 : -1) : side === "left" ? (i % 3 ? i - 1 : -1) : (i % 3 < 2 ? i + 1 : -1);
+function orderOf(when) { const o = [0, 1, 2, 3, 5, 6, 7, 8]; o.splice(when - 1, 0, FOCUS); return o; }
+const MEMO = new Map();
+function memo(key, make) {
+  if (MEMO.has(key)) return MEMO.get(key);
+  if (MEMO.size > 90) MEMO.clear();
+  const v = make(); MEMO.set(key, v); return v;
+}
+function genSector(P, upto) {
+  const t0 = performance.now(), order = orderOf(P.when), pos = new Array(9), rooms = new Array(9).fill(null);
+  order.forEach((idx, n) => { pos[idx] = n; });
+  let fresh = false;
+  for (let n = 0; n < upto; n++) {
+    const idx = order[n], given = {};
+    for (const side of SIDES) {
+      const j = neighbour(idx, side);
+      if (j >= 0 && rooms[j]) given[side] = { cells: edgeCells(rooms[j].wall, OPPOSITE[side]), from: rooms[j].name };
+    }
+    const ask = idx === FOCUS ? { type: P.type || null, swamp: P.swamp < 0 ? null : P.swamp, lairs: P.lairs } : { type: null, swamp: null, lairs: false };
+    const key = [P.seed, idx, ask.type, ask.swamp, ask.lairs ? 1 : 0, SIDES.map(s => given[s] ? given[s].cells.join(".") : "-").join("|")].join("/");
+    rooms[idx] = memo(key, () => { fresh = true; return genRoom(P.seed, roomName(idx), ask, given); });
+  }
+  return { order, pos, rooms, focus: rooms[FOCUS], upto, ms: fresh ? performance.now() - t0 : 0, fresh };
+}
+// Every shared border between two finished rooms: do the open cells agree?
+function borders(G) {
+  const out = [];
+  for (let i = 0; i < 9; i++) for (const side of ["right", "bottom"]) {
+    const j = neighbour(i, side);
+    if (j < 0 || !G.rooms[i] || !G.rooms[j]) continue;
+    const a = edgeCells(G.rooms[i].wall, side), b = edgeCells(G.rooms[j].wall, OPPOSITE[side]);
+    out.push({ a: i, b: j, side, first: G.pos[i] < G.pos[j] ? i : j, cells: a.length, ok: a.join() === b.join() });
+  }
+  return out;
+}
+// What the sliders show for this room: they are clamped to what the room has.
+function shown(P, R) {
+  const wt = WALL_TYPES[R.type], st = SWAMP_TYPES[R.swampType], n = R.tries.length;
+  let auto = n;
+  for (let i = n - 1; i >= 0; i--) if (!R.tries[i].ok) { auto = i + 1; break; }
+  return { gens: wt.gens, gen: Math.min(P.gen, wt.gens), sgens: st ? st.gens : 0, sgen: st ? Math.min(P.sgen, st.gens) : 0, tries: n, try: P.try ? Math.min(P.try, n) : auto };
+}
+const pct = x => Math.round(x * 100) + "%";
+const share = (layer, of) => { let c = 0; for (let k = 0; k < NN; k++) c += layer[k]; return c / (of || NN); };
+function ranges(cells) {               // 7, 8, 9, 12, 13 -> "7–9, 12–13"
+  const out = [];
+  for (let i = 0; i < cells.length; i++) {
+    let j = i; while (j + 1 < cells.length && cells[j + 1] === cells[j] + 1) j++;
+    out.push(i === j ? String(cells[i]) : cells[i] + "–" + cells[j]); i = j;
+  }
+  return out.join(", ") || "none";
+}
+const twins = type => WALL_TYPES.map((t, i) => i).filter(i => i && i !== type && ["fill", "gens", "need"].every(k => WALL_TYPES[i][k] === WALL_TYPES[type][k]));
+const SIDE_WORD = { top: "Top", right: "Right", bottom: "Bottom", left: "Left" };
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Call", "A call, and the options left out",
+    "An administrator adds a room from the server's console, by its name. Every option left out gets a default: a controller, no keeper lairs, and random values for the terrain type, the swamp type and the number of sources. The help text says that a random terrain type is 1 to 28 and a random swamp type 0 to 14, but the code draws 1 to 27 and 0 to 13, so types 28 and 14 come only when asked for."],
+  ["Exits", "Exits copied from the neighbours",
+    "For each side, if the room next door exists, the new room copies the open cells of the edge that faces it, so the two always agree. Where there is no neighbour yet, it draws a new exit: one stretch of open edge, sometimes cut by one or two pieces of wall, and never in the two cells at each end of a side. So the first room of a pair decides the exits they share."],
+  ["Fill", "A random fill",
+    "Each cell becomes wall with the terrain type's chance, from 20 to 50%. A terrain type is only three numbers: this chance, a number of generations and a threshold. Exit cells stay open, and the cell just inside each exit is marked to be forced open."],
+  ["Smooth", "Smoothing, one 3 × 3 block at a time",
+    "In each generation, a cell becomes wall when at least 4, or at least 5, of the 9 cells of its 3 × 3 block are walls, itself included. Cells beyond the edge count as wall, the edge stays wall, and the forced cells stay open. Every generation is computed from the one before into a new grid, and a terrain type runs 2 to 20 of them."],
+  ["Test", "The flood fill that rejects a room",
+    "A flood fill starts from one open cell and spreads in all eight directions. If any open cell isn't reached, the walls are thrown away and made again from a new random fill. After 100 failed tries the generator draws another terrain type and carries on, so a room that asks for a difficult type often ends up with another."],
+  ["Swamps", "Swamps, on a layer of their own",
+    "Once the walls pass, a second layer gets the same kind of rule, from its own table of 14 swamp types: a fill chance, 1 to 30 generations and a threshold. Here the cells beyond the edge don't count. When the room is stored, a swamp cell is kept only if open ground lies in its 3 × 3 block, and a cell that is both wall and swamp is a wall in the game."],
+  ["Sources", "Sources, and lairs to guard them",
+    "A room gets 1 or 2 sources. Each is placed by drawing random cells, at least 3 from the edge, until one is a wall that touches open ground, so that a creep can stand beside it. If lairs are asked for, the generator walks out from each source over open ground and puts a lair on a wall 3 to 5 steps away. After 1,000 failed draws, or with no place for a lair, the whole terrain is made again with another type."],
+  ["Objects", "The controller and the mineral",
+    "The controller goes on a random wall cell that touches open ground, at least 5 cells from the edge, and not on a source or a lair. The mineral's type comes from a weighted list. It goes on such a wall cell too, at least 4 cells from the edge and at least 5 cells from every source and the controller. Both are drawn again and again until a cell passes."],
+  ["Sector", "A sector, one room at a time",
+    "Rooms are added one at a time, and each copies its exits from the rooms already there, so every shared border agrees whatever the order. Nothing else crosses a border: the walls on the two sides are grown separately, and only the open cells of the edge line up. The generator has no seed, so in the game the stored room is the only record."],
+];
+const S = { CALL: 0, EXITS: 1, FILL: 2, SMOOTH: 3, TEST: 4, SWAMP: 5, SOURCES: 6, OBJECTS: 7, SECTOR: 8 };
+const DEFAULTS = { seed: "candle", step: 1, when: 5, type: 0, swamp: -1, gen: 30, sgen: 30, try: 0, rooms: 9, lairs: false, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#ddd8ca", card: "#fffdf7",
+    plain: "#e9e3d0", wall: "#4b505c", swamp: "#93b565", both: "#5d7044", open: "#d3cdb9", undecided: "#cfd3da",
+    exit: "#2b6cb0", reach: "#b9dcc0", reach2: "#2f8f4e", missed: "#d2382c", cool: "#8fb8e0", warm: "#b98a4a",
+    source: "#f2c230", controller: "#7a4fb5", mineral: "#1f9a94", lair: "#c0392b",
+    ok: "#2f8f4e", warn: "#c0392b", accent: "#2b6cb0", on: "#ffffff", soft: "rgba(43,108,176,.14)", veil: "rgba(247,245,239,.35)",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", card: "#22252d",
+    plain: "#5c5f54", wall: "#0f1115", swamp: "#6f9440", both: "#2c3a1e", open: "#3c3f39", undecided: "#2b2f38",
+    exit: "#6fa8f0", reach: "#2f5a43", reach2: "#8be0a8", missed: "#f0766c", cool: "#3d6a99", warm: "#8a6a3a",
+    source: "#f0c84a", controller: "#b794f4", mineral: "#4fd1c5", lair: "#f0766c",
+    ok: "#62c487", warn: "#f0766c", accent: "#6fa8f0", on: "#0d1117", soft: "rgba(111,168,240,.16)", veil: "rgba(26,28,34,.22)",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function mix(a, b, t) {                  // between two #rrggbb colours
+  const f = i => { const x = parseInt(a.slice(i, i + 2), 16), y = parseInt(b.slice(i, i + 2), 16); return Math.round(x + (y - x) * clamp(t, 0, 1)).toString(16).padStart(2, "0"); };
+  return "#" + f(1) + f(3) + f(5);
+}
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold, o.mono); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width) {
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, fill, stroke, width) {
+  ctx.save(); ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.stroke(); }
+  ctx.restore();
+}
+function arrow(ctx, x1, y1, x2, y2, colour, width, halo) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 7;
+  const head = [[x2, y2], [x2 - h * Math.cos(a - 0.5), y2 - h * Math.sin(a - 0.5)], [x2 - h * Math.cos(a + 0.5), y2 - h * Math.sin(a + 0.5)]];
+  if (halo) { seg(ctx, x1, y1, x2 - 3 * Math.cos(a), y2 - 3 * Math.sin(a), halo, (width || 2) + 3); poly(ctx, head, halo, halo, 3); }
+  seg(ctx, x1, y1, x2 - 3 * Math.cos(a), y2 - 3 * Math.sin(a), colour, width || 2);
+  poly(ctx, head, colour);
+}
+function pill(ctx, text, x, y, bg, fg, align, size) {
+  size = size || 11;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + size, x0 = align === "center" ? x - w / 2 : align === "right" ? x - w : x, h = size + 6;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+  T_(ctx, text, x0 + size / 2, y + 0.5, { size, bold: true, color: fg });
+  return w;
+}
+function hatch(ctx, x, y, w, h, colour) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.strokeStyle = colour; ctx.lineWidth = 1; ctx.beginPath();
+  for (let d = -h; d < w; d += 7) { ctx.moveTo(x + d, y + h); ctx.lineTo(x + d + h, y); }
+  ctx.stroke(); ctx.restore();
+}
+// A text column for the panel beside (or under) the picture.
+function flow(ctx, pal, x, y, w) {
+  const F = {
+    x, y, w,
+    h(text) { F.y += F.y > y ? 7 : 0; T_(ctx, text.toUpperCase(), x, F.y + 7, { size: 10.5, bold: true, color: pal.muted, max: w }); F.y += 18; },
+    p(text, o) { F.y = para(ctx, text, x, F.y, w, { size: 11.5, color: pal.ink, ...(o || {}) }) + 4; },
+    kv(label, value, colour) {
+      const lw = T_(ctx, label, x, F.y + 7, { size: 11.5, color: pal.muted, max: w * 0.66 });
+      T_(ctx, String(value), x + w, F.y + 7, { size: 11.5, bold: true, color: colour || pal.ink, align: "right", max: w - lw - 8 }); F.y += 16;
+    },
+    gap(n) { F.y += n; },
+  };
+  return F;
+}
+// The marks of the objects, in plain shapes.
+function mark(ctx, pal, kind, x, y, r) {
+  const edge = pal.on === "#ffffff" ? "#1f2328" : "#0d1117", w = r > 4 ? 1.5 : 1;
+  if (kind === "source") disc(ctx, x, y, r, pal.source, edge, w);
+  else if (kind === "controller") poly(ctx, [[x, y - r * 1.2], [x + r * 1.2, y], [x, y + r * 1.2], [x - r * 1.2, y]], pal.controller, edge, w);
+  else if (kind === "mineral") poly(ctx, [0, 1, 2, 3, 4, 5].map(i => [x + r * 1.1 * Math.cos(i * Math.PI / 3), y + r * 1.1 * Math.sin(i * Math.PI / 3)]), pal.mineral, edge, w);
+  else if (kind === "lair") poly(ctx, [[x, y - r * 1.15], [x + r * 1.15, y + r * 0.9], [x - r * 1.15, y + r * 0.9]], pal.lair, edge, w);
+}
+function drawObjects(ctx, pal, R, x0, y0, t, r, what) {
+  const at = ([x, y]) => [x0 + (x + 0.5) * t, y0 + (y + 0.5) * t], O = R.objects;
+  if (what.lairs) for (const c of O.lairs) mark(ctx, pal, "lair", ...at(c), r);
+  if (what.sources) for (const c of O.sources) mark(ctx, pal, "source", ...at(c), r);
+  if (what.rest && O.controller) mark(ctx, pal, "controller", ...at(O.controller), r);
+  if (what.rest && O.mineral) mark(ctx, pal, "mineral", ...at([O.mineral.x, O.mineral.y]), r);
+}
+function drawCells(ctx, x0, y0, t, colour) {
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const c = colour(y * N + x, x, y);
+    if (c) { ctx.fillStyle = c; ctx.fillRect(x0 + x * t, y0 + y * t, t, t); }
+  }
+}
+const codeColour = pal => [pal.plain, pal.wall, pal.swamp, pal.wall];
+// A bar outside the room's edge for every exit cell, so the exits can be seen at any size.
+function exitBars(ctx, pal, R, x0, y0, t, b) {
+  ctx.fillStyle = pal.exit;
+  for (const x of R.exits.top.cells) ctx.fillRect(x0 + x * t, y0 - b, t, b);
+  for (const x of R.exits.bottom.cells) ctx.fillRect(x0 + x * t, y0 + N * t, t, b);
+  for (const y of R.exits.left.cells) ctx.fillRect(x0 - b, y0 + y * t, b, t);
+  for (const y of R.exits.right.cells) ctx.fillRect(x0 + N * t, y0 + y * t, b, t);
+}
+const ORD = n => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
+function wallHistory(R, tryNo, type) {   // the walls of one try after 0, 1, 2, ... generations
+  return memo("hist/" + R.key + "/" + tryNo + "/" + type + "/" + SIDES.map(sd => R.exits[sd].cells.join(".")).join("|"), () => {
+    const out = [wallsOf(R.key, tryNo, type, R.exit, R.force, 0)];
+    for (let i = 0; i < WALL_TYPES[type].gens; i++) out.push(smooth(out[i], WALL_TYPES[type].need, R.force));
+    return out;
+  });
+}
+function tryRuns(R) {                    // tries 1-100: type 8; tries 101-103: type 20
+  const out = [];
+  R.tries.forEach((tr, i) => {
+    const lastRun = out[out.length - 1];
+    if (lastRun && lastRun.sw === tr.sw && !lastRun.ok) { lastRun.to = i + 1; lastRun.ok = tr.ok; }
+    else out.push({ from: i + 1, to: i + 1, type: tr.type, pass: tr.pass, sw: tr.sw, ok: tr.ok, again: !!lastRun && lastRun.type === tr.type });
+  });
+  return out;
+}
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, s = P.step;
+  const G = genSector(P, s === S.SECTOR ? 9 : P.when), R = G.focus, V = shown(P, R);
+  const width = narrow ? 372 : 700, t = narrow ? 6 : 8, sw = 3 * t, rx = narrow ? 36 : 25, ry = narrow ? 19 : 25, size = N * t;
+  const panelX = narrow ? 10 : 466, panelW = narrow ? 352 : 224;
+  const wt = WALL_TYPES[R.type], st = SWAMP_TYPES[R.swampType], last = R.tries.length - 1, O = R.objects;
+  const hist = wallHistory(R, last, R.type), cc = codeColour(pal), info = {};
+  const before = SIDES.filter(side => { const j = neighbour(FOCUS, side); return j >= 0 && G.pos[j] < G.pos[FOCUS]; });
+  const cell = (x, y) => [rx + x * t, ry + y * t];
+
+  // ---- the sector of 3 x 3 rooms: the ones made so far, and the ones still to come ----
+  const sectorView = ctx => {
+    const ts = narrow ? 2 : 3, sz = N * ts, x0 = narrow ? 36 : 0, y0 = narrow ? 6 : 0, made = s === S.CALL ? P.when - 1 : P.rooms;
+    const corner = i => [x0 + (i % 3) * sz, y0 + Math.floor(i / 3) * sz];
+    for (let i = 0; i < 9; i++) {
+      const [x, y] = corner(i), Rm = G.pos[i] < made ? G.rooms[i] : null;
+      if (Rm) {
+        drawCells(ctx, x, y, ts, k => cc[Rm.code[k]]);
+        drawObjects(ctx, pal, Rm, x, y, ts, narrow ? 2.6 : 3.4, { sources: 1, lairs: 1, rest: 1 });
+      } else { ctx.fillStyle = pal.card; ctx.fillRect(x, y, sz, sz); hatch(ctx, x, y, sz, sz, pal.line); }
+    }
+    for (let j = 1; j < 3; j++) { seg(ctx, x0 + j * sz, y0, x0 + j * sz, y0 + 3 * sz, pal.bg, 1); seg(ctx, x0, y0 + j * sz, x0 + 3 * sz, y0 + j * sz, pal.bg, 1); }
+    frame(ctx, x0 + 0.5, y0 + 0.5, 3 * sz - 1, 3 * sz - 1, pal.line, 1);
+    for (let i = 0; i < 9; i++) {
+      const [x, y] = corner(i), isMade = G.pos[i] < made, name = roomName(i);
+      if (isMade) pill(ctx, name + (P.inside || s === S.SECTOR ? " · " + ORD(G.pos[i] + 1) : ""), x + 4, y + 12, pal.card, pal.ink, "left", narrow ? 9.5 : 10.5);
+      else {
+        const focusNow = i === FOCUS && s === S.CALL;
+        T_(ctx, name, x + sz / 2, y + sz / 2 - 8, { size: narrow ? 12 : 14, bold: true, color: focusNow ? pal.accent : pal.muted, align: "center" });
+        T_(ctx, focusNow ? "the new room" : "made " + ORD(G.pos[i] + 1), x + sz / 2, y + sz / 2 + 9, { size: narrow ? 10 : 11, color: focusNow ? pal.accent : pal.muted, align: "center" });
+      }
+    }
+    const [fx, fy] = corner(FOCUS);
+    frame(ctx, fx + 1.5, fy + 1.5, sz - 3, sz - 3, pal.accent, 2.5);
+    // arrows over the borders: from the room that decided the shared exits to the room that copies them
+    const arrows = s === S.CALL ? before.map(side => ({ a: neighbour(FOCUS, side), b: FOCUS })) : P.inside ? borders({ ...G, rooms: G.rooms.map((r, i) => (G.pos[i] < made ? r : null)) }).map(b => ({ a: b.first, b: b.first === b.a ? b.b : b.a })) : [];
+    for (const { a, b } of arrows) {
+      const [ax, ay] = corner(a), [bx, by] = corner(b), mx = (ax + bx) / 2 + sz / 2, my = (ay + by) / 2 + sz / 2, dx = Math.sign(bx - ax), dy = Math.sign(by - ay), L = narrow ? 13 : 17;
+      arrow(ctx, mx - dx * L, my - dy * L, mx + dx * L, my + dy * L, pal.accent, 2.5, pal.card);
+    }
+    return y0 + 3 * sz;
+  };
+
+  // ---- one side's neighbour: three rows of its cells, or hatching where no room exists yet ----
+  const strip = (ctx, side) => {
+    const j = neighbour(FOCUS, side), nb = before.includes(side) ? G.rooms[j] : null, horiz = side === "top" || side === "bottom";
+    const x = side === "left" ? rx - 1 - sw : side === "right" ? rx + size + 1 : rx, y = side === "top" ? ry - 1 - sw : side === "bottom" ? ry + size + 1 : ry;
+    const w = horiz ? size : sw, h = horiz ? sw : size;
+    if (nb) {
+      for (let d = 0; d < 3; d++) for (let i = 0; i < N; i++) {
+        const nx = side === "left" ? 49 - d : side === "right" ? d : i, ny = side === "top" ? 49 - d : side === "bottom" ? d : i;
+        const px = side === "left" ? rx - 1 - (d + 1) * t : side === "right" ? rx + size + 1 + d * t : rx + i * t;
+        const py = side === "top" ? ry - 1 - (d + 1) * t : side === "bottom" ? ry + size + 1 + d * t : ry + i * t;
+        ctx.fillStyle = cc[nb.code[ny * N + nx]]; ctx.fillRect(px, py, t, t);
+      }
+      ctx.fillStyle = pal.veil; ctx.fillRect(x, y, w, h);
+    } else { ctx.fillStyle = pal.card; ctx.fillRect(x, y, w, h); hatch(ctx, x, y, w, h, pal.line); }
+    if (s !== S.EXITS) return;
+    const text = nb ? "copied from " + nb.name : "no room here yet: a new exit is drawn";
+    ctx.save(); ctx.translate(x + w / 2, y + h / 2); if (!horiz) ctx.rotate(-Math.PI / 2);
+    pill(ctx, text, 0, 0, nb ? pal.accent : pal.card, nb ? pal.on : pal.ink, "center", narrow ? 9.5 : 10.5);
+    ctx.restore();
+  };
+
+  // ---- the room, as far as the step has made it ----
+  const roomView = ctx => {
+    for (const side of SIDES) strip(ctx, side);
+    const edge = (x, y) => x === 0 || x === 49 || y === 0 || y === 49;
+    let colour, after = () => {};
+    const r = narrow ? 5 : 6.5;
+    if (s === S.EXITS) {
+      colour = (k, x, y) => R.exit[k] ? pal.exit : edge(x, y) ? pal.wall : R.force[k] ? pal.plain : pal.undecided;
+      after = () => {
+        if (!P.inside) return;
+        for (const side of SIDES) {
+          const e = R.exits[side], horiz = side === "top" || side === "bottom", at = side === "top" || side === "left" ? 3.5 : 46.5;
+          const line = (a, b, col, w) => { const p = horiz ? [...cell(a, at), ...cell(b, at)] : [...cell(at, a), ...cell(at, b)]; seg(ctx, ...p, col, w); };
+          for (const i of [0, 1, 48, 49]) {          // never exits
+            const [px, py] = horiz ? cell(i, side === "top" ? 0 : 49) : cell(side === "left" ? 0 : 49, i);
+            seg(ctx, px + 1.5, py + 1.5, px + t - 1.5, py + t - 1.5, pal.missed, 1.5); seg(ctx, px + t - 1.5, py + 1.5, px + 1.5, py + t - 1.5, pal.missed, 1.5);
+          }
+          if (e.from) continue;
+          line(e.start, e.end + 1, pal.accent, 2);
+          for (const [a, b] of e.gaps) line(a, b + 1, pal.missed, 4);
+          for (const a of [e.start, e.end + 1]) { const p = horiz ? cell(a, at) : cell(at, a); horiz ? seg(ctx, p[0], p[1] - 4, p[0], p[1] + 4, pal.accent, 2) : seg(ctx, p[0] - 4, p[1], p[0] + 4, p[1], pal.accent, 2); }
+        }
+      };
+    } else if (s === S.FILL || s === S.SMOOTH) {
+      const g = s === S.FILL ? 0 : V.gen, wall = hist[g], prev = g > 0 ? hist[g - 1] : null;
+      info.wall = wall;
+      if (P.inside && prev) {
+        colour = (k, x, y) => {
+          if (edge(x, y) || R.force[k]) return wall[k] ? pal.wall : pal.plain;
+          const c = blockCount(prev, x, y, true);
+          return c >= wt.need ? mix(pal.warm, pal.wall, (c - wt.need) / (9 - wt.need)) : mix(pal.plain, pal.cool, c / (wt.need - 1));
+        };
+      } else colour = k => (wall[k] ? pal.wall : pal.plain);
+      after = () => {
+        if (!P.inside) return;
+        for (let k = 0; k < NN; k++) if (R.force[k]) { const [px, py] = cell(k % N, Math.floor(k / N)); frame(ctx, px + 1, py + 1, t - 2, t - 2, pal.exit, 1.5); }
+      };
+    } else if (s === S.TEST) {
+      const tr = R.tries[V.try - 1], wall = wallsOf(R.key, V.try - 1, tr.type, R.exit, R.force), f = flood(wall);
+      info.flood = f; info.tr = tr;
+      colour = k => wall[k] ? pal.wall : f.seen[k] < 0 ? pal.missed : P.inside ? mix(pal.reach, pal.reach2, f.seen[k] / f.reached) : pal.reach;
+      after = () => { const [px, py] = cell(f.start % N, Math.floor(f.start / N)); disc(ctx, px + t / 2, py + t / 2, t * 0.95, null, pal.card, 4); disc(ctx, px + t / 2, py + t / 2, t * 0.95, null, pal.ink, 2); };
+    } else if (s === S.SWAMP) {
+      const sl = swampOf(R.key, R.swampType, R.exit, V.sgen), dropped = [];
+      info.swamp = sl;
+      colour = (k, x, y) => {
+        if (!R.wall[k]) return sl[k] ? pal.swamp : pal.plain;
+        if (P.inside && sl[k]) { if (touchesOpen(R.wall, x, y)) return pal.both; dropped.push([x, y]); }
+        return pal.wall;
+      };
+      after = () => { for (const [x, y] of dropped) { const [px, py] = cell(x, y); ctx.fillStyle = pal.swamp; ctx.fillRect(px + t / 2 - 1, py + t / 2 - 1, 2, 2); } };
+    } else {
+      colour = k => cc[R.code[k]];
+      const box = (lo, hi, col) => frame(ctx, rx + lo * t + 0.5, ry + lo * t + 0.5, (hi - lo + 1) * t - 1, (hi - lo + 1) * t - 1, col, 1.5, [5, 4]);
+      const dots = (lo, hi, col, ok) => {
+        ctx.fillStyle = col;
+        for (let y = lo; y <= hi; y++) for (let x = lo; x <= hi; x++) if (R.wall[y * N + x] && touchesOpen(R.wall, x, y) && ok(x, y)) { const [px, py] = cell(x, y); ctx.fillRect(px + t / 2 - 1.5, py + t / 2 - 1.5, 3, 3); }
+      };
+      after = () => {
+        if (s === S.SOURCES) {
+          if (P.inside) {
+            box(3, 46, pal.source); dots(3, 46, pal.source, () => true);
+            for (const w of O.walks) {
+              ctx.save(); ctx.globalAlpha = 0.55;
+              for (let k = 0; k < NN; k++) if (w.dist[k] > 0 && !R.wall[k]) { const [px, py] = cell(k % N, Math.floor(k / N)); ctx.fillStyle = mix(pal.lair, pal.plain, (w.dist[k] - 1) / 5); ctx.fillRect(px, py, t, t); }
+              ctx.restore();
+              for (const [x, y] of w.spots) { const [px, py] = cell(x, y); frame(ctx, px + 1, py + 1, t - 2, t - 2, pal.lair, 1.5); }
+            }
+          }
+          drawObjects(ctx, pal, R, rx, ry, t, r, { sources: 1, lairs: 1 });
+        } else {
+          if (P.inside) {
+            const near = [...O.sources, ...(O.controller ? [O.controller] : [])];
+            for (const [x, y] of near) {
+              const x1 = Math.max(0, x - 4), y1 = Math.max(0, y - 4), x2 = Math.min(49, x + 4), y2 = Math.min(49, y + 4);
+              ctx.fillStyle = pal.soft; ctx.fillRect(rx + x1 * t, ry + y1 * t, (x2 - x1 + 1) * t, (y2 - y1 + 1) * t);
+              frame(ctx, rx + x1 * t + 0.5, ry + y1 * t + 0.5, (x2 - x1 + 1) * t - 1, (y2 - y1 + 1) * t - 1, pal.accent, 1);
+            }
+            box(5, 44, pal.controller); box(4, 45, pal.mineral);
+            dots(4, 45, pal.mineral, (x, y) => !near.some(([ox, oy]) => Math.abs(ox - x) < 5 && Math.abs(oy - y) < 5));
+          }
+          drawObjects(ctx, pal, R, rx, ry, t, r, { sources: 1, lairs: 1, rest: 1 });
+        }
+      };
+    }
+    drawCells(ctx, rx, ry, t, colour);
+    exitBars(ctx, pal, R, rx, ry, t, narrow ? 2 : 3);
+    after();
+    return ry + size + 1 + sw;
+  };
+
+  // ---- the panel: the numbers of the step ----
+  const panel = (ctx, F) => {
+    const x = F.x, w = F.w, small = { size: 10.5, color: pal.muted, lh: 14 };
+    const typeLine = n => "fill " + pct(WALL_TYPES[n].fill) + ", " + plural(WALL_TYPES[n].gens, "generation") + ", wall at " + WALL_TYPES[n].need + " of 9";
+    const swampLine = n => n ? "fill " + pct(SWAMP_TYPES[n].fill) + ", " + plural(SWAMP_TYPES[n].gens, "generation") + ", swamp at " + SWAMP_TYPES[n].need + " of 9" : "no swamp";
+    const switched = () => {
+      if (!R.switches) return;
+      F.p(R.passes.length > 1 ? "The terrain was started again " + plural(R.passes.length - 1, "time") + " (" + R.passes[0].why + "), each time with a new type. It ended with type " + R.type + "."
+        : "The room began as type " + R.firstType + ". After 100 failed tries the generator drew another type" + (R.tries.length > 201 ? ", more than once," : "") + " and ended with type " + R.type + (R.type === R.firstType ? ", the same one by chance" : "") + ".", { color: pal.warn });
+    };
+    if (s === S.CALL) {
+      F.h("The call");
+      const opts = [];
+      if (R.asked.type) opts.push("terrainType: " + R.asked.type);
+      if (R.asked.swamp != null) opts.push("swampType: " + R.asked.swamp);
+      if (R.asked.lairs) opts.push("keeperLairs: true");
+      const lines = opts.length ? ['map.generateRoom("' + R.name + '", {', ...opts.map((l, i) => "  " + l + (i < opts.length - 1 ? "," : "")), "})"] : ['map.generateRoom("' + R.name + '")'];
+      for (const l of lines) { T_(ctx, l, x, F.y + 7, { size: 11, mono: true, color: pal.ink, max: w }); F.y += 15; }
+      F.h("Options left out: random");
+      const cols = [x, x + w * 0.36, x + w * 0.59, x + w];
+      const row = (a, b, c, d, o_) => {
+        T_(ctx, a, cols[0], F.y + 7, { size: 11, color: o_.head ? pal.muted : pal.ink });
+        T_(ctx, b, cols[1], F.y + 7, { size: 11, color: pal.muted });
+        T_(ctx, c, cols[2], F.y + 7, { size: 11, bold: !o_.head && o_.differs, color: o_.head ? pal.muted : o_.differs ? pal.warn : pal.ink });
+        T_(ctx, d, cols[3], F.y + 7, { size: 11, bold: !o_.head, color: o_.head ? pal.muted : pal.ink, align: "right" });
+        F.y += 16;
+      };
+      row("", "help", "code", "this room", { head: true });
+      seg(ctx, x, F.y - 1.5, x + w, F.y - 1.5, pal.line, 1);
+      row("Terrain type", "1 to 28", "1 to 27", R.asked.type ? "asked: " + R.asked.type : String(R.rolls.type), { differs: true });
+      row("Swamp type", "0 to 14", "0 to 13", R.asked.swamp != null ? "asked: " + R.asked.swamp : String(R.rolls.swamp), { differs: true });
+      row("Sources", "1 to 2", "1 or 2", String(R.wantSources), {});
+      F.gap(2);
+      F.p("Terrain type 28 and swamp type 14 are never drawn. They come only when asked for.", small);
+      F.kv("Controller", "yes (default)"); F.kv("Keeper lairs", R.asked.lairs ? "asked for" : "no (default)");
+      F.h("Neighbours");
+      F.p(R.name + " is made " + ORD(P.when) + " of 9. " + (before.length ? before.map(side => roomName(neighbour(FOCUS, side)) + " (" + side + ")").join(" and ").replace(/ and (?=.* and )/g, ", ") + (before.length > 1 ? " exist" : " exists") + ", so the exits on " + (before.length > 1 ? "those sides are" : "that side are") + " copied."
+        : "None of the four rooms beside it exists, so all its exits are drawn new."));
+      if (P.inside) { F.h("Inside"); F.p("Type " + R.firstType + " is " + typeLine(R.firstType) + ". Swamp type " + R.swampType + " is " + swampLine(R.swampType) + ".", small); }
+    } else if (s === S.EXITS) {
+      F.h("Exits of " + R.name);
+      for (const side of SIDES) {
+        const e = R.exits[side];
+        F.kv(SIDE_WORD[side], e.from ? "copied from " + e.from : "drawn new", e.from ? pal.accent : pal.ink);
+        F.p(plural(e.cells.length, "open cell") + ": " + ranges(e.cells), small);
+        if (P.inside && !e.from) F.p("Stretch " + e.start + " to " + e.end + ", " + (e.cuts ? plural(e.cuts, "cut") + " drawn" + (e.gaps.length < e.cuts ? ", " + (e.gaps.length ? e.gaps.length + " left" : "none left") + " after shortening" : "") : "no cut drawn") + ".", small);
+        F.gap(2);
+      }
+      F.p("Exit cells are blue. The cell just inside each one will be forced open.", small);
+      if (P.inside) { F.h("Inside"); F.p("A new exit is a length of 1 to 43, a start, and 0, 0, 1, 1 or 2 cuts with equal odds. Red crosses mark the cells 0, 1, 48 and 49, which are never exits.", small); }
+    } else if (s === S.FILL) {
+      F.h("Terrain type " + R.type);
+      F.kv("Chance of wall", pct(wt.fill)); F.kv("Generations to come", wt.gens); F.kv("Threshold", wt.need + " of 9");
+      const tw = twins(R.type);
+      if (tw.length) F.p("The same three numbers as type" + (tw.length > 1 ? "s " : " ") + tw.join(", ").replace(/, (\d+)$/, " and $1") + ".", small);
+      F.h("This fill");
+      F.kv("Walls now", pct(share(hist[0])));
+      let forced = 0, exits = 0; for (let k = 0; k < NN; k++) { forced += R.force[k]; exits += R.exit[k]; }
+      F.kv("Exit cells", exits); F.kv("Cells forced open", forced);
+      F.kv("Try", (last + 1) + (last ? " (the one that passed)" : ""));
+      switched();
+      F.p("The swamp layer is filled now too, with its own chance. Step 6 shows it.", small);
+      if (P.inside) { F.h("Inside"); F.p("Blue frames mark the forced cells. The one inside an exit gets a random value here and opens in the first generation.", small); }
+    } else if (s === S.SMOOTH) {
+      F.h("The rule of type " + R.type);
+      F.p("Wall when at least " + wt.need + " of the 9 cells of the block are walls." + (wt.need === 4 ? " With 4, walls spread further than with 5." : " With 5, this is the 4-5 rule."));
+      F.kv("Generation", V.gen + " of " + V.gens); F.kv("Walls", pct(share(hist[V.gen])));
+      F.h("Walls by generation");
+      const ch = 64, bw = Math.min(14, Math.floor(w / (V.gens + 1))), top = F.y + 2, maxShare = Math.max(...hist.map(h => share(h)), 0.01);
+      hist.forEach((h, i) => {
+        const v = share(h), bh = Math.max(2, Math.round(ch * v / maxShare));
+        ctx.fillStyle = i === V.gen ? pal.accent : i < V.gen ? pal.muted : pal.line; ctx.fillRect(x + i * bw, top + ch - bh, bw - 2, bh);
+      });
+      seg(ctx, x, top + ch + 0.5, x + (V.gens + 1) * bw - 2, top + ch + 0.5, pal.muted, 1);
+      T_(ctx, "0", x + (bw - 2) / 2, top + ch + 9, { size: 10, color: pal.muted, align: "center" });
+      T_(ctx, String(V.gens), x + V.gens * bw + (bw - 2) / 2, top + ch + 9, { size: 10, color: pal.muted, align: "center" });
+      T_(ctx, pct(share(hist[0])) + " → " + pct(share(hist[V.gens])), x + w, top + 6, { size: 10.5, color: pal.muted, align: "right" });
+      F.y = top + ch + 20;
+      if (P.inside) {
+        F.h("Inside: walls in each block");
+        if (V.gen === 0) F.p("Generation 0 is the fill. Move the slider to see the counts that decide each generation.", small);
+        else {
+          for (let c = 0; c <= 9; c++) {
+            const bx = x + c * 22;
+            ctx.fillStyle = c >= wt.need ? mix(pal.warm, pal.wall, (c - wt.need) / (9 - wt.need)) : mix(pal.plain, pal.cool, c / (wt.need - 1)); ctx.fillRect(bx, F.y, 20, 14);
+            T_(ctx, String(c), bx + 10, F.y + 23, { size: 10, color: pal.muted, align: "center" });
+          }
+          seg(ctx, x + wt.need * 22 - 1, F.y - 3, x + wt.need * 22 - 1, F.y + 30, pal.ink, 1.5);
+          F.y += 34;
+          F.p("Counted in generation " + (V.gen - 1) + ": right of the line, the cell is wall in generation " + V.gen + ".", small);
+        }
+      }
+    } else if (s === S.TEST) {
+      const f = info.flood, tr = info.tr, n = R.tries.length;
+      F.h("Try " + V.try + " of " + n);
+      F.kv("Terrain type", tr.type); F.kv("Open cells", f.open); F.kv("Reached", f.reached);
+      F.kv("Result", f.ok ? "passed" : plural(f.open - f.reached, "cell") + " cut off", f.ok ? pal.ok : pal.warn);
+      F.h("All tries");
+      const big = n <= (narrow ? 195 : 125), q = big ? 8 : 5, per = Math.floor((w + 1) / (q + 1));
+      R.tries.forEach((e, i) => {
+        const bx = x + (i % per) * (q + 1), by = F.y + Math.floor(i / per) * (q + 1);
+        ctx.fillStyle = e.ok ? pal.ok : pal.missed; ctx.fillRect(bx, by, q, q);
+        if (i === V.try - 1) frame(ctx, bx - 1, by - 1, q + 2, q + 2, pal.ink, 2);
+      });
+      F.y += Math.ceil(n / per) * (q + 1) + 6;
+      const runs = tryRuns(R);
+      for (const r_ of runs.slice(0, 6)) F.p((r_.from === r_.to ? "Try " + r_.from : "Tries " + r_.from + " to " + r_.to) + ": type " + r_.type + (r_.again ? " again" : "") + (r_.ok ? (r_.from === r_.to ? ", passed" : ", passed on the last") : ", all failed"), small);
+      if (runs.length > 6) F.p("… and " + plural(runs.length - 6, "more change") + " of type.", small);
+      if (R.passes.length > 1) F.p("A try that passed was still thrown away: " + R.passes[0].why + ".", small);
+      if (n === 1) F.p("This room passed on its first try. Ask for terrain type 8 or 21 to see many failures.", small);
+      if (P.inside) { F.h("Inside"); F.p("Darker green was reached later. The ring marks the cell the fill started from.", small); }
+    } else if (s === S.SWAMP) {
+      F.h("Swamp type " + R.swampType);
+      if (!st) F.p("Type 0 is no swamp at all. A random swamp type is 0 to 13, so about one room in 14 has none.");
+      else {
+        F.kv("Chance in the fill", pct(st.fill)); F.kv("Generations", V.sgen + " of " + V.sgens); F.kv("Threshold", st.need + " of 9");
+        F.kv("Swamp layer now", pct(share(info.swamp)));
+      }
+      F.h("The stored room");
+      F.p("One digit for each cell, 2,500 in all:", small);
+      [["0 plain", R.count[0], pal.plain], ["1 wall", R.count[1], pal.wall], ["2 swamp", R.count[2], pal.swamp], ["3 wall and swamp", R.count[3], pal.both]].forEach(([label, v, col]) => {
+        ctx.fillStyle = col; ctx.fillRect(x, F.y + 2, 10, 10); frame(ctx, x + 0.5, F.y + 2.5, 9, 9, pal.muted, 1);
+        T_(ctx, label, x + 16, F.y + 7, { size: 11.5, color: pal.muted }); T_(ctx, v + " · " + pct(v / NN), x + w, F.y + 7, { size: 11.5, bold: true, color: pal.ink, align: "right" }); F.y += 16;
+      });
+      F.p("A 3 is a wall in the game.", small);
+      if (P.inside) { F.h("Inside"); F.p("Under the walls: dark green cells are swamp that is stored as a 3, because open ground is next to them. Green dots are swamp cells that are dropped.", small); }
+    } else if (s === S.SOURCES) {
+      F.h(plural(O.sources.length, "source"));
+      F.p("With the number left out, 1 or 2 with equal odds.", small);
+      O.sources.forEach(([sx, sy], i) => F.kv("Source " + (i + 1) + " at " + sx + ", " + sy, ORD(O.draws.sources[i]) + " draw"));
+      F.h("Keeper lairs");
+      if (!R.asked.lairs) F.p("Not asked for, which is the default. Turn on “Keeper lairs” to ask for them.");
+      else {
+        O.lairs.forEach(([lx, ly], i) => F.kv("Lair " + (i + 1) + " at " + lx + ", " + ly, "1 of " + plural(O.walks[i].spots.length, "spot")));
+        F.p("A lair spawns a keeper that guards the source.", small);
+      }
+      switched();
+      if (P.inside) { F.h("Inside"); F.p("Yellow dots: the wall cells a source may take, inside the dashed square." + (R.asked.lairs ? " Red: the walk from each source, up to 5 steps, and framed the walls it found 3 to 5 steps away." : ""), small); }
+    } else if (s === S.OBJECTS) {
+      F.h("Controller");
+      if (O.controller) F.kv("At " + O.controller[0] + ", " + O.controller[1], ORD(O.draws.controller) + " draw");
+      F.h("Mineral");
+      const M = O.mineral, bw = (w - 6 * 3) / 7;
+      MINERALS.forEach(([m, wgt], i) => {
+        const bx = x + i * (bw + 3), on = M && M.kind === m;
+        ctx.fillStyle = on ? pal.mineral : pal.card; ctx.fillRect(bx, F.y, bw, 30); frame(ctx, bx + 0.5, F.y + 0.5, bw - 1, 29, on ? pal.mineral : pal.line, 1);
+        T_(ctx, m, bx + bw / 2, F.y + 10, { size: 11.5, bold: true, color: on ? pal.on : pal.ink, align: "center" });
+        T_(ctx, wgt * 4 + "%", bx + bw / 2, F.y + 22, { size: 9.5, color: on ? pal.on : pal.muted, align: "center" });
+      });
+      F.y += 36;
+      if (M) {
+        F.kv("At " + M.x + ", " + M.y, ORD(O.draws.mineral) + " draw");
+        F.kv("Density", DENSITY[M.density][0] + " · " + DENSITY[M.density][2].toLocaleString("en-US"));
+        F.p("Low 10%, moderate 40%, high 40%, ultra 10%.", small);
+      }
+      F.h("This room");
+      F.p("Type " + R.type + ", swamp type " + R.swampType + ", " + plural(O.sources.length, "source") + (O.lairs.length ? ", " + plural(O.lairs.length, "lair") : "") + ", made in " + plural(R.tries.length, "try", "tries") + ".", small);
+      if (P.inside) { F.h("Inside"); F.p("Dashed squares: where the controller (outer 5 cells kept free) and the mineral (4) may go. Blue squares: within 5 cells of a source or the controller. Dots: the cells left for the mineral.", small); }
+    } else {
+      const made = P.rooms, bl = borders({ ...G, rooms: G.rooms.map((r_, i) => (G.pos[i] < made ? r_ : null)) });
+      F.h(made + " of 9 rooms");
+      const cols = [x, x + 22, x + 74, x + 122, x + w];
+      const row = (a, b, c, d, e, o_) => {
+        const col = o_.head ? pal.muted : o_.dim ? pal.muted : pal.ink, sz = 10.5;
+        T_(ctx, a, cols[0], F.y + 7, { size: sz, color: pal.muted }); T_(ctx, b, cols[1], F.y + 7, { size: sz, bold: o_.focus, color: o_.focus ? pal.accent : col });
+        T_(ctx, c, cols[2], F.y + 7, { size: sz, color: col }); T_(ctx, d, cols[3], F.y + 7, { size: sz, color: col }); T_(ctx, e, cols[4], F.y + 7, { size: sz, color: col, align: "right" });
+        F.y += 15;
+      };
+      row("", "room", "type", "copied", "tries", { head: true });
+      seg(ctx, x, F.y - 1.5, x + w, F.y - 1.5, pal.line, 1);
+      G.order.forEach((idx, n) => {
+        const Rm = G.rooms[idx], dim = n >= made, copied = SIDES.filter(sd => Rm.exits[sd].from).length;
+        row(String(n + 1), Rm.name, dim ? "" : !Rm.switches ? String(Rm.type) : Rm.firstType + " → " + Rm.type, dim ? "" : copied + " of 4", dim ? "not yet" : String(Rm.tries.length), { dim, focus: idx === FOCUS });
+      });
+      F.h("Shared borders");
+      const bad = bl.filter(b => !b.ok).length;
+      F.kv("Between finished rooms", bl.length); F.kv("Agree cell for cell", bl.length - bad, bad ? pal.warn : pal.ok);
+      F.p("“Copied” counts the sides whose exits came from a room made earlier.", small);
+      if (P.inside) { F.h("Inside"); F.p("Each arrow points from the room that decided a border's exits to the room that copied them.", small); }
+    }
+  };
+
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const bottom = s === S.CALL || s === S.SECTOR ? sectorView(ctx) : roomView(ctx);
+    const F = flow(ctx, pal, panelX, narrow ? bottom + 12 : 8, panelW);
+    panel(ctx, F);
+    info.panelBottom = F.y;
+    return narrow ? F.y + 8 : 450;
+  };
+  canvas.width = width; canvas.height = narrow ? 1200 : 450;
+  let height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 260, 1200)); height = run(canvas.getContext("2d")); }
+  return { G, R, V, info, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: the middle room of a sector, finished.
+function drawMini(canvas, P) {
+  const pal = palette(), R = genSector(P, P.when).focus, cc = codeColour(pal);
+  canvas.width = 160; canvas.height = 160;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 160, 160);
+  drawCells(ctx, 5, 5, 3, k => cc[R.code[k]]);
+  exitBars(ctx, pal, R, 5, 5, 3, 3);
+  drawObjects(ctx, pal, R, 5, 5, 3, 3.6, { sources: 1, lairs: 1, rest: 1 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the room in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, R = D.R, G = D.G, O = R.objects;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Sq = (col, text, extra) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal[col]; ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.muted, 1); if (extra) extra(ctx, pal); }, text));
+  const Mk = (kind, text) => lg.append(legendItem((ctx, pal) => mark(ctx, pal, kind, 9, 9, 5.5), text));
+  Sq("plain", "Plain"); Sq("wall", "Wall");
+  if (s >= S.SWAMP || s === S.CALL) Sq("swamp", "Swamp");
+  Sq("plain", "Exit", (ctx, pal) => { ctx.fillStyle = pal.exit; ctx.fillRect(2, 2, 14, 4); });
+  if (s === S.EXITS) { Sq("exit", "Exit cell"); Sq("undecided", "Not decided"); }
+  if (s === S.TEST) { Sq("reach", "Reached"); Sq("missed", "Cut off"); }
+  if (s === S.SWAMP && state.inside) Sq("both", "Wall and swamp");
+  if (s >= S.SOURCES || s === S.CALL) { Mk("source", "Source"); if (s !== S.SOURCES) { Mk("controller", "Controller"); Mk("mineral", "Mineral"); } Mk("lair", "Keeper lair"); }
+  if (s !== S.CALL && s !== S.SECTOR) lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.card; ctx.fillRect(2, 2, 14, 14); hatch(ctx, 2, 2, 14, 14, pal.muted); frame(ctx, 2.5, 2.5, 13, 13, pal.muted, 1); }, "No room yet"));
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This room"));
+  const copied = SIDES.filter(sd => R.exits[sd].from);
+  p(R.name + ", seed “" + state.seed + "”, made " + ORD(state.when) + " of the 9 rooms: " + (copied.length ? plural(copied.length, "side") + " copied from " + (copied.length > 1 ? "neighbours" : "a neighbour") + " (" + copied.join(", ") + ")" : "no neighbour yet")
+    + ", " + (4 - copied.length ? plural(4 - copied.length, "side") + " drawn new." : "none drawn new."));
+  p("Terrain type " + (R.asked.type ? R.asked.type + " (asked for)" : R.rolls.type + " (drawn)") + (R.switches ? ", changed to " + R.type : "") + "; swamp type " + R.swampType + (R.asked.swamp != null ? " (asked for)" : " (drawn)")
+    + "; " + plural(R.tries.length, "try", "tries") + " of the walls. Stored: " + pct((R.count[1] + R.count[3]) / NN) + " wall, " + pct(R.count[2] / NN) + " swamp, " + pct(R.count[0] / NN) + " plain.");
+  p(plural(O.sources.length, "source") + (O.lairs.length ? ", " + plural(O.lairs.length, "keeper lair") : "") + ", a controller and a mineral" + (O.mineral ? " (" + O.mineral.kind + ", " + DENSITY[O.mineral.density][0] + " density)" : "") + ".");
+  if (R.gaveUp) p("This page stopped trying after " + R.tries.length + " tries; the code would go on.");
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(["The panel gives the three numbers behind the terrain type and the swamp type.", "Lines show the stretch drawn for each new exit, with its cuts in red, and crosses the cells that are never exits.",
+    "Blue frames mark the cells that are forced open.", "Each cell is coloured by the number of walls in its 3 × 3 block one generation earlier.", "The reached cells are shaded by the order in which the fill found them.",
+    "The swamp layer is shown under the walls too, with the cells that are dropped when the room is stored.", "Dots mark every cell that passes the checks for a source, and the walks for the lairs are tinted.",
+    "The squares show where the controller and the mineral may go, and dots the cells left for the mineral.", "Arrows show which room decided the exits of each shared border."][s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce rooms)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.when = Math.round(numq("when", 1, 9));
+  state.type = Math.round(numq("type", 0, 28));
+  state.swamp = Math.round(numq("swamp", -1, 14));
+  state.gen = Math.round(numq("gen", 0, 30));
+  state.sgen = Math.round(numq("sgen", 0, 30));
+  state.try = Math.round(numq("try", 0, MAX_TRIES));
+  state.rooms = Math.round(numq("rooms", 1, 9));
+  state.lairs = flag("lairs");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, when: state.when, type: state.type, swamp: state.swamp, gen: state.gen, sgen: state.sgen, try: state.try, rooms: state.rooms,
+    lairs: state.lairs ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Options left out are drawn at random, and not quite from the ranges the help text gives.",
+  "Where a neighbour exists its open edge is copied; elsewhere a new exit is drawn.",
+  "Each cell is wall with the type's chance; exits stay open.",
+  "A cell is wall when enough of the 9 cells of its block are walls.",
+  "If the fill misses any open cell, the walls are made again; after 100 failures, with another type.",
+  "A second layer with its own types; under walls, only swamp next to open ground is stored.",
+  "On a wall that touches open ground; a lair goes 3 to 5 steps from its source.",
+  "Random cells are drawn until one passes the checks; the mineral keeps 5 cells away.",
+  "Each room copies the exits of the rooms already there, so every border agrees.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["when", "type"], ["when", "inside"], ["type", "seed"], ["gen", "inside"], ["try", "type"], ["sgen", "swamp"], ["lairs", "inside"], ["inside", "seed"], ["rooms", "inside"]];
+const CREDIT = ["the Screeps server's map.js", ""];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const key = [state.seed, state.when, state.type, state.swamp, state.lairs, themeName()].join("/");
+  if (key === galleryKey) return;             // the gallery shows finished rooms: steps and sliders of a step don't change it
+  galleryKey = key;
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const D = draw(view, state, { narrow: state.narrow }), { G, R, V, info, ms } = D;
+  renderSide(D);
+  const s = state.step, [, title, text] = STEPS[s], O = R.objects;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const copied = SIDES.filter(sd => R.exits[sd].from), room = "The room " + R.name + " of 50 by 50 cells with the edges of its neighbours around it";
+  const what = [
+    "A sector of 3 by 3 rooms with the " + plural(state.when - 1, "room") + " made so far, and the new room " + R.name + " outlined in the middle; a table compares the ranges of the help text with those of the code",
+    room + ", empty: its exits are " + (copied.length ? "copied on the " + copied.join(", ") + " and drawn new on the other sides" : "all drawn new"),
+    room + " after the random fill of terrain type " + R.type + ", " + pct(WALL_TYPES[R.type].fill) + " wall",
+    room + " after " + plural(V.gen, "generation") + " of " + V.gens + " of smoothing, " + (info.wall ? pct(share(info.wall)) : "") + " wall",
+    room + ", try " + V.try + " of " + V.tries + " of the walls with the flood fill over it: " + (info.flood ? (info.flood.ok ? "every open cell reached, passed" : plural(info.flood.open - info.flood.reached, "open cell") + " cut off, rejected") : ""),
+    room + " with its swamps of swamp type " + R.swampType + ", " + pct(R.count[2] / NN) + " of the cells",
+    room + " with " + plural(O.sources.length, "source") + " on walls beside open ground" + (O.lairs.length ? " and " + plural(O.lairs.length, "keeper lair") : ""),
+    room + " with its sources, controller and mineral" + (O.mineral ? " of type " + O.mineral.kind : ""),
+    "A sector of 3 by 3 rooms with " + state.rooms + " of 9 made, their exits meeting at every shared border",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("when").value = state.when; $("whenOut").textContent = ORD(state.when) + " of 9";
+  $("type").value = state.type; $("typeOut").textContent = (state.type ? String(state.type) : "random: " + R.rolls.type) + (R.switches ? " → " + R.type : "");
+  $("swamp").value = state.swamp; $("swampOut").textContent = state.swamp < 0 ? "random: " + R.rolls.swamp : state.swamp === 0 ? "0, none" : String(state.swamp);
+  $("gen").max = V.gens; $("gen").value = V.gen; $("genOut").textContent = V.gen + " of " + V.gens;
+  $("sgen").max = Math.max(1, V.sgens); $("sgen").value = V.sgen; $("sgen").disabled = !V.sgens; $("sgenOut").textContent = V.sgens ? V.sgen + " of " + V.sgens : "no swamp";
+  $("try").max = V.tries; $("try").value = V.try; $("try").disabled = V.tries < 2; $("tryOut").textContent = V.try + " of " + V.tries;
+  $("rooms").value = state.rooms; $("roomsOut").textContent = state.rooms + " of 9";
+  $("lairs").checked = state.lairs;
+  $("inside").checked = state.inside;
+  $("budget").textContent = R.name + " · terrain type " + R.type + " · swamp type " + R.swampType + " · " + pct((R.count[1] + R.count[3]) / NN) + " wall · " + pct(R.count[2] / NN) + " swamp · " + plural(R.tries.length, "try", "tries");
+  $("summary").textContent = (G.fresh ? "generated in " + (G.ms < 10 ? G.ms.toFixed(1) : Math.round(G.ms)) + " ms · " : "") + "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    state.try = 0;
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; state.try = 0; update(); });
+  for (const id of ["when", "type", "swamp", "rooms", "try"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); if (id !== "try" && id !== "rooms") state.try = 0; update(); });
+  // The two generation sliders: the far right means "all of them", whatever the type's number is.
+  for (const id of ["gen", "sgen"]) $(id).addEventListener("input", e => { const v = parseFloat(e.target.value); state[id] = v >= parseFloat(e.target.max) ? 30 : v; update(); });
+  $("lairs").addEventListener("change", e => { state.lairs = e.target.checked; state.try = 0; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this room"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
