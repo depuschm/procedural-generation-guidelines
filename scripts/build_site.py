@@ -110,6 +110,7 @@ NAV_ICONS = {
     "into-the-breach": "lucide/shield",
     "darkest-dungeon": "lucide/flame-kindling",
     "wildermyth": "lucide/feather",
+    "brotato": "lucide/shopping-basket",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",

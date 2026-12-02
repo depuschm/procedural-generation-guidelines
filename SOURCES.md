@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-960 sources.
+982 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -154,6 +154,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [BLCMods Wiki, Borderlands 3 Item and Weapon Parts](https://github.com/BLCM/BLCMods/wiki/Borderlands-3-Item-and-Weapon-Parts) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-30 |
 | 7 | [BLCMods Wiki, Understanding Item and Weapon Parts Definitions (Borderlands 2 and The Pre-Sequel)](https://github.com/BLCM/BLCMods/wiki/Understanding-Item-and-Weapon-Parts-Definitions) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 7 | [Blizzard Entertainment, US 10,456,680 B2: Determining play of the game based on gameplay events (Google Patents)](https://patents.google.com/patent/US10456680B2/en) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
+| 7 | [Blobfish, Patch 0.5.11c (Steam, 10 October 2022)](https://steamcommunity.com/games/1942280/announcements/detail/3328747612262322174) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 7 | [Blobfish, Update 0.6.0.7 (Steam, 30 October 2022)](https://steamcommunity.com/games/1942280/announcements/detail/3363652502337855074) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 7 | [Boris the Brave, all posts](https://www.boristhebrave.com/all-posts/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Constraint-Based Tile Generators](https://www.boristhebrave.com/2021/10/31/constraint-based-tile-generators/) | [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Dungeon Generation in Diablo 1](https://www.boristhebrave.com/2019/07/14/dungeon-generation-in-diablo-1/) | [examples/diablo](examples/diablo/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
@@ -169,6 +171,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Brian Walker, Procedural level design in Brogue and beyond (Roguelike Celebration, video)](https://www.youtube.com/watch?v=Uo9-IcHhq_w) | [examples/brogue](examples/brogue/README.md) | 2026-11-30 |
 | 7 | [Brogue CE 1.15.1, Architect.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Architect.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 7 | [Brogue: Community Edition source code (GitHub)](https://github.com/tmewett/BrogueCE) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 7 | [Brotato Wiki, Shop (last edited May 2025)](https://brotato.wiki.spellsandguns.com/Shop) | [examples/brotato](examples/brotato/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 7 | [Brotato Wiki, Shop: Rarity of Shop Items and Luck](https://brotato.wiki.spellsandguns.com/Shop#Rarity_of_Shop_Items_and_Luck) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 7 | [Bucklew and Grinblat, End-to-End Procedural Generation in Caves of Qud (GDC 2019, video)](https://www.youtube.com/watch?v=jV-DZqdKlnE) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
 | 7 | [Caves of Qud Wiki, Modding: Zone Procedural Generation](https://wiki.cavesofqud.com/wiki/Modding:Zone_Procedural_Generation) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/noise](general/noise.md) | 2026-11-29 |
@@ -208,6 +212,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Epic Games, Procedural Content Generation Overview (Unreal Engine 5.9)](https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-overview-for-unreal-engine) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Esri, Blocks (ArcGIS CityEngine documentation)](https://doc.arcgis.com/en/cityengine/latest/help/help-layers-block-parameters.htm) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Event Types](https://wildermyth.com/wiki/Event_Types) | [examples/wildermyth](examples/wildermyth/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
+| 7 | [Evil Empire, Update 1.2 (Steam, 2 November 2026)](https://steamcommunity.com/games/1942280/announcements/detail/719046160957835975) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 7 | [Fabian Giesen, Debris: Opening the box (2012)](https://fgiesen.wordpress.com/2012/02/13/debris-opening-the-box/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Farbrausch, fr_public (GitHub)](https://github.com/farbrausch/fr_public) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Florian Himsl, Binding of Isaac: Room Generation Explained! (video)](https://www.youtube.com/watch?v=1-HIA6-LBJc) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
@@ -455,6 +460,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Biofeedback in Gameplay](https://steamcdn-a.akamaihd.net/apps/valve/2011/ValveBiofeedback-Ambinder.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [BLCMods Wiki, Understanding Borderlands Weight and Probability Values](https://github.com/BLCM/BLCMods/wiki/Understanding-Borderlands-Weight-and-Probability-Values) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
 | 6 | [Blizzard Support, Hearthstone Shop (card pack drop rates)](https://us.support.blizzard.com/en/help/article/32545) | [specific/items](specific/items/README.md) | 2026-11-29 |
+| 6 | [Blobfish, Brotato 1.0 Release (Steam, 23 June 2023)](https://steamcommunity.com/games/1942280/announcements/detail/3681177834684479742) | [examples/brotato](examples/brotato/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 6 | [Blobfish, Brotato Demo Update 0.1.0 (Steam, 13 June 2022)](https://steamcommunity.com/games/1942280/announcements/detail/3339995921110357998) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Blobfish, Patch 1.1.4.0 (Steam, 29 October 2024)](https://steamcommunity.com/games/1942280/announcements/detail/4529024857187287758) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Blobfish, Update 1.1 (Steam, 25 October 2024)](https://steamcommunity.com/games/1942280/announcements/detail/4529024857187287125) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [BoI Lua API Docs (Repentance), Seeds](https://wofsauge.github.io/IsaacDocs/rep/Seeds.html) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 6 | [Borderlands Support, Borderlands 4: Version 1.6 - April 30, 2026](https://support.borderlands.com/hc/en-us/articles/51249593802899-Borderlands-4-Version-1-6-April-30-2026) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 6 | [Borderlands Wiki (Fandom), Borderlands 2 Weapons](https://borderlands.fandom.com/wiki/Borderlands_2_Weapons) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
@@ -476,6 +485,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brogue CE 1.15.1, Items.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Items.c) | [examples/brogue](examples/brogue/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 6 | [Brogue CE 1.15.1, RogueMain.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/RogueMain.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 6 | [Brogue CE, CHANGELOG (1.15.1)](https://github.com/tmewett/BrogueCE/blob/v1.15.1/CHANGELOG.md) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 6 | [Brotato Wiki, Danger Levels (last edited September 2026)](https://brotato.wiki.spellsandguns.com/Danger_Levels) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Brotato Wiki, Enemies (last edited November 2026)](https://brotato.wiki.spellsandguns.com/Enemies) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Brotato Wiki, Items: Item Tags](https://brotato.wiki.spellsandguns.com/Items#Item_Tags) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Brotato Wiki, Loot Crate (last edited April 2024)](https://brotato.wiki.spellsandguns.com/Loot_Crate) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Brotato Wiki, Shop: Item and Weapon Chances](https://brotato.wiki.spellsandguns.com/Shop#Item_.26_Weapon_Chances) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Brotato Wiki, Shop: Reroll Price](https://brotato.wiki.spellsandguns.com/Shop#Reroll_Price) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Brotato Wiki, Shop: Shop Prices And Inflation](https://brotato.wiki.spellsandguns.com/Shop#Shop_Prices_And_Inflation) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Brotato Wiki, Waves (last edited December 2025)](https://brotato.wiki.spellsandguns.com/Waves) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [Bruce et al., Genie: Generative Interactive Environments (2024)](https://arxiv.org/abs/2402.15391) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Bruins, Procedural patterns to use with Tilemaps, part 2 (Unity, 2018)](https://unity.com/blog/engine-platform/procedural-patterns-to-use-with-tilemaps-part-2) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
@@ -572,6 +589,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Esri, Generate street networks (ArcGIS CityEngine documentation)](https://doc.arcgis.com/en/cityengine/latest/help/help-grow-a-street.htm) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 6 | [Etienne Carrier, The Procedural World Generation of Far Cry 5 (PlayStation Blog, 2018)](https://blog.playstation.com/2018/03/22/the-procedural-world-generation-of-far-cry-5/) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 6 | [Eurogamer, The making of Rogue Legacy](https://www.eurogamer.net/the-making-of-rogue-legacy) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 6 | [Evil Empire, Beta for the next update "New Dawn" is now open! (Steam, 14 October 2025)](https://steamcommunity.com/games/1942280/announcements/detail/506216199297695952) | [examples/brotato](examples/brotato/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-02 |
+| 6 | [Evil Empire, More Balancing in Open Beta, 1.2.0.4 beta (Steam, 17 November 2026)](https://steamcommunity.com/games/1942280/announcements/detail/677389277779199640) | [examples/brotato](examples/brotato/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 6 | [Evil Empire, New Balancing Patch live, 1.2.0.4 (Steam, 23 November 2026)](https://steamcommunity.com/games/1942280/announcements/detail/719048067771270290) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Evil Empire, New Dawn Update is Available Now! (Steam, 27 October 2025)](https://steamcommunity.com/games/1942280/announcements/detail/505091568004235626) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Evil Empire, The All Pain No Gain update is available now! (Steam, 12 May 2026)](https://steamcommunity.com/games/1942280/announcements/detail/672867776636912253) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [ExileCon Dev Talk: Procedural World Generation in Path of Exile](https://www.youtube.com/watch?v=EXnoHTqO7TE) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Fabian Giesen, GenThree overview (2012)](https://fgiesen.wordpress.com/2012/04/15/genthree-overview/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Fabian Giesen, How to generate cellular textures (2010)](https://fgiesen.wordpress.com/2010/03/28/how-to-generate-cellular-textures/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
@@ -1004,7 +1026,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1109 sources.
+1140 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1052,6 +1074,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [bfxr2, library README](https://github.com/increpare/bfxr2/blob/main/lib/README.md) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [BLCMods Wiki, Understanding BL3 Item Serial Numbers](https://github.com/BLCM/BLCMods/wiki/Understanding-BL3-Item-Serial-Numbers) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Blender Extensions, Sapling Tree Gen](https://extensions.blender.org/add-ons/sapling-tree-gen/) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 5 | [Blobfish, Brotato Demo Update 0.1.1 (Steam, 16 June 2022)](https://steamcommunity.com/games/1942280/announcements/detail/5974602444916618654) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Blobfish, Brotato is now out in Early Access! (Steam, 27 September 2022)](https://steamcommunity.com/games/1942280/announcements/detail/3282584538860723442) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Blobfish, Patch 0.5.10 (Steam, 29 September 2022)](https://steamcommunity.com/games/1942280/announcements/detail/3303977270401456583) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Blobfish, Patch 1.1.7.1 (Steam, 21 November 2024)](https://steamcommunity.com/games/1942280/announcements/detail/4463725203231342789) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Blobfish, Patchnote 0.5.9 (Steam, 28 September 2022)](https://steamcommunity.com/games/1942280/announcements/detail/3303977270397293828) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Blobfish, Update 0.6.1.6 (Steam, 10 December 2022)](https://steamcommunity.com/games/1942280/announcements/detail/3651886751529527173) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Blobfish, Update 0.8.0.3 (Steam, 13 February 2023)](https://steamcommunity.com/games/1942280/announcements/detail/3681165789425519120) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Blobfish, Update 1.0.1.3 (Steam, 5 December 2023)](https://steamcommunity.com/games/1942280/announcements/detail/3881602608981549635) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Bob Nystrom, rooms-and-mazes (demo code)](https://github.com/munificent/rooms-and-mazes) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [Borderlands Wiki (Fandom), Borderlands 3 Weapons](https://borderlands.fandom.com/wiki/Borderlands_3_Weapons) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 5 | [Borderlands Wiki (Fandom), Borderlands 4 Parts System](https://borderlands.fandom.com/wiki/Borderlands_4_Parts_System) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
@@ -1069,6 +1099,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Brogue CE 1.15.1, Recordings.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Recordings.c) | [examples/brogue](examples/brogue/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
 | 5 | [Brogue CE 1.15.1, SeedCatalog.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/SeedCatalog.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [Brogue CE, releases](https://github.com/tmewett/BrogueCE/releases) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Brotato Wiki, Characters (last edited November 2026)](https://brotato.wiki.spellsandguns.com/Characters) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Brotato Wiki, Curse (last edited October 2026)](https://brotato.wiki.spellsandguns.com/Curse) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Brotato Wiki, Elite and Horde Waves (last edited March 2023)](https://brotato.wiki.spellsandguns.com/Elite_and_Horde_Waves) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Brotato Wiki, Endless Mode (last edited May 2026)](https://brotato.wiki.spellsandguns.com/Endless_Mode) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Brotato Wiki, Items](https://brotato.wiki.spellsandguns.com/Items) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Brotato Wiki, Luck (last edited January 2025)](https://brotato.wiki.spellsandguns.com/Luck) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Brotato Wiki, Materials (last edited November 2025)](https://brotato.wiki.spellsandguns.com/Materials) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Brotato Wiki, Trees (last edited November 2024)](https://brotato.wiki.spellsandguns.com/Trees) | [examples/brotato](examples/brotato/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 5 | [Brotato Wiki, Upgrades (last edited January 2025)](https://brotato.wiki.spellsandguns.com/Upgrades) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Caliko (FABRIK in Java, GitHub)](https://github.com/FedUni/caliko) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Camacho, Guimerà and Amaral](https://arxiv.org/abs/cond-mat/0102127) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [Carnevale, Rogue Creator Says We Need A Better Word For Permadeath (Kotaku, 2016)](https://kotaku.com/rogue-creator-says-we-need-a-better-word-for-permadeath-1786822855) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -1161,6 +1200,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Eppstein, Lifelike Rules and Pattern Notation](https://ics.uci.edu/~eppstein/ca/lifelike.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Event](https://wildermyth.com/wiki/Event) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Everything you need to know about Into the Breach](https://www.pcgamer.com/into-the-breach-preview/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 5 | [Evil Empire and Blobfish, The Future of Brotato (Steam, 29 September 2025)](https://steamcommunity.com/games/1942280/announcements/detail/506214931042926790) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Evil Empire, Balancing Patch 1.2.0.2 (Steam, 12 November 2026)](https://steamcommunity.com/games/1942280/announcements/detail/677389136248701284) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Evil Empire, Beta for the next update "All Pain No Gain" is now open! (Steam, 7 April 2026)](https://steamcommunity.com/games/1942280/announcements/detail/521994651777893642) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Evil Empire, Brotato Primal Dread DLC - Out Now! (Steam, 2 November 2026)](https://steamcommunity.com/games/1942280/announcements/detail/719046160957835350) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Evil Empire, Devs Q&A (Steam, 7 October 2025)](https://steamcommunity.com/games/1942280/announcements/detail/506214931042929117) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Factorio team, Friday Facts #449 – 2.1 Stable](https://factorio.com/blog/post/fff-449) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Factorio Wiki, Aquilo](https://wiki.factorio.com/Aquilo) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Factorio Wiki, Enemies](https://wiki.factorio.com/Enemies) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
@@ -1648,6 +1692,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia](https://en.wikipedia.org/wiki/Path_of_Exile) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Borderlands (video game)](https://en.wikipedia.org/wiki/Borderlands_%28video_game%29) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 5 | [Wikipedia, Brotato](https://en.wikipedia.org/wiki/Brotato) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Caves of Qud](https://en.wikipedia.org/wiki/Caves_of_Qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Cogmind](https://en.wikipedia.org/wiki/Cogmind) | [examples/cogmind](examples/cogmind/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
@@ -1717,6 +1762,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Worldwalker, Patch Notes 1.15+505](https://wildermyth.itch.io/wildermyth/devlog/619434/patch-notes-115505-orien-marten) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Worldwalker, Wildermyth 1.0 is live](https://wildermyth.itch.io/wildermyth/devlog/264167/wildermyth-10-is-live) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Wube, factorio-data, base/prototypes/entity/resources.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/base/prototypes/entity/resources.lua) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
+| 5 | [Xbox Wire (French), Entretien exclusif avec Thomas Gervraud (9 February 2024)](https://news.xbox.com/fr-fr/2024/02/09/entretien-exclusif-avec-thomas-gervraud-brotato-le-jeu-qui-a-de-la-patate/) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [zasdarq, 2020](https://www.reddit.com/r/IntoTheBreach/comments/iqui4m/comment/g4vp4kx/) | [examples/into-the-breach](examples/into-the-breach/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-02 |
 | 5 | [zfedoran, pixel-sprite-generator (GitHub)](https://github.com/zfedoran/pixel-sprite-generator) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 5 | [zfedoran, pixel-sprite-generator.js (source)](https://github.com/zfedoran/pixel-sprite-generator/blob/master/pixel-sprite-generator.js) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
@@ -1724,6 +1770,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ZzFX, ZzFX.js source](https://github.com/KilledByAPixel/ZzFX/blob/master/ZzFX.js) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 4 | [80 Level, Building Warhammer Vermintide with Stingray (2015)](https://80.lv/articles/warhammer-vermintide-stingray-interview) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [80 Level, Tiny Glade developers interview (2024)](https://80.lv/articles/exclusive-tiny-glade-developers-discuss-bevy-proceduralism-publishers-cozy-games) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 4 | [Alice O'Connor, Brotato scratches that Vampire Survivors itch (Rock Paper Shotgun, 15 November 2022)](https://www.rockpapershotgun.com/brotato-scratches-that-vampire-survivors-itch-faster-and-bloodier) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Amidst (Minecraft seed map)](https://github.com/toolbox4minecraft/amidst) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 4 | [amitp/mapgen (GitHub)](https://github.com/amitp/mapgen) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 4 | [Angband 3.5.0, lib/edit/room_template.txt (GitHub)](https://github.com/angband/angband/blob/v3.5.0/lib/edit/room_template.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -1748,6 +1795,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Biome](https://wildermyth.com/wiki/Biome) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [bit-tech, Faliszek interview 2009](https://www.bit-tech.net/reviews/gaming/pc/left-4-dead-2-interview-a-chat-with-chet/2/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [bit-tech, Procedural Textures: Gaming's Future (interview with Allegorithmic, 2006)](https://www.bit-tech.net/reviews/gaming/Procedural_Textures_Future_Gam/2/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 4 | [Blobfish, Patch 1.1.11 (Steam, 19 June 2025)](https://steamcommunity.com/games/1942280/announcements/detail/499450652730065116) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 4 | [Blobfish, Patch 1.1.2.0 (Steam, 27 October 2024)](https://steamcommunity.com/games/1942280/announcements/detail/4529024857187287522) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Borderlands Wiki (Fandom), Material Grade](https://borderlands.fandom.com/wiki/Material_Grade) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Borderlands Wiki (Fandom), Prefix](https://borderlands.fandom.com/wiki/Prefix) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Borderlands Wiki (Fandom), Vault Hunter's Relic](https://borderlands.fandom.com/wiki/Vault_Hunter%27s_Relic) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
@@ -1760,6 +1809,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Brogue CE 1.15.1, Rogue.h](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Rogue.h) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Brogue Wiki, Level Generation (2012)](https://brogue.fandom.com/wiki/Level_Generation) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Brogue Wiki, Seeding Games](https://brogue.fandom.com/wiki/Seeding_Games) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brotato Wiki, Harvesting (last edited November 2024)](https://brotato.wiki.spellsandguns.com/Harvesting) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 4 | [Brotato Wiki, Primal Dread DLC (last edited November 2026)](https://brotato.wiki.spellsandguns.com/Primal_Dread_DLC) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 4 | [Brotato Wiki, Updates (list of patches)](https://brotato.wiki.spellsandguns.com/Updates) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Calamity](https://wildermyth.com/wiki/Calamity) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Campaign](https://wildermyth.com/wiki/Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Caves of Qud Wiki, Book](https://wiki.cavesofqud.com/wiki/Book) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -1854,6 +1906,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ghost Ship Games, UPDATE 33: NEW FRONTIERS (Steam, 4 February 2021)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3029203154509224465) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, UPDATE 34 - Hotfix 4 (Steam, 5 May 2021)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3068617895596460554) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, Update 9: Drill You Later! (Steam, 9 March 2018)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1671271470677582983) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
+| 4 | [Godot Engine showcase, Brotato](https://godotengine.org/showcase/brotato/) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Grid Sage Games development blog (home)](https://www.gridsagegames.com/blog/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Grinding Gear Games' post](https://www.pathofexile.com/forum/view-thread/2753965) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [Guinness World Records, First use of procedural generation in a videogame](https://www.guinnessworldrecords.com/world-records/first-use-of-procedural-generation-in-a-video-game/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |

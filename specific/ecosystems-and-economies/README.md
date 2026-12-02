@@ -119,6 +119,7 @@ The demo below runs Doran and Parberry's market of agents, with money kept in wh
 | [Rain World](../../examples/rain-world/README.md) | Creatures hunt, fight over territory and find new shelters out of the player's sight, following their own survival needs; areas attract some creatures more than others, and food eaten one day is scarcer the next (Developer interview, 2017) | [Priestman, Rain World](https://www.gamedeveloper.com/design/crafting-the-complex-chaotic-ecosystem-of-i-rain-world-i-) |
 | EVE Online | Publishes plots of its sinks and faucets and of its money supply every month, with the raw data (Official data, October 2025) | [EVE Online, Monthly Economic Report](https://www.eveonline.com/news/view/monthly-economic-report-october-2025) |
 | [Path of Exile](../../examples/path-of-exile/README.md) | Has no gold: the items that reroll and upgrade other items are the currency players trade with, and each is consumed when used, so each is its own sink | [Wilson, Rethinking Gold as a Currency](https://www.pathofexile.com/forum/view-thread/55102) |
+| [Brotato](../../examples/brotato/README.md) | Prices every shop offer from its base price and the wave, makes each reroll in a shop cost more than the last, and lets players lock offers and, since 1.1.13, ban items but not weapons, which gave them too much control in testing | [Brotato Wiki, Shop](https://brotato.wiki.spellsandguns.com/Shop), [Evil Empire, New Dawn beta](https://steamcommunity.com/games/1942280/announcements/detail/506216199297695952) |
 
 ## Tutorials and further reading
 

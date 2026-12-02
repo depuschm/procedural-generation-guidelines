@@ -27,6 +27,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Slay the Spire](slay-the-spire/README.md) (roguelike deck-building): act maps from six walks up a grid, room types dealt from a shuffled list, card rarity that catches up after bad luck, and seeds that players share.
 - [FTL: Faster Than Light](ftl/README.md) (strategy, roguelike): sectors of beacons on a jittered grid, hand-written text events dealt out by quotas from data files, stores and ships by sector, and a rebel fleet that sweeps across each map.
 - [Rogue Legacy](rogue-legacy/README.md) (platform, roguelike, Metroidvania): a castle grown door by door from hand-made rooms, zone by zone, a new castle for every heir unless the Architect locks it, and heirs with random classes, spells and genetic traits; and what Rogue Legacy 2 changed.
+- [Brotato](brotato/README.md) (shoot 'em up, roguelite): runs of 20 hand-made waves, in which the shop's offers, their tiers and prices are drawn from the wave number and the player's Luck, pools filtered by the character, guaranteed weapons in the first shops, and elite and horde waves in fixed windows.
 
 ### Action RPGs and dungeon crawlers
 
