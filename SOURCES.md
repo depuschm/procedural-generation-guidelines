@@ -2537,7 +2537,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Campaign](https://wildermyth.com/wiki/Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Cataclysm-DDA 0.I-1, data/credits/en.credits (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/credits/en.credits) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [Cataclysm-DDA release 0.I-1 (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/releases/tag/0.I-1) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
-| 4 | [Cataclysm: Bright Nights (GitHub)](https://github.com/cataclysmbnteam/Cataclysm-BN) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
+| 4 | [Cataclysm: Bright Nights (GitHub)](https://github.com/cataclysmbn/Cataclysm-BN) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [Cataclysm: Bright Nights Docs, Releases](https://docs.cataclysmbn.org/game/changelog/) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [Caves of Qud Wiki, Book](https://wiki.cavesofqud.com/wiki/Book) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Faction relationship reasons](https://wiki.cavesofqud.com/wiki/Faction_relationship_reasons) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [specific/characters](specific/characters/README.md) | 2026-11-29 |
