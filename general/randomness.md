@@ -128,6 +128,7 @@ Determinism also has to survive new compilers, new platforms and new versions of
 | [Balatro](../examples/balatro/README.md) | Gives each kind of draw its own random stream, started by hashing the seed with a name that often includes the ante, so that one choice doesn't shift the offers of later antes; shows the seed after every run, lets players type one, and unlocks nothing in a seeded run | [WYXkk, effects.md](https://github.com/WYXkk/balatro-bug-seed/blob/main/effects.md), [Balatro RNG Mechanics Guide](https://gameplay.tips/guides/balatro-rng-mechanics-guide.html), [Balatro Wiki, Seed](https://balatrowiki.org/w/Seed) |
 | [Hades](../examples/hades/README.md) | Raises or lowers the chance that a door offers a reward to keep, so that each region stays near a target share of them, in the wiki's reading | [Hades Wiki, Chamber Reward](https://hades.fandom.com/wiki/Chamber_Reward) |
 | [Risk of Rain 2](../examples/risk-of-rain-2/README.md) | Gives every player the same seed in Prismatic Trials, a new one every 72 hours, which sets the stages, loot, bosses and timing of spawns | [Risk of Rain 2 Wiki, Prismatic Trials](https://riskofrain2.wiki.gg/wiki/Prismatic_Trials) |
+| [OpenTTD](../examples/openttd/README.md) | Draws every step of map generation from one stream seeded by a 32-bit number, in a fixed order, so that `getseed` and `newgame` with that seed reproduce a map | [genworld.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/genworld.cpp) |
 
 ## Tutorials and further reading
 

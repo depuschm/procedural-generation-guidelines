@@ -41,6 +41,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Darkest Dungeon](darkest-dungeon/README.md) (role-playing, roguelike): expedition maps of rooms and corridors built from a few settings for each length, quest type and region, weighted curios and encounters, heroes whose quirks and afflictions build a history, and the sequel's regions of nodes and roads.
 - [Realm of the Mad God](realm-of-the-mad-god/README.md) (MMORPG, bullet hell, roguelike): island maps from Voronoi polygons, and the line of map generators that followed them.
 - [Cube World](cube-world/README.md) (action RPG): voxel worlds of regions and zones, pieced together from the developer's posts and reverse engineering, with what isn't documented.
+- [Veloren](veloren/README.md) (action RPG, voxel): an open-source world simulated before play, with erosion by uplift and the stream power law, rivers and lakes, climate, civilisations with towns and roads, and centuries of economy.
 
 ### Online role-playing games
 
@@ -51,6 +52,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Deep Rock Galactic](deep-rock-galactic/README.md) (cooperative first-person shooter): caves carved from hand-made room templates of spheres and planes, roughened by each biome's noise, in destructible terrain, with enemy pools chosen per mission and waves on timers.
 - [Left 4 Dead](left-4-dead/README.md) (cooperative first-person shooter): hand-made maps, and an AI Director that decides during play when and where the Infected attack and which items exist, pacing the game from an estimate of each Survivor's intensity.
 - [Risk of Rain 2](risk-of-rain-2/README.md) (third-person shooter, roguelike): hand-made stages with variants, and directors that earn credits from a difficulty that grows with time and spend them on chests, shrines, monsters, elites and the teleporter's boss.
+- [.kkrieger](kkrieger/README.md) (first-person shooter, demoscene): a game of 96 KB whose textures, meshes, animation and music are built at start-up from the artists' recipes of operators, with the tools released as open source.
 
 ### Sandbox and survival
 
@@ -68,6 +70,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Elite](elite/README.md) (space trading and combat simulator): eight galaxies of 256 systems from three seed numbers, names from letter pairs, and how the authors chose their galaxies by eye.
 - [Factorio](factorio/README.md) (construction and management simulation, real-time strategy): an endless map of tiles from noise expressions of position and seed that mods can replace, a predictable start, and ore, enemies and landforms that grow with the distance from it.
 - [Townscaper](townscaper/README.md) (city-building game): blocks that the player places on an irregular, endless grid of quads, turned into houses, arches and stairs by Wave Function Collapse, which picks hand-made pieces from the corners that are filled, with no randomness, at every click.
+- [OpenTTD](openttd/README.md) (business simulation): the open-source remake of Transport Tycoon Deluxe, with heightmaps from octaves of value noise and the sea level set from a histogram, rivers, towns that grow along their own roads, and names built from tables of parts.
 
 ### Strategy
 

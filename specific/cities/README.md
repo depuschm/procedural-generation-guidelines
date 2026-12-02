@@ -118,6 +118,8 @@ The demo below fills the addresses of a hand-drawn floor plan with rooms in the 
 | Infinite city (Marian Kleineberg, 2019) | Fills an endless city of about 100 hand-made blocks with Wave Function Collapse around the player, and backtracks instead of restarting, because the player has already seen part of the world (Developer) | [Kleineberg, Infinite city with WFC](https://marian42.de/article/wfc/) |
 | CityEngine (Esri) | Grows major and minor streets, forms blocks inside closed loops of streets, splits them into lots, and builds each lot with CGA rules (Official data) | [CityEngine, Generate street networks](https://doc.arcgis.com/en/cityengine/latest/help/help-grow-a-street.htm), [CityEngine, Blocks](https://doc.arcgis.com/en/cityengine/latest/help/help-layers-block-parameters.htm) |
 | [Watch Dogs: Legion](../../examples/watch-dogs-legion/README.md) | Generates the city's population on demand: a person's job from their clothes, their shift from the time of day, and a home in a neighbourhood that their income can afford | [PCGamesN, missions](https://www.pcgamesn.com/watch-dogs-legion/missions) |
+| [OpenTTD](../../examples/openttd/README.md) | Grows each town by a random walk along its own roads, with road layouts from the original to 2 × 2 and 3 × 3 grids, and buildings drawn by weight for each zone | [town_cmd.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp) |
+| [Veloren](../../examples/veloren/README.md) | Places towns by a score of the land around them, joins them by roads found with A*, and grows each town's plots beside its roads | [civ/mod.rs](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/world/src/civ/mod.rs) |
 
 ## Tutorials and further reading
 

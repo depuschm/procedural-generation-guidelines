@@ -99,6 +99,7 @@ Generated audio comes in two kinds that are often mixed up. Paul Weir, audio dir
 | Mini Metro | Each subway line holds a note and a rhythm, and changing the line changed least recently replaces the oldest note of the city's harmony; passenger events are timed to the music (Developer, 2016) | [Vreeland, Designing Sound](https://designingsound.org/2016/02/18/the-programmed-music-of-mini-metro-interview-with-rich-vreeland-disasterpeace/) |
 | Proteus | The island is generated, and its plants and animals each add sounds to music that follows where the player walks (Wiki: Wikipedia, from reviews); a tool for players to make their own music was cut because it felt too much like a creative tool (Developer, GDC Europe 2012, reported) | [Wikipedia, Proteus](https://en.wikipedia.org/wiki/Proteus_%28video_game%29), [Game Developer, How abstraction gave Proteus its voice](https://www.gamedeveloper.com/design/video-how-abstraction-gave-i-proteus-i-its-voice) |
 | Ludum Dare 10 entries | sfxr was written for the 48-hour jam in December 2007, and many entrants used it for their sound effects (Developer) | [sfxr](https://www.drpetter.se/project_sfxr.html) |
+| [.kkrieger](../../examples/kkrieger/README.md) | Plays its composed music on the V2 synthesizer while the game runs, and renders its sound effects into samples once, when it starts | [kkrieger_main.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/player_kkrieger/kkrieger_main.cpp) |
 
 ## Tutorials and further reading
 

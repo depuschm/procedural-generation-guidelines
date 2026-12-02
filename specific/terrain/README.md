@@ -109,6 +109,7 @@ Rivers can also come from rainfall without moving any ground. Mapgen4 builds a t
 | [Spore](../../examples/spore/README.md) | Stores each planet's height on the six faces of a cube map, raises it with brushes that particle systems move across the surface, and textures it from height, slope and curvature (Developer, 2007) | [Compton et al., Creating Spherical Worlds](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds.pdf) |
 | [Starbound](../../examples/starbound/README.md) | A wrapping side-view planet is a stack of layers from space to the core, each with primary and secondary biomes; on most planets the underground layers are chosen independently of the surface biomes (Wiki, 1.4) | [Starbounder, Layer](https://starbounder.org/Layer), [Starbounder, Planets](https://starbounder.org/Planets) |
 | [Factorio](../../examples/factorio/README.md) | Since 2.0, Nauvis's elevation mixes land bridges made from ridges, plateaus, small detail and a variation that grows with the distance from the start; cliffs follow an elevation of their own, and path lines cut through cliffs and trees keep a way across the map | [Earendel, Friday Facts #401](https://factorio.com/blog/post/fff-401) |
+| [OpenTTD](../../examples/openttd/README.md) | Builds the heightmap from octaves of value noise, sets the sea level from a histogram of the heights so that a chosen share is under water, and caps the peaks by terrain type and map size | [OpenTTD 15.3, tgp.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tgp.cpp) |
 
 ## Tutorials and further reading
 

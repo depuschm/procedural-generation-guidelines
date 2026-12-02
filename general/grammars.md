@@ -114,6 +114,7 @@ Text grammars expand symbols into words. In Tracery, a grammar maps each symbol 
 | [Caves of Qud](../examples/caves-of-qud/README.md) | Writes the histories of its sultans with a state machine and a replacement grammar, and makes the text of books from an order-2 Markov chain of words (Developer, Wiki) | [Grinblat and Bucklew, 2017](https://pcgworkshop.com/archive/grinblat2017subverting.pdf), [Caves of Qud wiki, Markov chain](https://wiki.cavesofqud.com/wiki/Markov_chain) |
 | [Elite](../examples/elite/README.md) | Writes each system's description by expanding text tokens inside tokens, with the random generator reseeded from the system's seeds so that a system always gets the same text (Analysis; all versions except the BBC Micro cassette and the Electron) | [Moxon, Extended system descriptions](https://elite.bbcelite.com/deep_dives/extended_system_descriptions.html) |
 | [Rogue](../examples/rogue/README.md) | Names each kind of scroll anew in every game with a title of 2 to 4 words made of random syllables (Developer, source code of 5.4.4) | [Rogue 5.4.4, init.c](https://github.com/Davidslv/rogue/blob/master/init.c) |
+| [OpenTTD](../examples/openttd/README.md) | Builds each town's name from a 32-bit number, taking each part from its table with a different range of the number's bits, and filters rude results | [townname.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/townname.cpp) |
 
 ## Tutorials and further reading
 

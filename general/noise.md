@@ -104,6 +104,7 @@ Ridged noise has its crests where the underlying noise crosses zero, so it forms
 | [Minecraft](../examples/minecraft/README.md) | The Far Lands of Java Edition before Beta 1.8 came from integer overflow in the terrain noise far from the origin (Wiki) | [Minecraft Wiki, Far Lands](https://minecraft.wiki/w/Far_Lands) |
 | [Caves of Qud](../examples/caves-of-qud/README.md) | Uses FastNoise for walls, and a NoiseMap, which raises random seed points and blurs them, to spread water in lakes and rivers and clumps of trees (Wiki) | [Caves of Qud wiki, Zone procedural generation](https://wiki.cavesofqud.com/wiki/Modding:Zone_Procedural_Generation) |
 | [Starbound](../examples/starbound/README.md) | Cave noise wraps around the planet: the 2D noise is sampled around a circle whose circumference is the world's width, so the caves join without a seam (Developer, 2014) | [Chucklefish, October 27th – Caves](https://playstarbound.com/october-27th-caves/) |
+| [OpenTTD](../examples/openttd/README.md) | Calls its generator TerraGenesis Perlin, but sums octaves of value noise: random values on a lattice, interpolated, drawn from the game's seeded stream | [OpenTTD 15.3, tgp.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tgp.cpp) |
 
 ## Tutorials and further reading
 

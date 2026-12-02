@@ -48,12 +48,16 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | JCGT | Journal of Computer Graphics Techniques: a free, peer-reviewed journal of practical graphics methods | [Randomness and seeds](general/randomness.md) |
 | LLM | Large language model: a neural network trained on large amounts of text to predict and generate text | [Taxonomy](general/taxonomy.md) |
 | LSTM | Long short-term memory: a kind of recurrent neural network that can remember information over long sequences | [Machine learning](general/machine-learning.md) |
+| LZ77 | Lempel–Ziv 1977: a compression method that replaces repeated data with a reference to an earlier copy of it | [.kkrieger](examples/kkrieger/README.md) |
 | MDN | MDN Web Docs: Mozilla's documentation of web technologies | [Randomness and seeds](general/randomness.md) |
+| MIDI | Musical Instrument Digital Interface: the standard way of sending notes and controls between instruments and programs | [.kkrieger](examples/kkrieger/README.md) |
 | MMORPG | Massively multiplayer online role-playing game: a role-playing game that many players play together in one persistent online world | [Examples](examples/README.md) |
+| MMX | Intel's set of processor instructions from 1997 that work on several small integers at once | [.kkrieger](examples/kkrieger/README.md) |
 | MUD | Multi-user dungeon: an online text game that many players share | [Angband](examples/angband/README.md) |
 | NEAT | NeuroEvolution of Augmenting Topologies: an evolutionary algorithm that evolves neural networks, starting small and adding nodes and connections | [Search-based and evolutionary](general/search-based.md) |
 | NEP | NumPy Enhancement Proposal: a design document for a change to the NumPy library | [Randomness and seeds](general/randomness.md) |
 | NES | Nintendo Entertainment System: Nintendo's 8-bit home console of the 1980s | [Elite](examples/elite/README.md) |
+| NewGRF | OpenTTD's file format for mods that add graphics and game data, such as vehicles, houses and industries | [OpenTTD](examples/openttd/README.md) |
 | NPC | Non-player character: a character in a game that the game controls | [Terraria](examples/terraria/README.md) |
 | OBB | Oriented bounding box: the smallest rectangle around a shape, turned to fit it, often used to split lots and place buildings | [Cities, roads and buildings](specific/cities/README.md) |
 | OOPSLA | An ACM conference on programming languages, systems and software engineering | [Randomness and seeds](general/randomness.md) |
@@ -72,7 +76,9 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | STAIRS | Starting AI Researchers' Symposium: a European symposium for researchers early in their careers in artificial intelligence | [Puzzles](specific/puzzles/README.md) |
 | STAR | State of the Art Report: the survey format of the Eurographics conference | [Textures and sprites](specific/textures/README.md) |
 | STL | The C++ standard library; Microsoft's implementation is called the MSVC STL | [Randomness and seeds](general/randomness.md) |
+| TGP | TerraGenesis Perlin: OpenTTD's map generator since 2006, which builds the heightmap from several octaves of value noise | [OpenTTD](examples/openttd/README.md) |
 | TPU | Tensor processing unit: a processor that Google designed for machine learning | [Machine learning](general/machine-learning.md) |
+| TTD | Transport Tycoon Deluxe: Chris Sawyer's game of 1995, which OpenTTD began by reverse engineering | [OpenTTD](examples/openttd/README.md) |
 | UO | Ultima Online: Origin Systems' online role-playing game of 1997, whose designers built a simulated ecology and economy | [Ecosystems and economies](specific/ecosystems-and-economies/README.md) |
 | USGS | United States Geological Survey | [Spore](examples/spore/README.md) |
 | VR | Virtual reality: a headset that shows a 3D world around the player, as in Townscaper VR | [Townscaper](examples/townscaper/README.md) |
