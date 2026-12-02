@@ -122,6 +122,7 @@ The demo below runs Doran and Parberry's market of agents, with money kept in wh
 | [Brotato](../../examples/brotato/README.md) | Prices every shop offer from its base price and the wave, makes each reroll in a shop cost more than the last, and lets players lock offers and, since 1.1.13, ban items but not weapons, which gave them too much control in testing | [Brotato Wiki, Shop](https://brotato.wiki.spellsandguns.com/Shop), [Evil Empire, New Dawn beta](https://steamcommunity.com/games/1942280/announcements/detail/506216199297695952) |
 | [Balatro](../../examples/balatro/README.md) | Stocks each shop with two cards, two packs and a voucher; a reroll costs $5 and then $1 more each time, starts again in the next shop, and replaces only the cards | [Balatro Wiki, The Shop](https://balatrowiki.org/w/The_Shop#Reroll) |
 | [Vampire Survivors](../../examples/vampire-survivors/README.md) | Refills each minute's wave to its minimum count and otherwise adds one of each enemy kind, stops spawning at 300 enemies and everything at 500 | [Vampire Survivors Wiki, Enemies](https://vampire.survivors.wiki/w/Enemies) |
+| [0 A.D.](../../examples/0-ad/README.md) | Since Alpha 25, maps marked best for multiplayer scale their metal with the number of players and place slightly more mines, for fairer starts | [wraitii, balanced mines (0 A.D. commit)](https://gitea.wildfiregames.com/0ad/0ad/commit/e1a0cabf5a162eff48e702dd8244710c7634e7ff) |
 
 ## Tutorials and further reading
 

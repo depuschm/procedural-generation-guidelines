@@ -39,10 +39,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1211 sources.
+1248 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
+| 8 | [0 A.D. random maps at Release 28 (maps/random, Gitea, tag v0.28.0)](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 8 | [Adams, Interview: The Making of Dwarf Fortress (Gamasutra, 2008)](https://www.gamedeveloper.com/design/interview-the-making-of-dwarf-fortress) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 8 | [Adams, Q&A: Dissecting the development of Dwarf Fortress (Gamasutra, 2019)](https://www.gamedeveloper.com/design/q-a-dissecting-the-development-of-i-dwarf-fortress-i-with-creator-tarn-adams) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 8 | [Adams, Simulation Principles from Dwarf Fortress (Game AI Pro 2, 2015)](https://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter41_Simulation_Principles_from_Dwarf_Fortress.pdf) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
@@ -77,6 +78,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Ghost Ship Games, Below Decks at Ghost Ship: Cave generation in Deep Rock Galactic (Steam, 6 September 2024)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/4593196713081471259) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 8 | [Gravina, Khalifa, Liapis, Togelius and Yannakakis, Procedural Content Generation through Quality Diversity (IEEE CoG 2019)](https://arxiv.org/abs/1907.04053) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 8 | [Hecker et al., Real-time Motion Retargeting (free copy, Chalmers course page)](https://www.cse.chalmers.se/edu/year/2011/course/TDA361/Advanced%20Computer%20Graphics/027-hecker%20copy.pdf) | [examples/spore](examples/spore/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
+| 8 | [HyperRogue source code at tag v13.1p (GitHub)](https://github.com/zenorogue/hyperrogue/tree/v13.1p) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 8 | [Inigo Quilez, articles](https://iquilezles.org/articles/) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 8 | [Inigo Quilez, Domain warping](https://iquilezles.org/articles/warp/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 8 | [Inigo Quilez, fBM](https://iquilezles.org/articles/fbm/) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -94,6 +96,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Karth and Smith, WaveFunctionCollapse is Constraint Solving in the Wild (FDG 2017, authors' copy)](https://adamsmith.as/papers/wfc_is_constraint_solving_in_the_wild.pdf) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 8 | [KdotJPG, OpenSimplex2](https://github.com/KdotJPG/OpenSimplex2) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Ken Perlin, Noise Hardware (SIGGRAPH 2002 course notes)](https://userpages.cs.umbc.edu/olano/s2002c36/ch02.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
+| 8 | [Kopczyński, Celińska and Čtrnáct, HyperRogue: Playing with Hyperbolic Geometry (Bridges 2017)](https://archive.bridgesmathart.org/2017/bridges2017-9.pdf) | [examples/hyperrogue](examples/hyperrogue/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-02 |
 | 8 | [Lorensen and Cline, Marching Cubes (free copy, Jonathan Shewchuk's course site)](https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 8 | [Luanti 5.18.1, doc/lua_api.md (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/doc/lua_api.md) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 8 | [Luanti 5.18.1, source tree src/mapgen (GitHub)](https://github.com/luanti-org/luanti/tree/5.18.1/src/mapgen) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
@@ -153,8 +156,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Wube, Noise expressions (Auxiliary Docs, 2.1)](https://lua-api.factorio.com/latest/auxiliary/noise-expressions.html) | [examples/factorio](examples/factorio/README.md), [general/density-functions](general/density-functions.md), [general/randomness](general/randomness.md) | 2026-12-01 |
 | 8 | [Yannakakis and Togelius, Artificial Intelligence and Games (2nd edition)](https://gameaibook.org/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 8 | [Yin, Loken and van de Panne, SIMBICON: Simple Biped Locomotion Control (SIGGRAPH 2007)](https://www.cs.ubc.ca/~van/papers/Simbicon.htm) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 8 | [Zeno Rogue, HyperRogue: Programming (official site)](https://roguetemple.com/z/hyper/dev.php) | [examples/hyperrogue](examples/hyperrogue/README.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 7 | [.NET API reference, Random class](https://learn.microsoft.com/en-us/dotnet/api/system.random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [.theprodukkt, .kkrieger readme (nfo, 2004, on pouët.net)](https://www.pouet.net/prod_nfo.php?which=12036) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
+| 7 | [0 A.D. Release 28, rmgen-common/gaia_entities.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen-common/gaia_entities.js) | [examples/0-ad](examples/0-ad/README.md), [general/sampling](general/sampling.md) | 2026-12-02 |
+| 7 | [0 A.D. Release 28, rmgen-common/player.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen-common/player.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 7 | [0 A.D. Release 28, rmgen/library.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/library.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 7 | [0 A.D. Release 28, source/graphics/MapGenerator.cpp](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/source/graphics/MapGenerator.cpp) | [examples/0-ad](examples/0-ad/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 7 | [80 Level, Noita: a Game Based on Falling Sand Simulation (interview with Petri Purho, 2019)](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation) | [examples/noita](examples/noita/README.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [Abseil, The Abseil Random Library](https://abseil.io/docs/cpp/guides/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Accidental Noise Library, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html) | [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
@@ -204,6 +212,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Cataclysm-DDA 0.I-1, src/overmap.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
 | 7 | [Caves of Qud Wiki, Modding: Zone Procedural Generation](https://wiki.cavesofqud.com/wiki/Modding:Zone_Procedural_Generation) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/noise](general/noise.md) | 2026-11-29 |
 | 7 | [Caves of Qud Wiki, Sultan histories](https://wiki.cavesofqud.com/wiki/Sultan_histories) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 7 | [Celińska-Kopczyńska and Kopczyński, Generating Tree Structures for Hyperbolic Tessellations (arXiv 2021)](https://arxiv.org/abs/2111.12040) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 7 | [Cheong, Jhala, Bae and Young, Automatically Generating Summary Visualizations from Game Logs (AIIDE 2008)](https://cdn.aaai.org/ojs/18692/18692-52-22301-1-10-20210927.pdf) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 7 | [Choy et al., Rigblocks: Player-Deformable Objects (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks.pdf) | [examples/spore](examples/spore/README.md), [general/taxonomy](general/taxonomy.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 7 | [Chris Wilson, Dev Diary: Balancing Path of Exile (Grinding Gear Games, 2011)](https://www.pathofexile.com/forum/view-thread/55099) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
@@ -267,6 +276,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Helping Players Hate (or Love) Their Nemesis](https://www.youtube.com/watch?v=p3ShGfJkLcU) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 7 | [Howard Wen, Interview: Frugal Fragging with .kkrieger (Game Developer, 2005)](https://www.gamedeveloper.com/design/interview-frugal-fragging-with-i-kkrieger-i-) | [examples/kkrieger](examples/kkrieger/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 7 | [Hořeňovský, P2059R0, Make Pseudo-random Numbers Portable (WG21)](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2020/p2059r0.pdf) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 7 | [HyperRogue 13.1p, barriers.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/barriers.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 7 | [HyperRogue 13.1p, bigstuff.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/bigstuff.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 7 | [HyperRogue 13.1p, cell.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/cell.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 7 | [HyperRogue 13.1p, heptagon.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/heptagon.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 7 | [HyperRogue 13.1p, landgen.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landgen.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md), [specific/caves](specific/caves/README.md) | 2026-12-02 |
+| 7 | [HyperRogue 13.1p, landlock.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landlock.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 7 | [Ian Parberry, Agent Based Procedural Terrain Generation (project page)](https://ianparberry.com/research/terrain/) | [general/agents](general/agents.md) | 2026-11-28 |
 | 7 | [Inigo Quilez, Bandlimiting](https://iquilezles.org/articles/bandlimiting/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Inigo Quilez, home page](https://iquilezles.org/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -501,6 +516,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Wube, factorio-data, core/prototypes/noise-functions.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/core/prototypes/noise-functions.lua) | [examples/factorio](examples/factorio/README.md), [general/sampling](general/sampling.md) | 2026-12-01 |
 | 7 | [Wube, factorio-data, core/prototypes/noise-programs.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/core/prototypes/noise-programs.lua) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 7 | [zesterer, This Week In Veloren 61: World Simulation Process (2020)](https://veloren.net/blog/devblog-61/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
+| 6 | [0 A.D. Release 28, mainland.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/mainland.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 6 | [0 A.D. Release 28, rmgen-common/gaia_terrain.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen-common/gaia_terrain.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 6 | [0 A.D. Release 28, rmgen/Constraint.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/Constraint.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 6 | [0 A.D. Release 28, rmgen/placer/centered/ClumpPlacer.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/placer/centered/ClumpPlacer.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 6 | [0 A.D. Release 28, rmgen/RandomMap.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/RandomMap.js) | [examples/0-ad](examples/0-ad/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 6 | [0 A.D. Release 28, source/graphics/MapReader.cpp](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/source/graphics/MapReader.cpp) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [0.2.0](https://www.cellardoorgames.com/roguelegacy2-patch/v020) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [0.6.0](https://www.cellardoorgames.com/roguelegacy2-patch/v060) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [0.7.1](https://www.cellardoorgames.com/roguelegacy2-patch/v071) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -780,10 +801,19 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hello Games, Origins Update (3.0)](https://www.nomanssky.com/origins-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Update 1.03 (2016)](https://www.nomanssky.com/2016/08/update-1-03/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Worlds Part I Update (5.0)](https://www.nomanssky.com/worlds-part-i-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
+| 6 | [historic_bruno, Implements random map system (2011)](https://gitea.wildfiregames.com/0ad/0ad/commit/0e0ed94926016742d600ef7b2c4f84e1226f526a) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [Hocking, Game Developer, 2019](https://www.gamedeveloper.com/design/why-clint-hocking-wanted-every-npc-in-i-watch-dogs-legion-i-to-be-playable) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 6 | [Hopoo Games, Development Thoughts #2 (Steam, 8 April 2019)](https://steamcommunity.com/games/632360/announcements/detail/1764756677254082128) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [Hopoo Games, Early Access Artifacts Content Update (Steam, 31 March 2020)](https://steamcommunity.com/games/632360/announcements/detail/2098055393562282872) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [Hopoo Games, Early Access Hidden Realms Content Update (Steam, 17 December 2019)](https://steamcommunity.com/games/632360/announcements/detail/3724971346869698315) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 6 | [HyperRogue 13.1p, changelog.txt (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/changelog.txt) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 6 | [HyperRogue 13.1p, complex.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/complex.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-12-02 |
+| 6 | [HyperRogue 13.1p, content.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/content.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 6 | [HyperRogue 13.1p, game.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/game.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 6 | [HyperRogue 13.1p, monstergen.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/monstergen.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 6 | [HyperRogue 13.1p, orbgen.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/orbgen.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 6 | [HyperRogue 13.1p, savemem.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/savemem.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 6 | [HyperRogue 13.1p, source-doc.md (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/source-doc.md) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 6 | [I-am-Erk, Adds some geography (pull request #69912, 2023)](https://github.com/CleverRaven/Cataclysm-DDA/pull/69912) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Ian Parberry, Procedural Sokoban Level Generation (project page)](https://ianparberry.com/research/sokoban/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Iassenev, S.T.A.L.K.E.R. interview](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) | [examples/rain-world](examples/rain-world/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -1053,7 +1083,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Rain World Wiki, Lineage System](https://rainworld.miraheze.org/wiki/Lineage_System) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Rain World Wiki, Lizards](https://rainworld.miraheze.org/wiki/Lizards) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Rain World: Surviving in a Living Ecosystem](https://blog.playstation.com/2017/01/16/rain-world-surviving-in-a-living-ecosystem/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Random Map Generator (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Map_Generator) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 6 | [Random map generator, JavaScript documentation (Wildfire Games)](https://docs.wildfiregames.com/javascript/rmgen/) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [Re-Logic, Terraria 1.4.5: Bigger & Boulder - Available Now!](https://forums.terraria.org/index.php?threads/terraria-1-4-5-bigger-boulder-available-now.145773/) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
+| 6 | [real_tabasco_sauce, PR #7005 Implement placement options for many random maps](https://gitea.wildfiregames.com/0ad/0ad/pulls/7005) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [Red Blob Games, 2D Point Sets: Evaluation](https://www.redblobgames.com/x/1830-jittered-grid/#evaluation) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Red Blob Games, 2D Point Sets: Jittered Grid](https://www.redblobgames.com/x/1830-jittered-grid/#jittered-grid) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Red Blob Games, 2D Point Sets: Lloyd Relaxation](https://www.redblobgames.com/x/1830-jittered-grid/#lloyd-relaxation) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -1077,6 +1110,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Risk of Rain 2 Wiki, Chests](https://riskofrain2.wiki.gg/wiki/Chests) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 6 | [Risk of Rain 2 Wiki, Difficulty](https://riskofrain2.wiki.gg/wiki/Difficulty) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [Risk of Rain 2 Wiki, Environments](https://riskofrain2.wiki.gg/wiki/Environments) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 6 | [Rmgen Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Rmgen_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [Robert Friis, Dev Blog: Biomes (Ghost Ship Games, Steam, 23 March 2017)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/244724582836678600) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 6 | [Robert Heaton, The Wavefunction Collapse Algorithm explained very clearly](https://robertheaton.com/2018/12/17/wavefunction-collapse-algorithm/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [Rock Paper Shotgun, The Making of Wildermyth (2022)](https://www.rockpapershotgun.com/the-making-of-wildermyth-how-two-ex-riot-devs-and-a-college-grad-built-the-most-innovative-rpg-in-years) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -1179,6 +1213,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Tommy Thompson, How Townscaper Works: A Story Four Games in the Making](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making) | [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md), [specific/cities](specific/cities/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 6 | [Townscaper (official site)](https://www.townscapergame.com/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Toy and Arnold, A Guide to the Dungeons of Doom (4.4BSD documents)](https://docs-archive.freebsd.org/44doc/usd/30.rogue/paper.pdf) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 6 | [Trac #5276 Symmetric / Mirror maps (Wildfire Games)](https://trac.wildfiregames.com/ticket/5276) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [TraitType.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Types/TraitType.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [TrueBrain, OpenTTD PR #8891 (custom terrain type, snow and desert coverage)](https://github.com/OpenTTD/OpenTTD/pull/8891) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 6 | [TrueBrain, Testers needed -- Updated again (openttd.org, 2006)](https://www.openttd.org/news/2006/08/04/testers-needed-updated-again) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
@@ -1245,11 +1280,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Worldwalker, Design Journal: Campaign Balance](https://wildermyth.itch.io/wildermyth/devlog/86387/design-journal-campaign-balance) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 6 | [Worldwalker, How to write your own villain, part 1](https://wildermyth.itch.io/wildermyth/devlog/91164/how-to-write-your-own-villain-for-wildermyth-part-1) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 6 | [Worldwalker, The Eponymous Feature](http://yonderinglands.blogspot.com/2015/05/the-eponymous-feature.html) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 6 | [wraitii, RM generation: improve metal mines generation (2021)](https://gitea.wildfiregames.com/0ad/0ad/commit/e1a0cabf5a162eff48e702dd8244710c7634e7ff) | [examples/0-ad](examples/0-ad/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-02 |
 | 6 | [Writer's Guide](https://wildermyth.com/wiki/Writer%27s_Guide) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 6 | [Wube, factorio-data (GitHub repository)](https://github.com/wube/factorio-data) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Wube, factorio-data, changelog](https://raw.githubusercontent.com/wube/factorio-data/master/changelog.txt) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Wube, factorio-data, core/lualib/resource-autoplace.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/core/lualib/resource-autoplace.lua) | [examples/factorio](examples/factorio/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 6 | [Xbox Wire, Forza Horizon 2: What's a Drivatar, and Why Should I Care? (2014)](https://news.xbox.com/en-us/2014/09/30/games-forza-horizon-2-drivatars/) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
+| 6 | [Zeno Rogue, Eye of Hydra: hyperbolic geometry in HyperRogue (2012, updated)](https://zenorogue.blogspot.com/2012/03/hyperbolic-geometry-in-hyperbolic-rogue.html) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 6 | [zesterer, This Week In Veloren 109: Site Overhaul (2021)](https://veloren.net/blog/devblog-109/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 6 | [zeux, meshoptimizer (GitHub)](https://github.com/zeux/meshoptimizer) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 6 | [Zhang et al., Video Game Level Repair via Mixed Integer Linear Programming (AIIDE 2020)](https://arxiv.org/abs/2010.06627) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
@@ -1257,10 +1294,31 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1581 sources.
+1658 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
+| 5 | [0 A.D. Release 28, belgian_uplands.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/belgian_uplands.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, gamesettings/attributes/Seeds.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/gamesettings/attributes/Seeds.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, gamesettings/GameSettings.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/gamesettings/GameSettings.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, mainland.json](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/mainland.json) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, map_sizes.json](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/simulation/data/settings/map_sizes.json) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, mediterranean.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/mediterranean.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, player_placements.json](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/simulation/data/settings/player_placements.json) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, rmbiome/generic/temperate.json](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmbiome/generic/temperate.json) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, rmbiome/randombiome.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmbiome/randombiome.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, rmgen/Group.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/Group.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, rmgen/Object.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/Object.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, rmgen/painter/LayeredPainter.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/painter/LayeredPainter.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, rmgen/painter/SmoothElevationPainter.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/painter/SmoothElevationPainter.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, rmgen/placer/centered/ChainPlacer.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/placer/centered/ChainPlacer.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, rmgen/Terrain.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/Terrain.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, rmgen/TileClass.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/TileClass.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, rmgen2/gaia.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen2/gaia.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, rmgen2/setup.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen2/setup.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, source/network/NetClient.cpp](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/source/network/NetClient.cpp) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, source/ps/Game.cpp](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/source/ps/Game.cpp) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [0 A.D. Release 28, unknown.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/unknown.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [0.1.2](https://www.cellardoorgames.com/roguelegacy2-patch/v012) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [0.7.0](https://www.cellardoorgames.com/roguelegacy2-patch/v070) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [1.0.2](https://www.cellardoorgames.com/roguelegacy2-patch/v102) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -1277,6 +1335,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Accidental Noise Library](https://accidentalnoise.sourceforge.net/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Adams, Villains in Dwarf Fortress (Roguelike Celebration 2018)](https://www.youtube.com/watch?v=4-7TtPX5uhg) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-29 |
 | 5 | [Alan Zucconi, An Introduction to Procedural Animations (2017)](https://www.alanzucconi.com/2017/04/17/procedural-animations/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 5 | [Alpha 23 changelog (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Alpha23) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [Alpha 27 changelog (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Alpha27) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [alter_ukko, noita-world-maker (GitLab, 2021)](https://gitlab.com/alter_ukko/noita-world-maker) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Amit Patel, Mapgen4: threads](https://simblob.blogspot.com/2018/09/mapgen4-threads.html) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [amitp/mapgen2 (GitHub)](https://github.com/amitp/mapgen2) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
@@ -1405,6 +1465,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [CDGMath.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/DS2DEngine/src/CDGMath.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [celeron55, Minetest-c55 (Irrlicht forum, 2010)](https://irrlicht.sourceforge.io/forum/viewtopic.php?p=235937) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 5 | [Chad Cuddigan, Level Editor (Steam discussion, September 2013)](https://steamcommunity.com/app/249630/discussions/1/135514402721397662/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 5 | [Changelogs (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Changelogs) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [ChipTone (SFB Games, itch.io)](https://sfbgames.itch.io/chiptone) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Chris Burke, Does Borderlands 3 have too many guns? (GamesRadar+, Official Xbox Magazine interview, 2019)](https://www.gamesradar.com/does-borderlands-3-have-too-many-guns-we-definitely-reached-a-threshold-where-it-doesnt-matter-how-big-the-number-is/) | [examples/borderlands](examples/borderlands/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
 | 5 | [ChrisMiuchiz, CWSDK, modding SDK for the Cube World release (GitHub)](https://github.com/coremaze/CWSDK) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -1502,6 +1563,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Earendel, kovarex and V453000, Friday Facts #399 – Trash to Treasure](https://factorio.com/blog/post/fff-399) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Earendel, Noise Tools (Factorio Mods)](https://mods.factorio.com/mod/noise-tools) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Effects](https://wildermyth.com/wiki/Effects) | [examples/wildermyth](examples/wildermyth/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
+| 5 | [elexis, Delete BaseHeight property from random map JSON files (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/c5b7ecefa146c8aaa051789d33fc062cabcdf655) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [elexis, Separate rmgen from rmgen-common (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/e5349abdcd3e995c7703bdb324d03f4f197f6942) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Emmett Lalish and contributors, Manifold (GitHub)](https://github.com/elalish/manifold) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [Engadget, 2014](https://www.engadget.com/2014-03-17-rogue-legacy-dubbed-a-descendent-of-dark-souls-2d.html) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Engadget, Faliszek interview 2009](https://www.engadget.com/2009-09-15-interview-left-4-dead-2s-chet-faliszek.html) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
@@ -1562,6 +1625,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [FTL Wiki, FTL: Advanced Edition](https://ftl.fandom.com/wiki/FTL:_Advanced_Edition) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, Random Events](https://ftl.fandom.com/wiki/Random_Events) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, RNG](https://ftl.fandom.com/wiki/RNG) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 5 | [Fulgur14, Curves of HyperRogue (official site)](https://roguetemple.com/z/hyper/curves.php) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 5 | [Gael de Sailly, valleys_mapgen (GitHub)](https://github.com/gaelysam/valleys_mapgen) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2018](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2018 (Harris)](https://www.gamedeveloper.com/business/how-subset-games-made-the-jump-from-i-ftl-i-to-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
@@ -1619,6 +1683,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Hades Wiki, Temple of Styx](https://hades.fandom.com/wiki/Temple_of_Styx) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Hades Wiki, Trial of the Gods](https://hades.fandom.com/wiki/Trial_of_the_Gods) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Hades Wiki, Well of Charon](https://hades.fandom.com/wiki/Well_of_Charon) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Heightmap Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Heightmap_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Hello Games, Cosmos Update (7.0)](https://www.nomanssky.com/cosmos-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Hello Games, No Man's Sky release log](https://www.nomanssky.com/release-log/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Henrik Glass, erodr (GitHub)](https://github.com/henrikglass/erodr) | [general/simulation](general/simulation.md) | 2026-11-28 |
@@ -1628,6 +1693,19 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Hopoo Games, Survivors of the Void Patch 1.2.2 (Steam, 11 March 2022)](https://steamcommunity.com/games/632360/announcements/detail/3114807061149729827) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 5 | [How Watch Dogs: Legion's quantum systems create near infinite possibilities](https://www.pcgamesn.com/watch-dogs-legion/missions) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
 | 5 | [hvcc, Heavy Compiler Collection (GitHub)](https://github.com/Wasted-Audio/hvcc) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [HyperRogue 13.1p, classes.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/classes.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [HyperRogue 13.1p, config.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/config.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [HyperRogue 13.1p, debug.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/debug.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [HyperRogue 13.1p, environment.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/environment.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [HyperRogue 13.1p, hyper.h (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/hyper.h) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [HyperRogue 13.1p, items.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/items.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [HyperRogue 13.1p, locations.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/locations.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [HyperRogue 13.1p, menus.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/menus.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [HyperRogue 13.1p, pcmove.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/pcmove.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [HyperRogue 13.1p, README.md (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/README.md) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [HyperRogue 13.1p, system.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/system.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 5 | [HyperRogue release v13.1p (GitHub)](https://github.com/zenorogue/hyperrogue/releases/tag/v13.1p) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [HyperRogue Wiki, Camelot](https://hyperrogue.fandom.com/wiki/Camelot) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 5 | [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/cities](specific/cities/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/items](specific/items/README.md), [specific/meshes](specific/meshes/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 5 | [I-am-Erk, Adds an ocean (pull request #70070, 2023)](https://github.com/CleverRaven/Cataclysm-DDA/pull/70070) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Indie World interview: Teddy Lee](https://www.nintendo.com/us/whatsnew/indie-world-interview-rogue-legacy-2-game-designer-teddy-lee-talks-about-the-newly-available-heir/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -1720,9 +1798,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Maher, Part 3](https://www.filfre.net/2024/02/the-rise-of-pomg-part-3-competition-and-conflict/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [Maleki and Zhao, PCG in Games: A Survey with Insights on Emerging LLM Integration](https://arxiv.org/abs/2410.15644) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md) | 2026-12-01 |
 | 5 | [Mao et al., Procedural Content Generation via Generative Artificial Intelligence (2024, journal 2026)](https://arxiv.org/abs/2407.09013) | [general/machine-learning](general/machine-learning.md) | 2026-12-01 |
+| 5 | [marder, Adjust playerPlacementRiver to group teams (2022)](https://gitea.wildfiregames.com/0ad/0ad/commit/f8ff908d7333fff988c23b2a13efa15761ec4c4c) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Mark Brown, How (and Why) Spelunky Makes its Own Levels (Game Maker's Toolkit, video)](https://www.youtube.com/watch?v=Uqk5Zf0tw3o) | [examples/spelunky](examples/spelunky/README.md), [general/showcase](general/showcase.md) | 2026-12-01 |
 | 5 | [Marshall Honorof, Hades exclusive: Supergiant explains why we love (and hate) roguelikes (Tom's Guide, 2021)](https://www.tomsguide.com/features/hades-exclusive-interview-supergiant) | [examples/hades](examples/hades/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 5 | [marukrap, Roguelike Development Resources (GitHub)](https://github.com/marukrap/RoguelikeDevResources) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 5 | [Matei, Initial stub of RM Generator (2005)](https://gitea.wildfiregames.com/0ad/0ad/commit/304037164b591daf7080ddd24f2db83dae462cef) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Matthew Davis and Justin Ma, 'FTL: Faster Than Light' Postmortem: Designing Without a Pitch (GDC 2013, video)](https://www.youtube.com/watch?v=P4Um97AUqp4) | [examples/ftl](examples/ftl/README.md) | 2026-12-01 |
 | 5 | [Matthijs Dierckx, Procedurally-generated dungeon crawler Unexplored: Unlocked Edition comes to PS4 this summer (PlayStation Blog, 2018)](https://blog.playstation.com/archive/2018/07/19/procedurally-generated-dungeon-crawler-unexplored-unlocked-edition-comes-to-ps4-this-summer) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 5 | [Max Bittker, Sandspiel](https://sandspiel.club/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -1810,6 +1890,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [NetHack DevTeam, Information (FAQ)](https://www.nethack.org/common/info.html) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack Learning Environment, nle/nethack/nethack.py (GitHub)](https://github.com/NetHack-LE/nle/blob/main/nle/nethack/nethack.py) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack Wiki forum, Motivation for move to LUA?](https://nethackwiki.com/wiki/Forum:Motivation_for_move_to_LUA%3F) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 5 | [New Release: 0 A.D. Release 28: Boiorix (play0ad.com)](https://play0ad.com/new-release-0-a-d-release-28-boiorix/) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [New Release: Alpha 5 Edetania (Wildfire Games forums)](https://wildfiregames.com/forum/topic/14739-new-release-alpha-5-edetania/) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Nicolas Cannasse, CastleDB (GitHub)](https://github.com/ncannasse/castle) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Nikoli, Why hand made (Sudoku)](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [No Man's Sky Wiki, Portal address](https://nomanssky.fandom.com/wiki/Portal_address) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -1907,6 +1989,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PCG book, Appendix A: Game-designer interviews](https://www.pcgbook.com/interviews.pdf) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [PCG Workshop, past workshops](https://www.pcgworkshop.com/archive.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 5 | [PCGamesN, 2023](https://www.pcgamesn.com/path-of-exile-2/drops-crafting-uncut-gems) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
+| 5 | [phosit, Adopt the generator based interface by generated maps (2024)](https://gitea.wildfiregames.com/0ad/0ad/commit/e01ea16ae5afb79d46692ee6f23eab2671168231) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [phosit, Equalize space between stronghold (2025)](https://gitea.wildfiregames.com/0ad/0ad/commit/94a0dde58a057b3a2d9b1692c0b9b49e519b0840) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [Phosit, PR #8048 Load map scripts as modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8048) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Picroma, Cube World official website (features and about)](https://picroma.com/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [planetmaker, OpenTTD 1.2.0-beta1 (openttd.org, 2011)](https://www.openttd.org/news/2011/12/24/openttd-1-2-0-beta1) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [PlayStation Blog, First look at Spelunky 2 gameplay, plus new Derek Yu interview (2018)](https://blog.playstation.com/archive/2018/08/29/first-look-at-spelunky-2-gameplay-plus-new-derek-yu-interview) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -1925,6 +2010,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [poncle, Patch 1.3.0 (Steam, 9 February 2023)](https://steamcommunity.com/games/1794680/announcements/detail/5662747178708901035) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [poncle, Road to v1.0: Day 1 (Steam, 7 October 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3301726014493165674) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [poncle, v1.6.0 patch notes (Steam, 17 August 2023)](https://steamcommunity.com/games/1794680/announcements/detail/3678929839479077755) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [Porting from Alpha 27 to Release 28 (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/PortA27ToR28) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [pouët.net, .kkrieger [beta] by .theprodukkt](https://www.pouet.net/prod.php?which=12036) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 5 | [Priority Interrupt, Delver v1.05 - Maintenance Update (itch.io, 18 September 2020)](https://priorityinterrupt.itch.io/delver/devlog/179761/delver-v105-maintenance-update) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Priority Interrupt, Update #10 - Something odd is happening... (Steam, 20 June 2015)](https://steamcommunity.com/games/249630/announcements/detail/224400198425354332) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
@@ -1946,12 +2032,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Rain World Wiki, Expedition](https://rainworld.miraheze.org/wiki/Expedition) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Rain World Wiki, Remix](https://rainworld.miraheze.org/wiki/Remix) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Random Level Generation Presentation](https://www.youtube.com/watch?v=GcM9Ynfzll0) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
+| 5 | [Random Map Generator Internals (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Map_Generator_Internals) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Re-Logic, Behind the scenes of Journey's End - A Q&A with the Programmers and Artists of Terraria](https://forums.terraria.org/index.php?threads/behind-the-scenes-of-journeys-end-a-q-a-with-the-programmers-and-artists-of-terraria.102130/) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 5 | [RealmEye wiki, Maps of the Realm](https://www.realmeye.com/wiki/maps-of-the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [RealmEye wiki, The Realm](https://www.realmeye.com/wiki/the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [Red Blob Games, BFS for dungeon generation](https://www.redblobgames.com/x/2043-bfs-dungeons/) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [Red Hook, Town Events update, 2016](https://steamcommunity.com/games/262060/announcements/detail/833540384449479783) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Relationship](https://wildermyth.com/wiki/Relationship) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 5 | [Release 28 changelog (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Release28) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [RePoE](https://github.com/repoe-fork/repoe) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [RimWorld Wiki, AI Storytellers](https://rimworldwiki.com/wiki/AI_Storytellers) | [examples/rimworld](examples/rimworld/README.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 5 | [RimWorld Wiki, AI Storytellers: New colonist events](https://rimworldwiki.com/wiki/AI_Storytellers#New_colonist_events) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
@@ -2060,6 +2148,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Starbounder, Navigation: World Generation](https://starbounder.org/Navigation#World_Generation) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Starbounder, Version history](https://starbounder.org/Version_history) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Starbounder, Weapons](https://starbounder.org/Weapons) | [examples/starbound](examples/starbound/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
+| 5 | [Steam forum, HyperRogue: Procedural generation consistent? (2017)](https://steamcommunity.com/app/342610/discussions/0/1470840994970724215/) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 5 | [Steam, Caves of Qud (store page)](https://store.steampowered.com/app/333640/Caves_of_Qud/) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Steam, Cube World (store page)](https://store.steampowered.com/app/1128000/Cube_World/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Steam, Left 4 Dead 2](https://store.steampowered.com/app/550/Left_4_Dead_2/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
@@ -2177,6 +2266,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikinews, Open source game developer Perttu Ahola talks about Minetest with Wikinews (2020)](https://en.wikinews.org/wiki/Open_source_game_developer_Perttu_Ahola_talks_about_Minetest_with_Wikinews) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md) | 2026-12-02 |
 | 5 | [Wikipedia](https://en.wikipedia.org/wiki/Path_of_Exile) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, .kkrieger](https://en.wikipedia.org/wiki/.kkrieger) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, 0 A.D. (video game)](https://en.wikipedia.org/wiki/0_A.D._%28video_game%29) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Balatro](https://en.wikipedia.org/wiki/Balatro) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Borderlands (video game)](https://en.wikipedia.org/wiki/Borderlands_%28video_game%29) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
@@ -2204,6 +2294,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Freeciv](https://en.wikipedia.org/wiki/Freeciv) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, FTL: Faster Than Light](https://en.wikipedia.org/wiki/FTL:_Faster_Than_Light) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [Wikipedia, Hades (video game)](https://en.wikipedia.org/wiki/Hades_%28video_game%29) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, HyperRogue](https://en.wikipedia.org/wiki/HyperRogue) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Life-like cellular automaton](https://en.wikipedia.org/wiki/Life-like_cellular_automaton) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Lloyd's algorithm](https://en.wikipedia.org/wiki/Lloyd%27s_algorithm) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Wikipedia, Lotka–Volterra equations](https://en.wikipedia.org/wiki/Lotka%E2%80%93Volterra_equations) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -2267,11 +2358,21 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wube, factorio-data, base/prototypes/entity/resources.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/base/prototypes/entity/resources.lua) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Xbox Wire (French), Entretien exclusif avec Thomas Gervraud (9 February 2024)](https://news.xbox.com/fr-fr/2024/02/09/entretien-exclusif-avec-thomas-gervraud-brotato-le-jeu-qui-a-de-la-patate/) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [zasdarq, 2020](https://www.reddit.com/r/IntoTheBreach/comments/iqui4m/comment/g4vp4kx/) | [examples/into-the-breach](examples/into-the-breach/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-02 |
+| 5 | [Zeno Rogue, HyperRogue official site](https://roguetemple.com/z/hyper/) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [Zeno Rogue, Sources of HyperRogue, part I (2016)](https://zenorogue.blogspot.com/2016/03/sources-of-hyperrogue-part-i.html) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [Zeno Rogue, Sources of HyperRogue, part II (2016)](https://zenorogue.blogspot.com/2016/03/sources-of-hyperrogue-part-ii.html) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 5 | [zesterer, This Week In Veloren 31: Generating Towns (2019)](https://veloren.net/blog/devblog-31/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [zfedoran, pixel-sprite-generator (GitHub)](https://github.com/zfedoran/pixel-sprite-generator) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 5 | [zfedoran, pixel-sprite-generator.js (source)](https://github.com/zfedoran/pixel-sprite-generator/blob/master/pixel-sprite-generator.js) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 5 | [ZzFX (GitHub)](https://github.com/KilledByAPixel/ZzFX) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [ZzFX, ZzFX.js source](https://github.com/KilledByAPixel/ZzFX/blob/master/ZzFX.js) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 4 | [0 A.D. Release 28, autostart/cmd_line_args.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/autostart/cmd_line_args.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 4 | [0 A.D. Release 28, gui/maps/MapFilters.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/gui/maps/MapFilters.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 4 | [0 A.D. Release 28, islands.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/islands.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 4 | [0 A.D. Release 28, jebel_barkal.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/jebel_barkal.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 4 | [0 A.D. Release 28, MapEdgeTiles.h](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/source/simulation2/helpers/MapEdgeTiles.h) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 4 | [0 A.D. Release 28, rmbiome/generic/temperate.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmbiome/generic/temperate.js) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 4 | [0 A.D. Release 28, unknown.json](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/unknown.json) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [80 Level, Building Warhammer Vermintide with Stingray (2015)](https://80.lv/articles/warhammer-vermintide-stingray-interview) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [80 Level, Tiny Glade developers interview (2024)](https://80.lv/articles/exclusive-tiny-glade-developers-discuss-bevy-proceduralism-publishers-cozy-games) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Alice O'Connor, Brotato scratches that Vampire Survivors itch (Rock Paper Shotgun, 15 November 2022)](https://www.rockpapershotgun.com/brotato-scratches-that-vampire-survivors-itch-faster-and-bloodier) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
@@ -2459,6 +2560,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hello Games, Holiday Expeditions 2026](https://www.nomanssky.com/news/holiday-expeditions-2026/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [her website](https://lizengland.com/blog/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Hero](https://wildermyth.com/wiki/Hero) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 4 | [historic_bruno, Remove rmgen tool (2011)](https://gitea.wildfiregames.com/0ad/0ad/commit/469d0fe5c59fdcd6637965d20d4aa3d1df423f62) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Hook](https://wildermyth.com/wiki/Hook) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Hopoo Games, Development Thoughts #1 (Steam, 30 March 2019)](https://steamcommunity.com/games/632360/announcements/detail/1720845946887212685) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [Hopoo Games, Development Thoughts #9 (Steam, 20 September 2019)](https://steamcommunity.com/games/632360/announcements/detail/1578998409607878826) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
@@ -2468,6 +2570,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [How Vampire Survivors became a hit when creator poncle was ready to give up (Barclays Games and Creative, 10 August 2022)](https://games.creative.barclays/resource-hub/games/industry-insights/how-vampire-survivors-became-a-hit-when-creator-poncle-was-ready-to-give-up/) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [hugomg, FTL Cheatsheet](https://hugomg.github.io/ftl-cheatsheet/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [hugomg, FTL Cheatsheet, generator.py](https://github.com/hugomg/ftl-cheatsheet/blob/master/generator.py) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 4 | [HyperRogue FAQ (official site)](https://roguetemple.com/z/hyper/faq.php) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 4 | [HyperRogue Wiki, Crossroads](https://hyperrogue.fandom.com/wiki/Crossroads) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 4 | [HyperRogue Wiki, Living Cave](https://hyperrogue.fandom.com/wiki/Living_Cave) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 4 | [Ian Boudreau, Streamers helped balance Slay the Spire (PCGamesN, 2019)](https://www.pcgamesn.com/slay-the-spire/slay-the-spire-balance) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Into the Breach Wiki, Corporate Reputation](https://intothebreach.fandom.com/wiki/Corporate_Reputation) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Into the Breach Wiki, Detritus Disposal](https://intothebreach.fandom.com/wiki/Detritus_Disposal) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
@@ -2521,6 +2626,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ludomotion, The Lost Creatures Update (1.17) (Steam news, 2017)](https://store.steampowered.com/news/app/506870/view/2486412956119886893) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Ludomotion, Unexplored Mithril Run on Steam](https://store.steampowered.com/app/633410/Unexplored_Mithril_Run/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Ludomotion, Unexplored The Dark Ritual on Steam](https://store.steampowered.com/app/913920/Unexplored_The_Dark_Ritual/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 4 | [Matei, Un-hardcoded the rmgen output path (2005)](https://gitea.wildfiregames.com/0ad/0ad/commit/c8dc599ab89a66626086e27ca73d40aed8eb47e4) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Maxis, Spore API sample creation file (model XML)](https://www.spore.com/static/model/500/226/147/500226147573.xml) | [examples/spore](examples/spore/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 4 | [Maxis, Spore API stats](https://www.spore.com/rest/stats) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [mebusy, notes of Procedural level design in Brogue and beyond](https://github.com/mebusy/notes/blob/master/dev_notes/pcg_brogue.md) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -2609,6 +2715,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, Starbound: an ambitious 2D sandbox game set in a procedurally generated infinite universe (2013)](https://www.pcgamer.com/starbound-an-ambitious-2d-sandbox-game-set-in-a-procedurallygenerated-infinite-universe/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [PC Gamer, Wonder Woman](https://www.pcgamer.com/wonder-woman-game-trailer-nemesis-system/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [PCG Workshop, call for papers (held with FDG)](https://www.pcgworkshop.com/cfp.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 4 | [Phosit, PR #8104 Make rmgen2 modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8104) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [PoE2DB community wiki, Currency](https://poe2db.tw/us/Currency) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [PoE2DB, Chaos Orb](https://poe2db.tw/us/Chaos_Orb) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [PoE2DB, Greater Exalted Orb](https://poe2db.tw/us/Greater_Exalted_Orb) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -2616,6 +2723,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PoEDB community wiki, Maps](https://poedb.tw/us/Maps) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [poncle, Patch 0.2.6b (Steam, 7 January 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3140697776596440305) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [poncle, What a horrible night to have a Patch 0.2.13 (Steam, 19 February 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3131694291128838803) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 4 | [Porting from Alpha 26 to Alpha 27 (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/PortA26ToA27) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [pouët.net, fr-030: candytron by Farbrausch](https://www.pouet.net/prod.php?which=9424) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 4 | [pouët.net, fr-041: debris. by Farbrausch](https://www.pouet.net/prod.php?which=30244) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 4 | [pouët.net, fr-08: .the .product by Farbrausch](https://www.pouet.net/prod.php?which=1221) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
@@ -2633,6 +2741,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Puck on itch.io](https://gamesbypuck.itch.io/puck) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Raw Fury, Patch notes v. 1.2.0](https://steamcommunity.com/games/1291340/announcements/detail/3681176566165200444) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Raw Fury, Patch notes v.1.20](https://steamcommunity.com/games/1291340/announcements/detail/3668793570632610486) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 4 | [real_tabasco_sauce, circle placement not sorted (2024)](https://gitea.wildfiregames.com/0ad/0ad/commit/95e7653d3ac06fca7df16f98da759ff198195e82) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Release notes, January 2016](https://steamcommunity.com/games/262060/announcements/detail/719815027017428490) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [RimWorld Wiki, Modding Tutorials/GrammarResolver](https://rimworldwiki.com/wiki/Modding_Tutorials/GrammarResolver) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [RimWorld Wiki, Modding Tutorials/Quests](https://rimworldwiki.com/wiki/Modding_Tutorials/Quests) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -2808,6 +2917,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Zach and Tarn Adams, Dwarf Fortress Design Inspirations (Roguelike Celebration 2016)](https://www.youtube.com/watch?v=ZMRsScwdPcE) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-29 |
 | 4 | [zasdarq, 2019](https://www.reddit.com/r/IntoTheBreach/comments/d88qsn/comment/f1977d2/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [zasdarq, 2020](https://www.reddit.com/r/IntoTheBreach/comments/i92ia2/belated_news_switch_version_has_the_localization/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [Zeno Rogue, History of HyperRogue (official site)](https://roguetemple.com/z/hyper/history.php) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 3 | [0ad/0ad on GitHub (archived mirror)](https://github.com/0ad/0ad) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 3 | [Brogue Wiki, History of Brogue](https://brogue.fandom.com/wiki/History_of_Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Brogue Wiki, Sunday Seed Contest](https://brogue.fandom.com/wiki/Sunday_Seed_Contest) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Chucklefish (mollygos), 7th July – Trippy Terrains (Starbound dev blog, 2015)](https://playstarbound.com/7th-july-trippy-terrains/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -2817,6 +2928,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Concerns about the dungeon-randomization method (forum, 2011)](https://www.pathofexile.com/forum/view-thread/2351) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 3 | [Cube World Wiki, Realm](https://cubeworld.fandom.com/wiki/Realm) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [devtrackers.gg, Cube World dev tracker (copies of Wollay's posts)](https://devtrackers.gg/cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 3 | [elexis, Delete checkIfInClass proxy (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/5447a203186ca10554b863524327da8314819819) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 3 | [Finn Brice, Forest Biome (Starbound dev blog, 2012)](https://playstarbound.com/forest-biome/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Game Developer, 2017](https://www.gamedeveloper.com/design/take-a-look-at-the-early-design-notes-that-led-to-i-rogue-legacy-i-) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -2824,6 +2936,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [John Walker, Impressions: Delver Alpha (Rock Paper Shotgun, 10 September 2013)](https://www.rockpapershotgun.com/impressions-delver-alpha) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 3 | [Luanti Documentation, Calinou's Law](https://docs.luanti.org/for-creators/mapgen/calinous-law/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 3 | [Mindustry v160.8, core/src/mindustry/maps/planet/TantrosPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/TantrosPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 3 | [Random Biome Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Biome_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 3 | [Random Map Scripting Functions (0 A.D. wiki, 2004-2005 design)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Map_Scripting_Functions) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 3 | [RogueBasin, Brogue CE](https://www.roguebasin.com/index.php/Brogue_Community_Edition) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, FAngband](https://www.roguebasin.com/index.php/FAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, NPPAngband](https://www.roguebasin.com/index.php/NPPAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |

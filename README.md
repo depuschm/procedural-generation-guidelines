@@ -108,6 +108,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Cogmind](examples/cogmind/README.md) | Tunnelers from planned exits, cellular-automaton caves, prefabs and a seed for every map |
 |  | [Caves of Qud](examples/caves-of-qud/README.md) | A world made in two phases, simulated histories of sultans, villages from abstract to concrete, and quests from templates |
 |  | [Cataclysm: Dark Days Ahead](examples/cataclysm-dda/README.md) | A world made overmap by overmap as the player explores, with cities, rivers, roads and JSON map pieces, from open-source code |
+|  | [HyperRogue](examples/hyperrogue/README.md) | A hyperbolic world generated in rings around the player, lands that spread and walls placed in unseen ground, from open-source code |
 | Action roguelikes and roguelites | [The Binding of Isaac](examples/the-binding-of-isaac/README.md) | Floors grown room by room on a small grid, with hand-made rooms placed afterwards |
 |  | [Spelunky](examples/spelunky/README.md) | A solution path through a 4×4 grid of rooms, hand-made templates with random chunks, and daily seeds |
 |  | [Noita](examples/noita/README.md) | Biomes filled with herringbone Wang tiles, then every pixel simulated as falling sand |
@@ -152,6 +153,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Screeps](examples/screeps/README.md) | Rooms grown by a cellular automaton with exits matched to their neighbours, from the open-source server |
 |  | [Freeciv](examples/freeciv/README.md) | Six map generators behind one set of settings, land shares from ranked heights, and fair starts, from open-source code |
 |  | [Mindustry](examples/mindustry/README.md) | Planets of hexagonal sectors from one noise field, each sector made playable by construction, from open-source code |
+|  | [0 A.D.](examples/0-ad/README.md) | Random maps as seeded scripts of placers, painters and constraints, with fair starts for every player, from open-source code |
 | Action-adventure | [Middle-earth: Shadow of Mordor](examples/shadow-of-mordor/README.md) | The Nemesis system: generated orc captains that are promoted when they kill the player, come back with scars and remember the last meeting |
 |  | [Watch Dogs: Legion](examples/watch-dogs-legion/README.md) | A city of generated people, each a possible recruit, with profiles, schedules, relations and memories made on demand |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |

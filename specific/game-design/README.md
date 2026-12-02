@@ -120,6 +120,7 @@ Most generators make content for a game whose rules already exist. A rule genera
 | GAVEL (Todd et al., 2024) | Generated Ludii board games, among them a variant of Yavalath (five in a row wins, four loses) with the surround capture of Go, which expert evaluators singled out as interesting (Developer, 2024) | [Todd et al.](https://arxiv.org/abs/2407.09388) |
 | Puck (Michael Cook, 2022) | A downloadable automated game designer that slowly designs and tests one- and two-player games with mechanics inspired by games such as Bejeweled, Go and Drop7 (Developer) | [Cook, Puck](https://ojs.aaai.org/index.php/AIIDE/article/view/21968), [Puck on itch.io](https://gamesbypuck.itch.io/puck) |
 | [Mindustry](../../examples/mindustry/README.md) | Version 8 replaced every generated enemy-base sector on Serpulo with maps that players made and submitted | [Mindustry, v8 Build 157.1 release notes](https://github.com/Anuken/Mindustry/releases/tag/v157.1) |
+| [HyperRogue](../../examples/hyperrogue/README.md) | Ties each land's danger to the treasure collected there and gives no permanent items, so that an endless world can't be farmed | [Kopczyński, Celińska and Čtrnáct, Bridges 2017](https://archive.bridgesmathart.org/2017/bridges2017-9.pdf) |
 
 ## Tutorials and further reading
 

@@ -110,6 +110,7 @@ Deep Rock Galactic builds its caves from hand-made room templates instead: each 
 | [Screeps](../../examples/screeps/README.md) | Checks every new room with a flood fill over its open cells, builds it again when they aren't all connected, and switches to another terrain type after 100 failures | [Screeps backend, map.js](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cli/map.js) |
 | [Luanti](../../examples/luanti/README.md) | Carves tunnels where the ridges of two 3D noises meet, fades in large caverns with depth, and adds random-walk caves that reach into neighbouring chunks | [Luanti 5.18.1, cavegen.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/cavegen.cpp) |
 | [Obsidian](../../examples/obsidian/README.md) | Shapes cave rooms in Doom levels with a cellular automaton | [Obsidian v21, automata.lua](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/automata.lua) |
+| [HyperRogue](../../examples/hyperrogue/README.md) | Fills the Living Cave's cells with wall 55% of the time, then reshapes them during play with a majority rule | [HyperRogue v13.1p, landgen.cpp](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landgen.cpp), [HyperRogue v13.1p, complex.cpp](https://github.com/zenorogue/hyperrogue/blob/v13.1p/complex.cpp) |
 
 ## Tutorials and further reading
 

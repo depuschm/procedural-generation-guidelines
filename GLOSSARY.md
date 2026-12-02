@@ -16,6 +16,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | BFS | Breadth-first search: visiting a graph or grid ring by ring outward from a start, used for flood fills and distances | [Dungeons and levels](specific/dungeons/README.md) |
 | BSD | Berkeley Software Distribution: the version of Unix from the University of California, Berkeley, which spread Rogue to many universities | [Rogue](examples/rogue/README.md) |
 | BSP | Binary space partitioning: splitting an area in two again and again, for example to place dungeon rooms | [Dungeons and levels](specific/dungeons/README.md) |
+| CC BY-SA | Creative Commons Attribution-ShareAlike: a licence that lets anyone share and adapt a work if they credit it and share the result under the same licence | [0 A.D.](examples/0-ad/README.md) |
 | CC0 | Creative Commons Zero: a dedication that places a work in the public domain as far as the law allows | [Sound and music](specific/sound-and-music/README.md) |
 | CCD | Cyclic coordinate descent: an inverse kinematics method that turns one joint at a time, from the end of the chain back, to point the end at the target | [Procedural animation](specific/animation/README.md) |
 | CGA | Computer Generated Architecture: the shape grammar of Müller and others for generating buildings from rules that split boxes into floors and façade elements | [Grammars](general/grammars.md) |
@@ -52,9 +53,11 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | LSTM | Long short-term memory: a kind of recurrent neural network that can remember information over long sequences | [Machine learning](general/machine-learning.md) |
 | LZ77 | Lempel–Ziv 1977: a compression method that replaces repeated data with a reference to an earlier copy of it | [.kkrieger](examples/kkrieger/README.md) |
 | MDN | MDN Web Docs: Mozilla's documentation of web technologies | [Randomness and seeds](general/randomness.md) |
+| MiB | Mebibyte: 1,048,576 bytes | [0 A.D.](examples/0-ad/README.md) |
 | MIDI | Musical Instrument Digital Interface: the standard way of sending notes and controls between instruments and programs | [.kkrieger](examples/kkrieger/README.md) |
 | MMORPG | Massively multiplayer online role-playing game: a role-playing game that many players play together in one persistent online world | [Examples](examples/README.md) |
 | MMX | Intel's set of processor instructions from 1997 that work on several small integers at once | [.kkrieger](examples/kkrieger/README.md) |
+| MP | Multiplayer, as in 0 A.D.'s filter of maps "Best for MP" | [0 A.D.](examples/0-ad/README.md) |
 | MUD | Multi-user dungeon: an online text game that many players share | [Angband](examples/angband/README.md) |
 | NEAT | NeuroEvolution of Augmenting Topologies: an evolutionary algorithm that evolves neural networks, starting small and adding nodes and connections | [Search-based and evolutionary](general/search-based.md) |
 | NEP | NumPy Enhancement Proposal: a design document for a change to the NumPy library | [Randomness and seeds](general/randomness.md) |

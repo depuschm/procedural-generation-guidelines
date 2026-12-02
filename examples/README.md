@@ -16,6 +16,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Cogmind](cogmind/README.md) (role-playing, roguelike): tunnelers that dig from planned exits, caves from a cellular automaton, hand-drawn prefabs and a seed for every map, as its developer documented them.
 - [Caves of Qud](caves-of-qud/README.md) (roguelike, role-playing): a world made in two phases, the simulated histories of its sultans, villages built from abstract to concrete, ruins filled with Wave Function Collapse, and quests from templates.
 - [Cataclysm: Dark Days Ahead](cataclysm-dda/README.md) (roguelike, survival horror): an open-source world without edges, made overmap by overmap as the player explores, with cities grown from crossroads, Bézier rivers, roads by path search, special locations in sectors, and local maps from weighted JSON pieces with palettes and nested chunks.
+- [HyperRogue](hyperrogue/README.md) (roguelike): an open-source roguelike on the hyperbolic plane, whose world is generated in rings around the player as a tree of cells, with lands that spread from cell to cell, Great Walls placed only in unseen ground, and danger tied to the treasure collected.
 
 ### Action roguelikes and roguelites
 
@@ -81,6 +82,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Screeps](screeps/README.md) (MMO real-time strategy, programming): rooms of 50 × 50 tiles from an open-source generator that copies exits from the neighbours, grows walls with a cellular automaton, checks the open ground with a flood fill and places sources, a controller and a mineral; and a persistent world that grows by sectors.
 - [Freeciv](freeciv/README.md) (turn-based strategy, 4X): the open-source game in the style of Civilization, with six map generators behind one set of settings, land shares set by ranking the heights, islands grown one at a time for fair starts, and start positions scored by what a city could produce.
 - [Mindustry](mindustry/README.md) (tower defense, real-time strategy): an open-source factory game whose planets are subdivided icosahedra, with one noise field for the globe and every sector, sectors made playable by rooms, paths and a flood fill, and enemy bases and waves set by a sector's threat.
+- [0 A.D.](0-ad/README.md) (real-time strategy): an open-source game of ancient warfare whose random maps are JavaScript scripts run in a sandbox with a seeded generator, built from placers, painters and constraints, biomes kept as data, and starts made fair by giving every player the same base.
 
 ### Action-adventure
 
