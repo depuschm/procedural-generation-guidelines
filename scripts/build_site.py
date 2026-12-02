@@ -114,6 +114,7 @@ NAV_ICONS = {
     "delver": "lucide/grid-2x2",
     "balatro": "lucide/spade",
     "vampire-survivors": "lucide/hourglass",
+    "hades": "lucide/door-closed",
     "examples/families.md": "lucide/git-fork",
     "realm-of-the-mad-god": "lucide/map",
     "the-binding-of-isaac": "lucide/grid-3x3",

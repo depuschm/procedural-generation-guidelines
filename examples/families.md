@@ -64,6 +64,7 @@ flowchart LR
     g_ftl["FTL: Faster Than Light<br/>2012"]
     g_dead_cells["Dead Cells<br/>2017"]
     g_slay_the_spire["Slay the Spire<br/>2017"]
+    g_hades["Hades<br/>2018"]
     g_into_the_breach["Into the Breach<br/>2018"]
     g_wildermyth["Wildermyth<br/>2019"]
     g_balatro["Balatro<br/>2024"]
@@ -122,6 +123,7 @@ flowchart LR
   g_shadow_of_mordor -->|sequel| g_shadow_of_war
   g_ftl -->|influence| g_slay_the_spire
   g_minecraft -->|influence| g_deep_rock_galactic
+  g_slay_the_spire -->|influence| g_hades
   g_ftl -->|influence| g_into_the_breach
   g_borderlands_2 -->|sequel| g_borderlands_3
   g_ftl -->|influence| g_wildermyth
@@ -137,7 +139,7 @@ flowchart LR
   g_path_of_exile -->|sequel| g_path_of_exile_2
   g_borderlands_3 -->|sequel| g_borderlands_4
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades page
 ```
 
 <!-- /lineage-tree -->
@@ -154,7 +156,7 @@ flowchart LR
 | Ultima Online's family | 2 | 1997 to 2003 | [Family](ultima-online/README.md#family) |
 | Dwarf Fortress's family | 2 | 2006 to 2013 | [Dwarf Fortress's family](dwarf-fortress/README.md#dwarf-fortresss-family) |
 | Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |
-| Spelunky's family | 7 | 2008 to 2024 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
+| Spelunky's family | 8 | 2008 to 2024 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
 | Minecraft's family | 2 | 2009 to 2018 | [Minecraft's family](minecraft/README.md#minecrafts-family) |
 | Rogue Legacy's family | 2 | 2013 to 2020 | [Family](rogue-legacy/README.md#family) |
 | Middle-earth: Shadow of Mordor's family | 2 | 2014 to 2017 | [Family](shadow-of-mordor/README.md#family) |

@@ -37,7 +37,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1015 sources.
+1027 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -140,6 +140,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Abseil, The Abseil Random Library](https://abseil.io/docs/cpp/guides/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Accidental Noise Library, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html) | [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 7 | [Adobe Substance 3D Designer, Graph parameters](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/graph-parameters) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 7 | [Alex Wiltshire, How Hades plays with Greek myths (Rock Paper Shotgun, 2020)](https://www.rockpapershotgun.com/how-hades-plays-with-greek-myths) | [examples/hades](examples/hades/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 7 | [Alex Wiltshire, How Unexplored generates great roguelike dungeons (Rock Paper Shotgun, 2017)](https://www.rockpapershotgun.com/how-unexplored-generates-great-roguelike-dungeons) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 7 | [Amit Patel, Mapgen4: elevation](https://simblob.blogspot.com/2018/08/mapgen4-elevation.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 7 | [Amit Patel, Polygon map generation FAQ](https://simblob.blogspot.com/2012/02/polygon-map-generation-faq.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
@@ -211,6 +212,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [DrPetter, sfxr (2007)](https://www.drpetter.se/project_sfxr.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Dwarf Fortress Wiki, Advanced world generation](https://dwarffortresswiki.org/index.php/Advanced_world_generation) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [Dwarf Fortress Wiki, World generation](https://dwarffortresswiki.org/index.php/World_generation) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
+| 7 | [Ed Gorinstein, thread on the level design of Hades (1 October 2020, Thread Reader App)](https://threadreaderapp.com/thread/1311777010239193088) | [examples/hades](examples/hades/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 7 | [Emily Short, Beyond Branching: Quality-Based, Salience-Based, and Waypoint Narrative Structures (2016)](https://emshort.blog/2016/04/12/beyond-branching-quality-based-and-salience-based-narrative-structures/) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [Epic Games, Procedural Content Generation Overview (Unreal Engine 5.9)](https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-overview-for-unreal-engine) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Esri, Blocks (ArcGIS CityEngine documentation)](https://doc.arcgis.com/en/cityengine/latest/help/help-layers-block-parameters.htm) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
@@ -385,6 +387,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Stone Soup team, changelog.txt (0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/changelog.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Stone Soup team, introduction.txt (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/introduction.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-30 |
 | 7 | [Summerville and Mateas, Super Mario as a String: Platformer Level Generation Via LSTMs (2016)](https://arxiv.org/abs/1603.00930) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 7 | [Supergiant Games, Hades: Latest Updates (patch notes, 2020 to 2021)](https://www.supergiantgames.com/blog/hades-updates/) | [examples/hades](examples/hades/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
+| 7 | [Supergiant Games, Hades: The Welcome to Hell Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-welcome-to-hell-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 7 | [Sébastien Bénard, The Level Design of Dead Cells (deepnight.net, 2020 repost with comments)](https://deepnight.net/tutorial/the-level-design-of-dead-cells-a-hybrid-approach/) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 7 | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) | [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 7 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Magic Items](https://classic.battle.net/diablo2exp/items/magic.shtml) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
@@ -661,6 +665,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Google DeepMind, Genie 3: A new frontier for world models (August 2025)](https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Google Patents, US6867776B2, Standard for perlin noise](https://patents.google.com/patent/US6867776B2/en) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Grid Sage Games, Cogmind FAQ](https://www.gridsagegames.com/cogmind/faq.html) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Hades Wiki, Chamber Reward](https://hades.fandom.com/wiki/Chamber_Reward) | [examples/hades](examples/hades/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
+| 6 | [Hades Wiki, Chambers and Encounters](https://hades.fandom.com/wiki/Chambers_and_Encounters) | [examples/hades](examples/hades/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 6 | [Hastings, Guha and Stanley, Demonstrating Automatic Content Generation in the Galactic Arms Race Video Game (AIIDE 2009)](https://ojs.aaai.org/index.php/AIIDE/article/view/12345) | [general/search-based](general/search-based.md), [specific/items](specific/items/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Atlas Rises Update (1.3)](https://www.nomanssky.com/atlas-rises-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Foundation Update (1.1)](https://www.nomanssky.com/foundation-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -928,6 +934,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Salmon and others, Parallel random numbers: as easy as 1, 2, 3 (SC 2011)](https://doi.org/10.1145/2063384.2063405) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 6 | [Scott Turner, Lord of the Rings Map Style](https://heredragonsabound.blogspot.com/2018/10/lord-of-rings-map-style.html) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Sean Barrett, stb_herringbone_wang_tile (source and data sets)](https://nothings.org/gamedev/herringbone/herringbone_src.html) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 6 | [Sean Z, Narrative and Early Access: Supergiant's Greg Kasavin Discusses 'Hades' Development (GeekDad, 2019)](https://geekdad.com/2019/10/narrative-and-early-access-supergiants-greg-kasavin-discusses-hades-development/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 6 | [Sebastian Lague, Coding Adventure: Procedural Moons and Planets (video)](https://www.youtube.com/watch?v=lctXaT9pxA0) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 6 | [Sebastian Lague, Procedural Terrain Generation (YouTube playlist)](https://www.youtube.com/playlist?list=PLFt_AvWsXl0eBW2EiBtl_sxmDtSgZBxB3) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 6 | [Shadows of Doubt Wiki, Cases](https://shadows-of-doubt.fandom.com/wiki/Cases) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
@@ -977,6 +984,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Sudhakaran et al., MarioGPT: Open-Ended Text2Level Generation through Large Language Models (NeurIPS 2023)](https://arxiv.org/abs/2302.05981) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Summerville, Snodgrass, Mateas and Ontañón, The VGLC: The Video Game Level Corpus (2016)](https://arxiv.org/abs/1606.07487) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Sunshine-Hill and Badler, 2010](https://ojs.aaai.org/index.php/AIIDE/article/view/12389) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 6 | [Supergiant Games, Hades: The Big Bad Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-big-bad-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 6 | [Supergiant Games, Hades: The Blood Price Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-the-blood-price-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 6 | [Supergiant Games, Hades: The Long Winter Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-long-winter-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 6 | [Supergiant Games, Hades: The Nighty Night Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-the-nighty-night-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 6 | [Supergiant Games, Hades: The Superstar Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-superstar-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 6 | [Swift, Gamasutra 2009](https://www.gamedeveloper.com/game-platforms/q-a-valve-s-swift-on-i-left-4-dead-2-i-s-production-ai-boost) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [Søren Lundgaard, interviewed by GamingBolt, Deep Rock Galactic Interview: Heigh-Ho, Off To Plunder We Go (2 November 2017)](https://gamingbolt.com/deep-rock-galactic-interview-heigh-ho-off-to-plunder-we-go) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 6 | [Targets and Scoring Guide](https://wildermyth.com/wiki/Targets_and_Scoring_Guide) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -1059,7 +1071,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1250 sources.
+1285 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1351,6 +1363,18 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Grid Sage Games, REXPaint](https://www.gridsagegames.com/rexpaint/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 5 | [Grinding Gear Games, Path of Exile Item Filter Guide](https://www.pathofexile.com/item-filter/about) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [GVGAI framework (GitHub)](https://github.com/GAIGResearch/GVGAI) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 5 | [Hades Wiki, Boons](https://hades.fandom.com/wiki/Boons) | [examples/hades](examples/hades/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 5 | [Hades Wiki, Chaos Gate](https://hades.fandom.com/wiki/Chaos_Gate) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Hades Wiki, Charon](https://hades.fandom.com/wiki/Charon) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Hades Wiki, Daedalus Hammer](https://hades.fandom.com/wiki/Daedalus_Hammer) | [examples/hades](examples/hades/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 5 | [Hades Wiki, Infernal Gate](https://hades.fandom.com/wiki/Infernal_Gate) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Hades Wiki, Keepsakes](https://hades.fandom.com/wiki/Keepsakes) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Hades Wiki, Mirror of Night](https://hades.fandom.com/wiki/Mirror_of_Night) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Hades Wiki, Pact of Punishment](https://hades.fandom.com/wiki/Pact_of_Punishment) | [examples/hades](examples/hades/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
+| 5 | [Hades Wiki, Tartarus](https://hades.fandom.com/wiki/Tartarus) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Hades Wiki, Temple of Styx](https://hades.fandom.com/wiki/Temple_of_Styx) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Hades Wiki, Trial of the Gods](https://hades.fandom.com/wiki/Trial_of_the_Gods) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Hades Wiki, Well of Charon](https://hades.fandom.com/wiki/Well_of_Charon) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Hello Games, Cosmos Update (7.0)](https://www.nomanssky.com/cosmos-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Hello Games, No Man's Sky release log](https://www.nomanssky.com/release-log/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Henrik Glass, erodr (GitHub)](https://github.com/henrikglass/erodr) | [general/simulation](general/simulation.md) | 2026-11-28 |
@@ -1433,6 +1457,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Maleki and Zhao, PCG in Games: A Survey with Insights on Emerging LLM Integration](https://arxiv.org/abs/2410.15644) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md) | 2026-12-01 |
 | 5 | [Mao et al., Procedural Content Generation via Generative Artificial Intelligence (2024, journal 2026)](https://arxiv.org/abs/2407.09013) | [general/machine-learning](general/machine-learning.md) | 2026-12-01 |
 | 5 | [Mark Brown, How (and Why) Spelunky Makes its Own Levels (Game Maker's Toolkit, video)](https://www.youtube.com/watch?v=Uqk5Zf0tw3o) | [examples/spelunky](examples/spelunky/README.md), [general/showcase](general/showcase.md) | 2026-12-01 |
+| 5 | [Marshall Honorof, Hades exclusive: Supergiant explains why we love (and hate) roguelikes (Tom's Guide, 2021)](https://www.tomsguide.com/features/hades-exclusive-interview-supergiant) | [examples/hades](examples/hades/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 5 | [marukrap, Roguelike Development Resources (GitHub)](https://github.com/marukrap/RoguelikeDevResources) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Matthew Davis and Justin Ma, 'FTL: Faster Than Light' Postmortem: Designing Without a Pitch (GDC 2013, video)](https://www.youtube.com/watch?v=P4Um97AUqp4) | [examples/ftl](examples/ftl/README.md) | 2026-12-01 |
 | 5 | [Matthijs Dierckx, Procedurally-generated dungeon crawler Unexplored: Unlocked Edition comes to PS4 this summer (PlayStation Blog, 2018)](https://blog.playstation.com/archive/2018/07/19/procedurally-generated-dungeon-crawler-unexplored-unlocked-edition-comes-to-ps4-this-summer) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
@@ -1488,6 +1513,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Moxon, Generating random numbers (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_random_numbers.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Moxon, The Elite source code family tree (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/the_elite_source_code_family_tree.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [NaNoGenMo](https://nanogenmo.github.io/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 5 | [Natalie Clayton, Hades lays bare the underworld's design tricks this Blocktober (Rock Paper Shotgun, 2020)](https://www.rockpapershotgun.com/supergiant-lay-bare-the-building-blocks-of-hades-underworld) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Nathan Grayson, Hades' Level Design Is Less Random Than It Seems (Kotaku, 2020)](https://kotaku.com/hades-level-design-is-less-random-than-it-seems-1845254545) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Nemesis](https://shadowofwar.fandom.com/wiki/Nemesis) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [Nemesis Traits](https://shadowofwar.fandom.com/wiki/Nemesis_Traits) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [NetHack 3.6.7, dat/mines.des (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-3.6.7_Released/dat/mines.des) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
@@ -1556,6 +1583,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Patch notes, March 2015](https://steamcommunity.com/games/262060/announcements/detail/208629832874409407) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Patch notes, May 2016](https://steamcommunity.com/games/262060/announcements/detail/826787025747526743) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Patch notes, Radiant release](https://steamcommunity.com/games/262060/announcements/detail/514936758243293747) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Patrick Klepek, How 'Hades' Made a Genre Known for Being Impossibly Hard Accessible (Vice, 2020)](https://www.vice.com/en/article/how-hades-made-a-genre-known-for-being-impossibly-hard-accessible/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [PC Gamer, 2014 interview](https://www.pcgamer.com/shadow-of-mordor-interview/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, 2015](https://www.pcgamer.com/shadow-of-mordors-nemesis-system-inspired-by-multiplayer-sports/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, 2016](https://www.pcgamer.com/how-darkest-dungeon-got-inspiration-from-band-of-brothers-and-aliens/) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
@@ -1720,6 +1748,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Stålberg, Beyond Townscapers](https://www.youtube.com/watch?v=Uxeo9c-PX-w) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [Stålberg, Lighthouses](https://steamcommunity.com/games/1291340/announcements/detail/2926739921528673513) | [examples/townscaper](examples/townscaper/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 5 | [Stålberg, Townscaper is officially launched](https://steamcommunity.com/games/1291340/announcements/detail/2988688514831270194) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 5 | [Supergiant Games, Feast Your Eyes on the 'Good Times' Update (2019)](https://www.supergiantgames.com/blog/hades-feast-your-eyes-on-the-good-times-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Supergiant Games, Get Pumped for 'The Beefy Update' (2019)](https://www.supergiantgames.com/blog/get-pumped-for-the-beefy-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Supergiant Games, Hades FAQ](https://www.supergiantgames.com/blog/hades-faq/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Supergiant Games, Hades II FAQ](https://www.supergiantgames.com/blog/hades2-faq/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Supergiant Games, Hades: The High Speed Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-the-high-speed-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Supergiant Games, Stay Sharp for the 'Murder Death Kill' Update (2019)](https://www.supergiantgames.com/blog/hades-stay-sharp-for-the-murder-death-kill-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Supergiant Games, The Chaos Update is Now Available (2019)](https://www.supergiantgames.com/blog/hades-the-chaos-update-is-now-available/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Sylves](https://www.boristhebrave.com/docs/sylves/1/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [Sylves, Relax Modifier](https://www.boristhebrave.com/docs/sylves/1/articles/modifiers/relaxmodifier.html) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [Søren Lundgaard, interviewed by Screen Rant, Deep Rock Galactic Interview (22 May 2024)](https://screenrant.com/deep-rock-galactic-interview/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
@@ -1805,6 +1840,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Enter the Gungeon](https://en.wikipedia.org/wiki/Enter_the_Gungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Factorio](https://en.wikipedia.org/wiki/Factorio) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, FTL: Faster Than Light](https://en.wikipedia.org/wiki/FTL:_Faster_Than_Light) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 5 | [Wikipedia, Hades (video game)](https://en.wikipedia.org/wiki/Hades_%28video_game%29) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Life-like cellular automaton](https://en.wikipedia.org/wiki/Life-like_cellular_automaton) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Lloyd's algorithm](https://en.wikipedia.org/wiki/Lloyd%27s_algorithm) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Wikipedia, Lotka–Volterra equations](https://en.wikipedia.org/wiki/Lotka%E2%80%93Volterra_equations) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -1867,6 +1903,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [80 Level, Building Warhammer Vermintide with Stingray (2015)](https://80.lv/articles/warhammer-vermintide-stingray-interview) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 4 | [80 Level, Tiny Glade developers interview (2024)](https://80.lv/articles/exclusive-tiny-glade-developers-discuss-bevy-proceduralism-publishers-cozy-games) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Alice O'Connor, Brotato scratches that Vampire Survivors itch (Rock Paper Shotgun, 15 November 2022)](https://www.rockpapershotgun.com/brotato-scratches-that-vampire-survivors-itch-faster-and-bloodier) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 4 | [Alissa McAloon, How Supergiant weaves narrative rewards into Hades' cycle of perpetual death (Game Developer, 2020)](https://www.gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Amidst (Minecraft seed map)](https://github.com/toolbox4minecraft/amidst) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 4 | [amitp/mapgen (GitHub)](https://github.com/amitp/mapgen) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 4 | [Angband 3.5.0, lib/edit/room_template.txt (GitHub)](https://github.com/angband/angband/blob/v3.5.0/lib/edit/room_template.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -2018,10 +2055,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ghost Ship Games, UPDATE 34 - Hotfix 4 (Steam, 5 May 2021)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3068617895596460554) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, Update 9: Drill You Later! (Steam, 9 March 2018)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1671271470677582983) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Godot Engine showcase, Brotato](https://godotengine.org/showcase/brotato/) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 4 | [Greg Kasavin and Darren Korb, Breathing Life into Greek Myth: The Dialogue of 'Hades' (GDC 2021, session page)](https://www.gdcvault.com/play/1026975/Breathing-Life-into-Greek-Myth) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Grid Sage Games development blog (home)](https://www.gridsagegames.com/blog/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Grinding Gear Games' post](https://www.pathofexile.com/forum/view-thread/2753965) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [Guinness World Records, First use of procedural generation in a videogame](https://www.guinnessworldrecords.com/world-records/first-use-of-procedural-generation-in-a-video-game/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Guzdial, Shah and Riedl, Towards Automated Let's Play Commentary (arXiv, 2018)](https://arxiv.org/abs/1809.09424) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
+| 4 | [Hades Wiki, Fishing](https://hades.fandom.com/wiki/Fishing) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Hades Wiki, Infernal Trove](https://hades.fandom.com/wiki/Infernal_Trove) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Hades Wiki, Legendary Boons](https://hades.fandom.com/wiki/Legendary_Boons) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Hades Wiki, Patches](https://hades.fandom.com/wiki/Patches) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Hades Wiki, Saving your Progress](https://hades.fandom.com/wiki/Saving_your_Progress) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Hades Wiki, Thanatos](https://hades.fandom.com/wiki/Thanatos) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hello Games, Holiday Expeditions 2026](https://www.nomanssky.com/news/holiday-expeditions-2026/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [her website](https://lizengland.com/blog/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Hero](https://wildermyth.com/wiki/Hero) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -2209,6 +2253,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Stålberg, Plop plop plop!](https://steamcommunity.com/games/1291340/announcements/detail/2950386280138711217) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Stålberg, Townscaper comes to Mac](https://steamcommunity.com/games/1291340/announcements/detail/2762347753598338685) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Subset Games, post about the beacon map (X, 2 March 2020)](https://x.com/subsetgames/status/1234309658854084608) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 4 | [Supergiant Games, Hades II: The Olympic Update (2024)](https://www.supergiantgames.com/blog/hades2-olympic-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Supergiant Games, Hades II: The Warsong Update (2025)](https://www.supergiantgames.com/blog/hades2-warsong-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Supergiant Games, Introducing 'Hades', Now in Early Access (2018)](https://www.supergiantgames.com/blog/introducing-hades-now-in-early-access/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Sébastien Bénard, 'Dead Cells': What the F*n!? (GDC 2019, talk page)](https://www.gdcvault.com/play/1025788/-Dead-Cells-What-the) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 4 | [Tangaria, Angband variants table](https://tangaria.com/variants/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Terraria Wiki, 1.4.0.1 (Journey's End)](https://terraria.wiki.gg/wiki/1.4.0.1) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
