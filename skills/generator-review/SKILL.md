@@ -47,10 +47,12 @@ Load the guideline files that match:
 | Trees and plants, foliage scattering, forests | `specific/vegetation/` |
 | Roads, city blocks and lots, buildings, towns and villages | `specific/cities/` |
 | Generated characters and NPCs: names, traits and personalities, relationships, memories and grudges, routines | `specific/characters/` |
+| Behaviour that is evolved, trained or learned: neuroevolution, dynamic scripting, opponents trained by reinforcement learning, drivers learned from players | `specific/behaviour/` |
 | Quests, missions, generated stories and histories, directors and drama managers | `specific/quests/` |
 | Inverse kinematics, foot placement, ragdolls, animation of generated bodies | `specific/animation/` |
 | Noise textures, texture synthesis, tiling, material graphs, generated sprites | `specific/textures/` |
 | 3D models from modelling operators, marching cubes and other isosurfaces, voxel meshing, parts joined at slots, creature bodies, levels of detail | `specific/meshes/` |
+| Barks and dialogue chosen by rules, text from grammars and templates, generated descriptions and in-world writing, language models writing lines | `specific/dialogue-and-text/` |
 | Sound effects from parameters, generative or adaptive music | `specific/sound-and-music/` |
 | Puzzle generators, solvers, difficulty estimates | `specific/puzzles/` |
 | Generated rules, game description languages, whole generated games | `specific/game-design/` |

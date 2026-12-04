@@ -87,6 +87,8 @@ NAV_ICONS = {
     "textures": "lucide/palette",
     "meshes": "lucide/shapes",
     "characters": "lucide/users",
+    "behaviour": "lucide/brain",
+    "dialogue-and-text": "lucide/message-square-text",
     "sound-and-music": "lucide/music",
     "puzzles": "lucide/puzzle",
     "game-design": "lucide/dices",

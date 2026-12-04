@@ -9,6 +9,7 @@ One folder per kind of content, grouped by the layers of the [Hendrikx pyramid](
 - [Animation](animation/README.md): motion made while the game runs: inverse kinematics, foot placement and stepping, active ragdolls, secondary motion, and animating bodies that players build.
 - [Textures and sprites](textures/README.md): textures from noise and functions, tiling, synthesis from an example, node-based material tools, tiny textures in the demoscene, and generated pixel sprites.
 - [Meshes and models](meshes/README.md): 3D models from stacks of modelling operators, surfaces extracted from fields and voxels, models assembled from parts at slots, creature bodies, and finishing generated models with levels of detail.
+- [Dialogue and text](dialogue-and-text/README.md): barks and conversations chosen by rules that match the state of the game, text from grammars and templates, generated in-world writing and art forms, the tools writers use, and language models in play.
 - [Sound and music](sound-and-music/README.md): sound effects from synthesis parameters, variation each time a sound plays, and generative and adaptive music, kept pleasant and reproducible.
 
 ### Game space
@@ -22,6 +23,7 @@ One folder per kind of content, grouped by the layers of the [Hendrikx pyramid](
 - [Cities, roads and buildings](cities/README.md): road networks, blocks and lots, buildings from shape grammars, irregular grids such as Townscaper's, and medieval towns.
 - [Ecosystems and economies](ecosystems-and-economies/README.md): food webs, animal populations placed by density and kept near a target, resources with sources and drains, prices from what places produce, vendor stock, and testing an economy over many seeds.
 - [Characters and NPCs](characters/README.md): generated people and creatures: names, traits and personalities, histories, relationships, memories and grudges, routines, and keeping a generated cast readable.
+- [Generated behaviour](behaviour/README.md): behaviour that is evolved, trained or learned rather than written: genomes and neuroevolution, adapting during play, opponents trained before release, drivers learned from players, and the rewards that shape them.
 
 ### Game scenarios
 
