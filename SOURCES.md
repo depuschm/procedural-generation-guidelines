@@ -569,7 +569,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [0.7.1](https://www.cellardoorgames.com/roguelegacy2-patch/v071) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [1.1.0](https://www.cellardoorgames.com/roguelegacy2-patch/v110) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [2TallTyler, OpenTTD PR #14784 (rivers can end in wetlands)](https://github.com/OpenTTD/OpenTTD/pull/14784) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
-| 6 | [2TallTyler, OpenTTD PR #9628 (Feature: Wide rivers)](https://github.com/OpenTTD/OpenTTD/pull/9628) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 6 | [2TallTyler, OpenTTD PR #9628 (Feature: Wide rivers)](https://github.com/OpenTTD/OpenTTD/pull/9628) | [examples/openttd](examples/openttd/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [4Gamer, Census talk, 2021](https://www.4gamer.net/games/464/G046433/20210726074/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [general/constraint-solving](general/constraint-solving.md), [general/simulation](general/simulation.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 6 | [80 Level, Interview With the Developers of Dead Cells (Steve Filby, 2017)](https://80.lv/articles/interview-with-the-developers-of-dead-cells) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 6 | [Adobe Substance 3D Designer, Output size](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/output-size) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
@@ -797,7 +797,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Fabian Giesen, Half-edge based mesh representations: theory (2012)](https://fgiesen.wordpress.com/2012/02/21/half-edge-based-mesh-representations-theory/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 6 | [Fabian Giesen, How to generate cellular textures (2010)](https://fgiesen.wordpress.com/2010/03/28/how-to-generate-cellular-textures/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Fabian Giesen, Metaprogramming for madmen (2012)](https://fgiesen.wordpress.com/2012/04/08/metaprogramming-for-madmen/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
-| 6 | [Facepunch, CCTV Update (5 March 2020)](https://rust.facepunch.com/news/cctv-update) | [examples/rust](examples/rust/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-04 |
+| 6 | [Facepunch, CCTV Update (5 March 2020)](https://rust.facepunch.com/news/cctv-update) | [examples/rust](examples/rust/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
 | 6 | [Facepunch, Crafting Update (6 March 2025)](https://rust.facepunch.com/news/crafting-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 6 | [Facepunch, Devblog 145 (26 January 2017)](https://rust.facepunch.com/news/devblog-145) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 6 | [Facepunch, Devblog 146 (2 February 2017)](https://rust.facepunch.com/news/devblog-146) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
@@ -813,9 +813,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Facepunch, Devblog 89 (3 December 2015)](https://rust.facepunch.com/news/devblog-89) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 6 | [Facepunch, Elevator Update (1 October 2020)](https://rust.facepunch.com/news/elevator-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 6 | [Facepunch, Jungle Update (1 May 2025)](https://rust.facepunch.com/news/jungle-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
-| 6 | [Facepunch, Modular Turrets update (6 February 2020)](https://rust.facepunch.com/news/february-2020) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Modular Turrets update (6 February 2020)](https://rust.facepunch.com/news/february-2020) | [examples/rust](examples/rust/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
 | 6 | [Facepunch, Naval Update (5 February 2026)](https://rust.facepunch.com/news/naval) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
-| 6 | [Facepunch, World Update 2.0 (3 October 2024)](https://rust.facepunch.com/news/world_update_2) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, World Update 2.0 (3 October 2024)](https://rust.facepunch.com/news/world_update_2) | [examples/rust](examples/rust/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
 | 6 | [Factorio Wiki, Map generator](https://wiki.factorio.com/Map_generator) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Farbrausch, OpenKTG (fr_public/ktg, GitHub)](https://github.com/farbrausch/fr_public/tree/master/ktg) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 6 | [FastNoiseLite](https://github.com/Auburn/FastNoiseLite) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -1137,7 +1137,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Olsen, Realtime Procedural Terrain Generation (2004)](https://web.mit.edu/cesium/Public/terrain.pdf) | [general/cellular-automata](general/cellular-automata.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [Ondřej Nepožitek, Edgar (Edgar-DotNet)](https://github.com/OndrejNepozitek/Edgar-DotNet) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 6 | [OpenTTD 15.3, changelog.md (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/changelog.md) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
-| 6 | [OpenTTD wiki, New game](https://wiki.openttd.org/en/Manual/New%20game) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 6 | [OpenTTD wiki, New game](https://wiki.openttd.org/en/Manual/New%20game) | [examples/openttd](examples/openttd/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [OpenTTD wiki, Towns](https://wiki.openttd.org/en/Manual/Towns) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 6 | [OpenXcom 4a4bae5, AlienMission.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Savegame/AlienMission.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 6 | [OpenXcom 4a4bae5, GeoscapeState.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Geoscape/GeoscapeState.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
@@ -1155,7 +1155,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Patch notes, 1.2.0](https://www.cellardoorgames.com/roguelegacy2-patch/v120) | [examples/rogue-legacy](examples/rogue-legacy/README.md), [general/randomness](general/randomness.md) | 2026-12-01 |
 | 6 | [Patel, Simple map generation (Blobs in Games, 2010)](https://simblob.blogspot.com/2010/01/simple-map-generation.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [Paul Merrell, model-synthesis (code)](https://github.com/merrell42/model-synthesis) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
-| 6 | [PeterN, OpenTTD PR #10063 (scale towns and industries by land)](https://github.com/OpenTTD/OpenTTD/pull/10063) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 6 | [PeterN, OpenTTD PR #10063 (scale towns and industries by land)](https://github.com/OpenTTD/OpenTTD/pull/10063) | [examples/openttd](examples/openttd/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [Peters, Free blue noise textures (2016)](https://momentsingraphics.de/BlueNoise.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Pixel Dungeon source code (Watabou, GitHub, GPL-3.0)](https://github.com/watabou/pixel-dungeon) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 6 | [Pixel Dungeon, RegularLevel.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/RegularLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
@@ -1763,7 +1763,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Facepunch, The Puzzle Update (8 June 2018)](https://rust.facepunch.com/news/the-puzzle-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Facepunch, Transport Helicopter Update (30 August 2019)](https://rust.facepunch.com/news/transport-helicopter-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Facepunch, Wounded update (3 August 2023)](https://rust.facepunch.com/news/wounded) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
-| 5 | [Facepunch, Zipline & Rail Update (7 April 2022)](https://rust.facepunch.com/news/zipline-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Zipline & Rail Update (7 April 2022)](https://rust.facepunch.com/news/zipline-update) | [examples/rust](examples/rust/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
 | 5 | [Factorio team, Friday Facts #449 – 2.1 Stable](https://factorio.com/blog/post/fff-449) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Factorio Wiki, Aquilo](https://wiki.factorio.com/Aquilo) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Factorio Wiki, Enemies](https://wiki.factorio.com/Enemies) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
@@ -2159,7 +2159,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Official Enter the Gungeon Wiki, Merchants](https://enterthegungeon.wiki.gg/wiki/Merchants) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Official Enter the Gungeon Wiki, Mini-Reward Rooms](https://enterthegungeon.wiki.gg/wiki/Mini-Reward_Rooms) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Official Enter the Gungeon Wiki, R&G Dept.](https://enterthegungeon.wiki.gg/wiki/R%26G_Dept.) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
-| 5 | [Official Enter the Gungeon Wiki, Resourceful Rat's Lair](https://enterthegungeon.wiki.gg/wiki/Resourceful_Rat%27s_Lair) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
+| 5 | [Official Enter the Gungeon Wiki, Resourceful Rat's Lair](https://enterthegungeon.wiki.gg/wiki/Resourceful_Rat%27s_Lair) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 5 | [Official Enter the Gungeon Wiki, Save Button](https://enterthegungeon.wiki.gg/wiki/Save_Button) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Official Enter the Gungeon Wiki, The Gungeon](https://enterthegungeon.wiki.gg/wiki/The_Gungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Ondřej Nepožitek, Edgar for Unity: (PRO) Dead Cells](https://ondrejnepozitek.github.io/Edgar-Unity/docs/examples/dead-cells/) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
@@ -2169,7 +2169,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [OpenTTD 15.3, src/console_cmds.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/console_cmds.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD 15.3, src/heightmap.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/heightmap.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD 15.3, src/lang/english.txt (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/lang/english.txt) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
-| 5 | [OpenTTD 15.3, src/pathfinder/yapf/yapf_river_builder.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/pathfinder/yapf/yapf_river_builder.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 5 | [OpenTTD 15.3, src/pathfinder/yapf/yapf_river_builder.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/pathfinder/yapf/yapf_river_builder.cpp) | [examples/openttd](examples/openttd/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 5 | [OpenTTD 15.3, src/table/settings/difficulty_settings.ini (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/table/settings/difficulty_settings.ini) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD 15.3, src/table/settings/economy_settings.ini (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/table/settings/economy_settings.ini) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD 15.3, src/table/settings/world_settings.ini (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/table/settings/world_settings.ini) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |

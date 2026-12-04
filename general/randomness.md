@@ -81,6 +81,7 @@ Determinism also has to survive new compilers, new platforms and new versions of
 ### Seeds as a feature
 
 - `6` `SEED-12` **Show the seed, and let players enter and share it.** A shared seed lets players play the same world, which supports set-seed challenges such as Minecraft's set-seed speedrun categories. ([Mojang, Speedrunning Minecraft](https://www.minecraft.net/en-us/article/speedrunning-minecraft))
+- `5` `SEED-15` **When knowing a result in advance would spoil play, draw it from a seed that players can't copy, and keep the shared seed for the rest.** A Rust server adds a secret salt to its public seed, so that a copy of the map on a test server no longer shows where the best ore spawns; Enter the Gungeon fixes the route through its secret maze for each installation of the game, so a player who learns it keeps it, while other players get other routes. ([Devblog 85](https://rust.facepunch.com/news/devblog-85), [Wiki, Resourceful Rat's Lair](https://enterthegungeon.wiki.gg/wiki/Resourceful_Rat%27s_Lair))
 - `5` `SEED-13` **Give every player the same seed for a daily or weekly challenge.** Slay the Spire's Daily Climb uses one seed for everyone, so players can compare their results on the same choices. ([Mega Crit, Weekly Patch 14](https://steamcommunity.com/games/646570/announcements/detail/1667893138240704350))
 
 ## How to check
