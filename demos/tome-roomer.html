@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rooms in a ring, then a path test: how Tales of Maj'Eyal builds a dungeon level, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  .lede code, footer code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; overflow-wrap: anywhere; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #levelLabel, .ckey #plevelLabel, .ckey #rtLabel, .ckey #tnLabel { min-width: 250px; }
+  .ckey label output { min-width: 3.2em; }
+  /* All 13 steps in one frame: numbers only, and arrows without words, so the row stays on one line. */
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+  .cnav.tighter .steps button { min-width: 30px; padding: 3px 6px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Rooms in a ring, then a path test: how Tales of Maj'Eyal builds a dungeon level, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Tales of Maj'Eyal, Nicolas Casalini's open-source roguelike, builds the levels of 23 of its zones with “Roomer”, the standard dungeon builder of its engine:
+    rooms are scattered over a map of solid wall, a tunnel is dug from each room to the next and from the last back to the first, and at the end the engine tests
+    whether the player can walk from the entrance to the exit. A level that fails is thrown away and made again. This page follows the game's code at version 1.7.6, in the
+    <a href="https://te4.org/dl/t-engine/t-engine4-src-1.7.6-nomusic.tar.bz2">source archive</a>: mainly <code>engine/generator/map/Roomer.lua</code>,
+    <code>engine/generator/map/RoomsLoader.lua</code> and <code>engine/Zone.lua</code>.
+    <strong>The method and its numbers are the game's; the code, the random numbers, the zone, the room drawings, the lists of monsters and items and the picture are this page's own</strong>,
+    so a seed gives a level made the same way, not a level of the game. Click through the steps, change the seed, and go to the zone's last level, where a required room makes the test fail about every second time.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A dungeon level of rooms joined in a ring"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this level</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="levelLabel"><span class="lx">Level of the zone: the last one has a required room, a guardian and no stairs down</span><span class="ls">Level</span> <output id="levelOut"></output>
+      <input type="range" id="level" min="1" max="3" step="1">
+    </label>
+    <label id="plevelLabel"><span class="lx">Player's level, which sets the zone's level (steps 9 to 11)</span><span class="ls">Player's level</span> <output id="plevelOut"></output>
+      <input type="range" id="plevel" min="1" max="10" step="1">
+    </label>
+    <label id="rtLabel"><span class="lx">Room try shown (step 3)</span><span class="ls">Room try</span> <output id="rtOut"></output>
+      <input type="range" id="rt" min="1" max="15" step="1">
+    </label>
+    <label id="tnLabel"><span class="lx">Tunnel shown (step 5)</span><span class="ls">Tunnel</span> <output id="tnOut"></output>
+      <input type="range" id="tn" min="1" max="10" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="edges"> <span class="lx">Stairs on the west and east edges of the map, each with a tunnel to a random room</span><span class="ls">Stairs on two edges</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the notes a tunnel reads, the cells it marks, which tunnel dug what, special cells, each weight's formula, the cells the path search looked at)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why test at the end?</strong> Nothing in the steps before guarantees a level that can be walked. A tunnel may open a room's wall only in some places, steps onto its own marks only after 15 refusals in a row,
+    and gives up after 2,000 tries; on this page about 1 tunnel in 16 never arrives. The ring makes up for most of that, because every room is joined twice.
+    What is left is caught by one cheap test, and the answer to a failure is the simplest one there is: make the whole level again.
+    That works while failures are rare. With the guardian's hall of the last level, which a tunnel can enter through one cell only, about half the levels fail, and each failure costs a whole level.
+    The repository's <a href="../specific/dungeons/#key-rules">dungeon guidelines</a> have the rules on <a href="../specific/dungeons/#completability">completability</a> and on
+    <a href="../specific/dungeons/#validation-and-retries">validation and retries</a>, its <a href="../general/taxonomy/#generate-and-test">taxonomy</a> page has the rule on limiting every generate-and-test loop,
+    and its page on <a href="../examples/tales-of-maj-eyal/">Tales of Maj'Eyal</a> describes the whole game's generation, with the evidence for each step.
+  </div>
+
+  <h2 data-full-only>The same level, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve finished levels with the settings above, each with the number of attempts it took. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://te4.org/dl/t-engine/t-engine4-src-1.7.6-nomusic.tar.bz2" target="_blank" rel="noopener">Tales of Maj'Eyal 1.7.6 source</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="tome-roomer.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all files of the
+      <a href="https://te4.org/dl/t-engine/t-engine4-src-1.7.6-nomusic.tar.bz2">source archive of Tales of Maj'Eyal 1.7.6</a> (Nicolas Casalini, “DarkGod”, GPL-3.0; developer's source code), with paths as the repository's page gives them:
+      <code>engine/generator/map/Roomer.lua</code> for the fill with wall, the required rooms, the 1.5 tries per room, the order of the tunnels, the spots and the stairs;
+      <code>engine/generator/map/RoomsLoader.lua</code> for rooms as drawings and functions, the 101 places and the overlap test, the tunnel with its 30% and 10%, its marks, its 15 refusals and its 2,000 tries, the walls that may and may not be opened, and the door test;
+      <code>data/rooms/random_room.lua</code>, <code>data/rooms/simple.lua</code> and <code>data/rooms/money_vault.lua</code> for the list of 90 entries, the rectangle of 5 to 12 cells a side and the treasury;
+      <code>data/zones/ruins-kor-pul/zone.lua</code> for the zone's numbers, and <code>data/zones/conclave-vault/zone.lua</code> with <code>data/zones/conclave-vault/rooms/boss.lua</code> for a required room on a zone's last level;
+      <code>engine/Zone.lua</code> and <code>mod/class/Zone.lua</code> for the weights from rarity and level, the filter, the order of a new level, the path tests and the limit of 50 attempts;
+      <code>engine/generator/actor/Random.lua</code>, <code>engine/generator/actor/OnSpots.lua</code> and <code>engine/generator/object/OnSpots.lua</code> for the numbers and places of monsters and items;
+      <code>mod/class/GameState.lua</code> for the table of item classes; and <code>engine/Astar.lua</code> for the path search.
+      The repository's page <a href="../examples/tales-of-maj-eyal/">Tales of Maj'Eyal</a> describes the whole game's generation, with its sources and the evidence for each step.
+      The method is described from the code, but nothing is copied from it except its numbers: this is a new implementation, and no art, room drawing, monster or item of the game is used.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the page and the code.</strong> The repository's page sums a tunnel up as heading for its target with a 30% chance at each step to change direction. The code adds two things that shape the result, and this page follows the code:
+      a tunnel refuses to step onto a cell it has marked itself until 15 tries in a row have failed, and a tunnel can't cross special cells, so the tunnel that starts inside a room such as the hall digs nothing.
+      <strong>Random numbers.</strong> The game seeds its generator from the clock and gives levels no seed; this page uses a small seeded generator of its own. As in the game, a new attempt goes on drawing from the same generator.
+      <strong>The zone</strong> is this page's own, with the numbers of the Ruins of Kor'Pul: 50 × 50 cells, 10 rooms, “random_room” and a treasury with a chance of 5%, 20 to 30 monsters and 6 to 9 items.
+      Kor'Pul's third entry, a small vault with a chance of 8%, is left out, because vaults are hand-made maps; its last level is a hand-made map too.
+      <strong>The guardian's hall</strong> is modelled on the boss room of the Old Conclave Vault's last level: required, closed but for one cell with a door behind it, special inside, with a spot that asks for a path to the entrance.
+      Its border of 1 cell is this page's addition, to show the border rule; in the game mostly vaults ask for a border. The Conclave's last level also forces an exit; this page's last level has none, which is the engine's default.
+      <strong>Rooms.</strong> The game's “random_room” has 74 drawn or computed rooms beside the rectangle; this page has 8 drawings of its own, which share the 74 entries. Lit and unlit rooms are left out.
+      <strong>Tunnels and doors</strong> follow the code step by step; forced tunnels and hexagonal grids are left out. In the door test and when placing things, this page treats a closed door as wall.
+      <strong>Stairs.</strong> A zone names any two edges; this page offers west and east.
+      <strong>Monsters and items.</strong> The two lists are toys of this page, with the code's formula, its filter and ToME's table of classes for zone levels 1 to 10. Left out: the levels of monsters, rares and random bosses, egos and their rolls, material tiers, traps, lore notes and events.
+      For “within 5 cells of a spot” the game takes the cells that its field of view reaches from the spot; this page takes every open cell in the square around it.
+      <strong>The path search</strong> is A* with the code's cost and estimate. Among cells that score the same, the game takes whichever its table gives first; this page takes the lowest cell number, which can draw a different path of the same length.
+      <strong>The shares on this page</strong>, about 1 tunnel in 16 giving up, an ordinary level failing about once in 150 and the last level about every second time, are measured on this page, with its room drawings and its hall. They are not numbers measured in the game.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact level.
+      See also the sibling demos, <a href="angband-profiles.html">A level from a profile</a>, the older generator of the same family, which also weights monsters and objects by depth,
+      <a href="nethack-rooms.html">Rooms in free rectangles</a>, which joins its rooms in the order of a sorted list, and
+      <a href="spd-floors.html">A floor built room first</a>, another generator that builds a failed layout again.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32, with the helpers the engine's generator offers
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    float: () => next() / 4294967296,                       // 0 up to, not including, 1
+    range: (lo, hi) => lo + Math.floor(R.float() * (hi - lo + 1)),   // lo to hi, both included
+    percent: p => R.range(1, 100) <= p,
+    pick: list => list[R.range(0, list.length - 1)],
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The zone. The numbers are those of zones in the game (the Ruins of Kor'Pul for the map, the monsters
+// and the items; the Old Conclave Vault for a required room on the last level); the zone itself, its
+// room drawings and its lists of monsters and items are this page's own.
+// ---------------------------------------------------------------------------
+const W = 50, H = 50, N = W * H;
+const T = { WALL: 0, FLOOR: 1, DOOR: 2, UP: 3, DOWN: 4 };
+const ZONE = {
+  rooms: 10,            // nb_rooms
+  change: 30,           // tunnel_change: chance in % to choose the direction again before a step
+  random: 10,           // tunnel_random: chance in % that the new direction is random
+  door: 50,             // door_chance
+  budget: 2000,         // tries of one tunnel
+  places: 101,          // places tried for one room
+  npc: [20, 30], npcSpot: 35, obj: [6, 9], objSpot: 80, spots: 2, radius: 5, ood: 2,
+  levels: 3, range: [1, 7], attempts: 50,
+};
+// Drawings in the engine's format: "." floor, "#" wall, "!" wall that a tunnel may open, "+" a door.
+// "#" on the edge of a drawing may not be crossed. "G" (this page's own letter) is the guardian's spot.
+const DRAWN = [
+  { name: "pillars", rows: ["#!!!!!!!!#", "!........!", "!.#....#.!", "!........!", "!.#....#.!", "!........!", "#!!!!!!!!#"] },
+  { name: "cross", rows: ["####!!!####", "####...####", "####...####", "####...####", "!.........!", "!.........!", "!.........!", "####...####", "####...####", "####...####", "####!!!####"] },
+  { name: "block", rows: ["#!!!!!!!#", "!.......!", "!.......!", "!..###..!", "!..###..!", "!..###..!", "!.......!", "!.......!", "#!!!!!!!#"] },
+  { name: "inner room", rows: ["#!!!!!!!!!#", "!.........!", "!.###.###.!", "!.#.....#.!", "!.#.....#.!", "!.#.....#.!", "!.###.###.!", "!.........!", "#!!!!!!!!!#"] },
+  { name: "colonnade", rows: ["#!!!!!!!!!!!!!#", "!.............!", "!.#.#.#.#.#.#.!", "!.............!", "#!!!!!!!!!!!!!#"] },
+  { name: "octagon", rows: ["###!!!###", "##.....##", "#.......#", "!.......!", "!.......!", "!.......!", "#.......#", "##.....##", "###!!!###"] },
+  { name: "two halves", rows: ["#!!!!!#!!!!!#", "!.....#.....!", "!.....#.....!", "!...........!", "!.....#.....!", "!.....#.....!", "#!!!!!#!!!!!#"] },
+  { name: "corner", rows: ["#!!!!#####", "!....#####", "!....#####", "!....#####", "!........!", "!........!", "!........!", "#!!!!!!!!#"] },
+];
+const HALL = { name: "guardian's hall", hall: true, border: 1, rows: ["#########", "#.......#", "#.......#", "#...G...#", "#.......#", "####+####", "####!####"] };
+const drawnRoom = def => ({ name: def.name, kind: "drawn", w: def.rows[0].length, h: def.rows.length, rows: def.rows, border: def.border || 0, hall: !!def.hall });
+// Toy lists: [name, first level, last level or null, rarity]. Entries without a rarity never appear by chance.
+const MONSTERS = [["rat", 1, 4, 1], ["bat", 1, 8, 2], ["snake", 2, 10, 2], ["mould", 1, null, 4], ["skeleton", 4, 12, 1], ["thief", 5, 15, 2], ["ghoul", 7, 20, 3], ["ogre", 12, 30, 3]]
+  .map(([name, lo, hi, rarity], i) => ({ i, name, lo, hi, rarity }));
+const ITEMS = [["dagger", 1, 10, 3], ["sword", 1, 10, 5], ["leather armour", 1, 10, 4], ["potion", 1, null, 2], ["scroll", 1, null, 2], ["staff", 5, 20, 6], ["steel sword", 10, 20, 5], ["old crown", 8, null, 30, true]]
+  .map(([name, lo, hi, rarity, unique], i) => ({ i, name, lo, hi, rarity, unique: !!unique }));
+// The chances of an item's class at zone levels 1 to 10, ToME's table "normal", tier 1, in the order the code tests them.
+const CLASSES = [["artefact", "Artefact", 0.5], ["two", "Two egos", 20], ["one", "One ego", 45], ["gold", "Gold", 7], ["lore", "Lore note", 2], ["plain", "Plain", 38]];
+const CLASS_TOTAL = CLASSES.reduce((s, c) => s + c[2], 0);
+
+// The level's lists: every entry with a rarity and a level range gets a weight (Zone:computeRarities).
+function zoneLevel(P) { return clamp(P.plevel, ZONE.range[0], ZONE.range[1]) + P.level - 1; }
+const mapLevel = lev => 500 * lev / (lev + 450);            // ToME: "prevent probabilities from vanishing at high levels"
+function rarities(list, lev, filter) {
+  const m = mapLevel(lev), out = { total: 0, rows: [], mapped: m };
+  for (const e of list) {
+    let max = 10000, how = "in";
+    if (m < e.lo) { max = 10000 / (3 * (e.lo - m)); how = "below"; }
+    else if (e.hi != null && m > e.hi) { max = 10000 / (m - e.hi); how = "above"; }
+    const refused = !!(filter && !filter(e));
+    const weight = refused ? 0 : Math.floor(max / e.rarity);
+    if (weight > 0) out.total += weight;
+    out.rows.push({ e, how, max, weight, refused, upTo: out.total });
+  }
+  return out;
+}
+function pickEntity(R, list) {
+  if (!list.total) return null;
+  const r = R.range(1, list.total);
+  for (const row of list.rows) if (row.weight > 0 && r <= row.upTo) return row.e;
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// One attempt at a level (Zone:newLevel): the map by Roomer, then monsters, items and the path test.
+// ---------------------------------------------------------------------------
+const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+const DIRS4 = [[0, 1], [-1, 0], [1, 0], [0, -1]];                          // 2, 4, 6, 8 on the number pad
+const DIRS8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+function attempt(R, P, n) {
+  const A = {
+    n, terrain: new Uint8Array(N),                        // all wall
+    room: new Int16Array(N),                              // the notes of the "room map": the room a cell belongs to,
+    open: new Int8Array(N),                               //   0 no note, 1 a tunnel may open this wall, 2 it may not,
+    special: new Uint8Array(N), border: new Int16Array(N), //   special cells, a room's border,
+    mark: new Int16Array(N), dug: new Int16Array(N),       //   the tunnel that marked a cell; the tunnel that dug it
+    rooms: [], tries: [], snaps: [], tunnels: [], possible: [], doors: [], spots: [], mobs: [], items: [], tests: [],
+    up: null, down: null, ok: false, why: "",
+  };
+  const lev = zoneLevel(P), last = P.level >= ZONE.levels;
+  const oodFilter = e => !(lev + ZONE.ood < e.lo);        // filter max_ood = 2
+  A.lists = { mobs: rarities(MONSTERS, lev, oodFilter), items: rarities(ITEMS.filter(e => !e.unique), lev), uniques: rarities(ITEMS.filter(e => e.unique), lev), lev };
+  const snap = () => A.snaps.push({ terrain: A.terrain.slice(), room: A.room.slice(), open: A.open.slice(), special: A.special.slice(), border: A.border.slice() });
+  snap();
+
+  // ---- rooms (RoomsLoader:roomAlloc and roomPlace) ----
+  function place(room, id, x, y) {
+    for (let j = 0; j < room.h; j++) for (let i = 0; i < room.w; i++) {
+      const k = x + i + (y + j) * W, edge = i === 0 || j === 0 || i === room.w - 1 || j === room.h - 1;
+      if (room.kind === "simple") {
+        if (edge) { A.open[k] = 1; A.terrain[k] = T.WALL; } else { A.room[k] = id; A.terrain[k] = T.FLOOR; }
+      } else {
+        const c = room.rows[j][i];
+        A.room[k] = id;
+        if (c === "!") { A.room[k] = 0; A.open[k] = 1; A.terrain[k] = T.WALL; }
+        else {
+          if (c === "#" && edge) { A.room[k] = 0; A.open[k] = 2; }
+          A.terrain[k] = c === "#" ? T.WALL : c === "+" ? T.DOOR : T.FLOOR;
+        }
+        if (room.hall && j < room.h - 2) A.special[k] = 1;                 // everything but the entrance: nothing else may be put here
+        if (c === "G") A.spots.push({ x: x + i, y: y + j, type: "guardian", check: "entrance" });
+      }
+    }
+    if (room.border > 0) for (let j = Math.max(0, y - room.border); j <= Math.min(H - 1, y + room.h - 1 + room.border); j++)
+      for (let i = Math.max(0, x - room.border); i <= Math.min(W - 1, x + room.w - 1 + room.border); i++)
+        if (i < x || i >= x + room.w || j < y || j >= y + room.h) A.border[i + j * W] = id;
+    const placed = { id, x, y, w: room.w, h: room.h, cx: Math.floor(x + (room.w - 1) / 2), cy: Math.floor(y + (room.h - 1) / 2), room };
+    A.rooms.push(placed);
+    if (room.treasury) for (let j = 1; j < room.h - 1; j++) for (let i = 1; i < room.w - 1; i++) {      // gold on every cell, a guard on half of them
+      A.items.push({ x: x + i, y: y + j, cls: "gold", name: "gold", from: "room" });
+      if (R.percent(50)) { const e = pickEntity(R, A.lists.mobs); if (e) A.mobs.push({ x: x + i, y: y + j, e, from: "room" }); }
+    }
+    if (room.hall) { const g = A.spots[A.spots.length - 1]; A.mobs.push({ x: g.x, y: g.y, guardian: true, from: "room" }); }
+    return placed;
+  }
+  function alloc(room, required) {
+    const id = A.rooms.length + 1, b = room.border, m = Math.max(1, b), log = { room, required, refused: [], placed: null };
+    A.tries.push(log);
+    for (let t = 0; t < ZONE.places; t++) {
+      const x = R.range(m, W - room.w - m), y = R.range(m, H - room.h - m);
+      let ok = true;
+      for (let i = Math.max(0, x - b); ok && i <= Math.min(W - 1, x + room.w - 1 + b); i++)
+        for (let j = Math.max(0, y - b); j <= Math.min(H - 1, y + room.h - 1 + b); j++) {
+          const k = i + j * W;
+          if (A.room[k]) { ok = false; break; }
+          // The code's test for another room's border compares j with itself, so it holds for every row at or below the room's top.
+          if (A.border[k] && i >= x && i < x + room.w && j >= y) { ok = false; break; }
+        }
+      if (ok) { log.placed = place(room, id, x, y); snap(); return true; }
+      log.refused.push([x, y]);
+    }
+    return false;
+  }
+  function randomRoom() {
+    for (;;) {
+      if (R.range(1, 2) === 1) {                               // "random_room": one of 90 entries, 16 of them the plain rectangle
+        const r = R.range(1, 90);
+        if (r <= 16) return { name: "rectangle", kind: "simple", w: R.range(5, 12), h: R.range(5, 12), border: 0 };
+        return drawnRoom(DRAWN[(r - 17) % DRAWN.length]);
+      }
+      if (R.percent(5)) return { name: "treasury", kind: "simple", w: 5, h: 5, border: 0, treasury: true };   // {"money_vault", 5}
+    }
+  }
+  let want = ZONE.rooms;
+  A.tunnelStats = null;
+  if (last) {                                                  // required_rooms: the level is made again if one doesn't fit
+    if (alloc(drawnRoom(HALL), true)) want--;
+    else { A.why = "the required room didn't fit"; A.stage = "rooms"; return A; }
+  }
+  A.wanted = want;
+  for (let tries = want * 1.5; tries > 0 && want > 0; tries--) if (alloc(randomRoom(), false)) want--;
+  A.triesAllowed = A.wanted * 1.5;
+
+  // ---- tunnels (RoomsLoader:tunnel) ----
+  function tunnelDir(x1, y1, x2, y2) {
+    let xd = x1 === x2 ? 0 : x1 < x2 ? 1 : -1, yd = y1 === y2 ? 0 : y1 < y2 ? 1 : -1;
+    if (xd && yd) { if (R.percent(50)) xd = 0; else yd = 0; }
+    return [xd, yd];
+  }
+  function tunnel(x1, y1, x2, y2, id, what) {
+    const rec = { ...what, sx: x1, sy: y1, tx: x2, ty: y2, id, cells: [], marks: [], closed: [], used: 0, refused: 0, random: 0, turns: 0, reached: false };
+    A.tunnels.push(rec);
+    if (x1 === x2 && y1 === y2) { rec.reached = true; return rec; }
+    let [xd, yd] = tunnelDir(x1, y1, x2, y2), noMove = 0, lx = 0, ly = 0;
+    const tun = [];
+    const mark = k => { if (!A.mark[k]) { A.mark[k] = id; rec.marks.push(k); } };
+    for (let tries = ZONE.budget; tries > 0; tries--) {
+      rec.used++;
+      if (R.percent(ZONE.change)) {
+        if (R.percent(ZONE.random)) { [xd, yd] = R.pick(DIRS4); rec.random++; } else [xd, yd] = tunnelDir(x1, y1, x2, y2);
+      }
+      let nx = x1 + xd, ny = y1 + yd;
+      while (!inb(nx, ny)) {
+        if (R.percent(ZONE.random)) [xd, yd] = R.pick(DIRS4); else [xd, yd] = tunnelDir(x1, y1, x2, y2);
+        nx = x1 + xd; ny = y1 + yd;
+      }
+      const k = nx + ny * W;
+      let moved = false;
+      if (A.special[k]) {
+        if (A.open[k] === 1) { tun.push([nx, ny, false, true]); moved = true; }
+        else if (nx === x2 && ny === y2) moved = true;         // stop next to a special target
+      } else if (A.room[k]) {
+        if (A.open[k] !== 2) { tun.push([nx, ny, false, true]); moved = true; }
+      } else if (A.open[k]) {
+        if (A.open[k] === 1) {
+          for (const [ax, ay] of DIRS8) { const q = nx + ax + (ny + ay) * W; if (inb(nx + ax, ny + ay) && A.open[q] === 1) { A.open[q] = 2; rec.closed.push(q); } }
+          tun.push([nx, ny, true, false]); moved = true;
+        }
+      } else if (A.mark[k]) {
+        if (A.mark[k] !== id || noMove >= 15) { tun.push([nx, ny, false, false]); moved = true; }
+      } else { tun.push([nx, ny, false, false]); moved = true; }
+      if (moved) {
+        // The cell, the two cells beside it and the cell it came from are marked with the tunnel's number.
+        for (const [mx, my] of [[nx, ny], [nx + yd, ny + xd], [nx - yd, ny - xd]]) if (inb(mx, my)) mark(mx + my * W);
+        mark(x1 + y1 * W);
+        if (rec.cells.length && (xd !== lx || yd !== ly)) rec.turns++;
+        lx = xd; ly = yd; x1 = nx; y1 = ny; noMove = 0;
+        rec.cells.push([nx, ny]);
+      } else { noMove++; rec.refused++; }
+      if (x1 === x2 && y1 === y2) { rec.reached = true; break; }
+    }
+    rec.ex = x1; rec.ey = y1;
+    for (const t of tun) {
+      const k = t[0] + t[1] * W;
+      if (t[2]) A.possible.push(k);
+      if (!t[3]) { if (A.terrain[k] === T.WALL) A.dug[k] = A.tunnels.length; A.terrain[k] = T.FLOOR; }
+    }
+    rec.dug = tun.filter(t => !t[3]).map(t => t[0] + t[1] * W);
+    rec.after = A.terrain.slice();
+    return rec;
+  }
+  const rooms = A.rooms;
+  for (let rs = 1; rs <= rooms.length;) {
+    const re = rs % rooms.length + 1, a = rooms[rs - 1], b = rooms[re - 1];
+    tunnel(a.cx, a.cy, b.cx, b.cy, b.id, { from: a.id, to: b.id, kind: "ring" });
+    if (re <= rs) break;
+    rs = re;
+  }
+  A.ring = A.tunnels.length;
+
+  // ---- doors (RoomsLoader:placeDoors and canDoor) ----
+  const blocked = (x, y) => !inb(x, y) || A.terrain[x + y * W] === T.WALL || A.terrain[x + y * W] === T.DOOR;
+  function canDoor(x, y) {
+    const o = (dx, dy) => !blocked(x + dx, y + dy);
+    // open on two opposite sides, and wall on both other sides and on the two corners of one side
+    if (o(1, 0) && o(-1, 0) && !o(0, 1) && !o(0, -1) && ((!o(-1, 1) && !o(-1, -1)) || (!o(1, 1) && !o(1, -1)))) return true;
+    if (o(0, 1) && o(0, -1) && !o(1, 0) && !o(-1, 0) && ((!o(1, -1) && !o(-1, -1)) || (!o(1, 1) && !o(-1, 1)))) return true;
+    return false;
+  }
+  A.beforeDoors = A.terrain.slice();
+  for (const k of A.possible) {
+    const x = k % W, y = (k - x) / W, d = { x, y, roll: R.percent(ZONE.door), fits: false, placed: false };
+    if (d.roll) { d.fits = canDoor(x, y); if (d.fits) { A.terrain[k] = T.DOOR; d.placed = true; } }
+    else d.fits = canDoor(x, y);                              // only for the picture: the code doesn't test a door that lost its roll
+    A.doors.push(d);
+  }
+  for (const r of rooms) A.spots.push({ x: r.cx, y: r.cy, type: "room", room: r.id });
+  A.afterDoors = A.terrain.slice();
+
+  // ---- stairs (Roomer:makeStairsInside and makeStairsSides) ----
+  const freeCell = () => { for (;;) { const x = R.range(1, W - 1), y = R.range(1, H - 1), k = x + y * W; if (A.terrain[k] === T.FLOOR && !A.special[k]) return [x, y]; } };
+  const edgeStair = side => {
+    for (;;) {
+      const x = side === 4 ? 0 : W - 1, y = R.range(1, H - 1), k = x + y * W;
+      if (A.special[k]) continue;
+      const r = R.pick(rooms);
+      tunnel(x, y, r.cx, r.cy, r.id, { to: r.id, kind: side === 4 ? "up" : "down" });
+      return [x, y];
+    }
+  };
+  if (!last) { A.down = P.edges ? edgeStair(6) : freeCell(); const k = A.down[0] + A.down[1] * W; A.terrain[k] = T.DOWN; A.special[k] = 1; }
+  A.up = P.edges ? edgeStair(4) : freeCell();
+  { const k = A.up[0] + A.up[1] * W; A.terrain[k] = T.UP; A.special[k] = 1; }
+  A.final = A.terrain.slice();
+
+  // ---- monsters (generator.actor.OnSpots) and items (generator.object.OnSpots) ----
+  const mobAt = new Uint8Array(N), itemAt = new Uint8Array(N);
+  for (const m of A.mobs) mobAt[m.x + m.y * W] = 1;
+  for (const it of A.items) itemAt[it.x + it.y * W] = 1;
+  const walk = k => A.terrain[k] !== T.WALL && A.terrain[k] !== T.DOOR;
+  function spawn(genspots, chance, taken) {
+    if (R.percent(chance) && genspots.length) {                 // near one of the spots
+      let spot = null, cells = [];
+      for (let t = 0; t <= 10 && !cells.length; t++) {
+        spot = R.pick(genspots); cells = [];
+        for (let y = spot.y - ZONE.radius; y <= spot.y + ZONE.radius; y++) for (let x = spot.x - ZONE.radius; x <= spot.x + ZONE.radius; x++)
+          if (inb(x, y) && walk(x + y * W) && !taken[x + y * W]) cells.push([x, y]);
+      }
+      if (cells.length) {
+        for (let t = 0; t <= 100; t++) { const [x, y] = R.pick(cells); if (!A.special[x + y * W]) return { x, y, near: spot }; }
+        return null;
+      }
+    }
+    for (let t = 0; t <= 100; t++) {
+      const x = R.range(0, W - 1), y = R.range(0, H - 1), k = x + y * W;
+      if (walk(k) && !taken[k] && !A.special[k]) return { x, y, near: null };
+    }
+    return null;
+  }
+  A.mobSpots = []; for (let i = 0; i < ZONE.spots; i++) A.mobSpots.push(R.pick(A.spots));
+  A.mobCount = R.range(ZONE.npc[0], ZONE.npc[1]);
+  for (let i = 0; i < A.mobCount; i++) {
+    const e = pickEntity(R, A.lists.mobs);
+    if (!e) continue;
+    const at = spawn(A.mobSpots, ZONE.npcSpot, mobAt);
+    if (at) { mobAt[at.x + at.y * W] = 1; A.mobs.push({ ...at, e }); }
+  }
+  A.itemSpots = []; for (let i = 0; i < ZONE.spots; i++) A.itemSpots.push(R.pick(A.spots));
+  A.itemCount = R.range(ZONE.obj[0], ZONE.obj[1]);
+  for (let i = 0; i < A.itemCount; i++) {
+    let v = R.float() * CLASS_TOTAL, cls = "plain";
+    for (const [key, , weight] of CLASSES) { if (v < weight) { cls = key; break; } v -= weight; }
+    let e = null;
+    if (cls === "artefact") { e = pickEntity(R, A.lists.uniques); if (!e) continue; }
+    else if (cls !== "gold" && cls !== "lore") { e = pickEntity(R, A.lists.items); if (!e) continue; }
+    const at = spawn(A.itemSpots, ZONE.objSpot, itemAt);
+    if (at) { itemAt[at.x + at.y * W] = 1; A.items.push({ ...at, cls, e, name: e ? e.name : cls === "gold" ? "gold" : "lore note" }); }
+  }
+
+  // ---- the path test (Zone:newLevel, Astar:calc) ----
+  const pass = k => A.terrain[k] !== T.WALL;                  // the player opens doors
+  function astar(sx, sy, tx, ty) {
+    const start = sx + sy * W, stop = tx + ty * W, g = new Float64Array(N).fill(Infinity), f = new Float64Array(N), from = new Int32Array(N).fill(-1), state = new Uint8Array(N), open = [start], seen = [];
+    const heur = (cx, cy) => Math.max(Math.abs(tx - cx), Math.abs(ty - cy)) + 0.01 * Math.abs((cx - tx) * (sy - ty) - (sx - tx) * (cy - ty));
+    if (!pass(stop)) return { path: null, seen };
+    g[start] = 0; f[start] = heur(sx, sy); state[start] = 1;
+    while (open.length) {
+      let bi = 0;
+      for (let i = 1; i < open.length; i++) if (f[open[i]] < f[open[bi]] || (f[open[i]] === f[open[bi]] && open[i] < open[bi])) bi = i;
+      const node = open[bi];
+      if (node === stop) { const path = []; for (let c = stop; c !== -1; c = from[c]) path.push(c); return { path: path.reverse(), seen }; }
+      open[bi] = open[open.length - 1]; open.pop(); state[node] = 2; seen.push(node);
+      const x = node % W, y = (node - x) / W;
+      for (const [dx, dy] of DIRS8) {
+        const nx = x + dx, ny = y + dy, k = nx + ny * W;
+        if (!inb(nx, ny) || state[k] === 2 || !pass(k)) continue;
+        const t = g[node] + 1;
+        if (state[k] === 0) { state[k] = 1; open.push(k); } else if (t >= g[k]) continue;
+        from[k] = node; g[k] = t; f[k] = t + heur(nx, ny);
+      }
+    }
+    return { path: null, seen };
+  }
+  A.ok = true;
+  const check = (label, a, b, what) => {
+    const r = astar(a[0], a[1], b[0], b[1]);
+    A.tests.push({ label, a, b, what, ok: !!r.path, path: r.path, seen: r.seen });
+    if (!r.path) { A.ok = false; A.why = "no path: " + label; }
+    return !!r.path;
+  };
+  if (A.down && !check("entrance to exit", A.up, A.down, "exit")) return A;
+  for (const s of A.spots) if (s.check === "entrance" && !check("guardian to entrance", [s.x, s.y], A.up, "spot")) return A;
+  return A;
+}
+
+// A level: attempts until one passes the test, at most 50 (then ToME asks the player what to do).
+// As in the game, a new attempt has no seed of its own: it goes on drawing from the same generator.
+const CACHE = new Map();
+function memo(key, make) { if (!CACHE.has(key)) { if (CACHE.size > 400) CACHE.clear(); CACHE.set(key, make()); } return CACHE.get(key); }
+const keyOf = P => [P.seed, P.level, P.plevel, P.edges ? 1 : 0].join("|");
+function genLevel(P) {
+  return memo("L|" + keyOf(P), () => {
+    const t0 = typeof performance !== "undefined" ? performance.now() : 0;
+    const R = makeRng(P.seed + "|roomer"), attempts = [];
+    for (let n = 1; n <= ZONE.attempts; n++) { const a = attempt(R, P, n); attempts.push(a); if (a.ok) break; }
+    const kept = attempts[attempts.length - 1];
+    return { attempts, kept, gaveUp: !kept.ok, ms: (typeof performance !== "undefined" ? performance.now() : 0) - t0 };
+  });
+}
+// For step 13: when this seed's first attempt passed, the nearest other seed whose level needed more than one.
+function failingExample(P) {
+  return memo("F|" + keyOf(P), () => {
+    for (let i = 1; i <= 300; i++) { const seed = P.seed + "~" + i, D = genLevel({ ...P, seed }); if (D.attempts.length > 1) return { seed, D }; }
+    return null;
+  });
+}
+// How often levels with these settings need more than one attempt, over 100 seeds of this page.
+function retryStats(P) {
+  return memo("S|" + [P.level >= ZONE.levels ? 1 : 0, P.edges ? 1 : 0].join("|"), () => {
+    let again = 0, total = 0, most = 0;
+    const count = 100;
+    for (let i = 0; i < count; i++) { const D = genLevel({ ...P, seed: "stats-" + i }); if (D.attempts.length > 1) again++; total += D.attempts.length; most = Math.max(most, D.attempts.length); }
+    return { count, again, mean: total / count, most };
+  });
+}
+
+// ==== DRAW ====
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Wall", "The map starts as solid wall",
+    "Roomer, the engine's standard dungeon builder, first fills the whole map with wall: 50 × 50 cells here, the size of the Ruins of Kor'Pul. Beside the terrain it keeps a second map with notes for every cell: the room it belongs to, whether a tunnel may cross it, and which tunnel has passed. Everything after this step carves into the wall or writes those notes."],
+  ["List", "The zone lists its rooms",
+    "A zone names the rooms its levels may hold. Each entry is a file: a drawing in characters, or a function that makes a room, such as a rectangle of 5 to 12 cells a side. An entry can have a chance, and “random_room” stands for a list of 90 entries, 16 of which are the plain rectangle. In a drawing, “!” is wall that a tunnel may open, and “#” on the edge is wall it has to go around."],
+  ["Place", "Up to 101 places for a room",
+    "A room is made first and then gets a random place inside the map's edge. The place is refused if the room's rectangle, with its border if it asks for one, covers a cell that belongs to another room. Walls don't count, so two rooms may share one. After 101 refused places the room is dropped."],
+  ["Rooms", "Required rooms first, then random ones",
+    "Rooms that the level requires are placed first; if one doesn't fit, the whole level is made again. Then the builder draws rooms from the zone's list until it has as many as the zone wants, 10 here, or runs out of tries: 1.5 for each room still wanted. The order of placing matters, because it is the order in which the rooms are joined."],
+  ["Tunnel", "A tunnel heads for its target",
+    "A tunnel starts at the centre of one room and walks one cell at a time towards the centre of another. Before each step it has a 30% chance to choose its direction again: 9 times in 10 towards the target, along one of the two axes, and 1 time in 10 at random. It crosses a room's wall only where the wall allows it and passes through rooms without digging. Its cells are dug when it arrives, or when its 2,000 tries are used up."],
+  ["Ring", "Each room to the next, the last to the first",
+    "The builder digs a tunnel from each room to the room placed after it, and from the last room back to the first. So the rooms form a ring: every room has two ways out, and one tunnel that fails doesn't cut the level in two. How near two rooms are plays no part, so tunnels cross the map and each other."],
+  ["Doors", "Doors where tunnels entered rooms",
+    "Every cell where a tunnel opened a room's wall was noted. Now each gets a door with a chance of 50%, if a door fits there: open cells on two opposite sides and wall on the others. When a tunnel opens a wall, the wall cells that touch the opening are closed to all later tunnels, so two openings never sit side by side."],
+  ["Stairs", "The stairs",
+    "The stairs down and then the stairs up go on random open cells, wherever those are, and the cells are marked special so that nothing else is put on them. A zone can name two edges of the map instead: then each staircase goes on a random cell of its edge and gets a tunnel to a random room. By default the last level of a zone has no stairs down."],
+  ["Weights", "Lists weighted by rarity and level",
+    "Before the map is built, the level makes its lists of what may appear. Within its level range an entry weighs 10,000 divided by its rarity. Below its range the weight is also divided by 3 times the number of missing levels, and above it by the number of levels too many. ToME first maps the level L to 500 × L ÷ (L + 450), which is close to L at low levels and grows more slowly later."],
+  ["Monsters", "Monsters, some of them near two spots",
+    "The monster generator draws a number, 20 to 30 here, and for each monster a kind from the weighted list, without the kinds that start more than 2 levels deeper. A monster goes to a random open cell that isn't special, within 100 tries. With a chance of 35% it goes instead within 5 cells of one of two spots, such as room centres, that were drawn when the generator started."],
+  ["Items", "Items, with a class rolled first",
+    "The object generator places 6 to 9 items in the same way, 80% of them near two spots of its own. For each item ToME first rolls a class from a table for the zone's level: at levels 1 to 10 plain, one ego, two egos, a fixed artefact, gold or a lore note. Then the base item is drawn from the weighted list."],
+  ["Test", "The path test",
+    "When everything is in place, the engine searches for a path with A*: from the entrance to the exit, and from every spot that asks for it, such as a guardian's place, to the entrance. A path may run diagonally and through doors. The test doesn't ask that every room can be reached, only that these few paths exist."],
+  ["Again", "A level that fails is made again",
+    "If a path is missing, the level is thrown away with its monsters and items and made again from the first step, with new random numbers. Nothing is repaired. After 50 attempts ToME asks the player what to do. On this page an ordinary level fails about once in 150, and the last level, with the guardian's hall, fails about every second time, because the tunnel to the hall has to find its one door."],
+];
+const S = { WALL: 0, LIST: 1, PLACE: 2, ROOMS: 3, TUNNEL: 4, RING: 5, DOORS: 6, STAIRS: 7, WEIGHTS: 8, MOBS: 9, ITEMS: 10, TEST: 11, AGAIN: 12 };
+const DEFAULTS = { seed: "flint-6", step: 1, level: 1, plevel: 3, edges: false, rt: 10, tn: 1, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#ddd7c8", card: "#fffefa", accent: "#2b6cb0", ok: "#2f8f4e", warn: "#c0392b", on: "#ffffff",
+    wall: "#9c9686", floor: "#fdfcf8", corr: "#efe3c2", door: "#9a6a36", up: "#2f8f4e", down: "#b6328c", canOpen: "#5f8fc4", shut: "#4b4a45", special: "rgba(182,50,140,.26)", border: "#b6328c",
+    mob: "#c0392b", guard: "#7a1fa2", spot: "#d9620f", path: "#2b6cb0", path2: "#7a1fa2", seen: "rgba(43,108,176,.22)", mark: "rgba(217,98,15,.30)",
+    cls: { plain: "#7b828d", one: "#2f8f4e", two: "#1f9c9c", artefact: "#d9620f", gold: "#c79a00", lore: "#8a5fc0" },
+    how: { in: "#2f8f4e", below: "#d9620f", above: "#2b6cb0" },
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2f343e", card: "#22262e", accent: "#6fa8f0", ok: "#62c487", warn: "#f0766c", on: "#0d1117",
+    wall: "#454a57", floor: "#cdd1da", corr: "#b9ad8a", door: "#b9824a", up: "#62c487", down: "#f083c8", canOpen: "#6fa8f0", shut: "#0c0d10", special: "rgba(240,131,200,.30)", border: "#f083c8",
+    mob: "#e0453a", guard: "#b06be0", spot: "#ff9a4d", path: "#2b6cb0", path2: "#8a3fc0", seen: "rgba(43,108,176,.35)", mark: "rgba(255,154,77,.32)",
+    cls: { plain: "#5f6672", one: "#2f8f4e", two: "#16898a", artefact: "#d9620f", gold: "#b98a00", lore: "#8a5fc0" },
+    how: { in: "#62c487", below: "#ff9a4d", above: "#6fa8f0" },
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function dot(ctx, x, y, r, colour) { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function ring(ctx, x, y, r, colour, width) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
+function pill(ctx, text, x, y, bg, fg, size) {
+  size = size || 10;
+  setFont(ctx, size, true);
+  const w = Math.max(size + 5, ctx.measureText(text).width + 7), h = size + 5;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+  T_(ctx, text, x, y + 0.5, { size, bold: true, color: fg, align: "center" });
+}
+function arrow(ctx, x1, y1, x2, y2, colour, width, dash) {
+  seg(ctx, x1, y1, x2, y2, colour, width || 1.5, dash);
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 7;
+  ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42)); ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function tri(ctx, x, y, r, up, colour) {
+  ctx.beginPath(); ctx.moveTo(x, y + (up ? -r : r)); ctx.lineTo(x + r, y + (up ? r : -r)); ctx.lineTo(x - r, y + (up ? r : -r)); ctx.closePath(); ctx.fillStyle = colour; ctx.fill();
+}
+function diamond(ctx, x, y, r, colour, edge) {
+  ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fillStyle = colour; ctx.fill();
+  if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = 0.7; ctx.stroke(); }
+}
+function cross(ctx, x, y, r, colour, width) { seg(ctx, x - r, y - r, x + r, y + r, colour, width || 1.6); seg(ctx, x - r, y + r, x + r, y - r, colour, width || 1.6); }
+const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; };
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const num = (n, d) => n.toFixed(d == null ? 2 : d);
+const HUES = ["#2b6cb0", "#d9620f", "#2f8f4e", "#b6328c", "#1f9c9c", "#8a5fc0", "#c79a00", "#c0392b", "#5b6ee1", "#7a8b2f", "#a0522d", "#3a9bdc"];
+// A text column for the panel beside (or under) the picture.
+function flow(ctx, pal, x, y, w) {
+  const F = {
+    x, y, w,
+    h(text) { F.y += F.y > y ? 7 : 0; T_(ctx, text.toUpperCase(), x, F.y + 7, { size: 10.5, bold: true, color: pal.muted, max: w }); F.y += 18; },
+    p(text, o) { F.y = para(ctx, text, x, F.y, w, { size: 11.5, color: pal.ink, ...(o || {}) }) + 4; },
+    kv(label, value, colour) {
+      const lw = T_(ctx, label, x, F.y + 7, { size: 11.5, color: pal.muted, max: w * 0.66 });
+      T_(ctx, String(value), x + w, F.y + 7, { size: 11.5, bold: true, color: colour || pal.ink, align: "right", max: w - lw - 8 }); F.y += 16;
+    },
+    keys(list, cols) {                   // a small legend: [draw(ctx, x, y), text] pairs in columns
+      cols = cols || 2;
+      const cw = w / cols;
+      list.forEach(([draw_, text], i) => { const kx = x + (i % cols) * cw, ky = F.y + Math.floor(i / cols) * 17 + 7; draw_(ctx, kx + 6, ky); T_(ctx, text, kx + 17, ky, { size: 11, color: pal.ink, max: cw - 20 }); });
+      F.y += Math.ceil(list.length / cols) * 17 + 3;
+    },
+    gap(n) { F.y += n; },
+  };
+  return F;
+}
+
+// The tile map, px pixels a cell. o.dug: the array that says which tunnel dug a cell (corridors get their own tone).
+function drawTerrain(ctx, pal, terr, ox, oy, px, o) {
+  o = o || {};
+  ctx.fillStyle = pal.wall; ctx.fillRect(ox, oy, W * px, H * px);
+  for (let k = 0; k < N; k++) {
+    const v = terr[k];
+    if (v === T.WALL) continue;
+    const x = ox + (k % W) * px, y = oy + Math.floor(k / W) * px;
+    ctx.fillStyle = v === T.DOOR ? (o.doors === false ? pal.floor : pal.door) : v === T.UP ? pal.up : v === T.DOWN ? pal.down : o.dug && o.dug[k] && (!o.dugMax || o.dug[k] <= o.dugMax) ? pal.corr : pal.floor;
+    ctx.fillRect(x, y, px, px);
+    if (px >= 6 && (v === T.UP || v === T.DOWN)) tri(ctx, x + px / 2, y + px / 2, px * 0.3, v === T.UP, pal.on);
+  }
+}
+function stairMark(ctx, pal, at, up, ox, oy, px) {
+  if (!at) return;
+  const x = ox + (at[0] + 0.5) * px, y = oy + (at[1] + 0.5) * px;
+  ctx.fillStyle = up ? pal.up : pal.down; ctx.beginPath(); ctx.roundRect(x - px, y - px, 2 * px, 2 * px, 3); ctx.fill();
+  frame(ctx, x - px + 0.5, y - px + 0.5, 2 * px - 1, 2 * px - 1, pal.on, 1);
+  tri(ctx, x, y, px * 0.55, up, pal.on);
+}
+function mobMark(ctx, pal, m, x, y, r) {
+  if (m.guardian) { dot(ctx, x, y, r + 2.2, pal.guard); ring(ctx, x, y, r + 2.2, pal.on, 1); cross(ctx, x, y, r * 0.6, pal.on, 1.3); }
+  else { dot(ctx, x, y, r, pal.mob); ring(ctx, x, y, r, pal.on, 0.6); }
+}
+const itemMark = (ctx, pal, it, x, y, r) => diamond(ctx, x, y, r, pal.cls[it.cls], pal.ink);
+// A room's drawing as cells: [kind, special] for each cell, where kind is "wall", "open" (wall a tunnel may open),
+// "shut" (wall it has to go around), "floor" or "door".
+function roomCells(room) {
+  const out = [];
+  for (let j = 0; j < room.h; j++) for (let i = 0; i < room.w; i++) {
+    const edge = i === 0 || j === 0 || i === room.w - 1 || j === room.h - 1;
+    let kind, ch;
+    if (room.kind === "simple") { kind = edge ? "open" : "floor"; ch = edge ? "!" : "."; }
+    else { ch = room.rows[j][i]; kind = ch === "!" ? "open" : ch === "#" ? (edge ? "shut" : "wall") : ch === "+" ? "door" : "floor"; }
+    out.push({ i, j, kind, ch, special: !!(room.hall && j < room.h - 2), spot: ch === "G" });
+  }
+  return out;
+}
+function drawRoomCard(ctx, pal, room, cx, cy, px, inside) {
+  const ox = Math.round(cx - room.w * px / 2), oy = Math.round(cy - room.h * px / 2);
+  for (const c of roomCells(room)) {
+    const x = ox + c.i * px, y = oy + c.j * px;
+    ctx.fillStyle = c.kind === "floor" ? pal.floor : c.kind === "door" ? pal.door : c.kind === "open" ? pal.canOpen : c.kind === "shut" ? pal.shut : pal.wall;
+    ctx.fillRect(x, y, px, px);
+    if (c.special && c.kind === "floor") { ctx.fillStyle = pal.special; ctx.fillRect(x, y, px, px); }
+    if (c.spot) dot(ctx, x + px / 2, y + px / 2, px * 0.33, pal.guard);
+    if (inside && px >= 6) T_(ctx, c.ch === "G" ? "." : c.ch, x + px / 2, y + px / 2 + 0.5, { size: px, mono: true, align: "center", color: c.kind === "floor" ? pal.muted : pal.on });
+  }
+  if (inside) { const mx = ox + (Math.floor((room.w - 1) / 2) + 0.5) * px, my = oy + (Math.floor((room.h - 1) / 2) + 0.5) * px; ring(ctx, mx, my, px * 0.62, pal.spot, 1.6); }
+}
+
+function model(P) {
+  const D = genLevel(P), A = D.kept;
+  const rt = clamp(P.rt, 1, Math.max(1, A.tries.length)), tn = clamp(P.tn, 1, Math.max(1, A.ring || 1));
+  let shown = D.attempts, other = null;
+  if (P.step === S.AGAIN && D.attempts.length < 2 && P.level >= ZONE.levels) { other = failingExample(P); if (other) shown = other.D.attempts; }
+  return { ...D, A, rt, tn, shown, other, lev: zoneLevel(P) };
+}
+const levelName = P => "level " + P.level + " of " + ZONE.levels;
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, s = P.step, D = model(P), A = D.A, last = P.level >= ZONE.levels;
+  const width = narrow ? 372 : 700, px = narrow ? 7 : 8, mapW = W * px, ox = narrow ? (width - mapW) / 2 : 10, oy = 30;
+  const panelX = narrow ? 10 : mapW + 26, panelW = narrow ? width - 20 : width - panelX - 10;
+  const X = x => ox + (x + 0.5) * px, Y = y => oy + (y + 0.5) * px;
+  const rooms = A.rooms, ringT = A.tunnels.slice(0, A.ring || 0);
+  const run_ = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const doorsPlaced = new Set(A.doors.filter(d => d.placed).map(d => d.x + d.y * W)).size;
+    const status = ["50 × 50 cells", "11 kinds of room", "try " + D.rt + " of " + A.tries.length, plural(rooms.length, "room") + " in " + plural(A.tries.length, "try", "tries"), "tunnel " + D.tn + " of " + ringT.length, plural(ringT.length, "tunnel"),
+      plural(doorsPlaced, "door"), last ? "stairs up only" : "stairs up and down", "zone level " + D.lev, plural(A.mobs.length, "monster"), plural(A.items.length, "item"), plural(A.tests.length, "path") + " tested", plural(D.shown.length, "attempt")][s];
+    T_(ctx, (narrow ? "" : "A ruin · ") + levelName(P) + " · seed “" + P.seed + "”", 10, 14, { size: 12, bold: true, color: pal.ink, max: width * 0.6 });
+    T_(ctx, status, width - 10, 14, { size: 12, color: pal.muted, align: "right", max: width * 0.36 });
+    const Fl = flow(ctx, pal, panelX, narrow ? oy + mapW + 12 : oy, panelW);
+    const sw = colour => (c, x, y) => { c.fillStyle = colour; c.fillRect(x - 5, y - 5, 10, 10); frame(c, x - 4.5, y - 4.5, 9, 9, pal.muted, 0.6); };
+    const outline = (r, colour, w_, dash) => frame(ctx, ox + r.x * px + 0.5, oy + r.y * px + 0.5, r.w * px - 1, r.h * px - 1, colour, w_ || 1, dash);
+    const label = (r, colour) => pill(ctx, String(r.id), X(r.cx), Y(r.cy), colour || pal.ink, pal.bg, 10);
+    const tint = (k, colour) => { ctx.fillStyle = colour; ctx.fillRect(ox + (k % W) * px, oy + Math.floor(k / W) * px, px, px); };
+    const notes = (snap, o2) => {          // the inside of the room map: what a tunnel may and may not cross
+      for (let k = 0; k < N; k++) {
+        if (snap.open[k] === 1) tint(k, hexA(pal.canOpen, 0.75)); else if (snap.open[k] === 2) tint(k, pal.shut);
+        if (snap.special[k]) tint(k, pal.special);
+        if (snap.border[k] && !(o2 && o2.noBorder)) { ctx.fillStyle = hexA(pal.border, 0.35); ctx.fillRect(ox + (k % W) * px + px * 0.3, oy + Math.floor(k / W) * px + px * 0.3, px * 0.4, px * 0.4); }
+      }
+    };
+    const noteKeys = [[sw(pal.canOpen), "Wall a tunnel may open"], [sw(pal.shut), "Wall it goes around"]];
+    const mapKeys = [[sw(pal.wall), "Wall"], [sw(pal.floor), "Room floor"]];
+    const finalSnap = A.snaps[A.snaps.length - 1];
+    const tunnelCells = (t, colour, r) => { for (const [x, y] of t.cells) { const k = x + y * W; if (A.room[k]) dot(ctx, X(x), Y(y), r || 1.4, colour); else { ctx.fillStyle = colour; ctx.fillRect(ox + x * px + 1, oy + y * px + 1, px - 2, px - 2); } } };
+    const roomName = id => { const r = rooms[id - 1]; return "room " + id + (r ? " (" + r.room.name + ")" : ""); };
+
+    if (s === S.WALL) {
+      drawTerrain(ctx, pal, A.snaps[0].terrain, ox, oy, px);
+      if (P.inside) { ctx.save(); ctx.strokeStyle = hexA(pal.on, 0.16); ctx.lineWidth = 1; ctx.beginPath(); for (let i = 1; i < W; i++) { ctx.moveTo(ox + i * px + 0.5, oy); ctx.lineTo(ox + i * px + 0.5, oy + mapW); ctx.moveTo(ox, oy + i * px + 0.5); ctx.lineTo(ox + mapW, oy + i * px + 0.5); } ctx.stroke(); ctx.restore(); }
+      Fl.h("The zone's settings");
+      Fl.kv("Map", "50 × 50 cells"); Fl.kv("Rooms wanted", ZONE.rooms); Fl.kv("Rooms", "random_room; treasury, 5%");
+      Fl.kv("Tunnel chooses again", ZONE.change + "% a step"); Fl.kv("of those, at random", ZONE.random + "%"); Fl.kv("Door chance", ZONE.door + "%");
+      Fl.kv("Stairs", P.edges ? "west and east edges" : "on open cells"); Fl.kv("Monsters", ZONE.npc.join(" to ")); Fl.kv("Items", ZONE.obj.join(" to "));
+      Fl.kv("Zone's level range", ZONE.range.join(" to ")); Fl.kv("Levels", ZONE.levels + ", the last with a hall");
+      Fl.gap(4);
+      Fl.p("The numbers are those of the Ruins of Kor'Pul; the zone is this page's own. Three of them are the engine's defaults: 30%, 10% and 50%.", { color: pal.muted });
+      if (P.inside) { Fl.h("Inside"); Fl.p("The grid is the second map: 2,500 cells of notes, all empty. A cell can note its room, a border, “a tunnel may open this”, “special” and the tunnel that marked it."); }
+    } else if (s === S.LIST) {
+      // every kind of room: the plain rectangle, this page's 8 drawings, the treasury and the required hall
+      const cards = [{ room: { name: "rectangle", kind: "simple", w: 9, h: 7 }, label: narrow ? "rectangle" : "rectangle, 5 to 12", share: "16 in 90" },
+        ...DRAWN.map((d, i) => ({ room: drawnRoom(d), share: (i < 2 ? 10 : 9) + " in 90" })),
+        { room: { name: "treasury", kind: "simple", w: 5, h: 5 }, share: "5% when drawn" }, { room: drawnRoom(HALL), share: "required, level 3" }];
+      const cols = 4, cw = mapW / cols, ch = narrow ? 112 : 132, cp = narrow ? 5 : 6;
+      cards.forEach((c, i) => {
+        const cx = ox + (i % cols + 0.5) * cw, top = oy + Math.floor(i / cols) * ch;
+        ctx.fillStyle = pal.card; ctx.beginPath(); ctx.roundRect(cx - cw / 2 + 2, top + 2, cw - 4, ch - 4, 5); ctx.fill();
+        frame(ctx, cx - cw / 2 + 2.5, top + 2.5, cw - 5, ch - 5, c.room.hall && last ? pal.accent : pal.line, c.room.hall && last ? 1.6 : 1);
+        drawRoomCard(ctx, pal, c.room, cx, top + (ch - 30) / 2 + 2, c.room.w > 13 ? cp : cp, P.inside);
+        T_(ctx, c.label || c.room.name, cx, top + ch - 25, { size: 10.5, bold: true, color: pal.ink, align: "center", max: cw - 8 });
+        T_(ctx, c.share, cx, top + ch - 12, { size: 10, color: pal.muted, align: "center", max: cw - 8 });
+      });
+      Fl.h("The zone's list");
+      Fl.kv("random_room", "1 pick in 2"); Fl.kv("treasury, chance 5%", "1 pick in 2");
+      Fl.p("A pick takes an entry evenly. An entry with a chance is used only if its roll succeeds; otherwise the pick is repeated, at no cost.");
+      Fl.keys([[sw(pal.canOpen), "“!” wall a tunnel may open"], [sw(pal.shut), "“#” on the edge: closed"], [sw(pal.wall), "“#” inside: wall"], [sw(pal.floor), "“.” floor"], [sw(pal.door), "“+” door"], [(c, x, y) => { c.fillStyle = pal.floor; c.fillRect(x - 5, y - 5, 10, 10); c.fillStyle = pal.special; c.fillRect(x - 5, y - 5, 10, 10); }, "Special"]], 1);
+      Fl.p("A rectangle's whole wall may be opened, corners included. The treasury holds gold on every cell and a guard on half of them. The hall is closed but for one cell, and everything behind its door is special.");
+      Fl.p("The game's random_room has 74 drawings beside the rectangle; the 8 here are this page's own.", { color: pal.muted });
+      if (P.inside) { Fl.h("Inside"); Fl.p("The characters are the drawing as the file has it. The ring marks the centre, where the room's tunnels start and end."); }
+    } else if (s === S.PLACE) {
+      const t = A.tries[D.rt - 1], before = A.tries.slice(0, D.rt - 1).filter(q => q.placed).length, snapB = A.snaps[before];
+      drawTerrain(ctx, pal, snapB.terrain, ox, oy, px);
+      if (P.inside) for (let k = 0; k < N; k++) { if (snapB.room[k]) tint(k, hexA(pal.warn, 0.4)); if (snapB.border[k]) tint(k, hexA(pal.border, 0.3)); }
+      for (const r of A.rooms.slice(0, before)) outline(r, pal.muted, 1);
+      if (t) {
+        for (const [x, y] of t.refused) { ctx.fillStyle = hexA(pal.warn, 0.06); ctx.fillRect(ox + x * px, oy + y * px, t.room.w * px, t.room.h * px); outline({ x, y, w: t.room.w, h: t.room.h }, hexA(pal.warn, 0.55), 1); }
+        if (t.placed) {
+          const r = t.placed, after = A.snaps[before + 1];
+          for (let j = 0; j < r.h; j++) for (let i = 0; i < r.w; i++) { const k = r.x + i + (r.y + j) * W, v = after.terrain[k]; ctx.fillStyle = v === T.WALL ? pal.wall : v === T.DOOR ? pal.door : pal.floor; ctx.fillRect(ox + (r.x + i) * px, oy + (r.y + j) * px, px, px); }
+          if (r.room.border) outline({ x: r.x - r.room.border, y: r.y - r.room.border, w: r.w + 2 * r.room.border, h: r.h + 2 * r.room.border }, pal.border, 1.2, [3, 3]);
+          outline(r, pal.ok, 2.4);
+        }
+        Fl.h("Try " + D.rt + " of " + A.tries.length);
+        Fl.kv("Room", t.room.name + (t.required ? " (required)" : "")); Fl.kv("Size, walls included", t.room.w + " × " + t.room.h); Fl.kv("Border asked for", t.room.border ? plural(t.room.border, "cell") : "none");
+        Fl.kv("Places refused", t.refused.length, t.refused.length ? pal.warn : pal.ink); Fl.kv("Result", t.placed ? "placed as room " + t.placed.id : "dropped", t.placed ? pal.ok : pal.warn);
+      }
+      Fl.gap(4);
+      Fl.keys([[(c, x, y) => frame(c, x - 5, y - 5, 10, 10, pal.ok, 2), "The place it got"], [(c, x, y) => frame(c, x - 5, y - 5, 10, 10, hexA(pal.warn, 0.7), 1), "A place refused"], [(c, x, y) => frame(c, x - 5, y - 5, 10, 10, pal.muted, 1), "Rooms placed before"]], 1);
+      Fl.p("A place is the top left corner, drawn evenly so that the room stays one cell inside the map. With 10 rooms on 2,500 cells most rooms fit within a few places, and the first always fits; 101 is a generous limit.");
+      Fl.p("Move “Room try” to see every try on this level.", { color: pal.muted });
+      if (P.inside) { Fl.h("Inside"); Fl.p("Red cells note a room: a place that covers one is refused. Walls carry no such note, which is why rooms can share them. The code's test for another room's border compares a row with itself, so it holds for more rows than it should."); }
+    } else if (s === S.ROOMS) {
+      drawTerrain(ctx, pal, finalSnap.terrain, ox, oy, px);
+      if (P.inside) notes(finalSnap);
+      for (const r of rooms) { outline(r, r.room.hall ? pal.guard : pal.muted, r.room.hall ? 1.8 : 1); label(r, r.room.hall ? pal.guard : pal.ink); }
+      const failed = A.tries.filter(t => !t.placed).length;
+      Fl.h("Tries, in order");
+      A.tries.forEach((t, i) => Fl.kv((i + 1) + ". " + t.room.name + (t.required ? ", required" : ""), t.placed ? "room " + t.placed.id + (t.refused.length ? ", after " + t.refused.length : "") : "dropped", t.placed ? pal.ink : pal.warn));
+      Fl.gap(3);
+      Fl.kv("Rooms wanted", ZONE.rooms + (last ? ", the hall included" : "")); Fl.kv("Tries allowed", "1.5 × " + A.wanted + " = " + A.triesAllowed + (A.triesAllowed % 1 ? ", so " + Math.ceil(A.triesAllowed) : ""));
+      Fl.kv("Rooms placed", rooms.length, rooms.length < ZONE.rooms ? pal.warn : pal.ok);
+      Fl.p(failed ? plural(failed, "room") + " found no place in 101 and " + (failed === 1 ? "was" : "were") + " dropped." : "Every room found a place, most at the first one tried.", { color: pal.muted });
+      if (last) Fl.p("The hall is required on this level, so it is placed first and is room 1.", { color: pal.muted });
+      if (P.inside) { Fl.h("Inside"); Fl.keys(noteKeys, 1); Fl.p("These notes steer the tunnels of the next step." + (last ? " The hall's inside is special, and the dots mark its border of 1 cell." : "")); }
+    } else if (s === S.TUNNEL) {
+      const t = ringT[D.tn - 1], base = D.tn > 1 ? ringT[D.tn - 2].after : finalSnap.terrain;
+      drawTerrain(ctx, pal, base, ox, oy, px, { dug: A.dug, dugMax: D.tn - 1 });
+      if (t) {
+        if (P.inside) { for (const k of t.marks) tint(k, pal.mark); }
+        for (const r of rooms) outline(r, r.id === t.from || r.id === t.to ? pal.ink : pal.muted, r.id === t.from || r.id === t.to ? 1.6 : 0.8);
+        tunnelCells(t, pal.accent, 1.5);
+        if (P.inside) for (const k of t.closed) cross(ctx, X(k % W), Y(Math.floor(k / W)), px * 0.3, pal.warn, 1.4);
+        ring(ctx, X(t.sx), Y(t.sy), px * 0.9, pal.ok, 2.2); pill(ctx, String(t.from), X(t.sx), Y(t.sy) - px * 1.9, pal.ok, pal.on, 10);
+        ring(ctx, X(t.tx), Y(t.ty), px * 0.9, pal.down, 2.2); cross(ctx, X(t.tx), Y(t.ty), px * 0.45, pal.down, 1.6); pill(ctx, String(t.to), X(t.tx), Y(t.ty) - px * 1.9, pal.down, pal.on, 10);
+        if (!t.reached) cross(ctx, X(t.ex), Y(t.ey), px * 0.6, pal.warn, 2.2);
+        Fl.h("Tunnel " + D.tn + " of " + ringT.length);
+        Fl.kv("From", roomName(t.from)); Fl.kv("To", roomName(t.to));
+        Fl.kv("Steps taken", t.cells.length); Fl.kv("of them dug", t.dug.length); Fl.kv("Tries used", fmt(t.used) + " of " + fmt(ZONE.budget), t.reached ? pal.ink : pal.warn);
+        Fl.kv("Steps refused", fmt(t.refused)); Fl.kv("Random directions", t.random); Fl.kv("Turns", t.turns);
+        Fl.kv("Result", t.reached ? "arrived" : "gave up", t.reached ? pal.ok : pal.warn);
+        Fl.gap(3);
+        Fl.p(!t.reached && rooms[t.from - 1].room.hall ? "A tunnel can't cross special cells. This one starts on one, in the middle of the hall, so every step is refused and nothing is dug."
+          : !t.reached && rooms[t.to - 1].room.hall ? "The target lies behind special cells, so this tunnel never arrives. If it finds the hall's one door it opens it; then it wanders until its tries are used up, and what it walked is dug."
+            : !t.reached ? "This tunnel never arrived: it kept pushing against wall it may not open. What it walked is dug all the same."
+              : "A step is refused by wall that may not be opened, and by the tunnel's own marks: it steps onto a cell it has marked only after 15 refusals in a row, so outside a room most turns cost tries.");
+      }
+      Fl.keys([[(c, x, y) => { c.fillStyle = pal.accent; c.fillRect(x - 4, y - 4, 8, 8); }, "Cell dug"], [(c, x, y) => dot(c, x, y, 2, pal.accent), "Passed, not dug"], [(c, x, y) => ring(c, x, y, 4.5, pal.ok, 2), "Start"], [(c, x, y) => { ring(c, x, y, 4.5, pal.down, 2); cross(c, x, y, 2.2, pal.down, 1.4); }, "Target"]]);
+      if (P.inside) { Fl.h("Inside"); Fl.keys([[sw(pal.mark), "Marked by this tunnel"], [(c, x, y) => cross(c, x, y, 3.5, pal.warn, 1.5), "Wall closed for later"]], 1); Fl.p("Each step marks the cell, the two beside it and the cell behind. An opening closes the wall cells that touch it."); }
+    } else if (s === S.RING) {
+      drawTerrain(ctx, pal, ringT.length ? ringT[ringT.length - 1].after : finalSnap.terrain, ox, oy, px, { dug: A.dug, dugMax: ringT.length });
+      if (P.inside) for (let k = 0; k < N; k++) if (A.dug[k] && A.dug[k] <= ringT.length) tint(k, hexA(HUES[(A.dug[k] - 1) % HUES.length], 0.75));
+      for (const r of rooms) outline(r, pal.muted, 1);
+      for (const t of ringT) {
+        if (t.from === t.to) continue;
+        const dx = t.tx - t.sx, dy = t.ty - t.sy, len = Math.hypot(dx, dy) || 1, cut = 1.4;
+        arrow(ctx, X(t.sx + dx / len * cut), Y(t.sy + dy / len * cut), X(t.tx - dx / len * cut), Y(t.ty - dy / len * cut), P.inside ? HUES[(ringT.indexOf(t)) % HUES.length] : t.reached ? pal.accent : pal.warn, 1.8, t.reached ? null : [5, 4]);
+      }
+      for (const r of rooms) label(r, r.room.hall ? pal.guard : pal.ink);
+      const gaveUp = ringT.filter(t => !t.reached).length, dugN = ringT.reduce((n, t) => n + t.dug.length, 0);
+      Fl.h("The ring");
+      Fl.kv("Tunnels", ringT.length); Fl.kv("Cells dug", fmt(dugN)); Fl.kv("Tries used", fmt(ringT.reduce((n, t) => n + t.used, 0))); Fl.kv("Tunnels that gave up", gaveUp, gaveUp ? pal.warn : pal.ink);
+      Fl.gap(3);
+      Fl.keys([[(c, x, y) => arrow(c, x - 6, y, x + 6, y, pal.accent, 1.8), "Tunnel planned and dug"], [(c, x, y) => arrow(c, x - 6, y, x + 6, y, pal.warn, 1.8, [3, 2]), "Tunnel that gave up"], [sw(pal.corr), "Corridor"]], 1);
+      Fl.p("The arrows are the plan: room 1 to 2, 2 to 3, and the last back to 1. The corridors are what the tunnels dug on the way.");
+      Fl.p(last ? "The hall breaks the ring: the tunnel that starts inside it digs nothing, so the hall hangs on the one tunnel that comes to it." : gaveUp ? "A tunnel that gave up leaves a gap in the ring. One gap still leaves every room connected; two can cut rooms off." : "On this page about 1 tunnel in 16 gives up on an ordinary level; the ring absorbs one such gap.", { color: pal.muted });
+      if (P.inside) { Fl.h("Inside"); Fl.p("Each corridor has the colour of its tunnel's arrow, so you can see which tunnel dug what, and where one walked through a room or along another corridor."); }
+    } else if (s === S.DOORS) {
+      drawTerrain(ctx, pal, A.afterDoors, ox, oy, px, { dug: A.dug, dugMax: ringT.length });
+      if (P.inside) for (let k = 0; k < N; k++) if (A.open[k] === 2 && finalSnap.open[k] === 1) tint(k, pal.shut);
+      for (const r of rooms) outline(r, pal.muted, 0.8);
+      const cells = new Map();
+      for (const d of A.doors) { const k = d.x + d.y * W, c = cells.get(k) || { x: d.x, y: d.y, placed: false, rolled: false, n: 0 }; c.placed = c.placed || d.placed; c.rolled = c.rolled || d.roll; c.n++; cells.set(k, c); }
+      let nPlaced = 0, nLost = 0, nUnfit = 0;
+      for (const c of cells.values()) {
+        if (c.placed) { nPlaced++; frame(ctx, ox + c.x * px - 1.5, oy + c.y * px - 1.5, px + 3, px + 3, pal.ink, 1.6); }
+        else if (c.rolled) { nUnfit++; cross(ctx, X(c.x), Y(c.y), px * 0.42, pal.warn, 1.8); }
+        else { nLost++; ring(ctx, X(c.x), Y(c.y), px * 0.5, pal.accent, 1.6); }
+      }
+      Fl.h("Openings and doors");
+      Fl.kv("Walls opened by tunnels", cells.size); Fl.kv("Got a door", nPlaced, pal.ok); Fl.kv("Lost the 50% roll", nLost); Fl.kv("Won it, but no door fits", nUnfit, nUnfit ? pal.warn : pal.ink);
+      Fl.gap(3);
+      Fl.keys([[(c, x, y) => { c.fillStyle = pal.door; c.fillRect(x - 4, y - 4, 8, 8); frame(c, x - 5.5, y - 5.5, 11, 11, pal.ink, 1.4); }, "Door"], [(c, x, y) => ring(c, x, y, 4.5, pal.accent, 1.6), "Opening left without a door"], [(c, x, y) => cross(c, x, y, 3.5, pal.warn, 1.8), "No door fits here"]], 1);
+      Fl.p("A door fits where the cells before and behind it are open, the cells to both sides are wall, and so are the two corners on one side.");
+      Fl.p("A cell that tunnels opened twice is on the list twice and rolls twice. Openings in the middle of a wide gap or at a room's corner fail the test.", { color: pal.muted });
+      if (P.inside) { Fl.h("Inside"); Fl.keys([[sw(pal.shut), "Wall closed by an opening next to it"]], 1); Fl.p("A later tunnel that meets such a cell has to go around, which is one way a tunnel uses up its tries."); }
+    } else if (s === S.STAIRS) {
+      drawTerrain(ctx, pal, A.final, ox, oy, px, { dug: A.dug });
+      if (P.inside) for (let k = 0; k < N; k++) if (A.special[k]) tint(k, pal.special);
+      for (const r of rooms) outline(r, pal.muted, 0.8);
+      for (const t of A.tunnels.slice(A.ring)) { tunnelCells(t, t.kind === "up" ? pal.up : pal.down, 1.4); }
+      stairMark(ctx, pal, A.down, false, ox, oy, px); stairMark(ctx, pal, A.up, true, ox, oy, px);
+      Fl.h("Stairs");
+      Fl.kv("Stairs down", A.down ? "cell " + A.down.join(", ") : "none: the last level", A.down ? pal.ink : pal.muted); Fl.kv("Stairs up, the entrance", "cell " + A.up.join(", "));
+      Fl.kv("Placed", P.edges ? "on the west and east edges" : "on random open cells");
+      Fl.gap(3);
+      Fl.keys([[(c, x, y) => { c.fillStyle = pal.up; c.fillRect(x - 5, y - 5, 10, 10); tri(c, x, y, 3, true, pal.on); }, "Stairs up"], [(c, x, y) => { c.fillStyle = pal.down; c.fillRect(x - 5, y - 5, 10, 10); tri(c, x, y, 3, false, pal.on); }, "Stairs down"]]);
+      Fl.p(P.edges ? "Each staircase sits in the map's edge and got a tunnel, drawn in its colour, to a room picked at random. " + (A.tunnels.slice(A.ring).some(t => !t.reached) ? "A tunnel here gave up; what it dug may still reach a corridor." : "") : "Any open cell will do: a room, a corridor, a dead end. The stairs can be next to each other or at opposite ends of the map; nothing measures the distance.");
+      Fl.p("The stairs are placed marks that later steps read: the cell is special, so no monster or item starts on it, and the path test runs between them.", { color: pal.muted });
+      if (P.inside) { Fl.h("Inside"); Fl.keys([[(c, x, y) => { c.fillStyle = pal.floor; c.fillRect(x - 5, y - 5, 10, 10); c.fillStyle = pal.special; c.fillRect(x - 5, y - 5, 10, 10); }, "Special cell"]], 1); Fl.p("Special cells: the stairs" + (last ? " and the inside of the guardian's hall." : ".")); }
+    } else if (s === S.WEIGHTS) {
+      const L = A.lists, m = L.mobs.mapped;
+      const rowH = narrow ? 19 : 22;
+      const table = (x, y, w, title, list, filterNote) => {
+        T_(ctx, title.toUpperCase(), x, y + 7, { size: 10.5, bold: true, color: pal.muted });
+        T_(ctx, P.inside ? "weight" : "share", x + w, y + 7, { size: 10.5, color: pal.muted, align: "right" });
+        y += 20;
+        const top = Math.max(1, ...list.rows.map(r => r.weight)), nameW = Math.min(96, w * 0.27), barX = x + nameW + 78, barW = w - nameW - 78 - 44;
+        for (const r of list.rows) {
+          const e = r.e, colour = r.refused ? pal.muted : pal.how[r.how];
+          T_(ctx, e.name, x, y + 7, { size: 11.5, color: r.refused ? pal.muted : pal.ink, max: nameW - 4 });
+          T_(ctx, e.lo + (e.hi == null ? "+" : "–" + e.hi), x + nameW, y + 7, { size: 11, color: pal.muted });
+          T_(ctx, "÷" + e.rarity, x + nameW + 44, y + 7, { size: 11, color: pal.muted });
+          if (P.inside) {
+            const f = r.refused ? "refused by the filter" : r.how === "in" ? "10,000 ÷ " + e.rarity : r.how === "below" ? "10,000 ÷ (3 × " + num(e.lo - m) + ") ÷ " + e.rarity : "10,000 ÷ " + num(m - e.hi) + " ÷ " + e.rarity;
+            T_(ctx, f, barX, y + 7, { size: 10.5, color: colour, max: barW });
+            T_(ctx, fmt(r.weight), x + w, y + 7, { size: 11.5, bold: true, color: pal.ink, align: "right" });
+          } else {
+            ctx.fillStyle = pal.line; ctx.fillRect(barX, y + 2, barW, 10);
+            if (r.refused) T_(ctx, filterNote, barX + 4, y + 7.5, { size: 10, color: pal.muted, max: barW - 6 });
+            else { ctx.fillStyle = colour; ctx.fillRect(barX, y + 2, Math.max(1, barW * r.weight / top), 10); }
+            T_(ctx, r.refused ? "—" : (100 * r.weight / list.total < 1 ? num(100 * r.weight / list.total, 1) : Math.round(100 * r.weight / list.total)) + "%", x + w, y + 7, { size: 11.5, bold: true, color: pal.ink, align: "right" });
+          }
+          y += rowH;
+        }
+        return y;
+      };
+      const itemsAll = { rows: [...L.items.rows, ...L.uniques.rows.map(r => ({ ...r, artefact: true }))], total: L.items.total };
+      const colW = narrow ? width - 20 : 332;
+      let y1 = table(10, oy + 2, colW, "Monsters: name, levels, rarity", L.mobs, "more than 2 levels too deep");
+      const tx = narrow ? 10 : 358, ty = narrow ? y1 + 10 : oy + 2;
+      // the artefact is drawn from a list of its own, after the class roll
+      let y2 = table(tx, ty, colW, "Items: name, levels, rarity", { rows: L.items.rows, total: L.items.total }, "");
+      { const r = L.uniques.rows[0], e = r.e, nameW = Math.min(96, colW * 0.27);
+        T_(ctx, e.name, tx, y2 + 7, { size: 11.5, color: pal.ink, max: nameW - 4 }); T_(ctx, e.lo + "+", tx + nameW, y2 + 7, { size: 11, color: pal.muted }); T_(ctx, "÷" + e.rarity, tx + nameW + 44, y2 + 7, { size: 11, color: pal.muted });
+        T_(ctx, "an artefact: only by the class roll", tx + nameW + 78, y2 + 7, { size: 10.5, color: pal.cls.artefact, max: colW - nameW - 80 }); y2 += rowH; }
+      const F1 = flow(ctx, pal, 10, (narrow ? y2 : Math.max(y1, y2)) + 8, colW);
+      F1.h("The level");
+      F1.kv("Player's level, kept in 1 to 7", clamp(P.plevel, 1, 7)); F1.kv("plus the depth − 1", "zone level " + D.lev); F1.kv("500 × " + D.lev + " ÷ (" + D.lev + " + 450)", num(m, 2));
+      F1.keys([[sw(pal.how.in), "In its range"], [sw(pal.how.below), "Level too low"], [sw(pal.how.above), "Level too high"]], narrow ? 1 : 3);
+      F1.p("A share is a weight over the sum of the list. Raise the player's level and the deeper kinds take over, while the early ones fade without ever reaching 0.", { color: pal.muted });
+      const F2 = flow(ctx, pal, tx, narrow ? F1.y + 6 : Math.max(y1, y2) + 8, colW);
+      F2.h("Item classes at zone levels 1 to 10");
+      { let bx = tx; const by = F2.y + 1; for (const [key, , weight] of CLASSES) { const bw = colW * weight / CLASS_TOTAL; ctx.fillStyle = pal.cls[key]; ctx.fillRect(bx, by, Math.max(1, bw - 1), 12); bx += bw; } F2.y += 19; }
+      F2.keys(CLASSES.map(([key, name, weight]) => [sw(pal.cls[key]), name + " " + (weight < 1 ? num(100 * weight / CLASS_TOTAL, 1) : Math.round(100 * weight / CLASS_TOTAL)) + "%"]), narrow ? 2 : 3);
+      F2.p("The lists are this page's own; the formula and the class table are the game's. Entries without a rarity, such as a zone's boss, never come up by chance.", { color: pal.muted });
+      if (P.inside) F2.p("Inside: each weight as the code computes it, rounded down. 10,000 is the weight of an entry of rarity 1 inside its range.", { color: pal.ink });
+      return Math.max(F1.y, F2.y) + 6;
+    } else if (s === S.MOBS || s === S.ITEMS) {
+      const items = s === S.ITEMS, spots = items ? A.itemSpots : A.mobSpots;
+      drawTerrain(ctx, pal, A.final, ox, oy, px, { dug: A.dug });
+      if (P.inside) for (let k = 0; k < N; k++) if (A.special[k]) tint(k, pal.special);
+      for (const sp of spots) { const r = ZONE.radius, ax = Math.max(0, sp.x - r), ay = Math.max(0, sp.y - r), bx = Math.min(W - 1, sp.x + r), by = Math.min(H - 1, sp.y + r); ctx.fillStyle = hexA(pal.spot, 0.13); ctx.fillRect(ox + ax * px, oy + ay * px, (bx - ax + 1) * px, (by - ay + 1) * px); frame(ctx, ox + ax * px + 0.5, oy + ay * px + 0.5, (bx - ax + 1) * px - 1, (by - ay + 1) * px - 1, pal.spot, 1.4, [4, 3]); }
+      if (P.inside) for (const e of items ? A.items : A.mobs) if (e.near) seg(ctx, X(e.x), Y(e.y), X(e.near.x), Y(e.near.y), hexA(pal.spot, 0.7), 1);
+      for (const sp of spots) cross(ctx, X(sp.x), Y(sp.y), px * 0.45, pal.spot, 2);
+      if (items) for (const m of A.mobs) dot(ctx, X(m.x), Y(m.y), 1.5, hexA(pal.mob, 0.55));
+      else for (const m of A.mobs) mobMark(ctx, pal, m, X(m.x), Y(m.y), px * 0.42);
+      if (items) for (const it of A.items) itemMark(ctx, pal, it, X(it.x), Y(it.y), px * 0.62);
+      stairMark(ctx, pal, A.down, false, ox, oy, px * 0.75); stairMark(ctx, pal, A.up, true, ox, oy, px * 0.75);
+      if (!items) {
+        const gen = A.mobs.filter(m => !m.from), near = gen.filter(m => m.near).length, guards = A.mobs.filter(m => m.from && !m.guardian).length;
+        Fl.h("Monsters");
+        Fl.kv("Number drawn, 20 to 30", A.mobCount); Fl.kv("Placed", gen.length); Fl.kv("of them near a spot", near + " (" + Math.round(100 * near / Math.max(1, gen.length)) + "%)");
+        if (guards) Fl.kv("Treasury guards, by the room", guards);
+        if (last) Fl.kv("Guardian, by the hall", 1, pal.guard);
+        Fl.gap(2);
+        const tally = MONSTERS.map(e => [e, A.mobs.filter(m => m.e === e).length]).filter(q => q[1]), top = Math.max(1, ...tally.map(q => q[1]));
+        for (const [e, n] of tally) { const y = Fl.y; T_(ctx, e.name, panelX, y + 7, { size: 11.5, color: pal.ink }); ctx.fillStyle = pal.mob; ctx.fillRect(panelX + 70, y + 3, (panelW - 100) * n / top, 8); T_(ctx, String(n), panelX + panelW, y + 7, { size: 11.5, bold: true, color: pal.ink, align: "right" }); Fl.y += 15; }
+        Fl.gap(4);
+        Fl.keys([[(c, x, y) => mobMark(c, pal, {}, x, y, 3.5), "Monster"], ...(last ? [[(c, x, y) => mobMark(c, pal, { guardian: true }, x, y, 3), "Guardian"]] : []), [(c, x, y) => cross(c, x, y, 3.5, pal.spot, 2), "A chosen spot"], [(c, x, y) => frame(c, x - 5, y - 5, 10, 10, pal.spot, 1.3, [3, 2]), "Within 5 cells"]]);
+        Fl.p("The two spots are drawn from all the level's spots, so they can be the same room" + (A.mobSpots[0] === A.mobSpots[1] ? ", as here" : "") + ". What kind each monster is comes from the weights of the step before.", { color: pal.muted });
+        if (P.inside) { Fl.h("Inside"); Fl.p("Lines join each monster that rolled “near a spot” to its spot. Tinted cells are special: nothing is placed there. The game takes the cells its field of view reaches from the spot; this page takes every open cell within 5."); }
+      } else {
+        const gen = A.items.filter(i => !i.from), near = gen.filter(i => i.near).length, gold = A.items.filter(i => i.from).length;
+        Fl.h("Items");
+        Fl.kv("Number drawn, 6 to 9", A.itemCount); Fl.kv("Placed", gen.length); Fl.kv("of them near a spot", near + " (" + Math.round(100 * near / Math.max(1, gen.length)) + "%)");
+        if (gold) Fl.kv("Gold in treasuries, by the room", gold);
+        Fl.gap(2);
+        gen.forEach((it, i) => { const y = Fl.y; itemMark(ctx, pal, it, panelX + 6, y + 7, 4.5); T_(ctx, it.name, panelX + 17, y + 7, { size: 11.5, color: pal.ink, max: panelW * 0.5 }); T_(ctx, CLASSES.find(c => c[0] === it.cls)[1].toLowerCase(), panelX + panelW, y + 7, { size: 11, color: pal.muted, align: "right" }); Fl.y += 15; });
+        Fl.gap(4);
+        Fl.keys(CLASSES.map(([key, name]) => [(c, x, y) => diamond(c, x, y, 5, pal.cls[key], pal.ink), name]));
+        Fl.p("An ego is a prefix or suffix with powers of its own. This page stops at the class and the base item; the game then picks and rolls the egos.", { color: pal.muted });
+        if (P.inside) { Fl.h("Inside"); Fl.p("Lines join each item that rolled “near a spot” to its spot; the generator drew two spots of its own. Monsters are the small dots."); }
+      }
+    } else if (s === S.TEST) {
+      drawTerrain(ctx, pal, A.final, ox, oy, px, { dug: A.dug });
+      for (const m of A.mobs) if (m.guardian) mobMark(ctx, pal, m, X(m.x), Y(m.y), px * 0.42);
+      if (P.inside) A.tests.forEach(t => { for (const k of t.seen) tint(k, pal.seen); });
+      A.tests.forEach(t => {
+        const colour = t.what === "exit" ? pal.path : pal.path2;
+        if (t.path) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.beginPath(); t.path.forEach((k, i) => { const x = X(k % W), y = Y(Math.floor(k / W)); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.stroke(); ctx.restore(); }
+        else { cross(ctx, X(t.a[0]), Y(t.a[1]), px, pal.warn, 3); }
+      });
+      stairMark(ctx, pal, A.down, false, ox, oy, px); stairMark(ctx, pal, A.up, true, ox, oy, px);
+      Fl.h("Paths tested on attempt " + A.n);
+      if (!A.tests.length) Fl.p("None: this level has no exit and no spot that asks for a path.");
+      for (const t of A.tests) Fl.kv(t.what === "exit" ? "Entrance to exit" : "Guardian's spot to entrance", t.path ? plural(t.path.length - 1, "step") : "no path", t.path ? (t.what === "exit" ? pal.path : pal.path2) : pal.warn);
+      Fl.kv("Result", A.ok ? "the level is kept" : "thrown away", A.ok ? pal.ok : pal.warn);
+      Fl.gap(3);
+      Fl.keys([[(c, x, y) => seg(c, x - 6, y, x + 6, y, pal.path, 2.6), "Entrance to exit"], [(c, x, y) => seg(c, x - 6, y, x + 6, y, pal.path2, 2.6), "Spot to entrance"]], 1);
+      Fl.p(last ? "The last level has no stairs down, so the first test is skipped. The hall put a spot on the list that asks for a path to the entrance: without one the player could never meet the guardian." : "An ordinary level has one test. Rooms that no path needs are not looked at: a room cut off from the stairs would pass unnoticed.");
+      Fl.p(D.attempts.length > 1 ? "This is attempt " + A.n + ": " + plural(D.attempts.length - 1, "earlier level") + " failed the test. The next step shows them." : "This level passed at the first attempt.", { color: pal.muted });
+      if (P.inside) { Fl.h("Inside"); Fl.keys([[sw(pal.seen), "Cell the search looked at"]], 1); Fl.p("A* expands the cell with the lowest sum of steps taken and steps still needed at best, counted as the larger of the two distances since diagonal steps cost the same."); }
+    } else if (s === S.AGAIN) {
+      const list = D.shown, max = 8, big = !narrow && list.length <= 3, cols = narrow ? 2 : big ? 3 : 4, mp = big ? 4 : 3, cw = narrow ? 176 : big ? 226 : 168, x0 = narrow ? 13 : big ? 14 : 20, rowY = W * mp + 40;
+      const pickd = list.length <= max ? list : [...list.slice(0, max - 1), list[list.length - 1]];
+      let y = oy + 2;
+      const head = D.other ? "Seed “" + P.seed + "” passed at the first attempt. Shown instead: seed “" + D.other.seed + "”, " + plural(list.length, "attempt") + "."
+        : list.length === 1 ? "This level passed the test at the first attempt, so nothing was thrown away." + (last ? "" : " On this page about 1 ordinary level in 150 fails. Set the level to 3, the last, to see levels that do.")
+          : "Seed “" + P.seed + "” needed " + plural(list.length, "attempt") + (D.gaveUp ? " and still failed: ToME would now ask the player." : ": " + (list.length - 1) + " thrown away, the last one kept.") + (list.length > max ? " The first " + (max - 1) + " and the last are shown." : "");
+      y = para(ctx, head, 10, y, width - 20, { size: 12, color: pal.ink }) + 6;
+      pickd.forEach((a, i) => {
+        const cx = x0 + (i % cols) * cw, cy = y + Math.floor(i / cols) * rowY, terr = a.final || a.snaps[a.snaps.length - 1].terrain;
+        ctx.fillStyle = pal.wall; ctx.fillRect(cx, cy, W * mp, H * mp);
+        for (let k = 0; k < N; k++) { const v = terr[k]; if (v === T.WALL) continue; ctx.fillStyle = v === T.DOOR ? pal.door : v === T.UP ? pal.up : v === T.DOWN ? pal.down : pal.floor; ctx.fillRect(cx + (k % W) * mp, cy + Math.floor(k / W) * mp, mp, mp); }
+        const mX = x => cx + (x + 0.5) * mp, mY = y_ => cy + (y_ + 0.5) * mp;
+        for (const t of a.tests) {
+          const colour = t.what === "exit" ? pal.path : pal.path2;
+          if (t.path) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = 1.6; ctx.beginPath(); t.path.forEach((k, j) => { if (j) ctx.lineTo(mX(k % W), mY(Math.floor(k / W))); else ctx.moveTo(mX(k % W), mY(Math.floor(k / W))); }); ctx.stroke(); ctx.restore(); }
+          else { if (P.inside) { ctx.fillStyle = pal.seen; for (const k of t.seen) ctx.fillRect(cx + (k % W) * mp, cy + Math.floor(k / W) * mp, mp, mp); } ring(ctx, mX(t.a[0]), mY(t.a[1]), 6, pal.warn, 2); ring(ctx, mX(t.b[0]), mY(t.b[1]), 6, pal.warn, 2); }
+        }
+        if (a.up) { dot(ctx, mX(a.up[0]), mY(a.up[1]), 3.4, pal.up); ring(ctx, mX(a.up[0]), mY(a.up[1]), 3.4, pal.on, 0.8); }
+        if (a.down) { dot(ctx, mX(a.down[0]), mY(a.down[1]), 3.4, pal.down); ring(ctx, mX(a.down[0]), mY(a.down[1]), 3.4, pal.on, 0.8); }
+        for (const m of a.mobs) if (m.guardian) { dot(ctx, mX(m.x), mY(m.y), 3.4, pal.guard); ring(ctx, mX(m.x), mY(m.y), 3.4, pal.on, 0.8); }
+        frame(ctx, cx - 1, cy - 1, W * mp + 2, H * mp + 2, a.ok ? pal.ok : pal.warn, 2);
+        T_(ctx, "Attempt " + a.n + (a.ok ? ": kept" : ": thrown away"), cx, cy + W * mp + 12, { size: 11.5, bold: true, color: a.ok ? pal.ok : pal.warn, max: cw - 12 });
+        T_(ctx, a.ok ? (a.tests.length ? a.tests.map(t => plural(t.path.length - 1, "step")).join(", ") : "nothing to test") : a.why, cx, cy + W * mp + 26, { size: 10.5, color: pal.muted, max: cw - 12 });
+      });
+      y += Math.ceil(pickd.length / cols) * rowY + 2;
+      if (!narrow && pickd.length <= cols) {
+        const F1 = flow(ctx, pal, 10, y, width - 20);
+        F1.keys([[(c, x, y_) => dot(c, x, y_, 4, pal.up), "Entrance"], [(c, x, y_) => dot(c, x, y_, 4, pal.down), "Exit"], [(c, x, y_) => dot(c, x, y_, 4, pal.guard), "Guardian's spot, last level"], [(c, x, y_) => ring(c, x, y_, 4.5, pal.warn, 2), "The two ends without a path"]], 4);
+        F1.p("Each attempt is a whole level: rooms, tunnels, doors, stairs, monsters and items, all made before the test. A failed one costs the time of a whole level, and nothing of it is kept.", { color: pal.muted });
+        y = F1.y;
+      }
+      if (P.inside) {
+        const st = retryStats(P), F1 = flow(ctx, pal, 10, y + 2, width - 20);
+        F1.h("Inside");
+        F1.p("Over " + st.count + " seeds of this page with these settings, " + st.again + " levels needed more than one attempt; the mean was " + num(st.mean, 2) + " attempts and the most " + st.most + ". " + (last ? "The hall's door faces down. The tunnel aims at the hall's centre, and the hall's other walls may not be opened, so it has to come from below." : "An ordinary level fails only when tunnels that gave up cut the stairs apart.") + " On a failed attempt, the tint shows the cells the search looked at before it ran out.");
+        y = F1.y;
+      }
+      return y + 6;
+    }
+    return narrow ? Fl.y + 6 : Math.max(450, Fl.y + 6);
+  };
+  canvas.width = width; canvas.height = narrow ? 1500 : 450;
+  const height = run_(canvas.getContext("2d"));
+  const want = narrow ? Math.ceil(clamp(height, 260, 1500)) : Math.ceil(clamp(height, 450, 1500));
+  if (want !== canvas.height) { canvas.height = want; run_(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: one finished level.
+function drawMini(canvas, P) {
+  const pal = palette(), D = genLevel(P), A = D.kept, mp = 3;
+  canvas.width = 150; canvas.height = 168;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 150, 168);
+  const terr = A.final || A.snaps[A.snaps.length - 1].terrain;
+  ctx.fillStyle = pal.wall; ctx.fillRect(0, 0, 150, 150);
+  for (let k = 0; k < N; k++) { const v = terr[k]; if (v === T.WALL) continue; ctx.fillStyle = v === T.DOOR ? pal.door : A.dug[k] ? pal.corr : pal.floor; ctx.fillRect((k % W) * mp, Math.floor(k / W) * mp, mp, mp); }
+  for (const m of A.mobs) if (m.guardian) dot(ctx, (m.x + 0.5) * mp, (m.y + 0.5) * mp, 3.2, pal.guard);
+  if (A.up) { dot(ctx, (A.up[0] + 0.5) * mp, (A.up[1] + 0.5) * mp, 3.4, pal.up); ring(ctx, (A.up[0] + 0.5) * mp, (A.up[1] + 0.5) * mp, 3.4, pal.on, 0.8); }
+  if (A.down) { dot(ctx, (A.down[0] + 0.5) * mp, (A.down[1] + 0.5) * mp, 3.4, pal.down); ring(ctx, (A.down[0] + 0.5) * mp, (A.down[1] + 0.5) * mp, 3.4, pal.on, 0.8); }
+  T_(ctx, plural(A.rooms.length, "room"), 5, 159, { size: 10.5, color: pal.ink, max: 60 });
+  T_(ctx, plural(D.attempts.length, "attempt"), 145, 159, { size: 10.5, color: D.attempts.length > 1 ? pal.warn : pal.muted, align: "right", max: 80 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, A = D.A, last = P.level >= ZONE.levels;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Sw = (key, text) => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal[key]; ctx.fillRect(2, 2, 14, 14); frame(ctx, 2.5, 2.5, 13, 13, pal.muted, 0.6); }, text));
+  const stairsL = () => lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.up; ctx.fillRect(2, 2, 14, 14); tri(ctx, 9, 9, 4, true, pal.on); }, "Stairs up"), legendItem((ctx, pal) => { ctx.fillStyle = pal.down; ctx.fillRect(2, 2, 14, 14); tri(ctx, 9, 9, 4, false, pal.on); }, "Stairs down"));
+  if (s === S.WEIGHTS) { lg.append(legendItem((ctx, pal) => { ctx.fillStyle = pal.how.in; ctx.fillRect(2, 5, 14, 8); }, "In its level range"), legendItem((ctx, pal) => { ctx.fillStyle = pal.how.below; ctx.fillRect(2, 5, 14, 8); }, "Level too low for it"), legendItem((ctx, pal) => { ctx.fillStyle = pal.how.above; ctx.fillRect(2, 5, 14, 8); }, "Level too high for it")); }
+  else if (s === S.LIST) { Sw("canOpen", "Wall a tunnel may open"); Sw("shut", "Wall it goes around"); Sw("wall", "Wall inside a room"); Sw("floor", "Floor"); Sw("door", "Door"); }
+  else {
+    Sw("wall", "Wall"); Sw("floor", "Room floor");
+    if (s >= S.TUNNEL) Sw("corr", "Corridor");
+    if (s >= S.DOORS) Sw("door", "Door");
+    if (s >= S.STAIRS) stairsL();
+    if (last && (s === S.MOBS || s === S.TEST || s === S.AGAIN)) lg.append(legendItem((ctx, pal) => mobMark(ctx, pal, { guardian: true }, 9, 9, 3.5), "Guardian"));
+    if (s === S.MOBS) lg.append(legendItem((ctx, pal) => mobMark(ctx, pal, {}, 9, 9, 4.5), "Monster"));
+    if (s === S.ITEMS) for (const [key, name] of CLASSES) lg.append(legendItem((ctx, pal) => diamond(ctx, 9, 9, 5.5, pal.cls[key], pal.ink), name));
+    if (s === S.MOBS || s === S.ITEMS) lg.append(legendItem((ctx, pal) => cross(ctx, 9, 9, 4.5, pal.spot, 2), "A chosen spot"));
+    if (s === S.TEST || s === S.AGAIN) lg.append(legendItem((ctx, pal) => seg(ctx, 2, 9, 16, 9, pal.path, 2.6), "Path, entrance to exit"), legendItem((ctx, pal) => seg(ctx, 2, 9, 16, 9, pal.path2, 2.6), "Path, spot to entrance"));
+    if (state.inside && s >= S.ROOMS && s <= S.DOORS) { Sw("canOpen", "Wall a tunnel may open"); Sw("shut", "Wall it goes around"); }
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This level"));
+  p("Seed “" + P.seed + "”, " + levelName(P) + (last ? ", the last, with the guardian's hall as a required room" : "") + ": " + plural(A.rooms.length, "room") + " from " + plural(A.tries.length, "try", "tries") + ", " + plural(A.ring || 0, "tunnel") + " in the ring, " +
+    plural(new Set(A.doors.filter(d => d.placed).map(d => d.x + d.y * W)).size, "door") + ", " + plural(A.mobs.length, "monster") + " and " + plural(A.items.length, "item") + ".");
+  p(D.gaveUp ? "All 50 attempts failed the path test; the game would now ask the player what to do." : D.attempts.length > 1 ? "The level shown is attempt " + A.n + ": " + plural(D.attempts.length - 1, "earlier attempt") + " failed the path test and " + (D.attempts.length === 2 ? "was" : "were") + " thrown away." : "It passed the path test at the first attempt.");
+  p("The zone, its room drawings and its lists are this page's own; the method and its numbers are the game's.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(["The grid shows the second map of notes, still empty.", "The drawings show their characters, and a ring marks each room's centre.", "Tinted cells carry the note of a room: a place that covers one is refused.", "Tints show which walls a tunnel may open and which it has to go around.",
+    "Tints show the cells this tunnel marked; crosses mark wall it closed for later tunnels.", "Each corridor takes the colour of the tunnel that dug it.", "Dark cells are wall that an opening next to them closed.", "The tint marks special cells, where nothing else may be placed.",
+    "Each weight is shown as the code computes it.", "Lines join the monsters placed near a spot to that spot.", "Lines join the items placed near a spot to that spot.", "The tint marks every cell the path search looked at.",
+    "The panel adds how often levels with these settings fail, over 100 seeds, and failed attempts show how far the search got."][s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce levels)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.level = Math.round(numq("level", 1, ZONE.levels));
+  state.plevel = Math.round(numq("plevel", 1, 10));
+  state.rt = Math.round(numq("rt", 1, 40));
+  state.tn = Math.round(numq("tn", 1, 40));
+  state.edges = flag("edges");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, level: state.level, plevel: state.plevel, edges: state.edges ? 1 : 0, rt: state.rt, tn: state.tn, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Everything after this carves into the wall or writes notes about its cells.",
+  "A room is a file: a drawing in characters, or a function that makes one.",
+  "A place is refused if it covers a cell of another room; walls may be shared.",
+  "Until 10 are placed or the tries run out: 1.5 for each room wanted.",
+  "30% a step to choose the direction again, 1 time in 10 at random.",
+  "Tunnels follow the order of placing, so the rooms form a ring.",
+  "A 50% chance for each opening, if a door fits there.",
+  "On random open cells, or on two edges with a tunnel each.",
+  "10,000 ÷ rarity, divided again when the level is outside the entry's range.",
+  "20 to 30, drawn by weight; 35% go near two spots.",
+  "6 to 9; a class is rolled first, then the base item by weight.",
+  "A* from the entrance to the exit, and from each spot that asks.",
+  "No repair: a level without a path is thrown away and made again.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "level"], ["inside", "level"], ["rt", "seed"], ["seed", "level"], ["tn", "inside"], ["seed", "inside"], ["seed", "inside"], ["edges", "seed"], ["plevel", "level"],
+  ["seed", "inside"], ["plevel", "seed"], ["level", "inside"], ["level", "seed"]];
+const CREDIT = ["Tales of Maj'Eyal 1.7.6 source", "(Nicolas Casalini, GPL-3.0)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box_ = $("gallery");
+  box_.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const A = D.A, s = state.step, [, title, text] = STEPS[s], last = state.level >= ZONE.levels;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const map = "A map of 50 by 50 cells with " + plural(A.rooms.length, "room"), ringN = A.ring || 0, t = A.tunnels[D.tn - 1], tr = A.tries[D.rt - 1];
+  const what = [
+    "A map of 50 by 50 cells, all wall, and the zone's settings beside it",
+    "Eleven cards, one for each kind of room: a plain rectangle, eight drawn shapes, a treasury and the guardian's hall, with the wall cells a tunnel may open marked",
+    map.replace(/with .*/, "") + "at room try " + D.rt + " of " + A.tries.length + (tr ? ": a " + tr.room.name + " of " + tr.room.w + " by " + tr.room.h + " cells, " + plural(tr.refused.length, "place") + " refused, " + (tr.placed ? "then placed" : "then dropped") : ""),
+    map + ", numbered in the order they were placed, and the list of tries",
+    map + " and tunnel " + D.tn + " of " + ringN + (t ? ", from room " + t.from + " to room " + t.to + ": " + plural(t.cells.length, "step") + " in " + plural(t.used, "try", "tries") + ", " + (t.reached ? "arrived" : "gave up") : ""),
+    map + " joined by " + plural(ringN, "tunnel") + ", with an arrow from each room to the next and from the last to the first",
+    map + " and corridors, with doors on some of the cells where tunnels opened a room's wall",
+    map + ", corridors and doors, with the stairs up" + (A.down ? " and the stairs down" : ", and no stairs down on this last level"),
+    "Two tables of weights at zone level " + D.lev + ": eight monsters and eight items, each with its level range, rarity and share, and the chances of an item's class",
+    map + " and " + plural(A.mobs.length, "monster") + ", with the two spots that some of them were placed near",
+    map + " and " + plural(A.items.length, "item") + ", coloured by class, with the two spots that most were placed near",
+    map + " and the paths that the test found: " + (A.tests.length ? A.tests.map(q => (q.what === "exit" ? "entrance to exit" : "guardian's spot to entrance") + (q.path ? ", " + plural(q.path.length - 1, "step") : ", none")).join("; ") : "none needed"),
+    plural(D.shown.length, "attempt") + " at this level, each drawn small: the failed ones with the two ends that have no path, the last one kept",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ", " + levelName(state) + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => a <= state.hi && b >= state.lo;
+  $("rtLabel").hidden = state.embed && !any(S.PLACE, S.PLACE);
+  $("tnLabel").hidden = state.embed && !any(S.TUNNEL, S.TUNNEL);
+  $("seed").value = state.seed;
+  $("level").value = state.level; $("levelOut").textContent = state.level + (last ? ", the last: with the hall" : " of " + ZONE.levels);
+  $("plevel").value = state.plevel; $("plevelOut").textContent = state.plevel + ", zone level " + D.lev;
+  $("rt").max = Math.max(1, A.tries.length); $("rt").value = D.rt; $("rtOut").textContent = D.rt + " of " + A.tries.length;
+  $("tn").max = Math.max(1, ringN); $("tn").value = D.tn; $("tnOut").textContent = D.tn + " of " + ringN;
+  $("rt").disabled = s !== S.PLACE; $("tn").disabled = s !== S.TUNNEL;
+  $("edges").checked = state.edges;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "A ruin, " + levelName(state) + " · zone level " + D.lev + " · " + plural(A.rooms.length, "room") + " · " + plural(D.attempts.length, "attempt");
+  $("summary").textContent = "generated in " + (D.ms < 10 ? D.ms.toFixed(1) : Math.round(D.ms)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "anvil", "candle", "cellar", "copper", "ember", "flint", "garnet", "hollow", "lantern", "marble", "moss", "pebble", "quill", "rune", "thimble", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["level", "plevel", "rt", "tn"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("edges").addEventListener("change", e => { state.edges = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this level"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
