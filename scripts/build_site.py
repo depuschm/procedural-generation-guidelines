@@ -193,10 +193,15 @@ DEMOS_JS = """// Turn every <div class="demo" data-demo="name"> block into the l
 // near it. The demo runs in a frame, opened at data-step and limited to data-steps, with the site's
 // theme. Demos post their height (demos/README.md), and the frame is sized to it.
 (function () {
-  function siteBase() {
+  // The site's root folder, worked out once, when this script first loads with a page. With instant
+  // navigation the theme swaps in the next page without a reload, but #__config keeps the base of the
+  // first page (".", "../.." ...), so resolving it against a later page's address would point to a
+  // demos/ folder that doesn't exist and show a 404 until the reader reloads.
+  var base = (function () {
     var config = document.getElementById("__config");
     return new URL((config ? JSON.parse(config.textContent).base : ".") + "/", location.href);
-  }
+  })();
+  function siteBase() { return base; }
   function theme() {
     return document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark" : "light";
   }
