@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A battle map joined from blocks: how OpenXcom runs a map script, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey label output { min-width: 3.2em; }
+  .cmore .cwide { grid-column: 1 / -1; }
+  .cmore .cwide h4 { margin-top: 0; }
+  .cmore .cwide .controls { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 22px; align-items: end; }
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+  .side code, .controls code, .lede code, footer code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A battle map joined from blocks: how OpenXcom runs a map script, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    OpenXcom, the open-source clone of UFO: Enemy Unknown (X-COM: UFO Defense), makes a new map for every battle.
+    It doesn't draw the ground tile by tile: it joins hand-made blocks of 10 × 10 tiles on a grid of cells.
+    Which blocks, how many and in what order is written as data, in a map script: a short list of commands such as
+    <code>addUFO</code>, <code>addCraft</code>, <code>addLine</code>, <code>addBlock</code> and <code>fillArea</code>, with weights, limits of uses, labels and conditions.
+    This page follows the game's code at commit <code>4a4bae5</code>:
+    <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Battlescape/BattlescapeGenerator.cpp">BattlescapeGenerator.cpp</a>,
+    <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/MapScript.cpp">MapScript.cpp</a>
+    and the rulesets of the UFO game,
+    <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/mapScripts.rul">mapScripts.rul</a> and
+    <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/terrains.rul">terrains.rul</a>.
+    The scripts, the block lists with their sizes and groups, and the numbers of aliens are the game's. The blocks themselves and their route files belong to the original game and aren't in the repository,
+    so what a block holds, where its route nodes are, and every drawing here are this page's own, in plain shapes.
+    Click through the steps, change the seed, and switch the terrain.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="446" role="img" aria-label="A battle map joined from blocks"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="siteLabel"><span class="lx">Terrain of the site (far left: a globe texture drawn from the seed)</span><span class="ls">Terrain</span> <output id="siteOut"></output>
+      <input type="range" id="site" min="0" max="7" step="1">
+    </label>
+    <label id="ufoLabel"><span class="lx">The UFO, which sets the map's size and the aliens (a city has no UFO)</span><span class="ls">UFO</span> <output id="ufoOut"></output>
+      <input type="range" id="ufo" min="0" max="7" step="1">
+    </label>
+    <label id="sizeLabel"><span class="lx">Map size (far left: the deployment's; the others are sizes only a mod would set)</span><span class="ls">Map</span> <output id="sizeOut"></output>
+      <input type="range" id="size" min="0" max="3" step="1">
+    </label>
+    <label id="fillLabel"><span class="lx">How many blocks <code>fillArea</code> has placed in step 8</span><span class="ls">Fill</span> <output id="fillOut"></output>
+      <input type="range" id="fill" min="0" max="64" step="1">
+    </label>
+    <label id="diffLabel"><span class="lx">Difficulty, which sets the number of aliens in step 11</span><span class="ls">Difficulty</span> <output id="diffOut"></output>
+      <input type="range" id="diff" min="0" max="4" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (every free place a draw chose from, block numbers, the order of the fill, the number each cell holds for joining nodes, node ranks and priorities)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>The assembly is data, and it runs from the largest piece to the smallest.</strong> A map script never looks at a tile. It places the pieces that are hardest to fit first, the UFO and the craft, then roads, then 2 × 2 blocks,
+    and leaves the 1 × 1 blocks for last, because those fit anywhere. Every placement is the same small search: list all free positions where the piece fits, and draw one.
+    Nothing is retried: a command that finds no room simply fails, later commands can ask whether it did, and a map with an empty cell at the end stops the game with an error.
+    The repository's page on <a href="../examples/openxcom/">OpenXcom</a> describes the whole generator, from the monthly alien missions to the aliens' gear, with the evidence for each step,
+    and the pages on <a href="../specific/dungeons/">dungeons and levels</a> and <a href="../general/constraint-solving/">constraint solving</a> have the rules.
+  </div>
+
+  <h2 data-full-only>The same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve finished maps with the settings above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Battlescape/BattlescapeGenerator.cpp" target="_blank" rel="noopener">OpenXcom's battle generator</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="openxcom-blocks.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from OpenXcom (GPL-3.0) at commit <code>4a4bae5</code> of 28 September 2026:
+      <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Battlescape/BattlescapeGenerator.cpp">BattlescapeGenerator.cpp</a>
+      (the choice of terrain and script, the commands, the positions, roads, the check, the route nodes and their joining, and the aliens);
+      <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/MapScript.cpp">MapScript.cpp</a>
+      (a command's options, and the draw of a block by weights and limits of uses);
+      <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/RuleTerrain.cpp">RuleTerrain.cpp</a>
+      (a random block of a size and a group);
+      <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Savegame/SavedBattleGame.cpp">SavedBattleGame.cpp</a> and
+      <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Savegame/Node.cpp">Node.cpp</a>
+      (the spawn node of a rank, and the order of node ranks that each alien rank tries);
+      and the rulesets of the UFO game:
+      <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/mapScripts.rul">mapScripts.rul</a>,
+      <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/terrains.rul">terrains.rul</a>,
+      <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/globe.rul">globe.rul</a>,
+      <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/alienDeployments.rul">alienDeployments.rul</a>,
+      <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/ufos.rul">ufos.rul</a> and
+      <a href="https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/crafts.rul">crafts.rul</a>.
+      The repository's page <a href="../examples/openxcom/">OpenXcom</a> describes the whole generator with the evidence for each step.
+      This page is a new implementation written from reading that code: it copies no code, and it uses no art, maps, sprites or fonts of X-COM or OpenXcom.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the blocks are invented.</strong> The rulesets give each block a number, a size and groups, and this page uses those. What a block holds comes from the original game's map files, which aren't in the repository: every tree, field, building and road here is drawn by this page from the block's number, so the same block looks the same wherever it lands, as a hand-made block does.
+      <strong>The route nodes are invented too.</strong> The route files are the original game's. Here each block gets a few nodes, links between them, and links marked with a side, all made up from the block's number; so are the nodes of the UFO and the craft, each node's rank and its spawn priority. The joining of the links and the choice of a spawn node follow the code.
+      <strong>The number a cell holds.</strong> The code finds the neighbouring block through a number stored for each cell. For the three cells of a 2 × 2 block other than its top-left one, the stored number is the next block's in reading order, so a link from the block above such a cell can be joined to a block that isn't its neighbour, or to none. This page does the same and draws those links in another colour when the inside is shown; whether it happens in the game depends on the route files.
+      A link is also joined to every node of the neighbour that has a link marked with the opposite side, not to one.
+      <strong>The site.</strong> In the game the texture comes from the globe's polygon under the site, and a texture may list several terrains with weights and areas. Here the terrain is set by hand, or one of the 13 textures or a city is drawn from the seed with equal chances.
+      <strong>Left out:</strong> the terrains and scripts of Mars, the alien base and the X-COM base, with the commands <code>digTunnel</code>, <code>checkBlock</code>, <code>removeBlock</code> and <code>resize</code>; Terror from the Deep; the other craft (only the Skyranger, 1 × 2 cells, is here);
+      the floors of a block and the raising of the craft and the UFO to the ground's highest floor; scorched earth on tiles left without ground; the node flags for small and flying units, nodes that lie outside their block, and patrol values;
+      where X-COM's soldiers stand (six dots on the craft here); the aliens' facing and gear, the civilians of a terror site, and the UFO's power sources. Large terror units are placed like any other alien.
+      <strong>Map sizes.</strong> The deployments of the UFO game give 40 × 40 tiles for the small and the medium scout and 50 × 50 for the others and for terror sites. The larger sizes of the Map setting belong to no site of the game: they stand for a mod, and show what the check at the end is for.
+      <strong>Roads.</strong> The code counts its tries in a way that gives a road 21 useful tries, and with direction “both” it reports success as soon as the north-south road is laid, even if the east-west road then finds no row.
+      <strong>Random numbers.</strong> The game has no seed for a map: one generator, seeded from the clock, serves the whole game. This page uses a small generator of its own, seeded from the seed in the address, and makes its draws in the order the code does, but the numbers aren't the game's.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact map.
+      See also the sibling demos, <a href="spelunky-rooms.html">A level from a path and room templates</a>, where a path decides which hand-made rooms a grid gets,
+      <a href="delver-chunks.html">A floor from chunks with matching exits</a>, where pieces must fit their neighbours,
+      and <a href="crawl-vaults.html">A vault first, then a level around it</a>, another generator that places its largest hand-made piece first.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32: a separate stream for each stage of the generator
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  return n => (n <= 1 ? 0 : Math.floor(next() / 4294967296 * n));   // 0 to n - 1
+}
+
+// ---------------------------------------------------------------------------
+// The game's data, from the rulesets of the UFO game (terrains.rul, mapScripts.rul, ufos.rul,
+// crafts.rul, alienDeployments.rul, globe.rul). A block is its number in the terrain's list, the
+// number in its file name, its size in cells and its groups. What a block holds is not in the
+// repository (the map files are the original game's), so blockArt() below invents it.
+// ---------------------------------------------------------------------------
+const rep = (from, to, size, groups) => { const a = []; for (let k = from; k <= to; k++) a.push([k, size, groups]); return a; };
+const mkBlocks = list => list.map(([file, size, groups], i) => ({ i, file: String(file).padStart(2, "0"), size, groups }));
+const range = (a, b) => { const r = []; for (let k = a; k <= b; k++) r.push(k); return r; };
+const TERRAINS = {
+  FOREST: { name: "Forest", script: "DEFAULT", ground: "#86b25f", blocks: mkBlocks([...rep(0, 1, 1, [1]), ...rep(2, 9, 1, [0]), ...rep(10, 11, 2, [0])]) },
+  JUNGLE: { name: "Jungle", script: "JUNGLE", ground: "#5f9c4c", blocks: mkBlocks([...rep(0, 2, 1, [1]), ...rep(3, 11, 1, [0])]) },
+  CULTA: { name: "Farm", script: "FARM", ground: "#a8c56c", blocks: mkBlocks(range(0, 18).map(k => [k, 1, k === 0 || k === 7 || k === 11 ? [1] : [0]])) },
+  MOUNT: { name: "Mountains", script: "DEFAULT", ground: "#b9a888", blocks: mkBlocks([...rep(0, 2, 1, [1]), ...rep(3, 10, 1, [0]), ...rep(11, 12, 2, [0])]) },
+  DESERT: { name: "Desert", script: "DESERT", ground: "#e6d294", blocks: mkBlocks([...rep(0, 2, 1, [0, 1]), ...rep(3, 8, 1, [0]), ...rep(9, 11, 2, [0])]) },
+  POLAR: { name: "Polar", script: "POLAR", ground: "#edf2f7", blocks: mkBlocks([...rep(0, 2, 1, [0, 1]), ...rep(3, 11, 1, [0]), ...rep(12, 13, 2, [0])]) },
+  URBAN: { name: "City", script: "URBAN", ground: "#bdb9b0", blocks: mkBlocks([[0, 1, [2]], [1, 1, [3]], [2, 1, [4]], [3, 1, [0, 1]], [4, 1, [0, 1]], ...rep(5, 9, 2, [0]), ...rep(14, 18, 1, [0])]) },
+};
+const UFO_CMD = { type: "addUFO" }, CRAFT_CMD = { type: "addCraft" };
+const SCRIPTS = {
+  DEFAULT: [UFO_CMD, CRAFT_CMD, { type: "addBlock", size: 2, executions: 2 }, { type: "fillArea" }],
+  FARM: [UFO_CMD, CRAFT_CMD, { type: "fillArea", blocks: range(1, 18), maxUses: range(1, 18).map(() => 3) }],
+  DESERT: [UFO_CMD, CRAFT_CMD, { type: "addBlock", size: 2, executions: 3 }, { type: "fillArea" }],
+  JUNGLE: [UFO_CMD, CRAFT_CMD, { type: "fillArea", blocks: range(3, 11), freqs: [2, 2, 2, 2, 2, 2, 2, 1, 1] }],
+  POLAR: [UFO_CMD, CRAFT_CMD, { type: "addBlock", size: 2 }, { type: "fillArea" }],
+  URBAN: [CRAFT_CMD,
+    { type: "addLine", label: 1, direction: "vertical", chance: 50, rects: [[1, 1, 4, 1]] },
+    { type: "addLine", label: 2, conditionals: [-1], chance: 50, direction: "horizontal", rects: [[1, 1, 1, 4]] },
+    { type: "addLine", conditionals: [-1, -2], direction: "both", rects: [[1, 1, 4, 4]] },
+    { type: "addBlock", size: 2, executions: 4 },
+    { type: "fillArea", blocks: [3, 4, 10, 11, 12, 13, 14], freqs: [3, 3, 2, 2, 2, 2, 2] }],
+};
+const GROUP_NAMES = ["default", "may lie under a craft or a UFO", "east-west road", "north-south road", "crossing"];
+// The UFOs: name, width and length in cells, the map's side in cells, and the deployment's lines
+// [alien rank, low, high, extra, percent outside the UFO].
+const UFOS = [
+  { name: "small scout", w: 1, h: 1, n: 4, data: [[5, 1, 1, 0, 50]] },
+  { name: "medium scout", w: 1, h: 1, n: 4, data: [[5, 2, 4, 2, 60], [4, 1, 2, 1, 20]] },
+  { name: "large scout", w: 2, h: 2, n: 5, data: [[5, 1, 3, 5, 65], [4, 1, 1, 1, 25], [2, 1, 2, 1, 35]] },
+  { name: "harvester", w: 2, h: 2, n: 5, data: [[5, 5, 9, 4, 70], [4, 1, 2, 0, 20], [3, 1, 2, 0, 20], [2, 2, 2, 0, 30], [1, 1, 1, 1, 0]] },
+  { name: "abductor", w: 2, h: 2, n: 5, data: [[5, 3, 5, 4, 70], [4, 1, 1, 1, 20], [3, 2, 4, 0, 20], [2, 2, 2, 0, 30], [1, 1, 1, 0, 0]] },
+  { name: "terror ship", w: 3, h: 2, n: 5, data: [[5, 4, 6, 1, 70], [4, 1, 2, 0, 20], [3, 1, 1, 1, 20], [2, 1, 2, 0, 20], [1, 1, 1, 0, 0], [6, 1, 3, 2, 50], [7, 1, 3, 2, 50]] },
+  { name: "battleship", w: 3, h: 3, n: 5, data: [[5, 4, 8, 4, 50], [4, 1, 2, 0, 20], [3, 1, 2, 0, 20], [2, 1, 2, 0, 20], [1, 1, 3, 0, 0], [0, 1, 1, 0, 0], [6, 0, 2, 1, 50], [7, 0, 2, 1, 50]] },
+  { name: "supply ship", w: 3, h: 2, n: 5, data: [[5, 5, 7, 6, 50], [4, 1, 2, 0, 20], [3, 1, 2, 0, 20], [2, 1, 2, 0, 20], [1, 1, 1, 0, 0]] },
+];
+const TERROR_SITE = { name: "terror site", n: 5, data: UFOS[5].data };      // the terror mission's lines are the terror ship's
+const CRAFT = { name: "Skyranger", w: 1, h: 2 };
+const ALIEN_RANKS = ["commander", "leader", "engineer", "medic", "navigator", "soldier", "terror unit", "terror unit"];
+const ALIEN_LETTER = ["C", "L", "E", "M", "N", "S", "T", "T"];
+const NODE_RANKS = ["outside", "X-COM", "soldier", "navigator", "leader", "engineer", "other", "medic", "other"];
+// The order in which each alien rank tries node ranks (Node.cpp). Every row ends with 0, the outside nodes.
+const NODE_ORDER = [[4, 3, 5, 8, 7, 2, 0], [4, 3, 5, 8, 7, 2, 0], [5, 4, 3, 2, 7, 8, 0], [7, 6, 2, 8, 3, 4, 0], [3, 4, 5, 2, 7, 8, 0], [2, 5, 3, 4, 6, 8, 0], [2, 5, 3, 4, 6, 8, 0], [2, 5, 3, 4, 6, 8, 0]];
+const DIFF_NAMES = ["Beginner", "Experienced", "Veteran", "Genius", "Superhuman"];
+// The sites of this page: [terrain, globe texture, north of the equator].
+const SITES = [null, ["FOREST", 0, true], ["JUNGLE", 0, false], ["CULTA", 1, true], ["MOUNT", 5, true], ["DESERT", 7, true], ["POLAR", 9, true], ["URBAN", -1, true]];
+const TEXTURE_TERRAIN = t => (t === 0 || t === 6 || t === 10 || t === 11 ? null : t >= 1 && t <= 4 ? "CULTA" : t === 5 ? "MOUNT" : t === 7 || t === 8 ? "DESERT" : "POLAR");
+const SITE_ROWS = [
+  { tex: "0, 6, 10, 11", where: "north of the equator", t: "FOREST" }, { tex: "0, 6, 10, 11", where: "south of the equator", t: "JUNGLE" },
+  { tex: "1 to 4", where: "", t: "CULTA" }, { tex: "5", where: "", t: "MOUNT" }, { tex: "7, 8", where: "", t: "DESERT" }, { tex: "9, 12", where: "", t: "POLAR" },
+  { tex: "−1", where: "a city under a terror attack", t: "URBAN" },
+];
+const MAP_SIZES = [0, 6, 7, 8];
+
+function siteOf(P) {
+  let terrain, tex, north, drawn = false;
+  if (P.site > 0) [terrain, tex, north] = SITES[P.site];
+  else {                                  // this page's own: one of the 13 textures or a city, and a hemisphere, from the seed
+    const h = hashString(P.seed + "|site");
+    tex = h % 14; north = ((h >>> 8) & 1) === 0; drawn = true;
+    if (tex === 13) { tex = -1; terrain = "URBAN"; } else terrain = TEXTURE_TERRAIN(tex) || (north ? "FOREST" : "JUNGLE");
+  }
+  const city = terrain === "URBAN", ufo = city ? null : UFOS[P.ufo], dep = city ? TERROR_SITE : ufo;
+  const n = MAP_SIZES[P.size] || dep.n;
+  return { terrain, tex, north, drawn, city, ufo, dep, n, modded: MAP_SIZES[P.size] > 0 };
+}
+
+// ---------------------------------------------------------------------------
+// Invented content: what a block shows, and its route nodes. Both come from the block's number
+// alone, never from the seed, so a block is the same wherever it lands, as a hand-made block is.
+// ---------------------------------------------------------------------------
+const ART = new Map();
+function blockArt(tk, b) {
+  const key = tk + b.i;
+  if (ART.has(key)) return ART.get(key);
+  const r = makeRng("art|" + key), S = b.size * 10, A = [], landing = b.groups.includes(1);
+  const f = (lo, hi) => lo + r(1000) / 1000 * (hi - lo);
+  const disc = (x, y, rad, c) => A.push(["d", x, y, rad, c]);
+  const rect = (x, y, w, h, c) => A.push(["r", x, y, w, h, c]);
+  const line = (pts, c, w) => A.push(["l", pts, c, w]);
+  const poly = (pts, c) => A.push(["p", pts, c]);
+  const blob = (x, y, rad, c, m) => { const pts = []; m = m || 8; for (let i = 0; i < m; i++) { const a = i / m * 6.2832, q = rad * f(0.72, 1.08); pts.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } poly(pts, c); };
+  const tree = (x, y, rad, dark, light) => { disc(x + 0.25, y + 0.3, rad, "rgba(0,0,0,.2)"); disc(x, y, rad, dark); disc(x - rad * 0.25, y - rad * 0.25, rad * 0.5, light); };
+  const scatter = (count, fn, m, clear) => { for (let i = 0; i < count; i++) { const x = f(m, S - m), y = f(m, S - m); if (!clear || Math.hypot(x - clear[0], y - clear[1]) > clear[2]) fn(x, y); } };
+  const building = (x, y, w, h, c) => { rect(x + 0.45, y + 0.45, w, h, "rgba(0,0,0,.28)"); rect(x, y, w, h, c); rect(x + 0.7, y + 0.7, w - 1.4, h - 1.4, "rgba(255,255,255,.25)"); };
+  const stripes = (x, y, w, h, c, across, gap) => { if (across) for (let q = y + gap / 2; q < y + h; q += gap) line([[x, q], [x + w, q]], c, 0.28); else for (let q = x + gap / 2; q < x + w; q += gap) line([[q, y], [q, y + h]], c, 0.28); };
+  const wave = (y, c, w) => { const pts = []; for (let x = 0; x <= S; x += S / 5) pts.push([x, y + f(-1.1, 1.1)]); line(pts, c, w); };
+  if (tk === "FOREST" || tk === "JUNGLE") {
+    const jungle = tk === "JUNGLE", dark = jungle ? "#1f5a34" : "#2f6b3a", light = jungle ? "#2f7a45" : "#4c8c4e";
+    const clear = b.size === 2 ? [10, 10, b.i % 2 ? 4.6 : 5.2] : null;
+    if (jungle && !landing && b.i % 3 === 0) wave(f(3, 7), "#5b9bd0", 1.1);
+    if (!jungle && !landing && b.size === 1 && b.i % 4 === 0) blob(f(3.5, 6.5), f(3.5, 6.5), 1.9, "#6aa5d8");
+    scatter(jungle ? 9 * b.size * b.size : 4 * b.size * b.size, (x, y) => disc(x, y, 0.42, jungle ? "#9fd070" : "#a3cc78"), 0.8);
+    if (clear && b.i % 2) blob(10, 10, 4, "#6aa5d8", 10);
+    if (clear && !(b.i % 2)) building(7, 8, 6, 4.4, "#8a5a3c");
+    scatter(landing ? 2 : (jungle ? 11 : 7) * b.size * b.size + r(5), (x, y) => tree(x, y, f(jungle ? 1.0 : 0.9, jungle ? 1.7 : 1.5), dark, light), 1.2, clear);
+    if (!jungle && !landing && b.i % 4 === 1) scatter(2, (x, y) => blob(x, y, 0.8, "#8c8a84", 6), 1.5);
+  } else if (tk === "MOUNT") {
+    for (let i = 0; i < 2 * b.size; i++) wave(f(1.5, S - 1.5), "#a3906e", 0.3);
+    if (b.size === 2) { blob(10.6, 10.8, 7.4, "rgba(0,0,0,.18)", 11); blob(10, 10, 7.2, "#8c8078", 11); blob(10, 9.6, 4.8, "#a79b90", 9); blob(10, 9.2, 2.2, "#c9c0b6", 7); }
+    scatter(landing ? 3 : b.size === 2 ? 5 : 3 + r(4), (x, y) => { const q = landing ? 0.4 : f(0.8, 1.9); blob(x + 0.2, y + 0.25, q, "rgba(0,0,0,.2)", 7); blob(x, y, q, "#857b76", 7); if (!landing) blob(x - q * 0.2, y - q * 0.2, q * 0.5, "#a59b94", 6); }, 1.6, b.size === 2 ? [10, 10, 7.5] : null);
+  } else if (tk === "DESERT") {
+    for (let i = 0; i < 3 * b.size; i++) wave(f(1, S - 1), "#d0b970", 0.45);
+    if (b.size === 2) { blob(10.7, 10.9, 6.8, "rgba(0,0,0,.16)", 10); blob(10, 10, 6.6, "#c9a467", 10); blob(9.8, 9.7, 4.6, "#dcbb80", 9); }
+    if (!landing) scatter(b.size === 2 ? 5 : 1 + r(3), (x, y) => blob(x, y, f(0.5, 1.1), "#b99664", 6), 1.4, b.size === 2 ? [10, 10, 7] : null);
+    if (!landing) scatter(r(3) + (b.size === 2 ? 3 : 0), (x, y) => { disc(x, y, 0.5, "#6f9a52"); disc(x, y, 0.2, "#4f7a3c"); }, 1.2, b.size === 2 ? [10, 10, 7] : null);
+  } else if (tk === "POLAR") {
+    for (let i = 0; i < 3 * b.size; i++) wave(f(1, S - 1), "#d3deea", 0.45);
+    if (b.size === 2) { blob(10, 10, 5.6, "#b9d3e8", 10); blob(9.6, 9.6, 3.4, "#dbe9f4", 8); const z = []; for (let x = 1; x <= 19; x += 3) z.push([x, 16 + (z.length % 2 ? 1.2 : -0.6)]); line(z, "#6f93b8", 0.7); }
+    if (!landing) scatter(b.size === 2 ? 5 : 2 + r(4), (x, y) => { const q = f(0.7, 1.5); blob(x, y, q, "#b9d3e8", 6); blob(x - q * 0.2, y - q * 0.25, q * 0.5, "#e2edf6", 5); }, 1.4, b.size === 2 ? [10, 10, 6.4] : null);
+  } else if (tk === "CULTA") {
+    const kind = landing ? -1 : b.i % 6, flip = r(2) === 1;
+    if (kind === -1) { line(flip ? [[0.6, 0.8], [9.4, 0.8]] : [[0.8, 0.6], [0.8, 9.4]], "#8a6a45", 0.3); scatter(2, (x, y) => { disc(x, y, 0.75, "#e3cf7a"); disc(x, y, 0.3, "#c9b25c"); }, 2.2); }
+    if (kind === 0) { rect(0.7, 0.7, 8.6, 8.6, "#e4cb6a"); stripes(0.7, 0.7, 8.6, 8.6, "#cfb24e", flip, 1.1); }
+    if (kind === 1) { rect(0.7, 0.7, 8.6, 8.6, "#86b556"); stripes(0.7, 0.7, 8.6, 8.6, "#5f9440", !flip, 1.1); }
+    if (kind === 2) { rect(0.7, 0.7, 8.6, 8.6, "#a8845c"); stripes(0.7, 0.7, 8.6, 8.6, "#8d6c48", flip, 0.9); }
+    if (kind === 3) for (let i = 0; i < 9; i++) tree(2.2 + (i % 3) * 2.8, 2.2 + ((i / 3) | 0) * 2.8, 1.0, "#3f7f3f", "#5c9a55");
+    if (kind === 4) { rect(0.9, 0.9, 8.2, 8.2, "#c9b98f"); building(1.8, 1.8, 5.2, 3.6, "#a84d3c"); line([[1.8, 3.6], [7, 3.6]], "rgba(0,0,0,.3)", 0.2); building(6, 6.4, 2.6, 2.2, "#7d7468"); disc(2.8, 7.4, 0.8, "#e3cf7a"); disc(4.4, 7.7, 0.7, "#e3cf7a"); }
+    if (kind === 5) {
+      rect(0.7, 0.7, 4, 8.6, "#e4cb6a"); stripes(0.7, 0.7, 4, 8.6, "#cfb24e", true, 1.1); rect(5.3, 0.7, 4, 8.6, "#86b556"); stripes(5.3, 0.7, 4, 8.6, "#5f9440", false, 1.1);
+      line([[5, 0.5], [5, 9.5]], "#3f7f3f", 0.6); if (flip) blob(7.3, 7.2, 1.2, "#6aa5d8", 7);
+    }
+  } else if (tk === "URBAN") {
+    const road = "#5d6168", mark = "#e9e6dc", lot = "#8a8d92", green = "#8fbf68";
+    const dash = across => { for (let q = 0.5; q < 10; q += 2) across ? rect(q, 4.85, 1, 0.3, mark) : rect(4.85, q, 0.3, 1, mark); };
+    if (b.i === 0) { rect(0, 2.4, 10, 5.2, road); dash(true); }
+    if (b.i === 1) { rect(2.4, 0, 5.2, 10, road); dash(false); }
+    if (b.i === 2) { rect(0, 2.4, 10, 5.2, road); rect(2.4, 0, 5.2, 10, road); for (let q = 2.9; q < 7.4; q += 0.9) { rect(q, 1.3, 0.45, 0.9, mark); rect(q, 7.8, 0.45, 0.9, mark); rect(1.3, q, 0.9, 0.45, mark); rect(7.8, q, 0.9, 0.45, mark); } }
+    if (b.i === 3) { rect(1, 1, 8, 8, "#d2cdc0"); disc(5, 5, 2.1, "#a9a498"); disc(5, 5, 1.5, "#7fb0d8"); }
+    if (b.i === 4) { rect(1, 1, 8, 8, green); line([[1, 9], [9, 1]], "#d8cfae", 0.8); tree(2.6, 2.6, 1.1, "#3f7f3f", "#5c9a55"); tree(7.4, 7.4, 1.1, "#3f7f3f", "#5c9a55"); tree(3, 6.2, 0.8, "#3f7f3f", "#5c9a55"); }
+    if (b.i === 5) { building(2, 2, 16, 16, "#c98b6b"); rect(6.5, 6.5, 7, 7, green); tree(10, 10, 1.6, "#3f7f3f", "#5c9a55"); }
+    if (b.i === 6) { building(1.5, 1.5, 17, 10.5, "#8fa3b8"); stripes(2.2, 2.2, 15.6, 9.1, "rgba(0,0,0,.18)", false, 2.6); rect(1.5, 13.2, 17, 5.3, lot); stripes(2, 13.6, 16, 2, mark, false, 2); }
+    if (b.i === 7) { disc(10, 10, 3, "#d2cdc0"); building(2, 2, 7.2, 7.2, "#d8c9a3"); building(10.8, 10.8, 7.2, 7.2, "#9fb0c2"); tree(14.5, 5, 1.3, "#3f7f3f", "#5c9a55"); tree(5, 14.5, 1.3, "#3f7f3f", "#5c9a55"); }
+    if (b.i === 8) { rect(7, 7.5, 6, 10.5, "#d2cdc0"); building(2, 2, 16, 5, "#b9785f"); building(2, 7, 4.6, 11, "#b9785f"); building(13.4, 7, 4.6, 11, "#b9785f"); disc(10, 13, 1.2, "#8a8d92"); }
+    if (b.i === 9) { rect(1.5, 7.2, 17, 5.6, green); for (let i = 0; i < 4; i++) { building(1.5 + i * 4.3, 1.8, 3.9, 5, i % 2 ? "#c98b6b" : "#d8c9a3"); building(1.5 + i * 4.3, 13.2, 3.9, 5, i % 2 ? "#9fb0c2" : "#b9785f"); } }
+    if (b.i === 10) { building(2, 1.6, 6, 5.4, "#c98b6b"); rect(2, 7.6, 6, 1.6, green); }
+    if (b.i === 11) { building(1, 1.6, 3.7, 6.4, "#d8c9a3"); building(5.3, 1.6, 3.7, 6.4, "#9fb0c2"); }
+    if (b.i === 12) { building(1.5, 1.6, 7, 4.2, "#8fa3b8"); rect(1.5, 6.6, 7, 2.4, lot); stripes(1.8, 6.8, 6.4, 1.6, mark, false, 1.6); }
+    if (b.i === 13) { building(2.4, 2.2, 5.2, 3, "#d9d4c8"); disc(3.8, 3.7, 0.4, "#b3261e"); disc(6.2, 3.7, 0.4, "#b3261e"); building(3.4, 6.2, 3.2, 2.2, "#b8574a"); }
+    if (b.i === 14) { building(1.5, 1.5, 7, 3, "#b9785f"); building(1.5, 4.3, 3, 4.2, "#b9785f"); tree(7, 7, 1.2, "#3f7f3f", "#5c9a55"); }
+  }
+  ART.set(key, A);
+  return A;
+}
+const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];       // east, south, west, north: the marks -2, -3, -4 and -5 of the code
+const SIDE_CODE = [-2, -3, -4, -5], SIDE_BACK = [-4, -5, -2, -3], SIDE_NAMES = ["east", "south", "west", "north"];
+const ROUTES = new Map();
+const CITY_NODE_RANKS = [0, 0, 0, 2, 2, 3, 0, 4, 5, 2, 0, 7, 6, 0, 3, 8];
+function blockRoutes(tk, b) {             // nodes in tiles from the block's corner: { x, y, rank, prio, links }
+  const key = tk + b.i;
+  if (ROUTES.has(key)) return ROUTES.get(key);
+  const r = makeRng("routes|" + key), nodes = [];
+  const add = (x, y) => nodes.push({ x, y, rank: tk === "URBAN" && b.i > 2 ? CITY_NODE_RANKS[r(CITY_NODE_RANKS.length)] : 0, prio: r(6) ? 1 + r(3) : 0, links: [] });
+  for (let qy = 0; qy < b.size; qy++) for (let qx = 0; qx < b.size; qx++) add(qx * 10 + 2 + r(6), qy * 10 + 2 + r(6));   // at least one node in every cell
+  for (let extra = 1 + r(2); extra > 0; extra--) add(1 + r(b.size * 10 - 2), 1 + r(b.size * 10 - 2));
+  for (let i = 1; i < nodes.length; i++) {        // a tree of links inside the block: each node joins the closest earlier one
+    let best = 0;
+    for (let j = 1; j < i; j++) if (Math.hypot(nodes[j].x - nodes[i].x, nodes[j].y - nodes[i].y) < Math.hypot(nodes[best].x - nodes[i].x, nodes[best].y - nodes[i].y)) best = j;
+    if (nodes[best].links.length < 4) { nodes[i].links.push(best); nodes[best].links.push(i); }
+  }
+  for (let qy = 0; qy < b.size; qy++) for (let qx = 0; qx < b.size; qx++) for (let d = 0; d < 4; d++) {      // links that leave the block, marked with a side
+    const ox = qx + SIDES[d][0], oy = qy + SIDES[d][1];
+    if (ox >= 0 && ox < b.size && oy >= 0 && oy < b.size) continue;                      // that side faces the block's own other cell
+    const here = nodes.filter(v => ((v.x / 10) | 0) === qx && ((v.y / 10) | 0) === qy && v.links.length < 5), skip = r(6) === 0;
+    if (!here.length || skip) continue;
+    const dist = v => (d === 0 ? qx * 10 + 9 - v.x : d === 1 ? qy * 10 + 9 - v.y : d === 2 ? v.x - qx * 10 : v.y - qy * 10);
+    here.sort((u, v) => dist(u) - dist(v))[0].links.push(SIDE_CODE[d]);
+  }
+  ROUTES.set(key, nodes);
+  return nodes;
+}
+function hullRoutes(dep, w, h) {          // a UFO's nodes: about 0.6 of the most aliens a rank can have, on a spiral inside the hull
+  const want = { 2: 0, 3: 0, 4: 0, 5: 0, 7: 0 }, toNode = [4, 4, 5, 7, 3, 2, 2, 2];
+  for (const [rank, , high, extra] of dep.data) want[toNode[rank]] += (high + extra) * 0.6;
+  const ranks = [];
+  for (const k of [2, 3, 5, 7, 4]) for (let i = Math.max(1, Math.round(want[k])); i > 0 && want[k] > 0; i--) ranks.push(k);
+  const r = makeRng("hull|" + dep.name), cx = w * 5, cy = h * 5, nodes = [];
+  ranks.forEach((rank, i) => {
+    const a = i * 2.39996, q = Math.sqrt((i + 0.5) / ranks.length) * 0.78;
+    nodes.push({ x: clamp(Math.round(cx + Math.cos(a) * q * (w * 5 - 2)), 1, w * 10 - 2), y: clamp(Math.round(cy + Math.sin(a) * q * (h * 5 - 2)), 1, h * 10 - 2), rank, prio: 1 + r(3), links: [] });
+  });
+  for (let i = 1; i < nodes.length; i++) {
+    let best = -1;
+    for (let j = 0; j < i; j++) if (nodes[j].links.length < 4 && (best < 0 || Math.hypot(nodes[j].x - nodes[i].x, nodes[j].y - nodes[i].y) < Math.hypot(nodes[best].x - nodes[i].x, nodes[best].y - nodes[i].y))) best = j;
+    nodes[i].links.push(best); nodes[best].links.push(i);
+  }
+  let door = 0;
+  nodes.forEach((v, i) => { if (v.y > nodes[door].y) door = i; });
+  if (nodes[door].links.length < 5) nodes[door].links.push(SIDE_CODE[1]);                 // one way out, towards the south
+  return nodes;
+}
+const CRAFT_ROUTES = [{ x: 5, y: 7, rank: 1, prio: 1, links: [1] }, { x: 5, y: 14, rank: 1, prio: 1, links: [0] }];
+
+// ---------------------------------------------------------------------------
+// The generator, after BattlescapeGenerator::generateMap and MapScript. Cells hold a block, or a
+// "dummy" for the other cells of a large block. Every placement is recorded in `ops`, so the page
+// can show the map as it was after any command.
+// ---------------------------------------------------------------------------
+function genMap(P) {
+  const site = siteOf(P), T = TERRAINS[site.terrain], script = SCRIPTS[T.script], n = site.n;
+  const R = makeRng(P.seed + "|battle");
+  const cells = Array.from({ length: n }, () => Array(n).fill(null)), ops = [], cmds = [];
+  let todo = n * n, ufoPos = null, craftPos = null;
+  const randomBlock = (size, group) => { const list = T.blocks.filter(b => b.size === size && b.groups.includes(group)); return list.length ? list[R(list.length)] : null; };
+  const selectPosition = (rects, w, h) => {
+    const valid = [];
+    for (const [rx, ry, rw, rh] of rects && rects.length ? rects : [[0, 0, n, n]]) {
+      if (w > rw || h > rh) continue;
+      for (let x = rx; x + w <= rx + rw && x + w <= n; x++) for (let y = ry; y + h <= ry + rh && y + h <= n; y++) {
+        if (valid.some(v => v[0] === x && v[1] === y)) continue;
+        let free = true;
+        for (let xx = x; xx < x + w; xx++) for (let yy = y; yy < y + h; yy++) if (cells[yy][xx]) free = false;
+        if (free) valid.push([x, y]);
+      }
+    }
+    return { valid, pick: valid.length ? valid[R(valid.length)] : null };
+  };
+  const put = (x, y, b, via, ci, lz) => {
+    for (let dx = 0; dx < b.size; dx++) for (let dy = 0; dy < b.size; dy++) { cells[y + dy][x + dx] = { b: dx || dy ? null : b, lz: !!lz }; todo--; }
+    ops.push({ t: "put", b, x, y, via, ci, lz: !!lz });
+  };
+  // A command's list of blocks or groups, with weights and limits of uses; an entry that reaches its limit leaves the list.
+  const selection = c => {
+    const byBlock = !!c.blocks, items = (byBlock ? c.blocks : c.groups || (c.type === "addUFO" || c.type === "addCraft" ? [1] : [])).slice();
+    const fr = items.map((_, i) => (c.freqs && c.freqs[i] != null ? c.freqs[i] : 1)), mu = items.map((_, i) => (c.maxUses && c.maxUses[i] != null ? c.maxUses[i] : -1));
+    return { byBlock, anyGroup: !byBlock && !items.length, items, fr, mu, cum: fr.reduce((a, v) => a + v, 0) };
+  };
+  const drawItem = sel => {
+    if (sel.cum <= 0) return undefined;
+    let pick = R(sel.cum);
+    for (let i = 0; i < sel.items.length; i++) {
+      if (pick < sel.fr[i]) {
+        const v = sel.items[i];
+        if (sel.mu[i] > 0 && --sel.mu[i] === 0) { sel.cum -= sel.fr[i]; sel.items.splice(i, 1); sel.fr.splice(i, 1); sel.mu.splice(i, 1); }
+        return v;
+      }
+      pick -= sel.fr[i];
+    }
+    return undefined;
+  };
+  const nextBlock = (c, sel) => {
+    if (!sel.byBlock) { const g = sel.anyGroup ? 0 : drawItem(sel); return g === undefined ? null : randomBlock(c.size || 1, g); }
+    const v = drawItem(sel);
+    return v !== undefined && v < T.blocks.length ? T.blocks[v] : null;
+  };
+  const addCraft = (kind, w, h, c, sel, ci) => {
+    const sp = selectPosition(c.rects, w, h), info = { kind, w, h, valid: sp.valid, pick: sp.pick, under: [] };
+    if (sp.pick) for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) {
+      const b = nextBlock(c, sel), cx = sp.pick[0] + x, cy = sp.pick[1] + y;
+      if (b && !cells[cy][cx]) { put(cx, cy, b, kind, ci, true); info.under.push(b.file); }
+    }
+    return info;
+  };
+  const addLine = (dir, rects, ci, log) => {
+    if (dir === "both") { if (addLine("vertical", rects, ci, log)) { addLine("horizontal", rects, ci, log); return true; } return false; }
+    const vertical = dir === "vertical", other = vertical ? 2 : 3, mine = vertical ? 3 : 2, entry = { dir, tries: [], placed: false };
+    log.push(entry);
+    let rx = 0, ry = 0, tries = 0, placed = false;
+    const at = k => (vertical ? [rx, k] : [k, ry]);
+    while (!placed) {
+      const sp = selectPosition(rects, 1, 1);
+      if (sp.pick) [rx, ry] = sp.pick;
+      placed = !!sp.pick;
+      let blocked = null;
+      for (let k = 0; k < n && placed; k++) { const [x, y] = at(k), c = cells[y][x]; if (c && !(c.b && c.b.groups.includes(other))) { placed = false; blocked = [x, y]; } }
+      entry.tries.push({ x: rx, y: ry, ok: placed, blocked });
+      if (tries++ > 20) return false;
+    }
+    entry.placed = true; entry.at = vertical ? rx : ry;
+    for (let k = 0; k < n; k++) {
+      const [x, y] = at(k), c = cells[y][x];
+      if (!c) put(x, y, randomBlock(1, mine), "road", ci);
+      else if (c.b && c.b.groups.includes(other)) { const b = randomBlock(1, 4); cells[y][x] = { b, lz: false }; ops.push({ t: "swap", b, x, y, via: "cross", ci }); }
+    }
+    return true;
+  };
+  const labels = {};
+  script.forEach((c, ci) => {
+    const rec = { c, ci, status: "ran", success: false, start: ops.length, info: null };
+    cmds.push(rec);
+    labels[c.label || 0] = false;
+    if (c.conditionals && c.conditionals.some(k => (k > 0 && !labels[k]) || (k < 0 && labels[-k]))) { rec.status = "condition"; rec.end = ops.length; return; }
+    rec.roll = R(100);
+    if (rec.roll >= (c.chance == null ? 100 : c.chance)) { rec.status = "chance"; rec.end = ops.length; return; }
+    const sel = selection(c);
+    for (let j = 0; j < (c.executions || 1); j++) {
+      if (c.type === "addBlock") {
+        rec.info = rec.info || [];
+        const b = nextBlock(c, sel), sp = b ? selectPosition(c.rects, b.size, b.size) : { valid: [], pick: null };
+        rec.info.push({ b, valid: sp.valid, pick: sp.pick });
+        if (b && sp.pick) { put(sp.pick[0], sp.pick[1], b, "large", ci); rec.success = true; }
+      } else if (c.type === "addLine") {
+        rec.info = [];
+        rec.success = addLine(c.direction, c.rects, ci, rec.info);
+      } else if (c.type === "addCraft") {
+        rec.info = addCraft("craft", CRAFT.w, CRAFT.h, c, sel, ci);
+        if (rec.info.pick) { craftPos = { x: rec.info.pick[0], y: rec.info.pick[1], w: CRAFT.w, h: CRAFT.h }; rec.success = true; }
+      } else if (c.type === "addUFO" && site.ufo) {
+        rec.info = addCraft("ufo", site.ufo.w, site.ufo.h, c, sel, ci);
+        if (rec.info.pick) { ufoPos = { x: rec.info.pick[0], y: rec.info.pick[1], w: site.ufo.w, h: site.ufo.h }; rec.success = true; }
+      } else if (c.type === "fillArea") {
+        rec.info = { draws: [], pool: sel.byBlock ? c.blocks.map((v, i) => ({ b: T.blocks[v], weight: sel.fr[i], max: c.maxUses ? c.maxUses[i] : -1 })) : T.blocks.filter(b => b.size === 1 && b.groups.includes(0)).map(b => ({ b, weight: 1, max: -1 })), stop: "" };
+        let b = nextBlock(c, sel);
+        while (b) {
+          const sp = selectPosition(c.rects, b.size, b.size);
+          if (!sp.pick) { rec.info.stop = "no cell is free"; break; }
+          rec.info.draws.push({ b, free: sp.valid.length, pick: sp.pick });
+          put(sp.pick[0], sp.pick[1], b, "fill", ci); rec.success = true;
+          b = nextBlock(c, sel);
+        }
+        if (!b) rec.info.stop = "no block is left";
+      }
+    }
+    labels[c.label || 0] = rec.success;
+    rec.end = ops.length;
+  });
+  const G = { site, T, script, n, ops, cmds, todo, error: todo > 0, ufoPos, craftPos, nodes: [], segs: null, joins: [], aliens: [], lines: [] };
+  if (!G.error) { loadRoutes(G, cells); deployAliens(G, R, P.diff); }
+  return G;
+}
+// The map as it was after the first `t` placements.
+function replay(G, t) {
+  const n = G.n, cells = Array.from({ length: n }, () => Array(n).fill(null));
+  for (let k = 0; k < t; k++) {
+    const o = G.ops[k];
+    if (o.t === "swap") cells[o.y][o.x] = { b: o.b, cx: o.x, cy: o.y, k, via: o.via, ci: o.ci, lz: false };
+    else for (let dx = 0; dx < o.b.size; dx++) for (let dy = 0; dy < o.b.size; dy++) cells[o.y + dy][o.x + dx] = { b: dx || dy ? null : o.b, cx: o.x, cy: o.y, k, via: o.via, ci: o.ci, lz: o.lz };
+  }
+  return cells;
+}
+// Route nodes, after loadNodes, loadRMP and attachNodeLinks. `segs` is the number each cell holds:
+// it is written before the code looks at the cell, so a cell without nodes of its own (the rest of
+// a large block) keeps the number of the next block.
+function loadRoutes(G, cells) {
+  const n = G.n, segs = Array.from({ length: n }, () => Array(n).fill(0)), nodes = G.nodes;
+  const load = (list, x0, y0, seg) => {
+    const base = nodes.length;
+    for (const v of list) nodes.push({ id: nodes.length, x: x0 * 10 + v.x, y: y0 * 10 + v.y, seg, rank: v.rank, prio: v.prio, links: v.links.map(l => (l >= 0 ? l + base : l)), unit: null });
+  };
+  let seg = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    segs[y][x] = seg;
+    const c = cells[y][x];
+    if (c && c.b && !(c.b.groups.includes(1) && c.lz)) load(blockRoutes(G.site.terrain, c.b), x, y, seg++);
+  }
+  G.blockSegs = seg;
+  const hull = (pos, list, number) => { load(list, pos.x, pos.y, number); for (let dx = 0; dx < pos.w; dx++) for (let dy = 0; dy < pos.h; dy++) segs[pos.y + dy][pos.x + dx] = number; };
+  if (G.ufoPos) hull(G.ufoPos, hullRoutes(G.site.dep, G.ufoPos.w, G.ufoPos.h), 2000);
+  if (G.craftPos) hull(G.craftPos, CRAFT_ROUTES, 1000);
+  G.segs = segs;
+  for (const node of nodes) {
+    const sx = (node.x / 10) | 0, sy = (node.y / 10) | 0;
+    const near = [sx === n - 1 ? -1 : segs[sy][sx + 1], sy === n - 1 ? -1 : segs[sy + 1][sx], sx === 0 ? -1 : segs[sy][sx - 1], sy === 0 ? -1 : segs[sy - 1][sx]];
+    for (let j = 0; j < node.links.length; j++) for (let d = 0; d < 4; d++) {
+      if (node.links[j] !== SIDE_CODE[d]) continue;
+      for (const k of nodes) {
+        if (k.seg !== near[d]) continue;
+        for (let l = 0; l < k.links.length; l++) if (k.links[l] === SIDE_BACK[d]) { k.links[l] = node.id; node.links[j] = k.id; G.joins.push([node.id, k.id]); }
+      }
+    }
+  }
+}
+// Aliens, after deployAliens, addAlien and getSpawnNode.
+function deployAliens(G, R, diff) {
+  const free = rank => {
+    let best = -1, list = [];
+    for (const v of G.nodes) if (v.rank === rank && v.prio > 0 && !v.unit) { if (v.prio > best) { best = v.prio; list = []; } if (v.prio === best) list.push(v); }
+    return list.length ? list[R(list.length)] : null;
+  };
+  for (const [rank, low, high, extra, share] of G.site.dep.data) {
+    const delta = R(extra + 1), count = diff < 2 ? low + delta : diff < 4 ? low + ((high - low) >> 1) + delta : high + delta;
+    const line = { rank, count, outside: 0, placed: 0, fallback: 0 };
+    G.lines.push(line);
+    for (let i = 0; i < count; i++) {
+      const outside = R(100) < share && !!G.site.ufo, tried = [];
+      let node = null;
+      for (let k = 0; k < 7 && !node; k++) { const want = outside ? 0 : NODE_ORDER[rank][k]; tried.push(want); node = free(want); }
+      const alien = { rank, outside, node, tried };
+      if (outside) line.outside++;
+      if (node) { node.unit = alien; line.placed++; if (!outside && tried.length > 1) line.fallback++; }
+      G.aliens.push(alien);
+    }
+  }
+}
+const memoStore = new Map();
+function generate(P) {
+  const key = [P.seed, P.site, P.ufo, P.size, P.diff].join("|");
+  if (!memoStore.has(key)) { if (memoStore.size > 80) memoStore.clear(); const t0 = performance.now(), G = genMap(P); G.ms = performance.now() - t0; memoStore.set(key, G); }
+  return memoStore.get(key);
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Site", "The site picks the terrain",
+    "OpenXcom makes a battle map when a craft with soldiers lands at a UFO or at a terror site. The texture of the globe under the site names the terrain; for four green textures that is forest north of the equator and jungle south of it, and a city under a terror attack always gets the city terrain. The kind of UFO names the deployment, which sets the map's size: 40 × 40 tiles for the two smallest scouts, 50 × 50 for the larger UFOs and for terror sites. The terrain names its map script."],
+  ["Blocks", "A terrain is a list of hand-made blocks",
+    "Each terrain lists its map blocks: hand-made pieces of 10 × 10 tiles, and a few large ones of 20 × 20. A block can belong to groups. Group 0 is the default, group 1 marks the blocks that may lie under a craft or a UFO, and in the city groups 2, 3 and 4 are east-west roads, north-south roads and crossings. The generator never changes a block: it only decides which block goes where."],
+  ["Script", "A map script is a short list of commands",
+    "The map is a grid of cells, each the size of a small block, and all of them start empty. The terrain's script is a list of commands that run in order, from the largest pieces to the smallest. A command can have a size, a number of executions, a list of blocks or groups with weights and limits of uses, rectangles it must stay inside, a chance to run, a label, and conditions on the labels of earlier commands."],
+  ["UFO", "addUFO: one place drawn from all free places",
+    "Scripts for UFO battles begin with addUFO. The generator lists every position where the UFO's rectangle lies on free cells and draws one of them, each with the same chance. Every cell under the UFO then gets a block of group 1, a block that holds little but ground. The UFO's own map is loaded later, on top of them."],
+  ["Craft", "addCraft: the same draw on what is left",
+    "The X-COM craft is placed in the same way; a Skyranger takes 1 × 2 cells. The cells under the UFO already hold blocks, so they aren't free any more, and the craft and the UFO can never overlap. The cells under the craft get blocks of group 1 as well."],
+  ["Roads", "addLine: roads, with labels and conditions",
+    "Only the city's script lays roads, with three addLine commands. The first, with label 1, lays a north-south road with a chance of 50%; the second runs only if command 1 failed, and lays an east-west road with a chance of 50%; the third runs only if both failed, and lays both. So half of the city maps get one north-south road, a quarter one east-west road and a quarter a crossing. A road draws a free cell in its rectangle and takes that cell's whole column or row, and it draws again when a block that isn't a road is in the way."],
+  ["Large blocks", "addBlock: a few large blocks while there is room",
+    "Next come the large blocks, while there is still room for them. Each execution of addBlock with size 2 draws one of the terrain's 2 × 2 blocks, and then a position from all the places where four free cells form a square. When there is no such place, that execution adds nothing and the script goes on. The scripts of the farm and the jungle have no such command: those terrains have no large blocks."],
+  ["Fill", "fillArea: small blocks by weight, within limits",
+    "fillArea repeats two draws until it has to stop: a block, then a free cell for it. With a list of blocks, each block has a weight and may have a limit of uses, and a block that reaches its limit leaves the list. Without a list, every 1 × 1 block of group 0 has the same chance. The command stops when no cell is free or when no block is left."],
+  ["Check", "Every cell must hold a block",
+    "When the script ends, the generator counts the cells without a block. If any is left, the game stops with an error: it doesn't try again, and it doesn't fill the gap. The scripts of the game pass on the game's own map sizes, but their limits of uses were set for those sizes. The farm's script may use 18 blocks three times each, 54 cells at most: set the terrain to Farm and the map to 80 × 80 tiles to see it fail."],
+  ["Nodes", "Route nodes, joined across blocks",
+    "Each block brings its route nodes: points with links between them, which the aliens later patrol along. The nodes of the landing blocks under the craft and the UFO are skipped, and the UFO and the craft are loaded last, with nodes of their own. A link that leaves its block is only marked with a side, and now each such link is joined to a node of the block on that side that has a link marked with the opposite side; a link that finds no partner stays open."],
+  ["Aliens", "Aliens placed by node rank",
+    "Each line of the deployment gives a rank and a number of aliens, which grows with the difficulty. A share of each line starts outside the UFO, on outside nodes only. Every other alien tries kinds of node in an order fixed for its rank: a soldier tries soldier nodes first and a navigator navigator nodes, and outside nodes come last. Among the free nodes of a kind, only those with the highest spawn priority count, and one of them is drawn; an alien that finds no node is left out."],
+];
+const S = { SITE: 0, BLOCKS: 1, SCRIPT: 2, UFO: 3, CRAFT: 4, ROADS: 5, LARGE: 6, FILL: 7, CHECK: 8, NODES: 9, ALIENS: 10 };
+const DEFAULTS = { seed: "sector-7", step: 1, site: 1, ufo: 2, size: 0, fill: 64, diff: 2, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+const ORDER = ["addUFO", "addCraft", "addLine", "addBlock", "fillArea"];
+const STEP_TYPE = { [S.UFO]: "addUFO", [S.CRAFT]: "addCraft", [S.ROADS]: "addLine", [S.LARGE]: "addBlock", [S.FILL]: "fillArea" };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#d6d1c4", card: "#fffdf7", accent: "#2b6cb0", hot: "#c2410c", ok: "#2f7d3a", halo: "rgba(255,255,255,.88)", empty: "#ebe7dc", tint: "rgba(43,108,176,.10)", veil: "rgba(247,245,239,.72)" },
+  dark: { bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#3a3f4b", card: "#22252d", accent: "#6fa8f0", hot: "#ff9a4d", ok: "#7fcf8a", halo: "rgba(13,17,23,.82)", empty: "#262a33", tint: "rgba(111,168,240,.14)", veil: "rgba(26,28,34,.72)" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const GROUPC = ["#7d838c", "#2b6cb0", "#c2620f", "#7a3fb8", "#b3261e"];
+const NODEC = ["#ffffff", "#4f9bea", "#f2c14e", "#3fb6a8", "#b07adf", "#f08a3c", "#b9bec6", "#f29ac0", "#b9bec6"];
+const DARK = "#111418", ALIENC = "#b3261e", JOINC = "#1552c8", WRONGC = "#e0218a";
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.lineWidth = 3; ctx.strokeStyle = o.halo; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  const size = o.size || 12, lh = Math.round(size * 1.38);
+  setFont(ctx, size, o.bold);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, size, o.bold); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function disc(ctx, x, y, r, fill, stroke, width) {
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+  ctx.restore();
+}
+const pad2 = v => String(v).padStart(2, "0");
+const cellsWord = (w, h) => w + " × " + h + " cells";
+function setMono(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + MONO; }
+function runs(list) {                     // 3 4 10 11 12 -> "3, 4, 10 to 12"
+  const out = [];
+  for (let i = 0; i < list.length; i++) { let j = i; while (j + 1 < list.length && list[j + 1] === list[j] + 1) j++; out.push(j - i >= 2 ? list[i] + " to " + list[j] : list[i]); if (j - i >= 2) i = j; }
+  return out.join(", ");
+}
+function cmdOptions(c) {
+  const parts = [];
+  if (c.direction) parts.push(c.direction === "vertical" ? "north-south" : c.direction === "horizontal" ? "east-west" : "both roads");
+  if (c.label) parts.push("label " + c.label);
+  if (c.conditionals) parts.push("only if " + c.conditionals.map(k => Math.abs(k)).join(" and ") + " failed");
+  if (c.chance != null) parts.push("chance " + c.chance + "%");
+  if (c.size) parts.push("size " + c.size + " × " + c.size + (c.blocks ? "" : ", group 0"));
+  if (c.executions > 1) parts.push(c.executions + " executions");
+  if (c.blocks) parts.push("blocks " + runs(c.blocks));
+  if (c.freqs) parts.push("weights " + c.freqs.join(" "));
+  if (c.maxUses) parts.push("at most " + c.maxUses[0] + " uses each");
+  if (c.type === "addUFO" || c.type === "addCraft") parts.push("group 1 under it");
+  if (c.type === "fillArea" && !c.blocks) parts.push("1 × 1 blocks of group 0");
+  return parts.join(" · ");
+}
+function paintBlock(ctx, tk, b, px, py, C) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(px, py, C * b.size, C * b.size); ctx.clip();
+  ctx.fillStyle = TERRAINS[tk].ground; ctx.fillRect(px, py, C * b.size, C * b.size);
+  ctx.translate(px, py); ctx.scale(C / 10, C / 10); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  for (const a of blockArt(tk, b)) {
+    if (a[0] === "d") { ctx.fillStyle = a[4]; ctx.beginPath(); ctx.arc(a[1], a[2], a[3], 0, 7); ctx.fill(); }
+    else if (a[0] === "r") { ctx.fillStyle = a[5]; ctx.fillRect(a[1], a[2], a[3], a[4]); }
+    else { ctx.beginPath(); a[1].forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); if (a[0] === "p") { ctx.closePath(); ctx.fillStyle = a[2]; ctx.fill(); } else { ctx.strokeStyle = a[2]; ctx.lineWidth = a[3]; ctx.stroke(); } }
+  }
+  ctx.restore();
+}
+function ellipse(ctx, x, y, rx, ry, fill, stroke, width) {
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+}
+function paintUfo(ctx, px, py, w, h, C) {          // a plain saucer, seen from above
+  ctx.save(); ctx.translate(px, py); ctx.scale(C / 10, C / 10);
+  const cx = w * 5, cy = h * 5, rx = w * 5 - 1.3, ry = h * 5 - 1.3;
+  ellipse(ctx, cx + 0.5, cy + 0.6, rx, ry, "rgba(0,0,0,.3)");
+  ellipse(ctx, cx, cy, rx, ry, "#8e959f", "#4d545e", 0.45);
+  ellipse(ctx, cx, cy, rx * 0.68, ry * 0.68, "#b4bbc5", "#6d747e", 0.25);
+  ellipse(ctx, cx, cy, rx * 0.3, ry * 0.3, "#dde2e8", "#6d747e", 0.25);
+  ctx.fillStyle = "#39404a"; ctx.fillRect(cx - 0.9, cy + ry - 1.5, 1.8, 1.3);
+  ctx.restore();
+}
+function paintCraft(ctx, px, py, C) {              // a plain transport plane, seen from above, 1 x 2 cells
+  ctx.save(); ctx.translate(px, py); ctx.scale(C / 10, C / 10);
+  const shape = (pts, fill) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = "#2c3f57"; ctx.lineWidth = 0.3; ctx.stroke(); };
+  shape([[0.7, 10.2], [5, 6.2], [9.3, 10.2], [9.3, 12], [5, 10.8], [0.7, 12]], "#4f6f93");
+  shape([[3, 17.2], [7, 17.2], [7.6, 18.9], [2.4, 18.9]], "#4f6f93");
+  shape([[3.5, 3.2], [4.2, 1.5], [5.8, 1.5], [6.5, 3.2], [6.5, 18], [3.5, 18]], "#7693b5");
+  ellipse(ctx, 5, 3.4, 0.9, 0.8, "#d5e3f1", "#2c3f57", 0.2);
+  ctx.fillStyle = "#b9c5d3"; ctx.fillRect(4.1, 18, 1.8, 1.4);
+  ctx.restore();
+}
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), G = generate(P), s = P.step, narrow = o.narrow, inside = P.inside;
+  const site = G.site, T = G.T, n = G.n, tk = site.terrain;
+  const CW = narrow ? 408 : 700, MX = narrow ? 18 : 22, MY = narrow ? 34 : 36, MS = narrow ? 384 : 392, C = Math.floor(MS / n), SIDE = C * n, u = C / 10;
+  const PX0 = narrow ? 10 : MX + MS + 14, PW0 = narrow ? CW - 20 : CW - PX0 - 12;
+  const info = { items: [], label: "", note: "" };
+  const endOf = type => { let e = 0; for (const r of G.cmds) if (ORDER.indexOf(r.c.type) <= ORDER.indexOf(type)) e = Math.max(e, r.end); return e; };
+  const recs = type => G.cmds.filter(r => r.c.type === type);
+  const fillRec = recs("fillArea")[0], fillCount = fillRec && fillRec.info ? fillRec.info.draws.length : 0, fillShown = Math.min(P.fill, fillCount);
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    let leftBottom = MY + SIDE, title = "";
+    const X = x => MX + x * C, Y = y => MY + y * C, NX = v => MX + v.x * u + u / 2, NY = v => MY + v.y * u + u / 2;
+    const pill = (text, x, y, bg, fg, size, align) => {     // x is the left edge, the right edge or the centre
+      setFont(ctx, size || 10, true);
+      const w = ctx.measureText(text).width + 8, h = (size || 10) + 5, x0 = align === "left" ? x : align === "right" ? x - w : x - w / 2;
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, 3); ctx.fill();
+      T_(ctx, text, x0 + w / 2, y + 0.5, { size: size || 10, bold: true, color: fg, align: "center" });
+      return w;
+    };
+    const frame = (x, y, w, h, colour, width, dash) => { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []); ctx.strokeRect(x, y, w, h); ctx.restore(); };
+    const seg = (x1, y1, x2, y2, colour, width, dash) => { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore(); };
+    const card = (x, y, w, h, stroke) => { ctx.fillStyle = pal.card; ctx.fillRect(x, y, w, h); frame(x + 0.5, y + 0.5, w - 1, h - 1, stroke || pal.line, stroke ? 2 : 1); };
+
+    // ---- the map: the cells as they were after the first t placements ----
+    const drawMap = (t, activeType, opt) => {
+      const cells = replay(G, t);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!cells[y][x]) { ctx.fillStyle = pal.empty; ctx.fillRect(X(x), Y(y), C, C); frame(X(x) + 3.5, Y(y) + 3.5, C - 7, C - 7, pal.line, 1, [2, 3]); }
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const c = cells[y][x]; if (c && c.b) paintBlock(ctx, tk, c.b, X(x), Y(y), C); }
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const c = cells[y][x]; if (c && c.b) frame(X(x) + 0.5, Y(y) + 0.5, C * c.b.size - 1, C * c.b.size - 1, "rgba(17,20,24,.42)", 1); }
+      frame(MX - 0.5, MY - 0.5, SIDE + 1, SIDE + 1, pal.muted, 1);
+      for (let k = 0; k < n; k++) {
+        T_(ctx, String(k), X(k) + C / 2, MY - 8, { size: 10, color: pal.muted, align: "center" });
+        T_(ctx, String(k), MX - 9, Y(k) + C / 2, { size: 10, color: pal.muted, align: "center" });
+      }
+      if (opt.veil) { ctx.fillStyle = pal.veil; ctx.fillRect(MX, MY, SIDE, SIDE); }
+      if (activeType) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const c = cells[y][x];
+        if (c && c.b && G.cmds[c.ci].c.type === activeType && (opt.from == null || c.k >= opt.from)) { frame(X(x) + 2, Y(y) + 2, C * c.b.size - 4, C * c.b.size - 4, "#ffffff", 4); frame(X(x) + 2, Y(y) + 2, C * c.b.size - 4, C * c.b.size - 4, PALETTES.light.accent, 2); }
+      }
+      const zone = (pos, placed, name, hull) => {
+        if (!pos || !placed) return;
+        if (opt.hulls) { hull(); return; }
+        frame(X(pos.x) + 4, Y(pos.y) + 4, pos.w * C - 8, pos.h * C - 8, "#ffffff", 4); frame(X(pos.x) + 4, Y(pos.y) + 4, pos.w * C - 8, pos.h * C - 8, DARK, 2, [7, 5]);
+        pill(name, X(pos.x) + pos.w * C / 2, Y(pos.y) + pos.h * C / 2, DARK, "#ffffff", narrow || n > 6 ? 10 : 11.5);
+      };
+      const done = type => recs(type).some(r => r.success && r.end <= t);
+      zone(G.ufoPos, done("addUFO"), "UFO", () => paintUfo(ctx, X(G.ufoPos.x), Y(G.ufoPos.y), G.ufoPos.w, G.ufoPos.h, C));
+      zone(G.craftPos, done("addCraft"), "craft", () => paintCraft(ctx, X(G.craftPos.x), Y(G.craftPos.y), C));
+      return cells;
+    };
+    const numbers = cells => {                         // the inside: each block's number in its top-left corner
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const c = cells[y][x]; if (c && c.b) pill(pad2(c.b.i), X(x) + 4, Y(y) + C * c.b.size - 11, pal.halo, pal.ink, 9.5, "left"); }
+    };
+    const candidates = (list, w, h, pick) => {       // every position a draw chose from
+      for (const [x, y] of list) frame(X(x) + 6, Y(y) + 6, w * C - 12, h * C - 12, pal.accent, 1, [3, 3]);
+      for (const [x, y] of list) { disc(ctx, X(x) + 11, Y(y) + 11, 4, pick && pick[0] === x && pick[1] === y ? pal.hot : "#ffffff", DARK, 1.2); }
+    };
+    const drawNodes = (labels, veil) => {
+      const cross = new Set(G.joins.map(j => Math.min(j[0], j[1]) + "-" + Math.max(j[0], j[1])));
+      const cell = v => [(v.x / 10) | 0, (v.y / 10) | 0], rad = clamp(u * 0.5, 2.4, 4.2);
+      const stats = { joined: 0, wrong: 0, open: 0 }, seen = new Set();
+      if (veil) { ctx.fillStyle = pal.veil; ctx.fillRect(MX, MY, SIDE, SIDE); }
+      for (const v of G.nodes) for (const l of v.links) {
+        if (l < -1) {                                   // still marked with a side: no partner was found
+          const d = SIDE_CODE.indexOf(l), len = Math.max(7, u * 1.6);
+          seg(NX(v), NY(v), NX(v) + SIDES[d][0] * len, NY(v) + SIDES[d][1] * len, DARK, 1.6, [2, 3]); stats.open++;
+          continue;
+        }
+        if (l < 0) continue;
+        const w = G.nodes[l], key = Math.min(v.id, l) + "-" + Math.max(v.id, l);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (!cross.has(key)) { seg(NX(v), NY(v), NX(w), NY(w), "rgba(17,20,24,.6)", 1.2); continue; }
+        const a = cell(v), b = cell(w), wrong = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) !== 1 && !(v.seg >= 1000 && v.seg === w.seg);
+        if (wrong) stats.wrong++; else stats.joined++;
+        seg(NX(v), NY(v), NX(w), NY(w), "#ffffff", 4.5); seg(NX(v), NY(v), NX(w), NY(w), wrong && inside ? WRONGC : JOINC, 2.4, wrong && inside ? [5, 3] : []);
+      }
+      for (const v of G.nodes) {
+        disc(ctx, NX(v), NY(v), rad, NODEC[v.rank], DARK, 1.3);
+        if (labels && !v.unit) T_(ctx, v.prio ? String(v.prio) : "–", NX(v) + rad + 5, NY(v) - rad - 1, { size: 9.5, bold: true, color: DARK, halo: "rgba(255,255,255,.9)", align: "center" });
+      }
+      return stats;
+    };
+    const drawAliens = () => {
+      const r = clamp(u * 0.85, 5, 7.5);
+      for (const a of G.aliens) {
+        if (!a.node) continue;
+        const x = NX(a.node), y = NY(a.node);
+        ctx.fillStyle = a.outside ? "#7a1f8a" : ALIENC; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(x, y - r - 1); ctx.lineTo(x + r + 1, y); ctx.lineTo(x, y + r + 1); ctx.lineTo(x - r - 1, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+        T_(ctx, ALIEN_LETTER[a.rank], x, y + 0.5, { size: r > 6 ? 9.5 : 8.5, bold: true, color: "#ffffff", align: "center" });
+      }
+      if (G.craftPos) for (let i = 0; i < 6; i++) disc(ctx, X(G.craftPos.x) + (4.4 + (i % 2) * 1.2) * u, Y(G.craftPos.y) + (6 + ((i / 2) | 0) * 3.4) * u, clamp(u * 0.42, 2, 3.4), "#ffffff", "#1d3d66", 1.2);
+    };
+
+    // ---- the panel: the script with what each command did, then the step's own numbers ----
+    let py = 0;
+    const startPanel = () => { py = narrow ? leftBottom + 14 : MY - 4; };
+    const head = text => { T_(ctx, text.toUpperCase(), PX0, py + 6, { size: 10, bold: true, color: pal.muted }); py += 17; };
+    const say = (text, o_) => { py = para(ctx, text, PX0, py, PW0, { size: 11.5, color: pal.ink, ...(o_ || {}) }) + 5; };
+    const kv = (k, v) => { T_(ctx, k, PX0, py + 8, { size: 11.5, color: pal.muted }); py = para(ctx, v, PX0 + 76, py, PW0 - 76, { size: 11.5, color: pal.ink, bold: true }) + 3; };
+    const scriptBox = (activeType, doneType) => {
+      head("Map script " + T.script);
+      const doneIdx = doneType === "all" ? 9 : doneType ? ORDER.indexOf(doneType) : -1;
+      for (const r of G.cmds) {
+        const active = r.c.type === activeType, y0 = py - 2, opts = cmdOptions(r.c), done = ORDER.indexOf(r.c.type) <= doneIdx;
+        setFont(ctx, 10.5);
+        const lines = opts ? Math.ceil(ctx.measureText(opts).width / (PW0 - 30)) : 0, hh = 18 + Math.min(3, lines) * 14 + 2;
+        if (active) { ctx.fillStyle = pal.tint; ctx.fillRect(PX0 - 5, y0, PW0 + 10, hh); ctx.fillStyle = pal.accent; ctx.fillRect(PX0 - 5, y0, 3, hh); }
+        T_(ctx, String(r.ci + 1), PX0 + 2, py + 8, { size: 10.5, color: pal.muted });
+        setMono(ctx, 11.5, true); ctx.fillStyle = pal.ink; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(r.c.type, PX0 + 16, py + 8);
+        if (done) {
+          const st = r.status === "condition" ? ["skipped: condition", pal.muted] : r.status === "chance" ? ["skipped: rolled " + r.roll, pal.muted] : r.success ? ["✓ done", pal.ok] : ["✗ failed", pal.hot];
+          T_(ctx, st[0], PX0 + PW0, py + 8, { size: 10.5, bold: true, color: st[1], align: "right" });
+        }
+        py += 17;
+        if (opts) py = para(ctx, opts, PX0 + 16, py, PW0 - 22, { size: 10.5, color: pal.muted }) + 4; else py += 2;
+      }
+      py += 6;
+    };
+
+    const tStep = STEP_TYPE[s] ? endOf(STEP_TYPE[s]) : G.ops.length;
+    const sizeText = (n * 10) + " × " + (n * 10) + " tiles, " + n + " × " + n + " cells";
+    const where = site.city ? "a terror site" : "a " + site.ufo.name;
+    info.label = "A battle map of " + n + " by " + n + " cells on " + T.name.toLowerCase() + " terrain, for " + where;
+
+    if (s === S.SITE) {
+      const x0 = narrow ? 10 : 12, w = narrow ? CW - 20 : MS + 12, rh = narrow ? 50 : 56, th = narrow ? 38 : 44;
+      SITE_ROWS.forEach((row, i) => {
+        const y = MY - 6 + i * rh, on = row.t === tk, R_ = TERRAINS[row.t], sample = R_.blocks.find(b => b.size === 1 && !b.groups.includes(1) && b.groups.includes(0) && b.i % 6 !== 3);
+        if (on) card(x0, y, w, rh - 6, pal.accent); else frame(x0 + 0.5, y + 0.5, w - 1, rh - 7, pal.line, 1);
+        paintBlock(ctx, row.t, sample, x0 + 8, y + (rh - 6 - th) / 2, th); frame(x0 + 8.5, y + (rh - 6 - th) / 2 + 0.5, th - 1, th - 1, "rgba(17,20,24,.4)", 1);
+        T_(ctx, "Texture " + row.tex + (row.where ? ", " + row.where : ""), x0 + th + 20, y + (rh - 6) / 2 - 9, { size: narrow ? 10.5 : 11.5, color: pal.muted, max: w - th - 28 });
+        const tw = T_(ctx, R_.name, x0 + th + 20, y + (rh - 6) / 2 + 9, { size: 13, bold: true, color: on ? pal.accent : pal.ink });
+        T_(ctx, "terrain " + row.t + " · script " + R_.script, x0 + th + 30 + tw, y + (rh - 6) / 2 + 9.5, { size: 11, color: pal.muted, max: w - th - 40 - tw });
+      });
+      leftBottom = MY - 6 + SITE_ROWS.length * rh;
+      title = "The globe's texture under the site names the terrain";
+      startPanel(); head("This site");
+      kv("Texture", site.tex < 0 ? "a city (−1)" : site.tex + (TEXTURE_TERRAIN(site.tex) ? "" : site.north ? ", north" : ", south"));
+      kv("Terrain", T.name + " (" + tk + ")");
+      kv("Map script", T.script);
+      kv("UFO", site.ufo ? site.ufo.name + ", " + cellsWord(site.ufo.w, site.ufo.h) : "none: terror ships don't land in cities");
+      kv("Deployment", site.dep.name + (site.modded ? ", but the map is set by hand" : ""));
+      kv("Map", sizeText);
+      kv("Craft", CRAFT.name + ", " + cellsWord(CRAFT.w, CRAFT.h));
+      kv("Blocks", T.blocks.length + ": " + T.blocks.filter(b => b.size === 1).length + " of 1 × 1" + (T.blocks.some(b => b.size === 2) ? ", " + T.blocks.filter(b => b.size === 2).length + " of 2 × 2" : ""));
+      py += 4;
+      if (inside) say(site.drawn ? "This page drew the site from the seed: a number from 0 to 13, where 0 to 12 are the textures and 13 stands for a city, and a half of the globe. In the game the texture is the one of the globe's polygon under the site." : "The terrain is set by hand here. Move Terrain to the far left to let the seed draw one of the 13 textures or a city.", { color: pal.muted });
+    } else if (s === S.BLOCKS) {
+      const x0 = narrow ? 10 : 12, w = narrow ? CW - 20 : MS + 12, t = narrow ? 40 : tk === "URBAN" ? 44 : 54, gap = 8;
+      let x = x0, y = MY - 2, rowH = 0;
+      const place = b => {
+        const sz = t * b.size + (b.size - 1) * 0;
+        if (x + sz > x0 + w + 0.5) { x = x0; y += rowH + 22; rowH = 0; }
+        paintBlock(ctx, tk, b, x, y, t); frame(x + 0.5, y + 0.5, sz - 1, sz - 1, "rgba(17,20,24,.45)", 1);
+        if (inside) {
+          const nodes = blockRoutes(tk, b), k = t / 10, nx = v => x + v.x * k + k / 2, ny = v => y + v.y * k + k / 2;
+          for (const v of nodes) for (const l of v.links) {
+            if (l >= 0) { if (l > nodes.indexOf(v)) seg(nx(v), ny(v), nx(nodes[l]), ny(nodes[l]), "rgba(17,20,24,.7)", 1.2); }
+            else { const d = SIDE_CODE.indexOf(l); seg(nx(v), ny(v), nx(v) + SIDES[d][0] * 9, ny(v) + SIDES[d][1] * 9, JOINC, 2); }
+          }
+          for (const v of nodes) disc(ctx, nx(v), ny(v), 2.8, NODEC[v.rank], DARK, 1.2);
+        }
+        let lx = x + T_(ctx, pad2(b.i), x, y + sz + 9, { size: 11, bold: true, color: pal.ink }) + 4;
+        for (const g of b.groups) lx += pill(String(g), lx, y + sz + 9, GROUPC[g], "#ffffff", 9, "left") + 2;
+        x += sz + gap; rowH = Math.max(rowH, sz);
+      };
+      T.blocks.filter(b => b.size === 1).forEach(place);
+      if (T.blocks.some(b => b.size === 2)) { x = x0; y += rowH + 22; rowH = 0; T.blocks.filter(b => b.size === 2).forEach(place); }
+      leftBottom = y + rowH + 20;
+      title = T.name + ": " + T.blocks.length + " hand-made blocks (drawn here with shapes of this page's own)";
+      startPanel(); head("Groups: the number in the tag");
+      for (let g = 0; g < 5; g++) {
+        const count = T.blocks.filter(b => b.groups.includes(g)).length;
+        if (!count) continue;
+        pill(String(g), PX0, py + 8, GROUPC[g], "#ffffff", 9.5, "left");
+        py = para(ctx, GROUP_NAMES[g] + ": " + plural(count, "block"), PX0 + 22, py, PW0 - 22, { size: 11.5, color: pal.ink }) + 4;
+      }
+      py += 4;
+      say("Small blocks are 10 × 10 tiles, one cell of the map." + (T.blocks.some(b => b.size === 2) ? " Large blocks are 20 × 20 tiles, four cells." : " This terrain has no large blocks."), { color: pal.muted });
+      if (tk === "URBAN") say("Scripts name blocks by their place in this list. Blocks 10 to 14 are the files 14 to 18, because the set has no files 10 to 13.", { color: pal.muted });
+      if (tk === "CULTA") say("Blocks 7 and 11 are landing blocks and are also in the list of the fill; block 0 is used only under a craft or a UFO.", { color: pal.muted });
+      if (inside) say("The dots are a block's route nodes with their links; a blue stub is a link that leaves the block on that side. They are this page's own: the route files are the original game's.", { color: pal.muted });
+    } else if (s === S.SCRIPT) {
+      drawMap(0, null, {});
+      if (inside) {
+        G.cmds.forEach(r => (r.c.rects || []).forEach(([rx, ry, rw, rh]) => {
+          const w = Math.min(rw, n - rx), h = Math.min(rh, n - ry), inset = 5 + r.ci * 4;
+          frame(X(rx) + inset, Y(ry) + inset, w * C - 2 * inset, h * C - 2 * inset, pal.accent, 1.6, [6, 4]);
+          pill("command " + (r.ci + 1), X(rx) + inset + 4, Y(ry) + inset + 9, pal.accent, themeName() === "dark" ? "#0d1117" : "#ffffff", 9.5, "left");
+        }));
+        if (!G.cmds.some(r => r.c.rects)) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) T_(ctx, x + ", " + y, X(x) + C / 2, Y(y) + C / 2, { size: 10.5, color: pal.muted, align: "center" });
+      }
+      title = sizeText + ", all empty";
+      startPanel(); scriptBox(null, null);
+      say(inside ? (G.cmds.some(r => r.c.rects) ? "The dashed rectangles are where each road command may draw its cell: never in column 0 or row 0." : "No command of this script has a rectangle: every draw may use the whole map.")
+        : "The commands run from top to bottom. " + (site.modded ? "This map size is set by hand; the game's own is " + site.dep.n * 10 + " × " + site.dep.n * 10 + " tiles." : "The size comes from the deployment of " + (site.city ? "the terror site." : "the " + site.ufo.name + ".")), { color: pal.muted });
+    } else if (s === S.UFO || s === S.CRAFT) {
+      const type = STEP_TYPE[s], r = recs(type)[0], cells = drawMap(tStep, type, {});
+      if (inside && r && r.info) { candidates(r.info.valid, r.info.w, r.info.h, r.info.pick); numbers(cells); }
+      const thing = s === S.UFO ? (site.ufo ? "The " + site.ufo.name : "") : "The " + CRAFT.name;
+      title = s === S.UFO ? (r ? "The UFO takes one of " + plural(r.info.valid.length, "free place") : "A city map has no UFO") : "The craft takes one of " + plural(r.info.valid.length, "free place");
+      startPanel(); scriptBox(type, type);
+      if (!r) say("The URBAN script has no addUFO command. Terror ships don't land in cities, so a city map has no UFO: the aliens start on the nodes of the city's own blocks.");
+      else {
+        const i_ = r.info;
+        say(thing + " is " + cellsWord(i_.w, i_.h) + ". It fits on free cells in " + plural(i_.valid.length, "place") + ", and the draw took column " + i_.pick[0] + ", row " + i_.pick[1] + ".");
+        say("Under it: " + (i_.under.length > 1 ? "blocks " : "block ") + i_.under.map(pad2).join(", ") + " of group 1, one draw for each cell.", { color: pal.muted });
+        if (s === S.CRAFT && G.ufoPos) say("The UFO's cells hold blocks, so no place of the craft touches them.", { color: pal.muted });
+        if (inside) say("Each dashed rectangle is one place the draw could take; the dot marks its top-left cell, and the orange dot is the one drawn.", { color: pal.muted });
+      }
+    } else if (s === S.ROADS) {
+      const list = recs("addLine"), cells = drawMap(tStep, "addLine", { veil: !list.length });
+      if (inside && list.length) {
+        numbers(cells);
+        list.forEach(r => (r.info || []).forEach(e => e.tries.forEach((tr, i) => { disc(ctx, X(tr.x) + C / 2 + (e.dir === "vertical" ? -9 : 9), Y(tr.y) + C / 2 + (i % 3 - 1) * 13, 7, tr.ok ? pal.ok : pal.hot, "#ffffff", 1.2); T_(ctx, String(i + 1), X(tr.x) + C / 2 + (e.dir === "vertical" ? -9 : 9), Y(tr.y) + C / 2 + (i % 3 - 1) * 13 + 0.5, { size: 9, bold: true, color: themeName() === "dark" ? "#0d1117" : "#ffffff", align: "center" }); })));
+      }
+      startPanel();
+      if (!list.length) {
+        title = "The " + T.script + " script lays no roads";
+        card(MX + 24, MY + SIDE / 2 - 44, SIDE - 48, 88, pal.accent);
+        para(ctx, "Only the script of the city has addLine commands. Set Terrain to City to see the roads, their labels and their conditions.", MX + 38, MY + SIDE / 2 - 30, SIDE - 76, { size: 12.5, color: pal.ink });
+        scriptBox("addLine", "addLine");
+        say("This script goes straight from the craft to " + (recs("addBlock").length ? "the large blocks." : "the fill."), { color: pal.muted });
+      } else {
+        const laid = list.flatMap(r => r.info || []).filter(e => e.placed), kind = laid.length === 2 ? 2 : laid.length && laid[0].dir === "horizontal" ? 1 : laid.length ? 0 : -1;
+        title = kind < 0 ? "No road found room" : kind === 2 ? "Both roads: a crossing" : kind === 1 ? "One east-west road" : "One north-south road";
+        scriptBox("addLine", "addLine");
+        const bw = PW0, parts = [["north-south", 50], ["east-west", 25], ["both", 25]];
+        let bx = PX0;
+        T_(ctx, "Planned shares of city maps", PX0, py + 6, { size: 10.5, color: pal.muted }); py += 15;
+        parts.forEach(([name, share], i) => {
+          const w = bw * share / 100, fg = i === kind ? (themeName() === "dark" ? "#0d1117" : "#ffffff") : pal.muted;
+          ctx.fillStyle = i === kind ? pal.accent : pal.empty; ctx.fillRect(bx, py, w - 2, 32); frame(bx + 0.5, py + 0.5, w - 3, 31, i === kind ? pal.accent : pal.line, 1);
+          T_(ctx, share + "%", bx + (w - 2) / 2, py + 10, { size: 11, bold: true, color: fg, align: "center" });
+          T_(ctx, name, bx + (w - 2) / 2, py + 23, { size: 10, color: fg, align: "center", max: w - 6 });
+          bx += w;
+        });
+        py += 40;
+        const tries = list.flatMap(r => r.info || []).map(e => (e.dir === "vertical" ? "north-south" : "east-west") + ": " + (e.placed ? (e.dir === "vertical" ? "column " : "row ") + e.at + " on try " + e.tries.length : "no room in " + plural(e.tries.length, "try", "tries")));
+        say(tries.join("; ") + ". A command skipped by chance or by its condition counts as failed.", { color: pal.muted });
+        if (inside) say("Numbered dots are the cells each road drew: green for the one it kept, orange where a block that isn't a road was in the way.", { color: pal.muted });
+      }
+    } else if (s === S.LARGE) {
+      const list = recs("addBlock"), cells = drawMap(tStep, "addBlock", {}), r = list[0];
+      if (inside && r && r.info && r.info[0]) candidates(r.info[0].valid, 2, 2, r.info[0].pick);
+      if (inside) numbers(cells);
+      const placed = r && r.info ? r.info.filter(e => e.pick).length : 0;
+      title = !r ? "The " + T.script + " script has no large blocks" : plural(placed, "large block") + " placed in " + plural(r.info.length, "execution");
+      startPanel(); scriptBox("addBlock", "addBlock");
+      if (!r) say("This terrain has no 2 × 2 blocks, and its script has no addBlock command: after the craft comes the fill.");
+      else r.info.forEach((e, i) => say("Execution " + (i + 1) + ": " + (e.b ? "block " + pad2(e.b.i) + ", " + (e.pick ? plural(e.valid.length, "free place") + ", drew column " + e.pick[0] + ", row " + e.pick[1] : "no free place of 2 × 2 cells: nothing added") : "no block to draw") + ".", { color: e.pick ? pal.ink : pal.hot }));
+      if (inside && r) say("The dashed squares are the places the first execution chose from.", { color: pal.muted });
+    } else if (s === S.FILL) {
+      const t = fillRec ? fillRec.start + fillShown : G.ops.length, cells = drawMap(t, "fillArea", {});
+      if (inside) { numbers(cells); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const c = cells[y][x]; if (c && c.b && c.via === "fill") pill("#" + (c.k - fillRec.start + 1), X(x) + C - 4, Y(y) + 10, DARK, "#ffffff", 9.5, "right"); } }
+      title = "fillArea has placed " + fillShown + " of " + plural(fillCount, "block");
+      startPanel(); scriptBox("fillArea", fillShown >= fillCount ? "fillArea" : "addBlock");
+      const pool = fillRec.info.pool, used = new Map();
+      fillRec.info.draws.slice(0, fillShown).forEach(d => used.set(d.b.i, (used.get(d.b.i) || 0) + 1));
+      T_(ctx, "Block, weight and uses so far", PX0, py + 6, { size: 10.5, color: pal.muted }); py += 15;
+      const per = Math.floor((PW0 + 4) / 44), cw = (PW0 + 4) / per - 4;
+      pool.forEach((e, i) => {
+        const x = PX0 + (i % per) * (cw + 4), y = py + ((i / per) | 0) * 34, k = used.get(e.b.i) || 0, full = e.max > 0 && k >= e.max;
+        ctx.fillStyle = k ? pal.tint : pal.card; ctx.fillRect(x, y, cw, 30); frame(x + 0.5, y + 0.5, cw - 1, 29, full ? pal.hot : k ? pal.accent : pal.line, 1);
+        T_(ctx, pad2(e.b.i), x + 4, y + 9, { size: 10.5, bold: true, color: pal.ink });
+        T_(ctx, "w" + e.weight, x + cw - 3, y + 9, { size: 9.5, color: pal.muted, align: "right" });
+        T_(ctx, "×" + k + (e.max > 0 ? " of " + e.max : ""), x + 4, y + 21.5, { size: 10, bold: k > 0, color: full ? pal.hot : k ? pal.accent : pal.muted });
+      });
+      py += Math.ceil(pool.length / per) * 34 + 4;
+      say(fillShown < fillCount ? "Next: draw a block by weight, then one of the " + plural(fillRec.info.draws[fillShown].free, "free cell") + "." : "It stopped because " + fillRec.info.stop + ".", { color: pal.muted });
+      if (inside) say("#1, #2, … is the order in which the cells were filled.", { color: pal.muted });
+    } else if (s === S.CHECK) {
+      const cells = drawMap(G.ops.length, null, {});
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        if (cells[y][x]) { if (inside) T_(ctx, cells[y][x].b ? pad2(cells[y][x].b.i) : "dummy", X(x) + C / 2, Y(y) + C / 2, { size: 10.5, bold: true, color: DARK, halo: "rgba(255,255,255,.9)", align: "center" }); else { disc(ctx, X(x) + C - 11, Y(y) + 11, 7, PALETTES.light.ok, "#ffffff", 1.2); T_(ctx, "✓", X(x) + C - 11, Y(y) + 11.5, { size: 9.5, bold: true, color: "#ffffff", align: "center" }); } }
+        else { ctx.save(); ctx.beginPath(); ctx.rect(X(x), Y(y), C, C); ctx.clip(); for (let k = -C; k < C; k += 8) seg(X(x) + k, Y(y) + C, X(x) + k + C, Y(y), pal.hot, 1.5); ctx.restore(); frame(X(x) + 1.5, Y(y) + 1.5, C - 3, C - 3, pal.hot, 3); }
+      }
+      title = G.error ? plural(G.todo, "cell") + " without a block: the game stops with an error" : "All " + n * n + " cells hold a block";
+      startPanel(); scriptBox(null, "all");
+      head("The check");
+      if (G.error) {
+        say(plural(G.todo, "cell is", "cells are") + " empty when the script ends. The game stops with the error “Map failed to fully generate.”", { color: pal.hot, bold: true });
+        say("fillArea stopped because " + fillRec.info.stop + ": its list allowed " + fillRec.info.draws.length + " blocks, and this map had " + (fillRec.info.draws.length + G.todo) + " free cells. No site of the game has a map this large.", { color: pal.muted });
+      } else {
+        say(n * n + " of " + n * n + " cells hold a block: the map is complete.", { color: pal.ok, bold: true });
+        say(plural(G.ops.filter(o_ => o_.t === "put").length, "block") + " were placed, " + plural(G.ops.filter(o_ => o_.t === "put" && o_.b.size === 2).length, "large one") + " among them. Now the route nodes are loaded, then the maps of the UFO and the craft.", { color: pal.muted });
+      }
+      if (inside) say("The numbers are what each cell holds: a block, or a dummy for the other three cells of a large block.", { color: pal.muted });
+    } else {
+      drawMap(G.ops.length, null, { hulls: !G.error, veil: G.error });
+      startPanel();
+      if (G.error) {
+        title = "No battle: the map failed the check";
+        card(MX + 24, MY + SIDE / 2 - 36, SIDE - 48, 72, pal.hot);
+        para(ctx, "The game stopped at step 9 with “Map failed to fully generate.” No nodes are loaded and no alien is placed.", MX + 38, MY + SIDE / 2 - 22, SIDE - 76, { size: 12.5, color: pal.ink });
+        scriptBox(null, "all");
+      } else if (s === S.NODES) {
+        const st = drawNodes(false, true);
+        if (inside) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) pill(String(G.segs[y][x]), X(x) + C - 4, Y(y) + C - 10, DARK, "#ffffff", 9.5, "right");
+        title = plural(G.nodes.length, "route node") + ", " + plural(st.joined + st.wrong, "link") + " joined across blocks";
+        head("Route nodes");
+        kv("Nodes", G.nodes.length + " from " + plural(G.blockSegs, "block") + (G.ufoPos ? ", the UFO" : "") + " and the craft");
+        kv("Skipped", "the nodes of the " + plural((G.ufoPos ? G.ufoPos.w * G.ufoPos.h : 0) + CRAFT.w * CRAFT.h, "landing block") + " under the " + (G.ufoPos ? "UFO and the craft" : "craft"));
+        kv("Joined", plural(st.joined, "link") + " to the block next door");
+        kv("Open", plural(st.open, "link") + " with no partner");
+        if (st.wrong) kv("Elsewhere", plural(st.wrong, "link") + " joined to a block that isn't next door");
+        py += 4;
+        say("Thin lines are a block's own links. Thick blue lines were joined now: a link marked east met a link marked west in the block to the east, and so on. Dotted stubs found no partner, at the map's edge or beside a block with no link on that side.", { color: pal.muted });
+        if (inside) say("The number in each cell's corner is what the code looks up to find the neighbour. The other cells of a large block hold the next block's number, and a link is joined to every matching node of the neighbour, so some links end on a block that isn't next door: the dashed pink lines. 1000 is the craft, 2000 the UFO.", { color: pal.muted });
+      } else {
+        drawNodes(inside, true); drawAliens();
+        const placed = G.aliens.filter(a => a.node).length;
+        title = placed + " of " + plural(G.aliens.length, "alien") + " placed" + (G.aliens.length - placed ? ", " + (G.aliens.length - placed) + " left out" : "");
+        head("Deployment: " + site.dep.name + ", " + DIFF_NAMES[P.diff]);
+        const cols = [PX0, PX0 + PW0 * 0.42, PX0 + PW0 * 0.62, PX0 + PW0 * 0.82];
+        ["Rank", "Aliens", "Outside", "Placed"].forEach((h, i) => T_(ctx, h, cols[i] + (i ? 30 : 0), py + 7, { size: 10, color: pal.muted, align: i ? "right" : "left" }));
+        py += 16;
+        for (const l of G.lines) {
+          pill(ALIEN_LETTER[l.rank], PX0, py + 7, ALIENC, "#ffffff", 9, "left");
+          T_(ctx, ALIEN_RANKS[l.rank], PX0 + 20, py + 7.5, { size: 11.5, color: pal.ink });
+          [l.count, l.outside, l.placed].forEach((v, i) => T_(ctx, String(v), cols[i + 1] + 30, py + 7.5, { size: 11.5, bold: true, color: i === 2 && v < l.count ? pal.hot : pal.ink, align: "right" }));
+          py += 16;
+        }
+        py += 6;
+        const fb = G.lines.reduce((a, l) => a + l.fallback, 0);
+        say((site.ufo ? "Purple marks start outside, red ones on nodes of their rank's list. " : "A terror site has no UFO, so no alien is sent outside: each tries its rank's list of nodes. ") + (fb ? plural(fb, "alien") + " found the first kind of node taken and went down the list." : "Every alien found a node of its first kind."), { color: pal.muted });
+        if (inside) say("The small numbers are the spawn priorities of the free nodes; “–” is a node where nothing may start. A soldier's list: " + NODE_ORDER[5].map(k => NODE_RANKS[k]).join(", ") + ".", { color: pal.muted });
+      }
+    }
+    if (narrow) para(ctx, title, 10, 2, CW - 20, { size: 11.5, bold: true, color: pal.ink }); else T_(ctx, title, 12, 12, { size: 13, bold: true, color: pal.ink, max: CW - 24 });
+    info.panelBottom = py;
+    return Math.max(leftBottom, py) + 8;
+  };
+  canvas.width = CW; canvas.height = narrow ? 700 : 446;
+  let bottom = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(bottom + 2, 200, 1100)); bottom = run(canvas.getContext("2d")); }
+  return { G, info, ms: performance.now() - t1, bottom, fillCount, fillShown };
+}
+// Gallery: the finished map, small.
+function drawMini(canvas, P) {
+  const G = generate(P), n = G.n, C = Math.floor(160 / n), cells = replay(G, G.ops.length);
+  canvas.width = canvas.height = C * n;
+  const ctx2 = canvas.getContext("2d");
+  ctx2.fillStyle = G.error ? "#c2410c" : "#ebe7dc"; ctx2.fillRect(0, 0, C * n, C * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const c = cells[y][x]; if (c && c.b) paintBlock(ctx2, G.site.terrain, c.b, x * C, y * C, C); }
+  if (G.ufoPos) paintUfo(ctx2, G.ufoPos.x * C, G.ufoPos.y * C, G.ufoPos.w, G.ufoPos.h, C);
+  if (G.craftPos) paintCraft(ctx2, G.craftPos.x * C, G.craftPos.y * C, C);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the battle in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(it) {
+  const li = el("li"), sw = el("span", null, "sw" + (it.kind === "ring" ? " round" : ""));
+  sw.style.background = it.c;
+  if (it.kind === "ring") sw.style.border = "2px solid " + DARK;
+  if (it.kind === "hollow") { sw.style.background = "none"; sw.style.border = "2px " + (it.dash ? "dashed " : "solid ") + it.c; }
+  if (it.kind === "line" || it.kind === "dash" || it.kind === "dot") { sw.style.height = "0"; sw.style.border = "0"; sw.style.borderTop = "3px " + (it.kind === "line" ? "solid " : it.kind === "dash" ? "dashed " : "dotted ") + it.c; sw.style.background = "none"; sw.style.borderRadius = "0"; }
+  li.append(sw, el("span", it.s[0].toUpperCase() + it.s.slice(1)));
+  return li;
+}
+function legendFor(s, G, inside) {
+  const pal = palette(), acc = PALETTES.light.accent, items = [];
+  const map = [{ c: pal.empty, s: "empty cell" }, { c: acc, kind: "hollow", s: "placed at this step" }, { c: pal.ink, kind: "hollow", dash: 1, s: "cells of the UFO or the craft" }];
+  if (s === S.SITE) items.push({ c: pal.accent, kind: "hollow", s: "this site's terrain" });
+  else if (s === S.BLOCKS) { for (let g = 0; g < 5; g++) if (G.T.blocks.some(b => b.groups.includes(g))) items.push({ c: GROUPC[g], s: "group " + g + ": " + GROUP_NAMES[g] }); if (inside) items.push({ c: "#ffffff", kind: "ring", s: "route node" }, { c: JOINC, kind: "line", s: "link that leaves the block" }); }
+  else if (s === S.SCRIPT) { items.push(map[0]); if (inside) items.push({ c: pal.accent, kind: "hollow", dash: 1, s: "rectangle of a command" }); }
+  else if (s <= S.FILL) { items.push(...map); if (inside && (s === S.UFO || s === S.CRAFT || s === S.LARGE)) items.push({ c: pal.accent, kind: "hollow", dash: 1, s: "a place the draw could take" }, { c: pal.hot, kind: "ring", s: "the place drawn" }); if (inside && s === S.ROADS) items.push({ c: pal.ok, kind: "ring", s: "cell a road kept" }, { c: pal.hot, kind: "ring", s: "cell a road gave up" }); }
+  else if (s === S.CHECK) items.push({ c: PALETTES.light.ok, kind: "ring", s: "cell with a block" }, { c: pal.hot, kind: "hollow", s: "cell without one" }, map[2]);
+  else {
+    const ranks = [...new Set(G.nodes.map(v => v.rank))].sort((a, b) => a - b);
+    for (const k of ranks) items.push({ c: NODEC[k], kind: "ring", s: NODE_RANKS[k] + " node" });
+    items.push({ c: pal.muted, kind: "line", s: "link inside a block" }, { c: JOINC, kind: "line", s: "link joined across blocks" }, { c: pal.ink, kind: "dot", s: "link with no partner" });
+    if (inside && s === S.NODES) items.push({ c: WRONGC, kind: "dash", s: "joined to a block that isn't next door" });
+    if (s === S.ALIENS) items.push({ c: ALIENC, s: "alien (the letter is its rank)" }, { c: "#7a1f8a", s: "alien that starts outside" });
+  }
+  return items;
+}
+const INSIDE_NOTES = [
+  "The panel says how this page chose the site.",
+  "Each block is shown with its route nodes, its links, and the links that leave it on a side.",
+  "The rectangles that limit a command's draws are outlined; a script without any may use the whole map.",
+  "Every place the UFO could take is outlined, and each block shows its number.",
+  "Every place the craft could take is outlined, and each block shows its number.",
+  "The numbered dots are the cells each road drew, try by try.",
+  "The places the first execution chose from are outlined.",
+  "Each filled cell shows the order in which it was filled.",
+  "Each cell shows what it holds: a block's number, or a dummy.",
+  "Each cell shows the number that the joining of links looks up.",
+  "Each free node shows its spawn priority.",
+];
+function renderSide(R_) {
+  const box_ = $("side"), s = state.step, G = R_.G;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  for (const it of legendFor(s, G, state.inside)) lg.append(chip(it));
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This battle"));
+  p("Seed “" + state.seed + "”: " + G.T.name.toLowerCase() + " terrain, " + (G.site.city ? "a terror site" : "a " + G.site.ufo.name) + ", " + G.n * 10 + " × " + G.n * 10 + " tiles.");
+  p(G.error ? "The script left " + plural(G.todo, "cell") + " empty, so the game would stop with an error."
+    : plural(G.ops.filter(o => o.t === "put").length, "block") + " on " + G.n * G.n + " cells, " + plural(G.nodes.length, "route node") + ", " + G.aliens.filter(a => a.node).length + " of " + plural(G.aliens.length, "alien") + " placed.");
+  p("The scripts, the block lists and the aliens' numbers are the game's. What a block holds, its route nodes and every shape are this page's own; the footer of the full demo lists what is simplified.");
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(INSIDE_NOTES[s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce maps)
+// ---------------------------------------------------------------------------
+const RANGES = { site: [0, 7], ufo: [0, 7], size: [0, 3], fill: [0, 64], diff: [0, 4] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) state[k] = Math.round(numq(k, RANGES[k][0], RANGES[k][1]));
+  state.inside = q.has("inside") ? q.get("inside") === "1" : DEFAULTS.inside;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in RANGES) q.set(k, state[k]);
+  q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The globe's texture names the terrain, and the UFO's deployment sets the map's size.",
+  "Pieces of 10 × 10 or 20 × 20 tiles, sorted into groups by what they may be used for.",
+  "Commands run in order on a grid of empty cells, from the largest pieces to the smallest.",
+  "One place is drawn from all the places where the UFO fits on free cells.",
+  "The craft is drawn the same way from the places that are left, so the two never overlap.",
+  "A road runs only if the roads before it failed: half north-south, a quarter east-west, a quarter both.",
+  "Each execution draws a 2 × 2 block and a free square for it, or adds nothing.",
+  "A block is drawn by weight, then a free cell, until the cells or the blocks run out.",
+  "An empty cell at the end stops the game with an error instead of a retry.",
+  "Links that leave a block are joined to the links that leave its neighbours.",
+  "Each rank tries kinds of node in a fixed order and takes one with the highest priority.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["site", "ufo"], ["site", "inside"], ["site", "inside"], ["ufo", "inside"], ["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["fill", "inside"], ["size", "site"], ["seed", "inside"], ["diff", "inside"]];
+const keysFor = G => (state.step === S.ROADS && !G.site.city ? ["site", "seed"] : state.step === S.UFO && G.site.city ? ["site", "inside"] : KEYS[state.step]);
+const CREDIT = ["OpenXcom's battle generator", "(commit 4a4bae5, GPL-3.0)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text and the numbers under the picture on the left, the legend and the inside on the right, the settings below
+  const left = mk_("div"), right = mk_("div"), wide = mk_("div", "cwide");
+  left.append(explain, document.querySelector(".meta"));
+  right.append($("side"));
+  wide.append(mk_("h4", "", "Settings"), controls);
+  more.append(left, right, wide);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(G) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  const ids = keysFor(G), placed = state.step + "|" + ids.join();
+  if (LAY.placed === placed) return;          // only move controls when the step changes, never while one is being dragged
+  LAY.placed = placed;
+  const keys = ids.map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {                    // one map per tick, so the page stays responsive
+  const key = [state.seed, state.site, state.ufo, state.size].join("|");
+  if (key === galleryKey) return;
+  galleryKey = key;
+  const box_ = $("gallery");
+  box_.textContent = "";
+  let i = 1;
+  const one = () => {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+    if (++i <= 12) galleryTimer = setTimeout(one, 0);
+  };
+  one();
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 560;
+const OUT = {
+  site: (v, R_) => (v === 0 ? "seed: " : "") + R_.G.T.name,
+  ufo: (v, R_) => (R_.G.site.city ? "none (a city)" : UFOS[v].name),
+  size: (v, R_) => R_.G.n * 10 + " × " + R_.G.n * 10 + (v ? " (a mod)" : ""),
+  fill: (v, R_) => (R_.fillShown >= R_.fillCount ? "all " + R_.fillCount : R_.fillShown + " of " + R_.fillCount),
+  diff: v => DIFF_NAMES[v],
+};
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const R_ = draw(view, state, { narrow: state.narrow }), G = R_.G;
+  renderSide(R_);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", R_.info.label + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("fill").max = Math.max(1, R_.fillCount);
+  for (const k in RANGES) { $(k).value = k === "fill" ? R_.fillShown : state[k]; $(k + "Out").textContent = OUT[k](state[k], R_); }
+  $("ufo").disabled = G.site.city;
+  $("inside").checked = state.inside;
+  $("budget").textContent = G.T.name + " · " + G.n + " × " + G.n + " cells · " + (G.error ? plural(G.todo, "empty cell") : plural(G.ops.filter(o => o.t === "put").length, "block") + " · " + plural(G.nodes.length, "node") + " · " + plural(G.aliens.filter(a => a.node).length, "alien"));
+  $("summary").textContent = "generated in " + (G.ms < 10 ? G.ms.toFixed(1) : Math.round(G.ms)) + " ms · drawn in " + (R_.ms < 10 ? R_.ms.toFixed(1) : Math.round(R_.ms)) + " ms";
+  syncLayout(G);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["ridge", "delta", "harbour", "orchard", "quarry", "meadow", "tundra", "canyon", "suburb", "marsh", "plateau", "grove", "dune", "glacier", "airfield", "crossroads"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
