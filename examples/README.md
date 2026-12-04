@@ -4,7 +4,7 @@ How real games generate their content. Each page describes one game's generator 
 
 ## Examples
 
-Grouped by genre, using the genres that each game's Wikipedia article lists. A game that fits several groups is in the one closest to how it generates its content, and all its genres are named after it. To find the games that use a technique, see the "Used in" table of its page. Roguelikes are split by two of the [Berlin Interpretation](https://www.roguebasin.com/index.php/Berlin_Interpretation)'s high-value traits: traditional roguelikes are turn-based and played on a grid of tiles; the other roguelikes and roguelites go in the second group.
+Grouped by genre, using the genres that each game's Wikipedia article lists, or for a game without one, its store page. A game that fits several groups is in the one closest to how it generates its content, and all its genres are named after it. To find the games that use a technique, see the "Used in" table of its page. Roguelikes are split by two of the [Berlin Interpretation](https://www.roguebasin.com/index.php/Berlin_Interpretation)'s high-value traits: traditional roguelikes are turn-based and played on a grid of tiles; the other roguelikes and roguelites go in the second group.
 
 ### Traditional roguelikes
 
@@ -58,6 +58,10 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Risk of Rain 2](risk-of-rain-2/README.md) (third-person shooter, roguelike): hand-made stages with variants, and directors that earn credits from a difficulty that grows with time and spend them on chests, shrines, monsters, elites and the teleporter's boss.
 - [.kkrieger](kkrieger/README.md) (first-person shooter, demoscene): a game of 96 KB whose textures, meshes, animation and music are built at start-up from the artists' recipes of operators, with the tools released as open source.
 
+### Racing
+
+- [Forza: Drivatars](forza/README.md) (racing): AI drivers that learn how each player drives and race in other players' games, from a patent of 2003 to models trained in the cloud since Forza Motorsport 5, with griefing left out of the training and a layer of designer control between the model and the car.
+
 ### Sandbox and survival
 
 - [Minecraft](minecraft/README.md) (sandbox, survival): infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed from 2009 to today.
@@ -78,6 +82,8 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 - [Townscaper](townscaper/README.md) (city-building game): blocks that the player places on an irregular, endless grid of quads, turned into houses, arches and stairs by Wave Function Collapse, which picks hand-made pieces from the corners that are filled, with no randomness, at every click.
 - [OpenTTD](openttd/README.md) (business simulation): the open-source remake of Transport Tycoon Deluxe, with heightmaps from octaves of value noise and the sea level set from a histogram, rivers, towns that grow along their own roads, and names built from tables of parts.
 - [KeeperRL](keeperrl/README.md) (dungeon building, roguelike): an open-source dungeon-keeper game whose world map comes from noise cut by shares and cellular automata, with sites placed by distance and difficulty, and each site's level built from a queue of composable level makers, its own map scripting language and settlements built on the remains of others.
+- [Creatures](creatures/README.md) (artificial life): norns whose brains and body chemistry are built from a genome, which learn from rewards, punishments and the player's strokes and slaps, and whose children inherit crossed and mutated genomes.
+- [Hammurabi](hammurabi/README.md) (simulation, on its itch.io page): three viziers whose reports, advice and decisions come from one tagged grammar each, with tags that a line must have, tags that would be nice, and tags the game reads back as a decision.
 
 ### Strategy
 
@@ -100,6 +106,10 @@ Grouped by genre, using the genres that each game's Wikipedia article lists. A g
 ### Immersive sims
 
 - [Shadows of Doubt](shadows-of-doubt/README.md) (immersive sim, first-person detective stealth game): a city of blocks and buildings with every interior furnished, citizens with homes, jobs, routines and memories, and murders simulated among them, whose clues are what the simulation leaves.
+
+### Interactive fiction
+
+- [Voyageur](voyageur/README.md) (interactive fiction, role-playing, on its itch.io page): a galaxy for each game, and a paragraph for every planet from Improv, a grammar library that keeps the text consistent with a model of the planet.
 
 ### Tools and other media
 

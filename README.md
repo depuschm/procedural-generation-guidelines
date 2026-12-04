@@ -140,6 +140,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Left 4 Dead](examples/left-4-dead/README.md) | Hand-made maps and an AI Director that paces the Infected and places items during play from the Survivors' intensity |
 |  | [Risk of Rain 2](examples/risk-of-rain-2/README.md) | Directors that buy monsters, elites and chests from credit budgets that grow with time |
 |  | [.kkrieger](examples/kkrieger/README.md) | A game of 96 KB whose textures, meshes and music are recipes of operators, run when it starts |
+| Racing | [Forza: Drivatars](examples/forza/README.md) | AI drivers that learn how each player drives and race in other players' games, with griefing left out of the training |
 | Sandbox and survival | [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |
 |  | [Luanti](examples/luanti/README.md) | Eight open-source map generators sharing one pipeline of chunks, biomes, caves, ores and decorations |
 |  | [Terraria](examples/terraria/README.md) | A finite side-view world built by a long, ordered list of generation passes |
@@ -155,6 +156,8 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Townscaper](examples/townscaper/README.md) | Blocks on an irregular grid of quads, turned into houses by a constraint solver that picks hand-made pieces from the corners the player fills |
 |  | [OpenTTD](examples/openttd/README.md) | Heightmaps from value noise, rivers, and towns that grow along their own roads, from open-source code |
 |  | [KeeperRL](examples/keeperrl/README.md) | A world map and sites built from composable level makers and a map scripting language, from open-source code |
+|  | [Creatures](examples/creatures/README.md) | Creatures whose brains and chemistry grow from genomes that breed and mutate, and who learn from the player's strokes and slaps |
+|  | [Hammurabi](examples/hammurabi/README.md) | Viziers whose reports, advice and decisions come from one tagged grammar each |
 | Strategy | [Into the Breach](examples/into-the-breach/README.md) | Hand-made maps with random details, enemies from limits and formulas, and every attack shown in advance |
 |  | [OpenXcom](examples/openxcom/README.md) | Battle maps joined from hand-made blocks by map scripts, and alien missions from monthly scripts, from open-source code |
 |  | [Wildermyth](examples/wildermyth/README.md) | Story events cast from generated heroes by their traits and relationships, and heroes who change and carry over between campaigns |
@@ -168,6 +171,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | Action-adventure | [Middle-earth: Shadow of Mordor](examples/shadow-of-mordor/README.md) | The Nemesis system: generated orc captains that are promoted when they kill the player, come back with scars and remember the last meeting |
 |  | [Watch Dogs: Legion](examples/watch-dogs-legion/README.md) | A city of generated people, each a possible recruit, with profiles, schedules, relations and memories made on demand |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |
+| Interactive fiction | [Voyageur](examples/voyageur/README.md) | Planet descriptions from a grammar that keeps the text consistent with a model of the planet |
 | Tools and other media | [Obsidian](examples/obsidian/README.md) | A level generator for Doom: rooms grown by a shape grammar, quests cut into the finished rooms, and supplies set by simulated fights, from open-source code |
 
 To add an example, copy [`examples/_template`](examples/_template/README.md).
