@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An island from a seed and a size: how Rust generates its procedural map, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey label output { min-width: 3.2em; }
+  .cmore .cwide { grid-column: 1 / -1; }
+  .cmore .cwide h4 { margin-top: 0; }
+  .cmore .cwide .controls { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 22px; align-items: end; }
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>An island from a seed and a size: how Rust generates its procedural map, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Rust (Facepunch Studios) is a multiplayer survival game. Every server sets a seed and a world size, and the island is generated from them, the same way on the server and on every player's computer.
+    Rust's code is closed, so this page doesn't follow code. It follows what the developers wrote in their devblogs and update posts over many years, and the community wiki, in the order those posts describe:
+    land that leans towards the centre, noise distortion, mountain lines, oceans told apart from lakes, tiers by the quality of the loot, biomes, rivers,
+    monuments placed by trying many layouts, a ring road, roadside monuments, power lines and rails, and at the end the resources that spawn and respawn during play.
+    Everything the posts don't say (the kind of noise, every shape and almost every number) is this page's own, and the footer lists it.
+    Click through the steps, change the seed and the size, and switch on the inside view.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="684" height="480" role="img" aria-label="A generated island"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this island</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label><span class="lx">World size in metres (Rust allows 1000 to 6000; one cell here is 25 m)</span><span class="ls">Size</span> <output id="sizeOut"></output>
+      <input type="range" id="size" min="1000" max="6000" step="250">
+    </label>
+    <label><span class="lx">Noise distortion (0 switches it off, as in step 1)</span><span class="ls">Distortion</span> <output id="warpOut"></output>
+      <input type="range" id="warp" min="0" max="100" step="5">
+    </label>
+    <label><span class="lx">Shortest river that is kept</span><span class="ls">Shortest river</span> <output id="rivlenOut"></output>
+      <input type="range" id="rivlen" min="100" max="1500" step="50">
+    </label>
+    <label><span class="lx">Whole monument layouts tried in step 8</span><span class="ls">Layouts tried</span> <output id="triesOut"></output>
+      <input type="range" id="tries" min="1" max="200" step="1">
+    </label>
+    <label><span class="lx">Stone nodes that players harvest in step 12</span><span class="ls">Stone harvested</span> <output id="minedOut"></output>
+      <input type="range" id="mined" min="0" max="100" step="5">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the centre bias, the distortion, mountain lines, the flood from the edge, sort keys, rejected rivers, failed placements, shortest roads, spawn masks)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Generate, then check against what the game needs.</strong> Most of these steps are a cheap generator followed by a test that comes from play.
+    Water is flooded from the edge because a lake needs fresh water and no lighthouse. A river is thrown away when it is too short. A monument only counts where a player can walk to it from the main island.
+    The whole monument layout is tried many times and the fullest one is kept, so a large site isn't lost to an unlucky first choice.
+    And the size of the map switches whole features on and off, which the settings here let you try: no launch site below 3500, no ring road below 4000, no railway below 4250, no prefab mountains below 5000.
+    The repository's page on <a href="../examples/rust/">Rust</a> has the whole generator with the evidence for each part,
+    and the pages on <a href="../general/noise/#techniques">noise</a>, <a href="../general/taxonomy/#pipelines-of-passes">pipelines of passes</a>
+    and <a href="../specific/terrain/">terrain</a> have the rules.
+  </div>
+
+  <h2 data-full-only>The same size, eight seeds</h2>
+  <p class="lede" data-full-only>Eight finished islands with the settings above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://rust.facepunch.com/news/devblog-184" target="_blank" rel="noopener">Facepunch's Rust devblogs</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="rust-island.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Rust's code is closed: this page follows the developers' posts and the community wiki only, and uses no decompiled or leaked code and no assets of the game.
+      Sources, by step.
+      <strong>1:</strong> the server's seed (0 to 2147483647) and world size (1000 to 6000, default 4500) in <a href="https://wiki.facepunch.com/rust/Creating-a-server">Creating a server</a>, and a map made from size, seed and map type in <a href="https://wiki.facepunch.com/rust/Map_Data">Map Data</a>; land biased towards the centre and a chance of small islands off the coast in <a href="https://rust.facepunch.com/news/devblog-89">Devblog 89</a>.
+      <strong>2 and 3:</strong> every client generates the map the same way, a fast noise back end that costs some quality, noise distortion on the height map, mountain lines roughened with pseudo-erosion and artist-made mountains blended in, all in <a href="https://rust.facepunch.com/news/devblog-59">Devblog 59</a>; prefab mountains only from size 5000 and more plains on larger maps in the <a href="https://rust.facepunch.com/news/february-2020">February 2020 update</a>.
+      <strong>4:</strong> the ocean and lake analysis, cliffs where the terrain falls off steeply, and <strong>7:</strong> rivers only above a certain length, in <a href="https://rust.facepunch.com/news/devblog-54">Devblog 54</a>; rivers forced to flow downhill in <a href="https://rust.facepunch.com/news/devblog-62">Devblog 62</a>.
+      <strong>5 and 6:</strong> tiers, the random side for tier 0, random biomes in tiers 1 and 2, and monuments by tier in <a href="https://rust.facepunch.com/news/devblog-184">Devblog 184</a>; the default shares of tiers and biomes and the jungle in half of tier 0 in the wiki's <a href="https://wiki.facepunch.com/rust/procedural_generation_customization">Procedural generation customization</a>; one biome per point in <a href="https://wiki.facepunch.com/rust/Terrain">Terrain</a>.
+      <strong>8:</strong> priorities and the launch site first in <a href="https://rust.facepunch.com/news/devblog-176">Devblog 176</a>; many simulated placements and the connection points of roads in <a href="https://rust.facepunch.com/news/devblog-188">Devblog 188</a>; the best altitude in every attempt in <a href="https://rust.facepunch.com/news/devblog-54">Devblog 54</a>; a walkable path to the main island in <a href="https://rust.facepunch.com/news/devblog-196">Devblog 196</a>; quarries in tier 2 in <a href="https://rust.facepunch.com/news/devblog-189">Devblog 189</a>; no launch site or excavator below 3500 in the <a href="https://rust.facepunch.com/news/transport-helicopter-update">Transport Helicopter update</a>; the order modulated with the seed in <a href="https://rust.facepunch.com/news/devblog-59">Devblog 59</a>; upper limits on counts in the <a href="https://rust.facepunch.com/news/february-2020">February 2020 update</a>.
+      <strong>9:</strong> the ring road and the small roads that branch off it in the <a href="https://rust.facepunch.com/news/february-2020">February 2020 update</a>; no ring road below 4000 and <strong>10:</strong> roadside monuments placed after all others, in the <a href="https://rust.facepunch.com/news/cctv-update">CCTV update</a>; the shortest network and the force vectors that push secondary roads away in the <a href="https://rust.facepunch.com/news/elevator-update">Elevator update</a>.
+      <strong>11:</strong> power lines with the road algorithm and substations where they meet in <a href="https://rust.facepunch.com/news/devblog-189">Devblog 189</a>; one ring railway from size 4250 in the <a href="https://rust.facepunch.com/news/zipline-update">Zipline update</a>.
+      <strong>12:</strong> ores around rock formations in <a href="https://rust.facepunch.com/news/devblog-105">Devblog 105</a>; junk piles along roads and power lines in <a href="https://rust.facepunch.com/news/devblog-167">Devblog 167</a>; the wiki's <a href="https://wiki.facepunch.com/rust/Topology">Topology</a> layers; respawning towards the wanted distribution in <a href="https://rust.facepunch.com/news/devblog-181">Devblog 181</a>; random samples of the world, filtered, in the <a href="https://rust.facepunch.com/news/naval">Naval update</a>.
+      The repository's page <a href="../examples/rust/">Rust</a> describes the generator with the evidence for each statement. The posts were written over many years, so the page shows no single version of the game.
+    </p>
+    <p>
+      What is this page's own, and what is simplified:
+      <strong>the grid.</strong> One cell is 25 m, so a map of 4500 is 180 × 180 cells; the game's maps are far finer and three-dimensional.
+      <strong>The noise.</strong> The posts don't name the game's noise. Here it is value noise on a lattice, joined in straight lines so that its grid shows, in four layers; the distortion moves each point's input by a second, smooth noise; and every wavelength and strength is this page's.
+      <strong>The centre bias and the islets.</strong> The bias is a rounded-square falloff, and an islet is one of four bumps near the edge with an even chance each.
+      <strong>Mountains.</strong> A mountain line is a jagged line from coast to coast with a fixed width in metres, and a map gets one to four of them by its size, so the share of plains grows with the size only roughly; how the game shares out plains isn't described. Pseudo-erosion is a ridged noise on the line. A prefab mountain is one fixed shape of six bumps, turned and faded in at its rim; it stands for an artist's height map.
+      <strong>Cliffs</strong> are cells above one fixed slope; the game places cliff models.
+      <strong>Tiers.</strong> The side is drawn at random as the post says, but the page doesn't test the start area for coastline or for distance from late-game sites; it only reports the coastline. The band shape (land sorted by distance from that side plus a wobble, cut at 30% and 60% of the land) is this page's.
+      <strong>Biomes.</strong> In tiers 1 and 2 the four biomes are laid out as bands along a random direction in a random order, cut by the wiki's weights taken as shares of that land; the game's layout isn't described. Jungle is the lower half of a noise in tier 0.
+      <strong>Rivers.</strong> Each starts at a random high cell and follows a drainage map made by flooding upwards from the water; the bed is then lowered wherever the ground would rise. The number of candidates and the default shortest length of 500 m are this page's.
+      <strong>Monuments.</strong> The list is this page's: only the launch site, the excavator, quarries, lighthouses and the three roadside monuments are named in the sources used, and “late-game base”, “mid-game yard”, “harbour”, “snow base”, “desert base” and “starter town” are stand-ins. Footprints are circles; the counts, sizes, tiers and biomes are this page's except quarries in tier 2, lighthouses on the ocean, and the two size limits.
+      The launch site is placed once, before the layouts, by scanning every walkable cell in a random order: in tier 2 with the usual test, and only if no cell fits, in any tier, then on ground spanning twice the height, then on any ground, then over a river; the posts say it is guaranteed but not how. A layout then places the other monuments by priority class, in a random order inside a class, with 20 random spots each in the first class and 8 in the others; the fullest layout wins and the first one wins a tie. Anchoring takes the middle of the lowest and highest ground under the footprint and accepts a fixed range; the ground isn't reshaped.
+      <strong>Roads.</strong> The ring joins 24 points, each a fixed 250 m inland on a ray from the middle of the island, with A* paths that pay for slope, cliffs and bridges. A side road leaves its monument straight for 150 m and pays extra near it, which stands for the force vectors; then it takes the cheapest way to the nearest road. Without a ring, the first monument's stub starts the network. Lanes, road meshes and tunnels are left out.
+      <strong>Roadside monuments</strong> are two of each from size 2500 and one below, two cells off a random road cell and 500 m apart.
+      <strong>Power lines</strong> join the monuments of 90 m and more in placing order, starting on the far side from the road; the sources don't say what the lines connect. A substation is put where a new line meets an older one away from a monument.
+      <strong>The railway</strong> is a second ring 550 m inland; trains, stations and the underground network are left out.
+      <strong>Spawns.</strong> The masks, the densities, the three ore types and their target mix of 50, 30 and 20% are this page's. Harvesting removes a share of the stone nodes at once, and the respawn runs once; in the game both go on all the time, on a schedule that depends on the number of players.
+      <strong>Left out:</strong> caves, the underwater and underground worlds, forests and plants, animals, ice, the splat and alpha maps, custom maps, and everything a server owner can change.
+      <strong>Random numbers.</strong> The seed text is hashed to a number in the game's range for display only; a seed here never gives the island that the same seed gives in Rust.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact island.
+      See also the sibling demos, <a href="keeperrl-makers.html">A site from a queue of makers</a>, where a placer also finds room for every piece or starts again,
+      <a href="0ad-maps.html">A map from placers, painters and constraints</a>, and <a href="rainfall-and-rivers.html">Rain and rivers from one wind</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const TAU = Math.PI * 2;
+function makeRng(text) {               // sfc32: a separate stream for each part of the generator
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    dbl: () => next() / 4294967296,
+    int: n => (n <= 1 ? 0 : Math.floor(next() / 4294967296 * n)),
+    shuffle: arr => { for (let i = arr.length - 1; i > 0; i--) { const j = R.int(i + 1), t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; },
+  };
+  return R;
+}
+// The number a server would use: Rust's server.seed is 0 to 2147483647. Digits are taken as they are, other text is hashed.
+const seedNumber = text => (/^\d{1,10}$/.test(text) && +text <= 2147483647 ? +text : hashString("server.seed|" + text) & 0x7fffffff);
+
+// Value noise on a lattice. "Lin" joins the lattice values in straight lines, which is cheap and shows its grid;
+// "Smooth" eases between them. Both are this page's own: the posts don't say which noise the game uses.
+function lattice(ix, iy, s) {
+  let h = Math.imul(ix, 0x27d4eb2d) ^ Math.imul(iy, 0x165667b1) ^ Math.imul(s, 0x9e3779b1);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
+function vnoise(x, y, s, ease) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  let fx = x - ix, fy = y - iy;
+  if (ease) { fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); }
+  const a = lattice(ix, iy, s), b = lattice(ix + 1, iy, s), c = lattice(ix, iy + 1, s), d = lattice(ix + 1, iy + 1, s);
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
+function fbm(x, y, s, octaves, ease) {
+  let amp = 0.5, f = 1, sum = 0, norm = 0;
+  for (let o = 0; o < octaves; o++) { sum += amp * vnoise(x * f, y * f, s + o * 1013, ease); norm += amp; amp *= 0.5; f *= 2; }
+  return sum / norm;
+}
+function makeHeap() {                  // a binary heap of (cell, key), smallest key first
+  const idx = [0], key = [0];
+  let n = 0;
+  return {
+    k: 0,
+    get size() { return n; },
+    push(i, k) { let c = ++n; while (c > 1) { const p = c >> 1; if (key[p] <= k) break; idx[c] = idx[p]; key[c] = key[p]; c = p; } idx[c] = i; key[c] = k; },
+    pop() {
+      const top = idx[1]; this.k = key[1];
+      const li = idx[n], lk = key[n]; n--;
+      let c = 1;
+      for (;;) { let ch = c * 2; if (ch > n) break; if (ch < n && key[ch + 1] < key[ch]) ch++; if (key[ch] >= lk) break; idx[c] = idx[ch]; key[c] = key[ch]; c = ch; }
+      if (n > 0) { idx[c] = li; key[c] = lk; }
+      return top;
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The island. One cell is 25 m, so a world of 4500 is 180 x 180 cells. What each part follows is in the
+// footer; the noise, the shapes and nearly all numbers are this page's own.
+// ---------------------------------------------------------------------------
+const CELL = 25;
+const D8 = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
+const SIZE = { MONUMENTS: 3500, RING: 4000, RAIL: 4250, PREFAB: 5000 };      // the size limits the posts give
+const TIER_SHARES = [0.3, 0.3, 0.4];                                           // the wiki's default tier shares
+const BIOME = { ARID: 0, TEMPERATE: 1, TUNDRA: 2, ARCTIC: 3, JUNGLE: 4 };
+const BIOME_NAMES = ["arid", "temperate", "tundra", "arctic", "jungle"];
+const BIOME_WEIGHTS = [0.4, 0.15, 0.15, 0.3];                                  // the wiki's default biome weights
+const CLIFF = 0.09;                     // slope, in height per cell, above which a cell is a cliff
+const MOUNT_W = 290, PREFAB_R = 420;    // half width of a mountain line and radius of a prefab mountain, in metres
+const PREFAB_SHAPE = [[0, 0, 1, 0.36], [0.36, 0.12, 0.72, 0.24], [-0.3, 0.26, 0.62, 0.22], [0.06, -0.4, 0.66, 0.24], [-0.44, -0.2, 0.46, 0.2], [0.3, -0.3, 0.4, 0.16]];
+const SIDES = ["north", "east", "south", "west"];
+const RING_D = 10, RAIL_D = 22, PUSH = 6;   // cells inland of the ring road and of the railway; cells a side road is pushed straight out
+// The monuments of this page, in priority order. Only the launch site, the excavator, the quarry and the lighthouse are named in the sources used.
+const MON = [
+  { code: "LS", name: "launch site", r: 240, tiers: [2], minSize: SIZE.MONUMENTS, n: 1, pri: 0 },
+  { code: "EX", name: "excavator", r: 190, tiers: [2], minSize: SIZE.MONUMENTS, n: 1, pri: 1 },
+  { code: "BA", name: "late-game base", r: 150, tiers: [2], n: 1, pri: 1 },
+  { code: "YD", name: "mid-game yard", r: 130, tiers: [1], n: 2, pri: 2 },
+  { code: "HB", name: "harbour", r: 100, tiers: [0, 1], coast: true, n: 2, pri: 2 },
+  { code: "SN", name: "snow base", r: 90, tiers: [1, 2], biome: BIOME.ARCTIC, n: 1, pri: 2 },
+  { code: "DS", name: "desert base", r: 90, tiers: [1, 2], biome: BIOME.ARID, n: 1, pri: 2 },
+  { code: "ST", name: "starter town", r: 80, tiers: [0], n: 2, pri: 3 },
+  { code: "LH", name: "lighthouse", r: 40, tiers: [0, 1, 2], coast: true, n: 2, pri: 3 },
+  { code: "QY", name: "quarry", r: 45, tiers: [2], n: 3, pri: 3 },
+];
+const ROADSIDE = [["S", "supermarket"], ["G", "gas station"], ["W", "warehouse"]];
+const ATTEMPTS = [60, 20, 8, 8], MON_GAP = 110 / CELL, MON_RANGE = 0.2;     // spots tried per monument, free cells between two monuments, height range a footprint may span
+const ORE = ["stone", "metal", "sulfur"], ORE_MIX = [0.5, 0.3, 0.2];
+
+function genLand(seed, size, warp) {
+  const N = Math.round(size / CELL), NN = N * N, half = size / 2;
+  const sn = hashString(seed + "|noise") & 0xfffff;
+  const R = makeRng(seed + "|shape");
+  // Up to four islets: a chance of one half each, near the edge of the falloff.
+  const islets = [];
+  for (let k = 0; k < 4; k++) {
+    const on = R.dbl() < 0.5, a = R.dbl() * TAU, rho = 0.9 + R.dbl() * 0.06, sig = 70 + R.dbl() * 70;
+    if (!on) continue;
+    const c = Math.cos(a), s = Math.sin(a), q = rho / Math.cbrt(Math.abs(c) ** 3 + Math.abs(s) ** 3);
+    islets.push({ x: c * q * half, y: s * q * half, sig: Math.min(sig, size / 14) });
+  }
+  // Mountain lines: from coast to coast, bent by midpoint displacement. Four are drawn, a size uses the first few.
+  const nLines = size < 2000 ? 1 : Math.min(4, 2 + Math.floor((size - 2000) / 2000));
+  const lines = [];
+  for (let l = 0; l < 4; l++) {
+    const a = R.dbl() * TAU, b = a + Math.PI + (R.dbl() - 0.5) * 1.6;
+    let pts = [[Math.cos(a) * 0.74, Math.sin(a) * 0.74], [Math.cos(b) * 0.74, Math.sin(b) * 0.74]];
+    for (let level = 0, disp = 0.2; level < 3; level++, disp /= 2) {
+      const next = [pts[0]];
+      for (let k = 1; k < pts.length; k++) {
+        const p = pts[k - 1], q = pts[k], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy) || 1, off = (R.dbl() - 0.5) * 2 * disp;
+        next.push([(p[0] + q[0]) / 2 - dy / len * off, (p[1] + q[1]) / 2 + dx / len * off], q);
+      }
+      pts = next;
+    }
+    if (l < nLines) lines.push(pts.map(p => [p[0] * half, p[1] * half]));
+  }
+  const warpA = warp / 100 * 260;      // the distortion moves the noise's input by up to about this many metres
+  const wfx = (wx, wy) => warpA * 2 * (fbm(wx / 700 + 31.7, wy / 700 + 11.1, sn + 101, 2, true) - 0.5);
+  const wfy = (wx, wy) => warpA * 2 * (fbm(wx / 700 + 77.3, wy / 700 + 53.9, sn + 202, 2, true) - 0.5);
+  const fallAt = (wx, wy) => { const u = Math.abs(wx / half), v = Math.abs(wy / half); return Math.cbrt(u * u * u + v * v * v); };
+  const baseAt = (wx, wy, nx, ny) => {
+    const r = fallAt(wx, wy);
+    let h = 0.15 + 0.07 * (1 - smooth(0, 0.5, r)) - 1.05 * smooth(0.7, 1.06, r)
+      + 1.55 * (fbm(nx / 1500 + 100.3, ny / 1500 + 100.7, sn, 4, false) - 0.5);
+    for (const it of islets) { const dx = wx - it.x, dy = wy - it.y; h += 0.95 * Math.exp(-(dx * dx + dy * dy) / (it.sig * it.sig)); }
+    return h;
+  };
+  const H0 = new Float32Array(NN), Hw = new Float32Array(NN), fall = new Float32Array(NN), Mt = new Float32Array(NN), H = new Float32Array(NN);
+  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
+    const wx = (x + 0.5) * CELL - half, wy = (y + 0.5) * CELL - half;
+    fall[i] = fallAt(wx, wy);
+    H0[i] = baseAt(wx, wy, wx, wy);
+    const nx = wx + wfx(wx, wy), ny = wy + wfy(wx, wy);
+    Hw[i] = baseAt(wx, wy, nx, ny);
+    if (Hw[i] <= 0) continue;
+    let m = 0;
+    for (const pts of lines) for (let k = 1; k < pts.length; k++) {
+      const p = pts[k - 1], q = pts[k], dx = q[0] - p[0], dy = q[1] - p[1];
+      const t = clamp(((wx - p[0]) * dx + (wy - p[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+      const d = Math.hypot(wx - p[0] - dx * t, wy - p[1] - dy * t);
+      if (d < MOUNT_W) m = Math.max(m, 1 - d / MOUNT_W);
+    }
+    if (m <= 0) continue;
+    m = m * m * (3 - 2 * m);
+    const ridge = 1 - Math.abs(2 * fbm(nx / 420 + 9.1, ny / 420 + 3.3, sn + 7, 3, true) - 1);     // the "pseudo-erosion": ridges and gullies
+    const along = 0.5 + 0.5 * smooth(0.25, 0.7, fbm(wx / 800 + 21.5, wy / 800 + 40.2, sn + 13, 2, true));     // a line is higher in some stretches than in others
+    Mt[i] = m * along * (0.26 + 0.5 * ridge) * clamp(Hw[i] * 6, 0, 1);
+  }
+  // Prefab mountains, from size 5000: one fixed shape, turned, dropped on open land and blended in at its rim.
+  const prefabs = [];
+  if (size >= SIZE.PREFAB) {
+    const Rp = makeRng(seed + "|prefab"), want = size >= 6000 ? 2 : 1, rc = PREFAB_R / CELL;
+    for (let tries = 0; tries < 200 && prefabs.length < want; tries++) {
+      const x = Rp.int(N), y = Rp.int(N), i = x + y * N, turn = Rp.dbl() * TAU;
+      if (Hw[i] < 0.12 || Mt[i] > 0 || fall[i] > 0.58) continue;
+      if (prefabs.some(p => Math.hypot(p.x - x, p.y - y) < 2.4 * rc)) continue;
+      prefabs.push({ x, y, rc, turn });
+      const co = Math.cos(turn), si = Math.sin(turn);
+      for (let yy = Math.max(0, Math.floor(y - rc)); yy <= Math.min(N - 1, Math.ceil(y + rc)); yy++)
+        for (let xx = Math.max(0, Math.floor(x - rc)); xx <= Math.min(N - 1, Math.ceil(x + rc)); xx++) {
+          const dx = (xx - x) / rc, dy = (yy - y) / rc, d = Math.hypot(dx, dy);
+          if (d >= 1) continue;
+          const lx = dx * co + dy * si, ly = -dx * si + dy * co;
+          let v = 0;
+          for (const [bx, by, amp, sig] of PREFAB_SHAPE) v = Math.max(v, amp * Math.exp(-((lx - bx) ** 2 + (ly - by) ** 2) / (sig * sig)));
+          const j = xx + yy * N;
+          Mt[j] = Math.max(Mt[j], 0.85 * v * (1 - smooth(0.7, 1, d)) * clamp(Hw[j] * 6, 0, 1));
+        }
+    }
+  }
+  for (let i = 0; i < NN; i++) H[i] = Hw[i] + Mt[i];
+
+  // Ocean or lake: flood the water from the edge of the map. Water the flood doesn't reach is a lake.
+  const W = new Uint8Array(NN), wave = new Int32Array(NN), queue = new Int32Array(NN);
+  let qh = 0, qt = 0;
+  for (let i = 0; i < NN; i++) {
+    const x = i % N, y = (i / N) | 0;
+    if (H[i] < 0 && (x === 0 || y === 0 || x === N - 1 || y === N - 1)) { W[i] = 1; queue[qt++] = i; }
+  }
+  while (qh < qt) {
+    const i = queue[qh++], x = i % N, y = (i / N) | 0;
+    for (let k = 0; k < 4; k++) {
+      const xx = x + D8[k][0], yy = y + D8[k][1];
+      if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+      const j = xx + yy * N;
+      if (H[j] < 0 && !W[j]) { W[j] = 1; wave[j] = wave[i] + 1; queue[qt++] = j; }
+    }
+  }
+  let lakeCells = 0, oceanCells = qt;
+  for (let i = 0; i < NN; i++) if (H[i] < 0 && !W[i]) { W[i] = 2; lakeCells++; }
+  // Connected pieces of land and of lake; the largest piece of land is the main island.
+  const comp = new Int32Array(NN).fill(-1), sizes = [];
+  const floodFrom = (start, kind) => {
+    const id = sizes.length; let count = 0; qh = qt = 0; queue[qt++] = start; comp[start] = id;
+    while (qh < qt) {
+      const i = queue[qh++], x = i % N, y = (i / N) | 0; count++;
+      for (let k = 0; k < 4; k++) {
+        const xx = x + D8[k][0], yy = y + D8[k][1];
+        if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+        const j = xx + yy * N;
+        if (comp[j] < 0 && W[j] === kind) { comp[j] = id; queue[qt++] = j; }
+      }
+    }
+    sizes.push([kind, count]);
+  };
+  for (let i = 0; i < NN; i++) if (comp[i] < 0 && W[i] !== 1) floodFrom(i, W[i]);
+  let mainId = -1, lakes = 0, islands = 0, landCells = 0;
+  sizes.forEach(([kind, count], id) => { if (kind === 2) lakes++; else { islands++; landCells += count; if (mainId < 0 || count > sizes[mainId][1]) mainId = id; } });
+  const main = new Uint8Array(NN);
+  for (let i = 0; i < NN; i++) main[i] = comp[i] === mainId && mainId >= 0 ? 1 : 0;
+  // Slope and cliffs.
+  const slope = new Float32Array(NN), cliff = new Uint8Array(NN);
+  let cliffCells = 0, plains = 0;
+  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
+    const a = H[x > 0 ? i - 1 : i], b = H[x < N - 1 ? i + 1 : i], c = H[y > 0 ? i - N : i], d = H[y < N - 1 ? i + N : i];
+    slope[i] = Math.hypot(b - a, d - c) / 2;
+    if (!W[i]) { if (slope[i] > CLIFF) { cliff[i] = 1; cliffCells++; } if (Mt[i] < 0.02) plains++; }
+  }
+  // Distance from the ocean over land, in cells (1 on the shore), for the coast monuments and the two rings.
+  const coastDist = new Int16Array(NN);
+  qh = qt = 0;
+  for (let i = 0; i < NN; i++) {
+    if (W[i]) continue;
+    const x = i % N, y = (i / N) | 0;
+    let shore = x === 0 || y === 0 || x === N - 1 || y === N - 1;
+    for (let k = 0; k < 4 && !shore; k++) { const xx = x + D8[k][0], yy = y + D8[k][1]; if (W[xx + yy * N] === 1) shore = true; }
+    if (shore) { coastDist[i] = 1; queue[qt++] = i; }
+  }
+  while (qh < qt) {
+    const i = queue[qh++], x = i % N, y = (i / N) | 0;
+    for (let k = 0; k < 4; k++) {
+      const xx = x + D8[k][0], yy = y + D8[k][1];
+      if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+      const j = xx + yy * N;
+      if (!W[j] && !coastDist[j]) { coastDist[j] = coastDist[i] + 1; queue[qt++] = j; }
+    }
+  }
+  // Where a player can walk on the main island: its largest piece of land that no cliff cuts off.
+  const reach = new Uint8Array(NN), piece = new Int32Array(NN).fill(-1);
+  let bestPiece = -1, bestCount = 0, pieces = 0;
+  for (let s0 = 0; s0 < NN; s0++) {
+    if (!main[s0] || cliff[s0] || piece[s0] >= 0) continue;
+    const id = pieces++; let count = 0;
+    qh = qt = 0; queue[qt++] = s0; piece[s0] = id;
+    while (qh < qt) {
+      const i = queue[qh++], x = i % N, y = (i / N) | 0; count++;
+      for (let k = 0; k < 4; k++) {
+        const xx = x + D8[k][0], yy = y + D8[k][1];
+        if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+        const j = xx + yy * N;
+        if (main[j] && !cliff[j] && piece[j] < 0) { piece[j] = id; queue[qt++] = j; }
+      }
+    }
+    if (count > bestCount) { bestCount = count; bestPiece = id; }
+  }
+  for (let i = 0; i < NN; i++) reach[i] = piece[i] === bestPiece && bestPiece >= 0 ? 1 : 0;
+  const landList = [], coastList = [];
+  for (let i = 0; i < NN; i++) if (reach[i]) { landList.push(i); if (coastDist[i] <= 3) coastList.push(i); }
+
+  // Tiers: a random side is tier 0. The land is sorted by its distance from that side, with a wobble, and cut by the shares.
+  const Rt = makeRng(seed + "|tiers"), side = Rt.int(4);
+  const tierKey = new Float32Array(NN), tier = new Uint8Array(NN).fill(255), order = [];
+  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
+    if (W[i]) continue;
+    const wx = (x + 0.5) * CELL - half, wy = (y + 0.5) * CELL - half;
+    const along = side === 0 ? (y + 0.5) / N : side === 1 ? 1 - (x + 0.5) / N : side === 2 ? 1 - (y + 0.5) / N : (x + 0.5) / N;
+    tierKey[i] = along + 0.2 * (fbm(wx / 1600 + 7.7, wy / 1600 + 3.1, sn + 31, 2, true) - 0.5);
+    order.push(i);
+  }
+  order.sort((a, b) => tierKey[a] - tierKey[b] || a - b);
+  const cut1 = Math.round(order.length * TIER_SHARES[0]), cut2 = Math.round(order.length * (TIER_SHARES[0] + TIER_SHARES[1]));
+  order.forEach((i, k) => { tier[i] = k < cut1 ? 0 : k < cut2 ? 1 : 2; });
+  const tierCuts = [order.length ? tierKey[order[Math.min(order.length - 1, cut1)]] : 0, order.length ? tierKey[order[Math.min(order.length - 1, cut2)]] : 0];
+  let coast0 = 0;
+  for (let i = 0; i < NN; i++) if (tier[i] === 0 && coastDist[i] === 1) coast0++;
+  // Biomes: tier 0 is temperate, and jungle takes half of it. In tiers 1 and 2 the four biomes come in a random order
+  // along a random direction, cut by the weights.
+  const Rb = makeRng(seed + "|biomes"), axis = Rb.dbl() * TAU, biomeOrder = Rb.shuffle([0, 1, 2, 3]);
+  const biome = new Uint8Array(NN).fill(255), biomeKey = new Float32Array(NN), t0 = [], rest = [];
+  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
+    if (W[i]) continue;
+    const wx = (x + 0.5) * CELL - half, wy = (y + 0.5) * CELL - half;
+    if (tier[i] === 0) { biomeKey[i] = fbm(wx / 520 + 1.9, wy / 520 + 8.2, sn + 57, 3, true); t0.push(i); }
+    else { biomeKey[i] = (wx * Math.cos(axis) + wy * Math.sin(axis)) / size + 0.16 * (fbm(wx / 1300 + 4.4, wy / 1300 + 6.6, sn + 71, 2, true) - 0.5); rest.push(i); }
+  }
+  t0.sort((a, b) => biomeKey[a] - biomeKey[b] || a - b);
+  t0.forEach((i, k) => { biome[i] = k < t0.length / 2 ? BIOME.JUNGLE : BIOME.TEMPERATE; });
+  rest.sort((a, b) => biomeKey[a] - biomeKey[b] || a - b);
+  const biomeCount = [0, 0, 0, 0, 0];
+  let acc = 0, slot = 0, edge = BIOME_WEIGHTS[biomeOrder[0]];
+  rest.forEach((i, k) => {
+    while (slot < 3 && (k + 0.5) / rest.length > edge) { slot++; edge += BIOME_WEIGHTS[biomeOrder[slot]]; }
+    biome[i] = biomeOrder[slot]; acc++;
+  });
+  for (let i = 0; i < NN; i++) if (biome[i] < 5) biomeCount[biome[i]]++;
+  return { seed, size, warp, N, NN, half, sn, islets, lines, prefabs, warpA, wfx, wfy, H0, Hw, H, Mt, fall, W, wave, main, slope, cliff, coastDist, reach, landList, coastList,
+    lakes, lakeCells, oceanCells, islands, landCells, cliffCells, plains, side, tier, tierKey, tierCuts, coast0, axis, biomeOrder, biome, biomeKey, biomeCount, restCells: rest.length, tier0Cells: t0.length };
+}
+
+// Rivers: a drainage map made by flooding upwards from the water, so that every cell knows a neighbour to drain to.
+function genRivers(L, rivlen) {
+  const { N, NN, H, W, main, seed, size } = L;
+  const parent = new Int32Array(NN).fill(-1), seen = new Uint8Array(NN), heap = makeHeap();
+  for (let i = 0; i < NN; i++) if (W[i]) { seen[i] = 1; heap.push(i, H[i]); }
+  while (heap.size) {
+    const i = heap.pop(), level = heap.k, x = i % N, y = (i / N) | 0;
+    for (let k = 0; k < 8; k++) {
+      const xx = x + D8[k][0], yy = y + D8[k][1];
+      if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+      const j = xx + yy * N;
+      if (seen[j]) continue;
+      seen[j] = 1; parent[j] = i; heap.push(j, Math.max(H[j], level + 1e-5));
+    }
+  }
+  const heights = [];
+  for (let i = 0; i < NN; i++) if (main[i]) heights.push(H[i]);
+  heights.sort((a, b) => a - b);
+  const high = heights.length ? heights[Math.floor(heights.length * 0.7)] : 0;
+  const R = makeRng(seed + "|rivers"), want = Math.max(2, Math.round(size / 400)), riv = new Uint8Array(NN), rivers = [], sources = [];
+  for (let tries = 0; tries < want * 40 && sources.length < want && heights.length; tries++) {
+    const i = L.landList.length ? L.landList[R.int(L.landList.length)] : -1;
+    if (i < 0 || H[i] < high) continue;
+    const x = i % N, y = (i / N) | 0;
+    if (sources.some(s => Math.hypot(s % N - x, ((s / N) | 0) - y) < 12)) continue;
+    sources.push(i);
+  }
+  let kept = 0, carved = 0, longest = 0;
+  for (const src of sources) {
+    const cells = [];
+    let i = src, len = 0, bed = H[src], lowered = 0;
+    while (i >= 0 && !W[i] && !riv[i]) {
+      cells.push(i);
+      if (H[i] > bed) lowered++; else bed = H[i];
+      const j = parent[i];
+      if (j >= 0) len += (j % N !== i % N && ((j / N) | 0) !== ((i / N) | 0) ? Math.SQRT2 : 1) * CELL;
+      i = j;
+    }
+    if (i >= 0) cells.push(i);
+    const ok = len >= rivlen;
+    if (ok) { kept++; carved += lowered; longest = Math.max(longest, len); for (let k = 0; k < cells.length - 1; k++) riv[cells[k]] = 1; if (i < 0) riv[cells[cells.length - 1]] = 1; }
+    rivers.push({ cells, len, ok, lowered, src });
+  }
+  return { riv, rivers, kept, carved, longest, want: sources.length };
+}
+
+// A* (with a goal cell) or Dijkstra (with a goal test) over the land. cost[j] is the price of stepping onto cell j.
+function findPath(B, start, goal, isGoal, extra) {
+  const { N, NN, cost } = B;
+  const dist = B.dist || (B.dist = new Float32Array(NN)), prev = B.prev || (B.prev = new Int32Array(NN)), done = B.done || (B.done = new Uint8Array(NN));
+  dist.fill(Infinity); done.fill(0);
+  const gx = goal >= 0 ? goal % N : 0, gy = goal >= 0 ? (goal / N) | 0 : 0;
+  const hh = goal >= 0 ? i => Math.hypot(i % N - gx, ((i / N) | 0) - gy) : () => 0;
+  const heap = makeHeap();
+  dist[start] = 0; prev[start] = -1; heap.push(start, hh(start));
+  while (heap.size) {
+    const i = heap.pop();
+    if (done[i]) continue;
+    done[i] = 1;
+    if (goal >= 0 ? i === goal : isGoal(i)) { const path = []; for (let c = i; c >= 0; c = prev[c]) path.push(c); return path.reverse(); }
+    const x = i % N, y = (i / N) | 0, di = dist[i];
+    for (let k = 0; k < 8; k++) {
+      const xx = x + D8[k][0], yy = y + D8[k][1];
+      if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+      const j = xx + yy * N;
+      if (done[j] || cost[j] === Infinity) continue;
+      const e = extra ? extra(j) : 0;
+      if (e === Infinity) continue;
+      const nd = di + (k < 4 ? 1 : Math.SQRT2) * (cost[j] + e);
+      if (nd < dist[j]) { dist[j] = nd; prev[j] = i; heap.push(j, nd + hh(j)); }
+    }
+  }
+  return null;
+}
+const pathLen = (cells, N) => { let len = 0; for (let k = 1; k < cells.length; k++) len += (cells[k] % N !== cells[k - 1] % N && ((cells[k] / N) | 0) !== ((cells[k - 1] / N) | 0) ? Math.SQRT2 : 1) * CELL; return len; };
+const offsetsCache = new Map();
+function offsets(rc) {
+  const key = Math.round(rc * 100);
+  let list = offsetsCache.get(key);
+  if (!list) { list = []; const m = Math.ceil(rc); for (let dy = -m; dy <= m; dy++) for (let dx = -m; dx <= m; dx++) if (dx * dx + dy * dy <= rc * rc) list.push(dx, dy); offsetsCache.set(key, list); }
+  return list;
+}
+
+// One spot for one monument: the tier and biome it needs, room, ground that a player can walk to, a footprint that
+// fits at the best altitude, and a point for the road.
+function fits(L, V, m, c, placed, R, relax) {
+  const { N, H, W } = L, x = c % N, y = (c / N) | 0, rc = m.r / CELL;
+  const range = relax ? relax.range : MON_RANGE;
+  if (!L.reach[c] || (!(relax && relax.anyTier) && !m.tiers.includes(L.tier[c]))) return null;
+  if (m.biome != null && L.biome[c] !== m.biome) return null;
+  if (m.coast && L.coastDist[c] > rc + 1) return null;
+  for (const p of placed) if (Math.hypot(p.x - x, p.y - y) < rc + p.rc + MON_GAP) return null;
+  const off = offsets(rc);
+  let lo = Infinity, hi = -Infinity, land = 0, water = 0;
+  for (let k = 0; k < off.length; k += 2) {
+    const xx = x + off[k], yy = y + off[k + 1];
+    if (xx < 0 || yy < 0 || xx >= N || yy >= N) { if (!m.coast) return null; water++; continue; }
+    const j = xx + yy * N;
+    if (W[j] === 2 || (V.riv[j] && !(relax && relax.rivers))) return null;
+    if (W[j] === 1) { if (!m.coast) return null; water++; continue; }
+    if (!L.main[j]) return null;
+    const h = H[j];
+    if (h < lo) lo = h;
+    if (h > hi) hi = h;
+    if (hi - lo > range) return null;
+    land++;
+  }
+  if (m.coast && (!water || land < water)) return null;
+  const k0 = R.int(8);
+  for (let q = 0; q < 8; q++) {
+    const ang = (k0 + q) * Math.PI / 4, px = Math.round(x + Math.cos(ang) * (rc + 1.5)), py = Math.round(y + Math.sin(ang) * (rc + 1.5));
+    if (px < 0 || py < 0 || px >= N || py >= N) continue;
+    const j = px + py * N;
+    if (!L.reach[j] || V.riv[j]) continue;
+    if (placed.some(p => Math.hypot(p.x - px, p.y - py) < p.rc + 1)) continue;
+    return { m, x, y, rc, ang, conn: j, lo, hi, alt: (lo + hi) / 2, naive: Math.max(hi - H[c], H[c] - lo) > MON_RANGE / 2 };
+  }
+  return null;
+}
+function placeMonuments(L, V, tries) {
+  const list = [];
+  MON.forEach((m, k) => { if (L.size >= (m.minSize || 0)) for (let j = 0; j < m.n; j++) list.push(k); });
+  // The launch site has the highest priority and is guaranteed: it is placed once, before any layout is tried.
+  // Every walkable cell is scanned in a random order, in tier 2 with the usual test first; only if no cell fits
+  // is the tier dropped, then the height range widened, then rivers ignored.
+  let launch = null, launchHow = "";
+  if (list.length && MON[list[0]].pri === 0) {
+    const m = MON[list.shift()], cells = makeRng(L.seed + "|launch").shuffle(L.landList.slice()), Rl = makeRng(L.seed + "|launch|road");
+    const ladder = [[null, "in tier 2"], [{ range: MON_RANGE, anyTier: true }, "outside tier 2"], [{ range: MON_RANGE * 2, anyTier: true }, "on rougher ground"],
+      [{ range: Infinity, anyTier: true }, "on any ground"], [{ range: Infinity, anyTier: true, rivers: true }, "on any ground, over a river"]];
+    for (const [relax, how] of ladder) {
+      for (const c of cells) { launch = fits(L, V, m, c, [], Rl, relax); if (launch) break; }
+      if (launch) { launchHow = how; break; }
+    }
+  }
+  let best = null;
+  const counts = [];
+  for (let t = 0; t < tries; t++) {
+    const R = makeRng(L.seed + "|monuments|" + t);
+    // The order follows the priority class; inside a class it is random, from the seed and the number of the try.
+    const order = list.map((k, n) => ({ k, key: MON[k].pri + R.dbl() * 0.99, n })).sort((a, b) => a.key - b.key || a.n - b.n);
+    const placed = launch ? [launch] : [], tried = [];
+    for (const { k } of order) {
+      const m = MON[k], pool = m.coast ? L.coastList : L.landList;
+      for (let a = 0; a < ATTEMPTS[m.pri] && pool.length; a++) {
+        const c = pool[R.int(pool.length)], res = fits(L, V, m, c, placed, R);
+        tried.push(c, res ? 1 : 0);
+        if (res) { placed.push(res); break; }
+      }
+    }
+    counts.push(placed.length);
+    if (!best || placed.length > best.placed.length) best = { t, placed, tried };
+  }
+  return { list, counts, best: best || { t: 0, placed: [], tried: [] }, total: list.length + (launch ? 1 : 0), launch, launchHow };
+}
+
+// A ring a fixed number of cells inland: points on rays from the middle of the island, joined by A* paths.
+function ringPath(L, B, depth, startAngle, extra) {
+  const { N, NN } = L;
+  let cx = 0, cy = 0, n = 0;
+  for (let i = 0; i < NN; i++) if (L.main[i]) { cx += i % N; cy += (i / N) | 0; n++; }
+  if (!n) return null;
+  cx /= n; cy /= n;
+  const K = 24, ok = j => L.reach[j] && L.coastDist[j] >= depth && !B.blocked[j] && !B.riv[j];
+  const far = (a, limit) => {
+    let last = -1, at = 0;
+    for (let t = 0; t <= limit; t += 0.5) {
+      const x = Math.round(cx + Math.cos(a) * t), y = Math.round(cy + Math.sin(a) * t);
+      if (x < 0 || y < 0 || x >= N || y >= N) break;
+      if (ok(x + y * N)) { last = x + y * N; at = t; }
+    }
+    return [last, at];
+  };
+  const rad = [], cells = [];
+  for (let k = 0; k < K; k++) { const [c, t] = far(startAngle + k * TAU / K, N); rad.push(c < 0 ? 0 : t); }
+  for (let k = 0; k < K; k++) {          // a point far out on a headland would pull the ring into a spur: keep it near its neighbours
+    const lim = 1.3 * Math.min(rad[(k + K - 1) % K] || Infinity, rad[(k + 1) % K] || Infinity) + 2;
+    const [c] = far(startAngle + k * TAU / K, Math.min(rad[k], lim));
+    if (c >= 0 && cells[cells.length - 1] !== c) cells.push(c);
+  }
+  if (cells.length < 6) return null;
+  const loop = [];
+  let from = cells[0];
+  for (let k = 1; k <= cells.length; k++) {
+    const to = cells[k % cells.length];
+    const path = findPath(B, from, to, null, j => (B.blocked[j] ? Infinity : 0.3 * Math.min(12, Math.abs(L.coastDist[j] - depth)) + (extra ? extra(j) : 0)));
+    if (!path) continue;
+    for (const c of path) if (loop[loop.length - 1] !== c) loop.push(c);
+    from = to;
+  }
+  return loop.length > 12 ? { cells: loop, anchors: cells, cx, cy } : null;
+}
+
+// Everything that is built on the land: monuments, roads, roadside monuments, power lines, the railway and the first spawns.
+function genBuilt(L, V, tries) {
+  const { N, NN, W } = L, size = L.size, seed = L.seed;
+  const Mn = placeMonuments(L, V, tries), placed = Mn.best.placed;
+  const cost = new Float32Array(NN), blocked = new Uint8Array(NN);
+  for (let i = 0; i < NN; i++) cost[i] = W[i] || !L.main[i] ? Infinity : 1 + 30 * L.slope[i] + (L.cliff[i] ? 4 : 0) + (V.riv[i] ? 5 : 0);
+  placed.forEach((p, n) => { const off = offsets(p.rc); for (let k = 0; k < off.length; k += 2) { const xx = p.x + off[k], yy = p.y + off[k + 1]; if (xx >= 0 && yy >= 0 && xx < N && yy < N) blocked[xx + yy * N] = n + 1; } });
+  const B = { N, NN, cost, blocked, riv: V.riv };
+  const road = new Uint8Array(NN), roads = [];
+  const Rr = makeRng(seed + "|roads");
+  // The ring road, on maps of 4000 and more.
+  const ring = size >= SIZE.RING ? ringPath(L, B, RING_D, Rr.dbl() * TAU, null) : null;
+  if (ring) { for (const c of ring.cells) road[c] = 1; roads.push({ kind: "ring", cells: ring.cells, len: pathLen(ring.cells, N) + CELL }); }
+  // Side roads: from each monument's connection point, pushed straight away from the monument first, then the cheapest way to the nearest road.
+  let network = !!ring, shortTotal = 0, sideTotal = 0;
+  const pending = [];
+  for (const p of placed) {
+    const dx = Math.cos(p.ang), dy = Math.sin(p.ang), x0 = p.conn % N, y0 = (p.conn / N) | 0, stub = [p.conn];
+    let hit = road[p.conn] > 0;
+    for (let s = 1; s <= PUSH && !hit; s++) {
+      const xx = Math.round(x0 + dx * s), yy = Math.round(y0 + dy * s);
+      if (xx < 0 || yy < 0 || xx >= N || yy >= N) break;
+      const j = xx + yy * N;
+      if (cost[j] === Infinity || blocked[j] || L.cliff[j]) break;
+      if (j !== stub[stub.length - 1]) stub.push(j);
+      if (road[j]) hit = true;
+    }
+    if (!network) {                      // no ring road: the first monument's stub starts the network
+      for (const c of stub) road[c] = 2;
+      pending.push({ kind: "side", cells: stub, len: pathLen(stub, N), mon: p, first: true, pushed: stub.length });
+      network = true;
+      continue;
+    }
+    const isRoad = j => road[j] > 0, reachR = p.rc + 16;
+    const short = findPath(B, p.conn, -1, isRoad, j => (blocked[j] ? Infinity : 0));
+    const rest = hit ? [] : findPath(B, stub[stub.length - 1], -1, isRoad, j => {
+      if (blocked[j]) return Infinity;
+      const d = Math.hypot(j % N - p.x, ((j / N) | 0) - p.y);
+      return d < reachR ? 3 * (1 - d / reachR) : 0;
+    });
+    if (!rest) { continue; }
+    const cells = stub.concat(rest.slice(1));
+    for (const c of cells) if (!road[c]) road[c] = 2;
+    const len = pathLen(cells, N);
+    sideTotal += len; if (short) shortTotal += pathLen(short, N);
+    pending.push({ kind: "side", cells, len, mon: p, short, pushed: stub.length });
+  }
+  if (pending.length === 1 && pending[0].first) { for (const c of pending[0].cells) road[c] = 0; pending.length = 0; }    // one monument and no ring: nothing to join
+  for (const r of pending) roads.push(r);
+  if (pending.length && pending[0].first) sideTotal += pending[0].len;
+
+  // Roadside monuments come last, so that they take no room from the large ones.
+  const roadCells = [];
+  for (let i = 0; i < NN; i++) if (road[i]) roadCells.push(i);
+  const Rs = makeRng(seed + "|roadside"), roadside = [], rsRejected = [];
+  const perKind = size >= 2500 ? 2 : 1;
+  Rs.shuffle(roadCells);
+  let cursor = 0;
+  for (let n = 0; n < perKind; n++) for (const [code, name] of ROADSIDE) {
+    let found = false;
+    for (let a = 0; a < 80 && cursor < roadCells.length && !found; a++) {
+      const c = roadCells[cursor++], x = c % N, y = (c / N) | 0, k0 = Rs.int(8);
+      for (let q = 0; q < 8 && !found; q++) {
+        const d = D8[(k0 + q) % 8], sx = x + d[0] * 2, sy = y + d[1] * 2;
+        if (sx < 1 || sy < 1 || sx >= N - 1 || sy >= N - 1) continue;
+        const j = sx + sy * N;
+        let good = L.reach[j] && !V.riv[j] && !blocked[j] && L.slope[j] < CLIFF / 2;
+        for (let k = 0; k < 8 && good; k++) { const jj = j + D8[k][0] + D8[k][1] * N; if (road[jj] || W[jj] || blocked[jj]) good = false; }
+        if (good && placed.some(p => Math.hypot(p.x - sx, p.y - sy) < p.rc + 3)) good = false;
+        if (good && roadside.some(p => Math.hypot(p.x - sx, p.y - sy) < 20)) good = false;
+        if (good) { roadside.push({ x: sx, y: sy, code, name, at: c, onRing: road[c] === 1 }); found = true; } else if (q === 0) rsRejected.push(j);
+      }
+    }
+  }
+  for (const p of roadside) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) blocked[p.x + dx + (p.y + dy) * N] = 255;
+
+  // Power lines: the road algorithm again, between the larger monuments. Where a new line meets an older one, a substation.
+  const power = new Uint8Array(NN), lines = [], subs = [], nodes = [];
+  for (const p of placed) {
+    if (p.m.r < 90 || nodes.length >= 9) continue;
+    const px = Math.round(p.x - Math.cos(p.ang) * (p.rc + 1.5)), py = Math.round(p.y - Math.sin(p.ang) * (p.rc + 1.5));
+    const j = px >= 0 && py >= 0 && px < N && py < N ? px + py * N : -1;
+    nodes.push(j >= 0 && cost[j] !== Infinity && !blocked[j] ? j : p.conn);
+  }
+  const lineCost = j => (blocked[j] ? Infinity : road[j] ? 2.5 : 0);
+  let powerLen = 0;
+  nodes.forEach((node, n) => {
+    if (n === 0) return;
+    const path = n === 1 ? findPath(B, node, nodes[0], null, lineCost) : findPath(B, node, -1, j => power[j] > 0, lineCost);
+    if (!path) return;
+    const end = path[path.length - 1], ex = end % N, ey = (end / N) | 0;
+    if (n > 1 && !nodes.some((q, k) => k < n && Math.hypot(q % N - ex, ((q / N) | 0) - ey) < 3) && !subs.some(s => Math.hypot(s.x - ex, s.y - ey) < 4)) subs.push({ x: ex, y: ey });
+    for (const c of path) power[c] = 1;
+    powerLen += pathLen(path, N);
+    lines.push(path);
+  });
+  // The railway: one more ring, further inland, on maps of 4250 and more.
+  const railRing = size >= SIZE.RAIL ? ringPath(L, B, RAIL_D, Rr.dbl() * TAU, j => 40 * L.slope[j] + (road[j] ? 3 : 0) + (power[j] ? 1 : 0)) : null;
+  const rail = new Uint8Array(NN);
+  if (railRing) for (const c of railRing.cells) rail[c] = 1;
+
+  // Spawn masks ("topology"): beside a road or a power line, and around rock.
+  const maskJunk = new Uint8Array(NN), maskOre = new Uint8Array(NN), maskRoadside = new Uint8Array(NN);
+  let junkArea = 0, oreArea = 0;
+  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
+    if (W[i] || blocked[i] || road[i] || rail[i] || V.riv[i] || L.cliff[i]) continue;
+    let nearRoad = false, nearRock = false, byRoad = false;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+      const j = xx + yy * N;
+      if (road[j]) byRoad = true;
+      if (road[j] || (power[j] && Math.abs(dx) < 2 && Math.abs(dy) < 2)) nearRoad = true;
+      if (L.cliff[j]) nearRock = true;
+    }
+    if (byRoad) maskRoadside[i] = 1;
+    if (nearRoad) { maskJunk[i] = 1; junkArea++; }
+    if (nearRock) { maskOre[i] = 1; oreArea++; }
+  }
+  const junkTarget = Math.min(140, Math.round(junkArea / 12)), oreTarget = Math.min(150, Math.round(oreArea / 12));
+  const occupied = new Uint8Array(NN), Rj = makeRng(seed + "|junk"), junk = [];
+  let junkSamples = 0;
+  while (junk.length < junkTarget && junkSamples < junkTarget * 400) {
+    const c = Rj.int(NN); junkSamples++;
+    if (!maskJunk[c] || occupied[c]) continue;
+    occupied[c] = 1; junk.push(c);
+  }
+  const ore = [], oreCount = [0, 0, 0], Ro = makeRng(seed + "|ore");
+  const oreSamples = fillOre(NN, maskOre, occupied, ore, oreCount, oreTarget, Ro, false);
+  return { Mn, placed, cost, blocked, road, roads, ring, shortTotal, sideTotal, roadside, rsRejected, power, lines, subs, powerLen, nodes, rail, railRing,
+    maskJunk, maskOre, maskRoadside, junk, junkSamples, junkTarget, ore, oreCount, oreTarget, oreSamples, occupied };
+}
+// Fill a population up to its target: take random samples of the world, drop the ones the mask doesn't allow, spawn at the rest.
+// The type of each new node is the one that is furthest below its share, so the mix moves back to the target.
+function fillOre(NN, mask, occupied, ore, count, target, R, fresh) {
+  let samples = 0;
+  while (ore.length < target && samples < target * 400 + 400) {
+    const c = R.int(NN); samples++;
+    if (!mask[c] || occupied[c]) continue;
+    let type = 0, most = -Infinity;
+    for (let t = 0; t < 3; t++) { const lack = ORE_MIX[t] * (ore.length + 1) - count[t]; if (lack > most + 1e-9) { most = lack; type = t; } }
+    occupied[c] = 1; count[type]++; ore.push({ c, type, fresh });
+  }
+  return samples;
+}
+function genRespawn(L, T, mined) {
+  const occupied = T.occupied.slice(), R = makeRng(L.seed + "|harvest");
+  const stones = T.ore.filter(o => o.type === 0), take = Math.round(stones.length * mined / 100), gone = new Set(R.shuffle(stones.slice()).slice(0, take));
+  const ore = T.ore.filter(o => !gone.has(o)), count = T.oreCount.slice(), harvested = [...gone].map(o => o.c);
+  count[0] -= take;
+  const after = count.slice();
+  const samples = fillOre(L.NN, T.maskOre, occupied, ore, count, T.oreTarget, makeRng(L.seed + "|respawn"), true);
+  const born = [0, 0, 0];
+  for (const o of ore) if (o.fresh) born[o.type]++;
+  return { ore, harvested, before: T.oreCount, after, final: count, samples, born, take };
+}
+
+// The stages are kept between renders: dragging one slider only reruns what depends on it.
+const MEMO = {};
+function stage(memo, name, key, make) {
+  if (!memo[name] || memo[name].key !== key) memo[name] = { key, value: make() };
+  return memo[name].value;
+}
+function generate(P, memo) {
+  memo = memo || MEMO;
+  const t0 = performance.now();
+  const k1 = P.seed + "|" + P.size + "|" + P.warp, k2 = k1 + "|" + P.rivlen, k3 = k2 + "|" + P.tries, k4 = k3 + "|" + P.mined;
+  const hit = memo.done && memo.done.key === k4;
+  const L = stage(memo, "land", k1, () => genLand(P.seed, P.size, P.warp));
+  const V = stage(memo, "rivers", k2, () => genRivers(L, P.rivlen));
+  const T = stage(memo, "built", k3, () => genBuilt(L, V, P.tries));
+  const S = stage(memo, "respawn", k4, () => genRespawn(L, T, P.mined));
+  if (!hit) memo.done = { key: k4, ms: performance.now() - t0 };
+  return { L, V, T, S, ms: memo.done.ms };
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Seed", "A seed, a size, and land that leans to the centre",
+    "A Rust server sets two numbers: a seed and a world size from 1000 to 6000, with 4500 as the default. The map is generated from them, so two servers with the same numbers get the same island. The developers describe a bias that keeps the land towards the centre and a chance of small islands off the coast. Here the land is noise minus a falloff that grows towards the edge, and up to four small bumps near the edge make the islets. The noise is a cheap one, and its straight creases along the grid show."],
+  ["Distortion", "Noise distortion hides the grid",
+    "Every player's computer generates the map again, in exactly the same way, so the generator has to be fast. The developers wrote that their fast noise costs some quality, and that they added noise distortion to the height map to hide its unnaturally regular shapes. Here every point reads the noise a little way off from where it stands, and a second noise decides how far and in which direction. Set the distortion to 0 to get the picture of step 1 back."],
+  ["Mountains", "Mountain lines, and prefab mountains on large maps",
+    "Mountain lines cross the island and divide it, and a pseudo-erosion roughens them: that is how the developers describe their mountain ranges. Maps of 5000 and more also get mountains that an artist shaped by hand, fitted into the terrain with blending. Here a line is a jagged path from coast to coast that raises the ground near it, with ridged noise for the gullies, and a prefab mountain is one fixed shape that is turned and faded in at its rim. A line has the same width on every map, so on a larger map each line takes a smaller share of the land."],
+  ["Water", "Ocean or lake, and cliffs",
+    "Not all water is the same. Rust runs what the developers call an ocean and lake analysis: lakes hold fresh water, no lighthouse may stand at one, and players spawn on the ocean's coast. Here the water is flooded from the edge of the map; whatever water the flood can't reach is a lake. Cliffs go where the terrain falls off very steeply. The same pass finds the main island, which later steps need."],
+  ["Tiers", "A random side becomes the start area",
+    "Since 2017 the map is split into three tiers by the quality of the loot. First the side of the map that becomes tier 0 is drawn at random. Tier 0 is where new players start: it has to be temperate, have enough coast for the crowds on the day of a wipe, and lie as far as possible from the late-game places. The default shares are 30% for tier 0, 30% for tier 1 and 40% for tier 2. The shape of the bands is this page's own: the land is sorted by its distance from the chosen side, with a wobble, and cut at those shares."],
+  ["Biomes", "Biomes: a temperate start, the rest at random",
+    "Tier 0 is temperate, and by default jungle replaces half of it. The biomes of tiers 1 and 2 are then drawn at random, with the default weights 0.4 for arid, 0.15 for temperate, 0.15 for tundra and 0.3 for arctic. Every point has exactly one biome. Here the four biomes get a random order along a random direction, and the land of tiers 1 and 2 is cut by the weights, which is this page's own way of drawing them."],
+  ["Rivers", "Rivers run downhill and must be long enough",
+    "A river is only placed if it is longer than a certain length, and rivers are forced to flow downhill. Here each candidate starts on high ground and follows a drainage map to the ocean, a lake or another river. Where the ground on its way rises, the bed is cut down to the lowest height so far. Short candidates are thrown away: move the slider to see which ones pass."],
+  ["Monuments", "Monuments: try many layouts, keep the fullest",
+    "Monuments are the hand-made places with the loot. A priority system guarantees the most important ones on every seed, and the launch site has the highest priority; here it is placed first, once, before any layout is tried. Each monument goes to the tier that fits its loot, and some also need a biome. Placing the others one after another can leave no room for a late one, so the generator simulates a large number of whole layouts and keeps the one that fits the most monuments. In every attempt it looks for the best altitude for the footprint, and it only accepts ground that a player can walk to from the main island. The launch site and the excavator are left out on maps below 3500."],
+  ["Roads", "A ring road, and side roads that are pushed away",
+    "Maps of 4000 and more get a ring road around the whole island, and small roads branch off it to the monuments. A monument says exactly where its road has to arrive. The road algorithm looks for the shortest connection, which gave a minimal network, so the developers added force vectors that push a side road away from the monument it starts at before it joins the others. Here a side road first runs straight out from its monument and pays extra for staying near it, and then takes the cheapest way to the nearest road."],
+  ["Roadside", "Roadside monuments come last",
+    "Supermarkets, gas stations and warehouses are placed next to the main road and the side roads, after all other monuments, so that they don't take space away from the large ones. Here each one tries random road cells and takes the first that has free, flat ground two cells from the road and no other roadside monument within 500 m."],
+  ["Power, rail", "Power lines, substations and a ring railway",
+    "Power lines are laid out with the same algorithm as the roads, and where power lines meet, a substation is spawned as a small monument of its own. Maps of 4250 and more also get a single railway in the shape of a ring. Here the power lines join the larger monuments, each new line to the nearest older one, and the railway is a second ring further inland that pays more for slopes."],
+  ["Spawns", "Spawns from masks, and a respawn that keeps the mix",
+    "What a player collects is placed during play, not with the map. Topology layers mark what each place is, such as roadside, monument or cliffside, and each kind of spawn has its places: junk piles along roads and power lines, ore around rock. To fill a population the server takes random samples of the world, throws away the invalid ones and spawns at the rest. Respawning aims at the wanted mix: if players harvest only stone, only stone comes back. Move the slider to harvest stone and see what respawns."],
+];
+const SHORT = [
+  "Noise minus a falloff towards the edge, and a few bumps for islets.",
+  "Each point reads the noise a little way off, which breaks up the creases.",
+  "Lines from coast to coast raise the ground; prefab mountains from size 5000.",
+  "A flood from the map's edge finds the ocean; other water is a lake.",
+  "Land sorted by distance from a random side, cut at 30%, 60% and 100%.",
+  "Tier 0 is temperate with jungle; tiers 1 and 2 are cut by the default weights.",
+  "Each follows the drainage to water and is dropped if it is too short.",
+  "Whole layouts are tried, and the one that places the most is kept.",
+  "A ring 250 m inland from size 4000; side roads leave straight out first.",
+  "Supermarket, gas station and warehouse take what room the roads leave.",
+  "Lines join the nearest older line; a substation marks where they meet.",
+  "Random samples are filtered by a mask; the type furthest below its share spawns.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "size"], ["warp", "inside"], ["size", "inside"], ["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["rivlen", "inside"], ["tries", "inside"],
+  ["size", "inside"], ["seed", "inside"], ["size", "inside"], ["mined", "inside"]];
+const CREDIT = ["Facepunch's Rust devblogs", "and the community wiki"];
+const INSIDE_NOTES = [
+  "The stripes are the falloff: equal steps of the amount taken away from the height, which is nothing in the middle and grows towards the edge along rounded squares. The rings mark the bumps that make islets.",
+  "Each arrow shows how far and in which direction that point's reading of the noise is moved. Neighbouring arrows agree, so shapes are bent and not torn.",
+  "The dark lines are the mountain lines, the orange tint is the height they add, and a dashed circle is the rim of a prefab mountain, which fades in over the outer third.",
+  "The pale bands in the ocean are the flood spreading from the edge of the map, in steps of eight cells. Orange cells are steeper than half the cliff slope. Land with a pink tint is not part of the main island.",
+  "The stripes are equal steps of the sort key: the distance from the chosen side plus a wobble. The two dashed lines are the cuts at 30% and 60% of the land.",
+  "In tiers 1 and 2 the stripes are equal steps of the position along the random direction, shown by the arrow, plus a wobble; the biomes are cut from that order. In tier 0 the stripes are the noise whose lower half is jungle.",
+  "Dots are the starting points. Dashed orange lines are candidates that were too short and were thrown away.",
+  "Crosses are spots that were tried and failed in the winning layout, for any reason: wrong tier or biome, too close to another monument, water or a river under the footprint, or ground that spans too much height. Pink land can't be walked to from the main island, so nothing may stand there.",
+  "The dashed orange lines are the shortest connections, as they would be without the push. Small white dots are the 24 points that the ring road joins.",
+  "The tinted band is the roadside: land within two cells of a road. Crosses are road cells that were tried and had no free flat ground on the first side tried.",
+  "White dots are the points on each monument where its power line starts, on the far side from its road. Small white dots are the points that the railway joins.",
+  "The violet tint is the mask for junk piles, beside roads and power lines, and the orange tint is the mask for ore, within two cells of a cliff. A sample outside its mask is thrown away.",
+];
+const DEFAULTS = { seed: "kelp", step: 1, size: 4500, warp: 60, rivlen: 500, tries: 40, mined: 60, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#dcd7ca", accent: "#2b6cb0", accentFg: "#ffffff", hot: "#c2410c", bar: "#b9c0cb" },
+  dark: { bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", accent: "#6fa8f0", accentFg: "#0d1117", hot: "#ff9a4d", bar: "#4a515e" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+// The map's colours are the same in both themes.
+const C = {
+  deep: [36, 78, 138], shallow: [98, 160, 208], ocean: [52, 104, 166], lake: [108, 204, 226],
+  ramp: [[0, [156, 196, 122]], [0.2, [198, 208, 138]], [0.45, [214, 186, 128]], [0.75, [160, 132, 108]], [1.05, [242, 240, 234]]],
+  tier: [[246, 230, 150], [240, 164, 96], [170, 126, 206]],
+  biome: [[224, 200, 142], [152, 196, 114], [178, 172, 130], [238, 242, 246], [58, 146, 98]],
+  rock: [140, 130, 118], snowRock: [200, 208, 218], cliff: [100, 94, 90], hot: [226, 96, 20], pink: [226, 80, 160], violet: [124, 58, 200],
+};
+const css = c => "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+const ORE_C = ["#f1efe9", "#c8642d", "#f2d21f"], JUNK_C = "#6d3fb3", ROAD_C = "#37322e", RAIL_C = "#141414", POWER_C = "#b0189a", RIVER_C = "#3f86d8", HOT = "#d9480f", DARK = "#14171c", WHITE = "#ffffff", SUB_C = "#ffd23f";
+const HALO = "rgba(255,255,255,.88)";
+
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.lineWidth = 3; ctx.strokeStyle = o.halo; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+const num = n => n.toLocaleString("en-US");
+const pct = (a, b) => (b ? Math.round(100 * a / b) : 0) + "%";
+const km = m => (m / 1000).toFixed(1) + " km";
+const tiny = document.createElement("canvas");
+
+// The map as one colour per cell. s is the step, from 0.
+function paint(G, s, inside) {
+  const { L, V, T } = G, { N, NN } = L;
+  const img = new ImageData(N, N), d = img.data;
+  const Hh = s === 0 ? L.H0 : s === 1 ? L.Hw : L.H, ramp = C.ramp;
+  const maskRoad = inside && s === 9 ? T.maskRoadside : null;
+  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
+    const h = Hh[i];
+    let r, g, b;
+    const water = s < 3 ? (h < 0 ? 1 : 0) : L.W[i];
+    if (water) {
+      const base = s < 3 ? null : water === 2 ? C.lake : C.ocean;
+      const t = clamp(-h / 0.7, 0, 1);
+      if (base) { const k = water === 2 ? 1 : 1.12 - 0.3 * t; r = base[0] * k; g = base[1] * k; b = base[2] * k; }
+      else { r = C.shallow[0] + (C.deep[0] - C.shallow[0]) * t; g = C.shallow[1] + (C.deep[1] - C.shallow[1]) * t; b = C.shallow[2] + (C.deep[2] - C.shallow[2]) * t; }
+      if (inside && s === 3 && water === 1 && ((L.wave[i] >> 3) & 1)) { r += 26; g += 26; b += 22; }
+    } else {
+      let col;
+      if (s <= 3) {
+        let k = 0;
+        while (k < ramp.length - 2 && h > ramp[k + 1][0]) k++;
+        const t = clamp((h - ramp[k][0]) / (ramp[k + 1][0] - ramp[k][0]), 0, 1), a = ramp[k][1], c = ramp[k + 1][1];
+        col = [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, a[2] + (c[2] - a[2]) * t];
+      } else if (s === 4) col = C.tier[L.tier[i]];
+      else {
+        const bi = L.biome[i], a = C.biome[bi], c = bi === BIOME.ARCTIC ? C.snowRock : C.rock, t = clamp(L.Mt[i] * 1.1, 0, 0.55);
+        col = [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, a[2] + (c[2] - a[2]) * t];
+      }
+      if (s >= 3 && L.cliff[i]) col = s === 4 ? [col[0] * 0.72, col[1] * 0.72, col[2] * 0.72] : C.cliff;
+      const sh = clamp(1 + 2.4 * ((Hh[x < N - 1 ? i + 1 : i] - Hh[x > 0 ? i - 1 : i]) + (Hh[y < N - 1 ? i + N : i] - Hh[y > 0 ? i - N : i])), 0.66, 1.28);
+      r = col[0] * sh; g = col[1] * sh; b = col[2] * sh;
+      if (inside) {
+        let tint = null, ta = 0;
+        if (s === 2 && L.Mt[i] > 0.01) { tint = C.hot; ta = Math.min(0.6, L.Mt[i] * 1.3); }
+        else if (s === 3 && !L.main[i]) { tint = C.pink; ta = 0.5; }
+        else if (s === 3 && L.slope[i] > CLIFF / 2 && !L.cliff[i]) { tint = C.hot; ta = 0.45; }
+        else if (s === 4 && (Math.floor(L.tierKey[i] * 24 + 100) & 1)) { tint = [0, 0, 0]; ta = 0.13; }
+        else if (s === 5 && (Math.floor(L.biomeKey[i] * (L.tier[i] === 0 ? 14 : 30) + 100) & 1)) { tint = [0, 0, 0]; ta = 0.13; }
+        else if (s === 7 && !L.reach[i] && !L.cliff[i]) { tint = C.pink; ta = 0.55; }
+        else if (maskRoad && maskRoad[i]) { tint = C.violet; ta = 0.4; }
+        else if (s === 11 && T.maskOre[i]) { tint = C.hot; ta = 0.42; }
+        else if (s === 11 && T.maskJunk[i]) { tint = C.violet; ta = 0.42; }
+        if (tint) { r += (tint[0] - r) * ta; g += (tint[1] - g) * ta; b += (tint[2] - b) * ta; }
+      }
+    }
+    if (inside && s === 0 && (Math.floor(smooth(0.64, 1.04, L.fall[i]) * 10 + 0.5) & 1)) { r *= 0.86; g *= 0.86; b *= 0.86; }
+    const o = i * 4;
+    d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
+  }
+  tiny.width = tiny.height = N;
+  tiny.getContext("2d").putImageData(img, 0, 0);
+}
+// A path of cells as a smooth line through the cell centres.
+function trace(ctx, cells, N, sc, closed) {
+  const n = cells.length;
+  if (n < 2) return false;
+  const px = k => (cells[k] % N + 0.5) * sc, py = k => (((cells[k] / N) | 0) + 0.5) * sc;
+  ctx.beginPath(); ctx.moveTo(px(0), py(0));
+  for (let k = 1; k < n - 1; k++) ctx.quadraticCurveTo(px(k), py(k), (px(k) + px(k + 1)) / 2, (py(k) + py(k + 1)) / 2);
+  ctx.lineTo(px(n - 1), py(n - 1));
+  if (closed) ctx.closePath();
+  return true;
+}
+function arrow(ctx, x0, y0, x1, y1, head) {
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - head * Math.cos(a - 0.5), y1 - head * Math.sin(a - 0.5)); ctx.lineTo(x1 - head * Math.cos(a + 0.5), y1 - head * Math.sin(a + 0.5)); ctx.closePath(); ctx.fill();
+}
+function drawMap(ctx, G, s, inside, MS, mini) {
+  const { L, V, T, S } = G, { N, NN } = L, sc = MS / N, u = mini ? MS / 300 : 1;
+  paint(G, s, inside);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, MS, MS); ctx.clip();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(tiny, 0, 0, MS, MS);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const cx = i => (i % N + 0.5) * sc, cy = i => (((i / N) | 0) + 0.5) * sc;
+  const dot = (x, y, r, fill, stroke, lw) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
+  const cross = (x, y, r, col) => { ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); };
+  // Borders between the cells of two values of a field, as short lines along the cell edges.
+  const borders = (field, style, lw, dash) => {
+    ctx.strokeStyle = style; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.lineCap = "butt";
+    ctx.beginPath();
+    for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
+      const a = field[i];
+      if (a === 255) continue;
+      if (x < N - 1 && field[i + 1] !== 255 && field[i + 1] !== a) { ctx.moveTo((x + 1) * sc, y * sc); ctx.lineTo((x + 1) * sc, (y + 1) * sc); }
+      if (y < N - 1 && field[i + N] !== 255 && field[i + N] !== a) { ctx.moveTo(x * sc, (y + 1) * sc); ctx.lineTo((x + 1) * sc, (y + 1) * sc); }
+    }
+    ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "round";
+  };
+  const half = L.half, wpx = w => (w + half) / CELL * sc;
+
+  if (inside && s === 0) for (const it of L.islets) dot(wpx(it.x), wpx(it.y), Math.max(5, it.sig * 1.5 / CELL * sc), null, WHITE, 1.6);
+  if (inside && s === 1) {
+    ctx.strokeStyle = DARK; ctx.fillStyle = DARK; ctx.lineWidth = 1.1;
+    const n = 16;
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+      const wx = ((a + 0.5) / n - 0.5) * L.size, wy = ((b + 0.5) / n - 0.5) * L.size, dx = L.wfx(wx, wy), dy = L.wfy(wx, wy);
+      if (Math.hypot(dx, dy) / CELL * sc < 2) { dot(wpx(wx), wpx(wy), 1.2, DARK); continue; }
+      arrow(ctx, wpx(wx), wpx(wy), wpx(wx + dx), wpx(wy + dy), 4);
+    }
+  }
+  if (inside && s === 2) {
+    for (const pts of L.lines) {
+      for (const [col, lw] of [[HALO, 4.5], [DARK, 2]]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); pts.forEach((p, k) => (k ? ctx.lineTo(wpx(p[0]), wpx(p[1])) : ctx.moveTo(wpx(p[0]), wpx(p[1])))); ctx.stroke(); }
+    }
+    ctx.setLineDash([5, 4]);
+    for (const p of L.prefabs) dot((p.x + 0.5) * sc, (p.y + 0.5) * sc, p.rc * sc, null, DARK, 1.8);
+    ctx.setLineDash([]);
+  }
+  if (s === 4 && !mini) {
+    if (inside) {
+      const f = new Uint8Array(NN).fill(255);
+      for (let i = 0; i < NN; i++) if (!L.W[i]) f[i] = L.tier[i];
+      borders(f, DARK, 1.6, [5, 3]);
+    }
+    const sum = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    for (let i = 0; i < NN; i++) if (L.tier[i] < 3) { const t = sum[L.tier[i]]; t[0] += i % N; t[1] += (i / N) | 0; t[2]++; }
+    sum.forEach((t, k) => { if (t[2]) T_(ctx, "Tier " + k + (k === 0 ? ": start" : ""), clamp((t[0] / t[2] + 0.5) * sc, 44, MS - 44), clamp((t[1] / t[2] + 0.5) * sc, 12, MS - 12), { size: 13, bold: true, color: DARK, halo: HALO, align: "center" }); });
+    // An arrow from the chosen side into the map.
+    const v = [[0, 1], [-1, 0], [0, -1], [1, 0]][L.side], ax = MS / 2 - v[0] * (MS / 2 - 8), ay = MS / 2 - v[1] * (MS / 2 - 8);
+    ctx.strokeStyle = WHITE; ctx.fillStyle = WHITE; ctx.lineWidth = 3;
+    arrow(ctx, ax, ay, ax + v[0] * 34, ay + v[1] * 34, 10);
+  }
+  if (inside && s === 5) {
+    ctx.strokeStyle = DARK; ctx.fillStyle = DARK; ctx.lineWidth = 2.2;
+    const dx = Math.cos(L.axis) * MS * 0.2, dy = Math.sin(L.axis) * MS * 0.2;
+    arrow(ctx, MS / 2 - dx, MS / 2 - dy, MS / 2 + dx, MS / 2 + dy, 9);
+  }
+  if (s === 7 && !mini) {
+    const f = new Uint8Array(NN).fill(255);
+    for (let i = 0; i < NN; i++) if (!L.W[i]) f[i] = L.tier[i];
+    borders(f, "rgba(20,23,28,.75)", 1.3, [4, 3]);
+  }
+  // Rivers
+  if (s >= 6) {
+    if (inside && s === 6) {
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = HOT; ctx.lineWidth = 1.6;
+      for (const r of V.rivers) if (!r.ok && trace(ctx, r.cells, N, sc)) ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = RIVER_C; ctx.lineWidth = Math.max(1.6, Math.min(3.2, sc * 0.8)) * u;
+    for (const r of V.rivers) if (r.ok && trace(ctx, r.cells, N, sc)) ctx.stroke();
+    if (inside && s === 6) for (const r of V.rivers) dot(cx(r.src), cy(r.src), 3.2, r.ok ? WHITE : HOT, DARK, 1);
+  }
+  // Power lines
+  if (s >= 10) {
+    for (const path of T.lines) {
+      if (!trace(ctx, path, N, sc)) continue;
+      ctx.strokeStyle = HALO; ctx.lineWidth = 2.8 * u; ctx.stroke();
+      ctx.strokeStyle = POWER_C; ctx.lineWidth = 1.4 * u; ctx.stroke();
+      if (!mini) for (let k = 3; k < path.length - 1; k += 6) dot(cx(path[k]), cy(path[k]), 1.9, POWER_C);
+    }
+  }
+  // Roads
+  if (s >= 8) {
+    if (inside && s === 8) {
+      ctx.setLineDash([3, 4]); ctx.strokeStyle = HOT; ctx.lineWidth = 1.7;
+      for (const r of T.roads) if (r.short && trace(ctx, r.short, N, sc)) ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (const pass of [0, 1]) for (const r of T.roads) {
+      const ring = r.kind === "ring";
+      if (!trace(ctx, r.cells, N, sc, ring)) continue;
+      ctx.strokeStyle = pass ? ROAD_C : HALO; ctx.lineWidth = ((ring ? 2.8 : 1.6) + (pass ? 0 : 1.8)) * u; ctx.stroke();
+    }
+    if (inside && s === 8 && T.ring) for (const c of T.ring.anchors) dot(cx(c), cy(c), 2.2, WHITE, DARK, 0.8);
+  }
+  // The railway
+  if (s >= 10 && T.railRing && trace(ctx, T.railRing.cells, N, sc, true)) {
+    ctx.strokeStyle = HALO; ctx.lineWidth = 5 * u; ctx.stroke();
+    ctx.strokeStyle = RAIL_C; ctx.lineWidth = 2.8 * u; ctx.stroke();
+    ctx.setLineDash([4 * u, 4 * u]); ctx.lineCap = "butt"; ctx.strokeStyle = WHITE; ctx.lineWidth = 1.2 * u; ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "round";
+    if (inside && s === 10) for (const c of T.railRing.anchors) dot(cx(c), cy(c), 2.2, WHITE, DARK, 0.8);
+  }
+  // Monuments
+  if (s >= 7) {
+    if (inside && s === 7) { const tr = T.Mn.best.tried; for (let k = 0; k < tr.length; k += 2) if (!tr[k + 1]) cross(cx(tr[k]), cy(tr[k]), 2.6, DARK); }
+    const labels = [];
+    for (const p of T.placed) {
+      const x = (p.x + 0.5) * sc, y = (p.y + 0.5) * sc, r = Math.max(2.5 * u, p.rc * sc);
+      dot(x, y, r, "rgba(34,38,46,.86)", WHITE, 1.4 * u);
+      if (mini) continue;
+      if (s <= 9) dot(cx(p.conn), cy(p.conn), 2.4, WHITE, DARK, 1);
+      if (r >= 9) T_(ctx, p.m.code, x, y + 0.5, { size: Math.min(12, Math.max(9.5, r * 0.8)), bold: true, color: WHITE, align: "center" });
+      else labels.push([p.m.code, x + r + 3, y]);
+    }
+    if (s <= 10) for (const [t, x, y] of labels) T_(ctx, t, Math.min(x, MS - 16), y, { size: 10, bold: true, color: DARK, halo: HALO });
+  }
+  // Roadside monuments
+  if (s >= 9) {
+    if (inside && s === 9) for (const c of T.rsRejected) cross(cx(c), cy(c), 2.2, DARK);
+    for (const p of T.roadside) {
+      const x = (p.x + 0.5) * sc, y = (p.y + 0.5) * sc, r = (s <= 10 ? 5.5 : 4) * u;
+      ctx.fillStyle = WHITE; ctx.strokeStyle = DARK; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.rect(x - r, y - r, 2 * r, 2 * r); ctx.fill(); ctx.stroke();
+      if (!mini && s <= 10) T_(ctx, p.code, x, y + 0.5, { size: 9.5, bold: true, color: DARK, align: "center" });
+    }
+  }
+  if (s >= 10) {
+    for (const p of T.subs) {
+      const x = (p.x + 0.5) * sc, y = (p.y + 0.5) * sc, r = 5.2 * u;
+      ctx.fillStyle = SUB_C; ctx.strokeStyle = DARK; ctx.lineWidth = 1.3 * u; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    if (inside && s === 10) for (const c of T.nodes) dot(cx(c), cy(c), 2.8, WHITE, POWER_C, 1.4);
+  }
+  // Spawns
+  if (s === 11) {
+    const r = mini ? 1 : clamp(sc * 0.42, 1.7, 2.6);
+    ctx.fillStyle = JUNK_C; ctx.strokeStyle = WHITE; ctx.lineWidth = 0.7;
+    for (const c of T.junk) { ctx.beginPath(); ctx.rect(cx(c) - r, cy(c) - r, 2 * r, 2 * r); ctx.fill(); if (!mini) ctx.stroke(); }
+    if (!mini) for (const c of S.harvested) dot(cx(c), cy(c), r + 0.6, null, DARK, 1);
+    for (const o of S.ore) {
+      dot(cx(o.c), cy(o.c), r + 0.3, ORE_C[o.type], mini ? null : DARK, 0.8);
+      if (o.fresh && !mini) dot(cx(o.c), cy(o.c), r + 2.6, null, WHITE, 1.3);
+    }
+  }
+  ctx.restore();
+}
+
+// The numbers of the current step, the size limits, and a small chart, drawn beside the map (or under it on a phone).
+function rowsFor(G, s, P) {
+  const { L, V, T, S } = G, land = L.landCells || 1;
+  const Mn = T.Mn, counts = Mn.counts;
+  switch (s) {
+    case 0: return [["server.seed", String(seedNumber(L.seed))], ["Land", pct(L.H0.reduce((n, h) => n + (h >= 0 ? 1 : 0), 0), L.NN) + " of the map"], ["Islets", L.islets.length + " of 4 chances"]];
+    case 1: return [["Input moved by up to", Math.round(L.warpA) + " m"], ["Land", pct(L.Hw.reduce((n, h) => n + (h >= 0 ? 1 : 0), 0), L.NN) + " of the map"]];
+    case 2: return [["Mountain lines", String(L.lines.length)], ["Prefab mountains", L.size >= SIZE.PREFAB ? String(L.prefabs.length) : "none below 5000"], ["Plains", pct(L.plains, land) + " of the land"]];
+    case 3: return [["Ocean", pct(L.oceanCells, L.NN) + " of the map"], ["Lakes", L.lakes ? L.lakes + ", " + plural(L.lakeCells, "cell") : "none"], ["Islands off the coast", String(Math.max(0, L.islands - 1))], ["Cliffs", pct(L.cliffCells, land) + " of the land"]];
+    case 4: return [["Tier 0 is the", SIDES[L.side] + " side"], ["Shares of the land", "30% · 30% · 40%"], ["Coast in tier 0", km(L.coast0 * CELL)]];
+    case 5: return [["Tier 0", "temperate, " + pct(L.biomeCount[BIOME.JUNGLE], L.tier0Cells) + " jungle"], ["Order drawn", L.biomeOrder.map(b => (b === BIOME.TEMPERATE ? "temp." : BIOME_NAMES[b])).join(", ")], ["Their shares", L.biomeOrder.map(b => Math.round(BIOME_WEIGHTS[b] * 100)).join(" · ") + "%"]];
+    case 6: return [["Candidates", String(V.want)], ["Kept, " + P.rivlen + " m or longer", String(V.kept)], ["Longest", V.kept ? Math.round(V.longest) + " m" : "none"], ["Cells cut to run downhill", String(V.carved)]];
+    case 7: return [["Layouts tried", String(counts.length)], ["Best: try " + (Mn.best.t + 1), Mn.best.placed.length + " of " + Mn.total + " placed"], ["Worst try", Math.min(...counts) + " placed"], ["Fit by choosing the height", T.placed.filter(p => p.naive).length + " of " + T.placed.length]];
+    case 8: { const ring = T.roads.find(r => r.kind === "ring"), sides = T.roads.filter(r => r.kind === "side");
+      return [["Ring road", ring ? km(ring.len) : L.size < SIZE.RING ? "none below 4000" : "no room"], ["Side roads", sides.length ? sides.length + ", " + km(T.sideTotal) : "none"], ["Shortest they could be", T.shortTotal ? km(T.shortTotal) : "–"]]; }
+    case 9: return [["Roadside monuments", T.roadside.length + " of " + (L.size >= 2500 ? 6 : 3)], ["On the ring · on a side road", T.roadside.filter(p => p.onRing).length + " · " + T.roadside.filter(p => !p.onRing).length]];
+    case 10: return [["Power lines", T.lines.length ? T.lines.length + ", " + km(T.powerLen) : "none"], ["Substations", String(T.subs.length)], ["Ring railway", T.railRing ? km(pathLen(T.railRing.cells, L.N)) : L.size < SIZE.RAIL ? "none below 4250" : "no room"]];
+    default: return [["Junk piles", T.junk.length + " from " + num(T.junkSamples) + " samples"], ["Ore nodes", T.ore.length + " from " + num(T.oreSamples) + " samples"], ["Stone harvested", String(S.take)], ["Respawned", S.born[0] + " stone, " + (S.born[1] + S.born[2]) + " other"]];
+  }
+}
+function drawRows(ctx, pal, rows, x, y, w) {
+  for (const [label, value] of rows) {
+    T_(ctx, label, x, y + 7, { size: 10.5, color: pal.muted, max: w });
+    T_(ctx, value, x, y + 21, { size: 12.5, bold: true, color: pal.ink, max: w });
+    y += 32;
+  }
+  return y;
+}
+function drawSwitches(ctx, pal, L, x, y, w) {
+  T_(ctx, "SIZE " + L.size + " · " + L.N + " × " + L.N + " CELLS", x, y + 6, { size: 9.5, bold: true, color: pal.muted, max: w });
+  y += 17;
+  for (const [at, text] of [[SIZE.MONUMENTS, "launch site, excavator"], [SIZE.RING, "ring road"], [SIZE.RAIL, "ring railway"], [SIZE.PREFAB, "prefab mountains"]]) {
+    const on = L.size >= at;
+    ctx.beginPath(); ctx.arc(x + 5, y + 8, 4.2, 0, TAU);
+    if (on) { ctx.fillStyle = pal.accent; ctx.fill(); } else { ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.3; ctx.stroke(); }
+    T_(ctx, "≥ " + at + ": " + text, x + 15, y + 8.5, { size: 10.5, color: on ? pal.ink : pal.muted, max: w - 15 });
+    y += 17;
+  }
+  return y;
+}
+function drawChart(ctx, pal, G, s, x, y, w, h) {
+  const { T, S } = G;
+  if (s === 7) {
+    const counts = T.Mn.counts, n = counts.length, total = Math.max(1, T.Mn.total), bw = w / n;
+    T_(ctx, "Placed, layout by layout", x, y + 6, { size: 10.5, color: pal.muted, max: w });
+    const top = y + 16, hh = h - 16;
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, top + hh + 0.5); ctx.lineTo(x + w, top + hh + 0.5); ctx.moveTo(x, top + 0.5); ctx.lineTo(x + w, top + 0.5); ctx.stroke();
+    counts.forEach((c, k) => {
+      const bh = Math.max(1, hh * c / total);
+      ctx.fillStyle = k === T.Mn.best.t ? pal.hot : pal.bar;
+      ctx.fillRect(x + k * bw, top + hh - bh, Math.max(1, bw - (bw > 3 ? 1 : 0)), bh);
+    });
+  } else if (s === 11) {
+    T_(ctx, "Ore: full, mined, refilled", x, y + 6, { size: 10.5, color: pal.muted, max: w });
+    const top = y + 16, hh = h - 30, sets = [S.before, S.after, S.final], max = Math.max(1, ...S.before, ...S.final), gw = w / 3;
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, top + hh + 0.5); ctx.lineTo(x + w, top + hh + 0.5); ctx.stroke();
+    for (let t = 0; t < 3; t++) {
+      for (let k = 0; k < 3; k++) {
+        const bh = hh * sets[k][t] / max, bx = x + t * gw + 4 + k * ((gw - 10) / 3);
+        ctx.fillStyle = ORE_C[t]; ctx.globalAlpha = k === 1 ? 0.45 : 1; ctx.fillRect(bx, top + hh - bh, (gw - 10) / 3 - 2, bh); ctx.globalAlpha = 1;
+        ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, top + hh - bh + 0.5, (gw - 10) / 3 - 3, Math.max(0, bh - 1));
+      }
+      T_(ctx, ORE[t] + " " + S.final[t], x + t * gw + gw / 2, top + hh + 9, { size: 10, color: pal.ink, align: "center", max: gw - 2 });
+    }
+  }
+}
+const stepLabel = (G, s) => [
+  "Land where the height from plain noise, lowered towards the edge, is above the sea",
+  "The same land with the noise distorted",
+  "The land with mountain lines" + (G.L.prefabs.length ? " and " + plural(G.L.prefabs.length, "prefab mountain") : ""),
+  "Ocean, " + plural(G.L.lakes, "lake") + " and cliffs",
+  "Three tiers, tier 0 on the " + SIDES[G.L.side] + " side",
+  "Biomes: temperate and jungle in tier 0, then " + G.L.biomeOrder.map(b => BIOME_NAMES[b]).join(", "),
+  plural(G.V.kept, "river") + " kept of " + plural(G.V.want, "candidate"),
+  G.T.placed.length + " of " + plural(G.T.Mn.total, "monument") + " placed, the best of " + plural(G.T.Mn.counts.length, "layout"),
+  (G.T.ring ? "A ring road and " : "No ring road, ") + plural(G.T.roads.filter(r => r.kind === "side").length, "side road"),
+  plural(G.T.roadside.length, "roadside monument") + " next to the roads",
+  plural(G.T.lines.length, "power line") + ", " + plural(G.T.subs.length, "substation") + (G.T.railRing ? " and a ring railway" : " and no railway"),
+  plural(G.T.junk.length, "junk pile") + " and " + plural(G.S.ore.length, "ore node"),
+][s];
+function legendFor(G, s) {
+  const items = [];
+  const add = (c, text, kind) => items.push({ c, s: text, kind });
+  if (s < 3) { add(css(C.deep), "sea"); add("ramp", "land, low to high"); }
+  else if (s === 3) { add(css(C.ocean), "ocean (salt)"); add(css(C.lake), "lake (fresh)"); add("ramp", "land, low to high"); add(css(C.cliff), "cliff"); }
+  else if (s === 4) { C.tier.forEach((c, k) => add(css(c), "tier " + k + (k === 0 ? " (start)" : ""))); add(css(C.ocean), "ocean"); add(css(C.lake), "lake"); }
+  else {
+    for (const b of [BIOME.TEMPERATE, BIOME.JUNGLE, BIOME.ARID, BIOME.TUNDRA, BIOME.ARCTIC]) add(css(C.biome[b]), BIOME_NAMES[b]);
+    add(css(C.cliff), "cliff"); add(css(C.ocean), "ocean"); add(css(C.lake), "lake");
+  }
+  if (s >= 6) add(RIVER_C, "river", "line");
+  if (s >= 7) add("#22262e", "monument", "dot");
+  if (s === 7) add(DARK, "tier border", "dash");
+  if (s >= 8) { add(ROAD_C, "road", "line"); }
+  if (s >= 9) add(WHITE, "roadside monument", "square");
+  if (s >= 10) { add(POWER_C, "power line", "line"); add(SUB_C, "substation", "square"); add(RAIL_C, "railway", "dash"); }
+  if (s === 11) { add(JUNK_C, "junk pile", "square"); ORE.forEach((n, t) => add(ORE_C[t], n + " ore", "dot")); add(WHITE, "respawned", "ring"); add(DARK, "harvested", "ring"); }
+  return items;
+}
+
+function draw(canvas, P, o) {
+  const G = generate(P), t1 = performance.now(), pal = palette(), narrow = o.narrow, s = P.step, MS = 480;
+  const CW = narrow ? MS : 684, CH = narrow ? MS + 196 : MS;
+  if (canvas.width !== CW || canvas.height !== CH) { canvas.width = CW; canvas.height = CH; }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, CW, CH);
+  drawMap(ctx, G, s, P.inside, MS, false);
+  const rows = rowsFor(G, s, P), chart = s === 7 || s === 11;
+  if (narrow) {
+    const y0 = MS + 10, x1 = 8, w1 = 142, x2 = 158, w2 = 134, x3 = 300, w3 = 174;
+    T_(ctx, "STEP " + (s + 1) + " · " + STEPS[s][0].toUpperCase(), x1, y0 + 6, { size: 9.5, bold: true, color: pal.muted, max: w1 });
+    drawRows(ctx, pal, rows.slice(0, 5), x1, y0 + 17, w1);
+    if (chart) drawChart(ctx, pal, G, s, x2, y0, w2, 150);
+    drawSwitches(ctx, pal, G.L, x3, y0, w3);
+  } else {
+    const x = MS + 12, w = CW - x - 8;
+    T_(ctx, "STEP " + (s + 1) + " · " + STEPS[s][0].toUpperCase(), x, 14, { size: 9.5, bold: true, color: pal.muted, max: w });
+    const y = drawRows(ctx, pal, rows, x, 26, w);
+    if (chart) drawChart(ctx, pal, G, s, x, y + 8, w, 96);
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, MS - 100.5); ctx.lineTo(x + w, MS - 100.5); ctx.stroke();
+    drawSwitches(ctx, pal, G.L, x, MS - 92, w);
+  }
+  return { G, ms: performance.now() - t1, info: { label: stepLabel(G, s), items: legendFor(G, s) } };
+}
+function drawMini(canvas, P) {
+  canvas.width = canvas.height = 150;
+  const G = generate({ ...P }, {});
+  drawMap(canvas.getContext("2d"), G, STEPS.length - 1, false, 150, true);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the island in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(it) {
+  const li = el("li"), box_ = el("span", null, "sw" + (it.kind === "ring" || it.kind === "dot" ? " round" : ""));
+  box_.style.background = it.c === "ramp" ? "linear-gradient(90deg, " + C.ramp.map(r => css(r[1])).join(", ") + ")" : it.c;
+  if (it.kind === "ring") { box_.style.background = it.c === WHITE ? ORE_C[0] : "none"; box_.style.border = it.c === WHITE ? "3px double " + DARK : "2px solid var(--fg)"; }
+  if (it.kind === "dot" || it.kind === "square") { box_.style.width = box_.style.height = "12px"; box_.style.margin = "0 3px"; box_.style.border = "1px solid " + DARK; }
+  if (it.kind === "line" || it.kind === "dash") {
+    const c = it.c === DARK || it.c === RAIL_C || it.c === ROAD_C ? "var(--fg)" : it.c;
+    box_.style.height = "0"; box_.style.border = "0"; box_.style.borderTop = "3px " + (it.kind === "line" ? "solid " : "dashed ") + c; box_.style.background = "none"; box_.style.borderRadius = "0";
+  }
+  li.append(box_, el("span", it.s[0].toUpperCase() + it.s.slice(1)));
+  return li;
+}
+function renderSide(R_) {
+  const box_ = $("side"), { L, V, T } = R_.G, s = state.step;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  for (const it of R_.info.items) lg.append(chip(it));
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This island"));
+  p("Seed “" + state.seed + "” (as a number: " + seedNumber(state.seed) + "), size " + L.size + ": " + L.N + " × " + L.N + " cells of 25 m. " + pct(L.landCells, L.NN) + " of the map is land.");
+  if (s >= 7) {
+    const names = new Map();
+    for (const q of T.placed) names.set(q.m.code, [q.m.name, (names.get(q.m.code) || [0, 0])[1] + 1]);
+    const missing = T.Mn.total - T.placed.length;
+    if (T.Mn.launch) p("The launch site was placed first, " + T.Mn.launchHow + ", and is part of every layout.");
+    p(T.placed.length ? "Placed: " + [...names].map(([code, [name, n]]) => code + " " + name + (n > 1 ? " × " + n : "")).join(", ") + "." + (missing ? " " + plural(missing, "monument") + " of the other monuments found no room in this layout." : "") : "No monument found room.");
+  }
+  if (s >= 9 && T.roadside.length) p("Beside the roads: S supermarket, G gas station, W warehouse.");
+  p("Rust's code is closed. The picture follows the developers' posts; the noise, the shapes and nearly every number are this page's own, and the footer of the full demo lists them.");
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(INSIDE_NOTES[s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce islands)
+// ---------------------------------------------------------------------------
+const RANGES = { size: [1000, 6000, 250], warp: [0, 100, 5], rivlen: [100, 1500, 50], tries: [1, 200, 1], mined: [0, 100, 5] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const mm = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (mm) {
+    const a = clamp(parseInt(mm[1], 10), 1, STEPS.length), b = clamp(parseInt(mm[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) { const [lo, hi, st] = RANGES[k]; state[k] = clamp(lo + Math.round((numq(k, lo, hi) - lo) / st) * st, lo, hi); }
+  state.inside = q.has("inside") ? q.get("inside") === "1" : DEFAULTS.inside;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in RANGES) q.set(k, state[k]);
+  q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage_ = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text and the numbers under the picture on the left, the legend and the inside on the right, the settings below
+  const left = mk_("div"), right = mk_("div"), wide = mk_("div", "cwide");
+  left.append(explain, document.querySelector(".meta"));
+  right.append($("side"));
+  wide.append(mk_("h4", "", "Settings"), controls);
+  more.append(left, right, wide);
+  stage_.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {                    // one island per tick, so the page stays responsive
+  const key = [state.seed, state.size, state.warp, state.rivlen, state.tries, state.mined].join("|");
+  if (key === galleryKey) return;
+  galleryKey = key;
+  const box_ = $("gallery");
+  box_.textContent = "";
+  let i = 1;
+  const one = () => {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+    if (++i <= 8) galleryTimer = setTimeout(one, 40);
+  };
+  one();
+}
+
+// On a narrow page the picture is drawn narrow, with the numbers under the map, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 560;
+const OUT = { size: v => v + " m", warp: v => v + "%", rivlen: v => v + " m", tries: v => String(v), mined: v => v + "%" };
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const R_ = draw(view, state, { narrow: state.narrow }), G = R_.G;
+  renderSide(R_);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", "An island of " + state.size + " m on " + G.L.N + " by " + G.L.N + " cells. Step " + (s + 1) + ": " + title + ". " + R_.info.label + ". Seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  for (const k in RANGES) { $(k).value = state[k]; $(k + "Out").textContent = OUT[k](state[k]); }
+  $("inside").checked = state.inside;
+  $("budget").textContent = "size " + state.size + " · " + G.L.N + " × " + G.L.N + " cells · " + pct(G.L.landCells, G.L.NN) + " land";
+  $("summary").textContent = "generated in " + Math.round(G.ms) + " ms · drawn in " + (R_.ms < 10 ? R_.ms.toFixed(1) : Math.round(R_.ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["bay", "cape", "cove", "delta", "dune", "fjord", "gulf", "isle", "key", "reef", "ridge", "shoal", "sound", "spit", "strand", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this island"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

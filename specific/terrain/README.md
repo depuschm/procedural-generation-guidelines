@@ -41,6 +41,14 @@ A map for several players must also be fair ([`TERR-15`](#TERR-15), [`TERR-16`](
 
 </div>
 
+The size of the map changes what fits on it ([`TERR-19`](#TERR-19)). [Rust](../../examples/rust/README.md) leaves the launch site and the excavator out of maps smaller than 3,500, the ring road out of maps smaller than 4,000 and the railway out of maps smaller than 4,250, and has prefab mountains only from 5,000 ([Transport Helicopter Update](https://rust.facepunch.com/news/transport-helicopter-update), [CCTV Update](https://rust.facepunch.com/news/cctv-update), [Zipline & Rail Update](https://rust.facepunch.com/news/zipline-update), [Modular Turrets (February 2020)](https://rust.facepunch.com/news/february-2020)).
+
+<div class="demo" data-demo="rust-island" data-step="11" data-steps="8-11" data-hash="size=3750" markdown>
+
+[Interactive demo: an island of 3,750 m, as in Rust, steps 8 to 11](../../demos/rust-island.html#step=11&steps=8-11&size=3750)
+
+</div>
+
 Large or infinite worlds are generated in chunks, such as Minecraft's columns of 16×16 blocks. A function of world position gives the same value on both sides of a chunk border, so seams appear only where something is local to a chunk: noise sampled in chunk coordinates, a pass that reads or writes across the border, or meshes of neighbouring chunks built at different levels of detail ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation), [Lengyel, Transvoxel](https://transvoxel.org/)).
 
 What one chunk writes into its neighbours needs a rule too. Luanti generates each mapchunk with a border of one mapblock around it, so that trees and caves can reach across, and fills only the nodes that are still unset, so that what a neighbour wrote survives ([Luanti 5.18.1, mapgen.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen.cpp)):

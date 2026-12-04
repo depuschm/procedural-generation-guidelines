@@ -1761,7 +1761,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Facepunch, Skin Deep update (3 December 2026)](https://rust.facepunch.com/news/skin-deep) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Facepunch, The Big QOL Update (1 December 2022)](https://rust.facepunch.com/news/the-big-qol-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Facepunch, The Puzzle Update (8 June 2018)](https://rust.facepunch.com/news/the-puzzle-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
-| 5 | [Facepunch, Transport Helicopter Update (30 August 2019)](https://rust.facepunch.com/news/transport-helicopter-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Transport Helicopter Update (30 August 2019)](https://rust.facepunch.com/news/transport-helicopter-update) | [examples/rust](examples/rust/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
 | 5 | [Facepunch, Wounded update (3 August 2023)](https://rust.facepunch.com/news/wounded) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Facepunch, Zipline & Rail Update (7 April 2022)](https://rust.facepunch.com/news/zipline-update) | [examples/rust](examples/rust/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
 | 5 | [Factorio team, Friday Facts #449 – 2.1 Stable](https://factorio.com/blog/post/fff-449) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |

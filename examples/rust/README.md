@@ -33,6 +33,12 @@ A note on evidence: the developers' own words come from the devblogs and monthly
 
 The generator of the Skin Deep update (3 December 2026), as steps. Where no source gives the order of two steps, the table follows the order the posts imply.
 
+<div class="demo" data-demo="rust-island" data-step="8" data-steps="1-12" markdown>
+
+[Interactive demo: an island from a seed and a size, steps 1 to 12](../../demos/rust-island.html#step=8&steps=1-12)
+
+</div>
+
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
 | 1 | The server is started with the map type "Procedural Map", a seed and a size. Sizes are clamped between 1,000 and 6,000 since May 2016; the default has been 4,500 since July 2020 (4,000 before March 2020, then 4,250). A world configuration in JSON can change the shares and turn parts off (step 5 and the "Settings" row above) | [Seeds and randomness](../../general/randomness.md) | Wiki, Developer | [Rust Wiki, Creating a server](https://wiki.facepunch.com/rust/Creating-a-server), [Devblog 109](https://rust.facepunch.com/news/devblog-109), [CCTV Update](https://rust.facepunch.com/news/cctv-update), [Modular Vehicles Update](https://rust.facepunch.com/news/vehicles-update) |
