@@ -39,7 +39,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1347 sources.
+1355 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -259,6 +259,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Designing Sound, The Programmed Music of Mini Metro: Interview with Rich Vreeland (2016)](https://designingsound.org/2016/02/18/the-programmed-music-of-mini-metro-interview-with-rich-vreeland-disasterpeace/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Deussen et al., Realistic modeling and rendering of plant ecosystems (SIGGRAPH 1998)](https://algorithmicbotany.org/papers/ecosys.sig98.pdf) | [general/simulation](general/simulation.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 7 | [DrPetter, sfxr (2007)](https://www.drpetter.se/project_sfxr.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 7 | [Dungeon Crawl Stone Soup source code at release 0.35.0 (GitHub)](https://github.com/crawl/crawl/tree/0.35.0) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
 | 7 | [Dwarf Fortress Wiki, Advanced world generation](https://dwarffortresswiki.org/index.php/Advanced_world_generation) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [Dwarf Fortress Wiki, World generation](https://dwarffortresswiki.org/index.php/World_generation) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [Ed Gorinstein, thread on the level design of Hades (1 October 2020, Thread Reader App)](https://threadreaderapp.com/thread/1311777010239193088) | [examples/hades](examples/hades/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
@@ -485,9 +486,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Stone Soup 0.34.1, dungeon.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dungeon.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-01 |
 | 7 | [Stone Soup 0.34.1, maps.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/maps.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 7 | [Stone Soup 0.34.1, random.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/random.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-03 |
+| 7 | [Stone Soup 0.35.0, dungeon.cc (GitHub)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/source/dungeon.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
+| 7 | [Stone Soup 0.35.0, random.cc (GitHub)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/source/random.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
 | 7 | [Stone Soup team, advanced.txt (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/advanced.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-30 |
 | 7 | [Stone Soup team, changelog.txt (0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/changelog.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-29 |
+| 7 | [Stone Soup team, changelog.txt (0.35.0)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/docs/changelog.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
 | 7 | [Stone Soup team, introduction.txt (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/introduction.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-30 |
+| 7 | [Stone Soup team, syntax.txt (level design documentation, 0.35.0)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/docs/develop/levels/syntax.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
 | 7 | [Summerville and Mateas, Super Mario as a String: Platformer Level Generation Via LSTMs (2016)](https://arxiv.org/abs/1603.00930) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Supergiant Games, Hades: Latest Updates (patch notes, 2020 to 2021)](https://www.supergiantgames.com/blog/hades-updates/) | [examples/hades](examples/hades/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 7 | [Supergiant Games, Hades: The Welcome to Hell Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-welcome-to-hell-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
@@ -1262,6 +1267,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Stone Soup 0.34.1, ng-init.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/ng-init.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-03 |
 | 6 | [Stone Soup 0.34.1, random-pick.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/random-pick.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-02 |
 | 6 | [Stone Soup 0.34.1, rng-type.h (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/rng-type.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-03 |
+| 6 | [Stone Soup 0.35.0, abyss.cc (GitHub)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
+| 6 | [Stone Soup 0.35.0, dgn-shoals.cc (GitHub)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/source/dgn-shoals.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
+| 6 | [Stone Soup 0.35.0, rng-type.h (GitHub)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/source/rng-type.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
 | 6 | [Stone Soup manual, Seeded play (crawl_manual.rst, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/crawl_manual.rst) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-30 |
 | 6 | [Stone Soup options guide (options_guide.txt, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/options_guide.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-30 |
 | 6 | [Story Inputs and Outputs](https://wildermyth.com/wiki/Story_Inputs_and_Outputs) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -1393,7 +1401,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1890 sources.
+1896 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2363,6 +2371,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Stone Soup 0.1.1, abyss.cc (Linley Henzell, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 5 | [Stone Soup 0.1.1, stuff.cc (GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/stuff.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 5 | [Stone Soup 0.34.1, dat/des/branches (folder listing, GitHub)](https://github.com/crawl/crawl/tree/0.34.1/crawl-ref/source/dat/des/branches) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.34.1, dat/des/branches/abyss.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/branches/abyss.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
+| 5 | [Stone Soup 0.34.1, dat/des/branches/shoals.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/branches/shoals.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
 | 5 | [Stone Soup 0.34.1, dat/des/branches/snake.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/branches/snake.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 5 | [Stone Soup 0.34.1, dat/des/variable (folder listing, GitHub)](https://github.com/crawl/crawl/tree/0.34.1/crawl-ref/source/dat/des/variable) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 5 | [Stone Soup 0.34.1, dat/dlua/layout/minimum_map_area.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/dlua/layout/minimum_map_area.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
@@ -2370,7 +2380,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Stone Soup 0.34.1, README.md (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/README.md) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 5 | [Stone Soup 0.34.1, scripts/seed_explorer.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/scripts/seed_explorer.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 5 | [Stone Soup 0.34.1, test/vault_catalog.lua (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/test/vault_catalog.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
-| 5 | [Stone Soup development version, changelog.txt (0.35 beta, GitHub master)](https://github.com/crawl/crawl/blob/master/crawl-ref/docs/changelog.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
+| 5 | [Stone Soup 0.35.0, abyss.h (GitHub)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/source/abyss.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
+| 5 | [Stone Soup 0.35.0, dat/des/branches/abyss.des (GitHub)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/source/dat/des/branches/abyss.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
+| 5 | [Stone Soup 0.35.0, dat/des/branches/shoals.des (GitHub)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/source/dat/des/branches/shoals.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
+| 5 | [Stone Soup 0.35.0, dat/des/portals/gulch.des (GitHub)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/source/dat/des/portals/gulch.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
+| 5 | [Stone Soup 0.35.0, dat/dlua/v_rooms.lua (GitHub)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/source/dat/dlua/v_rooms.lua) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
 | 5 | [Stone Soup team, 0.35 Trunk Update and Tournament Announcement (2026)](https://crawl.develz.org/wordpress/0-35-trunk-update-and-tournament-announcement) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-02 |
 | 5 | [Stone Soup team, guidelines.md (level design documentation, 0.34.1)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/docs/develop/levels/guidelines.md) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 5 | [sts_lightspeed, Game.cpp (seed strings, relic tiers, potions, chests, upgrades)](https://github.com/gamerpuppy/sts_lightspeed/blob/master/src/game/Game.cpp) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
