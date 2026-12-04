@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opponents that learn between fights: dynamic scripting</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 666px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .embed canvas#view:focus-visible { outline-offset: -3px; }
+  .legend canvas { border: 1px solid var(--border); }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .side .queue span { font-size: .8rem; }
+  .side ul li { margin: 2px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Opponents that learn between fights: dynamic scripting</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A scripted opponent does the same thing every time, so a player who finds its weak spot can use it for ever.
+    Dynamic scripting, from Spronck, Sprinkhuizen-Kuyper and Postma's
+    <a href="https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf">Online Adaptation of Game Opponent AI with Dynamic Scripting</a> (2004),
+    keeps the designer's rules and learns only which of them to use: each fight gets a new script drawn from a rulebase by weight, and the result of the fight changes the weights.
+    This page runs it in a small arena of its own, with two wardens who learn and two challengers who follow a tactic you choose.
+    Click through the steps, change the tactic and the seed, and watch where the weight goes.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="666" height="450" role="img" aria-label="Dynamic scripting in a small arena"></canvas>
+      <div class="meta">
+        <span id="setupText"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this run</button>
+  </div>
+
+  <div class="controls">
+    <label id="seedLabel"><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="tacticLabel"><span class="lx">The challengers' tactic</span><span class="ls">Tactic</span>
+      <select id="tactic"></select>
+    </label>
+    <label id="tactic2Label"><span class="lx">The tactic they change to (step 7)</span><span class="ls">Change to</span>
+      <select id="tactic2"></select>
+    </label>
+    <label id="encLabel"><span class="lx">Encounter shown (steps 1 to 7)</span><span class="ls">Encounter</span> <output id="encOut"></output>
+      <input type="range" id="enc" min="1" max="100" step="1">
+    </label>
+    <label id="nLabel"><span class="lx">Number of encounters</span><span class="ls">Encounters</span> <output id="nOut"></output>
+      <input type="range" id="n" min="20" max="200" step="10">
+    </label>
+    <label id="atLabel"><span class="lx">The tactic changes after encounter (step 7)</span><span class="ls">Change after</span> <output id="atOut"></output>
+      <input type="range" id="at" min="10" max="90" step="5">
+    </label>
+    <label id="mrLabel"><span class="lx">Largest reward, MR (paper: 100)</span><span class="ls">Reward MR</span> <output id="mrOut"></output>
+      <input type="range" id="mr" min="0" max="300" step="10">
+    </label>
+    <label id="mpLabel"><span class="lx">Largest penalty, MP (paper: 30)</span><span class="ls">Penalty MP</span> <output id="mpOut"></output>
+      <input type="range" id="mp" min="0" max="100" step="5">
+    </label>
+    <label id="bLabel"><span class="lx">Break-even point, b (paper: 0.3)</span><span class="ls">Break-even b</span> <output id="bOut"></output>
+      <input type="range" id="b" min="0.1" max="0.9" step="0.05">
+    </label>
+    <label id="mwLabel"><span class="lx">Largest weight, MW (paper: 2000)</span><span class="ls">Largest weight</span> <output id="mwOut"></output>
+      <input type="range" id="mw" min="200" max="2000" step="100">
+    </label>
+    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span class="lx">Show the inside (chances, draws, turn order, the terms of each sum)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why the scripts stay readable.</strong> Nothing here invents behaviour. Every script is five of the designer's sixteen rules, in the designer's order of priority,
+    so a tester can read why a warden guarded in round 3, and a designer can remove a rule that turns out to be unfair.
+    The learning only answers one question: which of these rules are worth using against this player?
+    It answers it roughly, too. Every rule that fired shares the same reward, good and bad alike, so the wardens get better quickly but rarely find the best script there is.
+  </div>
+
+  <h2 data-full-only>Same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>Each picture is one run of the encounters above: the wardens' average fitness against the challengers', and the turning point if there is one. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf" target="_blank" rel="noopener">Spronck, Sprinkhuizen-Kuyper and Postma, Online Adaptation of Game Opponent AI with Dynamic Scripting</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="dynamic-scripting.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: Pieter Spronck, Ida Sprinkhuizen-Kuyper and Eric Postma,
+      <a href="https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf">Online Adaptation of Game Opponent AI with Dynamic Scripting</a> (2004).
+      Step 1 is the paper's rulebase of hand-made rules with weights (section 3.2).
+      Step 2 is its script generation: rules selected with a chance in proportion to their weights, ordered by priority, then by weight, then at random, with a default rule at the end (sections 3.2 and 4.2).
+      Step 3 is its way of running a script: the first rule whose condition holds and whose action is possible and useful (section 4.2).
+      Step 4 is its party fitness and character fitness, and step 5 its weight-update function, applied only to the rules that were executed, with the other weights changed so that the total stays the same (section 4.3).
+      Steps 6 and 7 follow its experiments: a static tactic, a tactic that changes, and the average turning point as the measure (section 4.4).
+      Step 8 follows a remark in its discussion (section 6.5): a commercial game wouldn't want opponents that learn to win at all costs, so fitness there should rely more on the damage done and the length of the fights, and might even punish winning. The same section notes that a lower largest weight keeps more rules in use, which the MW slider lets you try.
+      This page is a new implementation with its own arena and drawings.
+    </p>
+    <p>
+      Where the paper differs, and what is simplified:
+      The arena, the moves, the sixteen rules, their priorities and the three tactics are this page's own. The paper used a simulated role-playing game with parties of two fighters and two wizards, potions and spells, and then a commercial game; none of that is reproduced here.
+      Here each party has two fighters of one kind, and the two wardens share one rulebase, because the paper keeps one rulebase for each type of opponent. Both wardens' updates go into it, Warden A's first.
+      A script is 5 rules out of 16; the paper's fighter had 5 out of 20 and its wizard 10 out of 50.
+      The default rule is “pass”, the paper's default action.
+      Kept from the paper: the starting weight of 100, the largest penalty MP = 30, the largest reward MR = 100, the largest weight MW = 2000, the break-even point b = 0.3, the lowest weight of 0, and both formulas of the weight update. The sliders change MR, MP, b and MW.
+      The fitness functions keep the paper's form and coefficients, with the sums scaled from eight characters to four: the party's fitness is 0.5 + 0.25 × the sum of its members' shares of health, and a character's fitness is 0.1 × the sum over all four characters + its own term + 0.3 × the party's fitness.
+      For a character that fell, the paper's own term grows with the time of death on its game clock, up to 0.1; here it is 0.1 × the round of death ÷ 20.
+      The paper says the other weights are redistributed so that the total stays constant, without giving the method in this paper. Here the difference is shared equally among the rules that weren't executed; a weight that reaches 0 or the maximum passes the rest on, and if those rules can't take it all, every rule shares what is left.
+      A rule counts as executed if it fired at least once in the fight, however often.
+      A script always has five rules: when the rules still in the rulebase have no weight left, one of them is drawn with equal chances. The paper doesn't say what happens then.
+      The combat is a toy: no positions or movement, a random turn order every round, damage with a small random part, and a tiredness rule of this page's own (from round 11, every fighter loses health at the start of its turn, one point more each round) so that no fight lasts for ever.
+      The challengers have 33 health against the wardens' 30, so that untrained wardens lose more often than they win.
+      The turning point is the paper's average turning point. For the first nine encounters the average covers the encounters so far, and after a change of tactic it starts again. The paper's absolute turning point is not shown.
+      The paper ran each tactic 21 times and reports low, high, average and median turning points; the side panel does the same with 21 seeds. Its three composite tactics are not here: step 7 changes the tactic once, at an encounter you choose.
+      The second fitness of step 8 is this page's own: 1 − 3 × the difference between the two parties' shares of health left, and never below 0. The paper only suggests the idea and gives no formula.
+      The numbers this arena produces say nothing about the paper's results, which come from a far larger game.
+    </p>
+    <p>
+      Everything is deterministic: the seed and the settings are stored in the page's address, so a copied link reproduces this exact run.
+      See also the sibling demos, <a href="map-elites.html">Levels by search</a> and <a href="breach-spawns.html">Enemies that rise fairly</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: a hash of the seed text feeds a small PRNG. Nothing here uses Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = text => mulberry32(hashString(text));
+
+// ---------------------------------------------------------------------------
+// The arena (this demo's own): two wardens, who learn, against two challengers, who follow one fixed
+// tactic. Characters 0 and 1 are the wardens, 2 and 3 the challengers.
+// ---------------------------------------------------------------------------
+const WHP = 30, CHP = 33;              // health: the challengers are a little tougher
+const MAXOF = [WHP, WHP, CHP, CHP];
+const TIRED = 10;                      // from the round after this one, every fighter tires
+const BLEED = 3, SCRIPT = 5, W0 = 100;
+const NAMES = ["Warden A", "Warden B", "Challenger 1", "Challenger 2"], LETTER = ["A", "B", "1", "2"];
+const sideOf = i => (i < 2 ? 0 : 1);
+const frac = c => c.hp / c.max;
+const foes = (F, me) => F.ch.filter(c => c.side !== me.side && c.hp > 0);
+const allyOf = (F, me) => F.ch.find(c => c.side === me.side && c !== me && c.hp > 0);
+const weakest = list => list.reduce((a, b) => (b.hp < a.hp ? b : a));
+const healthiest = list => list.reduce((a, b) => (b.hp > a.hp ? b : a));
+const act = (kind, target) => ({ kind, target: target ? target.id : -1 });
+const canTrip = (F, me) => foes(F, me).filter(c => c.wary === 0 && !c.stag);
+const openings = (F, me) => foes(F, me).filter(c => (c.open || c.stag) && !c.guard);
+const heavyThreat = (F, me) => foes(F, me).some(c => c.last === "heavy" && !c.stag);
+
+// The rulebase: priority, condition, action, a short name, and a function that returns the action
+// when the condition holds and the action is possible and useful, and null otherwise.
+const RULES = [
+  [3, "health below 40%", "drink the tonic", "tonic when low", (F, me) => frac(me) < 0.4 && me.tonic > 0 ? act("tonic") : null],
+  [3, "bleeding", "bind the wound", "bind the wound", (F, me) => me.bleed > 1 ? act("bind") : null],
+  [3, "ally below 40%", "cover the ally", "cover the ally", (F, me) => { const a = allyOf(F, me); return a && frac(a) < 0.4 && frac(me) > frac(a) ? act("cover") : null; }],
+  [3, "enemy just swung heavy", "guard", "guard after a heavy", (F, me) => heavyThreat(F, me) ? act("guard") : null],
+  [2, "enemy guarding", "feint at it", "feint at a guard", (F, me) => { const l = foes(F, me).filter(c => c.guard); return l.length ? act("feint", weakest(l)) : null; }],
+  [2, "enemy open or staggered", "heavy swing at it", "punish an opening", (F, me) => { const l = openings(F, me); return l.length ? act("heavy", weakest(l)) : null; }],
+  [2, "enemy not bleeding", "cut it", "cut", (F, me) => { const l = foes(F, me).filter(c => c.bleed === 0); return l.length ? act("cut", healthiest(l)) : null; }],
+  [2, "enemy can be tripped", "trip the healthiest", "trip", (F, me) => { const l = canTrip(F, me); return l.length ? act("trip", healthiest(l)) : null; }],
+  [2, "first round", "guard", "guard in round 1", (F, me) => F.round === 1 ? act("guard") : null],
+  [2, "health above 70%", "heavy swing, healthiest", "heavy while healthy", (F, me) => frac(me) > 0.7 ? act("heavy", healthiest(foes(F, me))) : null],
+  [1, "always", "strike the weakest", "strike the weakest", (F, me) => act("strike", weakest(foes(F, me)))],
+  [1, "always", "strike the healthiest", "strike the healthiest", (F, me) => act("strike", healthiest(foes(F, me)))],
+  [1, "always", "heavy swing at the weakest", "heavy at the weakest", (F, me) => act("heavy", weakest(foes(F, me)))],
+  [1, "just been hit", "strike back", "strike back", (F, me) => { const c = F.ch[me.hitBy]; return c && c.hp > 0 ? act("strike", c) : null; }],
+  [1, "always", "feint at the weakest", "feint at the weakest", (F, me) => act("feint", weakest(foes(F, me)))],
+  [1, "always", "guard", "always guard", (F, me) => act("guard")],
+].map(([pri, when, then, short, fn], id) => ({ id, pri, when, then, short, fn }));
+const NR = RULES.length;
+
+// The challengers' fixed tactics, written the same way: the first line that gives an action is used.
+const TACTICS = [
+  { key: "rush", name: "Rush", text: "Both challengers heavy-swing at the weakest warden, every turn.",
+    lines: [(F, me) => act("heavy", weakest(foes(F, me)))] },
+  { key: "bodyguard", name: "Bodyguard", text: "Challenger 1 covers Challenger 2 every turn, and Challenger 2 heavy-swings at the weakest warden.",
+    lines: [(F, me) => me.id === 2 && allyOf(F, me) ? act("cover") : null, (F, me) => act("heavy", weakest(foes(F, me)))] },
+  { key: "tricks", name: "Dirty tricks", text: "Trip the healthiest warden who can be tripped, cut a warden who isn't bleeding, and strike the weakest otherwise.",
+    lines: [(F, me) => { const l = canTrip(F, me); return l.length ? act("trip", healthiest(l)) : null; },
+            (F, me) => { const l = foes(F, me).filter(c => c.bleed === 0); return l.length ? act("cut", healthiest(l)) : null; },
+            (F, me) => act("strike", weakest(foes(F, me)))] },
+];
+
+// Making a script: SCRIPT rules drawn without putting them back, each with a chance in proportion
+// to its weight; then sorted by priority, then weight, then at random. When the rules that are left
+// have no weight at all, one of them is drawn with equal chances, so a script always has SCRIPT rules.
+function makeScript(w, rand) {
+  const left = RULES.map(r => r.id), picks = [];
+  while (picks.length < SCRIPT) {
+    const total = left.reduce((s, id) => s + w[id], 0);
+    const share = id => (total > 0 ? w[id] / total : 1 / left.length);   // no weight left: the rest are equally likely
+    const roll = rand();
+    let acc = 0, k = 0;
+    for (; k < left.length - 1; k++) { acc += share(left[k]); if (roll < acc) break; }
+    const id = left[k];
+    picks.push({ id, chance: share(id), order: picks.length + 1, tie: rand() });
+    left.splice(k, 1);
+  }
+  const sorted = picks.slice().sort((a, b) => RULES[b.id].pri - RULES[a.id].pri || w[b.id] - w[a.id] || a.tie - b.tie);
+  return { picks, script: sorted.map(p => p.id) };
+}
+
+// One encounter. scripts[0] and scripts[1] are the wardens' scripts; the challengers use `tactic`.
+function fight(scripts, tactic, rand) {
+  const ch = NAMES.map((name, id) => ({ id, name, side: sideOf(id), max: MAXOF[id], hp: MAXOF[id], guard: false, cover: false, stag: false, open: false,
+    bleed: 0, wary: 0, tonic: 1, last: "", hitBy: -1, died: 0 }));
+  const F = { ch, round: 0 }, log = [], used = [new Set(), new Set()];
+  const alive = side => ch.some(c => c.side === side && c.hp > 0);
+  const hurt = (c, n, round) => { c.hp = Math.max(0, c.hp - n); if (c.hp === 0 && !c.died) c.died = round; };
+  let winner = -1;
+  for (let round = 1; winner < 0; round++) {
+    F.round = round;
+    const order = [0, 1, 2, 3].map(i => [rand(), i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+    let turn = 0;
+    for (const i of order) {
+      const me = ch[i];
+      if (me.hp <= 0 || winner >= 0) continue;
+      const e = { round, turn: ++turn, who: i, rule: -1, kind: "", target: -1, dmg: 0, note: "", bleed: 0, tired: 0 };
+      me.guard = false; me.cover = false;
+      if (me.wary > 0) me.wary--;
+      if (me.bleed > 0) { me.bleed--; hurt(me, BLEED, round); e.bleed = BLEED; }
+      if (round > TIRED) { hurt(me, round - TIRED, round); e.tired = round - TIRED; }
+      if (me.hp <= 0) { e.kind = "fell"; e.note = e.tired ? "collapses" : "bleeds out"; }
+      else if (me.stag) { me.stag = false; e.kind = "lost"; e.note = "staggered"; me.last = "lost"; }
+      else {
+        let a = null;
+        if (me.side === 0) {
+          for (const id of scripts[i]) { a = RULES[id].fn(F, me); if (a) { e.rule = id; used[i].add(id); break; } }
+          if (!a) { a = act("pass"); e.rule = NR; }                       // the default rule
+        } else {
+          for (const line of TACTICS[tactic].lines) { a = line(F, me); if (a) break; }
+        }
+        e.kind = a.kind; me.last = a.kind; me.hitBy = -1;
+        let t = a.target >= 0 ? ch[a.target] : null;
+        if (t) {                                                           // a covering ally steps in front
+          const guardian = ch.find(c => c.side === t.side && c !== t && c.hp > 0 && c.cover);
+          if (guardian && a.kind !== "trip") { t = guardian; e.note = "covered"; }
+          e.target = t.id;
+        }
+        const bonus = () => { if (t.open) { t.open = false; return 3; } return 0; };
+        if (a.kind === "strike") { let d = 4 + Math.floor(rand() * 3) + bonus(); if (t.guard) d = Math.floor(d / 2); hurt(t, d, round); e.dmg = d; t.hitBy = i; }
+        else if (a.kind === "heavy") {
+          if (t.guard) { me.stag = true; e.note = "blocked"; }
+          else { const d = 8 + Math.floor(rand() * 3) + bonus(); hurt(t, d, round); e.dmg = d; t.hitBy = i; }
+        }
+        else if (a.kind === "feint") { const d = 3 + Math.floor(rand() * 2); t.guard = false; t.cover = false; hurt(t, d, round); t.open = true; e.dmg = d; t.hitBy = i; }
+        else if (a.kind === "cut") { const d = t.guard ? 1 : 2; hurt(t, d, round); t.bleed = 3; e.dmg = d; t.hitBy = i; }
+        else if (a.kind === "trip") { if (t.guard) e.note = "fails"; else t.stag = true; t.wary = 3; }
+        else if (a.kind === "guard") me.guard = true;
+        else if (a.kind === "cover") { me.guard = true; me.cover = true; }
+        else if (a.kind === "tonic") { me.tonic--; e.dmg = -Math.min(10, me.max - me.hp); me.hp -= e.dmg; }
+        else if (a.kind === "bind") me.bleed = 0;
+      }
+      e.hp = ch.map(c => c.hp);
+      e.flags = ch.map(c => (c.guard ? "g" : "") + (c.bleed ? "b" : "") + (c.stag ? "s" : "") + (c.open ? "o" : ""));
+      log.push(e);
+      if (!alive(0)) winner = 1; else if (!alive(1)) winner = 0;
+    }
+  }
+  return { log, winner, rounds: F.round, hp: ch.map(c => c.hp), died: ch.map(c => c.died), used: used.map(s => [...s].sort((a, b) => a - b)) };
+}
+
+// Fitness, after the paper's two functions, with the sums scaled from eight characters to four.
+const LAST_ROUND = 20;                 // no fight can go on longer: tiredness ends it by round 19
+function partyFitness(R, side) {
+  if (R.winner !== side) return 0;
+  let sum = 0;
+  for (let i = 0; i < 4; i++) if (sideOf(i) === side) sum += R.hp[i] / MAXOF[i];
+  return 0.5 + 0.25 * sum;
+}
+function charFitness(R, c, goal) {
+  const side = sideOf(c), terms = [];
+  let sum = 0;
+  for (let n = 0; n < 4; n++) {
+    const h = R.hp[n] / MAXOF[n];
+    const v = sideOf(n) === side ? (h > 0 ? 0.5 + 0.5 * h : 0) : (h > 0 ? 0.5 - 0.5 * h : 1);
+    terms.push(v); sum += v;
+  }
+  const own = R.hp[c] > 0 ? 0.2 + 0.1 * R.hp[c] / MAXOF[c] : 0.1 * R.died[c] / LAST_ROUND;
+  const party = partyFitness(R, side);
+  const win = 0.1 * sum + own + 0.3 * party;
+  // This demo's own second fitness: highest when both parties end with the same share of health.
+  const margin = marginOf(R), close = Math.max(0, 1 - 3 * Math.abs(margin));
+  return { terms, sum, own, party, win, margin, close, F: goal === 1 ? close : win };
+}
+// The wardens' share of health left minus the challengers': above zero, the wardens won.
+const marginOf = R => (R.hp[0] + R.hp[1]) / (2 * WHP) - (R.hp[2] + R.hp[3]) / (2 * CHP);
+
+// The weight update: the paper's function for the executed rules, then the difference shared out
+// over the other rules so that the total stays the same.
+function updateWeights(w, usedIds, F, P) {
+  const out = w.slice(), delta = new Array(NR).fill(0);
+  const raw = F < P.b ? -P.mp * (P.b - F) / P.b : P.mr * (F - P.b) / (1 - P.b);
+  let diff = 0;
+  for (const id of usedIds) { const nw = Math.min(P.mw, Math.max(0, w[id] + raw)); delta[id] = nw - w[id]; out[id] = nw; diff += delta[id]; }
+  // Share -diff over the rules that weren't executed. A rule that reaches 0 or the maximum passes
+  // the rest on; if those rules can't take it all, every rule shares what is left.
+  let rest = -diff;
+  for (const group of [RULES.map(r => r.id).filter(id => !usedIds.includes(id)), RULES.map(r => r.id)]) {
+    let open = group.filter(id => rest > 0 ? out[id] < P.mw : out[id] > 0);
+    for (let pass = 0; pass < NR && Math.abs(rest) > 1e-9 && open.length; pass++) {
+      const share = rest / open.length, next = [];
+      for (const id of open) {
+        const nw = Math.min(P.mw, Math.max(0, out[id] + share));
+        rest -= nw - out[id]; delta[id] += nw - out[id]; out[id] = nw;
+        if (nw > 0 && nw < P.mw) next.push(id);
+      }
+      open = next;
+    }
+  }
+  return { w: out, raw, delta, others: NR - usedIds.length };
+}
+
+// A whole run: P.n encounters in a row. With P.sw, the challengers change tactic after encounter P.at.
+function simulate(seed, P) {
+  const enc = [];
+  let w = new Array(NR).fill(W0);
+  for (let k = 1; k <= P.n; k++) {
+    const tactic = P.sw && k > P.at ? P.tactic2 : P.tactic;
+    const base = seed + "/" + k;
+    const mk = [makeScript(w, rng(base + "/script/A")), makeScript(w, rng(base + "/script/B"))];
+    const R = fight([mk[0].script, mk[1].script], tactic, rng(base + "/fight"));
+    const fit = [charFitness(R, 0, P.goal), charFitness(R, 1, P.goal)];
+    const before = w;
+    const u0 = updateWeights(w, R.used[0], fit[0].F, P), u1 = updateWeights(u0.w, R.used[1], fit[1].F, P);
+    w = u1.w;
+    enc.push({ k, tactic, before, mid: u0.w, after: w, mk, R, fit, upd: [u0, u1], pf: [partyFitness(R, 0), partyFitness(R, 1)] });
+  }
+  return { enc, final: w, wins: enc.filter(e => e.R.winner === 0).length };
+}
+// The average party fitness over the last ten encounters (fewer at the start, or just after `from`).
+function rolling(enc, side, upto, from) {
+  let s = 0, n = 0;
+  for (let k = Math.max(from, upto - 9); k <= upto; k++) { s += enc[k].pf[side]; n++; }
+  return s / n;
+}
+// The paper's average turning point: the first encounter from which the wardens' average stays
+// above the challengers' for at least ten encounters in a row. 0 when there is none.
+function turningPoint(enc, from, to) {
+  let run = 0;
+  for (let k = from; k < to; k++) {
+    if (rolling(enc, 0, k, from) > rolling(enc, 1, k, from)) { if (++run >= 10) return k - 9 + 1; } else run = 0;
+  }
+  return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Steps, settings and runs
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Rulebase", "The rulebase: rules a designer wrote, each with a weight",
+   "The wardens have no fixed script. They share a rulebase of 16 rules that a designer wrote, each with a condition, an action and a priority. Every rule also has a weight, and before the first fight all the weights are 100. The weights are the only thing that will ever change."],
+  ["Script", "Making a script: draw rules by weight, order them by priority",
+   "At the start of every encounter, each warden gets a new script of five rules. A rule's chance of being drawn is in proportion to its weight. The script is then put in order: higher priority first, then higher weight, then at random. A default rule, pass, goes at the end, so there is always an action."],
+  ["Encounter", "One encounter: the scripts meet the challengers' tactic",
+   "On its turn a warden reads its script from the top and takes the first rule whose condition holds and whose action is possible and useful. The challengers follow one fixed tactic. Some rules of a script never get their turn, and only the rules that fired will be judged."],
+  ["Fitness", "Fitness: how well it went, as a number from 0 to 1",
+   "The party's fitness is 0 for a defeat, and between 0.5 and 1 for a win, by the health the party has left. A warden's own fitness adds the party's fitness, its own survival, and the health of friends and enemies. Winning counts most, so a warden that fell in a fight its party won still scores well."],
+  ["Weight update", "Weight update: reward or penalise the rules that fired",
+   "A fitness above the break-even point b raises the weights of the rules that warden executed, and a fitness below it lowers them, by more the further it is from b. The other rules take the opposite change between them, so the total stays the same. A rule that wasn't in the script, or never fired, is neither praised nor blamed."],
+  ["Many encounters", "Many encounters: the weight collects, and the wardens start to win",
+   "Repeat: script, fight, fitness, update. Within a few encounters the weight collects on rules that work against this tactic, and those rules are drawn more often. The turning point is the first encounter from which the wardens' average fitness stays above the challengers' for ten encounters."],
+  ["New tactic", "A new tactic: the rulebase adapts again",
+   "Partway through, the challengers change their tactic. The scripts that won are now the wrong ones, their rules are penalised, and the weight flows to other rules. Rules that had dropped to almost nothing are rarely drawn, so the second adaptation can take longer than the first."],
+  ["Close fights", "Another fitness: reward a close fight, not a win",
+   "The authors note that a game wouldn't want opponents that learn to win at all costs, and that fitness could reward damage and long fights, or even punish winning. Here the same wardens are trained twice: with the fitness of step 4, and with one of this page's own that is highest when both parties end with the same share of health. On average the fights get a little closer and longer, but in this small arena the effect is modest."],
+];
+const S = { RULES: 0, SCRIPT: 1, FIGHT: 2, FITNESS: 3, UPDATE: 4, MANY: 5, SWITCH: 6, CLOSE: 7 };
+const MW_PAPER = 2000;
+const DEFAULTS = { seed: "pit", step: 6, tactic: 0, tactic2: 2, n: 100, at: 50, enc: 1, mr: 100, mp: 30, b: 0.3, mw: MW_PAPER, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const minus = s => String(s).replace("-", "−");
+const f2 = x => minus(x.toFixed(2));
+const wt = x => (x >= 99.5 || x === Math.round(x) ? String(Math.round(x)) : x >= 10 ? x.toFixed(0) : x.toFixed(1));
+const signed = x => (Math.abs(x) < 0.05 ? "0" : (x > 0 ? "+" : "−") + (Math.abs(x) >= 99.5 || Math.abs(x) === Math.round(Math.abs(x)) ? Math.round(Math.abs(x)) : Math.abs(x).toFixed(1)));
+const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const atOf = P => clamp(P.at, 10, P.n - 10);
+const paramsOf = (P, sw, goal) => ({ n: P.n, mp: P.mp, mr: P.mr, mw: P.mw, b: P.b, goal, tactic: P.tactic, tactic2: P.tactic2, sw, at: atOf(P) });
+
+const runCache = new Map();
+function getRun(seed, Q) {
+  const key = [seed, Q.n, Q.mp, Q.mr, Q.mw, Q.b, Q.goal, Q.tactic, Q.sw ? Q.tactic2 + "@" + Q.at : ""].join("|");
+  let R = runCache.get(key);
+  if (!R) {
+    const t0 = performance.now();
+    R = simulate(seed, Q);
+    R.tp = turningPoint(R.enc, 0, Q.sw ? Q.at : Q.n);
+    R.tp2 = Q.sw ? turningPoint(R.enc, Q.at, Q.n) : 0;
+    R.roll = [0, 1].map(side => R.enc.map((e, k) => rolling(R.enc, side, k, Q.sw && k >= Q.at ? Q.at : 0)));
+    R.ms = performance.now() - t0; R.Q = Q; R.key = key;
+    if (runCache.size > 60) runCache.clear();
+    runCache.set(key, R);
+  }
+  return R;
+}
+// The paper ran every tactic 21 times: the same here, with 21 seeds made from this one.
+function manySeeds(seed, Q) {
+  const tps = [];
+  let none = 0;
+  for (let i = 1; i <= 21; i++) { const R = getRunQuiet(seed + "#" + i, Q), tp = Q.sw ? R.tp2 : R.tp; if (tp) tps.push(Q.sw ? tp - Q.at : tp); else none++; }
+  tps.sort((a, b) => a - b);
+  return { tps, none, low: tps[0], high: tps[tps.length - 1], median: tps[tps.length >> 1], avg: tps.reduce((a, b) => a + b, 0) / (tps.length || 1) };
+}
+const statCache = new Map();
+function getRunQuiet(seed, Q) {
+  const enc = simulate(seed, Q).enc;
+  return { tp: turningPoint(enc, 0, Q.sw ? Q.at : Q.n), tp2: Q.sw ? turningPoint(enc, Q.at, Q.n) : 0 };
+}
+function getStats(R) {
+  let st = statCache.get(R.key);
+  if (!st) { st = manySeeds(R.key.split("|")[0], R.Q); if (statCache.size > 40) statCache.clear(); statCache.set(R.key, st); }
+  return st;
+}
+// Step 8, over 21 seeds: the share of fights won, the average gap and the average length in the second half of the run.
+function closeStats(R) {
+  const key = "close|" + R.key;
+  let st = statCache.get(key);
+  if (!st) {
+    const seed = R.key.split("|")[0], half = Math.floor(R.Q.n / 2);
+    st = [0, 1].map(goal => {
+      const a = { wins: 0, gap: 0, rounds: 0 };
+      for (let i = 1; i <= 21; i++) for (const e of simulate(seed + "#" + i, { ...R.Q, goal }).enc.slice(R.Q.n - half)) { a.wins += e.R.winner === 0; a.gap += Math.abs(marginOf(e.R)); a.rounds += e.R.rounds; }
+      for (const k in a) a[k] /= 21 * half;
+      return a;
+    });
+    statCache.set(key, st);
+  }
+  return st;
+}
+const topRules = (w, k) => w.map((x, i) => [x, i]).filter(t => t[0] >= 0.5).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, k);
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#fbfaf7", card: "#ffffff", ink: "#1f2328", muted: "#5f6670", soft: "#d9dce1", faint: "#eef0f3", ward: "#2b6cb0", wardSoft: "#d9e7f6", chal: "#b9520f", chalSoft: "#f9e2d2",
+    good: "#23803f", bad: "#c5352b", comp: "#8a909a", hl: "#fff2bf", bar: "#aab2c0", accent: "#2b6cb0", heat: "43,108,176", on: "#ffffff",
+    hit: "#c5352b", trick: "#8544a8", def: "#2b6cb0", mend: "#23803f", idle: "#8a909a", seg1: "#2b6cb0", seg2: "#3ea49a", seg3: "#e0a93b", cursor: "#b4237a",
+  },
+  dark: {
+    bg: "#15171c", card: "#1d2027", ink: "#e6e8eb", muted: "#a2a9b3", soft: "#343944", faint: "#20242b", ward: "#6fa8f0", wardSoft: "#1d3352", chal: "#f0a36b", chalSoft: "#4a2f1c",
+    good: "#5fcf91", bad: "#ff7b6e", comp: "#7d8590", hl: "#3d3718", bar: "#566072", accent: "#6fa8f0", heat: "111,168,240", on: "#0d1117",
+    hit: "#ff7b6e", trick: "#c99be6", def: "#6fa8f0", mend: "#5fcf91", idle: "#7d8590", seg1: "#6fa8f0", seg2: "#52c4b8", seg3: "#e8c063", cursor: "#f07cc0",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const CW = 666, CH = 450;
+const sideColour = (pal, i) => (i < 2 ? pal.ward : pal.chal);
+
+function text(ctx, s, x, y, font, colour, align) {
+  ctx.font = font; ctx.fillStyle = colour; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+function wrap(ctx, s, x, y, maxW, lh, font, colour) {      // returns the y after the last line
+  ctx.font = font;
+  let line = "";
+  for (const word of s.split(" ")) {
+    const t = line ? line + " " + word : word;
+    if (line && ctx.measureText(t).width > maxW) { text(ctx, line, x, y, font, colour); y += lh; line = word; } else line = t;
+  }
+  if (line) { text(ctx, line, x, y, font, colour); y += lh; }
+  return y;
+}
+function box(ctx, x, y, w, h, r, fill, stroke) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+}
+function token(ctx, pal, i, x, y, r, down) {               // a fighter: a disc with its letter
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  ctx.fillStyle = down ? pal.faint : sideColour(pal, i); ctx.fill();
+  if (down) { ctx.strokeStyle = sideColour(pal, i); ctx.lineWidth = 1.5; ctx.stroke(); }
+  text(ctx, LETTER[i], x, y + r * 0.38, "700 " + Math.round(r * 1.1) + "px " + SANS, down ? sideColour(pal, i) : pal.on, "center");
+}
+function badge(ctx, pal, s, x, y, w, colour, filled) {      // a small label, such as "A" or "A2"
+  box(ctx, x, y - 7, w, 14, 3, filled ? colour : null, colour);
+  text(ctx, s, x + w / 2, y + 4, "700 10px " + SANS, filled ? pal.on : colour, "center");
+}
+function healthBar(ctx, pal, i, hp, x, y, w, h) {
+  ctx.fillStyle = pal.soft; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = sideColour(pal, i); ctx.fillRect(x, y, Math.round(w * hp / MAXOF[i]), h);
+}
+
+// The table of rules that most steps share. `cols` draws what stands to the right of the rule's text.
+const TAB = { x: 8, top: 28, row: 22, text: 50 };
+function ruleTable(ctx, pal, o) {
+  const rowH = o.row || TAB.row, top = o.top || TAB.top;
+  text(ctx, "#", 24, top - 9, "700 11px " + SANS, pal.muted, "right");
+  text(ctx, "P", 37, top - 9, "700 11px " + SANS, pal.muted, "center");
+  text(ctx, "Condition → action", TAB.text, top - 9, "700 11px " + SANS, pal.muted);
+  if (o.head) o.head(top - 9);
+  RULES.forEach((r, k) => {
+    const y = top + k * rowH, mid = y + rowH / 2 + 4;
+    if (o.hl && o.hl(r.id)) { ctx.fillStyle = pal.hl; ctx.fillRect(TAB.x - 4, y, (o.hlW || 436), rowH - 1); }
+    else if (k % 2 === 0) { ctx.fillStyle = pal.faint; ctx.fillRect(TAB.x - 4, y, (o.hlW || 436), rowH - 1); }
+    const dim = o.dim && o.dim(r.id);
+    text(ctx, String(r.id + 1), 24, mid, "600 11.5px " + SANS, dim ? pal.muted : pal.ink, "right");
+    // priority: one to three pips
+    for (let p = 0; p < 3; p++) { ctx.fillStyle = p < r.pri ? (dim ? pal.muted : pal.ink) : pal.soft; ctx.fillRect(30 + p * 5, mid - 9 + (2 - p) * 0, 3.5, 10); }
+    ctx.font = "11.5px " + SANS;
+    text(ctx, r.when, TAB.text, mid, "11.5px " + SANS, pal.muted);
+    const wx = TAB.text + ctx.measureText(r.when).width;
+    text(ctx, " → " + r.then, wx, mid, (dim ? "" : "600 ") + "11.5px " + SANS, dim ? pal.muted : pal.ink);
+    o.cols(r.id, y, mid, rowH);
+  });
+  return top + NR * rowH;
+}
+function weightBar(ctx, pal, w, x, y, width, h, scale, colour) {
+  ctx.fillStyle = pal.soft; ctx.fillRect(x, y, width, h);
+  ctx.fillStyle = colour || pal.accent; ctx.fillRect(x, y, Math.max(w > 0 ? 1 : 0, Math.round(width * Math.min(1, w / scale))), h);
+}
+const scaleOf = (...ws) => Math.max(200, ...ws.map(w => Math.max(...w)));
+const PX = 452, PW = 206;                                   // the panel on the right of the table
+
+function drawRules(ctx, pal, R, E, P) {
+  const w = E.e.before, total = w.reduce((a, b) => a + b, 0), scale = scaleOf(w), ins = P.inside;
+  const end = ruleTable(ctx, pal, {
+    head: y => { text(ctx, "Weight", 306, y, "700 11px " + SANS, pal.muted); if (ins) text(ctx, "Chance", 442, y, "700 11px " + SANS, pal.muted, "right"); },
+    cols: (id, y, mid, rowH) => {
+      weightBar(ctx, pal, w[id], 306, y + 6, ins ? 56 : 100, rowH - 13, scale);
+      text(ctx, wt(w[id]), ins ? 394 : 438, mid, "600 11.5px " + SANS, pal.ink, "right");
+      if (ins) text(ctx, (w[id] / total * 100).toFixed(1) + "%", 442, mid, "11px " + SANS, pal.muted, "right");
+    },
+  });
+  text(ctx, "then", TAB.text, end + 15, "11.5px " + SANS, pal.muted);
+  text(ctx, " → pass (the default rule, always last, no weight)", TAB.text + 24, end + 15, "11.5px " + SANS, pal.muted);
+  // right: the two parties
+  let y = 22;
+  text(ctx, "The wardens learn", PX, y, "700 14px " + SANS, pal.ink); y += 24;
+  token(ctx, pal, 0, PX + 13, y + 6, 13); token(ctx, pal, 1, PX + 45, y + 6, 13);
+  text(ctx, WHP + " health each,", PX + 68, y + 3, "12px " + SANS, pal.ink); text(ctx, "one shared rulebase", PX + 68, y + 18, "12px " + SANS, pal.ink);
+  y += 50;
+  text(ctx, "The challengers: " + TACTICS[E.e.tactic].name, PX, y, "700 14px " + SANS, pal.ink); y += 24;
+  token(ctx, pal, 2, PX + 13, y + 6, 13); token(ctx, pal, 3, PX + 45, y + 6, 13);
+  text(ctx, CHP + " health each,", PX + 68, y + 3, "12px " + SANS, pal.ink); text(ctx, "one fixed tactic", PX + 68, y + 18, "12px " + SANS, pal.ink);
+  y = wrap(ctx, TACTICS[E.e.tactic].text, PX, y + 46, PW, 16, "12px " + SANS, pal.muted) + 14;
+  text(ctx, "Before encounter " + E.k, PX, y, "700 14px " + SANS, pal.ink); y += 20;
+  const top = topRules(w, 1)[0] || [0, 0], equal = w.every(x => x === w[0]);
+  y = wrap(ctx, "Total weight " + wt(total) + ", shared by " + NR + " rules. " + (equal ? "All weights are equal, so every rule has the same chance of " + (100 / NR).toFixed(1) + "% in the first draw."
+    : "Heaviest: rule " + (top[1] + 1) + ", " + RULES[top[1]].short + ", with " + wt(top[0]) + ". " + plural(w.filter(x => x < 1).length, "rule") + " below 1."), PX, y, PW, 16, "12px " + SANS, pal.ink);
+  wrap(ctx, "P: priority, 1 to 3 bars. A script is " + SCRIPT + " of these rules.", PX, y + 8, PW, 16, "12px " + SANS, pal.muted);
+  return {};
+}
+
+function drawScript(ctx, pal, R, E, P) {
+  const e = E.e, w = e.before, scale = scaleOf(w), ins = P.inside;
+  const pos = [0, 1].map(c => { const m = {}; e.mk[c].script.forEach((id, k) => { m[id] = k + 1; }); return m; });
+  const drawn = [0, 1].map(c => { const m = {}; e.mk[c].picks.forEach(p => { m[p.id] = p; }); return m; });
+  ruleTable(ctx, pal, {
+    hl: id => pos[0][id] || pos[1][id],
+    dim: id => !(pos[0][id] || pos[1][id]),
+    head: y => { text(ctx, "Weight", 306, y, "700 11px " + SANS, pal.muted); text(ctx, ins ? "Draw" : "Drawn by", 442, y, "700 11px " + SANS, pal.muted, "right"); },
+    cols: (id, y, mid, rowH) => {
+      weightBar(ctx, pal, w[id], 306, y + 6, 50, rowH - 13, scale, pos[0][id] || pos[1][id] ? pal.accent : pal.bar);
+      text(ctx, wt(w[id]), 390, mid, "600 11.5px " + SANS, pal.ink, "right");
+      [0, 1].forEach(c => { if (pos[c][id]) badge(ctx, pal, LETTER[c] + (ins ? drawn[c][id].order : ""), 395 + c * 24, mid - 4, 22, c ? pal.good : pal.ward, true); });
+    },
+  });
+  let y = 22;
+  [0, 1].forEach(c => {
+    text(ctx, NAMES[c] + "'s script", PX, y, "700 14px " + SANS, c ? pal.good : pal.ward); y += 8;
+    e.mk[c].script.forEach((id, k) => {
+      const r = RULES[id]; y += 17;
+      text(ctx, (k + 1) + ".", PX + 12, y, "11.5px " + SANS, pal.muted, "right");
+      for (let p = 0; p < 3; p++) { ctx.fillStyle = p < r.pri ? pal.ink : pal.soft; ctx.fillRect(PX + 17 + p * 5, y - 9, 3.5, 10); }
+      text(ctx, "#" + (id + 1) + " " + r.short, PX + 36, y, "600 11.5px " + SANS, pal.ink);
+      if (ins) text(ctx, (drawn[c][id].chance * 100).toFixed(0) + "%", PX + PW, y, "10.5px " + SANS, pal.muted, "right");
+    });
+    y += 17; text(ctx, "then pass", PX + 36, y, "11.5px " + SANS, pal.muted); y += 30;
+  });
+  wrap(ctx, ins ? "The number after A or B is the order of the draw, and the percentage is the rule's chance in that draw: its weight over the weight still in the rulebase."
+    : "Order: priority first (more bars), then weight, then at random. The order of the draws doesn't matter.", PX, y - 4, PW, 15, "11.5px " + SANS, pal.muted);
+  return {};
+}
+
+const CODE = { strike: "St", heavy: "Hv", feint: "Fe", cut: "Cu", trip: "Tr", guard: "Gd", cover: "Co", tonic: "To", bind: "Bi", pass: "–", lost: "zz", fell: "✕" };
+const KIND = { strike: "hit", heavy: "hit", feint: "trick", cut: "trick", trip: "trick", guard: "def", cover: "def", tonic: "mend", bind: "mend", pass: "idle", lost: "idle", fell: "idle" };
+const MOVE = { strike: "strike", heavy: "heavy swing", feint: "feint", cut: "cut", trip: "trip", guard: "guard", cover: "cover", tonic: "tonic", bind: "bind", pass: "pass", lost: "staggered", fell: "falls" };
+const FG = { x: 100, colW: 29.5, top: 30, rowH: 84 };
+function drawFight(ctx, pal, R, E, P) {
+  const e = E.e, F = e.R, ins = P.inside, cols = 19;
+  for (let r = 1; r <= cols; r++) {
+    const x = FG.x + (r - 1) * FG.colW;
+    if (r % 2 === 0 && r <= F.rounds) { ctx.fillStyle = pal.faint; ctx.fillRect(x, FG.top - 2, FG.colW, FG.rowH * 4 + 2); }
+    text(ctx, String(r), x + FG.colW / 2, 20, (r > TIRED ? "700 " : "") + "10.5px " + SANS, r <= F.rounds ? (r > TIRED ? pal.bad : pal.muted) : pal.soft, "center");
+  }
+  text(ctx, "Round", 8, 20, "700 11px " + SANS, pal.muted);
+  for (let i = 0; i < 4; i++) {
+    const y = FG.top + i * FG.rowH;
+    ctx.strokeStyle = pal.soft; ctx.lineWidth = i === 2 ? 2 : 1; ctx.beginPath(); ctx.moveTo(4, y - 1); ctx.lineTo(CW - 4, y - 1); ctx.stroke();
+    token(ctx, pal, i, 20, y + 18, 11, F.hp[i] <= 0);
+    text(ctx, i < 2 ? "Warden" : "Challenger", 36, y + 15, "700 11px " + SANS, sideColour(pal, i));
+    text(ctx, F.hp[i] > 0 ? F.hp[i] + " of " + MAXOF[i] + " left" : "fell in round " + F.died[i], 36, y + 29, "10.5px " + SANS, pal.muted);
+    if (i < 2) {
+      text(ctx, "script", 8, y + 50, "10.5px " + SANS, pal.muted);
+      e.mk[i].script.forEach((id, k) => {
+        const fired = F.used[i].includes(id), x = 8 + k * 18;
+        box(ctx, x, y + 56, 16, 15, 3, fired ? pal.ward : null, fired ? pal.ward : pal.soft);
+        text(ctx, String(id + 1), x + 8, y + 67, (fired ? "700 " : "") + "10px " + SANS, fired ? pal.on : pal.muted, "center");
+      });
+    } else wrap(ctx, TACTICS[e.tactic].name, 8, y + 50, 86, 13, "10.5px " + SANS, pal.muted);
+  }
+  for (const a of F.log) {
+    const x = FG.x + (a.round - 1) * FG.colW, y = FG.top + a.who * FG.rowH, mx = x + FG.colW / 2, col = pal[KIND[a.kind]];
+    box(ctx, x + 2, y + 4, FG.colW - 4, 18, 4, a.kind === "pass" || a.kind === "lost" || a.kind === "fell" ? null : col, col);
+    text(ctx, CODE[a.kind], mx, y + 17, "700 10.5px " + SANS, a.kind === "pass" || a.kind === "lost" || a.kind === "fell" ? col : pal.on, "center");
+    if (a.who < 2 && a.rule >= 0) text(ctx, a.rule === NR ? "def." : "#" + (a.rule + 1), mx, y + 35, "700 10px " + SANS, a.rule === NR ? pal.muted : pal.ward, "center");
+    let fx = "";
+    if (a.target >= 0) fx = LETTER[a.target] + (a.note === "blocked" ? " ✕" : a.kind === "trip" ? (a.note === "fails" ? " ✕" : " ↓") : " −" + a.dmg);
+    else if (a.kind === "tonic") fx = "+" + (-a.dmg);
+    if (fx) text(ctx, fx, mx, y + 48, "10px " + SANS, a.target >= 0 ? sideColour(pal, a.target) : pal.good, "center");
+    healthBar(ctx, pal, a.who, a.hp[a.who], x + 3, y + 55, FG.colW - 6, 5);
+    text(ctx, String(a.hp[a.who]), mx, y + 71, "10px " + SANS, pal.ink, "center");
+    if (ins) {
+      text(ctx, String(a.turn), x + 3, y + 81, "9px " + SANS, pal.muted);
+      const loss = (a.bleed ? "b" + a.bleed : "") + (a.tired ? "t" + a.tired : "");
+      text(ctx, a.flags[a.who] + (loss ? " " + loss : ""), x + FG.colW - 2, y + 81, "9px " + SANS, pal.muted, "right");
+    }
+  }
+  const y = FG.top + 4 * FG.rowH + 17, won = F.winner === 0;
+  text(ctx, (won ? "The wardens win" : "The challengers win") + " in " + plural(F.rounds, "round") + ".", 8, y, "700 13px " + SANS, won ? pal.ward : pal.chal);
+  const fired = c => F.used[c].length ? list(F.used[c].map(id => "#" + (id + 1))) : "none";
+  text(ctx, "Rules that fired: Warden A " + fired(0) + " · Warden B " + fired(1) + ".", 8, y + 18, "12px " + SANS, pal.ink);
+  text(ctx, "St strike · Hv heavy swing · Fe feint · Cu cut · Tr trip · Gd guard · Co cover · To tonic · Bi bind · zz staggered · – pass", 8, y + 34, "10.5px " + SANS, pal.muted);
+  text(ctx, ins ? "Small: the turn within the round; g guarding, b bleeding, s staggered, o open; b3 lost 3 to bleeding, t2 lost 2 to tiredness."
+    : "#4 the rule that fired · A −9 the target and the damage · ✕ blocked, failed or fell · ↓ tripped · red round numbers: tiredness", 8, y + 48, "10.5px " + SANS, pal.muted);
+  return {};
+}
+
+function drawFitness(ctx, pal, R, E, P) {
+  const e = E.e, F = e.R, ins = P.inside, b = P.b;
+  text(ctx, "After encounter " + E.k + ": " + (F.winner === 0 ? "the wardens won" : "the challengers won") + " in " + plural(F.rounds, "round"), 10, 22, "700 14px " + SANS, pal.ink);
+  for (let i = 0; i < 4; i++) {
+    const x = 10 + i * 164, h = F.hp[i];
+    box(ctx, x, 34, 154, 62, 6, pal.card, pal.soft);
+    token(ctx, pal, i, x + 20, 56, 12, h <= 0);
+    text(ctx, NAMES[i], x + 38, 53, "700 12px " + SANS, sideColour(pal, i));
+    text(ctx, h > 0 ? h + " of " + MAXOF[i] + " health" : "fell in round " + F.died[i], x + 38, 68, "11px " + SANS, pal.muted);
+    healthBar(ctx, pal, i, h, x + 10, 80, 134, 7);
+  }
+  // party fitness
+  text(ctx, "Party fitness", 10, 124, "700 13px " + SANS, pal.ink);
+  text(ctx, "0 for a defeat; for a win, 0.5 + 0.25 × the sum of the members' shares of health", 104, 124, "11.5px " + SANS, pal.muted);
+  const BX = 132, BW = 356, scaleX = v => BX + BW * v;
+  const axis = (y, h) => { ctx.fillStyle = pal.faint; ctx.fillRect(BX, y, BW, h); ctx.strokeStyle = pal.soft; ctx.lineWidth = 1; ctx.strokeRect(BX + 0.5, y + 0.5, BW - 1, h - 1); };
+  [0, 1].forEach(side => {
+    const y = 136 + side * 28, v = e.pf[side], a = side * 2;
+    text(ctx, side ? "Challengers" : "Wardens", 10, y + 14, "600 12px " + SANS, sideColour(pal, a));
+    axis(y, 18);
+    ctx.fillStyle = sideColour(pal, a); ctx.fillRect(BX, y, BW * v, 18);
+    text(ctx, f2(v), BX + BW + 8, y + 14, "700 12.5px " + SANS, pal.ink);
+    if (ins) text(ctx, v ? "= 0.5 + 0.25 × (" + f2(F.hp[a] / MAXOF[a]) + " + " + f2(F.hp[a + 1] / MAXOF[a + 1]) + ")" : "lost", BX + BW + 40, y + 14, "10.5px " + SANS, pal.muted);
+  });
+  // character fitness
+  text(ctx, "Character fitness", 10, 218, "700 13px " + SANS, pal.ink);
+  text(ctx, "0.3 × party fitness + own survival + 0.1 × the state of all four fighters", 130, 218, "11.5px " + SANS, pal.muted);
+  [0, 1].forEach(c => {
+    const y = 232 + c * (ins ? 74 : 60), f = e.fit[c], parts = [[0.3 * f.party, pal.seg1], [f.own, pal.seg2], [0.1 * f.sum, pal.seg3]];
+    text(ctx, NAMES[c], 10, y + 17, "600 12px " + SANS, pal.ward);
+    axis(y, 24);
+    let x = BX;
+    for (const [v, col] of parts) { ctx.fillStyle = col; ctx.fillRect(x, y, BW * v, 24); x += BW * v; }
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(scaleX(b), y - 5); ctx.lineTo(scaleX(b), y + 29); ctx.stroke(); ctx.setLineDash([]);
+    text(ctx, f2(f.win), BX + BW + 8, y + 17, "700 13px " + SANS, pal.ink);
+    const up = f.win >= b, raw = e.upd[c].raw;
+    text(ctx, up ? "reward " + signed(raw) : "penalty " + signed(raw), BX + BW + 42, y + 17, "700 11.5px " + SANS, up ? pal.good : pal.bad);
+    text(ctx, F.used[c].length ? "for " + plural(F.used[c].length, "rule") + ": " + F.used[c].map(id => "#" + (id + 1)).join(" ") : "no rule fired", BX, y + 39, "11px " + SANS, pal.muted);
+    if (ins) text(ctx, "0.3 × " + f2(f.party) + " + " + f2(f.own) + " + 0.1 × (" + f.terms.map((t, n) => LETTER[n] + " " + f2(t)).join(" + ") + ")", BX, y + 54, "10.5px " + SANS, pal.muted);
+  });
+  // the break-even point
+  const yl = 232 + 2 * (ins ? 74 : 60) + 8;
+  text(ctx, "b = " + b, scaleX(b), yl, "700 11px " + SANS, pal.ink, "center");
+  text(ctx, "← penalty", scaleX(b) - 28, yl, "11px " + SANS, pal.bad, "right");
+  text(ctx, "reward →", scaleX(b) + 28, yl, "11px " + SANS, pal.good);
+  text(ctx, "The dashed line on each bar is the break-even point.", scaleX(b) + 96, yl, "11px " + SANS, pal.muted);
+  // key
+  const ky = 432;
+  [["0.3 × party fitness", pal.seg1], ["own survival and health", pal.seg2], ["0.1 × state of all four", pal.seg3]].reduce((x, [s, col]) => {
+    ctx.fillStyle = col; ctx.fillRect(x, ky - 9, 12, 10); text(ctx, s, x + 17, ky, "11px " + SANS, pal.muted);
+    return x + 30 + ctx.measureText(s).width;
+  }, 10);
+  return {};
+}
+
+function drawUpdate(ctx, pal, R, E, P) {
+  const e = E.e, F = e.R, ins = P.inside, scale = scaleOf(e.before, e.after), rowH = 21, BX = 352, BW = 150;
+  const usedBy = id => [0, 1].filter(c => F.used[c].includes(id));
+  const end = ruleTable(ctx, pal, {
+    row: rowH, hlW: 654,
+    hl: id => usedBy(id).length > 0,
+    head: y => { text(ctx, "Fired", 322, y, "700 11px " + SANS, pal.muted, "center"); text(ctx, "Weight before (line) and after (bar)", BX, y, "700 11px " + SANS, pal.muted); text(ctx, "Change", 656, y, "700 11px " + SANS, pal.muted, "right"); },
+    cols: (id, y, mid) => {
+      usedBy(id).forEach((c, k, a) => badge(ctx, pal, LETTER[c], 322 - (a.length * 22 - 4) / 2 + k * 22, mid - 4, 18, c ? pal.good : pal.ward, true));
+      const d = e.after[id] - e.before[id], col = Math.abs(d) < 0.05 ? pal.bar : usedBy(id).length ? (d > 0 ? pal.good : pal.bad) : pal.comp;
+      weightBar(ctx, pal, e.after[id], BX, y + 6, BW, rowH - 12, scale, col);
+      const xb = BX + Math.round(BW * Math.min(1, e.before[id] / scale));
+      ctx.fillStyle = pal.ink; ctx.fillRect(xb - 1, y + 3, 2, rowH - 6);
+      if (ins) { const xm = BX + Math.round(BW * Math.min(1, e.mid[id] / scale)); ctx.fillStyle = pal.cursor; ctx.fillRect(xm - 1, y + 6, 2, rowH - 12); }
+      text(ctx, wt(e.before[id]) + " → " + wt(e.after[id]), 600, mid, "11px " + SANS, pal.ink, "right");
+      text(ctx, signed(d), 656, mid, "700 11.5px " + SANS, col === pal.bar ? pal.muted : col, "right");
+    },
+  });
+  let y = end + 17;
+  [0, 1].forEach(c => {
+    const f = e.fit[c].F, u = e.upd[c], up = f >= P.b, n = F.used[c].length;
+    const sum = up ? "MR × (F − b) ÷ (1 − b) = " + P.mr + " × " + f2(f - P.b) + " ÷ " + f2(1 - P.b) : "−MP × (b − F) ÷ b = −" + P.mp + " × " + f2(P.b - f) + " ÷ " + f2(P.b);
+    const shared = n && u.others ? "; the other " + u.others + " share " + signed(-F.used[c].reduce((s, id) => s + u.delta[id], 0)) : "";
+    text(ctx, NAMES[c] + ":", 8, y, "700 11.5px " + SANS, c ? pal.good : pal.ward);
+    text(ctx, "F = " + f2(f) + (up ? " ≥ " : " < ") + "b, so " + sum + " = " + signed(u.raw) + (n ? " for " + plural(n, "rule") : ", but no rule fired") + shared, 78, y, "11.5px " + SANS, pal.ink);
+    y += 17;
+  });
+  const tb = e.before.reduce((a, b) => a + b, 0), ta = e.after.reduce((a, b) => a + b, 0);
+  text(ctx, "Total weight before " + wt(tb) + ", after " + wt(ta) + ". Weights stay between 0 and " + P.mw + "." + (ins ? " Pink line: after Warden A's update, before Warden B's." : ""), 8, y, "11.5px " + SANS, pal.muted);
+  return {};
+}
+
+// The two charts of steps 6 and 7: fitness over the encounters, and the weight of every rule.
+const CHX = 44, CHW = 610;
+function drawMany(ctx, pal, R, E, P, sw) {
+  const enc = R.enc, n = enc.length, ins = P.inside, xOf = k => CHX + (k - 0.5) * CHW / n, cw = CHW / n, at = R.Q.at;
+  const T = 26, H = 112;
+  text(ctx, "Average party fitness over the last 10 encounters", CHX, 16, "700 12px " + SANS, pal.ink);
+  ctx.fillStyle = pal.ward; ctx.fillRect(360, 8, 14, 3); text(ctx, "wardens", 379, 16, "11px " + SANS, pal.muted);
+  ctx.fillStyle = pal.chal; ctx.fillRect(432, 8, 14, 3); text(ctx, "challengers", 451, 16, "11px " + SANS, pal.muted);
+  ctx.fillStyle = pal.card; ctx.fillRect(CHX, T, CHW, H);
+  for (const v of [0, 0.5, 1]) { const y = T + H - v * H; ctx.strokeStyle = pal.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(CHX, y + 0.5); ctx.lineTo(CHX + CHW, y + 0.5); ctx.stroke(); text(ctx, String(v), CHX - 6, y + 4, "10.5px " + SANS, pal.muted, "right"); }
+  if (sw) {
+    ctx.fillStyle = pal.faint; ctx.fillRect(xOf(at + 0.5), T, CHX + CHW - xOf(at + 0.5), H);
+    text(ctx, TACTICS[R.Q.tactic].name, xOf(0.5) + 5, T + 13, "700 11px " + SANS, pal.chal);
+    text(ctx, TACTICS[R.Q.tactic2].name, xOf(at + 0.5) + 5, T + 13, "700 11px " + SANS, pal.chal);
+  }
+  if (ins) for (let k = 0; k < n; k++) for (const side of [1, 0]) { ctx.fillStyle = side ? pal.chal : pal.ward; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.arc(xOf(k + 1), T + H - enc[k].pf[side] * H, 1.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  for (const side of [1, 0]) {
+    ctx.strokeStyle = side ? pal.chal : pal.ward; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.beginPath();
+    for (let k = 0; k < n; k++) { const x = xOf(k + 1), y = T + H - R.roll[side][k] * H; if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  const mark = (k, label, colour, yText) => {
+    const x = xOf(k); ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + H + 14); ctx.stroke(); ctx.setLineDash([]);
+    const right = x > CHX + CHW - 150;
+    text(ctx, label, x + (right ? -5 : 5), yText, "700 11px " + SANS, colour, right ? "right" : "left");
+  };
+  if (R.tp) mark(R.tp, "turning point: " + R.tp, pal.good, T + H - 6);
+  if (sw && R.tp2) mark(R.tp2, "turning point: " + R.tp2, pal.good, T + H - 6);
+  // who won each encounter
+  const SY = T + H + 4;
+  for (let k = 0; k < n; k++) { ctx.fillStyle = enc[k].R.winner === 0 ? pal.ward : pal.chal; ctx.fillRect(CHX + k * cw, SY, Math.max(1, cw - (cw > 3 ? 1 : 0)), 9); }
+  text(ctx, "won", CHX - 6, SY + 9, "10.5px " + SANS, pal.muted, "right");
+  // weights: one row for each rule, one column for each encounter
+  const HT = SY + 36, rh = 14;
+  text(ctx, "Weight of each rule before each encounter", CHX, HT - 8, "700 12px " + SANS, pal.ink);
+  const maxW = Math.max(200, ...enc.map(e => Math.max(...e.before)), ...R.final);
+  for (let i = 0; i < 20; i++) { ctx.fillStyle = "rgba(" + pal.heat + "," + (0.06 + 0.94 * Math.sqrt(i / 19)) + ")"; ctx.fillRect(500 + i * 5, HT - 17, 5, 9); }
+  text(ctx, "0", 496, HT - 8, "10.5px " + SANS, pal.muted, "right"); text(ctx, wt(maxW), 604, HT - 8, "10.5px " + SANS, pal.muted);
+  const best = topRules(R.final, 3).map(t => t[1]);
+  for (let r = 0; r < NR; r++) {
+    const y = HT + r * rh;
+    text(ctx, String(r + 1), CHX - 6, y + 11, (best.includes(r) ? "700 " : "") + "10.5px " + SANS, best.includes(r) ? pal.ink : pal.muted, "right");
+    ctx.fillStyle = pal.card; ctx.fillRect(CHX, y, CHW, rh - 1);
+    for (let k = 0; k < n; k++) {
+      const v = enc[k].before[r] / maxW;
+      if (v <= 0) continue;
+      ctx.fillStyle = "rgba(" + pal.heat + "," + (0.06 + 0.94 * Math.sqrt(v)) + ")"; ctx.fillRect(CHX + k * cw, y, cw + 0.5, rh - 1);
+    }
+  }
+  if (sw) { const x = xOf(at + 0.5); ctx.strokeStyle = pal.chal; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, HT + NR * rh); ctx.stroke(); }
+  // the encounter that steps 1 to 5 show
+  const cx = xOf(E.k); ctx.strokeStyle = pal.cursor; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, T - 4); ctx.lineTo(cx, HT + NR * rh + 3); ctx.stroke();
+  ctx.fillStyle = pal.cursor; ctx.beginPath(); ctx.moveTo(cx - 4, T - 8); ctx.lineTo(cx + 4, T - 8); ctx.lineTo(cx, T - 2); ctx.closePath(); ctx.fill();
+  text(ctx, "rule", 8, HT + 11, "10.5px " + SANS, pal.muted);
+  text(ctx, "1", CHX, HT + NR * rh + 12, "10.5px " + SANS, pal.muted); text(ctx, "encounter " + n, CHX + CHW, HT + NR * rh + 12, "10.5px " + SANS, pal.muted, "right");
+  const yb = CH - 8;
+  text(ctx, "Heaviest at the end: " + topRules(R.final, 3).map(([w, i]) => "#" + (i + 1) + " " + RULES[i].short + " (" + wt(w) + ")").join(", ") + ".", 8, yb, "600 11.5px " + SANS, pal.ink);
+  return {};
+}
+
+function drawClose(ctx, pal, R, E, P) {
+  const runs = [R, E.closeRun], n = R.enc.length, X = 44, W = 440, cw = W / n, half = Math.floor(n / 2);
+  const titles = ["Fitness of step 4: reward winning (the paper's)", "Fitness of this page: reward an even finish"];
+  const out = [];
+  runs.forEach((run, j) => {
+    const T = 30 + j * 196, H = 140, mid = T + H / 2;
+    text(ctx, titles[j], 8, T - 10, "700 12.5px " + SANS, pal.ink);
+    ctx.fillStyle = pal.card; ctx.fillRect(X, T, W, H);
+    if (j) { ctx.fillStyle = pal.faint; ctx.fillRect(X, mid - H / 2 * (1 - P.b) / 3, W, H * (1 - P.b) / 3); }   // 1 − 3 × gap ≥ b
+    for (const v of [-1, 0, 1]) { const y = mid - v * H / 2; ctx.strokeStyle = pal.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X, y + 0.5); ctx.lineTo(X + W, y + 0.5); ctx.stroke(); }
+    text(ctx, "+1", X - 6, T + 9, "10.5px " + SANS, pal.ward, "right"); text(ctx, "0", X - 6, mid + 4, "10.5px " + SANS, pal.muted, "right"); text(ctx, "−1", X - 6, T + H, "10.5px " + SANS, pal.chal, "right");
+    let wins = 0, rounds = 0, gap = 0;
+    run.enc.forEach((e, k) => {
+      const m = marginOf(e.R), h = Math.max(1, Math.abs(m) * H / 2);
+      ctx.fillStyle = m > 0 ? pal.ward : pal.chal; ctx.fillRect(X + k * cw, m > 0 ? mid - h : mid, Math.max(1, cw - (cw > 3 ? 1 : 0)), h);
+      if (k >= n - half) { wins += e.R.winner === 0; rounds += e.R.rounds; gap += Math.abs(m); }
+    });
+    text(ctx, "1", X, T + H + 13, "10.5px " + SANS, pal.muted); text(ctx, "encounter " + n, X + W, T + H + 13, "10.5px " + SANS, pal.muted, "right");
+    const px = X + W + 14; let y = T + 12;
+    text(ctx, "Last " + half + " encounters", px, y, "700 11.5px " + SANS, pal.ink); y += 18;
+    text(ctx, "wardens won " + wins + " (" + Math.round(wins / half * 100) + "%)", px, y, "11.5px " + SANS, pal.ink); y += 16;
+    text(ctx, "average length " + (rounds / half).toFixed(1) + " rounds", px, y, "11.5px " + SANS, pal.ink); y += 16;
+    text(ctx, "average gap " + (gap / half).toFixed(2), px, y, "11.5px " + SANS, pal.ink); y += 22;
+    text(ctx, "Heaviest rules", px, y, "700 11.5px " + SANS, pal.ink); y += 16;
+    for (const [w, i] of topRules(run.final, 3)) { text(ctx, "#" + (i + 1) + " " + RULES[i].short, px, y, "11px " + SANS, pal.muted); y += 15; }
+    if (P.inside) for (const [w, i] of topRules(run.final, 5).slice(3)) { text(ctx, "#" + (i + 1) + " " + RULES[i].short, px, y, "11px " + SANS, pal.muted); y += 15; }
+    out.push({ wins, rounds: rounds / half, gap: gap / half });
+  });
+  text(ctx, "Each bar is one fight: the wardens' share of health left minus the challengers'. Up: the wardens won. Short: a close fight.", 8, CH - 26, "11px " + SANS, pal.muted);
+  text(ctx, "The shaded band is where the second fitness is above b, and the rules that fired are rewarded.", 8, CH - 10, "11px " + SANS, pal.muted);
+  return { cmp: out, half };
+}
+
+function effective(P) {
+  const R = getRun(P.seed, paramsOf(P, false, 0)), k = clamp(P.enc, 1, P.n);
+  return { R, k };
+}
+function draw(canvas, P, mini) {
+  const pal = palette(), s = P.step, ctx = canvas.getContext("2d");
+  if (mini) {                                               // the gallery: the two fitness lines only
+    const R = getRun(P.seed, paramsOf(P, false, 0)), n = R.enc.length, W = 200, H = 90;
+    canvas.width = W; canvas.height = H;
+    ctx.fillStyle = pal.card; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = pal.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, H / 2 + 0.5); ctx.lineTo(W, H / 2 + 0.5); ctx.stroke();
+    if (R.tp) { ctx.fillStyle = pal.good; ctx.fillRect((R.tp - 0.5) * W / n - 1, 0, 2, H); }
+    for (const side of [1, 0]) {
+      ctx.strokeStyle = side ? pal.chal : pal.ward; ctx.lineWidth = 2; ctx.beginPath();
+      for (let k = 0; k < n; k++) { const x = (k + 0.5) * W / n, y = H - 4 - R.roll[side][k] * (H - 8); if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+    return { R };
+  }
+  canvas.width = CW; canvas.height = CH;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, CW, CH);
+  const { R: base, k } = effective(P);
+  const R = s === S.SWITCH ? getRun(P.seed, paramsOf(P, true, 0)) : base;
+  const E = { k, e: (s === S.SWITCH ? R : base).enc[k - 1], closeRun: s === S.CLOSE ? getRun(P.seed, paramsOf(P, false, 1)) : null };
+  const fn = [drawRules, drawScript, drawFight, drawFitness, drawUpdate, drawMany, (c, p, r, e, q) => drawMany(c, p, r, e, q, true), drawClose][s];
+  return { R, E, base, ...fn(ctx, pal, R, E, P) };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: the arena's rules, and the state that drives the current step.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const MOVES = [
+  ["Strike", "4 to 6 damage, halved by a guard."],
+  ["Heavy swing", "8 to 10 damage. A guard blocks it, and the attacker is staggered: it loses its next turn."],
+  ["Guard", "lasts until the fighter's next turn."],
+  ["Cover", "guard, and take the blows aimed at the ally."],
+  ["Feint", "3 or 4 damage through a guard, which ends; the target is open, so the next hit on it does 3 more."],
+  ["Cut", "2 damage, and 3 more at the start of the target's next three turns."],
+  ["Trip", "the target loses its next turn, and can't be tripped again for a while. Fails against a guard."],
+  ["Tonic", "once a fight, restores 10 health."],
+  ["Bind", "stops the bleeding from a cut."],
+  ["Tiredness", "from round 11, every fighter loses health at the start of its turn: 1, then 2, and so on."],
+];
+function chips(w, mark) {
+  const box = el("div", null, "queue");
+  w.forEach((x, i) => { const sp = el("span", (i + 1) + ": " + wt(x)); if (mark && mark(i)) sp.style.fontWeight = "700"; if (x < 1) sp.className = "done"; box.append(sp); });
+  return box;
+}
+function renderSide(info) {
+  const box = $("side"), s = state.step, ins = state.inside, R = info.R, E = info.E, e = E.e, pal = palette();
+  box.textContent = "";
+  const h = t => box.append(el("h3", t)), p = t => box.append(el("p", t));
+  if (s <= S.UPDATE) {
+    h("Encounter " + E.k + " of " + R.enc.length);
+    p("The challengers use " + TACTICS[e.tactic].name + ". " + (e.R.winner === 0 ? "The wardens win" : "The challengers win") + " in " + plural(e.R.rounds, "round") + ".");
+  }
+  if (s === S.RULES || s === S.FIGHT) {
+    h("The moves");
+    const ul = el("ul");
+    for (const [name, what] of MOVES) { const li = el("li"); li.append(el("strong", name + ": "), what); ul.append(li); }
+    box.append(ul);
+  }
+  if (s === S.SCRIPT) {
+    h("The scripts");
+    [0, 1].forEach(c => p(NAMES[c] + ": " + e.mk[c].script.map(id => "#" + (id + 1) + " " + RULES[id].short).join("; ") + "; then pass."));
+    if (ins) { h("The draws"); [0, 1].forEach(c => p(NAMES[c] + ": " + e.mk[c].picks.map(q => "#" + (q.id + 1) + " at " + (q.chance * 100).toFixed(1) + "%").join(", ") + ".")); }
+  }
+  if (s === S.FIGHT) {
+    h("Which rules fired");
+    [0, 1].forEach(c => {
+      const never = e.mk[c].script.filter(id => !e.R.used[c].includes(id));
+      p(NAMES[c] + ": " + (e.R.used[c].length ? list(e.R.used[c].map(id => "#" + (id + 1))) : "none") + (never.length ? ". Never fired: " + list(never.map(id => "#" + (id + 1))) : "") + ".");
+    });
+    if (ins) {
+      h("The fight, turn by turn");
+      const ol = el("ul");
+      for (const a of e.R.log) ol.append(el("li", a.round + "." + a.turn + " " + NAMES[a.who] + ": " + MOVE[a.kind] + (a.target >= 0 ? " at " + NAMES[a.target] : "") + (a.dmg > 0 ? ", " + a.dmg + " damage" : "") + (a.note ? " (" + a.note + ")" : "")
+        + (a.who < 2 && a.rule >= 0 ? " [" + (a.rule === NR ? "default" : "rule " + (a.rule + 1)) + "]" : "")));
+      box.append(ol);
+    }
+  }
+  if (s === S.FITNESS) {
+    h("Fitness");
+    p("Party: wardens " + f2(e.pf[0]) + ", challengers " + f2(e.pf[1]) + ".");
+    [0, 1].forEach(c => p(NAMES[c] + ": " + f2(e.fit[c].win) + ", " + (e.fit[c].win >= state.b ? "above" : "below") + " the break-even point " + state.b + "."));
+    if (ins) { h("The state of each fighter"); p("A friend alive counts 0.5 + 0.5 × its share of health, a friend who fell 0, an enemy who fell 1, an enemy alive 0.5 − 0.5 × its share. A fallen warden's own term is 0.1 × its round of death ÷ " + LAST_ROUND + "; a survivor's is 0.2 + 0.1 × its share of health."); }
+  }
+  if (s === S.UPDATE) {
+    h("The update");
+    [0, 1].forEach(c => p(NAMES[c] + ": fitness " + f2(e.fit[c].F) + ", " + (e.upd[c].raw >= 0 ? "reward " : "penalty ") + signed(e.upd[c].raw) + " for " + (e.R.used[c].length ? "rules " + list(e.R.used[c].map(id => String(id + 1))) : "no rule") + "."));
+  }
+  if (s === S.MANY || s === S.SWITCH) {
+    const sw = s === S.SWITCH, at = R.Q.at, n = R.enc.length;
+    h("This run");
+    const wins = (a, b) => R.enc.slice(a, b).filter(x => x.R.winner === 0).length;
+    if (sw) {
+      p(TACTICS[R.Q.tactic].name + ", encounters 1 to " + at + ": the wardens won " + wins(0, at) + ". Turning point: " + (R.tp || "none") + ".");
+      p(TACTICS[R.Q.tactic2].name + ", encounters " + (at + 1) + " to " + n + ": the wardens won " + wins(at, n) + " of " + (n - at) + ". Turning point: " + (R.tp2 ? R.tp2 + ", " + plural(R.tp2 - at, "encounter") + " after the change" : "none") + ".");
+    } else p("The wardens won " + wins(0, 10) + " of the first 10 encounters and " + wins(n - 10, n) + " of the last 10, " + R.wins + " of " + n + " in all. Turning point: " + (R.tp || "none") + ".");
+    h("21 seeds, same settings");
+    const st = getStats(R);
+    p(st.tps.length ? "Turning point" + (sw ? ", in encounters after the change" : "") + ": lowest " + st.low + ", median " + st.median + ", average " + st.avg.toFixed(1) + ", highest " + st.high + (st.none ? "; none in " + plural(st.none, "run") : "") + "."
+      : "No run had a turning point.");
+    h("Legend");
+    p("The pink line marks encounter " + E.k + ", the one that steps 1 to 5 show. Click the chart to move it.");
+  }
+  if (s === S.CLOSE) {
+    h("The two runs");
+    const c = info.cmp;
+    p("Rewarding a win: " + c[0].wins + " of the last " + info.half + " won, " + c[0].rounds.toFixed(1) + " rounds a fight, average gap " + c[0].gap.toFixed(2) + ".");
+    p("Rewarding an even finish: " + c[1].wins + " of the last " + info.half + " won, " + c[1].rounds.toFixed(1) + " rounds a fight, average gap " + c[1].gap.toFixed(2) + ".");
+    p("The gap is the difference between the two parties' shares of health at the end.");
+    h("21 seeds, same settings");
+    const cs = closeStats(R), line = a => "won " + Math.round(a.wins * 100) + "%, " + a.rounds.toFixed(1) + " rounds a fight, average gap " + a.gap.toFixed(2);
+    p("Rewarding a win: " + line(cs[0]) + ". Rewarding an even finish: " + line(cs[1]) + ".");
+    p("In this small arena the difference is modest, and one run can go either way: sixteen blunt rules give the wardens little control over how a fight ends.");
+  }
+  // the inside of every step: the weights
+  const run = s === S.SWITCH ? R : info.base;
+  if (s === S.CLOSE) {
+    h("Weights at the end: reward winning"); box.append(chips(R.final));
+    h("Weights at the end: reward an even finish"); box.append(chips(E.closeRun.final));
+  } else if (s === S.UPDATE) {
+    h("Weights before encounter " + E.k); box.append(chips(e.before));
+    h("Weights after it"); box.append(chips(e.after, i => e.R.used[0].includes(i) || e.R.used[1].includes(i)));
+  } else if (s >= S.MANY) {
+    h("Weights before encounter " + E.k); box.append(chips(run.enc[E.k - 1].before));
+    h("Weights after encounter " + run.enc.length); box.append(chips(run.final));
+  } else { h("Weights before encounter " + E.k); box.append(chips(e.before, s === S.SCRIPT ? i => e.mk[0].script.includes(i) || e.mk[1].script.includes(i) : null)); }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and the settings live in the address, so links reproduce runs)
+// ---------------------------------------------------------------------------
+const tacticIndex = (v, d) => { const i = TACTICS.findIndex(t => t.key === v); return i < 0 ? d : i; };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi, step) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(Math.round(n / step) * step, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(num("step", 1, STEPS.length, 1) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.tactic = tacticIndex(q.get("tactic"), DEFAULTS.tactic);
+  state.tactic2 = tacticIndex(q.get("tactic2"), DEFAULTS.tactic2);
+  state.n = num("n", 20, 200, 10);
+  state.at = num("at", 10, 190, 5);
+  state.enc = num("enc", 1, 200, 1);
+  state.mr = num("mr", 0, 300, 10);
+  state.mp = num("mp", 0, 100, 5);
+  state.b = Math.round(num("b", 0.1, 0.9, 0.05) * 100) / 100;
+  state.mw = num("mw", 200, 2000, 100);
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, tactic: TACTICS[state.tactic].key, tactic2: TACTICS[state.tactic2].key, n: state.n, at: state.at, enc: state.enc,
+    mr: state.mr, mp: state.mp, b: state.b, mw: state.mw, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+  for (const id of ["tactic", "tactic2"]) TACTICS.forEach(t => { const o = document.createElement("option"); o.value = t.key; o.textContent = t.name; $(id).append(o); });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Sixteen rules a designer wrote, each with a weight that starts at 100.",
+  "Five rules are drawn by weight, then put in order of priority and weight.",
+  "Each warden takes the first rule in its script that applies.",
+  "Winning counts most, then surviving, then everyone's health.",
+  "Rules that fired gain or lose weight, and the others balance the total.",
+  "The weight collects on the rules that work against this tactic.",
+  "After the change, the weight flows to other rules.",
+  "The same wardens, trained to win and trained for an even finish.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["encLabel", "insideLabel"], ["encLabel", "insideLabel"], ["encLabel", "insideLabel"], ["encLabel", "insideLabel"], ["encLabel", "insideLabel"],
+              ["tacticLabel", "nLabel"], ["tactic2Label", "atLabel"], ["tacticLabel", "seedLabel"]];
+const STEP_OF = { encLabel: [S.RULES, S.SCRIPT, S.FIGHT, S.FITNESS, S.UPDATE, S.MANY, S.SWITCH], tactic2Label: [S.SWITCH], atLabel: [S.SWITCH] };
+const CREDIT = ["Spronck, Sprinkhuizen-Kuyper and Postma", "Dynamic Scripting (2004)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the moves, the weights, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const key = [state.seed, state.tactic, state.n, state.mr, state.mp, state.b, state.mw, themeName()].join("|");
+  if (key === galleryKey) return;             // the gallery doesn't depend on the step
+  galleryKey = key;
+  const box = $("gallery");
+  box.textContent = "";
+  let i = 1;
+  const one = () => {                         // one run at a time, so the page stays responsive
+    if (key !== galleryKey || i > 12) return;
+    const seed = state.seed + "-" + i++;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    const R = draw(cv, { ...state, seed }, true).R;
+    const label = document.createElement("span");
+    label.textContent = seed + " · " + (R.tp ? "turning point " + R.tp : "no turning point") + " · won " + R.wins;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+    galleryTimer = setTimeout(one, 0);
+  };
+  one();
+}
+
+function slider(id, min, max, value, textOut, enabled) {
+  const e = $(id);
+  e.min = min; e.max = Math.max(min, max); e.value = value; e.disabled = !enabled || max <= min;
+  $(id + "Out").textContent = textOut;
+}
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const t0 = performance.now(), info = draw(view, state, false), R = info.R, E = info.E, e = E.e, ms = performance.now() - t0;
+  renderSide(info);
+  const s = state.step, [, title, text] = STEPS[s], n = R.enc.length, at = R.Q.at, tn = TACTICS[R.Q.tactic].name;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const top = w => topRules(w, 3).map(([x, i]) => "rule " + (i + 1) + ", " + RULES[i].short + ", " + wt(x)).join("; ");
+  const result = (e.R.winner === 0 ? "the wardens win" : "the challengers win") + " in " + plural(e.R.rounds, "round");
+  const fired = c => (e.R.used[c].length ? "rules " + list(e.R.used[c].map(id => String(id + 1))) : "no rule");
+  const what = s === S.RULES ? "The rulebase before encounter " + E.k + ": 16 rules with a priority and a weight. Heaviest: " + top(e.before)
+    : s === S.SCRIPT ? "The scripts for encounter " + E.k + ". Warden A: rules " + list(e.mk[0].script.map(id => String(id + 1))) + ". Warden B: rules " + list(e.mk[1].script.map(id => String(id + 1))) + ", each followed by pass"
+    : s === S.FIGHT ? "Encounter " + E.k + " against the tactic " + TACTICS[e.tactic].name + ", round by round: " + result + ". Warden A fired " + fired(0) + ", Warden B fired " + fired(1)
+    : s === S.FITNESS ? "Fitness after encounter " + E.k + ", where " + result + ": party fitness " + f2(e.pf[0]) + " for the wardens and " + f2(e.pf[1]) + " for the challengers; Warden A " + f2(e.fit[0].win) + ", Warden B " + f2(e.fit[1].win) + ", against a break-even point of " + state.b
+    : s === S.UPDATE ? "The weight update after encounter " + E.k + ": " + [0, 1].map(c => NAMES[c] + " " + (e.upd[c].raw >= 0 ? "rewards" : "penalises") + " " + fired(c) + " by " + signed(e.upd[c].raw)).join(", ") + ", and the other rules balance the total"
+    : s === S.MANY ? n + " encounters against " + tn + ": the wardens won " + R.wins + ", with " + (R.tp ? "a turning point at encounter " + R.tp : "no turning point") + ". A chart of both parties' average fitness, and the weight of each rule over time. Heaviest at the end: " + top(R.final)
+    : s === S.SWITCH ? n + " encounters, " + tn + " until encounter " + at + " and " + TACTICS[R.Q.tactic2].name + " after it: " + (R.tp2 ? "the wardens' second turning point is at encounter " + R.tp2 : "no turning point after the change") + ". Heaviest at the end: " + top(R.final)
+    : "Two runs of " + n + " encounters against " + tn + ", one bar for each fight. Rewarding a win: " + info.cmp[0].wins + " of the last " + info.half + " won, average gap " + info.cmp[0].gap.toFixed(2) + ". Rewarding an even finish: " + info.cmp[1].wins + " won, average gap " + info.cmp[1].gap.toFixed(2);
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  const pick = s === S.MANY || s === S.SWITCH;
+  view.style.cursor = pick ? "pointer" : "";
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  for (const id in STEP_OF) $(id).hidden = state.embed && !STEP_OF[id].some(k => k >= state.lo && k <= state.hi);
+  const on = id => STEP_OF[id].includes(s);
+  $("seed").value = state.seed;
+  $("tactic").value = TACTICS[state.tactic].key;
+  $("tactic2").value = TACTICS[state.tactic2].key; $("tactic2").disabled = !on("tactic2Label");
+  slider("enc", 1, state.n, E.k, E.k + " of " + state.n, on("encLabel"));
+  slider("n", 20, 200, state.n, state.n, true);
+  slider("at", 10, state.n - 10, atOf(state), atOf(state), on("atLabel"));
+  slider("mr", 0, 300, state.mr, state.mr, true);
+  slider("mp", 0, 100, state.mp, state.mp, true);
+  slider("b", 0.1, 0.9, state.b, state.b, true);
+  slider("mw", 200, 2000, state.mw, state.mw, true);
+  $("inside").checked = state.inside;
+  $("setupText").textContent = "2 wardens with " + WHP + " health against 2 challengers with " + CHP + " · " + NR + " rules, scripts of " + SCRIPT + " · MR " + state.mr + " · MP " + state.mp + " · b " + state.b + " · MW " + state.mw;
+  $("summary").textContent = (s === S.SWITCH ? tn + ", then " + TACTICS[R.Q.tactic2].name : tn) + " · the wardens won " + R.wins + " of " + n + " · " + n + " fights run in " + (R.ms < 10 ? R.ms.toFixed(1) : Math.round(R.ms)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["arena", "bout", "buckler", "champion", "duel", "gauntlet", "guard", "herald", "lists", "melee", "parry", "pit", "ring", "sand", "second", "spar", "tourney", "trial", "vigil", "warden"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("tactic").addEventListener("change", e => { state.tactic = tacticIndex(e.target.value, 0); update(); });
+  $("tactic2").addEventListener("change", e => { state.tactic2 = tacticIndex(e.target.value, 0); update(); });
+  for (const id of ["enc", "at", "mr", "mp", "mw"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  $("n").addEventListener("input", e => { state.n = parseInt(e.target.value, 10); state.enc = Math.min(state.enc, state.n); state.at = atOf(state); update(); });
+  $("b").addEventListener("input", e => { state.b = Math.round(parseFloat(e.target.value) * 100) / 100; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  view.addEventListener("click", e => {
+    if (state.step !== S.MANY && state.step !== S.SWITCH) return;
+    const r = view.getBoundingClientRect(), x = (e.clientX - r.left) * view.width / r.width;
+    state.enc = clamp(Math.ceil((x - CHX) / (CHW / state.n)), 1, state.n); update();
+  });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this run"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who says what: dialogue from a rule database, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"], .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"], .ckey select { font: inherit; font-size: .84rem; padding: 3px 8px; min-height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  .gallery button { display: flex; flex-direction: column; color: var(--fg); font: inherit; background: var(--card); }
+  .gallery span.say { font-size: .82rem; color: var(--fg); line-height: 1.35; padding: 6px 8px 2px; }
+  .gallery span.seedname { padding: 0 8px 5px; }
+  .side code, .explain code, .note code, .lede code, footer code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .controls select { flex: none; }
+  .grp { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .grp .row { gap: 4px 12px; flex-wrap: wrap; }
+  .controls label.mini, .ckey label.mini { flex-direction: row; align-items: center; gap: 5px; color: var(--fg); flex: none; max-width: none; font-size: .86rem; white-space: nowrap; }
+  .ckey .grp { flex-direction: row; align-items: center; gap: 4px 10px; flex: 1 1 300px; font-size: .84rem; flex-wrap: wrap; }
+  .ckey .grp .row { flex: 0 1 auto; flex-wrap: wrap; }
+  .side .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid; margin-right: 6px; }
+  .side li.away { opacity: .6; }
+  .legend i { flex: none; width: 26px; height: 16px; border-radius: 4px; display: inline-block; box-sizing: border-box; }
+  .trace li { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .76rem; line-height: 1.4; padding-left: 1.2em; text-indent: -1.2em; overflow-wrap: anywhere; margin: 0 0 2px; }
+  .trace li.q { font-weight: 600; margin-top: 7px; }
+  footer ul { margin: 0 0 8px; padding-left: 1.3em; }
+  footer li { margin: 0 0 4px; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Who says what: dialogue from a rule database, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Four people on a mountain expedition chat, grumble and answer each other, and no script says who speaks when.
+    Each line is the answer to a question the game asks a database of rules that writers wrote: given everything that is true right now, what should this character say?
+    This page builds that lookup a step at a time, the way Elan Ruskin described Valve's system in
+    <a href="https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf">Rule Databases for Contextual Dialog and Game Logic</a> (GDC 2012).
+    Click through the steps, change the scene and the seed, and show the inside. The cast, the lines and the rules are this page's own.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="A rule database choosing a line of dialogue"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend, cast and trace"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this scene</button>
+  </div>
+
+  <div class="controls">
+    <label data-ctl="seed"><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label data-ctl="who"><span class="lx">Who might speak</span><span class="ls">Speaker</span>
+      <select id="who"></select>
+    </label>
+    <label data-ctl="place"><span class="lx">Where the party is</span><span class="ls">Place</span>
+      <select id="place"></select>
+    </label>
+    <div class="grp" data-ctl="near" role="group" aria-labelledby="nearName">
+      <span id="nearName"><span class="lx">Who is within earshot</span><span class="ls">In earshot</span></span>
+      <span class="row" id="near"></span>
+    </div>
+    <label class="check" data-ctl="danger"><input type="checkbox" id="danger"> <span class="lx">Danger: a rockfall has started</span><span class="ls">Rockfall</span></label>
+    <label data-ctl="time"><span class="lx">Time passed (steps 4 and 7)</span><span class="ls">Time</span> <output id="timeOut"></output>
+      <input type="range" id="time" min="0" max="120" step="10">
+    </label>
+    <label data-ctl="cut"><span class="lx">The rockfall starts during (step 5)</span><span class="ls">Rockfall during</span> <output id="cutOut"></output>
+      <input type="range" id="cut" min="0" max="4" step="1">
+    </label>
+    <label class="check" data-ctl="inside"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the values behind each tick and cross, the seed's numbers, and the trace)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Reading a rule.</strong> A criterion tests one fact: <code>place=cave</code> holds in the cave, <code>teased≠1</code> holds while the fact <code>teased</code> is not 1 (or was never written),
+    and <code>roll&lt;30</code> holds when the random number sent with the query is under 30. A rule's number, such as <code>#12</code>, is only its position in this page's list.
+    Try step 3 with different seeds, then step 5 with the rockfall starting during line 1, 2 or 3.
+  </div>
+
+  <h2 data-full-only>Same scene, twelve seeds</h2>
+  <p class="lede" data-full-only>The rules decide what fits; the seed only chooses among things that fit equally well. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf" target="_blank" rel="noopener">Elan Ruskin, GDC 2012</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="dialogue-rules.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Source for every step: Elan Ruskin (Valve),
+      <a href="https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf">Rule Databases for Contextual Dialog and Game Logic</a>,
+      GDC 2012, slides with speaker notes, describing the system used in Left 4 Dead and Valve's other games. In this page's words:
+    </p>
+    <ul>
+      <li><strong>Step 1.</strong> Whenever a character might speak, the game sends a query: a concept (each character polls itself every few seconds for idle talk), the speaker, and all the state the game tracks as name and value pairs, every time, so that writers can add rules for new circumstances without programmers.</li>
+      <li><strong>Step 2.</strong> A rule is a list of criteria and a response, and it is a candidate only when all its criteria hold.</li>
+      <li><strong>Step 3.</strong> The talk found that the simplest score worked best: count the criteria that match. The most specific rule plays, equal scores are chosen between at random, and a response holds several recorded variations of a line, one of which is picked at random.</li>
+      <li><strong>Step 4.</strong> A rule that plays can write facts back, for example that the line has been said, and a fact can expire by itself after a set time, which keeps two parts of a running gag apart.</li>
+      <li><strong>Step 5.</strong> A “then” clause sends another concept to a named character, or back to the speaker, once the line has finished. The reply is looked up at that moment and not when the first line starts, so when the situation changes and a not-in-danger criterion stops holding, the conversation ends without any mechanism for interrupting it.</li>
+      <li><strong>Step 6.</strong> A follow-up can go to everyone within earshot; the best match replies. One character may have no line (score 0), another a general one (score 2), a third specific lines, some with an extra “random number is less than 30” criterion so that they aren't overplayed; without a special line the general one is used, and if nobody has a reply the speaker goes on alone.</li>
+      <li><strong>Step 7.</strong> Rules can be put in buckets by a hash of criteria that every rule has, such as speaker, concept and map, so that a lookup scores about fifty rules instead of all of them; and the talk insists on in-engine debugging tools.</li>
+    </ul>
+    <p><strong>What is different here, and what is simplified:</strong></p>
+    <ul>
+      <li>The cast (Brisa, Halvard, Nim and Quill), the places, every line, every fact, every concept name except the talk's <code>TalkIdle</code>, and all the rules were written for this page. Nothing comes from Left 4 Dead or any other game.</li>
+      <li>No code of Valve's is used or imitated: the page is written from the talk's description. Valve's own file format for rules and criteria is not shown; <code>fact=value</code>, <code>fact≠value</code> and <code>fact&lt;number</code> are this page's notation, and so are the rule numbers.</li>
+      <li>Timing is simplified: every line lasts three seconds, one character polls for idle talk exactly every ten seconds, and nobody else speaks meanwhile. In a game, lines last as long as their recordings, characters poll at their own moments, and they must not talk over each other.</li>
+      <li>Step 4 shows only the speaker's own idle lines; the replies its questions would start are left out there and shown in step 5.</li>
+      <li>Facts are written only to the speaker's memory, with expiry in whole seconds. The talk also allows writing facts to the world.</li>
+      <li>The random number <code>roll</code> (0 to 99) is a fact this page adds to every query, and every random choice has its own stream of numbers from the seed, so that changing one thing leaves the other choices alone. Variations are picked plainly at random, so the same one can come up twice in a row.</li>
+      <li>Earshot is a tick box per character instead of a distance, and the rockfall is the only danger.</li>
+      <li>A response here is only a line with an optional “then”. In the talk a response can be anything, including script.</li>
+      <li>Buckets are keyed by speaker and concept only (the talk adds the map, and suggests hashing the keys together), and the database has under a hundred rules instead of thousands. The page scores every rule in the bucket; the talk also suggests trying rules in order of decreasing score and stopping at the first that passes.</li>
+      <li>The ticks and crosses, the trace and its wording are additions for teaching: the talk asks for debugging tools without prescribing what they show.</li>
+    </ul>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact scene.
+      See also the sibling demos, <a href="text-grammars.html">Sentences from a grammar</a>, <a href="l4d-director.html">the Left 4 Dead director</a>
+      and <a href="quest-generator.html">the quest generator</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+// One number per named choice, so that changing one thing in the scene leaves the other choices alone.
+const draw1 = (seed, name) => mulberry32(hashString(seed + "/" + name))();
+const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
+
+// ---------------------------------------------------------------------------
+// The cast, the places and the rule database. All of it is written for this page.
+// A rule: who says it, the concept it answers, more criteria, the variations of the line, and optionally
+//   write: "fact=value/seconds" (no seconds: kept for good) and then: "target:Concept" (a name, self or all).
+// ---------------------------------------------------------------------------
+const CAST = [
+  { id: "brisa", name: "Brisa", trait: "the guide, cheerful", hue: 36 },
+  { id: "halvard", name: "Halvard", trait: "the porter, grumpy", hue: 214 },
+  { id: "nim", name: "Nim", trait: "the map-maker, nervous", hue: 158 },
+  { id: "quill", name: "Quill", trait: "the naturalist, pedantic", hue: 288 },
+];
+const PLACES = [
+  { id: "camp", name: "Camp", sight: "smoke" },
+  { id: "ridge", name: "Ridge", sight: "eagle" },
+  { id: "cave", name: "Cave", sight: "paintings" },
+];
+const nameOf = id => CAST.find(c => c.id === id).name;
+const placeOf = id => PLACES.find(p => p.id === id);
+const IDLE_EVERY = 10, LINE_S = 3, T_MAX = 120;
+
+const RULES = [];
+function rule(who, concept, crit, lines, write, then) {
+  const parse = s => { const m = /^([a-z_]+)(!=|=|<)(.+)$/.exec(s); return { fact: m[1], op: m[2], value: m[3], text: m[1] + (m[2] === "!=" ? "≠" : m[2]) + m[3] }; };
+  const all = ["who=" + who, "concept=" + concept].concat(crit ? crit.split(" ") : []).map(parse);
+  RULES.push({
+    id: RULES.length + 1, who, concept, crit: all, lines,
+    write: (write ? write.split(" ") : []).map(s => { const m = /^([a-z_]+)=([^/]+)(?:\/(\d+))?$/.exec(s); return { fact: m[1], value: m[2], ttl: m[3] ? +m[3] : 0 }; }),
+    then: then ? { to: then.split(":")[0], concept: then.split(":")[1] } : null,
+  });
+}
+const calm = "danger=0";
+
+// Brisa
+rule("brisa", "TalkIdle", "", ["Lovely day for it.", "Onward, friends!", "Chins up, feet forward."]);
+rule("brisa", "TalkIdle", "danger=1", ["Stay close, everyone!", "Together now, quick!"]);
+rule("brisa", "TalkIdle", "place=camp danger=0", ["Who wants tea? I'm making tea.", "Best camp yet, I say."]);
+rule("brisa", "TalkIdle", "place=ridge danger=0", ["Look at that view!", "You can see the whole valley from here."]);
+rule("brisa", "TalkIdle", "danger=0 near_halvard=1 teased!=1", ["Halvard, admit it: you're enjoying this.", "Come on, Halvard, one smile. Just one."], "teased=1/60", "halvard:TeaseReply");
+rule("brisa", "TalkIdle", "danger=0 near_nim=1 asked_map!=1", ["Nim, how's the map coming along?", "Nim, show us the map so far!"], "asked_map=1/60", "nim:MapReply");
+rule("brisa", "TalkIdle", "danger=0 story!=1", ["Did I ever tell you about the goat that stole my hat?", "Remind me to tell you about the goat."], "story=1 story_wait=1/40");
+rule("brisa", "TalkIdle", "danger=0 story=1 story_wait!=1 story_done!=1", ["…so the goat still has the hat. It suits him.", "…and that goat wore my hat all winter."], "story_done=1");
+// Halvard
+rule("halvard", "TalkIdle", "", ["Hmph.", "My knees have opinions.", "Are we there yet. Don't answer."]);
+rule("halvard", "TalkIdle", "danger=1", ["Told you. Move!", "Less talking, more leaving."]);
+rule("halvard", "TalkIdle", "place=camp danger=0", ["This stew is mostly water.", "Somebody pitched my tent on a root."]);
+rule("halvard", "TalkIdle", "place=ridge danger=0", ["Wind. Wonderful. More wind.", "Long way down. Just saying."]);
+rule("halvard", "TalkIdle", "place=cave danger=0", ["Dark, damp and it drips. Perfect.", "I've slept in worse. Not by much."]);
+rule("halvard", "TalkIdle", "danger=0 near_quill=1 grumbled!=1", ["Quill, is that another rock in my pack?", "Quill. My pack is heavier than at breakfast."], "grumbled=1/60", "quill:RockReply");
+rule("halvard", "TalkIdle", "danger=0 story!=1", ["I once carried a piano up a hill like this.", "Did I mention the piano job?"], "story=1 story_wait=1/40");
+rule("halvard", "TalkIdle", "danger=0 story=1 story_wait!=1 story_done!=1", ["…and nobody at the top could play it.", "…the piano is still up there. I'm not fetching it."], "story_done=1");
+// Nim
+rule("nim", "TalkIdle", "", ["Um. Just checking we're all here.", "Was that noise always there?", "I'm fine. This is my fine face."]);
+rule("nim", "TalkIdle", "danger=1", ["I knew it, I knew it!", "Which way? Which way?!"]);
+rule("nim", "TalkIdle", "party<2", ["Hello? …Hello? Where did everybody go?", "I'm not alone. I'm just… ahead."]);
+rule("nim", "TalkIdle", "place=ridge danger=0", ["Could we stand a bit further from the edge?", "It's very… tall up here."]);
+rule("nim", "TalkIdle", "place=cave danger=0", ["The map just says ‘hole’ here.", "Caves have bats. Do bats bite?"]);
+rule("nim", "TalkIdle", "danger=0 near_brisa=1 worried!=1", ["Brisa, are we sure this is the way?", "Brisa, does this look right to you?"], "worried=1/60", "brisa:WayReply");
+rule("nim", "TalkIdle", "danger=0 story!=1", ["I think I left the spare compass at the last camp.", "Has anyone seen the spare compass?"], "story=1 story_wait=1/40");
+rule("nim", "TalkIdle", "danger=0 story=1 story_wait!=1 story_done!=1", ["…found the compass. It was in my hand.", "…never mind, the compass was in my hat."], "story_done=1");
+// Quill
+rule("quill", "TalkIdle", "", ["Noted.", "I shall write that down.", "Fascinating. Mildly."]);
+rule("quill", "TalkIdle", "danger=1", ["This is, technically, an emergency.", "Run now, classify later!"]);
+rule("quill", "TalkIdle", "place=camp danger=0", ["Tea should steep four minutes, not ‘a while’.", "That is a moth, not a butterfly."]);
+rule("quill", "TalkIdle", "place=ridge danger=0", ["We are 2,140 paces up. I counted.", "That bird is a chough, not a crow."]);
+rule("quill", "TalkIdle", "place=cave danger=0", ["Stalactites hang. Stalagmites do not.", "This drip has been dripping for an age."]);
+rule("quill", "TalkIdle", "danger=0 near_nim=1 lectured!=1", ["Nim, note the lichen. Orange means clean air.", "Nim, observe: this lichen grows a thumb a century."], "lectured=1/60", "self:LichenMore");
+rule("quill", "TalkIdle", "danger=0 story!=1", ["I am nine beetles short of a full set.", "Has anyone seen a small green beetle?"], "story=1 story_wait=1/40");
+rule("quill", "TalkIdle", "danger=0 story=1 story_wait!=1 story_done!=1", ["…make that eight. One was in my boot.", "…eight short now. Don't ask where it was."], "story_done=1");
+
+// Follow-ups: every one of them needs danger=0, so a conversation stops by itself when the rockfall starts.
+rule("halvard", "TeaseReply", calm, ["I enjoy sitting down. This isn't that.", "Ask me when my boots are dry."], "", "brisa:TeaseBack");
+rule("halvard", "TeaseReply", calm + " place=camp", ["The stew is tolerable. Don't push it."], "", "brisa:TeaseBack");
+rule("brisa", "TeaseBack", calm, ["That's nearly a yes!", "I'll put you down as ‘thrilled’."], "", "halvard:TeaseEnd");
+rule("halvard", "TeaseEnd", calm, ["Hmph.", "Put me down as ‘present’."]);
+rule("nim", "MapReply", calm, ["It's mostly question marks. Sorry.", "I've drawn the bit we're lost in."], "", "self:MapMore");
+rule("nim", "MapMore", calm, ["And I may have held it upside down yesterday.", "Also, the ink froze. Twice."], "", "brisa:MapCheer");
+rule("brisa", "MapCheer", calm, ["Question marks are just places to go!", "Upside down still gets us somewhere."]);
+rule("quill", "RockReply", calm, ["A specimen, not a rock. Banded gneiss.", "Strictly speaking, it is three rocks."], "", "halvard:RockBack");
+rule("halvard", "RockBack", calm, ["It weighs like a rock.", "Then strictly speaking, you carry them."], "", "quill:RockEnd");
+rule("quill", "RockEnd", calm, ["I'll label it, so you know which one to resent.", "Science thanks you for your shoulders."]);
+rule("brisa", "WayReply", calm, ["Sure enough! The mountain's that way, isn't it?", "We're going up. Up is right."], "", "nim:WayBack");
+rule("brisa", "WayReply", calm + " place=cave", ["There's only one tunnel, Nim. We can't miss."], "", "nim:WayBack");
+rule("nim", "WayBack", calm, ["That's what you said at the river.", "That isn't a bearing, Brisa."], "", "brisa:WayEnd");
+rule("brisa", "WayEnd", calm, ["And we found a lovely river!", "It is today."]);
+rule("quill", "LichenMore", calm, ["Which makes that patch older than your map.", "So that smudge was here before any king was."], "", "nim:LichenReply");
+rule("nim", "LichenReply", calm, ["Should I draw it on the map?", "Is it… dangerous?"], "", "quill:LichenEnd");
+rule("quill", "LichenEnd", calm, ["Only to the impatient.", "Draw it. With respect."]);
+
+// Step 6: a remark about what can be seen from this place, sent on to everyone in earshot.
+const REMARKS = {
+  brisa: { smoke: "Look, smoke on the far slope!", eagle: "An eagle! Right above us!", paintings: "Oh! There are drawings on the wall!" },
+  halvard: { smoke: "Smoke. Over there.", eagle: "Big bird. Up there.", paintings: "Someone has scribbled on this wall." },
+  nim: { smoke: "Um, is that smoke over there?", eagle: "Something large is flying over us.", paintings: "There are… handprints on this wall." },
+  quill: { smoke: "Observe: a column of smoke, north-east.", eagle: "An eagle overhead. Note the wingspan.", paintings: "Remarkable. Pigment on the cave wall." },
+};
+for (const c of CAST) for (const p of PLACES) rule(c.id, "Remark", "sight=" + p.sight + " danger=0", [REMARKS[c.id][p.sight]], "", "all:RemarkReply");
+rule("brisa", "RemarkReply", "", ["Ooh, where? Show me!", "Isn't that something!"]);
+rule("brisa", "RemarkReply", "sight=eagle", ["Fly well, big fellow!"]);
+rule("brisa", "RemarkReply", "sight=paintings roll<30", ["Somebody was here before us. Hello, somebody!"]);
+rule("halvard", "RemarkReply", "", ["Seen one, seen them all.", "Is it food? No? Then walk."]);
+rule("halvard", "RemarkReply", "sight=smoke", ["Smoke means people. People mean a stove."]);
+rule("halvard", "RemarkReply", "from=brisa roll<30", ["Brisa finds everything marvellous. Even gravel."]);
+rule("nim", "RemarkReply", "sight=smoke", ["Smoke? Is something on fire? Are we on fire?"]);
+rule("nim", "RemarkReply", "sight=eagle roll<30", ["It's circling. Why is it circling us?"]);
+rule("nim", "RemarkReply", "sight=paintings from=quill", ["Should I add ‘old drawings’ to the map?"]);
+rule("quill", "RemarkReply", "", ["Let me get my notebook.", "Kindly don't touch it."]);
+rule("quill", "RemarkReply", "sight=eagle", ["A golden eagle. Female, by the size."]);
+rule("quill", "RemarkReply", "sight=paintings", ["Ochre and soot. Very old indeed."]);
+rule("quill", "RemarkReply", "sight=smoke from=halvard roll<30", ["If Halvard noticed it, it is probably soup."]);
+rule("brisa", "NoReply", "", ["Well, I think it's wonderful."]);
+rule("halvard", "NoReply", "", ["Suit yourselves."]);
+rule("nim", "NoReply", "", ["Never mind. Probably nothing."]);
+rule("quill", "NoReply", "", ["I shall note it for the record, then."]);
+
+// Buckets: every rule names a speaker and a concept, so those two are the key.
+const BUCKETS = new Map();
+for (const r of RULES) { const k = r.who + "|" + r.concept; if (!BUCKETS.has(k)) BUCKETS.set(k, []); BUCKETS.get(k).push(r); }
+
+// ---------------------------------------------------------------------------
+// The engine: gather the facts, test every rule of the bucket, score, pick.
+// ---------------------------------------------------------------------------
+const isNear = (P, id) => id === P.who || P.near.includes(id);
+// Memory: fact -> { value, since, until, by }. A fact is alive while t < until.
+const alive = (mem, t) => Object.keys(mem).filter(k => mem[k].until > t);
+
+function gather(P, who, concept, t, mem, from) {
+  const facts = [["concept", concept, "the query"], ["who", who, "the query"]];
+  if (from) facts.push(["from", from, "the query"]);
+  facts.push(["place", P.place, "the world"], ["sight", placeOf(P.place).sight, "the world"], ["danger", P.danger ? 1 : 0, "the world"]);
+  const others = CAST.filter(c => c.id !== who);
+  facts.push(["party", 1 + others.filter(c => isNear(P, c.id) && isNear(P, who)).length, "earshot"]);
+  for (const c of others) facts.push(["near_" + c.id, isNear(P, c.id) && isNear(P, who) ? 1 : 0, "earshot"]);
+  facts.push(["roll", Math.floor(draw1(P.seed, "roll/" + who + "/" + concept + "/" + t) * 100), "the engine"]);
+  for (const k of alive(mem, t)) facts.push([k, mem[k].value, "memory"]);
+  return facts;
+}
+function test(c, map) {
+  const v = map[c.fact];
+  if (c.op === "=") return v !== undefined && String(v) === c.value;
+  if (c.op === "!=") return v === undefined || String(v) !== c.value;
+  return v !== undefined && Number(v) < Number(c.value);
+}
+function lookup(P, who, concept, t, mem, from) {
+  const facts = gather(P, who, concept, t, mem, from), map = {};
+  for (const [k, v] of facts) map[k] = v;
+  const key = who + "|" + concept, bucket = BUCKETS.get(key) || [];
+  const rows = bucket.map(r => { const res = r.crit.map(c => test(c, map)); const pass = res.every(Boolean); return { r, res, pass, score: pass ? r.crit.length : 0 }; });
+  const best = Math.max(0, ...rows.map(x => x.score)), tied = rows.filter(x => x.pass && x.score === best);
+  const q = { who, concept, t, key, facts, map, rows, best, tied, win: null, tieU: 0, varU: 0, vi: -1, line: null, from };
+  if (tied.length) {
+    q.tieU = draw1(P.seed, "tie/" + key + "/" + t);
+    q.win = tied[Math.min(tied.length - 1, Math.floor(q.tieU * tied.length))];
+    q.varU = draw1(P.seed, "say/" + key + "/" + t);
+    q.vi = Math.min(q.win.r.lines.length - 1, Math.floor(q.varU * q.win.r.lines.length));
+    q.line = q.win.r.lines[q.vi];
+  }
+  return q;
+}
+function remember(mem, q) {
+  if (q.win) for (const w of q.win.r.write) mem[w.fact] = { value: w.value, since: q.t, until: w.ttl ? q.t + w.ttl : Infinity, ttl: w.ttl, by: q.win.r.id };
+}
+// The speaker polls for idle talk every ten seconds; each poll sees the memory the earlier ones left.
+function idlePolls(P) {
+  const mem = {}, out = [];
+  for (let t = 0; t <= T_MAX; t += IDLE_EVERY) {
+    const q = lookup(P, P.who, "TalkIdle", t, mem);
+    remember(mem, q);
+    out.push({ q, mem: Object.fromEntries(Object.entries(mem).map(([k, v]) => [k, { ...v }])) });
+  }
+  return out;
+}
+// A conversation: each "then" is looked up when its line ends, with the facts of that moment.
+function converse(P, first, cut) {
+  const C = { lines: [], end: "nothen" };
+  let q = first;
+  while (q.win && C.lines.length < 8) {
+    const n = C.lines.length, entry = { q, start: n * LINE_S, end: (n + 1) * LINE_S, next: null };
+    C.lines.push(entry);
+    const th = q.win.r.then;
+    if (!th || th.to === "all") { C.end = "nothen"; break; }
+    const danger = P.danger || (cut > 0 && n + 1 >= cut), target = th.to === "self" ? q.who : th.to;
+    if (!isNear(P, target)) { entry.next = { target, concept: th.concept, away: true }; C.end = "away"; break; }
+    const mem = {};
+    if (target === first.who) remember(mem, first);
+    const nq = lookup({ ...P, danger }, target, th.concept, entry.end, mem, q.who);
+    entry.next = { target, concept: th.concept, q: nq, danger, self: th.to === "self" };
+    if (!nq.win) { C.end = danger && !P.danger ? "danger" : "silence"; break; }
+    q = nq;
+  }
+  return C;
+}
+// A remark goes to everyone in earshot, and the best match answers.
+function remarkTo(P) {
+  const q = lookup(P, P.who, "Remark", 0, {}), E = { q, replies: [], win: null, tied: [], alone: null, u: 0 };
+  if (!q.win) return E;
+  for (const c of CAST) {
+    if (c.id === P.who) continue;
+    const present = isNear(P, c.id), rq = present ? lookup(P, c.id, "RemarkReply", LINE_S, {}, P.who) : null;
+    E.replies.push({ who: c.id, present, q: rq, score: rq ? rq.best : 0 });
+  }
+  const best = Math.max(0, ...E.replies.map(r => r.score));
+  E.best = best;
+  E.tied = best > 0 ? E.replies.filter(r => r.score === best) : [];
+  if (E.tied.length) { E.u = draw1(P.seed, "earshot"); E.win = E.tied[Math.min(E.tied.length - 1, Math.floor(E.u * E.tied.length))]; }
+  else E.alone = lookup(P, P.who, "NoReply", LINE_S, {});
+  return E;
+}
+function compute(P) {
+  const t0 = performance.now();
+  const polls = idlePolls(P), first = polls[0].q, now = polls[Math.round(P.time / IDLE_EVERY)];
+  const chain = converse(P, first, P.cut);
+  const full = chain.end === "danger" ? converse(P, first, 0) : null;
+  const mem0 = {}; remember(mem0, first);
+  const after = chain.end === "danger" ? lookup({ ...P, danger: true }, P.who, "TalkIdle", IDLE_EVERY, mem0) : null;
+  const earshot = remarkTo(P);
+  return { P, polls, first, now, chain, ghosts: full ? full.lines.slice(chain.lines.length) : [], after, earshot, ms: performance.now() - t0 };
+}
+
+// Why a rule won, lost or failed: the wording of the trace.
+function reason(q, row) {
+  if (!row.pass) return "fails: " + row.r.crit.filter((c, i) => !row.res[i]).map(c => c.text + " (" + c.fact + " is " + (q.map[c.fact] === undefined ? "not set" : q.map[c.fact]) + ")").join(", ");
+  if (row === q.win) return "wins with " + row.score + (q.tied.length > 1 ? ": the seed picked it from a tie of " + q.tied.length : ": the most criteria");
+  if (row.score === q.best) return "passes with " + row.score + ", a tie: the seed picked #" + q.win.r.id;
+  return "passes with " + row.score + ", beaten by " + q.best;
+}
+const quote = s => "“" + s + "”";
+const fmtT = t => Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+const saidBy = q => q && q.win ? nameOf(q.who) + ": " + quote(q.line) : "";
+// What comes out of the current step, in words: for the label of the picture and the gallery.
+function outcome(R, step) {
+  if (step <= 2) return saidBy(R.first);
+  if (step === 3 || step === 6) return saidBy(R.now.q);
+  if (step === 4) return R.chain.lines.map(e => saidBy(e.q)).join(" ") + (R.chain.end === "danger" ? " Then the rockfall starts and nobody answers." : "");
+  const E = R.earshot;
+  if (!E.q.win) return nameOf(R.P.who) + " has no remark that fits, so nothing is said.";
+  return saidBy(E.q) + " " + (E.win ? saidBy(E.win.q) : "Nobody replies. " + saidBy(E.alone));
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture
+// instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", edge: "#bdb6a6", line: "#dcd6c8", chip: "#ece8de",
+    pass: "#2f7d4f", passBg: "#e2f0e5", fail: "#c4473d", failBg: "#f8e5e2", win: "#d9480f", winBg: "#fdebdc", fillS: 72, fillL: 86, strokeS: 55, strokeL: 38 },
+  dark: { bg: "#1a1c22", card: "#22252d", ink: "#e6e8eb", muted: "#a2a9b3", edge: "#4a505c", line: "#31353f", chip: "#2a2e38",
+    pass: "#6fcf97", passBg: "#1f3329", fail: "#f0766c", failBg: "#3b2525", win: "#ff922b", winBg: "#3b2a1b", fillS: 42, fillL: 27, strokeS: 55, strokeL: 68 },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const hueOf = id => CAST.find(c => c.id === id).hue;
+const whoFill = (id, pal) => "hsl(" + hueOf(id) + " " + pal.fillS + "% " + pal.fillL + "%)";
+const whoStroke = (id, pal) => "hsl(" + hueOf(id) + " " + pal.strokeS + "% " + pal.strokeL + "%)";
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const F = { body: "13px " + SANS, bold: "600 13px " + SANS, small: "11.5px " + SANS, smallB: "600 11.5px " + SANS, mono: "11px " + MONO, monoB: "700 11px " + MONO, big: "700 20px " + SANS };
+
+function box(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+function T(ctx, s, x, y, font, color, align) {
+  ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "middle";
+  ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+const widthOf = (ctx, s, font) => { ctx.font = font; return ctx.measureText(s).width; };
+function fit(ctx, s, font, maxW) {
+  if (widthOf(ctx, s, font) <= maxW) return s;
+  let n = s.length;
+  while (n > 1 && ctx.measureText(s.slice(0, n).trimEnd() + "…").width > maxW) n--;
+  return s.slice(0, n).trimEnd() + "…";
+}
+function wrap(ctx, s, font, maxW) {
+  ctx.font = font;
+  const lines = [];
+  let cur = "";
+  for (const word of s.split(" ")) {
+    const next = cur ? cur + " " + word : word;
+    if (cur && ctx.measureText(next).width > maxW) { lines.push(cur); cur = word; } else cur = next;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+// A paragraph; returns the y below it.
+function para(g, s, x, y, maxW, font, color, lh) {
+  const lines = wrap(g.ctx, s, font, maxW);
+  lines.forEach((l, i) => T(g.ctx, l, x, y + (lh || 16) * i + (lh || 16) / 2, font, color));
+  return y + (lh || 16) * lines.length;
+}
+// Ticks and crosses are drawn, not typed, so they look the same with any font.
+function mark(ctx, ok, cx, cy, r, color) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.6, r * 0.36); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
+  if (ok) { ctx.moveTo(cx - r, cy); ctx.lineTo(cx - r * 0.3, cy + r * 0.7); ctx.lineTo(cx + r, cy - r * 0.7); }
+  else { ctx.moveTo(cx - r * 0.8, cy - r * 0.8); ctx.lineTo(cx + r * 0.8, cy + r * 0.8); ctx.moveTo(cx + r * 0.8, cy - r * 0.8); ctx.lineTo(cx - r * 0.8, cy + r * 0.8); }
+  ctx.stroke(); ctx.restore();
+}
+function warnSign(ctx, cx, cy, r, color, bg) {
+  ctx.save(); ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy + r * 0.8); ctx.lineTo(cx - r, cy + r * 0.8); ctx.closePath();
+  ctx.fillStyle = color; ctx.fill(); ctx.fillStyle = bg; ctx.fillRect(cx - 0.9, cy - r * 0.35, 1.8, r * 0.6); ctx.fillRect(cx - 0.9, cy + r * 0.4, 1.8, 1.8); ctx.restore();
+}
+// Chips that wrap: [{ label, state: pass | fail | win | plain }]. Returns the y below the last row.
+function flow(g, items, x, y, maxW, paint) {
+  const { ctx, pal } = g, H = 18;
+  let cx = x, cy = y;
+  for (const it of items) {
+    const marked = it.state === "pass" || it.state === "fail";
+    const w = Math.ceil(widthOf(ctx, it.label, it.bold ? F.monoB : F.mono)) + 12 + (marked ? 13 : 0);
+    if (cx > x && cx + w > x + maxW) { cx = x; cy += H + 4; }
+    if (paint !== false) {
+      box(ctx, cx + 0.5, cy + 0.5, w - 1, H - 1, 5);
+      ctx.fillStyle = it.state === "pass" ? pal.passBg : it.state === "fail" ? pal.failBg : it.state === "win" ? pal.winBg : pal.chip; ctx.fill();
+      ctx.strokeStyle = it.state === "pass" ? pal.pass : it.state === "fail" ? pal.fail : it.state === "win" ? pal.win : pal.edge; ctx.lineWidth = it.state === "win" ? 2 : 1; ctx.stroke();
+      if (marked) mark(ctx, it.state === "pass", cx + 11, cy + H / 2, 3.6, it.state === "pass" ? pal.pass : pal.fail);
+      T(ctx, it.label, cx + 6 + (marked ? 13 : 0), cy + H / 2 + 0.5, it.bold ? F.monoB : F.mono, pal.ink);
+    }
+    cx += w + 5;
+  }
+  return cy + H;
+}
+const critChips = (g, q, row, skip) => row.r.crit.slice(skip || 0).map((c, i) => ({
+  label: c.text + (g.inside && !row.res[i + (skip || 0)] ? " (" + (q.map[c.fact] === undefined ? "unset" : "is " + q.map[c.fact]) + ")" : ""),
+  state: row.res[i + (skip || 0)] ? "pass" : "fail",
+}));
+function pill(g, x, y, w, id, o) {
+  const { ctx, pal } = g;
+  box(ctx, x + 0.5, y + 0.5, w - 1, 21, 10.5); ctx.fillStyle = whoFill(id, pal); ctx.fill(); ctx.strokeStyle = whoStroke(id, pal); ctx.lineWidth = o && o.strong ? 2 : 1; ctx.stroke();
+  T(ctx, nameOf(id), x + w / 2, y + 11.5, F.smallB, pal.ink, "center");
+}
+const PILL = 64;
+// One spoken line: the speaker's name, then the words in a box. Returns its height.
+function say(g, x, y, w, id, text, o) {
+  o = o || {};
+  const { ctx, pal } = g, tx = x + PILL + 6, tw = w - PILL - 6, rw = o.right ? widthOf(ctx, o.right, F.small) + 12 : 0;
+  const lines = wrap(ctx, quote(text), F.body, tw - 20 - rw), h = Math.max(26, lines.length * 17 + 9);
+  ctx.save();
+  if (o.dim) ctx.globalAlpha = 0.5;
+  box(ctx, tx + 0.5, y + 0.5, tw - 1, h - 1, 8); ctx.fillStyle = o.win ? pal.winBg : pal.card; ctx.fill();
+  ctx.strokeStyle = o.win ? pal.win : pal.edge; ctx.lineWidth = o.win ? 2 : 1; if (o.ghost) ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+  pill(g, x, y + (h - 22) / 2, PILL, id);
+  lines.forEach((l, i) => T(ctx, l, tx + 10, y + 4.5 + 17 * i + 8.5, F.body, pal.ink));
+  if (o.right) T(ctx, o.right, x + w - 8, y + h / 2, F.small, pal.muted, "right");
+  ctx.restore();
+  return h;
+}
+function header(g, y, left, right) {
+  const { ctx, pal, W } = g;
+  const lw = T(ctx, fit(ctx, left, F.bold, W - 24), 12, y + 10, F.bold, pal.ink);
+  if (right && lw + widthOf(ctx, right, F.small) + 40 < W) T(ctx, right, W - 12, y + 10, F.small, pal.muted, "right");
+  else if (right) { T(ctx, fit(ctx, right, F.small, W - 24), 12, y + 28, F.small, pal.muted); y += 17; }
+  ctx.fillStyle = pal.line; ctx.fillRect(12, y + 22, W - 24, 1);
+  return y + 30;
+}
+function badge(g, x, y, n, on) {
+  const { ctx, pal } = g;
+  box(ctx, x + 0.5, y + 0.5, 21, 19, 5); ctx.fillStyle = on ? pal.win : pal.chip; ctx.fill(); ctx.strokeStyle = on ? pal.win : pal.edge; ctx.lineWidth = 1; ctx.stroke();
+  T(ctx, String(n), x + 11, y + 10.5, F.monoB, on ? pal.bg : pal.ink, "center");
+}
+
+// Step 1: the scene and the facts it sends.
+function figure(g, cx, cy, id, o) {
+  const { ctx, pal } = g;
+  ctx.save();
+  if (o.dim) ctx.globalAlpha = 0.4;
+  if (o.speaker) { ctx.beginPath(); ctx.arc(cx, cy + 2, 22, 0, Math.PI * 2); ctx.strokeStyle = pal.win; ctx.lineWidth = 2; ctx.stroke(); }
+  box(ctx, cx - 9, cy - 1, 18, 19, 6); ctx.fillStyle = whoFill(id, pal); ctx.fill(); ctx.strokeStyle = whoStroke(id, pal); ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy - 9, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  T(ctx, nameOf(id), cx, cy + 33, o.speaker ? F.smallB : F.small, pal.ink, "center");
+  if (o.dim) T(ctx, "out of earshot", cx, cy + 46, "10px " + SANS, pal.ink, "center");
+  ctx.restore();
+}
+function sceneBox(g, x, y, w, h, P, concept) {
+  const { ctx, pal } = g, gy = y + h * 0.86;
+  ctx.save();
+  box(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 8); ctx.fillStyle = pal.card; ctx.fill(); ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.stroke(); ctx.clip();
+  ctx.fillStyle = pal.chip; ctx.beginPath();
+  if (P.place === "ridge") {
+    ctx.moveTo(x, y + h * 0.8); ctx.lineTo(x + w * 0.16, y + h * 0.5); ctx.lineTo(x + w * 0.3, y + h * 0.66); ctx.lineTo(x + w * 0.52, y + h * 0.4);
+    ctx.lineTo(x + w * 0.74, y + h * 0.62); ctx.lineTo(x + w * 0.88, y + h * 0.46); ctx.lineTo(x + w, y + h * 0.6); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h);
+  } else if (P.place === "cave") {
+    ctx.rect(x, y, w, h); ctx.fill(); ctx.fillStyle = pal.card; ctx.beginPath(); ctx.ellipse(x + w / 2, y + h * 1.02, w * 0.47, h * 0.86, 0, Math.PI, 0);
+  } else {
+    ctx.rect(x, gy, w, h); ctx.moveTo(x + w * 0.03, gy); ctx.lineTo(x + w * 0.12, gy - h * 0.26); ctx.lineTo(x + w * 0.21, gy);
+  }
+  ctx.closePath(); ctx.fill();
+  T(ctx, placeOf(P.place).name, x + 10, y + 15, F.bold, pal.ink);
+  if (P.danger) {
+    const tw = widthOf(ctx, "rockfall", F.smallB);
+    warnSign(ctx, x + w - tw - 24, y + 15, 7, pal.fail, pal.card);
+    T(ctx, "rockfall", x + w - 10, y + 15.5, F.smallB, pal.fail, "right");
+    ctx.fillStyle = pal.muted;
+    [[0.1, 0.3, 5], [0.22, 0.2, 3.5], [0.86, 0.34, 4.5], [0.93, 0.56, 3], [0.06, 0.55, 3.5]].forEach(([a, b, r]) => { ctx.beginPath(); ctx.arc(x + w * a, y + h * b, r, 0, Math.PI * 2); ctx.fill(); });
+  }
+  // the speaker in the middle, the others inside or outside the ring of earshot
+  const cx = x + w / 2, cy = y + h * 0.6, rx = w * 0.31, ry = h * 0.3;
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  const inside = [[-0.2, 0.08], [0.2, 0.08], [0.19, -0.2]], outside = [[-0.41, 0.13], [0.41, 0.13], [0.41, -0.2]];
+  CAST.filter(c => c.id !== P.who).forEach((c, i) => {
+    const near = isNear(P, c.id), p = (near ? inside : outside)[i];
+    figure(g, cx + w * p[0], cy + h * p[1], c.id, { dim: !near });
+  });
+  figure(g, cx, cy + h * 0.02, P.who, { speaker: true });
+  // the question in the speaker's head
+  const label = concept + "?", bw = widthOf(ctx, label, F.monoB) + 16, bx = cx - bw / 2 - w * 0.08, by = cy - h * 0.36;
+  box(ctx, bx + 0.5, by + 0.5, bw - 1, 21, 8); ctx.fillStyle = pal.winBg; ctx.fill(); ctx.strokeStyle = pal.win; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = pal.win; ctx.beginPath(); ctx.arc(cx - 9, by + 28, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(cx - 5, by + 35, 1.8, 0, Math.PI * 2); ctx.fill();
+  T(ctx, label, bx + bw / 2, by + 11.5, F.monoB, pal.ink, "center");
+  ctx.restore();
+}
+function factTable(g, x, y, w, q) {
+  const { ctx, pal } = g, RH = 21;
+  T(ctx, "The query: " + plural(q.facts.length, "fact"), x, y + 9, F.bold, pal.ink);
+  T(ctx, "comes from", x + w, y + 9, F.small, pal.muted, "right");
+  y += 22;
+  let last = "";
+  const nameW = Math.min(118, w * 0.36);
+  for (const [k, v, src] of q.facts) {
+    ctx.fillStyle = src !== last ? pal.edge : pal.line; ctx.fillRect(x, y, w, 1);
+    T(ctx, k, x + 4, y + RH / 2 + 1, F.mono, pal.ink);
+    T(ctx, "=", x + nameW, y + RH / 2 + 1, F.mono, pal.muted);
+    T(ctx, String(v), x + nameW + 14, y + RH / 2 + 1, F.monoB, pal.ink);
+    if (src !== last) T(ctx, src, x + w - 2, y + RH / 2 + 1, F.small, pal.muted, "right");
+    last = src; y += RH;
+  }
+  ctx.fillStyle = pal.edge; ctx.fillRect(x, y, w, 1);
+  if (!q.facts.some(f => f[2] === "memory")) { T(ctx, "nothing remembered yet", x + 4, y + RH / 2 + 1, F.small, pal.muted); T(ctx, "memory", x + w - 2, y + RH / 2 + 1, F.small, pal.muted, "right"); y += RH; }
+  return y;
+}
+function paintQuery(g, R) {
+  const { ctx, pal, W, narrow } = g, q = R.first;
+  let y;
+  if (narrow) {
+    sceneBox(g, 12, 12, W - 24, 200, R.P, q.concept);
+    y = factTable(g, 12, 224, W - 24, q) + 10;
+  } else {
+    sceneBox(g, 12, 12, 300, 262, R.P, q.concept);
+    y = Math.max(274, factTable(g, 328, 14, W - 340, q)) + 12;
+  }
+  ctx.fillStyle = pal.line; ctx.fillRect(12, y, W - 24, 1); y += 8;
+  if (g.inside) {
+    y = para(g, "What the database receives, every time " + nameOf(q.who) + " might speak:", 12, y, W - 24, F.small, pal.muted, 16) + 2;
+    y = para(g, q.facts.map(f => f[0] + ":" + f[1]).join("  "), 12, y, W - 24, F.mono, pal.ink, 16);
+  } else {
+    y = para(g, "Every fact is sent each time " + nameOf(q.who) + " might speak, including the ones no rule uses yet. The database holds " + RULES.length + " rules; "
+      + plural(q.rows.length, "rule") + " are written for " + nameOf(q.who) + " and " + q.concept + ".", 12, y, W - 24, F.body, pal.ink, 18);
+  }
+  return y + 10;
+}
+
+// Step 2: every rule of the bucket, with a tick or a cross on each criterion.
+function paintMatch(g, R) {
+  const { ctx, pal, W } = g, q = R.first;
+  let y = header(g, 10, nameOf(q.who) + " asks for " + q.concept + ": which rules fit?", q.rows.filter(r => r.pass).length + " of " + plural(q.rows.length, "rule") + " pass every criterion");
+  for (const row of q.rows) {
+    const x = 12, w = W - 24, chips = critChips(g, q, row), h = flow(g, chips, x + 32, y + 21, w - 40, false) - y + 5;
+    box(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 7); ctx.fillStyle = pal.card; ctx.fill(); ctx.strokeStyle = row.pass ? pal.pass : pal.edge; ctx.lineWidth = 1; ctx.stroke();
+    mark(ctx, row.pass, x + 16, y + h / 2, 6.5, row.pass ? pal.pass : pal.fail);
+    const idW = T(ctx, "#" + row.r.id, x + w - 8, y + 11, F.mono, pal.muted, "right");
+    const more = row.r.lines.length > 1 ? "  +" + (row.r.lines.length - 1) : "";
+    T(ctx, fit(ctx, quote(row.r.lines[0]) + more, F.body, w - 48 - idW), x + 32, y + 11, F.body, row.pass ? pal.ink : pal.muted);
+    flow(g, chips, x + 32, y + 21, w - 40);
+    y += h + 3;
+  }
+  return y + 2;
+}
+
+// Step 3: count the criteria of the rules that passed; the highest count wins.
+function paintScore(g, R) {
+  const { ctx, pal, W, narrow } = g, q = R.first, x = 12, w = W - 24;
+  let y = header(g, 10, "Score: one point per criterion", "the most specific rule wins");
+  const passed = q.rows.filter(r => r.pass).sort((a, b) => b.score - a.score), failed = q.rows.filter(r => !r.pass);
+  for (const row of passed) {
+    const won = row === q.win, tie = !won && row.score === q.best;
+    if (won) { box(ctx, x + 0.5, y + 0.5, w - 1, 25, 6); ctx.fillStyle = pal.winBg; ctx.fill(); ctx.strokeStyle = pal.win; ctx.lineWidth = 2; ctx.stroke(); }
+    badge(g, x + 5, y + 3, row.score, won);
+    for (let i = 0; i < row.score; i++) { ctx.fillStyle = won ? pal.win : tie ? pal.muted : pal.edge; ctx.fillRect(x + 33 + i * 9, y + 8, 7, 10); }
+    const tag = won ? (q.tied.length > 1 ? "wins the tie" : "wins") : tie ? "tie, not picked" : "";
+    const tagW = tag ? T(ctx, tag, x + w - 44, y + 13, F.smallB, won ? pal.win : pal.muted, "right") + 8 : 0;
+    T(ctx, "#" + row.r.id, x + w - 8, y + 13, F.mono, pal.muted, "right");
+    const tx = x + 33 + (narrow ? 6 : 7) * 9 + 4;
+    T(ctx, fit(ctx, quote(row.r.lines[0]), F.body, x + w - 44 - tagW - tx), tx, y + 13, F.body, pal.ink);
+    y += 28;
+  }
+  if (failed.length) {
+    mark(ctx, false, x + 15, y + 11, 5, pal.fail);
+    y = para(g, plural(failed.length, "rule") + " failed a criterion and " + (failed.length === 1 ? "is" : "are") + " out: " + failed.map(r => "#" + r.r.id).join(", "), x + 33, y + 2, w - 40, F.small, pal.muted, 17) + 6;
+  }
+  const r = q.win.r, vh = r.lines.length * 22;
+  y += 4;
+  const top = y, bh = 30 + vh + (g.inside ? (narrow ? 70 : 38) : 0) + 8;
+  box(ctx, x + 0.5, y + 0.5, w - 1, bh - 1, 8); ctx.fillStyle = pal.card; ctx.fill(); ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.stroke();
+  T(ctx, fit(ctx, "The response of rule #" + r.id + ": " + plural(r.lines.length, "variation") + " of the line", F.bold, w - 24), x + 12, y + 16, F.bold, pal.ink);
+  y += 30;
+  r.lines.forEach((l, i) => {
+    const on = i === q.vi;
+    ctx.beginPath(); ctx.arc(x + 20, y + 10, 4.5, 0, Math.PI * 2); ctx.fillStyle = on ? pal.win : pal.card; ctx.fill(); ctx.strokeStyle = on ? pal.win : pal.muted; ctx.lineWidth = 1.5; ctx.stroke();
+    T(ctx, fit(ctx, quote(l), on ? F.bold : F.body, w - 50), x + 34, y + 10.5, on ? F.bold : F.body, on ? pal.ink : pal.muted);
+    y += 22;
+  });
+  if (g.inside) {
+    y = para(g, "tie: the seed gives " + q.tieU.toFixed(3) + ", times " + q.tied.length + " tied = the " + ORD[q.tied.indexOf(q.win)], x + 12, y + 2, w - 24, F.mono, pal.muted, 16);
+    y = para(g, "line: the seed gives " + q.varU.toFixed(3) + ", times " + r.lines.length + " variations = the " + ORD[q.vi], x + 12, y, w - 24, F.mono, pal.muted, 16);
+  }
+  y = top + bh + 10;
+  y += say(g, x, y, w, q.who, q.line, { win: true });
+  return y + 10;
+}
+
+// Step 4: one poll every ten seconds, and the memory the lines leave behind.
+function memoryPanel(g, x, y, w, R) {
+  const { ctx, pal } = g, t = R.P.time, mem = R.now.mem, keys = Object.keys(mem);
+  T(ctx, fit(ctx, nameOf(R.P.who) + "'s memory at " + fmtT(t), F.bold, w), x, y + 9, F.bold, pal.ink);
+  y += 24;
+  if (!keys.length) y = para(g, "Empty: no line so far has written a fact.", x, y, w, F.small, pal.muted, 16) + 4;
+  for (const k of keys) {
+    const m = mem[k], live = m.until > t;
+    ctx.save(); if (!live) ctx.globalAlpha = 0.5;
+    T(ctx, k + "=" + m.value, x, y + 8, F.monoB, pal.ink);
+    T(ctx, !live ? "expired at " + fmtT(m.until) : m.until === Infinity ? "kept for good" : (m.until - t) + " s left", x + w, y + 8, F.small, live ? pal.ink : pal.muted, "right");
+    ctx.fillStyle = pal.chip; ctx.fillRect(x, y + 18, w, 5);
+    if (live) { ctx.fillStyle = m.until === Infinity ? pal.muted : pal.win; ctx.fillRect(x, y + 18, m.until === Infinity ? w : w * (m.until - t) / m.ttl, 5); }
+    ctx.restore();
+    y += 28;
+    if (g.inside) { T(ctx, fit(ctx, "written at " + fmtT(m.since) + " by rule #" + m.by + (m.ttl ? ", for " + m.ttl + " s" : ""), F.mono, w), x, y + 5, F.mono, pal.muted); y += 17; }
+  }
+  // rules that pass except for a criterion about a remembered fact
+  const held = R.now.q.rows.filter(row => !row.pass && row.r.crit.every((c, i) => row.res[i] || mem[c.fact]));
+  if (held.length) y = para(g, "Held back by memory at this poll: " + held.map(row => "#" + row.r.id).join(", "), x, y + 4, w, F.small, pal.muted, 16);
+  return y;
+}
+function paintMemory(g, R) {
+  const { ctx, pal, W, narrow } = g, n = Math.round(R.P.time / IDLE_EVERY), lw = narrow ? W - 24 : 424, RH = 24;
+  let y = header(g, 10, nameOf(R.P.who) + " polls for TalkIdle every " + IDLE_EVERY + " seconds", "now: " + fmtT(R.P.time));
+  const top = y;
+  for (let i = 0; i <= n; i++) {
+    const q = R.polls[i].q, x = 12, cur = i === n;
+    if (cur) { box(ctx, x + 0.5, y + 0.5, lw - 1, RH - 2, 6); ctx.fillStyle = pal.winBg; ctx.fill(); ctx.strokeStyle = pal.win; ctx.lineWidth = 1.5; ctx.stroke(); }
+    T(ctx, fmtT(q.t), x + 6, y + RH / 2, F.mono, pal.muted);
+    badge(g, x + 40, y + 2, q.best, cur);
+    const wrote = q.win.r.write.map(w => "+" + w.fact).join(" ") + (g.inside ? " #" + q.win.r.id : "");
+    const ww = wrote ? T(ctx, fit(ctx, wrote, F.mono, lw * 0.42), x + lw - 6, y + RH / 2, F.mono, pal.muted, "right") + 8 : 0;
+    T(ctx, fit(ctx, quote(q.line), F.body, lw - 74 - ww), x + 68, y + RH / 2, F.body, pal.ink);
+    y += RH;
+  }
+  if (narrow) return memoryPanel(g, 12, y + 12, W - 24, R) + 10;
+  const my = memoryPanel(g, 452, top, W - 464, R);
+  return Math.max(y, my) + 10;
+}
+
+// Step 5: a "then" asks someone for a reply when the line ends, with the facts of that moment.
+function paintChain(g, R) {
+  const { ctx, pal, W } = g, C = R.chain, x = 12, w = W - 24, cut = R.P.cut;
+  let y = header(g, 10, "A conversation, one lookup at a time", "each line lasts " + LINE_S + " seconds");
+  C.lines.forEach((e, i) => {
+    y += say(g, x, y, w, e.q.who, e.q.line, { right: e.start + "–" + e.end + " s", win: i === C.lines.length - 1 && C.end !== "danger" }) + 3;
+    const nx = e.next, ix = x + PILL + 16;
+    if (!nx) { y = para(g, C.lines.length === 1 ? "This rule has no “then”, so nobody is asked for a reply. Try a calm scene with a companion in earshot." : "This rule has no “then”: the conversation is complete.", ix, y + 2, w - PILL - 20, F.small, pal.muted, 16) + 6; return; }
+    if (nx.danger && !R.P.danger && i + 1 === cut) {
+      warnSign(ctx, ix + 6, y + 9, 6.5, pal.fail, pal.bg);
+      T(ctx, "the rockfall starts while this line is playing", ix + 18, y + 9.5, F.smallB, pal.fail); y += 20;
+    }
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + PILL / 2, y - 1); ctx.lineTo(x + PILL / 2, y + 15); ctx.moveTo(x + PILL / 2 - 4, y + 11); ctx.lineTo(x + PILL / 2, y + 15); ctx.lineTo(x + PILL / 2 + 4, y + 11); ctx.stroke();
+    const to = nx.self ? nameOf(nx.target) + " again" : nameOf(nx.target);
+    if (nx.away) { y = para(g, "then " + nx.concept + " to " + to + ", who is out of earshot: nobody answers.", ix, y, w - PILL - 20, F.small, pal.fail, 16) + 6; return; }
+    const pass = nx.q.rows.filter(r => r.pass).length;
+    const tw = T(ctx, "then " + nx.concept + " → " + to, ix, y + 9, F.monoB, pal.ink);
+    const res = "at " + e.end + " s: " + pass + " of " + plural(nx.q.rows.length, "rule") + (pass ? " pass, best score " + nx.q.best : " pass");
+    if (ix + tw + 14 + widthOf(ctx, res, F.small) < x + w) { mark(ctx, pass > 0, ix + tw + 14, y + 9, 4, pass ? pal.pass : pal.fail); T(ctx, res, ix + tw + 24, y + 9.5, F.small, pass ? pal.muted : pal.fail); y += 20; }
+    else { mark(ctx, pass > 0, ix + 5, y + 27, 4, pass ? pal.pass : pal.fail); T(ctx, res, ix + 15, y + 27.5, F.small, pass ? pal.muted : pal.fail); y += 38; }
+    if (g.inside) { const row = nx.q.win || nx.q.rows[0]; y = flow(g, critChips(g, nx.q, row), ix, y, w - PILL - 20) + 5; }
+    y += 3;
+  });
+  if (C.end === "danger" || C.end === "silence") {
+    y = para(g, C.end === "danger" ? "Nobody answers, so the conversation is over. Nothing had to interrupt it: the reply was simply never chosen." : "No rule fits, so nobody answers and the conversation ends.", x, y + 2, w, F.bold, pal.ink, 18) + 6;
+  }
+  if (R.ghosts.length) {
+    T(ctx, "Never looked up:", x, y + 8, F.small, pal.muted); y += 20;
+    for (const e of R.ghosts) y += say(g, x, y, w, e.q.who, e.q.line, { dim: true, ghost: true }) + 4;
+    T(ctx, "The next TalkIdle poll, at " + IDLE_EVERY + " s, finds a line that fits the danger:", x, y + 10, F.small, pal.muted); y += 22;
+    y += say(g, x, y, w, R.after.who, R.after.line, { win: true });
+  }
+  return y + 10;
+}
+
+// Step 6: the same concept goes to everyone in earshot; the best match answers.
+function replyCard(g, x, y, w, R, rep, paint) {
+  const { ctx, pal } = g, E = R.earshot, won = E.win === rep, top = y;
+  if (paint) {
+    ctx.save(); if (!rep.present) ctx.globalAlpha = 0.5;
+    box(ctx, x + 0.5, y + 0.5, w - 1, paint - 1, 8); ctx.fillStyle = won ? pal.winBg : pal.card; ctx.fill(); ctx.strokeStyle = won ? pal.win : pal.edge; ctx.lineWidth = won ? 2 : 1; ctx.stroke();
+    pill(g, x + 8, y + 8, PILL, rep.who);
+  }
+  const ix = x + 10, iw = w - 20;
+  if (!rep.present) { if (paint) { T(ctx, "out of earshot: not asked", ix, y + 44, F.small, pal.ink); ctx.restore(); } return 58; }
+  const q = rep.q;
+  if (paint) {
+    T(ctx, "score", x + w - 38, y + 19, F.small, pal.muted, "right");
+    badge(g, x + w - 32, y + 9, rep.score, won);
+  }
+  y += 38;
+  if (g.inside) {
+    if (paint) T(ctx, fit(ctx, "roll=" + q.map.roll + "  from=" + q.map.from + "  sight=" + q.map.sight, F.mono, iw), ix, y + 7, F.mono, pal.muted);
+    y += 18;
+    for (const row of q.rows) {
+      if (paint) {
+        mark(ctx, row.pass, ix + 5, y + 9, 3.8, row.pass ? pal.pass : pal.fail);
+        T(ctx, String(row.score), ix + 16, y + 9.5, F.monoB, pal.ink);
+        T(ctx, fit(ctx, row.r.crit.slice(2).map(c => c.text).join(" ") || "(nothing more)", F.mono, iw - 30), ix + 28, y + 9.5, F.mono, row === q.win ? pal.ink : pal.muted);
+      }
+      y += 18;
+    }
+    y += 4;
+  } else if (q.win) {
+    y = flow(g, critChips(g, q, q.win), ix, y, iw, !!paint) + 8;
+  }
+  const text = q.win ? quote(q.line) : "No rule of " + nameOf(rep.who) + "'s fits: nothing to say.";
+  const lines = wrap(ctx, text, q.win && won ? F.bold : F.body, iw);
+  if (paint) lines.forEach((l, i) => T(ctx, l, ix, y + 8.5 + 17 * i, q.win && won ? F.bold : F.body, q.win ? (won ? pal.ink : pal.muted) : pal.fail));
+  y += lines.length * 17 + 10;
+  if (paint) ctx.restore();
+  return y - top;
+}
+function paintEarshot(g, R) {
+  const { ctx, pal, W, narrow } = g, E = R.earshot, x = 12, w = W - 24;
+  let y = header(g, 10, "One remark, sent to everyone in earshot", "the best match answers");
+  if (!E.q.win) {
+    return para(g, nameOf(R.P.who) + " has no Remark rule that fits while danger=1, so nothing is said and nobody is asked. Stop the rockfall to hear a remark.", x, y + 4, w, F.body, pal.ink, 18) + 10;
+  }
+  y += say(g, x, y, w, R.P.who, E.q.line, { right: "0–" + LINE_S + " s" }) + 4;
+  T(ctx, "then RemarkReply → everyone in earshot", x + PILL + 16, y + 9, F.monoB, pal.ink); y += 24;
+  if (narrow) {
+    for (const rep of E.replies) { const h = replyCard(g, x, y, w, R, rep, 0); replyCard(g, x, y, w, R, rep, h); y += h + 6; }
+  } else {
+    const cw = (w - 16) / 3, hs = E.replies.map((rep, i) => replyCard(g, x + i * (cw + 8), y, cw, R, rep, 0)), h = Math.max(...hs);
+    E.replies.forEach((rep, i) => replyCard(g, x + i * (cw + 8), y, cw, R, rep, h));
+    y += h + 8;
+  }
+  if (E.win) {
+    const note = E.tied.length > 1 ? plural(E.tied.length, "character") + " tie at " + E.best + ": the seed picks " + nameOf(E.win.who) + (g.inside ? " (" + E.u.toFixed(3) + ")" : "") + "." : nameOf(E.win.who) + " has the best match, with " + E.best + ".";
+    y = para(g, note, x, y, w, F.small, pal.muted, 16) + 4;
+    y += say(g, x, y, w, E.win.who, E.win.q.line, { win: true, right: LINE_S + "–" + 2 * LINE_S + " s" });
+  } else {
+    y = para(g, "Nobody has a reply, so " + nameOf(R.P.who) + " carries on alone: the concept NoReply goes back to the speaker.", x, y, w, F.small, pal.muted, 16) + 4;
+    y += say(g, x, y, w, R.P.who, E.alone.line, { win: true, right: LINE_S + "–" + 2 * LINE_S + " s" });
+  }
+  return y + 10;
+}
+
+// Step 7: the buckets, and the trace of one lookup.
+function paintBuckets(g, R) {
+  const { ctx, pal, W, narrow } = g, q = R.now.q, x = 12, w = W - 24;
+  let y = header(g, 10, "The database: " + RULES.length + " rules in " + BUCKETS.size + " buckets", "one bucket per speaker and concept");
+  for (const c of CAST) {
+    const chips = [...BUCKETS.entries()].filter(([k]) => k.startsWith(c.id + "|")).map(([k, list]) => ({ label: k.split("|")[1] + " " + list.length, state: k === q.key ? "win" : "plain", bold: k === q.key }));
+    pill(g, x, y - 2, PILL, c.id);
+    y = narrow ? flow(g, chips, x, y + 24, w) + 7 : flow(g, chips, x + PILL + 8, y, w - PILL - 8) + 3;
+  }
+  y += 2; ctx.fillStyle = pal.line; ctx.fillRect(x, y, w, 1); y += 7;
+  y = para(g, "Lookup at " + fmtT(q.t) + ": " + q.concept + " from " + nameOf(q.who) + " scores the " + q.rows.length + " rules of one bucket and never looks at the other " + (RULES.length - q.rows.length) + ".", x, y, w, F.bold, pal.ink, 17);
+  if (g.inside) y = para(g, "hash(\"" + q.key + "\") = " + hashString(q.key).toString(16).padStart(8, "0") + "  ·  " + q.facts.length + " facts sent, roll=" + q.map.roll, x, y + 1, w, F.mono, pal.muted, 16);
+  y += 5;
+  for (const row of q.rows) {
+    const won = row === q.win, why = reason(q, row);
+    if (won) { box(ctx, x + 0.5, y + 0.5, w - 1, narrow ? 37 : 19, 5); ctx.fillStyle = pal.winBg; ctx.fill(); ctx.strokeStyle = pal.win; ctx.lineWidth = 1.5; ctx.stroke(); }
+    mark(ctx, row.pass, x + 11, y + 10, 4, row.pass ? pal.pass : pal.fail);
+    T(ctx, "#" + row.r.id, x + 24, y + 10, F.mono, pal.muted);
+    if (narrow) {
+      T(ctx, fit(ctx, row.r.crit.slice(2).map(c => c.text).join(" ") || "(any time)", F.mono, w - 62), x + 54, y + 10, F.mono, pal.ink);
+      T(ctx, fit(ctx, why, F.small, w - 30), x + 24, y + 28, won ? F.smallB : F.small, row.pass ? pal.ink : pal.muted);
+      y += 40;
+    } else {
+      const cw = T(ctx, fit(ctx, row.r.crit.slice(2).map(c => c.text).join(" ") || "(any time)", F.mono, 268), x + 54, y + 10, F.mono, pal.ink);
+      T(ctx, fit(ctx, why, F.small, w - 340), x + 334, y + 10, won ? F.smallB : F.small, row.pass ? pal.ink : pal.muted);
+      y += 20;
+    }
+  }
+  y += 5;
+  y += say(g, x, y, w, q.who, q.line, { win: true });
+  return y + 4;
+}
+
+const PAINTERS = [paintQuery, paintMatch, paintScore, paintMemory, paintChain, paintEarshot, paintBuckets];
+const WIDE_H = 440;
+function draw(canvas, P, o) {
+  const R = compute(P), pal = palette(), narrow = !!o.narrow, W = narrow ? 372 : 700;
+  const paint = () => {
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return PAINTERS[P.step]({ ctx, pal, W, narrow, inside: o.inside }, R);
+  };
+  canvas.width = W; canvas.height = narrow ? 1800 : WIDE_H;
+  const height = paint();
+  R.overflow = height - WIDE_H;
+  if (narrow || height > WIDE_H) { canvas.height = Math.ceil(height); paint(); }   // measured once, then drawn at its own height
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Query", "The query",
+    "Every few seconds each character asks for itself: do I have something to say? The question is a concept, here TalkIdle, sent together with the speaker's name and every fact the game tracks, as pairs of a name and a value. All the facts go along every time, even those no rule uses yet, so a writer can add a rule for a new circumstance without asking a programmer."],
+  ["Matching", "Which rules fit",
+    "Writers write rules: a list of criteria and a response. Each criterion tests one fact. A rule is a candidate only if every one of its criteria holds; one cross and it is out. Change the place or start the rockfall, and other rules pass."],
+  ["Scoring", "The most specific rule wins",
+    "Each candidate scores one point per criterion, so the rule that asks for the most, the most specific one, beats the general ones. Rules with the same score fit equally well, and the seed picks one of them. The winner's response holds a few variations of the line, and the seed picks one of those too."],
+  ["Memory", "Lines write facts back",
+    "A rule that plays can write facts into the speaker's memory, and other rules can test them. Some facts expire after a set time: a question can be asked again after a minute, and the second half of a running joke has to wait forty seconds after the first. Other facts stay for good, so the joke is told once. Move time forward and watch the memory."],
+  ["Follow-ups", "A line asks for a reply",
+    "A response can end with a “then”: when the line has finished, send another concept to a named character, or to the speaker again for the next piece of a long speech. The reply is looked up at that moment, with the facts as they are then. Start the rockfall during a line: the reply needs danger=0, so no rule fits, nobody answers, and the conversation ends by itself."],
+  ["Earshot", "Everyone in earshot",
+    "A “then” can also go to everyone within earshot at once, and whoever has the best match answers. One character may have no rule that fits (score 0), another only a general line (score 2), a third a line for exactly this. Some special lines also need a random number under 30, so they stay rare, and when that fails the general line is still there. If nobody has a reply, the speaker carries on alone."],
+  ["Buckets", "Buckets and the trace",
+    "Every rule names a speaker and a concept, so the rules can be sorted into buckets by those two, and a lookup only scores the rules of one bucket. Under the buckets is the trace of one lookup: for every rule, why it won, lost or failed. Writers need such a view to find out why a line did or didn't play."],
+];
+const S = { QUERY: 0, MATCH: 1, SCORE: 2, MEMORY: 3, CHAIN: 4, EARSHOT: 5, BUCKETS: 6 };
+const DEFAULTS = { seed: "lantern", step: 7, who: "brisa", place: "ridge", near: "bhnq", danger: false, time: 60, cut: 2, inside: false };
+const state = { ...DEFAULTS, near: CAST.map(c => c.id), step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Side panel: the legend, the cast, and the trace in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(style, text) {
+  const li = el("li"), sw = el("i");
+  sw.setAttribute("aria-hidden", "true");
+  Object.assign(sw.style, style);
+  li.append(sw, el("span", text));
+  return li;
+}
+function traceOf(q, list) {
+  list.append(el("li", fmtT(q.t) + "  " + q.concept + " → " + nameOf(q.who) + (q.from ? ", from " + nameOf(q.from) : "") + ": " + q.facts.length + " facts, " + plural(q.rows.length, "rule") + " in bucket " + q.key, "q"));
+  for (const row of q.rows) list.append(el("li", "#" + row.r.id + "  " + reason(q, row)));
+  if (!q.win) { list.append(el("li", "no rule passes: nothing is said")); return; }
+  const r = q.win.r;
+  list.append(el("li", "says variation " + (q.vi + 1) + " of " + r.lines.length + ": " + quote(q.line)));
+  if (r.write.length) list.append(el("li", "writes " + r.write.map(w => w.fact + "=" + w.value + (w.ttl ? " for " + w.ttl + " s" : " for good")).join(", ")));
+  if (r.then) list.append(el("li", "then " + r.then.concept + " → " + (r.then.to === "all" ? "everyone in earshot" : r.then.to === "self" ? "the speaker" : nameOf(r.then.to)) + ", when the line ends"));
+}
+function renderSide(R) {
+  const side = $("side"), pal = palette(), s = state.step;
+  side.textContent = "";
+  side.append(el("h3", "Legend"));
+  const legend = el("ul", null, "legend");
+  legend.append(
+    legendItem({ background: pal.passBg, border: "1px solid " + pal.pass }, "criterion holds"),
+    legendItem({ background: pal.failBg, border: "1px solid " + pal.fail }, "criterion fails"),
+    legendItem({ background: pal.winBg, border: "2px solid " + pal.win }, "chosen"),
+    legendItem({ background: pal.chip, border: "1px solid " + pal.edge }, "score: criteria counted"),
+  );
+  side.append(legend);
+  side.append(el("h3", "The expedition"));
+  const cast = el("ul");
+  for (const c of CAST) {
+    const li = el("li", null, isNear(state, c.id) ? "" : "away"), sw = el("i");
+    sw.className = "dot"; sw.style.background = whoFill(c.id, pal); sw.style.borderColor = whoStroke(c.id, pal);
+    li.append(sw, el(c.id === state.who ? "strong" : "span", c.name), ", " + c.trait + (c.id === state.who ? " (speaking)" : isNear(state, c.id) ? "" : " (out of earshot)"));
+    cast.append(li);
+  }
+  side.append(cast);
+  side.append(el("h3", "Notation"));
+  side.append(el("p", "a=1: the fact a is 1. a≠1: it isn't 1, or was never set. a<30: it is a number under 30. #12: the twelfth rule in this page's list."));
+  side.append(el("h3", "Inside: the trace"));
+  if (!state.inside) { side.append(el("p", "Tick “Show the inside” to read why each rule won, lost or failed.")); return; }
+  const list = el("ul", null, "trace");
+  if (s <= S.SCORE) traceOf(R.first, list);
+  else if (s === S.MEMORY || s === S.BUCKETS) traceOf(R.now.q, list);
+  else if (s === S.CHAIN) { traceOf(R.first, list); for (const e of R.chain.lines) if (e.next && e.next.q) traceOf(e.next.q, list); }
+  else { traceOf(R.earshot.q, list); for (const rep of R.earshot.replies) if (rep.q) traceOf(rep.q, list); if (R.earshot.alone) traceOf(R.earshot.alone, list); }
+  side.append(list);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce scenes)
+// ---------------------------------------------------------------------------
+const INITIAL = id => id[0];
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.who = CAST.some(c => c.id === q.get("who")) ? q.get("who") : DEFAULTS.who;
+  state.place = PLACES.some(p => p.id === q.get("place")) ? q.get("place") : DEFAULTS.place;
+  const near = q.has("near") ? q.get("near") : DEFAULTS.near;     // initials of those within earshot; the speaker always is
+  state.near = CAST.filter(c => near.includes(INITIAL(c.id))).map(c => c.id);
+  state.danger = q.get("danger") === "1";
+  state.time = Math.round(num("time", 0, T_MAX) / IDLE_EVERY) * IDLE_EVERY;
+  state.cut = Math.round(num("cut", 0, 4));
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, who: state.who, place: state.place, near: state.near.map(INITIAL).join(""),
+    danger: state.danger ? 1 : 0, time: state.time, cut: state.cut, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildControls() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+  for (const c of CAST) { const o = el("option", c.name + ", " + c.trait); o.value = c.id; $("who").append(o); }
+  for (const p of PLACES) { const o = el("option", p.name); o.value = p.id; $("place").append(o); }
+  for (const c of CAST) {
+    const l = el("label", null, "mini"), i = document.createElement("input");
+    i.type = "checkbox"; i.dataset.near = c.id;
+    i.addEventListener("change", () => { state.near = CAST.filter(k => document.querySelector('[data-near="' + k.id + '"]').checked).map(k => k.id); update(); });
+    l.append(i, " " + c.name);
+    $("near").append(l);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  R => nameOf(R.P.who) + " asks the database for a line, and sends every fact the game tracks along with the question.",
+  R => R.first.rows.filter(r => r.pass).length + " of " + R.first.rows.length + " rules pass every criterion; a single cross puts a rule out.",
+  R => "A rule scores its number of criteria, " + (R.first.tied.length > 1 ? "and the seed breaks the tie of " + R.first.tied.length + " at " + R.first.best + "." : "so the one with " + R.first.best + " wins."),
+  "A line can write a fact that blocks it, or unlocks another line, for a set time or for good.",
+  R => R.chain.end === "danger" ? "The reply is looked up when the line ends; by then danger=0 fails, so nobody answers." : "Each reply is looked up only when the line before it ends, with the facts of that moment.",
+  R => R.earshot.win ? "Everyone in earshot is asked, and " + nameOf(R.earshot.win.who) + " has the best match." : R.earshot.q.win ? "Everyone in earshot is asked, nobody has a line, and the speaker goes on alone." : "With the rockfall on, no remark fits, so nobody is asked.",
+  R => "Only the " + R.now.q.rows.length + " rules of one bucket are scored, and the trace says why each won, lost or failed.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["who", "place"], ["place", "danger"], ["seed", "inside"], ["time", "inside"], ["cut", "seed"], ["near", "seed"], ["time", "inside"]];
+const CREDIT = ["Elan Ruskin", "GDC 2012"];
+const LAY = { order: [], placed: -1 };
+const ctl = id => document.querySelector('[data-ctl="' + id + '"]');
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend, the cast and the trace on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout(R) {
+  if (!state.embed) return;
+  const short = SHORT[state.step], cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + (typeof short === "function" ? short(R) : short));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the cast, the trace, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(ctl);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    b.append(el("span", outcome(compute({ ...state, seed }), state.step), "say"), el("span", seed, "seedname"));
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const R = draw(view, state, { narrow: state.narrow, inside: state.inside });
+  renderSide(R);
+  const [, title, text] = STEPS[state.step], s = state.step;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const here = nameOf(state.who) + " at the " + placeOf(state.place).name.toLowerCase() + (state.danger ? ", during a rockfall" : "") + ", with "
+    + (state.near.filter(id => id !== state.who).map(nameOf).join(", ") || "nobody") + " in earshot";
+  view.setAttribute("aria-label", "Dialogue rules, step " + (s + 1) + ": " + title + ", seed " + state.seed + ". " + here + ". " + outcome(R, s));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const inRange = steps => steps.some(r => r >= state.lo && r <= state.hi);
+  ctl("time").hidden = state.embed && !inRange([S.MEMORY, S.BUCKETS]);
+  ctl("cut").hidden = state.embed && !inRange([S.CHAIN]);
+  $("seed").value = state.seed;
+  $("who").value = state.who; $("place").value = state.place;
+  for (const c of CAST) { const i = document.querySelector('[data-near="' + c.id + '"]'); i.checked = isNear(state, c.id); i.disabled = c.id === state.who; }
+  $("danger").checked = state.danger;
+  $("time").value = state.time; $("timeOut").textContent = fmtT(state.time); $("time").disabled = s !== S.MEMORY && s !== S.BUCKETS;
+  $("cut").value = state.cut; $("cutOut").textContent = state.cut ? "line " + state.cut : "never"; $("cut").disabled = s !== S.CHAIN;
+  $("inside").checked = state.inside;
+  const q = s === S.MEMORY || s === S.BUCKETS ? R.now.q : R.first;
+  $("budget").textContent = RULES.length + " rules in " + BUCKETS.size + " buckets · " + plural(q.facts.length, "fact") + " in the query";
+  $("summary").textContent = plural(q.rows.length, "rule") + " scored, best score " + q.best + " · looked up in " + (R.ms < 10 ? R.ms.toFixed(1) : Math.round(R.ms)) + " ms";
+  syncLayout(R);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: state.step + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["anvil", "bramble", "candle", "drover", "ember", "fallow", "gable", "heron", "inkwell", "juniper", "kettle", "lantern", "mallow", "nettle", "osprey", "pedlar", "quill", "rushes", "saddle", "thimble"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["time", "cut"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id of ["who", "place"]) $(id).addEventListener("change", e => { state[id] = e.target.value; update(); });
+  for (const id of ["danger", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this scene"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildControls();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

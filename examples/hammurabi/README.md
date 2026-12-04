@@ -27,6 +27,14 @@ A note on evidence: the one detailed source is the team's paper at the Foundatio
 
 The game as the paper describes it in August 2017.
 
+The demo below follows the paper's steps with a kingdom, advisors and fragments of its own, and a much smaller simulation: one granary instead of three ministries.
+
+<div class="demo" data-demo="advisor-grammar" data-step="5" data-steps="1-7" markdown>
+
+[Interactive demo: an advisor's report from a tagged grammar, steps 1 to 7](../../demos/advisor-grammar.html#step=5&steps=1-7)
+
+</div>
+
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
 | 1 | The player assigns each of three viziers to a ministry (public service, commerce or agriculture) and gives them a budget. Random harvests and disasters change the results, and a vizier may do as told, keep some grain or add its own. A third currency, public approval, makes it political: the king must stop any vizier from growing popular enough to overthrow him | Simulation | Developer | [Lessard et al., 2017](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf) |

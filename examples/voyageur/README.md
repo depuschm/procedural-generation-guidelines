@@ -27,6 +27,14 @@ A note on evidence: Dias describes Improv, and says that it was designed for Voy
 
 Improv as Dias's tutorial describes it, and Voyageur's descriptions as Plotkin saw them in 2017.
 
+The demo below writes its own planets with a small engine written from the tutorial, not Improv's code. Voyageur's grammar and filters aren't public, so its scores are the demo's own; its last step shows Plotkin's point about what the text is for.
+
+<div class="demo" data-demo="improv-planets" data-step="4" data-steps="1-7" markdown>
+
+[Interactive demo: planet descriptions from a grammar backed by a model, steps 1 to 7](../../demos/improv-planets.html#step=4&steps=1-7)
+
+</div>
+
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
 | 1 | A planet has independent factors, such as its ecology, its ideology and its economy, and its description has to touch on all of them. Plotkin saw sentences and details chosen from general statistics about the planet, and special features such as religious centres, alien satellites and universities | Model of the subject | Developer, Analysis | [Dias, Improv](https://www.procjam.com/tutorials/en/improv/), [Plotkin, 2017](https://blog.zarfhome.com/2017/02/text-in-spaaaace-ftl-out-there-voyageur) |

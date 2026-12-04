@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A driver that learns your lines: recording, replaying and reining in a racing copy of a player, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* ---- This demo: the drop-down list ---- */
+  .controls select, .ckey select { font: inherit; font-size: .88rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { flex: 1 1 auto; font-size: .84rem; padding: 3px 6px; min-height: 30px; }
+  select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  select:disabled, input:disabled { opacity: .55; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  footer ul { margin: 0 0 8px; padding-left: 20px; }
+  footer li { margin: 0 0 5px; }
+  .controls label.check { align-self: center; }
+  .ckey label .row output { min-width: 0; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A driver that learns your lines: recording, replaying and reining in a racing copy of a player, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    The Forza games fill their races with Drivatars: computer drivers that have learnt how one player drives, and then race in other players' games.
+    Forza's code is closed, so this page rebuilds the idea from what Microsoft has published: the
+    <a href="https://patents.google.com/patent/US7090576B2/en">patent of 2003</a> for the first version, and three later descriptions of the version that moved to the cloud.
+    A simulated player, made from the seed, drives a few laps of an invented track. The page records the laps segment by segment, replays them, sorts the segments into turn types
+    to drive a track the player has never seen, filters out griefing, and puts the designers' limits on top. Click through the steps and change the player's style.
+    The tracks, the cars, the physics and every number are this page's own.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A top-down race track with the lines a driver takes"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this run</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed (the track and the player)</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="brakeLabel"><span class="lx">The player brakes early or late</span><span class="ls">Braking</span> <output id="brakeOut"></output>
+      <input type="range" id="brake" min="-4" max="4" step="1">
+    </label>
+    <label id="lineLabel"><span class="lx">The player takes corners tight or wide</span><span class="ls">Line</span> <output id="lineOut"></output>
+      <input type="range" id="line" min="-4" max="4" step="1">
+    </label>
+    <label id="slipLabel"><span class="lx">How often the player makes a mistake</span><span class="ls">Mistakes</span> <output id="slipOut"></output>
+      <input type="range" id="slip" min="0" max="10" step="1">
+    </label>
+    <label id="lapsLabel"><span class="lx">Laps the player drives</span><span class="ls">Laps</span> <output id="lapsOut"></output>
+      <input type="range" id="laps" min="3" max="8" step="1">
+    </label>
+    <label id="raceLabel"><span class="lx">Which race (the dice for steps 3, 4 and 6)</span><span class="ls">Race</span> <output id="raceOut"></output>
+      <input type="range" id="race" min="1" max="20" step="1">
+    </label>
+    <label id="trackLabel"><span class="lx">New track for step 4</span><span class="ls">New track</span>
+      <span class="row"><output id="trackOut"></output><button class="btn" id="newTrack" type="button">Another track</button></span>
+    </label>
+    <label id="aggrLabel"><span class="lx">How aggressive the player is (steps 5 and 6)</span><span class="ls">Aggression</span> <output id="aggrOut"></output>
+      <input type="range" id="aggr" min="0" max="10" step="1">
+    </label>
+    <label id="rivalLabel"><span class="lx">Pace of the other player (steps 6 and 7; 100 is the copy's own)</span><span class="ls">Other player's pace</span> <output id="rivalOut"></output>
+      <input type="range" id="rival" min="88" max="104" step="1">
+    </label>
+    <label id="limitLabel"><span class="lx">How far the car may be changed (step 7)</span><span class="ls">Car limit</span> <output id="limitOut"></output>
+      <input type="range" id="limit" min="0" max="10" step="1">
+    </label>
+    <label class="check" id="griefLabel"><input type="checkbox" id="grief"> <span class="lx">The player griefs: a wrong-way lap and a rewound crash (step 5)</span><span class="ls">Griefing laps</span></label>
+    <label class="check" id="filterLabel"><input type="checkbox" id="filter"> <span class="lx">Filter them out of the model (step 5)</span><span class="ls">Filter</span></label>
+    <label class="check" id="controlLabel"><input type="checkbox" id="control"> <span class="lx">Designers' control layer (step 6)</span><span class="ls">Control layer</span></label>
+    <label class="check" id="friendLabel"><input type="checkbox" id="friend"> <span class="lx">The other player is on the owner's friends list (step 6)</span><span class="ls">A friend</span></label>
+    <label class="check" id="bandLabel"><input type="checkbox" id="band"> <span class="lx">Compare with rubber-banding the driver (step 7)</span><span class="ls">Compare rubber band</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (segments, samples, the model's numbers)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why copy a player at all?</strong> A hand-tuned computer driver takes the same line every lap, and players learn it. A copy of a person brakes a little differently each time,
+    has corners it is bad at, and sometimes runs wide. The patent keeps those mistakes on purpose, and picks among the recorded attempts at random so that the copy isn't predictable either.
+    The price is that a copy also learns bad manners, which is why two more steps follow the learning: a filter on what is recorded, and a layer of limits on what the copy may do in a stranger's race.
+  </div>
+
+  <h2 data-full-only>Same style, eight seeds</h2>
+  <p class="lede" data-full-only>Eight more tracks and players with the same style settings: the controller's line in white and one replayed lap of the copy in blue. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://patents.google.com/patent/US7090576B2/en" target="_blank" rel="noopener">Microsoft, US patent 7,090,576</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="drivatar.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Technique: the Drivatar of the Forza games (Turn 10 Studios and Playground Games, with Microsoft Research), a computer driver trained on one player's driving.
+      <strong>Forza's code is closed.</strong> This page follows the patent and published descriptions, not the game:
+    </p>
+    <ul>
+      <li><strong>Steps 2 and 3</strong> follow <a href="https://patents.google.com/patent/US7090576B2/en">US patent 7,090,576, “Personalized behavior of computer controlled avatars in a virtual reality environment”</a>
+        (Microsoft, filed 30 June 2003, granted 15 August 2006). The game records the player's racing lines over several laps; the track is split into segments, and each line is described relative to the waypoints of its segment
+        (position, steering, braking, speed, acceleration). In a race, what the computer driver does in a segment comes from the situation and from one of the player's recorded attempts, chosen at random, so that it is less predictable.
+        The player's mistakes stay in, because they are part of racing against a person. For a segment the player has not driven, the patent combines recorded segments by how similar they are.</li>
+      <li><strong>Steps 1, 4, 5 (the rewind), 6 and 7</strong> follow Tommy Thompson, <a href="https://www.gamedeveloper.com/design/how-forza-s-drivatar-actually-works">How Forza's Drivatar Actually Works</a> (Game Developer, 2021).
+        It is an analysis by an outside writer, not Turn 10's own words. He describes layers under the driver that the Drivatar doesn't replace: the physics, layers that shape how the car feels, and an AI controller that already follows the racing line, which the Drivatar adjusts so that it drives like one person.
+        From Forza Motorsport 5 each track is cut into segments of 12 turn types (his example is a circuit whose 12 main turns become 27 segments); how the player drives each one updates their model, and older readings count for less.
+        On conditions the player has raced, the copy stays close to what they did; elsewhere it drives each segment from how the player handles that turn type on average. After a Rewind, nothing is learnt until the player gets through that segment.
+        A layer between the Drivatar and the car's controller lets designers reduce aggression, stop doughnuts and driving backwards, and avoid collisions with players who are not on the owner's friends list.
+        Turn 10 says the Drivatars don't rubber-band; according to Thompson the game changes the cars instead (weight, engine torque, tyre friction), and only within limits, because large changes would break the handling.</li>
+      <li><strong>Step 5 (griefing)</strong> follows Siliconera, <a href="https://www.siliconera.com/how-forza-motorsport-5-handles-griefer-drivatars/">How Forza Motorsport 5 Handles Griefer Drivatars</a> (2013), an interview with the series' community manager: when a player turns around and drives against the traffic, the Drivatar stops recording.</li>
+      <li><strong>Racing in other players' games</strong> (steps 6 and 7) follows Xbox Wire, <a href="https://news.xbox.com/en-us/2014/09/30/games-forza-horizon-2-drivatars/">Forza Horizon 2: What's a Drivatar, and Why Should I Care?</a> (30 September 2014):
+        since Forza Motorsport 5 the Drivatars are kept in the cloud and race in other players' games, where they earn credits for their owners, and in Forza Horizon 2 they copy how aggressive a player is and how willing to take shortcuts.</li>
+    </ul>
+    <p><strong>What is this page's own, and what is simplified:</strong></p>
+    <ul>
+      <li><strong>The tracks</strong> are invented: a closed curve through nine to thirteen random points around a centre, 2.4 km long. No real circuit, car or game asset is used. The road is drawn 52 m wide, several times wider than a real one, so that the lines can be told apart.</li>
+      <li><strong>The physics</strong> is a toy: a car is a point with a cornering limit, a braking limit, and an acceleration that fades towards a top speed. The speed along a line comes from one pass backwards for braking and one forwards for accelerating. There is no steering, tyre or suspension model, and braking and cornering don't share grip.</li>
+      <li><strong>The controller's racing line</strong> is this page's: the line through the road that bends least, found by repeated smoothing. Forza's controller is not public.</li>
+      <li><strong>The turn types</strong> are this page's six (straight, kink, sweeper, corner, tight corner, hairpin), sorted by the angle turned and the tightest radius. Thompson names Forza's 12; how the game tells them apart is not public. A segment here is one whole corner or straight; Forza cuts finer.</li>
+      <li><strong>The record</strong> of one segment is three numbers here (how much wider or tighter than the controller's line, the share of the cornering limit used, the share of the braking limit used) and a flag for a mistake. The patent stores the line itself at every waypoint. Because the three numbers fix the line inside a segment, replaying them gives the same picture.</li>
+      <li><strong>The model</strong> is a weighted average for each turn type, in which every lap counts 0.8 times as much as the lap after it, plus the share of attempts that went wrong. Thompson describes the Drivatar as a Bayesian neural network, trained on the console in the first four games and in the cloud from Forza Motorsport 5; none of that is here. A type the player never drove borrows from the types next to it, a simple stand-in for the patent's combining by similarity.</li>
+      <li><strong>The player</strong> is simulated from the seed and the style sliders, and there is one player and one copy. The real system learns from every player and downloads other people's copies.</li>
+      <li><strong>The filter</strong> knows which lap was driven the wrong way and which corner was rewound because this page made them; how the game detects them is not public. With the filter off, they enter the model like any other lap.</li>
+      <li><strong>The control layer</strong>'s rules and numbers are this page's: aggression capped at 0.6, and no contact with a stranger. The copy and the other player are two points that pass, hold back or touch by simple rules; in Thompson's account a Drivatar watches one other car at a time, which is all this toy does too.</li>
+      <li><strong>The car changes</strong> in step 7 move mass, torque and grip together, by up to the limit on the slider, as the gap to the other player grows. Thompson gives no numbers and his description of the direction is brief; this page slows a copy that is ahead and helps one that is behind. The rubber band it is compared with is this page's too.</li>
+      <li>Weather, tuning, car classes, liveries, shortcuts, the credits a Drivatar earns, the difficulty menu and everything else about the games are left out.</li>
+    </ul>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact run.
+      See also the sibling demos, <a href="l4d-director.html">A director that paces the horde</a> and <a href="rimworld-storyteller.html">Three storytellers, one colony</a>, for two more systems that react to the player.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// One stream of random numbers for one purpose, named after what it is for.
+const stream = (seed, name) => mulberry32(hashString(seed + "/" + name));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, f) => a + (b - a) * f;
+const TAU = Math.PI * 2;
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const f2 = x => (Math.round(x * 100) / 100).toFixed(2);
+const pct = x => Math.round(x * 100) + "%";
+const signed = (x, d) => { const t = Math.abs(x).toFixed(d == null ? 2 : d); return (+t === 0 ? "" : x > 0 ? "+" : "−") + t; };
+const lapClock = s => Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60).toFixed(1);
+const kmh = v => Math.round(v * 3.6);
+const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
+
+// ---------------------------------------------------------------------------
+// The toy world. Every number in this block is this page's own.
+// ---------------------------------------------------------------------------
+const N = 300, LEN = 2400, DS = LEN / N;      // a track is 300 waypoints, 8 m apart
+const HW = 26;                                // half the road's width, in metres (drawn far too wide on purpose)
+const TOY = {
+  aLat: 12.5, aBrk: 11, a0: 6.2, vTop: 76,    // the car: cornering and braking limits (m/s²), acceleration from rest, top speed (m/s)
+  ctrl: { line: 0, corner: 0.95, brake: 0.85 },   // the controller: on its own line, at 95% of the cornering limit and 85% of the braking limit
+  fade: 0.8,                                  // a lap counts 0.8 times as much as the lap after it
+  cap: 0.6,                                   // the control layer's cap on aggression
+  carLen: 22, carWid: 13,                     // the size of a car in the race of step 6 (m)
+  fullGap: 4,                                 // step 7: the car is changed all the way to the limit at a gap of 4 s
+};
+const TYPES = [
+  { id: "straight", name: "Straight", letter: "S" },
+  { id: "kink", name: "Kink", letter: "K", risk: 0.2 },
+  { id: "sweeper", name: "Sweeper", letter: "W", risk: 0.5 },
+  { id: "corner", name: "Corner", letter: "C", risk: 1 },
+  { id: "tight", name: "Tight corner", letter: "T", risk: 1.3 },
+  { id: "hairpin", name: "Hairpin", letter: "H", risk: 1.6 },
+];
+const STRAIGHT = 0;
+function turnType(angle, rmin) {              // this page's own sorting: by the angle turned and the tightest radius
+  if (angle < 28) return 1;
+  if (angle >= 115 && rmin < 105) return 5;
+  if (rmin < 85) return 4;
+  if (rmin < 150) return 3;
+  return 2;
+}
+const carLimits = car => ({ aLat: TOY.aLat * car.grip, aBrk: TOY.aBrk * car.grip, a0: TOY.a0 * car.torque / car.mass, vTop: TOY.vTop * Math.sqrt(car.torque) });
+const STOCK = { grip: 1, torque: 1, mass: 1 };
+
+// ---------------------------------------------------------------------------
+// A track: a closed curve through a few random points around a centre.
+// ---------------------------------------------------------------------------
+function resample(px, py, n) {                // n points, evenly spaced along a closed polyline
+  const m = px.length, cum = [0];
+  for (let i = 0; i < m; i++) { const j = (i + 1) % m; cum.push(cum[i] + Math.hypot(px[j] - px[i], py[j] - py[i])); }
+  const total = cum[m], x = new Array(n), y = new Array(n);
+  let k = 0;
+  for (let i = 0; i < n; i++) {
+    const d = i / n * total;
+    while (cum[k + 1] < d) k++;
+    const f = (d - cum[k]) / Math.max(1e-9, cum[k + 1] - cum[k]), j = (k + 1) % m;
+    x[i] = lerp(px[k], px[j], f); y[i] = lerp(py[k], py[j], f);
+  }
+  return { x, y, total };
+}
+function smoothRing(a, passes) {
+  const n = a.length;
+  for (let p = 0; p < passes; p++) { const b = a.slice(); for (let i = 0; i < n; i++) a[i] = (b[(i + n - 1) % n] + 2 * b[i] + b[(i + 1) % n]) / 4; }
+  return a;
+}
+function curvatureOf(x, y) {                  // signed, per waypoint
+  const n = x.length, k = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = (i + n - 1) % n, b = (i + 1) % n;
+    const h0 = Math.atan2(y[i] - y[a], x[i] - x[a]), h1 = Math.atan2(y[b] - y[i], x[b] - x[i]);
+    k[i] = angDiff(h1, h0) / ((Math.hypot(x[i] - x[a], y[i] - y[a]) + Math.hypot(x[b] - x[i], y[b] - y[i])) / 2);
+  }
+  return k;
+}
+function tryTrack(r) {
+  const n = 9 + Math.floor(r() * 5), cx = [], cy = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i + (r() - 0.5) * 0.5) / n * TAU;
+    let rad = 0.62 + 0.38 * r();
+    if (r() < 0.38) rad *= 0.52;
+    cx.push(Math.cos(a) * rad * 1.2); cy.push(Math.sin(a) * rad);
+  }
+  const px = [], py = [];
+  const cr = (p0, p1, p2, p3, t) => 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
+  for (let i = 0; i < n; i++) for (let s = 0; s < 24; s++) {
+    const i0 = (i + n - 1) % n, i2 = (i + 1) % n, i3 = (i + 2) % n, t = s / 24;
+    px.push(cr(cx[i0], cx[i], cx[i2], cx[i3], t)); py.push(cr(cy[i0], cy[i], cy[i2], cy[i3], t));
+  }
+  let R = resample(px, py, N);
+  for (let pass = 0; pass < 2; pass++) {       // scale to the lap length, smooth, and space the waypoints evenly again
+    const f = LEN / R.total;
+    R.x = smoothRing(R.x.map(v => v * f), 3); R.y = smoothRing(R.y.map(v => v * f), 3);
+    R = resample(R.x, R.y, N);
+  }
+  const f = LEN / R.total, x = R.x.map(v => v * f), y = R.y.map(v => v * f);
+  const k = smoothRing(curvatureOf(x, y), 2);
+  let ok = Math.max(...k.map(Math.abs)) < 1 / 46;
+  for (let i = 0; ok && i < N; i += 2) for (let j = i + 28; j < N; j += 2) {
+    if (N - (j - i) < 28) continue;
+    if (Math.hypot(x[i] - x[j], y[i] - y[j]) < HW * 2.7) { ok = false; break; }
+  }
+  return { x, y, k, ok };
+}
+function ringRuns(c) {                        // runs of equal values around a ring
+  const n = c.length;
+  let b = -1;
+  for (let i = 0; i < n; i++) if (c[i] !== c[(i + n - 1) % n]) { b = i; break; }
+  if (b < 0) return [{ a: 0, n, c: c[0] }];
+  const runs = [];
+  for (let s = 0; s < n; s++) { const i = (b + s) % n; if (s === 0 || c[i] !== c[(i + n - 1) % n]) runs.push({ a: i, n: 1, c: c[i] }); else runs[runs.length - 1].n++; }
+  return runs;
+}
+function makeTrack(seed, name) {
+  let G = null, attempt = 0;
+  for (; attempt < 200; attempt++) { G = tryTrack(stream(seed, "track/" + name + "/" + attempt)); if (G.ok) break; }
+  // Corners are the stretches where the road bends more than a threshold; short runs are folded into their neighbours.
+  const cls = G.k.map(v => Math.abs(v) > 1 / 330 ? Math.sign(v) : 0);
+  for (let pass = 0; pass < 6; pass++) {
+    const runs = ringRuns(cls);
+    if (runs.length < 2) break;
+    let changed = false;
+    runs.forEach((run, q) => {
+      const prev = runs[(q + runs.length - 1) % runs.length].c, next = runs[(q + 1) % runs.length].c;
+      let to = null;
+      if (run.c !== 0 && run.n < 4) to = 0;
+      else if (run.c === 0 && run.n < 5 && prev === next && prev !== 0) to = prev;
+      else if (run.c === 0 && run.n < 3 && prev !== 0) to = prev;
+      if (to !== null) { for (let s = 0; s < run.n; s++) cls[(run.a + s) % N] = to; changed = true; }
+    });
+    if (!changed) break;
+  }
+  // The lap starts where the longest straight starts.
+  let runs = ringRuns(cls), start = runs[0];
+  for (const run of runs) if ((run.c === 0) > (start.c === 0) || ((run.c === 0) === (start.c === 0) && run.n > start.n)) start = run;
+  const rot = a => a.map((_, i) => a[(i + start.a) % N]);
+  const T = { name, seedTries: attempt, x: rot(G.x), y: rot(G.y), k: rot(G.k), cls: rot(cls) };
+  const mx = (Math.min(...T.x) + Math.max(...T.x)) / 2, my = (Math.min(...T.y) + Math.max(...T.y)) / 2;
+  T.x = T.x.map(v => v - mx); T.y = T.y.map(v => v - my);
+  T.nx = new Array(N); T.ny = new Array(N); T.hd = new Array(N);
+  for (let i = 0; i < N; i++) {
+    const a = (i + N - 1) % N, b = (i + 1) % N, tx = T.x[b] - T.x[a], ty = T.y[b] - T.y[a], l = Math.hypot(tx, ty);
+    T.nx[i] = -ty / l; T.ny[i] = tx / l; T.hd[i] = Math.atan2(ty, tx);     // the normal points to the side a positive curvature turns to
+  }
+  T.segs = []; T.segOf = new Array(N);
+  let a = 0;
+  for (let i = 1; i <= N; i++) if (i === N || T.cls[i] !== T.cls[i - 1]) {
+    const seg = { id: T.segs.length, a, n: i - a, cls: T.cls[a], angle: 0, rmin: Infinity };
+    for (let j = a; j < i; j++) { seg.angle += Math.abs(T.k[j]) * DS * 180 / Math.PI; seg.rmin = Math.min(seg.rmin, 1 / Math.max(1e-6, Math.abs(T.k[j]))); T.segOf[j] = seg.id; }
+    seg.type = seg.cls === 0 ? STRAIGHT : turnType(seg.angle, seg.rmin);
+    T.segs.push(seg); a = i;
+  }
+  // The corner a waypoint brakes for: its own, or the next one down the road.
+  T.brakeFor = new Array(N).fill(-1);
+  const corners = T.segs.filter(s => s.cls !== 0);
+  if (corners.length) for (let i = 0; i < N; i++) { let q = T.segOf[i]; while (T.segs[q].cls === 0) q = (q + 1) % T.segs.length; T.brakeFor[i] = q; }
+  // The controller's racing line: the line through the road that bends least, by repeated smoothing of 100 control points.
+  const q = 4, M = N / q, o = new Array(M).fill(0), lim = HW - 7;
+  const P = j => { const i = ((j % M) + M) % M, w = i * q; return [T.x[w] + T.nx[w] * o[i], T.y[w] + T.ny[w] * o[i]]; };
+  for (let sweep = 0; sweep < 500; sweep++) for (let j = 0; j < M; j++) {
+    const a2 = P(j - 2), a1 = P(j - 1), b1 = P(j + 1), b2 = P(j + 2), me = P(j), w = j * q;
+    const gx = (-a2[0] + 4 * a1[0] + 4 * b1[0] - b2[0]) / 6 - me[0], gy = (-a2[1] + 4 * a1[1] + 4 * b1[1] - b2[1]) / 6 - me[1];
+    o[j] = clamp(o[j] + 0.8 * (gx * T.nx[w] + gy * T.ny[w]), -lim, lim);
+  }
+  T.base = new Array(N);
+  for (let i = 0; i < N; i++) { const j = Math.floor(i / q), f = (i % q) / q; T.base[i] = lerp(o[j], o[(j + 1) % M], f); }
+  smoothRing(T.base, 3);
+  return T;
+}
+
+// ---------------------------------------------------------------------------
+// One lap along a line. `mods` gives, for each segment, how the driver differs from the controller:
+//   line   how much wider (+) or tighter (−) than the controller's line, in half road widths,
+//   corner the share of the cornering limit used, brake the share of the braking limit used.
+// The speed is the classic two passes: backwards for braking, forwards for accelerating.
+// ---------------------------------------------------------------------------
+function buildLap(T, mods, car) {
+  const L = carLimits(car || STOCK), off = new Array(N), X = new Array(N), Y = new Array(N), cornerF = new Array(N), brakeF = new Array(N);
+  for (let i = 0; i < N; i++) {
+    const seg = T.segs[T.segOf[i]], m = (mods && mods[seg.id]) || TOY.ctrl;
+    const u = (i - seg.a + 0.5) / seg.n, bump = Math.sin(Math.PI * Math.pow(u, m.wide ? 1.5 : 1)) ** 2;
+    const out = seg.cls === 0 ? 1 : -seg.cls;
+    off[i] = clamp(T.base[i] + HW * m.line * out * bump, m.wide ? -1.5 * HW : -0.88 * HW, m.wide ? 1.5 * HW : 0.88 * HW);
+    cornerF[i] = seg.cls === 0 ? 1 : m.corner;
+    const bf = T.brakeFor[i] < 0 ? null : (mods && mods[T.brakeFor[i]]) || TOY.ctrl;
+    brakeF[i] = bf ? bf.brake : TOY.ctrl.brake;
+  }
+  smoothRing(off, 1);
+  for (let i = 0; i < N; i++) { X[i] = T.x[i] + T.nx[i] * off[i]; Y[i] = T.y[i] + T.ny[i] * off[i]; }
+  const dl = new Array(N), kp = smoothRing(curvatureOf(X, Y), 2), v = new Array(N);
+  for (let i = 0; i < N; i++) { const b = (i + 1) % N; dl[i] = Math.hypot(X[b] - X[i], Y[b] - Y[i]); v[i] = Math.min(L.vTop, Math.sqrt(L.aLat / Math.max(1e-5, Math.abs(kp[i]))) * cornerF[i]); }
+  for (let s = 2 * N - 1; s >= 0; s--) { const i = s % N, b = (i + 1) % N; v[i] = Math.min(v[i], Math.sqrt(v[b] * v[b] + 2 * L.aBrk * brakeF[i] * dl[i])); }
+  for (let s = 0; s < 2 * N; s++) { const i = s % N, b = (i + 1) % N; v[b] = Math.min(v[b], Math.sqrt(v[i] * v[i] + 2 * L.a0 * Math.max(0.02, 1 - (v[i] / L.vTop) ** 2) * dl[i])); }
+  let time = 0;
+  const braking = new Array(N);
+  for (let i = 0; i < N; i++) { const b = (i + 1) % N; time += dl[i] / ((v[i] + v[b]) / 2); braking[i] = v[b] < v[i] - 0.05; }
+  // Where the braking for each corner starts, in metres before the corner begins.
+  const brakeAt = T.segs.map(seg => {
+    if (seg.cls === 0) return null;
+    let j = seg.a + Math.floor(seg.n / 2), steps = 0;
+    while (!braking[(j + N) % N] && steps < seg.n) { j--; steps++; }
+    if (!braking[(j + N) % N]) return null;
+    while (braking[(j - 1 + N) % N] && steps < 120) { j--; steps++; }
+    return { index: (j + N) % N, before: (seg.a - j) * DS };
+  });
+  const apex = T.segs.map(seg => { let m = Infinity; for (let j = seg.a; j < seg.a + seg.n; j++) m = Math.min(m, v[j]); return m; });
+  return { off, X, Y, v, dl, braking, time, brakeAt, apex, mods };
+}
+
+// ---------------------------------------------------------------------------
+// The simulated player: a style, a few habits for each turn type, noise, and mistakes.
+// ---------------------------------------------------------------------------
+function quirksOf(seed) {
+  const r = stream(seed, "player/habits");
+  return TYPES.map(() => ({ line: (r() - 0.5) * 0.4, corner: (r() - 0.5) * 0.1, brake: (r() - 0.5) * 0.2 }));
+}
+function driveSample(seed, T, seg, lap, P) {
+  const r = stream(seed, "player/" + T.name + "/lap" + lap + "/segment" + seg.id), u = [r(), r(), r(), r(), r(), r()];
+  const q = quirksOf(seed)[seg.type];
+  if (seg.cls === 0) return { line: clamp(0.1 * P.line / 4 + (u[0] - 0.5) * 0.3, -0.5, 0.5), corner: 1, brake: TOY.ctrl.brake, wide: false };
+  const chance = P.slip / 10 * 0.32 * TYPES[seg.type].risk * (1 + 0.4 * Math.max(0, P.brake / 4));
+  if (u[3] < chance) return { line: 0.55 + 0.3 * u[4], corner: 0.85 + 0.08 * u[5], brake: 1, wide: true };
+  return {
+    line: clamp(0.4 * P.line / 4 + q.line + (u[0] - 0.5) * 0.22, -0.7, 0.7),
+    corner: clamp(0.92 + q.corner + (u[1] - 0.5) * 0.05, 0.8, 1),
+    brake: clamp(0.76 + 0.2 * P.brake / 4 + q.brake + (u[2] - 0.5) * 0.08, 0.5, 1),
+    wide: false,
+  };
+}
+// The session: the laps, and (step 5) a rewound crash in one lap and a lap driven the wrong way at the end.
+function makeSession(seed, T, P, grief) {
+  const laps = [];
+  for (let l = 0; l < P.laps; l++) laps.push({ samples: T.segs.map(seg => driveSample(seed, T, seg, l, P)) });
+  for (const lap of laps) lap.run = buildLap(T, lap.samples);
+  const S = { laps, rewind: null, wrongWay: null };
+  if (grief) {
+    const r = stream(seed, "player/" + T.name + "/grief"), corners = T.segs.filter(s => s.cls !== 0);
+    if (corners.length) S.rewind = { lap: Math.floor(r() * P.laps), seg: corners[Math.floor(r() * corners.length)].id, sample: { line: 1.3, corner: 0.5, brake: 1, wide: true, crash: true } };
+    else { r(); r(); }
+    S.wrongWay = { samples: T.segs.map((seg, i) => ({ line: (i % 2 ? -1 : 1) * (0.5 + 0.35 * r()), corner: seg.cls === 0 ? 1 : 0.45 + 0.15 * r(), brake: 0.5, wide: false, grief: true })) };
+    if (S.rewind) { const mods = laps[S.rewind.lap].samples.slice(); mods[S.rewind.seg] = S.rewind.sample; S.rewind.run = buildLap(T, mods); }
+    S.wrongWay.run = buildLap(T, S.wrongWay.samples);
+  }
+  return S;
+}
+// Every reading that reaches the model: a turn type, how many laps ago, and the three numbers.
+function readings(T, S, filtered) {
+  const out = [], extra = S.wrongWay && !filtered ? 1 : 0, last = S.laps.length - 1 + extra;
+  S.laps.forEach((lap, l) => lap.samples.forEach((s, k) => { if (!(filtered && S.rewind && S.rewind.lap === l && S.rewind.seg === k)) out.push({ type: T.segs[k].type, age: last - l, s }); }));   // nothing is learnt from a rewound corner, the second try included
+  if (S.rewind && !filtered) out.push({ type: T.segs[S.rewind.seg].type, age: last - S.rewind.lap, s: S.rewind.sample });
+  if (extra) S.wrongWay.samples.forEach((s, k) => out.push({ type: T.segs[k].type, age: 0, s }));
+  return out;
+}
+// The model: for each turn type a weighted average of the clean attempts, the share that went wrong, and what going wrong looked like.
+function makeModel(list) {
+  const M = TYPES.map(() => ({ n: 0, w: 0, line: 0, corner: 0, brake: 0, bad: 0, badW: 0, mis: { line: 0, corner: 0, brake: 0 } }));
+  for (const e of list) {
+    const m = M[e.type], w = Math.pow(TOY.fade, e.age);
+    m.n++;
+    if (e.s.wide) { m.bad++; m.badW += w; for (const key of ["line", "corner", "brake"]) m.mis[key] += w * e.s[key]; }
+    else { m.w += w; for (const key of ["line", "corner", "brake"]) m[key] += w * e.s[key]; }
+  }
+  M.forEach(m => {
+    m.rate = m.w + m.badW > 0 ? m.badW / (m.w + m.badW) : 0;
+    if (m.badW > 0) for (const key of ["line", "corner", "brake"]) m.mis[key] /= m.badW; else m.mis = null;
+    if (m.w > 0) for (const key of ["line", "corner", "brake"]) m[key] /= m.w;
+    m.known = m.w > 0;
+  });
+  // A type the player never drove borrows from the types next to it, nearer ones counting more.
+  M.forEach((m, t) => {
+    if (m.known || t === STRAIGHT) return;
+    let W = 0; const b = { line: 0, corner: 0, brake: 0 };
+    M.forEach((o, u) => { if (u === STRAIGHT || !o.known) return; const w = o.w * Math.exp(-1.2 * Math.abs(u - t)); W += w; for (const key in b) b[key] += w * o[key]; });
+    if (W > 0) { for (const key in b) m[key] = b[key] / W; m.borrowed = true; } else Object.assign(m, TOY.ctrl);
+  });
+  if (!M[STRAIGHT].known) Object.assign(M[STRAIGHT], { line: 0, corner: 1, brake: TOY.ctrl.brake });
+  return M;
+}
+// Driving from the model: every segment gets its type's average, or now and then its type's mistake.
+function modsFromModel(T, M, r) {
+  return T.segs.map(seg => {
+    const m = M[seg.type], roll = r();
+    if (seg.cls !== 0 && m.mis && roll < m.rate) return { ...m.mis, wide: true, from: "mistake" };
+    return { line: m.line, corner: seg.cls === 0 ? 1 : m.corner, brake: m.brake, wide: false, from: m.borrowed ? "borrowed" : "average" };
+  });
+}
+// The patent's replay: for every segment one of the recorded laps, picked at random.
+function replayPicks(seed, T, laps, race) {
+  const r = stream(seed, "race/" + race + "/picks");
+  return T.segs.map(() => Math.floor(r() * laps));
+}
+
+// ---------------------------------------------------------------------------
+// Step 6: the copy in someone else's race. Two points on the road, by simple rules.
+// ---------------------------------------------------------------------------
+function raceSim(T, drv, host, pace, aggr, layer, friend) {
+  const allowed = layer ? Math.min(aggr, TOY.cap) : aggr, avoid = layer && !friend, dt = 0.05;
+  const at = (arr, p) => { const i = Math.floor(p) % N, f = p - Math.floor(p); return lerp(arr[i], arr[(i + 1) % N], f); };
+  let pd = 0, ph = 6, side = 0, shift = 0, push = 0, slowH = 0, slowD = 0, barge = 0, cool = 0, t = 0, held = 0, passed = null;
+  const ev = [], trace = [], path = [];
+  const laps = 2;
+  for (let step = 0; step < 6000 && pd < laps * N && ph < laps * N; step++, t += dt) {
+    const seg = T.segs[T.segOf[Math.floor(pd) % N]], open = seg.type <= 1;     // a straight or a kink
+    const gap = (ph - pd) * DS, oh = at(host.off, ph) + push, mine = at(drv.off, pd);
+    // Wanting to pass: move to the side of the road the other car isn't on.
+    // It picks a side once, on a straight or a kink, or anywhere when its aggression is above the cap, and keeps it until it is past.
+    let target = 0;
+    const near = gap > -TOY.carLen * 1.5 && gap < 95;
+    if (!near) side = 0;
+    else if (side === 0 && (open || allowed > TOY.cap)) side = oh > 0 ? -1 : 1;
+    if (side !== 0) target = (clamp(oh + side * TOY.carWid * 1.35, -HW * 0.9, HW * 0.9) - mine) / HW;
+    const rate = (0.35 + 0.9 * allowed) * dt;
+    shift += clamp(target - shift, -rate, rate);
+    const od = mine + shift * HW, lat = Math.abs(od - oh);
+    let vd = at(drv.v, pd) * (slowD > 0 ? 0.94 : 1), vh = at(host.v, ph) * pace * (slowH > 0 ? 0.82 : 1);
+    const blocked = gap > 0 && gap < TOY.carLen + 3 && lat < TOY.carWid;
+    if (blocked && barge <= 0) {
+      if (!avoid && allowed >= TOY.cap && cool <= 0) {
+        ev.push({ kind: "contact", t, p: pd, x: at(T.x, pd) + at(T.nx, pd) * od, y: at(T.y, pd) + at(T.ny, pd) * od });
+        slowH = 1.2; slowD = 0.5; barge = 2.5; cool = 4; push += (oh >= od ? 1 : -1) * 0.3 * HW;
+      } else { vd = Math.min(vd, vh * 0.99); held += dt; }
+    }
+    if (passed === null && gap < -TOY.carLen) { passed = t; ev.push({ kind: "pass", t, p: pd, x: at(T.x, pd) + at(T.nx, pd) * od, y: at(T.y, pd) + at(T.ny, pd) * od }); }
+    if (step % 4 === 0) {
+      trace.push({ t, gap, secs: gap / Math.max(10, vd), shift, pd, ph });
+      path.push({ near: near || Math.abs(shift) > 0.02, dx: at(T.x, pd) + at(T.nx, pd) * od, dy: at(T.y, pd) + at(T.ny, pd) * od, hx: at(T.x, ph) + at(T.nx, ph) * oh, hy: at(T.y, ph) + at(T.ny, ph) * oh, pd, ph });
+    }
+    pd += vd * dt / at(drv.dl, pd); ph += vh * dt / at(host.dl, ph);
+    push *= 0.985; slowH -= dt; slowD -= dt; barge -= dt; cool -= dt;
+  }
+  return { ev, trace, path, allowed, avoid, held, passed, time: t, contacts: ev.filter(e => e.kind === "contact").length };
+}
+
+// ---------------------------------------------------------------------------
+// Step 7: the gap to the other player over three laps, with three ways of setting the difficulty.
+// ---------------------------------------------------------------------------
+function carFor(h) { return { grip: 1 + h, torque: 1 + h, mass: 1 - h }; }      // h > 0 is a better car
+function gapSim(T, mods, hostLap, pace, limit, mode) {
+  // mode "none": the cars are left alone; "car": mass, torque and grip move with the gap, up to the limit; "band": the driver's speed is scaled with the gap
+  const levels = 9, laps = [];
+  if (mode === "car" && limit > 0) for (let q = 0; q < levels; q++) laps.push(buildLap(T, mods, carFor(lerp(-limit, limit, q / (levels - 1)))));
+  else laps.push(buildLap(T, mods, STOCK));
+  const vAt = (i, h) => { if (laps.length === 1) return laps[0].v[i]; const f = (h + limit) / (2 * limit) * (levels - 1), q = Math.min(levels - 2, Math.floor(f)); return lerp(laps[q].v[i], laps[q + 1].v[i], f - q); };
+  let td = 0, th = 0, h = 0;
+  const out = [];
+  for (let s = 0; s < 3 * N; s++) {
+    const i = s % N, gap = td - th;                    // seconds; positive: the copy is behind the other player
+    const want = clamp(gap / TOY.fullGap, -1, 1);
+    h += clamp(want * limit - h, -0.002, 0.002);       // the car changes slowly
+    if (s % 4 === 0) out.push({ s, gap, h, mult: mode === "band" ? 1 + 0.25 * want : 1 });
+    const vd = mode === "band" ? laps[0].v[i] * (1 + 0.25 * want) : vAt(i, mode === "car" ? h : 0);
+    td += laps[0].dl[i] / vd; th += hostLap.dl[i] / (hostLap.v[i] * pace);
+  }
+  out.push({ s: 3 * N, gap: td - th, h, mult: 1 });
+  return { out, end: td - th, h, car: carFor(mode === "car" ? h : 0) };
+}
+
+// ---------------------------------------------------------------------------
+// Everything a picture needs, remembered so that changing a step or the theme costs nothing.
+// ---------------------------------------------------------------------------
+const cache = new Map();
+function memo(key, make) {
+  if (cache.has(key)) return cache.get(key);
+  if (cache.size > 300) cache.clear();
+  const v = make(); cache.set(key, v); return v;
+}
+const trackOf = (seed, name) => memo("track|" + seed + "|" + name, () => { const T = makeTrack(seed, name); T.ctrl = buildLap(T, null); return T; });
+const styleKey = P => [P.seed, P.brake, P.line, P.slip, P.laps].join("|");
+function compute(P) {
+  return memo("all|" + [styleKey(P), P.race, P.track, P.aggr, P.rival, P.limit, P.grief, P.filter, P.control, P.friend].join("|"), () => {
+    const home = trackOf(P.seed, "home"), fresh = trackOf(P.seed, "new-" + P.track);
+    const S = memo("session|" + styleKey(P), () => makeSession(P.seed, home, P, false));
+    const SG = memo("grief|" + styleKey(P), () => makeSession(P.seed, home, P, true));
+    const picks = replayPicks(P.seed, home, P.laps, P.race);
+    const ghostMods = home.segs.map((seg, k) => S.laps[picks[k]].samples[k]);
+    const ghost = buildLap(home, ghostMods);
+    const model = makeModel(readings(home, S, true));
+    const freshMods = modsFromModel(fresh, model, stream(P.seed, "race/" + P.race + "/new-" + P.track));
+    const freshLap = buildLap(fresh, freshMods);
+    // Step 5: the model with the griefing in the session, filtered or not, and one lap driven from it at home.
+    const used = P.grief ? SG : S;
+    const dirty = makeModel(readings(home, used, false)), clean = makeModel(readings(home, used, true)), now = P.grief && !P.filter ? dirty : clean;
+    const nowMods = modsFromModel(home, now, stream(P.seed, "race/" + P.race + "/home"));
+    const nowLap = buildLap(home, nowMods);
+    const learnt = P.grief && !P.filter ? 1 : P.aggr / 10;
+    // Steps 6 and 7: the other player drives the controller's line at a share of the copy's pace.
+    const pace = P.rival / 100 * home.ctrl.time / ghost.time;
+    const race = { on: raceSim(home, ghost, home.ctrl, pace, P.aggr / 10, true, P.friend), off: raceSim(home, ghost, home.ctrl, pace, P.aggr / 10, false, P.friend) };
+    const lim = P.limit / 100;
+    const gaps = { none: gapSim(home, ghostMods, home.ctrl, pace, lim, "none"), car: gapSim(home, ghostMods, home.ctrl, pace, lim, "car"), band: gapSim(home, ghostMods, home.ctrl, pace, lim, "band") };
+    return { home, fresh, S, SG, used, picks, ghostMods, ghost, model, dirty, clean, now, nowMods, nowLap, learnt, freshMods, freshLap, pace, race, gaps, lim };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Layers", "The copy sits on top of a driver that already works",
+    "Under any driver sit layers that the copy doesn't replace: the car's physics, the layers that shape how it feels, and an AI controller that already knows how to follow the racing line and brake for corners. The white line is that controller's lap of a track made from the seed, with its braking in red. The Drivatar only nudges it: a little wider here, a little later on the brakes there, shown in blue."],
+  ["Recording", "Record the player's laps, one segment at a time",
+    "The simulated player drives a few laps. The track is cut into segments, one for each corner and straight, and every pass through a segment is stored: where the car was on the road, how fast, and where it braked. A lap is never the same twice, and the mistakes, where the car runs wide onto the grass, are stored too."],
+  ["Replay", "Replay each segment from one recorded lap, chosen at random",
+    "This is the patent's way to race. For every segment, the copy takes one of the player's recorded passes at random and drives it. The lap it produces is one the player never drove, yet every piece of it is theirs, a bad corner included now and then. Change the race to roll the dice again."],
+  ["Turn types", "Sort the segments into turn types, and drive a track the player never saw",
+    "A recording is tied to its track. So every segment is also sorted into a turn type, and the model keeps the player's average for each type, in which older laps count for less. On a new track, the copy drives each segment from the average of its type; a type the player never met borrows from the most similar ones."],
+  ["Filtering", "Keep griefing and rewound corners out of the model",
+    "A copy learns whatever it is shown. Here the player crashes in one corner, rewinds and tries again, and ends the session with a lap driven the wrong way round. With the filter on, the recorder stops while the car goes against the traffic and skips a rewound corner, so the model stays the same. Turn the filter off to see what the copy would learn."],
+  ["Control layer", "Let designers limit what the copy does in someone else's race",
+    "The copy now races in another player's game, and catches them. It has learnt how aggressive its owner is, and an aggressive copy dives into gaps that aren't there. Between the copy and the car sits a layer of designers' rules: it caps the aggression, and it doesn't let the copy hit a player who isn't on its owner's friends list. Switch the layer off to compare."],
+  ["Car, not driver", "Set the difficulty by changing the car, within limits",
+    "A rubber band would speed the driver up when it falls behind and slow it down when it leads, by as much as it takes. Here the driver is left alone: the same lines, the same braking. What changes is the car, a little mass, torque and tyre grip, and only up to a limit, so a much faster or slower player still pulls away."],
+];
+const S = { LAYERS: 0, RECORD: 1, REPLAY: 2, TYPES: 3, FILTER: 4, CONTROL: 5, CAR: 6 };
+const DEFAULTS = { seed: "apex", step: 1, brake: 2, line: 1, slip: 3, laps: 5, race: 1, track: 1, aggr: 8, rival: 96, limit: 4, grief: true, filter: true, control: true, friend: false, band: true, inside: false };
+const RANGE = { brake: [-4, 4], line: [-4, 4], slip: [0, 10], laps: [3, 8], race: [1, 20], track: [1, 99], aggr: [0, 10], rival: [88, 104], limit: [0, 10] };
+const FLAGS = ["grief", "filter", "control", "friend", "band", "inside"];
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+const word = (v, lo, mid, hi) => v === 0 ? mid : (Math.abs(v) >= 3 ? "very " : "") + (v < 0 ? lo : hi);
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", frame: "#d9d4c6", grass: "#dfe8d2", grassEdge: "#c3d0b2",
+    road: "#565b64", roadEdge: "#f4f1e8", centre: "#737984", ctrl: "#ffffff", copy: "#5cc8ff", player: "#ffb347", brake: "#ff5347", host: "#ff8fd0", bad: "#ff5347",
+    type: ["#9aa0a8", "#5aa6c4", "#3f9e6b", "#c99a1e", "#d9722b", "#b8405e"], lap: ["#5cc8ff", "#ffb347", "#7be08f", "#ff8fd0", "#c3a6ff", "#f2e05c", "#57e0d0", "#ff9d8a"],
+    tight: "#2b6cb0", wide: "#d9822b", grid: "#e6e1d5", good: "#23803f", accent: "#2b6cb0", warn: "#c0392b",
+  },
+  dark: {
+    bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", frame: "#343944", grass: "#1f2a22", grassEdge: "#2c3a30",
+    road: "#454a55", roadEdge: "#aab0ba", centre: "#5c626d", ctrl: "#ffffff", copy: "#5cc8ff", player: "#ffb347", brake: "#ff6a5e", host: "#ff8fd0", bad: "#ff6a5e",
+    type: ["#7d838d", "#6fb8d6", "#62c487", "#e0b83a", "#f0914a", "#e8668a"], lap: ["#5cc8ff", "#ffb347", "#7be08f", "#ff8fd0", "#c3a6ff", "#f2e05c", "#57e0d0", "#ff9d8a"],
+    tight: "#6fa8f0", wide: "#f0a25a", grid: "#2c313a", good: "#62c487", accent: "#6fa8f0", warn: "#f0766c",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, f) => { const x = hex(a), y = hex(b); return "rgb(" + x.map((v, i) => Math.round(lerp(v, y[i], clamp(f, 0, 1)))).join(",") + ")"; };
+
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function fit(ctx, s, maxW) {            // shorten a text to a width, with the font that is set
+  if (ctx.measureText(s).width <= maxW) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+  return s + "…";
+}
+function wrap(ctx, s, maxW) {
+  const lines = [""];
+  for (const w of s.split(" ")) {
+    const cur = lines[lines.length - 1], next = cur ? cur + " " + w : w;
+    if (cur && ctx.measureText(next).width > maxW) lines.push(w); else lines[lines.length - 1] = next;
+  }
+  return lines;
+}
+function para(ctx, pal, text, x, y, w, o) {       // a paragraph; returns the y under it
+  const size = (o && o.size) || 12;
+  setFont(ctx, size, o && o.bold);
+  for (const ln of wrap(ctx, text, w)) { T(ctx, ln, x, y + 8, { size, bold: o && o.bold, color: o && o.color ? o.color : pal.muted }); y += size + 4; }
+  return y;
+}
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+// The track in a rectangle of the picture.
+function fitTrack(Tk, R, below) {
+  const m = HW + 16, x0 = Math.min(...Tk.x) - m, x1 = Math.max(...Tk.x) + m, y0 = Math.min(...Tk.y) - m, y1 = Math.max(...Tk.y) + m, h = R.h - (below || 0);
+  const s = Math.min(R.w / (x1 - x0), h / (y1 - y0)), ox = R.x + (R.w - (x1 - x0) * s) / 2 - x0 * s, oy = R.y + (h - (y1 - y0) * s) / 2 - y0 * s;
+  return { s, X: x => ox + x * s, Y: y => oy + y * s, R };
+}
+function centrePath(ctx, Tk, F, a, n) {
+  ctx.beginPath();
+  for (let q = 0; q <= n; q++) { const i = (a + q) % N; if (q) ctx.lineTo(F.X(Tk.x[i]), F.Y(Tk.y[i])); else ctx.moveTo(F.X(Tk.x[i]), F.Y(Tk.y[i])); }
+}
+function drawRoad(ctx, pal, Tk, F, o) {
+  const R = F.R;
+  rr(ctx, R.x, R.y, R.w, R.h, 8); ctx.fillStyle = pal.grass; ctx.fill(); ctx.strokeStyle = pal.grassEdge; ctx.lineWidth = 1; ctx.stroke();
+  ctx.lineJoin = "round"; ctx.lineCap = "butt";
+  const w = 2 * HW * F.s;
+  if (o.types) for (const seg of Tk.segs) {                 // coloured kerbs: the turn type of every segment
+    if (seg.cls === 0) continue;
+    centrePath(ctx, Tk, F, seg.a, seg.n); ctx.strokeStyle = pal.type[seg.type]; ctx.lineWidth = w + 11; ctx.stroke();
+  }
+  centrePath(ctx, Tk, F, 0, N); ctx.closePath(); ctx.strokeStyle = pal.roadEdge; ctx.lineWidth = w + 3; ctx.stroke();
+  centrePath(ctx, Tk, F, 0, N); ctx.closePath(); ctx.strokeStyle = pal.road; ctx.lineWidth = w; ctx.stroke();
+  if (o.bounds) for (const seg of Tk.segs) {                // where one segment ends and the next begins
+    const i = seg.a, hx = Tk.nx[i] * HW, hy = Tk.ny[i] * HW;
+    ctx.beginPath(); ctx.moveTo(F.X(Tk.x[i] - hx), F.Y(Tk.y[i] - hy)); ctx.lineTo(F.X(Tk.x[i] + hx), F.Y(Tk.y[i] + hy));
+    ctx.strokeStyle = seg.id === 0 ? pal.roadEdge : pal.centre; ctx.lineWidth = seg.id === 0 ? 3 : 1.5; ctx.stroke();
+  }
+  // start line and the direction of travel
+  const hx = Tk.nx[0] * HW, hy = Tk.ny[0] * HW;
+  ctx.beginPath(); ctx.moveTo(F.X(Tk.x[0] - hx), F.Y(Tk.y[0] - hy)); ctx.lineTo(F.X(Tk.x[0] + hx), F.Y(Tk.y[0] + hy)); ctx.strokeStyle = pal.roadEdge; ctx.lineWidth = 3; ctx.stroke();
+  const ai = 6, ax = F.X(Tk.x[ai] + Tk.nx[ai] * (HW + 14 / F.s)), ay = F.Y(Tk.y[ai] + Tk.ny[ai] * (HW + 14 / F.s));
+  arrow(ctx, ax, ay, Tk.hd[ai], pal.ink, 7);
+}
+function arrow(ctx, x, y, hd, colour, size) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(hd);
+  ctx.beginPath(); ctx.moveTo(size, 0); ctx.lineTo(-size * 0.7, -size * 0.7); ctx.lineTo(-size * 0.3, 0); ctx.lineTo(-size * 0.7, size * 0.7); ctx.closePath();
+  ctx.fillStyle = colour; ctx.fill(); ctx.restore();
+}
+// One lap's line; o.a and o.n limit it to a stretch, o.brake paints the braking in another colour.
+function drawLap(ctx, Tk, F, lap, o) {
+  const a = o.a || 0, n = o.n == null ? N : o.n;
+  ctx.save();
+  ctx.globalAlpha = o.alpha == null ? 1 : o.alpha; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.setLineDash(o.dash || []); ctx.strokeStyle = o.color; ctx.lineWidth = o.width || 2;
+  ctx.beginPath();
+  for (let q = 0; q <= n; q++) { const i = (a + q) % N, x = F.X(lap.X[i]), y = F.Y(lap.Y[i]); if (q) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+  ctx.stroke(); ctx.setLineDash([]);
+  if (o.brake) {
+    ctx.strokeStyle = o.brake; ctx.lineWidth = (o.width || 2) + (o.brakeExtra == null ? 1 : o.brakeExtra);
+    ctx.beginPath();
+    for (let q = 0; q < n; q++) { const i = (a + q) % N, b = (i + 1) % N; if (lap.braking[i]) { ctx.moveTo(F.X(lap.X[i]), F.Y(lap.Y[i])); ctx.lineTo(F.X(lap.X[b]), F.Y(lap.Y[b])); } }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function segLabel(ctx, pal, Tk, F, seg, text, o) {      // a small label beside a segment, on the outside of a corner
+  const i = (seg.a + Math.floor(seg.n / 2)) % N, side = seg.cls === 0 ? 1 : -seg.cls, d = HW + (o && o.far ? 20 : 11) / F.s;
+  const x = F.X(Tk.x[i] + Tk.nx[i] * side * d), y = F.Y(Tk.y[i] + Tk.ny[i] * side * d);
+  const size = (o && o.size) || 10.5;
+  setFont(ctx, size, true);
+  const w = ctx.measureText(text).width + 7;
+  const cx = clamp(x, F.R.x + w / 2 + 2, F.R.x + F.R.w - w / 2 - 2), cy = clamp(y, F.R.y + 9, F.R.y + F.R.h - 9);
+  rr(ctx, cx - w / 2, cy - 7.5, w, 15, 4); ctx.fillStyle = (o && o.fill) || pal.card; ctx.globalAlpha = 0.92; ctx.fill(); ctx.globalAlpha = 1;
+  T(ctx, text, cx, cy + 0.5, { size, bold: true, color: (o && o.color) || pal.ink, align: "center" });
+}
+function cross(ctx, x, y, r, colour, lw) { ctx.strokeStyle = colour; ctx.lineWidth = lw || 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); }
+function car(ctx, x, y, hd, fill, edge) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(hd);
+  rr(ctx, -6.5, -3.5, 13, 7, 2); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = edge; ctx.fillRect(2, -2.2, 2, 4.4);
+  ctx.restore();
+}
+// Where a mistake shows: the point of a segment that lies furthest from the controller's line.
+function widest(Tk, lap, seg) { let best = seg.a, d = -1; for (let j = seg.a; j < seg.a + seg.n; j++) { const e = Math.abs(lap.off[j] - Tk.base[j]); if (e > d) { d = e; best = j; } } return best; }
+function key(ctx, pal, items, x, y, maxW) {          // a row of line samples with names; wraps; returns the y under it
+  let cx = x;
+  setFont(ctx, 11, false);
+  for (const [colour, name, kind] of items) {
+    const w = 22 + ctx.measureText(name).width + 12;
+    if (cx > x && cx + w > x + maxW) { cx = x; y += 16; }
+    ctx.save();
+    if (kind === "x") cross(ctx, cx + 8, y, 4, colour, 2);
+    else if (kind === "dot") { ctx.beginPath(); ctx.arc(cx + 8, y, 5, 0, TAU); ctx.fillStyle = colour; ctx.fill(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2; ctx.stroke(); }
+    else if (kind === "box") { ctx.fillStyle = colour; ctx.fillRect(cx + 2, y - 5, 12, 10); }
+    else { ctx.strokeStyle = colour; ctx.lineWidth = kind === "thin" ? 1.5 : 3; ctx.setLineDash(kind === "dash" ? [4, 3] : []); ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx + 16, y); ctx.stroke(); }
+    ctx.restore();
+    T(ctx, name, cx + 21, y + 0.5, { size: 11, color: pal.ink });
+    cx += w;
+  }
+  return y + 14;
+}
+// A small chart frame. Returns the two scales.
+function chart(ctx, pal, x, y, w, h, o) {
+  const px = 30, x0 = x + px, x1 = x + w - 4, y0 = y + 4, y1 = y + h - 16;
+  const X = v => x0 + (v - o.xmin) / (o.xmax - o.xmin) * (x1 - x0), Y = v => y1 - (v - o.ymin) / (o.ymax - o.ymin) * (y1 - y0);
+  rr(ctx, x0, y0, x1 - x0, y1 - y0, 3); ctx.fillStyle = pal.card; ctx.fill(); ctx.strokeStyle = pal.frame; ctx.lineWidth = 1; ctx.stroke();
+  for (const v of o.yticks) {
+    ctx.strokeStyle = v === 0 ? pal.muted : pal.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, Math.round(Y(v)) + 0.5); ctx.lineTo(x1, Math.round(Y(v)) + 0.5); ctx.stroke();
+    T(ctx, o.yfmt ? o.yfmt(v) : String(v), x0 - 4, Y(v), { size: 10, color: pal.muted, align: "right" });
+  }
+  for (const [v, label] of o.xticks) {
+    ctx.strokeStyle = pal.grid; ctx.beginPath(); ctx.moveTo(Math.round(X(v)) + 0.5, y0); ctx.lineTo(Math.round(X(v)) + 0.5, y1); ctx.stroke();
+    T(ctx, label, X(v), y1 + 9, { size: 10, color: pal.muted, align: v === o.xmax ? "right" : v === o.xmin ? "left" : "center" });
+  }
+  return { X, Y, x0, x1, y0, y1 };
+}
+function plot(ctx, C, pts, colour, width, dash) {
+  ctx.save(); ctx.beginPath(); ctx.rect(C.x0, C.y0, C.x1 - C.x0, C.y1 - C.y0); ctx.clip();
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.lineJoin = "round";
+  ctx.beginPath(); pts.forEach(([a, b], i) => { if (i) ctx.lineTo(C.X(a), C.Y(b)); else ctx.moveTo(C.X(a), C.Y(b)); }); ctx.stroke();
+  ctx.restore();
+}
+const passes = n => n + (n === 1 ? " pass" : " passes");
+const niceStep = span => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(span, 1e-6)))); for (const m of [1, 2, 5, 10]) if (span / (m * p) <= 4) return m * p; return 10 * p; };
+function ticks(lo, hi) { const st = niceStep(hi - lo), out = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(Math.abs(v) < 1e-9 ? 0 : +v.toFixed(6)); return out; }
+
+// ---- The panels beside the track (under it on a phone). Each returns the y under what it drew. ----
+function panelTitle(ctx, pal, G, text) { setFont(ctx, 12.5, true); const lines = wrap(ctx, text, G.w); lines.forEach((ln, i) => T(ctx, ln, G.x, G.y + 8 + i * 16, { size: 12.5, bold: true, color: pal.ink })); return G.y + 6 + lines.length * 16; }
+
+function panelLayers(ctx, pal, D, P, G) {
+  let y = panelTitle(ctx, pal, G, "Who drives the car");
+  const rows = [
+    ["The Drivatar", "how one player differs: line, speed, braking", pal.copy, true],
+    ["Control layer", "the designers' limits (step 6)", pal.muted, false],
+    ["AI controller", "follows the racing line, brakes for corners", pal.ctrl, true],
+    ["Feel", "assists and the shaping of the inputs", pal.muted, false],
+    ["Physics", "grip, mass, torque (step 7)", pal.muted, false],
+  ];
+  const h = 42, gap = 13;
+  rows.forEach(([name, text, colour, strong], i) => {
+    const by = y + i * (h + gap);
+    rr(ctx, G.x, by, G.w, h, 6); ctx.fillStyle = pal.card; ctx.fill(); ctx.strokeStyle = strong ? pal.ink : pal.frame; ctx.lineWidth = strong ? 1.5 : 1; ctx.stroke();
+    ctx.fillStyle = colour; ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(G.x + 14, by + 14, 5, 0, TAU); ctx.fill(); ctx.stroke();
+    T(ctx, name, G.x + 26, by + 14, { size: 12.5, bold: true, color: pal.ink });
+    setFont(ctx, 11, false); T(ctx, fit(ctx, text, G.w - 20), G.x + 10, by + 30, { size: 11, color: pal.muted });
+    if (i < rows.length - 1) { const ax = G.x + G.w / 2; ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ax, by + h + 2); ctx.lineTo(ax, by + h + gap - 3); ctx.stroke(); arrow(ctx, ax, by + h + gap - 4, Math.PI / 2, pal.muted, 4); }
+  });
+  y += rows.length * (h + gap) - gap + 10;
+  y = para(ctx, pal, "One lap: the controller alone " + lapClock(D.home.ctrl.time) + ", with this player's habits " + lapClock(D.ghost.time) + ".", G.x, y, G.w, { color: pal.ink });
+  return y;
+}
+// Segments down, laps across: what was recorded. The colour is the line; a cross is a mistake.
+function panelGrid(ctx, pal, D, P, G, picks) {
+  let y = panelTitle(ctx, pal, G, picks ? "One recorded lap for each segment" : "The record: a cell for each segment and lap");
+  const Tk = D.home, laps = D.S.laps, rows = Tk.segs.length;
+  const rh = clamp(Math.floor((G.maxH ? G.maxH - (y - G.y) - 62 : 300) / (rows + 1)), 10, 17), labelW = 46, extra = picks ? 34 : 0;
+  const cw = Math.min(26, (G.w - labelW - extra) / laps.length), fs = Math.min(10.5, rh - 2);
+  laps.forEach((_, l) => T(ctx, String(l + 1), G.x + labelW + cw * (l + 0.5), y + rh / 2, { size: fs, bold: true, color: pal.muted, align: "center" }));
+  T(ctx, "lap", G.x, y + rh / 2, { size: fs, color: pal.muted });
+  if (picks) T(ctx, "used", G.x + labelW + cw * laps.length + extra / 2 + 2, y + rh / 2, { size: fs, color: pal.muted, align: "center" });
+  y += rh;
+  Tk.segs.forEach((seg, k) => {
+    const ry = y + k * rh;
+    ctx.fillStyle = pal.type[seg.type]; ctx.fillRect(G.x, ry + 2, 5, rh - 4);
+    T(ctx, (k + 1) + " " + TYPES[seg.type].letter, G.x + 9, ry + rh / 2, { size: fs, color: pal.ink });
+    laps.forEach((lap, l) => {
+      const s = lap.samples[k], cx = G.x + labelW + cw * l;
+      ctx.fillStyle = s.wide ? pal.bad : s.line >= 0 ? mix(pal.card, pal.wide, s.line / 0.5) : mix(pal.card, pal.tight, -s.line / 0.5);
+      ctx.fillRect(cx + 1, ry + 1, cw - 2, rh - 2);
+      if (s.wide) cross(ctx, cx + cw / 2, ry + rh / 2, Math.min(3.5, rh / 2 - 3), "#ffffff", 1.6);
+      if (picks && picks[k] === l) { ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.strokeRect(cx + 1, ry + 1, cw - 2, rh - 2); }
+    });
+    if (picks) { const cx = G.x + labelW + cw * laps.length + 6; ctx.fillStyle = pal.lap[picks[k] % 8]; ctx.fillRect(cx, ry + 2, extra - 8, rh - 4); T(ctx, String(picks[k] + 1), cx + (extra - 8) / 2, ry + rh / 2, { size: fs, bold: true, color: "#15171c", align: "center" }); }
+  });
+  y += rows * rh + 10;
+  y = key(ctx, pal, [[pal.tight, "tighter", "box"], [pal.wide, "wider than the controller", "box"], [pal.bad, "a mistake", "box"]], G.x, y + 2, G.w);
+  const times = laps.map(l => l.run.time);
+  y = para(ctx, pal, picks ? "This lap: " + lapClock(D.ghost.time) + ". The player's: " + lapClock(Math.min(...times)) + " to " + lapClock(Math.max(...times)) + "."
+    : "Lap times " + lapClock(Math.min(...times)) + " to " + lapClock(Math.max(...times)) + "; the controller alone " + lapClock(Tk.ctrl.time) + ".", G.x, y, G.w, { color: pal.ink });
+  return y;
+}
+// The model: a row for each turn type, with the average line, cornering speed and braking.
+function panelModel(ctx, pal, D, P, G, M, other, title, foot) {
+  let y = panelTitle(ctx, pal, G, title);
+  const nameW = 86, bw = (G.w - nameW) / 3, rh = G.narrow ? 30 : 36;
+  const cols = [["line", "line", -0.7, 0.7, 0], ["corner", "cornering", 0.77, 1.13, TOY.ctrl.corner], ["brake", "braking", 0.6, 1.1, TOY.ctrl.brake]];
+  cols.forEach(([, label], c) => T(ctx, label, G.x + nameW + bw * c + bw / 2, y + 7, { size: 10.5, color: pal.muted, align: "center" }));
+  y += 16;
+  for (let t = 1; t < TYPES.length; t++) {
+    const m = M[t], ry = y + (t - 1) * rh;
+    ctx.fillStyle = pal.type[t]; ctx.fillRect(G.x, ry + 3, 5, rh - 8);
+    T(ctx, TYPES[t].name, G.x + 9, ry + rh / 2 - 7, { size: 11.5, bold: true, color: pal.ink });
+    T(ctx, m.known ? passes(m.n) + (m.bad ? ", " + m.bad + " bad" : "") : m.borrowed ? "borrowed" : "no data", G.x + 9, ry + rh / 2 + 7, { size: 10, color: pal.muted });
+    cols.forEach(([keyName, , lo, hi, zero], c) => {
+      const x0 = G.x + nameW + bw * c + 5, x1 = x0 + bw - 10, cy = ry + rh / 2 - 2, X = v => x0 + (clamp(v, lo, hi) - lo) / (hi - lo) * (x1 - x0);
+      ctx.fillStyle = pal.grid; ctx.fillRect(x0, cy - 5, x1 - x0, 10);
+      const from = X(zero), to = X(m[keyName]);
+      ctx.globalAlpha = m.known ? 1 : 0.5;
+      ctx.fillStyle = m[keyName] >= zero ? pal.wide : pal.tight; ctx.fillRect(Math.min(from, to), cy - 5, Math.max(1.5, Math.abs(to - from)), 10);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = pal.ink; ctx.fillRect(X(zero) - 0.5, cy - 7, 1.5, 14);
+      if (other) { const ox = X(other[t][keyName]); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ox, cy - 8); ctx.lineTo(ox - 3.5, cy - 12); ctx.lineTo(ox + 3.5, cy - 12); ctx.closePath(); ctx.fillStyle = pal.card; ctx.fill(); ctx.stroke(); }
+      T(ctx, keyName === "line" ? signed(m.line) : pct(m[keyName]), (x0 + x1) / 2, cy + 12, { size: 9.5, color: pal.muted, align: "center" });
+    });
+  }
+  y += (TYPES.length - 1) * rh + 8;
+  for (const text of foot) y = para(ctx, pal, text, G.x, y, G.w, { color: pal.ink }) + 3;
+  return y;
+}
+function panelRace(ctx, pal, D, P, G) {
+  let y = panelTitle(ctx, pal, G, "The gap to the other player");
+  const A = P.control ? D.race.on : D.race.off, B = P.control ? D.race.off : D.race.on;
+  const tmax = Math.max(20, Math.ceil(Math.min(A.time, Math.max(A.passed || 0, B.passed || 0, ...A.ev.map(e => e.t), ...B.ev.map(e => e.t)) + 12) / 10) * 10);
+  const inView = R => R.trace.filter(q => q.t <= tmax);
+  const gmax = Math.max(1.5, Math.ceil(Math.max(...inView(A).map(q => Math.abs(q.secs)), ...inView(B).map(q => Math.abs(q.secs))) * 2) / 2);
+  const C = chart(ctx, pal, G.x, y, G.w, G.narrow ? 120 : 150, { xmin: 0, xmax: tmax, ymin: -gmax, ymax: gmax, yticks: [-Math.floor(gmax), 0, Math.floor(gmax)], yfmt: v => v + " s", xticks: [[0, "0 s"], [tmax / 2, tmax / 2 + " s"], [tmax, tmax + " s"]] });
+  T(ctx, "ahead", C.x0 + 4, C.y0 + 9, { size: 10, color: pal.muted }); T(ctx, "behind", C.x0 + 4, C.y1 - 8, { size: 10, color: pal.muted });
+  const line = R => inView(R).map(q => [q.t, -q.secs]);
+  plot(ctx, C, line(B), pal.muted, 1.5, [4, 3]);
+  plot(ctx, C, line(A), pal.copy, 2.5);
+  for (const [R, strong] of [[B, false], [A, true]]) for (const e of R.ev) {
+    if (e.t > tmax) continue;
+    const q = R.trace.reduce((best, c) => Math.abs(c.t - e.t) < Math.abs(best.t - e.t) ? c : best), x = C.X(e.t), yy = C.Y(clamp(-q.secs, -gmax, gmax));
+    if (e.kind === "contact") cross(ctx, x, yy, strong ? 5 : 3.5, strong ? pal.bad : pal.muted, strong ? 2.5 : 1.5);
+    else { ctx.beginPath(); ctx.arc(x, yy, strong ? 4.5 : 3, 0, TAU); ctx.fillStyle = strong ? pal.good : pal.card; ctx.fill(); ctx.strokeStyle = strong ? pal.ink : pal.muted; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  y += (G.narrow ? 120 : 150) + 4;
+  y = key(ctx, pal, [[pal.copy, P.control ? "with the layer" : "without the layer"], [pal.muted, P.control ? "without it" : "with it", "dash"], [pal.bad, "contact", "x"]], G.x, y + 4, G.w);
+  // aggression: learnt and allowed
+  const bx = G.x + 62, bw = G.w - 62 - 34;
+  [["learnt", P.aggr / 10, pal.player], ["allowed", A.allowed, pal.copy]].forEach(([name, v, colour], i) => {
+    const by = y + 4 + i * 17;
+    T(ctx, name, G.x, by + 6, { size: 11, color: pal.ink });
+    ctx.fillStyle = pal.grid; ctx.fillRect(bx, by, bw, 12); ctx.fillStyle = colour; ctx.fillRect(bx, by, bw * v, 12);
+    T(ctx, f1(v), bx + bw + 6, by + 6, { size: 11, color: pal.ink });
+  });
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.moveTo(bx + bw * TOY.cap, y + 1); ctx.lineTo(bx + bw * TOY.cap, y + 36); ctx.stroke(); ctx.setLineDash([]);
+  T(ctx, "aggression; dashed: the cap", G.x, y + 46, { size: 10, color: pal.muted });
+  y += 58;
+  const tell = R => (R.contacts ? plural(R.contacts, "contact") : "no contact") + (R.passed !== null ? ", past after " + Math.round(R.passed) + " s" : ", not past");
+  y = para(ctx, pal, (P.control ? "With the layer: " : "Without the layer: ") + tell(A) + ". " + (P.control ? "Without it: " : "With it: ") + tell(B) + ".", G.x, y, G.w, { color: pal.ink });
+  return y;
+}
+function panelCar(ctx, pal, D, P, G) {
+  let y = panelTitle(ctx, pal, G, "The gap to the other player, three laps");
+  const sets = [["none", "cars left alone", pal.muted, [4, 3], 1.5], ["car", "car changed, up to ±" + P.limit + "%", pal.copy, null, 2.5]];
+  if (P.band) sets.push(["band", "driver on a rubber band", pal.player, [2, 3], 2]);
+  let lo = 0, hi = 0;
+  for (const [id] of sets) for (const q of D.gaps[id].out) { lo = Math.min(lo, -q.gap); hi = Math.max(hi, -q.gap); }
+  const pad = Math.max(1, (hi - lo) * 0.08); lo -= pad; hi += pad;
+  const ch = G.narrow ? 120 : 140;
+  const C = chart(ctx, pal, G.x, y, G.w, ch, { xmin: 0, xmax: 3 * N, ymin: lo, ymax: hi, yticks: ticks(lo, hi), yfmt: v => v + " s", xticks: [[0, "start"], [N, "lap 1"], [2 * N, "lap 2"], [3 * N, "lap 3"]] });
+  T(ctx, "ahead", C.x0 + 4, C.y0 + 9, { size: 10, color: pal.muted }); T(ctx, "behind", C.x0 + 4, C.y1 - 8, { size: 10, color: pal.muted });
+  for (const [id, , colour, dash, width] of sets) plot(ctx, C, D.gaps[id].out.map(q => [q.s, -q.gap]), colour, width, dash);
+  y += ch + 4;
+  y = key(ctx, pal, sets.map(([, name, colour, dash]) => [colour, name, dash ? "dash" : ""]), G.x, y + 4, G.w);
+  // how much the car was changed, along the same three laps
+  const lim = Math.max(0.01, D.lim), C2 = chart(ctx, pal, G.x, y + 2, G.w, 62, { xmin: 0, xmax: 3 * N, ymin: -lim * 1.25, ymax: lim * 1.25, yticks: [-lim, 0, lim], yfmt: v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.round(Math.abs(v) * 100) + "%", xticks: [] });
+  plot(ctx, C2, D.gaps.car.out.map(q => [q.s, q.h]), pal.copy, 2);
+  T(ctx, "the car: grip and torque (mass the other way)", G.x + 30, y + 62, { size: 10, color: pal.muted });
+  y += 74;
+  const c = D.gaps.car.car, show = v => (v >= 1 ? "+" : "−") + f1(Math.abs(v - 1) * 100) + "%";
+  y = para(ctx, pal, "At the end: mass " + show(c.mass) + ", torque " + show(c.torque) + ", grip " + show(c.grip) + ". The lines and the braking are the same in all three.", G.x, y, G.w, { color: pal.ink });
+  return y;
+}
+
+// ---- The pictures: the track, then the panel ----
+const TITLES = [
+  "The controller's lap, and what the copy changes",
+  "The player's laps on the home track",
+  "The copy's lap, stitched from recorded laps",
+  "A track the player never drove",
+  "What the recorder is shown, and the lap the copy learns from it",
+  "The copy in another player's race",
+  "The same driver, a slightly different car",
+];
+function legendOf(s, P, pal, D) {
+  if (s === S.LAYERS) return [[pal.ctrl, "the controller's line"], [pal.brake, "braking"], [pal.copy, "with the copy's changes", "dash"]];
+  if (s === S.RECORD) return [[pal.player, "the player's laps"], ...(P.inside ? [[pal.brake, "braking"]] : []), [pal.ctrl, "the controller", "dash"], [pal.bad, "a mistake", "x"]];
+  if (s === S.REPLAY) return [[pal.lap[0], "the copy, coloured by the lap it took", "box"], [pal.ctrl, "the controller", "dash"], ...(P.inside ? [[pal.player, "all recorded laps", "thin"]] : [])];
+  if (s === S.TYPES) return [[pal.copy, "the copy"], [pal.brake, "braking"], [pal.ctrl, "the controller", "dash"], ...(D.freshMods.some(m => m.wide) ? [[pal.bad, "a mistake", "x"]] : [])];
+  if (s === S.FILTER) return [[pal.copy, "the copy's lap from the model"], [pal.player, "the player's laps", "thin"], ...(D.used.wrongWay ? [[pal.bad, "wrong way, and the crash", "dash"]] : [])];
+  if (s === S.CONTROL) return [[pal.copy, "the copy"], [pal.host, "the other player"], [pal.bad, "contact", "x"], [pal.good, "past", "dot"]];
+  return [[pal.copy, "the copy"], [pal.brake, "braking"], [pal.host, "the other player"]];
+}
+function paint(ctx, D, P, W, pal, narrow) {
+  const s = P.step, Tk = s === S.TYPES ? D.fresh : D.home;
+  const R = narrow ? { x: 4, y: 30, w: W - 8, h: 300 } : { x: 6, y: 30, w: 432, h: 414 };
+  const G = narrow ? { x: 12, y: 0, w: W - 24, narrow: true } : { x: 452, y: 8, w: 240, maxH: 436, narrow: false };
+  setFont(ctx, 13.5, true);
+  T(ctx, fit(ctx, TITLES[s], R.w - 8), R.x + 4, 16, { size: 13.5, bold: true, color: pal.ink });
+  // the key sits in a strip at the bottom of the track's rectangle, and the track is fitted above it
+  const legend = legendOf(s, P, pal, D);
+  setFont(ctx, 11, false);
+  const rowsNeeded = (() => { let cx = 0, rows = 1; for (const [, name] of legend) { const w = 22 + ctx.measureText(name).width + 12; if (cx > 0 && cx + w > R.w - 16) { rows++; cx = 0; } cx += w; } return rows; })();
+  const F = fitTrack(Tk, R, rowsNeeded * 16 + 8);
+  drawRoad(ctx, pal, Tk, F, { types: s === S.TYPES || P.inside, bounds: s >= S.RECORD && s <= S.FILTER || P.inside });
+  if (s === S.LAYERS) {
+    drawLap(ctx, Tk, F, Tk.ctrl, { color: pal.ctrl, width: 2.5, brake: pal.brake });
+    drawLap(ctx, Tk, F, D.ghost, { color: pal.copy, width: 2, dash: [5, 4] });
+    if (P.inside) {
+      ctx.strokeStyle = pal.copy; ctx.lineWidth = 1; ctx.globalAlpha = 0.8;
+      for (let i = 0; i < N; i += 3) { ctx.beginPath(); ctx.moveTo(F.X(Tk.ctrl.X[i]), F.Y(Tk.ctrl.Y[i])); ctx.lineTo(F.X(D.ghost.X[i]), F.Y(D.ghost.Y[i])); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      for (const seg of Tk.segs) if (seg.cls !== 0) segLabel(ctx, pal, Tk, F, seg, kmh(Tk.ctrl.apex[seg.id]) + " km/h");
+    }
+  } else if (s === S.RECORD) {
+    drawLap(ctx, Tk, F, Tk.ctrl, { color: pal.ctrl, width: 1.5, dash: [3, 4], alpha: 0.7 });
+    D.S.laps.forEach(lap => drawLap(ctx, Tk, F, lap.run, { color: pal.player, width: 1.6, alpha: 0.85, brake: P.inside ? pal.brake : null, brakeExtra: 0.6 }));
+    D.S.laps.forEach(lap => lap.samples.forEach((sm, k) => { if (sm.wide) { const i = widest(Tk, lap.run, Tk.segs[k]); cross(ctx, F.X(lap.run.X[i]), F.Y(lap.run.Y[i]), 4.5, pal.bad, 2.5); } }));
+    Tk.segs.forEach((seg, k) => segLabel(ctx, pal, Tk, F, seg, String(k + 1)));
+  } else if (s === S.REPLAY) {
+    drawLap(ctx, Tk, F, Tk.ctrl, { color: pal.ctrl, width: 1.5, dash: [3, 4], alpha: 0.7 });
+    if (P.inside) D.S.laps.forEach(lap => drawLap(ctx, Tk, F, lap.run, { color: pal.player, width: 1, alpha: 0.5 }));
+    Tk.segs.forEach((seg, k) => drawLap(ctx, Tk, F, D.ghost, { color: pal.lap[D.picks[k] % 8], width: 3, a: seg.a, n: seg.n }));
+    Tk.segs.forEach((seg, k) => { if (D.ghostMods[k].wide) { const i = widest(Tk, D.ghost, seg); cross(ctx, F.X(D.ghost.X[i]), F.Y(D.ghost.Y[i]), 4.5, pal.bad, 2.5); } });
+    Tk.segs.forEach((seg, k) => segLabel(ctx, pal, Tk, F, seg, (k + 1) + "←" + (D.picks[k] + 1), { fill: pal.lap[D.picks[k] % 8], color: "#15171c" }));
+  } else if (s === S.TYPES) {
+    drawLap(ctx, Tk, F, Tk.ctrl, { color: pal.ctrl, width: 1.5, dash: [3, 4], alpha: 0.7 });
+    drawLap(ctx, Tk, F, D.freshLap, { color: pal.copy, width: 2.5, brake: pal.brake });
+    Tk.segs.forEach((seg, k) => { if (D.freshMods[k].wide) { const i = widest(Tk, D.freshLap, seg); cross(ctx, F.X(D.freshLap.X[i]), F.Y(D.freshLap.Y[i]), 4.5, pal.bad, 2.5); } });
+    Tk.segs.forEach((seg, k) => { if (seg.cls !== 0) segLabel(ctx, pal, Tk, F, seg, P.inside ? TYPES[seg.type].letter + " " + signed(D.freshMods[k].line, 1) : TYPES[seg.type].letter, { far: true, fill: pal.type[seg.type], color: "#15171c" }); });
+  } else if (s === S.FILTER) {
+    const U = D.used;
+    D.S.laps.forEach(lap => drawLap(ctx, Tk, F, lap.run, { color: pal.player, width: 1.2, alpha: 0.55 }));
+    if (U.wrongWay) {
+      drawLap(ctx, Tk, F, U.wrongWay.run, { color: pal.bad, width: 2, dash: [6, 4], alpha: P.filter ? 0.75 : 1 });
+      for (let i = 20; i < N; i += 44) arrow(ctx, F.X(U.wrongWay.run.X[i]), F.Y(U.wrongWay.run.Y[i]), Tk.hd[i] + Math.PI, pal.bad, 6);
+    }
+    if (U.rewind) {
+      const seg = Tk.segs[U.rewind.seg], i = widest(Tk, U.rewind.run, seg);
+      drawLap(ctx, Tk, F, U.rewind.run, { color: pal.bad, width: 2.5, a: seg.a, n: Math.max(1, i - seg.a) });
+      cross(ctx, F.X(U.rewind.run.X[i]), F.Y(U.rewind.run.Y[i]), 6, pal.bad, 3);
+      segLabel(ctx, pal, Tk, F, seg, "rewind", { far: true });
+    }
+    drawLap(ctx, Tk, F, D.nowLap, { color: pal.copy, width: 2.8 });
+  } else if (s === S.CONTROL) {
+    const A = P.control ? D.race.on : D.race.off;
+    drawLap(ctx, Tk, F, Tk.ctrl, { color: pal.host, width: 1.5, alpha: 0.75 });
+    drawLap(ctx, Tk, F, D.ghost, { color: pal.copy, width: 1.5, alpha: 0.6 });
+    // the stretch where the two cars are near each other, as driven
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    const lastT = (A.passed === null ? A.time : A.passed + 3), until = A.trace.findIndex(q => q.t > lastT), stop = until < 0 ? A.path.length : until;
+    for (const [kx, ky, colour] of [["hx", "hy", pal.host], ["dx", "dy", pal.copy]]) {
+      ctx.strokeStyle = colour; ctx.lineWidth = 3.2; ctx.beginPath();
+      let pen = false;
+      for (let q = 0; q < stop; q++) { const pt = A.path[q]; if (!pt.near || pt.pd >= N) { pen = false; continue; } const x = F.X(pt[kx]), yy = F.Y(pt[ky]); if (pen) ctx.lineTo(x, yy); else ctx.moveTo(x, yy); pen = true; }
+      ctx.stroke();
+    }
+    const first = A.ev[0];
+    if (first) { const q = A.path[A.trace.findIndex(c => c.t >= first.t)] || A.path[A.path.length - 1]; car(ctx, F.X(q.hx), F.Y(q.hy), Tk.hd[Math.floor(q.ph) % N], pal.host, "#15171c"); car(ctx, F.X(q.dx), F.Y(q.dy), Tk.hd[Math.floor(q.pd) % N], pal.copy, "#15171c"); }
+    for (const e of A.ev) { if (e.kind === "contact") cross(ctx, F.X(e.x), F.Y(e.y), 6.5, pal.bad, 3); else { ctx.beginPath(); ctx.arc(F.X(e.x), F.Y(e.y), 5.5, 0, TAU); ctx.fillStyle = pal.good; ctx.fill(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.stroke(); } }
+    if (P.inside) Tk.segs.forEach((seg, k) => segLabel(ctx, pal, Tk, F, seg, TYPES[seg.type].letter));
+  } else {
+    drawLap(ctx, Tk, F, Tk.ctrl, { color: pal.host, width: 1.5, alpha: 0.75 });
+    drawLap(ctx, Tk, F, D.ghost, { color: pal.copy, width: 2.5, brake: pal.brake });
+    // where the two cars are when the other player ends lap 3
+    const end = D.gaps.car.end, ahead = clamp(Math.round(-end * D.ghost.v[0] / DS), -N / 2, N / 2), di = ((ahead % N) + N) % N;
+    car(ctx, F.X(Tk.ctrl.X[0]), F.Y(Tk.ctrl.Y[0]), Tk.hd[0], pal.host, "#15171c");
+    car(ctx, F.X(D.ghost.X[di]), F.Y(D.ghost.Y[di]), Tk.hd[di], pal.copy, "#15171c");
+    if (P.inside) for (const seg of Tk.segs) if (seg.cls !== 0) segLabel(ctx, pal, Tk, F, seg, kmh(D.ghost.apex[seg.id]) + " km/h");
+  }
+  const ky = R.y + R.h - 6 - rowsNeeded * 16;
+  rr(ctx, R.x + 4, ky - 3, R.w - 8, rowsNeeded * 16 + 5, 5); ctx.fillStyle = pal.road; ctx.globalAlpha = 0.94; ctx.fill(); ctx.globalAlpha = 1;
+  key(ctx, { ink: "#ffffff" }, legend, R.x + 10, ky + 8, R.w - 16);
+  // the panel
+  if (narrow) G.y = R.y + R.h + 10;
+  let y;
+  const lapsOf = (a, b) => "One lap: the controller " + lapClock(a) + ", the copy " + lapClock(b) + ".";
+  if (s === S.LAYERS) y = panelLayers(ctx, pal, D, P, G);
+  else if (s === S.RECORD) y = panelGrid(ctx, pal, D, P, G, null);
+  else if (s === S.REPLAY) y = panelGrid(ctx, pal, D, P, G, D.picks);
+  else if (s === S.TYPES) y = panelModel(ctx, pal, D, P, G, D.model, null, "The model: the player's average for each turn type", [lapsOf(D.fresh.ctrl.time, D.freshLap.time), "Bars start at the controller's value: orange is more (a wider line, more of the limit used), blue is less."]);
+  else if (s === S.FILTER) y = panelModel(ctx, pal, D, P, G, D.now, P.grief ? (P.filter ? D.dirty : D.clean) : null, P.grief ? (P.filter ? "The model, with the filter on" : "The model, with the filter off") : "The model: nothing to filter",
+    [P.grief ? "Triangle: the model with the filter " + (P.filter ? "off" : "on") + "." : "Switch on the griefing laps to see the filter work.", lapsOf(D.home.ctrl.time, D.nowLap.time) + " Aggression learnt: " + f1(D.learnt) + "."]);
+  else if (s === S.CONTROL) y = panelRace(ctx, pal, D, P, G);
+  else y = panelCar(ctx, pal, D, P, G);
+  return y + 6;
+}
+function draw(canvas, P, o) {
+  const t0 = performance.now(), D = compute(P), t1 = performance.now(), pal = palette(), narrow = !!o.narrow, W = narrow ? 372 : 700;
+  const go = ctx => { ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height); return paint(ctx, D, P, W, pal, narrow); };
+  canvas.width = W; canvas.height = narrow ? 900 : 450;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 300, 900)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, simMs: t1 - t0, ms: performance.now() - t1 };
+}
+// Gallery: the home track, the controller's line and one replayed lap.
+function drawMini(canvas, P) {
+  const pal = palette(), D = compute(P), Tk = D.home;
+  canvas.width = 230; canvas.height = 170;
+  const ctx = canvas.getContext("2d"), F = fitTrack(Tk, { x: 2, y: 2, w: 226, h: 166 });
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 230, 170);
+  rr(ctx, 2, 2, 226, 166, 6); ctx.fillStyle = pal.grass; ctx.fill();
+  centrePath(ctx, Tk, F, 0, N); ctx.closePath(); ctx.lineJoin = "round"; ctx.strokeStyle = pal.road; ctx.lineWidth = 2 * HW * F.s; ctx.stroke();
+  drawLap(ctx, Tk, F, Tk.ctrl, { color: pal.ctrl, width: 1 });
+  drawLap(ctx, Tk, F, D.ghost, { color: pal.copy, width: 1.5 });
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(colour, text, round, hollow) {
+  const li = el("li"), sw = el("span", null, "sw" + (round ? " round" : ""));
+  if (hollow) { sw.style.background = "none"; sw.style.border = "2px solid " + colour; } else sw.style.background = colour;
+  li.append(sw, el("span", text));
+  return li;
+}
+const sampleText = s => s.wide ? "ran wide (" + signed(s.line) + ", cornering " + pct(s.corner) + ")" : "line " + signed(s.line) + ", cornering " + pct(s.corner) + ", braking " + pct(s.brake);
+function renderSide(D) {
+  const box = $("side"), s = state.step, pal = palette(), P = state, Tk = s === S.TYPES ? D.fresh : D.home;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const L = (c, text, round, hollow) => lg.append(legendItem(c, text, round, hollow));
+  if (s === S.LAYERS) { L(pal.ctrl, "Controller's line"); L(pal.brake, "Braking"); L(pal.copy, "With the copy's changes"); }
+  else if (s === S.RECORD) { L(pal.player, "A lap of the player"); L(pal.ctrl, "Controller's line"); L(pal.bad, "A mistake"); L(pal.tight, "Tighter line"); L(pal.wide, "Wider line"); }
+  else if (s === S.REPLAY) { D.S.laps.forEach((_, l) => L(pal.lap[l % 8], "From lap " + (l + 1))); L(pal.bad, "A mistake"); }
+  else if (s === S.TYPES || s === S.FILTER) { for (let t = 1; t < TYPES.length; t++) L(pal.type[t], TYPES[t].name + " (" + TYPES[t].letter + ")"); L(pal.copy, "The copy"); if (s === S.FILTER) L(pal.bad, "Griefing"); else L(pal.brake, "Braking"); }
+  else if (s === S.CONTROL) { L(pal.copy, "The copy"); L(pal.host, "The other player"); L(pal.bad, "Contact"); L(pal.good, "Got past", true); }
+  else { L(pal.copy, "The copy"); L(pal.host, "The other player"); L(pal.brake, "Braking"); L(pal.player, "Rubber band"); }
+  if (P.inside && s !== S.TYPES && s !== S.FILTER) for (let t = 1; t < TYPES.length; t++) L(pal.type[t], TYPES[t].name + " (" + TYPES[t].letter + ")");
+  box.append(lg);
+  const p = text => box.append(el("p", text));
+  const count = t => Tk.segs.filter(g => g.type === t).length;
+  const typesLine = () => TYPES.map((ty, t) => [count(t), ty.name.toLowerCase()]).filter(c => c[0]).map(c => c[0] + " × " + c[1]).join(", ");
+  box.append(el("h3", "Numbers"));
+  if (s === S.LAYERS) {
+    p("The track: " + (LEN / 1000) + " km in " + plural(Tk.segs.length, "segment") + " (" + typesLine() + ").");
+    p("The controller: " + lapClock(Tk.ctrl.time) + ", " + kmh(Math.min(...Tk.ctrl.v)) + " to " + kmh(Math.max(...Tk.ctrl.v)) + " km/h. It uses " + pct(TOY.ctrl.corner) + " of the cornering limit and " + pct(TOY.ctrl.brake) + " of the braking limit.");
+    p("With the copy's changes: " + lapClock(D.ghost.time) + ".");
+  } else if (s === S.RECORD) {
+    const bad = D.S.laps.reduce((n, lap) => n + lap.samples.filter(x => x.wide).length, 0);
+    p(plural(P.laps, "lap") + " × " + Tk.segs.length + " segments = " + P.laps * Tk.segs.length + " recorded passes, " + bad + " of them " + (bad === 1 ? "a mistake" : "mistakes") + ".");
+    p("Lap times: " + D.S.laps.map(lap => lapClock(lap.run.time)).join(", ") + ". The controller alone: " + lapClock(Tk.ctrl.time) + ".");
+    p("The player brakes " + word(P.brake, "early", "like most", "late") + ", takes corners " + word(P.line, "tight", "on the usual line", "wide") + ", and has habits of their own for each turn type, from the seed.");
+  } else if (s === S.REPLAY) {
+    const used = new Set(D.picks).size, bad = D.ghostMods.filter(x => x.wide).length;
+    p("Race " + P.race + ": " + Tk.segs.length + " segments taken from " + used + " of the " + P.laps + " laps; " + (bad ? plural(bad, "mistake") + " came along." : "no mistake came along this time."));
+    p("This lap: " + lapClock(D.ghost.time) + ". The player's laps: " + D.S.laps.map(lap => lapClock(lap.run.time)).join(", ") + ".");
+    p("There are " + P.laps + " to the power " + Tk.segs.length + " different laps the copy could drive.");
+  } else if (s === S.TYPES) {
+    p("New track " + P.track + ": " + plural(Tk.segs.length, "segment") + " (" + typesLine() + ").");
+    const borrowed = [...new Set(Tk.segs.filter(g => g.cls !== 0 && D.model[g.type].borrowed).map(g => TYPES[g.type].name.toLowerCase()))];
+    p(borrowed.length ? "The player never drove a " + borrowed.join(" or a ") + " at home, so the copy borrows from the nearest types." : "The player met every one of these turn types at home.");
+    p("One lap: the controller " + lapClock(Tk.ctrl.time) + ", the copy " + lapClock(D.freshLap.time) + ", with " + plural(D.freshMods.filter(x => x.wide).length, "mistake") + ".");
+  } else if (s === S.FILTER) {
+    const U = D.used;
+    if (!P.grief) p("An ordinary session of " + plural(P.laps, "lap") + ": nothing to filter.");
+    else {
+      p("The session: " + plural(P.laps, "lap") + (U.rewind ? ", a crash and a rewind in segment " + (U.rewind.seg + 1) + " of lap " + (U.rewind.lap + 1) : "") + ", and a last lap driven the wrong way, ramming.");
+      p(P.filter ? "Filter on: " + passes(Tk.segs.length + (U.rewind ? 2 : 0)) + " are not recorded: the wrong-way lap, the crash, and the second try at that corner too, because nothing is learnt from a rewound corner." : "Filter off: all of it is recorded, and the wrong-way lap is the newest, so it counts most.");
+    }
+    p("One lap from the model: " + lapClock(D.nowLap.time) + " (the controller " + lapClock(Tk.ctrl.time) + "). Aggression learnt: " + f1(D.learnt) + ".");
+  } else if (s === S.CONTROL) {
+    const A = P.control ? D.race.on : D.race.off, B = P.control ? D.race.off : D.race.on;
+    const tell = R => (R.contacts ? plural(R.contacts, "contact") : "no contact") + (R.passed !== null ? ", past after " + f1(R.passed) + " s" : ", never past") + ", held back for " + f1(R.held) + " s";
+    p("The other player starts 48 m ahead and laps at " + P.rival + "% of the copy's pace.");
+    p((P.control ? "With the layer: " : "Without the layer: ") + tell(A) + ".");
+    p((P.control ? "Without it: " : "With it: ") + tell(B) + ".");
+    p("Aggression learnt " + f1(P.aggr / 10) + ", allowed " + f1(A.allowed) + ". " + (A.avoid ? "Contact with this player is not allowed." : P.control ? "This player is a friend of the owner: contact is not prevented." : "Nothing prevents contact."));
+  } else {
+    const g = D.gaps, tell = v => Math.abs(v) < 0.05 ? "level" : f1(Math.abs(v)) + " s " + (v < 0 ? "ahead" : "behind");
+    p("The other player laps at " + P.rival + "% of the copy's pace. After three laps the copy is: " + tell(g.none.end) + " with the cars left alone; " + tell(g.car.end) + " with its car changed by up to ±" + P.limit + "%" + (P.band ? "; " + tell(g.band.end) + " on a rubber band" : "") + ".");
+    const c = g.car.car, L0 = carLimits(c);
+    p("The copy's car at the end: mass × " + f2(c.mass) + ", torque × " + f2(c.torque) + ", grip × " + f2(c.grip) + ": cornering limit " + f1(L0.aLat) + " m/s², top speed " + kmh(L0.vTop) + " km/h.");
+  }
+  if (!P.inside) return;
+  box.append(el("h3", "Inside"));
+  const ul = el("ul");
+  if (s === S.LAYERS) {
+    p("Thin blue ticks: the change the copy asks for at every third waypoint. Labels: the controller's slowest speed in each corner. The track is " + N + " waypoints, " + DS + " m apart; a segment's change fades to nothing at both of its ends, so the lines join.");
+    p("Stream “track/home/" + Tk.seedTries + "”: the points the curve goes through (" + Tk.seedTries + (Tk.seedTries === 1 ? " earlier try" : " earlier tries") + " crossed itself or bent too sharply).");
+  } else if (s === S.RECORD || s === S.REPLAY) {
+    const k = Tk.segs.findIndex(g => g.cls !== 0), seg = Tk.segs[Math.max(0, k)];
+    p(s === S.RECORD ? "Each pass is three numbers and a flag. Segment " + (seg.id + 1) + " (" + TYPES[seg.type].name.toLowerCase() + "), lap by lap:" : "Stream “race/" + P.race + "/picks”: one number for each segment picks the lap. Segment " + (seg.id + 1) + " has these to choose from:");
+    D.S.laps.forEach((lap, l) => { const b = lap.run.brakeAt[seg.id]; ul.append(el("li", "Lap " + (l + 1) + (s === S.REPLAY && D.picks[seg.id] === l ? " (picked)" : "") + ": " + sampleText(lap.samples[seg.id]) + (b ? "; brakes " + Math.round(Math.abs(b.before)) + " m " + (b.before >= 0 ? "before" : "into") + " it" : ""))); });
+    box.append(ul);
+    if (s === S.RECORD) {
+      const run = D.S.laps[0].run, pts = [];
+      for (let j = seg.a; j < seg.a + seg.n; j += Math.max(1, Math.floor(seg.n / 5))) pts.push("waypoint " + (j + 1) + ": " + f1(Math.abs(run.off[j])) + " m " + (run.off[j] >= 0 ? "right" : "left") + " of the centre, " + kmh(run.v[j]) + " km/h" + (run.braking[j] ? ", braking" : ""));
+      p("The same pass as the patent would store it, lap 1: " + pts.join("; ") + ".");
+    }
+  } else if (s === S.TYPES || s === S.FILTER) {
+    const M = s === S.TYPES ? D.model : D.now;
+    p("Weights: the newest lap counts 1, the one before " + TOY.fade + ", then " + f2(TOY.fade ** 2) + ", and so on. A mistake isn't averaged in; its share becomes the chance that the copy makes one.");
+    for (let t = 0; t < TYPES.length; t++) { const m = M[t]; ul.append(el("li", TYPES[t].name + ": " + (m.known ? passes(m.n) + ", line " + signed(m.line) + (t ? ", cornering " + pct(m.corner) + ", braking " + pct(m.brake) + ", mistakes " + pct(m.rate) : "") : m.borrowed ? "borrowed: line " + signed(m.line) + ", cornering " + pct(m.corner) + ", braking " + pct(m.brake) : "no data, the controller's values"))); }
+    box.append(ul);
+    if (s === S.TYPES) p("Stream “race/" + P.race + "/new-" + P.track + "”: one number for each segment decides whether the copy makes its type's mistake there.");
+  } else if (s === S.CONTROL) {
+    const A = P.control ? D.race.on : D.race.off;
+    p("Rules of this toy: within 95 m the copy picks a side to pass on, but only on a straight or a kink, or anywhere when its aggression is above " + TOY.cap + ". If it would run into the other car, it holds back, or, when contact isn't prevented and its aggression is at least " + TOY.cap + ", it hits.");
+    p("The layer: aggression = the smaller of learnt and " + TOY.cap + "; contact prevented unless the other player is a friend.");
+    A.ev.forEach(e => ul.append(el("li", f1(e.t) + " s: " + (e.kind === "contact" ? "contact" : "past") + " in segment " + (Tk.segOf[Math.floor(e.p) % N] + 1))));
+    box.append(ul);
+  } else {
+    p("Every 8 m the wanted change is the gap divided by " + TOY.fullGap + " s, times the limit, and the car moves towards it slowly. A change of h makes grip × (1 + h), torque × (1 + h), mass × (1 − h).");
+    p("The rubber band scales the driver's speed by up to ±25% with the same gap. Labels on the track: the copy's slowest speed in each corner with the unchanged car.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce runs)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGE) state[k] = Math.round(numq(k, RANGE[k][0], RANGE[k][1]));
+  for (const k of FLAGS) state[k] = q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in RANGE) q.set(k, state[k]);
+  for (const k of FLAGS) q.set(k, state[k] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "A controller already follows the racing line; the copy only nudges it.",
+  "Every pass through every segment is stored, mistakes included.",
+  "The lap is new, yet every piece of it is the player's own.",
+  "The player's average for each turn type drives a track they never saw.",
+  "A wrong-way lap and a rewound crash don't reach the model.",
+  "Designers cap the copy's aggression and stop it hitting strangers.",
+  "The car changes a little with the gap; the driver doesn't.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["inside", "seed"], ["brake", "line"], ["race", "inside"], ["newTrack", "inside"], ["filter", "grief"], ["control", "aggr"], ["limit", "band"]];
+const CREDIT = ["Microsoft", "US patent 7,090,576"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), keyRow = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  keyRow.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, keyRow, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = keyRow; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 8; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    const D = drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed + " · " + D.home.segs.length + " segments · " + lapClock(D.ghost.time);
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms, simMs } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title, text] = STEPS[s], P = state, Tk = s === S.TYPES ? D.fresh : D.home;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  let what = "A top-down race track of " + plural(Tk.segs.length, "segment") + ", ";
+  if (s === S.LAYERS) what += "with the controller's racing line, its braking zones and the line with the copy's changes, beside a stack of five layers from the physics up to the Drivatar";
+  else if (s === S.RECORD) what += "with " + plural(P.laps, "lap") + " of the simulated player and " + plural(D.S.laps.reduce((n, lap) => n + lap.samples.filter(x => x.wide).length, 0), "mistake") + " marked, beside a grid of every segment and lap coloured by how wide the line was";
+  else if (s === S.REPLAY) what += "with the copy's lap coloured by the recorded lap each segment was taken from (" + D.picks.map(v => v + 1).join(", ") + "), beside the grid of recordings with the picked ones outlined";
+  else if (s === S.TYPES) what += "which the player never drove, with coloured kerbs for the turn types and the copy's lap of " + lapClock(D.freshLap.time) + ", beside the model's averages for each turn type";
+  else if (s === S.FILTER) what += "with the player's laps" + (P.grief ? ", a lap driven the wrong way and a rewound crash" : "") + ", and the lap the copy drives from the model with the filter " + (P.filter ? "on" : "off") + " (" + lapClock(D.nowLap.time) + "), beside the model's averages";
+  else if (s === S.CONTROL) { const A = P.control ? D.race.on : D.race.off; what += "with the copy catching another player, " + (A.contacts ? plural(A.contacts, "contact") : "no contact") + (A.passed !== null ? " and a pass after " + Math.round(A.passed) + " seconds" : " and no pass") + (P.control ? " with" : " without") + " the control layer, beside a chart of the gap and the aggression learnt and allowed"; }
+  else what += "with the copy and another player after three laps, beside a chart of the gap between them with the cars left alone (" + f1(-D.gaps.none.end) + " s), with the copy's car changed within ±" + P.limit + "% (" + f1(-D.gaps.car.end) + " s)" + (P.band ? " and with a rubber band on the driver (" + f1(-D.gaps.band.end) + " s)" : "");
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => { for (let k = state.lo; k <= state.hi; k++) if (list.includes(k)) return true; return false; };
+  const USED = { brake: [], line: [], slip: [], laps: [], race: [S.LAYERS, S.REPLAY, S.TYPES, S.FILTER, S.CONTROL, S.CAR], track: [S.TYPES], aggr: [S.FILTER, S.CONTROL], rival: [S.CONTROL, S.CAR], limit: [S.CAR], grief: [S.FILTER], filter: [S.FILTER], control: [S.CONTROL], friend: [S.CONTROL], band: [S.CAR] };
+  for (const k in USED) { if (USED[k].length) { $(k + "Label").hidden = state.embed && !any(...USED[k]); const off = !USED[k].includes(s); (k === "track" ? $("newTrack") : $(k)).disabled = off; } }
+  $("filter").disabled = s !== S.FILTER || !state.grief; $("friend").disabled = s !== S.CONTROL || !state.control;
+  $("seed").value = state.seed;
+  for (const k in RANGE) if (k !== "track") $(k).value = state[k];
+  for (const k of FLAGS) $(k).checked = state[k];
+  $("brakeOut").textContent = word(P.brake, "early", "average", "late");
+  $("lineOut").textContent = word(P.line, "tight", "neutral", "wide");
+  $("slipOut").textContent = P.slip === 0 ? "never" : P.slip + " of 10";
+  $("lapsOut").textContent = P.laps;
+  $("raceOut").textContent = P.race;
+  $("trackOut").textContent = "track " + P.track;
+  $("aggrOut").textContent = f1(P.aggr / 10);
+  $("rivalOut").textContent = P.rival + "%";
+  $("limitOut").textContent = "±" + P.limit + "%";
+  $("budget").textContent = "Seed " + state.seed + " · " + plural(P.laps, "lap") + " · brakes " + word(P.brake, "early", "like most", "late") + " · " + word(P.line, "tight", "neutral", "wide") + " lines";
+  $("summary").textContent = "computed in " + (simMs < 10 ? simMs.toFixed(1) : Math.round(simMs)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["apex", "berm", "camber", "delta", "esses", "flag", "grid", "hairpin", "inlap", "kerb", "lift", "marshal", "paddock", "quali", "ribbon", "slipstream", "tarmac", "undercut", "visor", "wheel"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGE) if (id !== "track") $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  $("newTrack").addEventListener("click", () => { state.track = state.track >= RANGE.track[1] ? 1 : state.track + 1; update(); });
+  for (const id of FLAGS) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this run"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

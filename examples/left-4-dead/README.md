@@ -78,6 +78,14 @@ Valve called the sequel's Director "AI Director 2.0" and said it can "procedural
 
 The Survivors' lines are written and recorded by hand, but which line plays, when and who replies is chosen during play from the state of the game. Valve used the same system in The Orange Box, Portal and Dota, and Elan Ruskin described it at GDC in 2012, with examples from Left 4 Dead 2. The series "had more dialog than any of our games to date – over ten thousand lines", and because each campaign is played many times, the same lines at the same points would soon become dull ([Ruskin, GDC 2012](https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf)).
 
+The demo below works the same way with a cast, places and lines of its own, not Valve's: the query, the most specific rule, facts written back, a reply chosen when a line ends, and everyone in earshot.
+
+<div class="demo" data-demo="dialogue-rules" data-step="6" data-steps="1-7" markdown>
+
+[Interactive demo: a rule database for barks and replies, steps 1 to 7](../../demos/dialogue-rules.html#step=6&steps=1-7)
+
+</div>
+
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
 | 1 | A request for a line names a concept, the speaker and the facts the game tracks. Each character asks itself every few seconds whether it has idle talk to play: one of Nick's lines at the start of a swamp map requires that three Survivors are present, that the line hasn't been said, the map and the start area | Query of facts | Developer | [Ruskin, GDC 2012](https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf) |

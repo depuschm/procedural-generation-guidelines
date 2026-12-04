@@ -29,6 +29,14 @@ A note on evidence: the original system is described in Microsoft's patent, file
 
 Steps 1 to 4 are the original system, as the patent describes it and as Forza Motorsport 1 to 4 used it according to Thompson. Steps 5 to 9 are the cloud Drivatar from Forza Motorsport 5 (2013).
 
+The demo below follows the patent and Thompson's description with invented tracks, a toy car and a simulated player: laps recorded by segment, a recorded attempt replayed at random, turn types for a track the player never drove, griefing kept out, a control layer, and changes to the car instead of the driver.
+
+<div class="demo" data-demo="drivatar" data-step="4" data-steps="1-7" markdown>
+
+[Interactive demo: a driver that learns a player's racing lines, steps 1 to 7](../../demos/drivatar.html#step=4&steps=1-7)
+
+</div>
+
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
 | 1 | Under every driver sit layers that the Drivatar doesn't replace: a physics simulation that runs at 360 frames per second, layers that adapt it to each game's feel, and an AI controller layer that knows the speed and steering a car needs to follow the racing line. The Drivatar tweaks that controller layer to drive like a person | Layered control | Analysis | [Thompson, 2021](https://www.gamedeveloper.com/design/how-forza-s-drivatar-actually-works) |

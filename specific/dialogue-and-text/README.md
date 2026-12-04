@@ -21,9 +21,31 @@ Scope: the words a game produces while it runs, or drafts for its writers: barks
 
 **Choosing a line by rules.** In Valve's games, each time a character might speak, the game sends a query: the concept, such as idle talk, the speaker, and every fact it tracks, as pairs of names and values. Writers write rules, each with criteria and a response, and "the database searches for the rule with criteria best matching the data in the query". The score that worked best "was the simplest one imaginable – the number of criteria in a rule", so the most specific rule wins; ties are broken at random, and a response can hold several recorded variants of a line. A rule can also write facts back, such as that a line has been said. In a conversation the reply is chosen only when the first line ends, so that if a zombie arrives meanwhile, "the conversation self-terminates because the criteria for its existence are no longer true". Coach, one of the survivors, has special lines for each of the others, which play only when a random number is under 30, and for a survivor he has no line for "it would automatically fall back to the general ones". Rules are put into buckets by speaker and concept, and with about fifty rules per bucket a lookup takes under a microsecond ([Ruskin](https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf)).
 
+The demo below builds a small rule database of its own, with four characters and 78 rules: a query, the rules that fit it, the most specific one winning, facts written back, replies chosen when a line ends, and the buckets that speed up the search.
+
+<div class="demo" data-demo="dialogue-rules" data-step="3" data-steps="1-7" markdown>
+
+[Interactive demo: a rule database for barks and replies, steps 1 to 7](../../demos/dialogue-rules.html#step=3&steps=1-7)
+
+</div>
+
 **Choosing among valid lines.** Writing tools do the same at a smaller scale. Yarn Spinner gives each condition of a line a complexity score, and a saliency strategy picks one of the lines whose conditions pass; by default the least recently seen comes first, then the highest score, then a random choice ([Yarn Spinner, Saliency](https://docs.yarnspinner.dev/3.1/write-yarn-scripts/advanced-scripting/saliency)). ink has sequences, cycles, once-only lists and shuffles, and a shuffle is a "shuffled cycle" that plays through its content and then reshuffles ([Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md)). In Heaven's Vault every line says what it requires and what makes it redundant, and "a single redundancy is enough to fail"; lines whose triggers were set recently are raised ([Ingold, 2018](https://www.gamedeveloper.com/business/ideas-and-dynamic-conversation-in-heaven-s-vault)).
 
 **Assembling text from grammars.** A text grammar expands symbols into phrases ([grammars](../../general/grammars.md)). Expressionist adds tags to the symbols, so that a game can ask for text with given tags, "targeted generation", and read the tags of what it got ([Ryan, section 12.2](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)). Hammurabi gives each advisor a grammar of their own. A request names tags a fragment must have and tags it would be nice to have; output tags report what a line decided, such as to steal from the budget; and memory tags carry a fact to later turns. Its writers vary "at the higher level of phrases rather than words", because varying words alone still felt repetitive ([Lessard et al.](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf)). Bruno Dias's Improv, written for Voyageur, refers to a model of the thing it describes: filters score each group of phrases, the mismatch filter drops groups whose tags contradict the model, and the tags of each phrase used are added to the model, so that later sentences agree with earlier ones ([Dias](https://www.procjam.com/tutorials/en/improv/)).
+
+Two demos follow these grammars with text of their own. The first gives three advisors a report each year from tags that a fragment must have or would like to have, a grammar that decides instead of speaking, and a memory that later years pick up. The second describes planets from a model, drops phrases that would contradict it, and adds what each sentence says to the model.
+
+<div class="demo" data-demo="advisor-grammar" data-step="4" data-steps="1-7" markdown>
+
+[Interactive demo: an advisor's report from a tagged grammar, steps 1 to 7](../../demos/advisor-grammar.html#step=4&steps=1-7)
+
+</div>
+
+<div class="demo" data-demo="improv-planets" data-step="4" data-steps="1-7" markdown>
+
+[Interactive demo: planet descriptions from a grammar backed by a model, steps 1 to 7](../../demos/improv-planets.html#step=4&steps=1-7)
+
+</div>
 
 **Templates and natural language generation.** Research on natural language generation divides the work into choosing what to say, ordering it, grouping it into sentences, choosing words, referring to things and producing the sentences. Templates "allow for full control over the quality of the output", but "do not scale well to applications which require considerable linguistic variation" ([Gatt and Krahmer](https://arxiv.org/abs/1703.09902)). Games have mostly kept to templates and grammars that writers write: Hammurabi's team found the research methods too complex for characters who need a recognisable voice ([Lessard et al.](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf)).
 
