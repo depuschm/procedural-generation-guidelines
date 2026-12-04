@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A site from a queue of makers: how KeeperRL builds the ground level of a site, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: the queue is drawn on the canvas, so on a phone the picture is drawn narrow, with the queue under the map, instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey label output { min-width: 3.2em; }
+  .cmore .cwide { grid-column: 1 / -1; }
+  .cmore .cwide h4 { margin-top: 0; }
+  .cmore .cwide .controls { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 22px; align-items: end; }
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A site from a queue of makers: how KeeperRL builds the ground level of a site, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    KeeperRL (Michał Brzozowski, version 1.0 in 2024) is a dungeon-building game whose code is open source. The map of a site isn't made by one big generator.
+    It is made by a queue of small “level makers”: each gets a rectangle, changes the squares in it and leaves the result to the next one.
+    This page runs the queue of a ground level on a map of 114 × 114 squares, the size of the game's home site: water everywhere, mountains from a height map, a river that runs downhill,
+    forests, one placer that finds room for the keeper's start, two villages, a cave, lakes and stone all at once, a road, and a connector that makes the open land one piece.
+    The steps and numbers are read from the game's code at version 1.0 hotfix 19, mainly
+    <a href="https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/level_maker.cpp">level_maker.cpp</a>;
+    the code, the random numbers and the picture are this page's own, in plain colours, and the list of pieces on the site is this page's choice.
+    Click through the steps, change the seed, and switch on the inside view.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="470" role="img" aria-label="A generated site of 114 by 114 squares"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this site</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="biomeLabel"><span class="lx">Biome: the shares of lowland, hills and mountain, the forest layers and the lakes</span><span class="ls">Biome</span> <output id="biomeOut"></output>
+      <input type="range" id="biome" min="0" max="2" step="1">
+    </label>
+    <label id="pieceLabel"><span class="lx">The piece whose allowed corners step 7 shows</span><span class="ls">Piece</span> <output id="pieceOut"></output>
+      <input type="range" id="piece" min="1" max="12" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the margins, the grid of the noise, raised squares, height bands, the river's marks, forest layers, the squares that pass a test, blobs and streets, what a search looked at, the flood)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Small makers, one rectangle each.</strong> Every maker here has the same shape: it gets the level and a rectangle, and it changes squares.
+    That is enough to put makers inside one another. The queue runs makers in order on the same rectangle; a margin hands a smaller rectangle to the maker inside it;
+    the placer chooses a rectangle for each of its pieces and runs the piece's own maker there, turned by a quarter turn; and a village is itself a queue.
+    Makers talk to each other only through the squares: a tag such as “lowland”, “river” or “road point” that one maker leaves is what a later one looks for.
+    When something can't be done, a maker doesn't repair it: it fails the level, and the whole site is built again.
+    The repository's page on <a href="../examples/keeperrl/">KeeperRL</a> has the whole generator, from the world map to the levels dug during play,
+    and the pages on <a href="../general/taxonomy/#pipelines-of-passes">pipelines of passes</a>, <a href="../general/noise/#techniques">noise</a>
+    and <a href="../specific/dungeons/#techniques">dungeons</a> have the rules.
+  </div>
+
+  <h2 data-full-only>The same biome, twelve seeds</h2>
+  <p class="lede" data-full-only>Twelve finished sites in the biome chosen above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/level_maker.cpp" target="_blank" rel="noopener">KeeperRL's level makers (1.0 hotfix 19)</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="keeperrl-makers.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from the code and data of KeeperRL at the tag <code>1_0_hotfix_19</code>:
+      <a href="https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/level_maker.cpp">level_maker.cpp</a> (the queue of the ground level, and the makers for mountains, the river, forests, the placer, blobs, houses, roads and the connector);
+      <a href="https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/perlin_noise.cpp">perlin_noise.cpp</a> (the height map);
+      <a href="https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/shortest_path.cpp">shortest_path.cpp</a> (the A* search and the flood);
+      <a href="https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/util.cpp">util.cpp</a> (ranges, the distance between two rectangles, the layers of the river);
+      <a href="https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/model_builder.cpp">model_builder.cpp</a> (the size of the home site, and building a site up to 20 times);
+      and the data files <a href="https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/biomes.txt">biomes.txt</a> (shares, forest layers and lakes of the three biomes),
+      <a href="https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/resources.txt">resources.txt</a> (two patches of stone on the ground level) and
+      <a href="https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/furniture.txt">furniture.txt</a> (what blocks walking).
+      The repository's page <a href="../examples/keeperrl/">KeeperRL</a> describes the whole generator, with the evidence for each step.
+      KeeperRL's code is open source under the GPL. This page is a new implementation written from reading it: it copies no code and no text, and uses no graphics, creature names or other assets of the game.
+    </p>
+    <p>
+      Where the sources differ, and what is simplified:
+      <strong>the name of the noise.</strong> The game's file is called <code>perlin_noise.cpp</code> and its documentation speaks of Perlin noise, but the method in the file is midpoint displacement, which this page follows.
+      <strong>The site.</strong> The list of pieces is this page's own: the keeper's start, a village, a small village, a cave, the biome's lakes and two patches of stone.
+      An evil keeper's home site in a grassland holds the keeper's start, a village made by a script, a bandits' cave, sometimes a lake with a kraken, fields, lakes and stone.
+      A scripted village has no road point, so this page uses the game's two built-in village makers instead, which gives the road maker two points to join. The sizes, tests and distances of each piece are the game's.
+      <strong>Villages.</strong> The blob of open ground is drawn for every village; in the game only building styles with an outside floor have one, and the wooden style has none.
+      Shops, stockpiles, furniture, the elder's loot, stairs, the people and the settlement's territory are left out, as are the features that the game puts on the street to keep roads off it.
+      <strong>Makers left out:</strong> scattered stones on 0.3% of the walkable squares, the ruin walls that are knocked down, loose items and wildlife. Their rows in the queue have a hollow dot.
+      The two makers that tag lowland and hills for the connector change no picture and have one row.
+      <strong>Steps and makers.</strong> The mountain maker is shown in three steps, the placer in three and the connector in two; arrival points run before the connector and are shown in the last step.
+      <strong>Shares.</strong> The cuts are taken from the sorted heights, and a square as high as a cut goes to the upper side, as in the code. Because filled pits are flat, the shares that come out can differ from the ones asked for; the picture gives both.
+      <strong>The river.</strong> The chance of a lake is one in the number of squares the river looked at in that move, which is the flat and its whole rim. Inside the mountain the river is deep water without sand, as in the code.
+      <strong>Plants.</strong> A flower doesn't replace a tree here, and a road removes the plant on its square; the code doesn't say either way without the game's rules for layers of furniture.
+      <strong>Quarter turns.</strong> A piece's maker works in its own turned frame. The four turns here may be mirrored against the game's, which changes no rule.
+      <strong>Random numbers.</strong> The game draws everything from one generator. This page uses a small generator of its own with a separate stream for each maker, and ties in a search are broken in this page's order, so no site here is a site of the game.
+      <strong>Building again.</strong> When a maker fails, the page builds the whole site again with new random numbers, up to 20 times, as the game does; a small village fails by itself about one time in five, because with one of its five street positions three houses can't fit.
+      <strong>Biomes.</strong> Only grassland, forest and mountains, with the caps of the home site (at most 60% lowland, at least 10% hills). Snow, desert, swamp and the others are left out, and so are the keeper's own base layouts, the levels above and below, and everything the world map decides.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact site.
+      See also the sibling demos, <a href="0ad-maps.html">A map from placers, painters and constraints</a>, where a script places its pieces with distance rules,
+      <a href="openttd-tgp.html">A map from value noise and a histogram</a>, which also cuts its heights by shares,
+      and <a href="brogue-levels.html">Brogue's rooms, loops and lakes</a>, which keeps a level in one piece in a different way.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32: a separate stream for each maker of the queue
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = {
+    dbl: () => next() / 4294967296,                                   // 0 up to, not including, 1
+    int: n => (n <= 1 ? 0 : Math.floor(next() / 4294967296 * n)),     // 0 to n - 1
+    range: (lo, hi) => lo + R.int(hi - lo),                           // lo to hi - 1, as the game's ranges
+    pick: arr => arr[R.int(arr.length)],
+    shuffle: arr => { for (let i = arr.length - 1; i > 0; i--) { const j = R.int(i + 1), t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; },
+  };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The site: 114 x 114 squares, the size of the game's home site. The makers and their numbers follow
+// level_maker.cpp and perlin_noise.cpp of KeeperRL 1.0 hotfix 19; the code and the random numbers
+// are this page's own.
+// ---------------------------------------------------------------------------
+const N = 114, NN = N * N;
+const X = i => i % N, Y = i => (i / N) | 0, I = (x, y) => x + y * N;
+const A = { LOW: 1, HILL: 2, MOUNT: 4, RIVER: 8, FOREST: 16, LAKE: 32, CONNECT: 64, NODIG: 128, ROOM: 256, ROADPT: 512 };
+const G = { WATER: 0, GRASS: 1, HILL: 2, ROCKFLOOR: 3, SAND: 4, SHALLOW2: 5, SHALLOW1: 6, FLOOR: 7, MUD: 8, ELDER: 9 };
+const M = { NONE: 0, ROCK: 1, DEEP: 2, TREE: 3, BUSH: 4, FLOWER: 5, WALL: 6, DOOR: 7, ORE: 8, ROAD: 9, BRIDGE: 10 };
+const D4 = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+const D8 = [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, -1], [-1, 1]];
+const BORDER = 2, PIECE_MARGIN = 12;          // the unusable border, and the margin the placer works inside
+// Three biomes from biomes.txt. On the home site the lowland share is capped at 60% and hills get at least 10%.
+const BIOMES = [
+  { name: "grassland", low: 1.0, hill: 0.0, lakes: { count: [0, 3], size: [15, 20], where: A.LOW },
+    forests: [{ ratio: 0.3, density: 0.25, on: G.GRASS, list: "low" }, { ratio: 0.8, density: 0.25, on: G.HILL, list: "high" },
+      { ratio: 1.0, density: 0.002, on: G.GRASS, list: "flowers" }, { ratio: 0.1, density: 0.02, on: G.GRASS, list: "flowers" }] },
+  { name: "forest", low: 1.0, hill: 0.0, lakes: { count: [0, 3], size: [15, 20], where: A.LOW },
+    forests: [{ ratio: 0.8, density: 0.5, on: G.GRASS, list: "low" }, { ratio: 0.8, density: 0.5, on: G.HILL, list: "high" },
+      { ratio: 1.0, density: 0.002, on: G.GRASS, list: "flowers" }] },
+  { name: "mountains", low: 0.25, hill: 0.1, lakes: { count: [3, 6], size: [10, 30], where: A.MOUNT },
+    forests: [{ ratio: 0.3, density: 0.5, on: G.GRASS, list: "low" }, { ratio: 0.8, density: 0.5, on: G.HILL, list: "high" },
+      { ratio: 1.0, density: 0.002, on: G.GRASS, list: "flowers" }] },
+];
+const MAX_BUILDS = 20;                         // the game builds a site up to 20 times when it fails
+
+class GenFail extends Error {}
+const failGen = why => { throw new GenFail(why); };
+
+// A binary heap of (key, value) pairs, smallest key first.
+function makeHeap() {
+  const ks = [], vs = [];
+  return {
+    size: () => ks.length,
+    push(k, v) {
+      let i = ks.length; ks.push(k); vs.push(v);
+      while (i > 0) { const p = (i - 1) >> 1; if (ks[p] <= k) break; ks[i] = ks[p]; vs[i] = vs[p]; i = p; }
+      ks[i] = k; vs[i] = v;
+    },
+    pop() {
+      const v0 = vs[0], k = ks.pop(), v = vs.pop(), n = ks.length;
+      if (n) {
+        let i = 0;
+        for (;;) {
+          let c = 2 * i + 1; if (c >= n) break;
+          if (c + 1 < n && ks[c + 1] < ks[c]) c++;
+          if (ks[c] >= k) break;
+          ks[i] = ks[c]; vs[i] = vs[c]; i = c;
+        }
+        ks[i] = k; vs[i] = v;
+      }
+      return v0;
+    },
+  };
+}
+
+// --- The height map: midpoint displacement (diamond-square) on a grid of 65 x 65, read without smoothing. ---
+function genNoise(R, init, varianceMult) {
+  let width = 1;
+  while (width < N - 1) width *= 2;
+  width = width / 2 + 1;                                       // 65 for a level of 114: about half as wide
+  const w = new Float64Array(width * width), at = (x, y) => x + y * width, last = width - 1;
+  w[at(0, 0)] = init[0]; w[at(last, 0)] = init[1]; w[at(last, last)] = init[2]; w[at(0, last)] = init[3];
+  w[at(last >> 1, last >> 1)] = init[4];
+  let variance = 0.5;
+  const avg = pts => { let s = 0, n = 0; for (const [x, y] of pts) if (x >= 0 && y >= 0 && x < width && y < width) { s += w[at(x, y)]; n++; } return s / n; };
+  for (let a = last; a >= 2; a >>= 1) {
+    const n = last / a, half = a >> 1;
+    if (a < last)
+      for (let px = 0; px < n; px++) for (let py = 0; py < n; py++) {             // the middle of every cell
+        const x = px * a, y = py * a;
+        w[at(x + half, y + half)] = (w[at(x, y)] + w[at(x + a, y)] + w[at(x, y + a)] + w[at(x + a, y + a)]) / 4 + variance * (R.dbl() * 2 - 1);
+      }
+    for (let px = 0; px < n; px++) for (let py = 0; py <= n; py++) {              // the middle of every top and bottom side
+      const x = px * a, y = py * a;
+      w[at(x + half, y)] = avg([[x + half, y - half], [x, y], [x + a, y], [x + half, y + half]]) + variance * (R.dbl() * 2 - 1);
+    }
+    for (let px = 0; px <= n; px++) for (let py = 0; py < n; py++) {              // the middle of every left and right side
+      const x = px * a, y = py * a;
+      w[at(x, y + half)] = avg([[x - half, y + half], [x, y], [x, y + a], [x + half, y + half]]) + variance * (R.dbl() * 2 - 1);
+    }
+    variance *= varianceMult;
+  }
+  const out = new Float64Array(NN);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) out[I(x, y)] = w[at((x * width / N) | 0, (y * width / N) | 0)];
+  return { field: out, grid: w, width };
+}
+
+// Every pit is raised: a flood from the lowest square, lowest first, lifts each square to the level it was reached from.
+function raisePits(t) {
+  let minPos = 0;
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) if (t[I(x, y)] < t[minPos]) minPos = I(x, y);
+  const seen = new Uint8Array(NN), heap = makeHeap(), raised = new Uint8Array(NN);
+  heap.push(t[minPos], minPos); seen[minPos] = 1;
+  while (heap.size()) {
+    const p = heap.pop(), px = X(p), py = Y(p);
+    for (const [dx, dy] of D4) {
+      const x = px + dx, y = py + dy;
+      if (x < 0 || y < 0 || x >= N || y >= N) continue;
+      const v = I(x, y);
+      if (seen[v]) continue;
+      if (t[v] < t[p]) { t[v] = t[p]; raised[v] = 1; }
+      heap.push(t[v], v); seen[v] = 1;
+    }
+  }
+  return { minPos, raised };
+}
+
+// The table of running sums that counts the squares passing a test in any rectangle at once.
+function sumTable(test) {
+  const S = new Int32Array((N + 1) * (N + 1)), W1 = N + 1;
+  for (let y = 1; y <= N; y++) for (let x = 1; x <= N; x++)
+    S[x + y * W1] = (test(I(x - 1, y - 1)) ? 1 : 0) + S[x - 1 + y * W1] + S[x + (y - 1) * W1] - S[x - 1 + (y - 1) * W1];
+  return (x0, y0, x1, y1) => S[x1 + y1 * W1] + S[x0 + y0 * W1] - S[x0 + y1 * W1] - S[x1 + y0 * W1];
+}
+
+// The distance between two rectangles as the game measures it (corners are exclusive on the right and bottom).
+function rectDistance(a, b) {
+  const d8 = (x0, y0, x1, y1) => Math.max(Math.abs(x0 - x1), Math.abs(y0 - y1));
+  let ret = Math.min(d8(a.x1, a.y1, b.x0, b.y0), d8(b.x1, b.y1, a.x0, a.y0), d8(a.x0, a.y1, b.x1, b.y0), d8(b.x0, b.y1, a.x1, a.y0));
+  const xs = a.x0 < b.x1 && b.x0 < a.x1, ys = a.y0 < b.y1 && b.y0 < a.y1;
+  if (xs) ret = Math.min(ret, Math.abs(a.y0 - b.y1), Math.abs(b.y0 - a.y1));
+  if (ys) ret = Math.min(ret, Math.abs(a.x0 - b.x1), Math.abs(b.x0 - a.x1));
+  return xs && ys ? -ret : ret;
+}
+
+function buildSiteInner(seed, biomeIndex, attempt, S) {
+  const key = seed + "|" + attempt + "|", biome = BIOMES[biomeIndex];
+  const lowRatio = Math.min(0.6, biome.low), hillRatio = Math.max(0.1, biome.hill);
+  const ground = new Uint8Array(NN), mid = new Uint8Array(NN), attr = new Uint16Array(NN);
+  Object.assign(S, { seed, biome: biomeIndex, attempt, snaps: {}, lowRatio, hillRatio, failed: null, stage: 0 });
+  const snap = name => { S.snaps[name] = { g: ground.slice(), m: mid.slice() }; };
+  const isWater = i => ground[i] === G.WATER || ground[i] === G.SHALLOW1 || ground[i] === G.SHALLOW2;
+  const walk = i => { const m = mid[i]; return m !== M.ROCK && m !== M.DEEP && m !== M.WALL && m !== M.ORE && (!isWater(i) || m === M.BRIDGE); };
+  const inArea = (x, y, ar) => x >= ar.x0 && y >= ar.y0 && x < ar.x1 && y < ar.y1;
+  S.walk = walk; S.attr = attr;
+
+  // A* as the game runs it: the search starts at `to` and stops when it reaches `from`; entering a square costs cost(square).
+  function shortestPath(ar, cost, to, from, R) {
+    const dirs = R.shuffle(D4.slice()), dist = new Float64Array(NN).fill(Infinity), prev = new Int32Array(NN).fill(-1), done = new Uint8Array(NN);
+    const cache = new Float64Array(NN).fill(-1), fx = X(from), fy = Y(from), heap = makeHeap(), visited = [];
+    dist[to] = 0; heap.push(Math.abs(X(to) - fx) + Math.abs(Y(to) - fy), to);
+    while (heap.size()) {
+      const p = heap.pop();
+      if (done[p]) continue;
+      done[p] = 1; visited.push(p);
+      if (p === from) {
+        const path = [];
+        for (let v = from; v !== to; v = prev[v]) path.push(v);
+        return { path, visited, cost: dist[from] };
+      }
+      const px = X(p), py = Y(p);
+      for (const [dx, dy] of dirs) {
+        const x = px + dx, y = py + dy;
+        if (!inArea(x, y, ar)) continue;
+        const v = I(x, y);
+        if (done[v]) continue;
+        if (cache[v] < 0) cache[v] = cost(v);
+        const d = dist[p] + cache[v];
+        if (d < dist[v]) { dist[v] = d; prev[v] = p; heap.push(d + Math.abs(x - fx) + Math.abs(y - fy), v); }
+      }
+    }
+    return null;
+  }
+
+  // ---- 1. Fill with water ----
+  ground.fill(G.WATER);
+  snap("water"); S.stage = 1;
+
+  // ---- 2. Mountains: the height map, the pits, the bands ----
+  {
+    const R = makeRng(key + "mountains");
+    const noise = genNoise(R, [0, 1, 0, 0, 0], 0.45);          // the top-right corner starts at 1, the other three and the middle at 0
+    S.raw = noise.field.slice(); S.grid = noise.grid; S.gridWidth = noise.width;
+    const h = noise.field, pits = raisePits(h);
+    S.h = h; S.minPos = pits.minPos; S.raised = pits.raised;
+    let raisedCount = 0; for (let i = 0; i < NN; i++) raisedCount += pits.raised[i];
+    S.raisedCount = raisedCount;
+    const values = Array.from(h).sort((a, b) => a - b), top = NN - 1;
+    const cutLow = values[Math.min(top, Math.floor(lowRatio * top))];
+    const cutHillIndex = Math.min(top, Math.floor((hillRatio + lowRatio) * top)), cutHill = values[cutHillIndex];
+    const LEVELS = 10, cuts = [];
+    for (let i = 1; i <= LEVELS; i++) cuts.push(values[Math.floor(cutHillIndex * (LEVELS - i) / LEVELS) + Math.floor(top * i / LEVELS)]);
+    const level = new Uint8Array(NN), isMountain = new Uint8Array(NN);
+    let mC = 0, hC = 0, lC = 0;
+    for (let i = 0; i < NN; i++) {
+      if (h[i] >= cutHill) {
+        isMountain[i] = 1; ground[i] = G.ROCKFLOOR; mid[i] = M.ROCK; attr[i] |= A.MOUNT; mC++;
+        level[i] = LEVELS;
+        for (let k = 0; k < LEVELS; k++) if (h[i] < cuts[k]) { level[i] = k + 1; break; }
+      } else if (h[i] >= cutLow) { ground[i] = G.HILL; attr[i] |= A.HILL; hC++; }
+      else { ground[i] = G.GRASS; attr[i] |= A.LOW; lC++; }
+    }
+    // Deeper rock: mountain more than 20 squares from the mountain's edge (the edge of the map doesn't count as an edge).
+    const dist = new Int32Array(NN).fill(1e6), q = [];
+    for (let i = 0; i < NN; i++) if (!isMountain[i]) { dist[i] = 0; q.push(i); }
+    for (let head = 0; head < q.length; head++) {
+      const p = q[head], px = X(p), py = Y(p);
+      for (const [dx, dy] of D4) {
+        const x = px + dx, y = py + dy;
+        if (x < 0 || y < 0 || x >= N || y >= N) continue;
+        const v = I(x, y);
+        if (dist[v] > dist[p] + 1) { dist[v] = dist[p] + 1; q.push(v); }
+      }
+    }
+    let dC = 0;
+    for (let i = 0; i < NN; i++) if (isMountain[i] && dist[i] > 20) { mid[i] = M.DEEP; dC++; }
+    S.level = level; S.edgeDist = dist; S.cutLow = cutLow; S.cutHill = cutHill;
+    S.counts = { mountain: mC, hill: hC, low: lC, deep: dC };
+    S.hMin = values[0]; S.hMax = values[top];
+    let rawMin = Infinity, rawMax = -Infinity; for (let i = 0; i < NN; i++) { rawMin = Math.min(rawMin, S.raw[i]); rawMax = Math.max(rawMax, S.raw[i]); }
+    S.rawMin = rawMin; S.rawMax = rawMax;
+    snap("bands"); S.stage = 4;
+  }
+  const h = S.h;
+
+  // ---- 3. One river that starts on the mountain and runs downhill ----
+  {
+    const R = makeRng(key + "river"), starts = [];
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) if (attr[I(x, y)] & A.MOUNT) starts.push(I(x, y));
+    if (!starts.length) failGen("no mountain square for the river to start on");
+    let pos = R.pick(starts);
+    const width = R.range(3, 6), water = new Set(), trace = [];
+    S.river = { start: pos, width, trace, lakes: 0, moves: 0 };
+    for (;;) {
+      // the flat area around the river's head, and the lower squares at its edge
+      const height = h[pos], seen = new Map([[pos, pos]]), queue = [pos], lower = [], lowerSet = new Set();
+      for (let head = 0; head < queue.length; head++) {
+        const p = queue[head], px = X(p), py = Y(p);
+        for (const [dx, dy] of R.shuffle(D8.slice())) {
+          const x = px + dx, y = py + dy;
+          if (x < 0 || y < 0 || x >= N || y >= N) continue;
+          const v = I(x, y);
+          if (seen.has(v)) continue;
+          seen.set(v, p);
+          if (Math.abs(h[v] - height) < 0.000001) queue.push(v);
+          else if (h[v] < height) { lower.push(v); lowerSet.add(v); }
+        }
+      }
+      S.river.moves++;
+      if (R.int(seen.size) === 0 || !lower.length) {               // the whole flat area and its rim become a lake
+        const cells = [];
+        for (const v of seen.keys()) if (!lowerSet.has(v)) { water.add(v); cells.push(v); }
+        trace.push({ lake: true, cells, size: seen.size });
+        S.river.lakes++;
+        if (!lower.length) { S.river.end = pos; break; }
+        pos = R.pick(lower);
+      } else {
+        const end = R.pick(lower), cells = [];
+        for (let v = seen.get(end); ; v = seen.get(v)) { water.add(v); cells.push(v); if (v === seen.get(v)) break; }
+        trace.push({ lake: false, cells, size: seen.size });
+        pos = end;
+      }
+    }
+    // widen every marked square to width x width, then peel the water in layers from the outside
+    const K = 1024, wide = new Set();
+    for (const v of water) for (let dx = 0; dx < width; dx++) for (let dy = 0; dy < width; dy++) wide.add(X(v) + dx + (Y(v) + dy) * K);
+    let layer = 0, cells = 0;
+    while (wide.size) {
+      const cur = [...wide], edge = [];
+      for (const k of cur) if (!wide.has(k + 1) || !wide.has(k - 1) || !wide.has(k + K) || !wide.has(k - K)) edge.push(k);
+      for (const k of edge) {
+        wide.delete(k);
+        const x = k % K, y = (k / K) | 0;
+        if (x >= N || y >= N) continue;
+        const i = I(x, y);
+        attr[i] |= A.RIVER; mid[i] = M.NONE; cells++;
+        ground[i] = attr[i] & A.MOUNT ? G.WATER : layer === 0 ? G.SAND : layer === 1 ? G.SHALLOW2 : layer === 2 ? G.SHALLOW1 : G.WATER;
+      }
+      layer++;
+    }
+    S.river.cells = cells; S.river.marked = water.size;
+    for (let i = 0; i < NN; i++) if (attr[i] & (A.LOW | A.HILL)) attr[i] |= A.CONNECT;      // the next two makers of the queue: land the corridors must join
+    snap("river"); S.stage = 5;
+  }
+
+  // ---- 4. Forest layers, each with its own noise ----
+  {
+    const R = makeRng(key + "forest");
+    S.forestLayer = new Uint8Array(NN); S.forest = [];
+    biome.forests.forEach((f, k) => {
+      const noise = genNoise(R, [0, 0, 0, 0, 0], 0.65).field, values = Array.from(noise).sort((a, b) => a - b);
+      const cutoff = values[Math.min(NN - 1, Math.floor(NN * f.ratio))];
+      let area = 0, plants = 0;
+      for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+        const i = I(x, y);
+        if (ground[i] !== f.on || !walk(i) || !(noise[i] < cutoff)) continue;
+        if (R.dbl() <= f.density) {
+          const plant = f.list === "flowers" ? M.FLOWER : R.int(3) < 2 ? M.TREE : M.BUSH;      // two trees to one bush
+          if (mid[i] === M.NONE || plant !== M.FLOWER) mid[i] = plant;
+          plants++;
+        }
+        attr[i] |= A.FOREST; S.forestLayer[i] |= 1 << k; area++;
+      }
+      S.forest.push({ ...f, area, plants });
+    });
+    snap("forest"); S.stage = 6;
+  }
+
+  // ---- 5. The placer: room for all the large pieces at once ----
+  const PA = { x0: PIECE_MARGIN, y0: PIECE_MARGIN, x1: N - PIECE_MARGIN, y1: N - PIECE_MARGIN };
+  {
+    const R = makeRng(key + "placer");
+    const tests = {
+      walk: i => walk(i), hillWalk: i => (attr[i] & A.HILL) !== 0 && walk(i), mount: i => (attr[i] & A.MOUNT) !== 0, hill: i => (attr[i] & A.HILL) !== 0,
+      where: i => (attr[i] & biome.lakes.where) !== 0, deep: i => mid[i] === M.DEEP, never: () => false,
+    };
+    const pieces = [];
+    const add = p => { pieces.push({ second: "never", minSec: 0, maxSec: 1, margin: 0, optional: false, minDist: {}, maxDist: {}, ...p }); return pieces.length - 1; };
+    add({ kind: "start", name: "Keeper's start", w: 4, h: 4, main: "hillWalk", second: "mount", minSec: 1, maxSec: 8, margin: 10,
+      rule: "walkable hill with 1 to 7 mountain squares, at least 22 squares from the edge" });
+    add({ kind: "village", name: "Village", w: 20, h: 20, main: "walk", minDist: { 0: 40 }, rule: "walkable ground, at least 40 squares from the start", rooms: [4, 8] });
+    add({ kind: "village", name: "Small village", w: 15, h: 15, main: "walk", minDist: { 0: 40 }, rule: "walkable ground, at least 40 squares from the start", rooms: [3, 4] });
+    add({ kind: "cave", name: "Cave", w: 12, h: 12, main: "mount", second: "hill", minSec: 5, maxSec: 15, minDist: { 0: 40 },
+      rule: "mountain with 5 to 14 hill squares, at least 40 squares from the start" });
+    const lakeCount = R.range(biome.lakes.count[0], biome.lakes.count[1]);
+    for (let k = 0; k < lakeCount; k++)
+      add({ kind: "lake", name: "Lake", w: R.range(biome.lakes.size[0], biome.lakes.size[1]), h: R.range(biome.lakes.size[0], biome.lakes.size[1]), main: "where",
+        rule: biome.lakes.where === A.MOUNT ? "mountain only" : "lowland only" });
+    for (let k = 0; k < 2; k++)
+      add({ kind: "ore", name: "Stone", w: R.range(5, 10), h: R.range(5, 10), main: "deep", maxDist: { 0: 30 }, optional: true,
+        rule: "deeper rock, at most 30 squares from the start; left out if it doesn't fit" });
+    const tables = {};
+    for (const t in tests) tables[t] = sumTable(tests[t]);
+    S.masks = {}; for (const t of ["walk", "hillWalk", "mount", "hill", "where", "deep"]) { const mk = new Uint8Array(NN); for (let i = 0; i < NN; i++) mk[i] = tests[t](i) ? 1 : 0; S.masks[t] = mk; }
+    // allowed corners: a quarter turn drawn at random, drawn again (up to 100 times) while no corner passes
+    for (const p of pieces) {
+      p.turnDraws = 0; p.allowed = [];
+      for (let iter = 0; iter < 100 && !p.allowed.length; iter++) {
+        p.turnDraws++;
+        p.rot = R.int(4);
+        const sw = p.rot & 1 ? p.h : p.w, sh = p.rot & 1 ? p.w : p.h, mg = p.margin;
+        p.sw = sw; p.sh = sh;
+        for (let x = PA.x0 + mg; x < PA.x1 - mg - sw; x++) for (let y = PA.y0 + mg; y < PA.y1 - mg - sh; y++) {
+          const first = tables[p.main](x, y, x + sw, y + sh), second = tables[p.second](x, y, x + sw, y + sh);
+          if (second >= p.minSec && second < p.maxSec && first + second === sw * sh) p.allowed.push(I(x, y));
+        }
+      }
+      if (!p.allowed.length && !p.optional) { S.pieces = pieces; failGen("the placer found no place that passes the test of “" + p.name + "”"); }
+    }
+    S.pieces = pieces;
+    // up to 300 tries: each piece at the first corner of a shuffled list that overlaps nothing and keeps its distances
+    let ok = false, tries = 0;
+    S.failedTries = [];
+    for (; tries < 300 && !ok; ) {
+      tries++;
+      const occ = [];
+      let failedAt = -1;
+      for (let k = 0; k < pieces.length; k++) {
+        const p = pieces[k], list = p.allowed;
+        let found = null;
+        for (let n = list.length; n > 0; n--) {                         // a lazy shuffle: draw corners one by one without repeats
+          const j = R.int(n), c = list[j]; list[j] = list[n - 1]; list[n - 1] = c;
+          const r = { x0: X(c), y0: Y(c), x1: X(c) + p.sw, y1: Y(c) + p.sh };
+          let good = true;
+          for (let j2 = 0; j2 < occ.length && good; j2++) {
+            const o = occ[j2];
+            if (!o) continue;
+            if (o.x0 < r.x1 && r.x0 < o.x1 && o.y0 < r.y1 && r.y0 < o.y1) good = false;
+            else {
+              const d = rectDistance(r, o);
+              if ((p.maxDist[j2] != null && p.maxDist[j2] < d) || (p.minDist[j2] != null && p.minDist[j2] > d)) good = false;
+            }
+          }
+          if (good) { found = r; break; }
+        }
+        if (found) occ.push(found);
+        else if (p.optional) occ.push(null);
+        else { failedAt = k; break; }
+      }
+      if (failedAt < 0) { ok = true; pieces.forEach((p, k) => { p.rect = occ[k]; }); }
+      else if (S.failedTries.length < 3) S.failedTries.push({ occ, failedAt });
+    }
+    S.tries = tries;
+    if (!ok) failGen("the placer found no room for all pieces in 300 tries");
+    S.stage = 8;
+  }
+
+  // ---- 6. Each piece's maker runs in its own rectangle, with its quarter turn ----
+  {
+    const R = makeRng(key + "pieces");
+    S.blob = new Uint8Array(NN); S.houses = []; S.streets = []; S.roadPoints = [];
+    S.pieces.forEach((p, index) => {
+      if (!p.rect) return;
+      const w = p.w, hh = p.h, gx = p.rect.x0, gy = p.rect.y0;
+      const P = (lx, ly) => p.rot === 0 ? I(gx + lx, gy + ly) : p.rot === 1 ? I(gx + hh - 1 - ly, gy + lx) : p.rot === 2 ? I(gx + w - 1 - lx, gy + hh - 1 - ly) : I(gx + ly, gy + w - 1 - lx);
+      // A blob: grown from the middle one square at a time, squares near the middle being more likely
+      const blob = (ratio, each) => {
+        const inside = new Uint8Array(w * hh), cx = w >> 1, cy = hh >> 1, frontier = new Map();
+        const addIn = (x, y) => {
+          inside[x + y * w] = 1; frontier.delete(x + y * w);
+          for (const [dx, dy] of D4) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < w && ny < hh && !inside[nx + ny * w]) frontier.set(nx + ny * w, (frontier.get(nx + ny * w) || 0) + 1); }
+        };
+        addIn(cx, cy);
+        const steps = Math.floor(w * hh * ratio);
+        for (let s = 0; s < steps && frontier.size; s++) {
+          let total = 0; const keys = [], ws = [];
+          for (const [k, count] of frontier) {
+            const px = Math.abs(k % w - cx), py = Math.abs(((k / w) | 0) - cy) * w / hh;
+            const c = count * (-1 + 1 / (Math.sqrt(px * px + py * py) / Math.sqrt(2 * w * w)));
+            keys.push(k); ws.push(c); total += c;
+          }
+          let r = R.dbl() * total, pickK = keys[keys.length - 1];
+          for (let j = 0; j < keys.length; j++) { r -= ws[j]; if (r < 0) { pickK = keys[j]; break; } }
+          addIn(pickK % w, (pickK / w) | 0);
+        }
+        const dist = new Int32Array(w * hh).fill(10000), q = [];
+        for (let x = 0; x < w; x++) for (let y = 0; y < hh; y++) if (!inside[x + y * w]) { dist[x + y * w] = 0; q.push(x + y * w); }
+        for (let head = 0; head < q.length; head++) {
+          const k = q[head], kx = k % w, ky = (k / w) | 0;
+          for (const [dx, dy] of D8) {
+            const nx = kx + dx, ny = ky + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= hh || dist[nx + ny * w] !== 10000) continue;
+            dist[nx + ny * w] = dist[k] + 1; q.push(nx + ny * w);
+            const g = P(nx, ny); S.blob[g] = index + 1; each(g, dist[nx + ny * w]);
+          }
+        }
+      };
+      if (p.kind === "cave") blob(0.3333, g => { ground[g] = G.FLOOR; mid[g] = M.NONE; attr[g] |= A.CONNECT; });
+      else if (p.kind === "lake") blob(0.333, (g, d) => { attr[g] |= A.LAKE; mid[g] = M.NONE; ground[g] = d >= 4 ? G.WATER : d >= 2 ? G.SHALLOW1 : G.SHALLOW2; });
+      else if (p.kind === "ore") blob(0.3333, g => { mid[g] = M.ORE; attr[g] |= A.NODIG; });
+      else if (p.kind === "village") {
+        blob(0.6, g => { ground[g] = G.MUD; });
+        // houses in two rows along a street
+        const filled = new Uint8Array(w * hh), alignHeight = (hh >> 1) - 2 + R.int(5), count = R.range(p.rooms[0], p.rooms[1]);
+        let nextw = -1, built = 0;
+        for (let b = 0; b < count; b++) {
+          let ok = false, bw = 0, bh = 0, px = 0, py = 0, row = 0, cnt = 10000;
+          do {
+            row = R.int(2); ok = true;
+            bw = R.range(3, 7); bh = R.range(3, 7);
+            if (nextw > -1 && nextw + bw < w) { px = nextw; nextw = -1; } else px = R.int(w - bw - 1) + 1;
+            py = row === 1 ? alignHeight - bh - 1 : alignHeight + 2;
+            if (py + bh >= hh || py < 0) { ok = false; continue; }
+            for (let vx = 0; vx < bw + 3 && ok; vx++) for (let vy = 0; vy < bh + 3; vy++) {
+              const x = px - 1 + vx, y = py - 1 + vy;
+              if (x < 0 || y < 0 || x >= w || y >= hh || filled[x + y * w]) { ok = false; break; }
+            }
+          } while (!ok && --cnt > 0);
+          if (cnt === 0) { if (b < p.rooms[0]) failGen("a village had no room for its houses"); else break; }
+          nextw = px + bw;
+          for (let vx = 0; vx <= bw; vx++) for (let vy = 0; vy <= bh; vy++) {
+            filled[px + vx + (py + vy) * w] = 1;
+            const g = P(px + vx, py + vy);
+            if (vx === 0 || vy === 0 || vx === bw || vy === bh) mid[g] = M.WALL;
+            else { ground[g] = b === 0 ? G.ELDER : G.FLOOR; mid[g] = M.NONE; attr[g] |= A.ROOM; }
+          }
+          const door = P(px + (bw >= 4 ? R.range(2, bw - 1) : R.range(1, bw)), py + row * bh);
+          ground[door] = G.FLOOR; mid[door] = M.DOOR;
+          S.houses.push({ piece: index, door, elder: b === 0, a: P(px, py), b: P(px + bw, py + bh) });
+          built++;
+        }
+        p.houses = built; p.alignHeight = alignHeight;
+        const street = [];
+        for (let x = 0; x < w; x++) for (let dy = 0; dy < 2; dy++) street.push(P(x, alignHeight + dy));
+        S.streets.push(street);
+        const rp = P(w >> 1, alignHeight);
+        mid[rp] = M.ROAD; attr[rp] |= A.ROADPT;
+        p.roadPoint = rp;
+      }
+    });
+    snap("pieces"); S.stage = 9;
+  }
+
+  // ---- 7. Roads: the road points joined in a chain by A* ----
+  const BA = { x0: BORDER, y0: BORDER, x1: N - BORDER, y1: N - BORDER };
+  {
+    const R = makeRng(key + "roads"), points = [];
+    for (let x = BA.x0; x < BA.x1; x++) for (let y = BA.y0; y < BA.y1; y++) if (attr[I(x, y)] & A.ROADPT) points.push(I(x, y));
+    S.roadPoints = points; S.roads = [];
+    S.roadCost = i => !(walk(i) || isWater(i)) ? Infinity : isWater(i) && mid[i] !== M.BRIDGE ? 10 : mid[i] === M.ROAD || mid[i] === M.BRIDGE ? 1 : 1 + Math.pow(1 + h[i], 2);
+    for (let k = 1; k < points.length; k++) {
+      const p1 = points[k], p2 = points[k - 1];
+      const res = shortestPath(BA, i => (i === p1 || i === p2 ? 1 : S.roadCost(i)), p1, p2, R);
+      if (!res) failGen("a road couldn't reach its village");
+      let bridges = 0;
+      for (const v of res.path) {
+        if (v === p2 || v === p1) continue;
+        if (isWater(v)) { if (mid[v] !== M.BRIDGE) { mid[v] = M.BRIDGE; bridges++; } } else mid[v] = M.ROAD;
+      }
+      S.roads.push({ from: p2, to: p1, path: res.path, visited: res.visited, cost: res.cost, bridges });
+    }
+    snap("roads"); S.stage = 10;
+  }
+
+  // ---- 8. Arrival points along the edge ----
+  {
+    S.arrivals = [];
+    for (let x = BA.x0; x < BA.x1; x++) for (let y = BA.y0; y < BA.y1; y++)
+      if ((x - BA.x0 < 2 || y - BA.y0 < 2 || BA.x1 - x <= 2 || BA.y1 - y <= 2) && walk(I(x, y))) S.arrivals.push(I(x, y));
+    if (!S.arrivals.length) failGen("no walkable square along the edge for arrivals");
+  }
+
+  // ---- 9. The connector: 30 random pairs, then whatever is left ----
+  {
+    const R = makeRng(key + "connector");
+    const pred = i => walk(i) && (attr[i] & A.CONNECT) !== 0 && !(attr[i] & A.NODIG);
+    const cost = i => {
+      if (walk(i)) return 1;
+      if (attr[i] & A.NODIG) return Infinity;
+      if (attr[i] & (A.LAKE | A.RIVER)) return 15;
+      let corners = 0, total = 0;
+      const px = X(i), py = Y(i);
+      for (const [dx, dy] of D8) {
+        const x = px + dx, y = py + dy;
+        if (inArea(x, y, BA) && walk(I(x, y))) { if (dx !== 0 && dy !== 0) corners++; total++; }
+      }
+      return corners === 1 ? 1000 : total - corners > 1 ? 10 : 5;
+    };
+    const connect = (p1, p2) => {
+      const res = shortestPath(BA, cost, p1, p2, R);
+      if (!res) failGen("the connector couldn't make a path");
+      const dug = [], bridges = [], walls = [];
+      for (const v of res.path) {
+        if (walk(v)) continue;
+        if (mid[v] === M.WALL) walls.push(v); else if (mid[v] === M.ROCK || mid[v] === M.DEEP) dug.push(v);
+        if (mid[v] !== M.NONE) mid[v] = M.NONE;
+        if (!walk(v)) { mid[v] = M.BRIDGE; bridges.push(v); }
+      }
+      return { from: p1, to: p2, path: res.path, dug, bridges, walls, cost: res.cost };
+    };
+    const points = [];
+    for (let x = BA.x0; x < BA.x1; x++) for (let y = BA.y0; y < BA.y1; y++) if (pred(I(x, y))) points.push(I(x, y));
+    S.connectPoints = points.length; S.pairs = []; S.joins = [];
+    // the squares each land region held before the connector ran (for the inside view)
+    if (points.length >= 2) {
+      let p1 = points[0];
+      for (let k = 0; k < 30; k++) {
+        p1 = R.pick(points);
+        const p2 = R.pick(points);
+        if (p1 !== p2) S.pairs.push(connect(p1, p2));
+      }
+      snap("pairs");
+      const connected = new Uint8Array(NN);
+      for (;;) {
+        const q = [p1], seen = new Uint8Array(NN); seen[p1] = 1;                      // a flood over walkable squares, diagonals included
+        for (let head = 0; head < q.length; head++) {
+          const p = q[head], px = X(p), py = Y(p);
+          connected[p] = 1;
+          for (const [dx, dy] of D8) {
+            const x = px + dx, y = py + dy;
+            if (!inArea(x, y, BA)) continue;
+            const v = I(x, y);
+            if (!seen[v] && walk(v)) { seen[v] = 1; q.push(v); }
+          }
+        }
+        if (!S.firstFlood) { S.firstFlood = connected.slice(); S.floodFrom = p1; let n = 0; for (const v of points) if (!connected[v]) n++; S.unreached = n; }
+        let target = -1;
+        for (const v of points) if (!connected[v]) { target = v; break; }
+        if (target < 0) break;
+        S.joins.push(connect(p1, target));
+        p1 = target;
+      }
+    } else snap("pairs");
+    snap("joins"); S.stage = 12;
+  }
+  S.stage = 13;
+  return S;
+}
+
+function buildSite(seed, biome, attempt) {
+  const S = {};
+  try { buildSiteInner(seed, biome, attempt, S); }
+  catch (e) { if (!(e instanceof GenFail)) throw e; S.failed = e.message; }
+  return S;
+}
+// A site is built again, up to 20 times, when a maker fails.
+function buildWithRetries(seed, biome) {
+  const fails = [];
+  let S = null;
+  for (let attempt = 0; attempt < MAX_BUILDS; attempt++) {
+    S = buildSite(seed, biome, attempt);
+    if (!S.failed) break;
+    fails.push(S.failed);
+  }
+  S.fails = S.failed ? fails.slice(0, -1) : fails;
+  return S;
+}
+
+const memoStore = new Map();
+function generate(P) {
+  const key = P.seed + "|" + P.biome;
+  if (!memoStore.has(key)) {
+    if (memoStore.size > 40) memoStore.clear();
+    const t0 = performance.now(), S = buildWithRetries(P.seed, P.biome);
+    S.ms = performance.now() - t0;
+    memoStore.set(key, S);
+  }
+  return memoStore.get(key);
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, explanation].
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Water", "The queue starts: fill with water",
+    "The ground level of a site in KeeperRL is built by a queue of small makers. Each maker gets a rectangle of the map and changes the squares in it, and the next one reads what it left. The first maker is the simplest: it fills all 114 × 114 squares with water. The list beside the map is the whole queue of the game's ground level, in the game's order; the steps of this page follow it."],
+  ["Heights", "Mountains: a height map with one raised corner",
+    "The mountain maker starts with a height map made by midpoint displacement, the diamond-square method. Three corners and the middle of a grid start at 0 and the top-right corner at 1. Each pass then sets the points halfway between the known ones to the average of their neighbours plus a random amount, which starts at ±0.5 and is multiplied by 0.45 after every pass. The grid has 65 × 65 values for 114 × 114 squares and is read without smoothing, so most values cover a block of 2 × 2 squares."],
+  ["Pits", "Mountains: every pit is filled",
+    "Before the heights are used, every pit is raised. A flood starts at the lowest square and always goes on from the lowest square it has reached; a neighbour that lies lower than the square it is reached from is lifted to that square's height. Afterwards every square has a way to the lowest one that never climbs, which the river of step 5 relies on. The filled pits are flat, and some of them are large."],
+  ["Bands", "Mountains: lowland, hills and rock by share",
+    "The heights are sorted and cut by shares, not at fixed heights. On the home site of a grassland the lowest 60% of the values are lowland, the next 10% hills and the rest mountain: there the lowland share is capped at 60% and hills get at least 10%, so the keeper always has a mountain to dig. A square exactly as high as a cut goes to the upper side, so a large flat at that height shifts the shares. The mountain is cut into ten height bands, which the floors above the ground reuse, and rock more than 20 squares from the mountain's edge becomes a deeper rock."],
+  ["River", "One river runs downhill",
+    "One river starts on a random mountain square. From where it is, it floods the flat area around it and collects the lower squares at the rim, moves to one of them and marks the way. With a chance of one in the number of squares it has just looked at, it marks the whole flat as a lake first; where it finds no lower square, it ends in a lake. Every marked square is then widened to a square of 3, 4 or 5, with sand on the outer ring on low ground and deeper water towards the middle."],
+  ["Forests", "Forest layers, each from its own noise",
+    "The biome lists forest layers, and each layer is a maker of its own. It makes a height map with the method of step 2, takes the given share of the lowest values, keeps the squares of its kind of ground, and puts a plant on a share of those: in a grassland, the lowest 30% on grass and the lowest 80% on hills, with a plant on one square in four. Two plants in three are trees and one is a bush. Trees don't block walking, so the pieces of the next steps may stand among them."],
+  ["Tests", "The placer: where each piece may go",
+    "One maker, the placer, finds room for all the large pieces at once, inside a margin of 12 squares. Each piece has a size, a quarter turn drawn at random, and a test for the squares it covers: a village needs walkable ground on every square, the keeper's start a patch of 4 × 4 walkable hill squares of which 1 to 7 are mountain instead, and a cave mountain with 5 to 14 hill squares, which puts it at the mountain's edge. A table of running sums counts the squares that pass in any rectangle with four look-ups, so the placer can test every corner of the map. Each dot is a top-left corner where the chosen piece passes."],
+  ["Room", "The placer: all pieces at once, with distances",
+    "Then the pieces are placed in order. Each takes the first corner in a shuffled list of its allowed corners where it overlaps no earlier piece and keeps its distances: here every settlement lies at least 40 squares from the keeper's start, and stone at most 30. If a piece finds no such corner, the whole try is thrown away and a new one starts, up to 300 times; after that the level fails and is built again from the first maker. Stone is optional: when it doesn't fit, it is left out."],
+  ["Pieces", "Each piece's maker builds in its rectangle",
+    "When all pieces fit, each piece's own maker runs inside its rectangle, turned by the piece's quarter turn. A village first grows a blob of open ground from the middle, then puts houses in two rows along a street two squares wide: a house is 4 to 7 squares a side with its walls, its door faces the street, the first house is the elder's, and the middle of the street becomes a road point. A cave and a lake are blobs of floor and of water, and stone is a blob that later makers may not dig through. The keeper's start changes no square: it only marks where the keeper appears."],
+  ["Roads", "Roads: A* paths that keep to low ground",
+    "The road maker collects the road points and joins each to the one before it with an A* path. A step onto a square costs 1 + (1 + height)², onto a road 1, and onto water 10, where a bridge is built; rock and walls can't be crossed. So a road keeps to low ground and crosses a river only when the way around is much longer. This site has two villages, so it gets one road."],
+  ["Pairs", "The connector: 30 random pairs",
+    "The connector makes the open land one piece. It draws 30 random pairs from the walkable squares of lowland, hills and caves and joins each pair with an A* path: a step onto a walkable square costs 1, onto rock 5, or 10 where the rock has open ground on two sides, and onto the water of a lake or river 15, with a bridge. Rock with exactly one open square at a corner costs 1,000, so a tunnel doesn't meet open ground corner to corner. Most pairs can already walk to each other, and their paths change nothing."],
+  ["Rest", "The connector: whatever is left",
+    "Thirty pairs can miss a small pocket, such as the cave inside the mountain or a sandbank cut off by the river. So the connector then floods the walkable squares from its last point, takes the first square it should have reached and didn't, makes a path to it with the same costs, and floods again from there, until every square is reached. A path that can't be made fails the level."],
+  ["Done", "Arrival points, the border, and the finished site",
+    "Two short makers finish the picture. Before the connector ran, the walkable squares in a strip two squares wide along the edge became arrival points for teams that travel between sites; a level without one fails. At the end of the queue the outer two squares become a border that can't be used. The game also scatters stones and loose items, knocks down some ruin walls and adds wildlife, which this page leaves out. A level that fails anywhere is built again, up to 20 times."],
+];
+const ST = { WATER: 0, NOISE: 1, PITS: 2, BANDS: 3, RIVER: 4, FOREST: 5, TESTS: 6, ROOM: 7, PIECES: 8, ROADS: 9, PAIRS: 10, REST: 11, DONE: 12 };
+const NEED = [1, 4, 4, 4, 5, 6, 8, 8, 9, 10, 12, 12, 13];           // how far a build must have got for each step
+// The queue of the game's ground level, in order, and the steps that show each maker (none: left out here).
+const QUEUE = [
+  ["Fill with water", [0]], ["Mountains", [1, 2, 3]], ["One river", [4]], ["Mark land to connect", null], ["Forest layers", [5]], ["Scattered stones", null],
+  ["Placed pieces · margin 12", [6, 7, 8]], ["Roads · margin 2", [9]], ["Arrival points · margin 2", [12]], ["Ruin walls knocked down", null],
+  ["Connector · margin 2", [10, 11]], ["Loose items", null], ["Unusable border", [12]], ["Wildlife", null],
+];
+const DEFAULTS = { seed: "moor", step: 1, biome: 0, piece: 2, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#dcd7ca", card: "rgba(255,253,247,.94)", accent: "#2b6cb0", accentFg: "#ffffff", hot: "#c2410c", halo: "rgba(255,255,255,.9)" },
+  dark: { bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", card: "rgba(34,37,45,.94)", accent: "#6fa8f0", accentFg: "#0d1117", hot: "#ff9a4d", halo: "rgba(13,17,23,.85)" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+// The map's colours are the same in both themes.
+const GC = ["#3d74b5", "#b7d88c", "#d6cb84", "#cfc6b6", "#ead9a0", "#8fbbe4", "#6399d0", "#efe8d6", "#c4a678", "#f6d77f"];
+const MC = [null, null, "#3d3836", "#2f7d3b", "#74b05a", "#e86fa6", "#5b4030", "#e07b2c", "#aab4c8", "#8a6238", "#c8923f"];
+const ROCK = ["#b9b0a5", "#b0a79c", "#a79e93", "#9e958a", "#958c82", "#8c8379", "#837a71", "#7a7168", "#716860", "#685f58"];
+const RAMP = ["#27473a", "#4f7d4a", "#a9bb68", "#d3bf7c", "#b08c6c", "#8d7468", "#f1ede8"];
+const LEVELC = ["#fff3c4", "#fde08a", "#f9c45c", "#f2a341", "#e77f35", "#d75c38", "#be3f4a", "#9c2d63", "#73227a", "#481b7c"];
+const PIECEC = ["#d55e00", "#0072b2", "#cc79a7", "#7a3fb8", "#009e73", "#00a6d6", "#5d6470", "#5d6470", "#5d6470", "#5d6470", "#5d6470", "#5d6470"];
+const HOT = "#d9480f", BLUE = "#1c5fb0", DARK = "#14171c", WHITE = "#ffffff", GOLD = "#ffd23f", VEIL = "rgba(250,248,242,";
+
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.lineWidth = 3; ctx.strokeStyle = o.halo; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  const size = o.size || 12, lh = Math.round(size * 1.36);
+  setFont(ctx, size, o.bold);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, size, o.bold); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+const num = n => n.toLocaleString("en-US");
+const pct = (a, b) => (b ? Math.round(100 * a / b) : 0) + "%";
+const mix = (a, b, t) => {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16), ch = sh => Math.round(((pa >> sh) & 255) * (1 - t) + ((pb >> sh) & 255) * t);
+  return "rgb(" + ch(16) + "," + ch(8) + "," + ch(0) + ")";
+};
+const ramp = t => { const u = clamp(t, 0, 1) * (RAMP.length - 1), k = Math.min(RAMP.length - 2, Math.floor(u)); return mix(RAMP[k], RAMP[k + 1], u - k); };
+const cellColour = (S, snap, i) => { const m = snap.m[i]; return m === M.ROCK ? ROCK[Math.max(0, S.level[i] - 1)] : m ? MC[m] : GC[snap.g[i]]; };
+const TURNS = ["no turn", "a quarter turn", "a half turn", "three quarter turns"];
+const pieceLabel = (S, k) => { const p = S.pieces[k]; let n = 0, same = 0; S.pieces.forEach((q, j) => { if (q.name === p.name) { same++; if (j <= k) n++; } }); return p.name + (same > 1 ? " " + n : ""); };
+const shares = S => pct(S.counts.low, NN) + " lowland, " + pct(S.counts.hill, NN) + " hills, " + pct(S.counts.mountain, NN) + " mountain";
+
+const K = 4, MSIZE = N * K;                 // the map is drawn at 4 pixels a square on its own layer, then copied to the picture
+const layer = document.createElement("canvas"), tiny = document.createElement("canvas");
+layer.width = layer.height = MSIZE; tiny.width = tiny.height = N;
+const rgbCache = new Map();
+function rgbOf(c) {                          // "#rrggbb" or "rgb(r,g,b)" as three numbers
+  let v = rgbCache.get(c);
+  if (!v) { v = c[0] === "#" ? [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)] : c.slice(4, -1).split(",").map(Number); if (rgbCache.size < 5000) rgbCache.set(c, v); }
+  return v;
+}
+
+function draw(canvas, P, o) {
+  const S = generate(P), t1 = performance.now(), pal = palette(), narrow = o.narrow, inside = P.inside;
+  const s = P.step, okStep = !S.failed || S.stage >= NEED[s];
+  const CW = narrow ? 408 : 700, CH = narrow ? 700 : 470, MS = narrow ? 400 : MSIZE, MX = narrow ? 4 : 7, MY = narrow ? 4 : 7, sc = MS / MSIZE;
+  canvas.width = CW; canvas.height = CH;
+  const ctx = canvas.getContext("2d"), m = layer.getContext("2d");
+  const info = { items: [], lines: [], label: "" };
+  const pieceIndex = S.pieces ? clamp(P.piece, 1, S.pieces.length) - 1 : 0;
+
+  // ---- helpers on the map layer (in squares) ----
+  const cell = (i, c) => { m.fillStyle = c; m.fillRect(X(i) * K, Y(i) * K, K, K); };
+  const blit = colourOf => {                 // one pixel a square on a small canvas, then enlarged without smoothing
+    const tctx = tiny.getContext("2d"), img = tctx.createImageData(N, N), d = img.data;
+    for (let i = 0; i < NN; i++) { const c = rgbOf(colourOf(i)); d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; }
+    tctx.putImageData(img, 0, 0);
+    m.imageSmoothingEnabled = false; m.drawImage(tiny, 0, 0, MSIZE, MSIZE);
+  };
+  const paint = snap => blit(i => cellColour(S, snap, i));
+  const field = (f, lo, hi) => blit(i => ramp((f[i] - lo) / (hi - lo)));
+  const veil = a => { m.fillStyle = VEIL + a + ")"; m.fillRect(0, 0, MSIZE, MSIZE); };
+  const tint = (test, colour, a) => { m.save(); m.globalAlpha = a; m.fillStyle = colour; for (let i = 0; i < NN; i++) if (test(i)) m.fillRect(X(i) * K, Y(i) * K, K, K); m.restore(); };
+  const cells = (list, colour, a) => { m.save(); m.globalAlpha = a == null ? 1 : a; m.fillStyle = colour; for (const i of list) m.fillRect(X(i) * K, Y(i) * K, K, K); m.restore(); };
+  const box = (r, colour, width, dash, grow) => {
+    const g = grow || 0;
+    m.save(); m.strokeStyle = colour; m.lineWidth = width || 2; m.setLineDash(dash || []);
+    m.strokeRect((r.x0 - g) * K + 0.5, (r.y0 - g) * K + 0.5, (r.x1 - r.x0 + 2 * g) * K - 1, (r.y1 - r.y0 + 2 * g) * K - 1); m.restore();
+  };
+  const haloBox = (r, colour, width, dash, grow) => { box(r, "rgba(255,255,255,.85)", (width || 2) + 2, null, grow); box(r, colour, width, dash, grow); };
+  const ring = (i, colour, r, width) => {
+    m.save(); m.beginPath(); m.arc((X(i) + 0.5) * K, (Y(i) + 0.5) * K, r || 7, 0, 7);
+    m.lineWidth = (width || 2.5) + 2; m.strokeStyle = "rgba(255,255,255,.9)"; m.stroke(); m.lineWidth = width || 2.5; m.strokeStyle = colour; m.stroke(); m.restore();
+  };
+  const dot = (i, colour, r) => { m.save(); m.beginPath(); m.arc((X(i) + 0.5) * K, (Y(i) + 0.5) * K, r || 3, 0, 7); m.fillStyle = colour; m.fill(); m.lineWidth = 1; m.strokeStyle = DARK; m.stroke(); m.restore(); };
+  const line = (list, colour, width, a) => {
+    if (list.length < 2) return;
+    m.save(); m.globalAlpha = a == null ? 1 : a; m.strokeStyle = colour; m.lineWidth = width; m.lineJoin = "round"; m.lineCap = "round"; m.beginPath();
+    list.forEach((i, k) => { const x = (X(i) + 0.5) * K, y = (Y(i) + 0.5) * K; if (k) m.lineTo(x, y); else m.moveTo(x, y); }); m.stroke(); m.restore();
+  };
+  const whole = { x0: 0, y0: 0, x1: N, y1: N }, inner = g => ({ x0: g, y0: g, x1: N - g, y1: N - g });
+  const tags = [];                           // labels on the map, drawn after the layer is copied
+  const tag = (r, text, colour) => tags.push({ x: r.x0 * K, y: r.y0 * K, text, colour });
+  const sw = (c, s2, kind) => ({ c, s: s2, kind });
+  const land = [sw(GC[G.GRASS], "lowland"), sw(GC[G.HILL], "hills"), sw(ROCK[3], "rock, darker inwards"), sw(MC[M.DEEP], "deeper rock")];
+  const waterL = [sw(GC[G.WATER], "water"), sw(GC[G.SHALLOW2], "shallow water"), sw(GC[G.SAND], "sand")];
+  const plants = [sw(MC[M.TREE], "tree"), sw(MC[M.BUSH], "bush"), sw(MC[M.FLOWER], "flower")];
+  const built = [sw(MC[M.WALL], "wall"), sw(MC[M.DOOR], "door"), sw(GC[G.FLOOR], "floor"), sw(GC[G.ELDER], "elder's house"), sw(GC[G.MUD], "open ground of a village"), sw(MC[M.ORE], "stone")];
+  const roadL = [sw(MC[M.ROAD], "road"), sw(MC[M.BRIDGE], "bridge")];
+  const pieceRects = (labels, width) => S.pieces.forEach((p, k) => { if (!p.rect) return; haloBox(p.rect, PIECEC[k], width || 2); if (labels) tag(p.rect, String(k + 1), PIECEC[k]); });
+  const L = info.lines;
+
+  m.clearRect(0, 0, MSIZE, MSIZE);
+  if (!okStep) {
+    // every one of the 20 builds failed: show how far the last one got
+    const last = S.snaps.joins || S.snaps.pairs || S.snaps.roads || S.snaps.pieces || S.snaps.forest || S.snaps.river || S.snaps.bands || S.snaps.water;
+    paint(last); veil(0.45);
+    info.label = "A site whose 20 builds all failed";
+    L.push("All " + MAX_BUILDS + " builds of this site failed, the last one because " + S.failed + ". The game gives up here; try another seed.");
+    info.items = [...land, ...waterL];
+  } else if (s === ST.WATER) {
+    paint(S.snaps.water);
+    if (inside) { haloBox(inner(BORDER), BLUE, 2, [6, 4]); haloBox(inner(PIECE_MARGIN), HOT, 2, [6, 4]); }
+    info.label = "A map of 114 by 114 squares, all water";
+    L.push(num(NN) + " squares of water. Every maker of the queue gets the whole map, or the map without a margin.");
+    info.items = [sw(GC[G.WATER], "water"), ...(inside ? [sw(BLUE, "margin of 2 squares", "dash"), sw(HOT, "margin of 12 squares", "dash")] : [])];
+  } else if (s === ST.NOISE || s === ST.PITS) {
+    const lo = S.rawMin, hi = S.rawMax;
+    field(s === ST.NOISE ? S.raw : S.h, lo, hi);
+    if (s === ST.NOISE) {
+      ring(I(N - 1, 0), HOT, 9);
+      if (inside) {
+        const gw = S.gridWidth;
+        for (let gx = 0; gx < gw; gx += 16) for (let gy = 0; gy < gw; gy += 16) {
+          const first = (gx % 64 === 0 && gy % 64 === 0) || (gx === 32 && gy === 32), second = gx % 32 === 0 && gy % 32 === 0;
+          const x = Math.min(N - 1, Math.ceil(gx * N / gw)), y = Math.min(N - 1, Math.ceil(gy * N / gw));
+          m.save(); m.beginPath(); m.arc((x + 0.5) * K, (y + 0.5) * K, first ? 6 : second ? 4.2 : 2.6, 0, 7); m.fillStyle = first ? GOLD : WHITE; m.fill(); m.strokeStyle = DARK; m.lineWidth = 1.2; m.stroke(); m.restore();
+        }
+      }
+      info.label = "A height map of 114 by 114 squares, highest towards the top-right corner";
+      L.push("A grid of " + S.gridWidth + " × " + S.gridWidth + " values for " + N + " × " + N + " squares.");
+      L.push("Heights from " + S.rawMin.toFixed(2) + " to " + S.rawMax.toFixed(2) + ". The ring marks the corner that starts at 1.");
+      info.items = [sw("ramp", "height, low to high"), sw(HOT, "the raised corner", "ring"), ...(inside ? [sw(GOLD, "the five values set at the start", "dot"), sw(WHITE, "values of the first three passes", "dot")] : [])];
+    } else {
+      if (inside) { m.save(); for (let i = 0; i < NN; i++) if (S.raised[i]) { m.globalAlpha = clamp((S.h[i] - S.raw[i]) / 0.25, 0.25, 0.95); m.fillStyle = HOT; m.fillRect(X(i) * K, Y(i) * K, K, K); } m.restore(); }
+      else tint(i => S.raised[i] === 1, WHITE, 0.4);
+      ring(S.minPos, BLUE, 8);
+      info.label = "The height map with its pits filled";
+      L.push(num(S.raisedCount) + " of " + num(NN) + " squares were raised (" + pct(S.raisedCount, NN) + ").");
+      L.push("The ring marks the lowest square, where the flood starts.");
+      info.items = [sw("ramp", "height, low to high"), sw(BLUE, "the lowest square", "ring"), inside ? sw(HOT, "raised: stronger where raised more") : sw("#e9ecea", "raised squares (paler)")];
+    }
+  } else if (s === ST.BANDS) {
+    paint(S.snaps.bands);
+    if (inside) {
+      for (let i = 0; i < NN; i++) if (S.level[i]) cell(i, LEVELC[S.level[i] - 1]);
+      m.fillStyle = DARK;
+      for (let i = 0; i < NN; i++) if (S.snaps.bands.m[i] === M.DEEP) {            // the edge of the deeper rock
+        const x = X(i), y = Y(i);
+        for (const [dx, dy] of D4) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < N && ny < N && S.snaps.bands.m[I(nx, ny)] !== M.DEEP) m.fillRect(x * K + (dx > 0 ? K - 1.5 : 0), y * K + (dy > 0 ? K - 1.5 : 0), dx ? 1.5 : K, dy ? 1.5 : K); }
+      }
+    }
+    info.label = "The map cut into lowland, hills and mountain";
+    L.push("Asked for: " + Math.round(S.lowRatio * 100) + "% lowland, " + Math.round(S.hillRatio * 100) + "% hills, " + Math.round((1 - S.lowRatio - S.hillRatio) * 100) + "% mountain.");
+    L.push("Got: " + shares(S) + ".");
+    L.push(num(S.counts.deep) + " squares of deeper rock.");
+    info.items = inside ? [sw(GC[G.GRASS], "lowland"), sw(GC[G.HILL], "hills"), sw("levels", "the ten height bands"), sw(DARK, "edge of the deeper rock", "line")] : land;
+  } else if (s === ST.RIVER) {
+    paint(S.snaps.river);
+    if (inside) {
+      veil(0.35);
+      for (const t of S.river.trace) cells(t.cells, t.lake ? GOLD : HOT, 0.95);
+    }
+    ring(S.river.start, HOT, 8);
+    info.label = "The map with one river from the mountain to the lowest ground";
+    L.push("The river is " + S.river.width + " squares wide and moved " + plural(S.river.moves, "time") + ".");
+    L.push(plural(S.river.lakes, "flat") + " became " + (S.river.lakes === 1 ? "a lake" : "lakes") + ", the last one where it ended.");
+    L.push(num(S.river.marked) + " marked squares became " + num(S.river.cells) + " of water and sand.");
+    info.items = [...land.slice(0, 3), ...waterL, sw(HOT, "where the river starts", "ring"), ...(inside ? [sw(HOT, "squares marked on the way"), sw(GOLD, "flats marked as lakes")] : [])];
+  } else if (s === ST.FOREST) {
+    paint(S.snaps.forest);
+    if (inside) {
+      veil(0.5);
+      tint(i => (S.forestLayer[i] & 1) !== 0, "#1b7f3b", 0.6); tint(i => (S.forestLayer[i] & 2) !== 0, "#8b5a00", 0.6);
+      for (let i = 0; i < NN; i++) { const p = S.snaps.forest.m[i]; if (p === M.TREE || p === M.BUSH || p === M.FLOWER) { m.fillStyle = p === M.FLOWER ? MC[p] : DARK; m.fillRect(X(i) * K + 1, Y(i) * K + 1, 2, 2); } }
+    }
+    info.label = "The map with trees, bushes and flowers";
+    S.forest.forEach((f, k) => L.push("Layer " + (k + 1) + ": lowest " + Math.round(f.ratio * 100) + "% of its noise, on " + (f.on === G.GRASS ? "grass" : "hills") + ", " + (f.list === "flowers" ? "a flower" : "a plant") + " on " + (f.density * 100) + "%: " + num(f.plants) + "."));
+    info.items = inside ? [sw("#5fa873", "layer 1: forest on grass"), sw("#b79a5c", "layer 2: forest on hills"), sw(DARK, "a plant", "dot")] : [...land.slice(0, 3), ...plants, ...waterL.slice(0, 1)];
+  } else if (s === ST.TESTS) {
+    const p = S.pieces[pieceIndex], colour = PIECEC[pieceIndex];
+    paint(S.snaps.forest);
+    if (inside) {
+      veil(0.72);
+      tint(i => S.masks[p.main][i] === 1, "#00897b", 0.55);
+      if (p.second !== "never") tint(i => S.masks[p.second][i] === 1, "#e08600", 0.7);
+    } else veil(0.45);
+    haloBox(inner(PIECE_MARGIN), DARK, 1.5, [6, 4]);
+    if (p.margin) haloBox(inner(PIECE_MARGIN + p.margin), DARK, 1.5, [2, 3]);
+    m.fillStyle = colour;
+    for (const c of p.allowed) m.fillRect(X(c) * K + 0.5, Y(c) * K + 0.5, 3, 3);
+    if (p.rect) { haloBox(p.rect, colour, 2.5); tag(p.rect, String(pieceIndex + 1), colour); }
+    info.label = "The corners where the piece “" + pieceLabel(S, pieceIndex) + "” passes its test";
+    L.push("Piece " + (pieceIndex + 1) + " of " + S.pieces.length + ": " + pieceLabel(S, pieceIndex) + ", " + p.w + " × " + p.h + ", " + TURNS[p.rot] + ".");
+    L.push("Test: " + p.rule + ".");
+    L.push(num(p.allowed.length) + " corners pass" + (p.turnDraws > 1 ? ", after " + p.turnDraws + " draws of the turn" : "") + "." + (p.rect ? " The frame is where step 8 puts it." : p.optional ? " Step 8 leaves it out." : ""));
+    info.items = [sw(colour, "a corner that passes", "dot"), sw(colour, "where the piece ends up", "hollow"), sw(DARK, "margin of 12 squares", "dash"), ...(p.margin ? [sw(DARK, "this piece's own margin", "dotted")] : []),
+      ...(inside ? [sw("#5fb8ad", "squares that pass the test"), ...(p.second !== "never" ? [sw("#e9a23c", p.kind === "start" ? "mountain squares (1 to 7 wanted)" : "hill squares (5 to 14 wanted)")] : [])] : [])];
+  } else if (s === ST.ROOM) {
+    paint(S.snaps.forest); veil(inside ? 0.6 : 0.3);
+    haloBox(inner(PIECE_MARGIN), DARK, 1.5, [6, 4]);
+    if (inside) S.pieces.forEach((p, k) => { m.save(); m.globalAlpha = 0.5; m.fillStyle = PIECEC[k]; for (const c of p.allowed) m.fillRect(X(c) * K + 1, Y(c) * K + 1, 2, 2); m.restore(); });
+    const start = S.pieces[0].rect;
+    box(start, HOT, 2, [7, 5], 40); box(start, BLUE, 2, [2, 4], 30);
+    pieceRects(true, 2.5);
+    const placed = S.pieces.filter(p => p.rect).length, out = S.pieces.length - placed;
+    info.label = "The pieces placed on the map, with the distances from the keeper's start";
+    L.push(plural(placed, "piece") + " placed on try " + S.tries + " of up to 300" + (out ? "; " + plural(out, "patch", "patches") + " of stone left out" : "") + ".");
+    S.pieces.forEach((p, k) => { if (p.rect) L.push((k + 1) + " " + pieceLabel(S, k) + ", " + p.sw + " × " + p.sh); });
+    info.compactFrom = 1;
+    info.items = [sw(HOT, "40 squares from the start: settlements lie outside", "dash"), sw(BLUE, "30 squares from the start: stone lies inside", "dotted"), sw(DARK, "margin of 12 squares", "dash"),
+      ...(inside ? [sw("#8f96a3", "allowed corners, in each piece's colour", "dot")] : [])];
+  } else if (s === ST.PIECES) {
+    paint(S.snaps.pieces);
+    if (inside) {
+      veil(0.5);
+      tint(i => S.blob[i] > 0, "#7a3fb8", 0.45);
+      for (const st of S.streets) cells(st, GOLD, 0.75);
+      for (const h of S.houses) cell(h.door, MC[M.DOOR]);
+      for (const p of S.pieces) if (p.rect && p.kind === "village") for (let i = 0; i < NN; i++) if (S.snaps.pieces.m[i] === M.WALL && X(i) >= p.rect.x0 && X(i) < p.rect.x1 && Y(i) >= p.rect.y0 && Y(i) < p.rect.y1) cell(i, MC[M.WALL]);
+    }
+    pieceRects(true, 1.5);
+    for (const rp of S.roadPoints) ring(rp, HOT, 6);
+    const houses = S.pieces.filter(p => p.kind === "village").map(p => p.houses);
+    info.label = "The map with the pieces built: two villages, a cave, lakes and stone";
+    L.push("Villages of " + houses.join(" and ") + " houses, each with a road point in its street.");
+    S.pieces.forEach((p, k) => { if (p.rect) L.push((k + 1) + " " + pieceLabel(S, k) + ", " + TURNS[p.rot]); });
+    info.compactFrom = 1;
+    info.items = [...built, sw(HOT, "road point", "ring"), ...(inside ? [sw("#b99bd8", "squares of a blob"), sw(GOLD, "the street")] : [])];
+  } else if (s === ST.ROADS) {
+    paint(S.snaps.roads);
+    if (inside) { veil(0.55); for (const r of S.roads) cells(r.visited, BLUE, 0.4); }
+    for (const r of S.roads) { line([...r.path, r.to], inside ? HOT : WHITE, inside ? 2.5 : 1.2, inside ? 1 : 0.9); }
+    for (const rp of S.roadPoints) ring(rp, HOT, 6);
+    info.label = "The map with a road between the two villages";
+    if (!S.roads.length) L.push("Fewer than two road points: no road.");
+    S.roads.forEach(r => {
+      L.push("A road of " + plural(r.path.length, "square") + (r.bridges ? " with " + plural(r.bridges, "bridge square") : "") + ", at a cost of " + r.cost.toFixed(1) + ".");
+      L.push("A* looked at " + num(r.visited.length) + " squares to find it.");
+    });
+    const stepCost = v => (1 + Math.pow(1 + v, 2)).toFixed(1);
+    L.push("A step costs " + stepCost(S.hMin) + " on the lowest square here, " + stepCost(S.cutLow) + " where the hills begin and " + stepCost(S.cutHill) + " at the foot of the mountain.");
+    info.items = [...roadL, sw(HOT, "road point", "ring"), ...built.slice(0, 3), ...(inside ? [sw("#7aa2d4", "squares the search looked at")] : [])];
+  } else if (s === ST.PAIRS) {
+    paint(S.snaps.pairs);
+    veil(inside ? 0.6 : 0.3);
+    const all = S.pairs, dug = all.reduce((a, c) => a + c.dug.length, 0), bridges = all.reduce((a, c) => a + c.bridges.length, 0), walls = all.reduce((a, c) => a + c.walls.length, 0);
+    all.forEach(c => line([c.to, ...c.path.slice(1), c.from], BLUE, 1.6, 0.75));
+    all.forEach(c => { cells(c.dug, HOT, 1); cells(c.walls, HOT, 1); cells(c.bridges, MC[M.BRIDGE], 1); });
+    if (inside) all.forEach(c => { dot(c.from, WHITE, 3); dot(c.to, WHITE, 3); });
+    info.label = "The map with the paths of the connector's random pairs";
+    L.push(plural(all.length, "pair") + " joined, drawn from " + num(S.connectPoints) + " squares.");
+    L.push(dug || bridges || walls ? "They dug " + plural(dug, "square") + " of rock" + (walls ? ", broke " + plural(walls, "wall square") : "") + " and built " + plural(bridges, "bridge square") + "." : "No path had to dig or build a bridge: every pair could already walk.");
+    info.items = [sw(BLUE, "path of a pair", "line"), sw(HOT, "rock dug away"), sw(MC[M.BRIDGE], "bridge"), ...(inside ? [sw(WHITE, "the two ends of a pair", "dot")] : [])];
+  } else if (s === ST.REST) {
+    paint(S.snaps.joins);
+    veil(0.3);
+    if (inside && S.firstFlood) tint(i => S.firstFlood[i] === 1, BLUE, 0.38);
+    const pre = S.snaps.pairs, left = [];
+    if (S.firstFlood) for (let i = 0; i < NN; i++) if (!S.firstFlood[i] && (S.attr[i] & A.CONNECT) && !(S.attr[i] & A.NODIG) && X(i) >= BORDER && Y(i) >= BORDER && X(i) < N - BORDER && Y(i) < N - BORDER) {
+      const mm = pre.m[i], gg = pre.g[i], water = gg === G.WATER || gg === G.SHALLOW1 || gg === G.SHALLOW2;
+      if (mm !== M.ROCK && mm !== M.DEEP && mm !== M.WALL && mm !== M.ORE && (!water || mm === M.BRIDGE)) left.push(i);
+    }
+    cells(left, GOLD, 0.95);
+    let dug = 0, bridges = 0;
+    S.joins.forEach(c => { line([c.to, ...c.path.slice(1), c.from], HOT, 2, 1); cells(c.dug, HOT, 1); cells(c.walls, HOT, 1); cells(c.bridges, MC[M.BRIDGE], 1); ring(c.to, HOT, 6); dug += c.dug.length + c.walls.length; bridges += c.bridges.length; });
+    if (S.floodFrom != null) ring(S.floodFrom, BLUE, 6);
+    info.label = "The map with the pockets the connector joined at the end";
+    L.push(S.unreached ? num(S.unreached) + " squares couldn't be reached after the pairs." : "After the pairs, the flood reached every square: nothing was left to join.");
+    if (S.joins.length) L.push(plural(S.joins.length, "path") + " joined them: " + plural(dug, "square") + " dug, " + plural(bridges, "bridge square") + ".");
+    info.items = [sw(BLUE, "where the first flood starts", "ring"), sw(GOLD, "squares the flood didn't reach"), sw(HOT, "path to a pocket", "line"), sw(HOT, "rock dug away"), ...(inside ? [sw("#7aa2d4", "squares the first flood reached")] : [])];
+  } else {
+    paint(S.snaps.joins);
+    m.save(); m.fillStyle = "rgba(20,23,28,.55)";
+    m.fillRect(0, 0, MSIZE, BORDER * K); m.fillRect(0, MSIZE - BORDER * K, MSIZE, BORDER * K); m.fillRect(0, BORDER * K, BORDER * K, MSIZE - 2 * BORDER * K); m.fillRect(MSIZE - BORDER * K, BORDER * K, BORDER * K, MSIZE - 2 * BORDER * K); m.restore();
+    cells(S.arrivals, BLUE, 0.85);
+    ring(S.pieces[0].rect ? I(S.pieces[0].rect.x0 + 1, S.pieces[0].rect.y0 + 1) : 0, HOT, 9);
+    if (inside) { haloBox(inner(PIECE_MARGIN), DARK, 1.5, [6, 4]); pieceRects(true, 1.5); }
+    info.label = "The finished site: mountain, river, forests, two villages joined by a road, a cave and the keeper's start";
+    L.push(num(S.arrivals.length) + " arrival points along the edge.");
+    L.push(S.fails.length ? "This is build " + (S.fails.length + 1) + " of up to " + MAX_BUILDS + ": " + plural(S.fails.length, "earlier build") + " failed." : "The first build succeeded; the game allows up to " + MAX_BUILDS + ".");
+    info.items = [sw(HOT, "the keeper's start", "ring"), sw(BLUE, "arrival point"), sw("#5a5f68", "unusable border"), ...roadL, ...built.slice(0, 3), ...(inside ? [sw(DARK, "margin of 12 squares", "dash")] : [])];
+  }
+  if (okStep && S.fails.length && s !== ST.DONE) info.note = "Build " + (S.fails.length + 1) + ": " + (S.fails.length === 1 ? "the first failed" : "the first " + S.fails.length + " failed") + " (" + S.fails[S.fails.length - 1] + ").";
+
+  // ---- the picture: the map, then the queue beside or under it ----
+  const picture = () => {
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, CW, canvas.height);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(layer, MX, MY, MS, MS);
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.strokeRect(MX - 0.5, MY - 0.5, MS + 1, MS + 1);
+  for (const t of tags) {
+    const x = MX + t.x * sc + 3, y = MY + t.y * sc + 3, w = t.text.length > 1 ? 20 : 14;
+    ctx.fillStyle = t.colour; ctx.fillRect(x, y, w, 14);
+    T_(ctx, t.text, x + w / 2, y + 7.5, { size: 11, bold: true, color: WHITE, align: "center" });
+  }
+  // the queue
+  const cur = new Set(); let firstCur = QUEUE.length;
+  QUEUE.forEach((q, k) => { if (q[1] && q[1].includes(s)) { cur.add(k); firstCur = Math.min(firstCur, k); } });
+  const row = (k, x, y, w, size) => {
+    const [name, shown] = QUEUE[k], isCur = cur.has(k), done = !isCur && (s === ST.DONE || k < firstCur);
+    if (isCur) { ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.roundRect(x - 4, y - 8, w + 4, 16, 4); ctx.fill(); }
+    const colour = isCur ? pal.accentFg : done ? pal.ink : pal.muted;
+    T_(ctx, String(k + 1), x + 12, y + 0.5, { size: size - 1, color: isCur ? pal.accentFg : pal.muted, align: "right" });
+    ctx.save(); ctx.beginPath(); ctx.arc(x + 21, y, 3, 0, 7);
+    if (shown) { ctx.fillStyle = colour; ctx.fill(); } else { ctx.strokeStyle = colour; ctx.lineWidth = 1.2; ctx.stroke(); }
+    ctx.restore();
+    T_(ctx, name, x + 30, y + 0.5, { size, color: colour, bold: isCur, max: w - 32 });
+  };
+  const head = (text, x, y) => T_(ctx, text.toUpperCase(), x, y, { size: 10, bold: true, color: pal.muted });
+  let y;
+  if (narrow) {
+    const x0 = MX + 4, top = MY + MS + 16, colW = (MS - 8) / 2;
+    head("The queue of makers", x0, top);
+    QUEUE.forEach((q, k) => row(k, x0 + (k < 7 ? 0 : colW), top + 18 + (k % 7) * 16, colW - 6, 11));
+    y = top + 18 + 7 * 16 + 4;
+    head("This step", x0, y); y += 9;
+    for (const t of L.slice(0, info.compactFrom || 9)) y = para(ctx, t, x0, y, MS - 8, { size: 11.5, color: pal.ink });
+    if (info.note) y = para(ctx, info.note, x0, y + 2, MS - 8, { size: 11, color: pal.hot });
+  } else {
+    const x0 = MX + MS + 14, w = CW - x0 - 8;
+    head("The queue of makers", x0, 16);
+    QUEUE.forEach((q, k) => row(k, x0, 35 + k * 17, w, 12));
+    y = 35 + QUEUE.length * 17 + 2;
+    ctx.fillStyle = pal.line; ctx.fillRect(x0 - 4, y - 6, w + 4, 1);
+    head("This step", x0, y + 6); y += 15;
+    L.forEach((t, k) => { if (y < CH - 20) y = para(ctx, t, x0, y, w, { size: 12, color: pal.ink }) + (info.compactFrom && k >= info.compactFrom ? 0 : 3); });
+    if (info.note && y < CH - 34) para(ctx, info.note, x0, y + 2, w, { size: 11.5, color: pal.hot });
+  }
+  return y;
+  };
+  const end = picture();
+  if (narrow) { canvas.height = Math.ceil(end) + 8; picture(); }      // on a phone the picture is as tall as its text
+  return { S, info, ms: performance.now() - t1 };
+}
+function drawMini(canvas, P) {
+  const S = generate(P), k = 2;
+  canvas.width = canvas.height = N * k;
+  const ctx = canvas.getContext("2d");
+  const snap = S.snaps.joins || S.snaps.pairs || S.snaps.roads || S.snaps.pieces || S.snaps.forest || S.snaps.river || S.snaps.bands || S.snaps.water;
+  for (let i = 0; i < NN; i++) { ctx.fillStyle = cellColour(S, snap, i); ctx.fillRect(X(i) * k, Y(i) * k, k, k); }
+  if (S.failed) { ctx.fillStyle = VEIL + "0.6)"; ctx.fillRect(0, 0, N * k, N * k); }
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the site in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(it) {
+  const li = el("li"), box_ = el("span", null, "sw" + (it.kind === "ring" || it.kind === "dot" ? " round" : ""));
+  box_.style.background = it.c === "ramp" ? "linear-gradient(90deg, " + RAMP.join(", ") + ")" : it.c === "levels" ? "linear-gradient(90deg, " + LEVELC.join(", ") + ")" : it.c;
+  if (it.kind === "ring" || it.kind === "hollow") { box_.style.background = "none"; box_.style.border = "3px solid " + it.c; }
+  if (it.kind === "dot") { box_.style.width = box_.style.height = "12px"; box_.style.margin = "0 3px"; box_.style.border = "1px solid " + DARK; }
+  if (it.kind === "line" || it.kind === "dash" || it.kind === "dotted") {
+    const c = it.c === DARK ? "var(--fg)" : it.c;
+    box_.style.height = "0"; box_.style.border = "0"; box_.style.borderTop = "3px " + (it.kind === "line" ? "solid " : it.kind === "dash" ? "dashed " : "dotted ") + c; box_.style.background = "none"; box_.style.borderRadius = "0";
+  }
+  li.append(box_, el("span", it.s[0].toUpperCase() + it.s.slice(1)));
+  return li;
+}
+const INSIDE_NOTES = [
+  "The two dashed frames are the rectangles that later makers get: the map without a margin of 2 squares for roads, arrival points and the connector, and without a margin of 12 for the placed pieces.",
+  "The dots are grid values. The five gold ones are set before the first pass: four corners and the middle. The white ones show how the first three passes fill in the points between them, each pass with a smaller random part.",
+  "The orange squares were raised, stronger where a square was raised more: the bottoms of the pits.",
+  "The colours are the ten height bands of the mountain, which the floors above the ground reuse, and the dark line is the edge of the deeper rock, 21 squares inside the mountain.",
+  "Orange squares were marked on the river's way from flat to flat; gold squares are whole flats marked as lakes. Each marked square then became a square of water.",
+  "Each forest layer takes the squares where its own noise is low, on its own kind of ground: green for the layer on grass, brown for the layer on hills. Only a share of those squares gets a plant.",
+  "Teal squares pass the piece's main test and orange squares its second test. A corner is allowed when every square of the piece passes one of the two and the count of orange squares is in range.",
+  "The small dots are every piece's allowed corners, in the piece's colour. A piece takes the first of them, in random order, that overlaps nothing and keeps its distances.",
+  "Violet squares belong to a blob, and gold squares are the street of a village. Houses stand on both sides of it, doors to the street.",
+  "Blue squares are the ones the A* search looked at before it reached the other village: it spreads over cheap low ground first.",
+  "The white dots are the two ends of each pair. Both are drawn from every walkable square of lowland, hill and cave floor, so most pairs lie in the same open land.",
+  "Blue squares are what the first flood reached from the connector's last point. Gold squares were left over, and each path leads to the first of them in the order the map is read.",
+  "The frames are the placed pieces and the margin of 12 squares they had to stay inside.",
+];
+function renderSide(R_) {
+  const box_ = $("side"), S = R_.S;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  for (const it of R_.info.items) lg.append(chip(it));
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This site"));
+  if (S.failed) p("Seed “" + state.seed + "”, " + BIOMES[state.biome].name + ": all " + MAX_BUILDS + " builds failed.");
+  else {
+    p("Seed “" + state.seed + "”, " + BIOMES[state.biome].name + ": " + shares(S) + ". " + (S.fails.length ? "Build " + (S.fails.length + 1) + " of up to " + MAX_BUILDS + " succeeded; before it: " + S.fails.join("; ") + "." : "The first build succeeded."));
+    p(S.pieces.filter(q => q.rect).length + " of " + plural(S.pieces.length, "piece") + " placed on try " + S.tries + ", " + plural(S.roads.length, "road") + ", " + plural(S.pairs.length, "pair") + " and " + plural(S.joins.length, "pocket") + " joined by the connector.");
+  }
+  p("Plain colours on square tiles: nothing here is drawn as the game draws it. The list of pieces is this page's own; the footer of the full demo says what else is simplified.");
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(INSIDE_NOTES[state.step]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce sites)
+// ---------------------------------------------------------------------------
+const RANGES = { biome: [0, 2], piece: [1, 12] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const mm = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (mm) {
+    const a = clamp(parseInt(mm[1], 10), 1, STEPS.length), b = clamp(parseInt(mm[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) state[k] = Math.round(numq(k, RANGES[k][0], RANGES[k][1]));
+  state.inside = q.has("inside") ? q.get("inside") === "1" : DEFAULTS.inside;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in RANGES) q.set(k, state[k]);
+  q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The first maker of the queue covers the whole map with water.",
+  "Midpoint displacement on a grid, with the top-right corner seeded higher.",
+  "A flood from the lowest square lifts each pit until it can drain.",
+  "The sorted heights are cut by the biome's shares, not at fixed heights.",
+  "It floods the flat around it, moves to a lower square, and sometimes leaves a lake.",
+  "Each layer takes the lowest share of its own noise, on its kind of ground.",
+  "Each dot is a corner where the chosen piece passes its terrain test.",
+  "Pieces go down in order; one that finds no corner throws the whole try away.",
+  "A village gets a blob of ground and houses in two rows along a street.",
+  "A step costs 1 + (1 + height)², so the road keeps to low ground.",
+  "Paths walk at cost 1, dig rock at 5 or more, and bridge water at 15.",
+  "It floods from its last point and joins the first square it didn't reach.",
+  "Arrival points along the edge, and a border of two unusable squares.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "biome"], ["seed", "inside"], ["seed", "inside"], ["biome", "inside"], ["seed", "inside"], ["biome", "inside"], ["piece", "inside"], ["seed", "inside"],
+  ["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["seed", "inside"]];
+const CREDIT = ["KeeperRL's level makers", "(1.0 hotfix 19)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text and the numbers under the picture on the left, the legend and the inside on the right, the settings below
+  const left = mk_("div"), right = mk_("div"), wide = mk_("div", "cwide");
+  left.append(explain, document.querySelector(".meta"));
+  right.append($("side"));
+  wide.append(mk_("h4", "", "Settings"), controls);
+  more.append(left, right, wide);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {                    // one site per tick, so the page stays responsive
+  const key = state.seed + "|" + state.biome;
+  if (key === galleryKey) return;
+  galleryKey = key;
+  const box_ = $("gallery");
+  box_.textContent = "";
+  let i = 1;
+  const one = () => {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+    if (++i <= 12) galleryTimer = setTimeout(one, 30);
+  };
+  one();
+}
+
+// On a narrow page the picture is drawn narrow, with the queue under the map, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 560;
+const OUT = {
+  biome: v => BIOMES[v].name,
+  piece: (v, S) => S.pieces ? clamp(v, 1, S.pieces.length) + ": " + pieceLabel(S, clamp(v, 1, S.pieces.length) - 1) : String(v),
+};
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const R_ = draw(view, state, { narrow: state.narrow }), S = R_.S;
+  renderSide(R_);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", R_.info.label + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ", " + BIOMES[state.biome].name + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  if (S.pieces) $("piece").max = S.pieces.length;
+  for (const k in RANGES) { $(k).value = k === "piece" && S.pieces ? clamp(state.piece, 1, S.pieces.length) : state[k]; $(k + "Out").textContent = OUT[k](state[k], S); }
+  $("inside").checked = state.inside;
+  $("budget").textContent = S.failed ? "all " + MAX_BUILDS + " builds failed" : BIOMES[state.biome].name + " · " + shares(S) + " · build " + (S.fails.length + 1) + " of up to " + MAX_BUILDS;
+  $("summary").textContent = "generated in " + Math.round(S.ms) + " ms · drawn in " + (R_.ms < 10 ? R_.ms.toFixed(1) : Math.round(R_.ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["barrow", "cairn", "dell", "ford", "glen", "heath", "knoll", "mere", "moor", "ridge", "spur", "tarn", "tor", "vale", "weald", "wold"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this site"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

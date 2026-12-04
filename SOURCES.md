@@ -1398,7 +1398,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1899 sources.
+1900 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2860,6 +2860,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Joshua Skelton, Delver (project page)](https://joshuaskelton.com/projects/delver/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [KeeperRL 1.0 hotfix 19, COPYING-MEDIA.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/COPYING-MEDIA.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [KeeperRL 1.0 hotfix 19, data_free/game_config/building_info.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/building_info.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-04 |
 | 4 | [KeeperRL 1.0 hotfix 19, data_free/game_config/world_maps.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/world_maps.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [KeeperRL 1.0 hotfix 19, data_free/sokoban_input.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/sokoban_input.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [KeeperRL 1.0 hotfix 19, game.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/game.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
