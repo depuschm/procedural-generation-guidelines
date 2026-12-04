@@ -1398,7 +1398,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1897 sources.
+1899 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2438,10 +2438,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Unciv 5.0.4, Gods & Kings ruleset, TileResources.json](https://github.com/yairm210/Unciv/blob/5.0.4/android/assets/jsons/Civ%20V%20-%20Gods%20%26%20Kings/TileResources.json) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [Unciv 5.0.4, MapParametersTable.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/ui/screens/newgamescreen/MapParametersTable.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [Unciv 5.0.4, mapregions/MinorCivPlacer.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/mapregions/MinorCivPlacer.kt) | [examples/unciv](examples/unciv/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, mapregions/Region.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/mapregions/Region.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-04 |
 | 5 | [Unciv 5.0.4, MapSize.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/MapSize.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [Unciv 5.0.4, NaturalWonderGenerator.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/NaturalWonderGenerator.kt) | [examples/unciv](examples/unciv/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-02 |
 | 5 | [Unciv 5.0.4, README.md](https://github.com/yairm210/Unciv/blob/5.0.4/README.md) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [Unciv 5.0.4, resourceplacement/LuxuryResourcePlacementLogic.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/resourceplacement/LuxuryResourcePlacementLogic.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Unciv 5.0.4, resourceplacement/MapRegionResources.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/resourceplacement/MapRegionResources.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-04 |
 | 5 | [Unciv 5.0.4, resourceplacement/StrategicBonusResourcePlacementLogic.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/resourceplacement/StrategicBonusResourcePlacementLogic.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [Unciv 5.0.4, RiverGenerator.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/RiverGenerator.kt) | [examples/unciv](examples/unciv/README.md), [general/agents](general/agents.md) | 2026-12-04 |
 | 5 | [Unciv documentation, Miscellaneous JSON files](https://yairm210.github.io/Unciv/Modders/Mod-file-structure/5-Miscellaneous-JSON-files/) | [examples/unciv](examples/unciv/README.md), [general/agents](general/agents.md) | 2026-12-02 |
