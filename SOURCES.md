@@ -39,7 +39,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1352 sources.
+1374 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -270,6 +270,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Event Types](https://wildermyth.com/wiki/Event_Types) | [examples/wildermyth](examples/wildermyth/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 7 | [Evil Empire, Update 1.2 (Steam, 2 November 2026)](https://steamcommunity.com/games/1942280/announcements/detail/719046160957835975) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 7 | [Fabian Giesen, Debris: Opening the box (2012)](https://fgiesen.wordpress.com/2012/02/13/debris-opening-the-box/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 7 | [Facepunch, Devblog 184 (2 November 2017)](https://rust.facepunch.com/news/devblog-184) | [examples/rust](examples/rust/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
+| 7 | [Facepunch, Devblog 188 (30 November 2017)](https://rust.facepunch.com/news/devblog-188) | [examples/rust](examples/rust/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-04 |
+| 7 | [Facepunch, Devblog 59 (7 May 2015)](https://rust.facepunch.com/news/devblog-59) | [examples/rust](examples/rust/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
 | 7 | [Farbrausch, fr_public (GitHub)](https://github.com/farbrausch/fr_public) | [examples/kkrieger](examples/kkrieger/README.md), [specific/meshes](specific/meshes/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Firaxis (Ken Pruiksma), Improved Map Generation (Civilization VII, 1.2.5)](https://civilization.2k.com/civ-vii/game-guide/gameplay/map-generation/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [Florian Himsl, Binding of Isaac: Room Generation Explained! (video)](https://www.youtube.com/watch?v=1-HIA6-LBJc) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
@@ -794,6 +797,25 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Fabian Giesen, Half-edge based mesh representations: theory (2012)](https://fgiesen.wordpress.com/2012/02/21/half-edge-based-mesh-representations-theory/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 6 | [Fabian Giesen, How to generate cellular textures (2010)](https://fgiesen.wordpress.com/2010/03/28/how-to-generate-cellular-textures/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Fabian Giesen, Metaprogramming for madmen (2012)](https://fgiesen.wordpress.com/2012/04/08/metaprogramming-for-madmen/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 6 | [Facepunch, CCTV Update (5 March 2020)](https://rust.facepunch.com/news/cctv-update) | [examples/rust](examples/rust/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-04 |
+| 6 | [Facepunch, Crafting Update (6 March 2025)](https://rust.facepunch.com/news/crafting-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 145 (26 January 2017)](https://rust.facepunch.com/news/devblog-145) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 146 (2 February 2017)](https://rust.facepunch.com/news/devblog-146) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 176 (7 September 2017)](https://rust.facepunch.com/news/devblog-176) | [examples/rust](examples/rust/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 181 (12 October 2017)](https://rust.facepunch.com/news/devblog-181) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 189 (7 December 2017)](https://rust.facepunch.com/news/devblog-189) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 45 (30 January 2015)](https://rust.facepunch.com/news/devblog-45) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 50 (5 March 2015)](https://rust.facepunch.com/news/devblog-50) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 54 (2 April 2015)](https://rust.facepunch.com/news/devblog-54) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 58 (30 April 2015)](https://rust.facepunch.com/news/devblog-58) | [examples/rust](examples/rust/README.md), [general/randomness](general/randomness.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 85 (5 November 2015)](https://rust.facepunch.com/news/devblog-85) | [examples/rust](examples/rust/README.md), [general/randomness](general/randomness.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 88 (26 November 2015)](https://rust.facepunch.com/news/devblog-88) | [examples/rust](examples/rust/README.md), [general/randomness](general/randomness.md) | 2026-12-04 |
+| 6 | [Facepunch, Devblog 89 (3 December 2015)](https://rust.facepunch.com/news/devblog-89) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Elevator Update (1 October 2020)](https://rust.facepunch.com/news/elevator-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Jungle Update (1 May 2025)](https://rust.facepunch.com/news/jungle-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Modular Turrets update (6 February 2020)](https://rust.facepunch.com/news/february-2020) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, Naval Update (5 February 2026)](https://rust.facepunch.com/news/naval) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 6 | [Facepunch, World Update 2.0 (3 October 2024)](https://rust.facepunch.com/news/world_update_2) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 6 | [Factorio Wiki, Map generator](https://wiki.factorio.com/Map_generator) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Farbrausch, OpenKTG (fr_public/ktg, GitHub)](https://github.com/farbrausch/fr_public/tree/master/ktg) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 6 | [FastNoiseLite](https://github.com/Auburn/FastNoiseLite) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -1398,7 +1420,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1900 sources.
+1938 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1712,6 +1734,36 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Evil Empire, Devs Q&A (Steam, 7 October 2025)](https://steamcommunity.com/games/1942280/announcements/detail/506214931042929117) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Eyal (te4.org wiki)](https://te4.org/wiki/Eyal) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 5 | [Fabian Giesen, x86 code compression in kkrunchy (2011)](https://fgiesen.wordpress.com/2011/01/24/x86-code-compression-in-kkrunchy/) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
+| 5 | [Facepunch, 10 Years Of Rust update (7 December 2023)](https://rust.facepunch.com/news/10-years-of-rust) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Above-ground Trains Update (5 May 2022)](https://rust.facepunch.com/news/above-ground-trains-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Arctic Update (3 February 2022)](https://rust.facepunch.com/news/arctic-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Coupling The Rails update (2 November 2023)](https://rust.facepunch.com/news/coupling-the-rails) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 105 (7 April 2016)](https://rust.facepunch.com/news/devblog-105) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 109 (5 May 2016)](https://rust.facepunch.com/news/devblog-109) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 118 (14 July 2016)](https://rust.facepunch.com/news/devblog-118) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 138 (1 December 2016)](https://rust.facepunch.com/news/devblog-138) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 167 (6 July 2017)](https://rust.facepunch.com/news/devblog-167) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 171 (3 August 2017)](https://rust.facepunch.com/news/devblog-171) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 196 (1 February 2018)](https://rust.facepunch.com/news/devblog-196) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 197 (8 February 2018)](https://rust.facepunch.com/news/devblog-197) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 55 (9 April 2015)](https://rust.facepunch.com/news/devblog-55) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 62 (28 May 2015)](https://rust.facepunch.com/news/devblog-62) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 63 (4 June 2015)](https://rust.facepunch.com/news/devblog-63) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 71 (30 July 2015)](https://rust.facepunch.com/news/devblog-71) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Devblog 90 (10 December 2015)](https://rust.facepunch.com/news/devblog-90) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Excavator Update (1 August 2019)](https://rust.facepunch.com/news/excavator-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Freight Transit Line update (4 March 2021)](https://rust.facepunch.com/news/freight-transit-line) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Friday Devblog 6 (2 May 2014)](https://rust.facepunch.com/news/friday-devblog-6) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Friends with Benefits update (3 July 2025)](https://rust.facepunch.com/news/friends-with-benefits) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Going Deep update (5 August 2021)](https://rust.facepunch.com/news/going-deep) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Modular Vehicles Update (2 July 2020)](https://rust.facepunch.com/news/vehicles-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Printed and Polished update (5 November 2026)](https://rust.facepunch.com/news/printed_and_polished) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Skin Deep update (3 December 2026)](https://rust.facepunch.com/news/skin-deep) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, The Big QOL Update (1 December 2022)](https://rust.facepunch.com/news/the-big-qol-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, The Puzzle Update (8 June 2018)](https://rust.facepunch.com/news/the-puzzle-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Transport Helicopter Update (30 August 2019)](https://rust.facepunch.com/news/transport-helicopter-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Wounded update (3 August 2023)](https://rust.facepunch.com/news/wounded) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Facepunch, Zipline & Rail Update (7 April 2022)](https://rust.facepunch.com/news/zipline-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Factorio team, Friday Facts #449 – 2.1 Stable](https://factorio.com/blog/post/fff-449) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Factorio Wiki, Aquilo](https://wiki.factorio.com/Aquilo) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Factorio Wiki, Enemies](https://wiki.factorio.com/Enemies) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
@@ -2283,6 +2335,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [rot.js manual, Dungeon generators (Digger)](https://ondras.github.io/rot.js/manual/#map/dungeon) | [general/agents](general/agents.md) | 2026-11-28 |
 | 5 | [rot.js manual, Maze generators](https://ondras.github.io/rot.js/manual/#map/maze) | [general/agents](general/agents.md) | 2026-11-28 |
 | 5 | [RPG Codex Interview: Faster Than Light, Spaceship Simulation Roguelike (2012)](https://rpgcodex.net/article.php?id=8133) | [examples/ftl](examples/ftl/README.md) | 2026-12-02 |
+| 5 | [Rust Wiki, Creating a server](https://wiki.facepunch.com/rust/Creating-a-server) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Rust Wiki, Map Data](https://wiki.facepunch.com/rust/Map_Data) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Rust Wiki, Procedural Generation Customization](https://wiki.facepunch.com/rust/procedural_generation_customization) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 5 | [Rust Wiki, Terrain](https://wiki.facepunch.com/rust/Terrain) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Ryan Kuo, Interview: Gearbox Software explains their love of guns and Borderlands 2 (Kill Screen, 2012)](https://www.killscreen.com/interview-gearbox-software-explains-their-love-guns-and-borderlands-2/) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 5 | [SciPy, scipy.stats.chisquare](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html) | [specific/characters](specific/characters/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Screeps API docs, Room.Terrain](https://docs.screeps.com/api/#Room.Terrain) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
@@ -2557,6 +2613,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Rogue (video game)](https://en.wikipedia.org/wiki/Rogue_%28video_game%29) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Rogue Legacy](https://en.wikipedia.org/wiki/Rogue_Legacy) | [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Rogue Legacy 2](https://en.wikipedia.org/wiki/Rogue_Legacy_2) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [Wikipedia, Rust (video game)](https://en.wikipedia.org/wiki/Rust_%28video_game%29) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Wikipedia, Shadow of Mordor](https://en.wikipedia.org/wiki/Middle-earth:_Shadow_of_Mordor) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Shadow of War](https://en.wikipedia.org/wiki/Middle-earth:_Shadow_of_War) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Shadows of Doubt](https://en.wikipedia.org/wiki/Shadows_of_Doubt) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -3070,6 +3127,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Rouli, Spore's .png format (illustrated) (2008)](http://www.rouli.net/2008/08/spores-png-format-illustrated.html) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [RPGFan, David Brevik Interview (Dave Yeager, 2014)](https://www.rpgfan.com/feature/david-brevik-interview/) | [examples/angband](examples/angband/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 4 | [Ruin or Redemption: The Making of 'Darkest Dungeon II'](https://gdcvault.com/play/1034208/Ruin-or-Redemption-The-Making) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-03 |
+| 4 | [Rust Wiki, Topology](https://wiki.facepunch.com/rust/Topology) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 4 | [RustMaps, Map Generator guide](https://rustmaps.com/guides/map-generator) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 4 | [Ruud Schouten, Procedural Item Generation (analysis of Borderlands and Path of Exile)](https://ruudschouten.github.io/post/procedural-item-generation/) | [examples/borderlands](examples/borderlands/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [Sam Trenholme, Civ4 Map Script API reference, part 1](https://samiam.org/Civ4/MapScript.reference.part1.html) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 4 | [Sam Trenholme, Civ4 Map Script API reference, part 2](https://samiam.org/Civ4/MapScript.reference.part2.html) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
@@ -3288,6 +3347,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [RogueBasin, Tales of Maj'Eyal](https://www.roguebasin.com/index.php/Tales_of_Maj%27Eyal) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 3 | [RogueBasin, ToME](https://www.roguebasin.com/index.php/ToME) | [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 3 | [RogueBasin, UnBrogue](https://www.roguebasin.com/index.php/UnBrogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 3 | [RustMaps, map 4500/1586544950 (with a warning on determinism)](https://rustmaps.com/map/4500_1586544950) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 3 | [Screeps blog, Indiegogo update 2015-01-21](https://blog.screeps.com/2015/05/Indiegogo-update-2015-01-21/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 3 | [Screeps blog, Indiegogo update 2015-03-01](https://blog.screeps.com/2015/05/Indiegogo-update-2015-03-01/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 3 | [Screeps blog, Indiegogo update 2015-03-24](https://blog.screeps.com/2015/05/Indiegogo-update-2015-03-24/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
