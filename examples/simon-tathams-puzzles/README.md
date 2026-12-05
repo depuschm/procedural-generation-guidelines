@@ -45,6 +45,14 @@ The ways the collection's puzzles are generated, roughly from the simplest to th
 | 11 | Failure rates. Most of these methods sometimes throw a grid away and start again. What matters is the average time: generation time divided by the success rate, so 10 ms per candidate and 1 in 5 usable give 50 ms. A generator may miss soluble puzzles or fail to generate one, as long as that isn't too slow, but it must never call a puzzle soluble when it isn't. Tatham calls this class of algorithms "discrete but imprecise": the checker must be reliable, the candidate generator needn't be | [Puzzles: solvability and uniqueness](../../specific/puzzles/README.md#solvability-and-uniqueness) | Developer | [Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation), [Tatham, Mines](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/mines-solver/) |
 | 12 | The solvers come from playing. Tatham solves a puzzle by hand and watches his own thinking, then automates the deductions. For Net, the first puzzle in the collection, the solver keeps the possible orientations of each piece and the possible states of each edge, uses union-find to forbid loops, and bounds how many squares each side of an edge could reach to forbid closed dead ends. A parity deduction that he uses in play isn't in the solver. He finds that the limits of a solver usually aren't a problem, because people prefer harder deductions to long searches for easy ones | [Constraint solving](../../general/constraint-solving.md) | Developer | [Tatham, Net](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/net-solver/), [Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation) |
 
+The demo below follows Tatham's documentation and posts with two small puzzles of its own: seeds and descriptions, fairness, throwing random grids away, tweaking where the solver gets stuck, generating after the first pick, removing clues, difficulty by deduction, and a checker that must never be wrong.
+
+<div class="demo" data-demo="solver-puzzles" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: fair logic puzzles made with a solver, steps 1 to 8](../../demos/solver-puzzles.html#step=4&steps=1-8)
+
+</div>
+
 ## Lessons
 
 What other generators can learn from this one. Lessons that no rule covers yet name the page they belong to.

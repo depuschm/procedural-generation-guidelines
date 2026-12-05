@@ -29,6 +29,14 @@ Random puzzles are usually bad puzzles. Taylor and Parberry found that completel
 
 </div>
 
+The second demo uses a solver instead, on two small puzzles of its own: a grid of hidden rocks with numbers that count them, and a square of numbers. It throws random grids away or tweaks them where the solver gets stuck, makes the grid only after the player's first pick, removes clues while the solver still finishes, and sets difficulty by the reasoning a puzzle needs.
+
+<div class="demo" data-demo="solver-puzzles" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: fair logic puzzles made with a solver, steps 1 to 8](../../demos/solver-puzzles.html#step=4&steps=1-8)
+
+</div>
+
 **Making it the right difficulty.** What is hard for a computer and hard for a person differ: some small Sokoban puzzles that a computer solves at once by brute force take people hours ([Jarušek and Pelánek](https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf)). Tatham's Sudoku generator grades a puzzle by the hardest kind of reasoning it needs ([Tatham, Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html)). Pelánek models how people solve, step by step, and finds that difficulty comes both from how hard each step is and from how the steps depend on each other ([Pelánek, Sudoku](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf)). Nikoli, a Japanese puzzle publisher, still makes its Sudoku by hand and argues that a generated puzzle can have one hard step at the start and nothing interesting after it ([Nikoli, Why hand made](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/)).
 
 <div class="demo" data-demo="box-puzzles" data-step="9" data-steps="9-10" markdown>
