@@ -79,6 +79,7 @@ NAV_ICONS = {
     "terrain": "lucide/mountain",
     "caves": "lucide/pickaxe",
     "dungeons": "lucide/castle",
+    "space": "lucide/telescope",
     "items": "lucide/sword",
     "vegetation": "lucide/tree-pine",
     "cities": "lucide/building-2",

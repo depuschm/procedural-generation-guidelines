@@ -17,6 +17,7 @@ One folder per kind of content, grouped by the layers of the [Hendrikx pyramid](
 - [Terrain](terrain/README.md): heightmaps, side-view and voxel terrain, terrain types, biomes and erosion.
 - [Caves](caves/README.md): caves carved by noise, cellular automata and carvers, in 2D and 3D, and checking that they connect.
 - [Dungeons and levels](dungeons/README.md): levels made of rooms: room grids, partitioning, diggers, mission graphs and hand-made rooms placed by a generator.
+- [Space: galaxies, stars and planets](space/README.md): galaxies made from the top down, stars from measured frequencies and real catalogues, planetary systems by accretion, grids on spheres, atmospheres, and precision from galaxy to ground.
 
 ### Game systems
 

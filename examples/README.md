@@ -135,3 +135,4 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 ### Tools and other media
 
 - [Obsidian](obsidian/README.md) (level generator for Doom and Heretic): the open-source continuation of the OBLIGE Level Maker, which grows every room with a shape grammar, cuts the finished rooms into quests with keys and switches, and sets monsters, health and ammo from a simulation of the fights.
+- [SpaceEngine](spaceengine/README.md) (universe simulator): real catalogues of stars, planets and galaxies with everything between them generated: stars in a tree ordered by brightness, made on demand with a seed and a name from their address, and a whole generated universe replaced in 0.991, with the old version kept.
