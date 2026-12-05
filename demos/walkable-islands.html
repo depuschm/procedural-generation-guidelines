@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Islands you can walk across: how Bad North assembles its islands, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; --ok: #2b8a3e; --bad: #c92a2a; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; --ok: #69db7c; --bad: #ff8787; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; --ok: #69db7c; --bad: #ff8787; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .seg { display: inline-flex; }
+  .seg button {
+    font: inherit; font-size: .86rem; padding: 6px 11px; border-radius: 0; margin-left: -1px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer; min-height: 34px;
+  }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 720px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); touch-action: manipulation; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side .ok { color: var(--ok); font-weight: 700; }
+  .side .bad { color: var(--bad); font-weight: 700; }
+  .side table { border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
+  .side td { padding: 0 10px 0 0; vertical-align: top; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .queue span.hot { border-color: var(--accent); }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.small { padding: 2px 10px; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"], .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1): see "Embedded layout" in demos/README.md ---- */
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; border-bottom: 1px solid var(--border); }
+  .embed .board { max-width: none; }
+  .embed canvas#view { width: auto; max-width: 100%; height: auto; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; align-content: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey label .lt { white-space: nowrap; }
+  .ckey label output { display: inline-block; white-space: nowrap; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey input[type="text"], .ckey select { font: inherit; padding: 3px 8px; min-height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1 1 auto; }
+  .ckey input[type="text"] { width: 6em; }
+  .ckey select { width: 100%; text-overflow: ellipsis; }
+  .ckey .row { flex-wrap: nowrap; gap: 4px; flex: 1 1 auto; min-width: 0; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .ckey label.wide { flex: 2 1 330px; max-width: none; }
+  .ckey label.wide .row { flex: 0 0 auto; }
+  .lt .ls, .ckey .lt .lf { display: none; }
+  .ckey .lt .ls { display: inline; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .cfoot [data-open-full] { white-space: nowrap; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 8px 0 0; font-size: .8rem; }
+  .cmore .controls { margin: 14px 0 0; }
+  .cmore .nav { margin-top: 12px; }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  .tight1 .cnav .btn .nm, .tight2 .steps button .nm { display: none; }
+  .tight2 .steps button, .tight1 .cnav .btn { min-width: 36px; }
+  .tight3 .cnav, .tight3 .cnav .steps { flex-wrap: wrap; }
+  .tight3 .cnav .steps button { min-width: 32px; padding: 3px 6px; }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+    .ckey label.wide { flex-wrap: wrap; }
+  }
+  .ckey #playOut { min-width: 7.2em; flex: none; }
+  .ckey #playOut .lf { display: none; }
+  .ckey #run { min-width: 4.4em; }
+  .ckey label.check { color: var(--fg); flex: 1 1 250px; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Islands you can walk across: how Bad North assembles its islands, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Bad North builds each small island from hand-made tiles with Wave Function Collapse. Tile rules alone don't make a level that can be played:
+    soldiers must be able to walk between the houses, and every enemy ship needs a beach. This page rebuilds the idea in eleven steps with its own simple tiles:
+    the tiles and their edges, a look for each level, the solve, the check that keeps the island walkable, validation and restarts, and the campaign map that links the islands.
+    It follows the repository's page on <a href="../examples/bad-north/">Bad North</a>, which rests mostly on Tommy Thompson's
+    <a href="https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making">How Townscaper Works</a>.
+    Click through the steps, move the sliders and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="1440" height="900" role="img" aria-label="An island assembled from tiles"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this island</button>
+  </div>
+
+  <div class="controls">
+    <label>Seed
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="playLabel" class="wide">Replay (steps 3 to 9) <output id="playOut"></output>
+      <input type="range" id="play" min="0" max="100" step="1">
+      <span class="row">
+        <button class="btn small" id="back" aria-label="Back one event">◀</button>
+        <button class="btn small" id="fwd" aria-label="Forward one event">▶</button>
+        <button class="btn small" id="run">Play</button>
+      </span>
+    </label>
+    <label>Island size <output id="sizeOut"></output>
+      <input type="range" id="size" min="7" max="14" step="1">
+    </label>
+    <label>Heights <output id="heightsOut"></output>
+      <input type="range" id="heights" min="1" max="4" step="1">
+    </label>
+    <label>Ships <output id="shipsOut"></output>
+      <input type="range" id="ships" min="1" max="8" step="1">
+    </label>
+    <label>Look of the level
+      <select id="look">
+        <option value="auto">From the seed</option>
+        <option value="meadow">Meadow</option>
+        <option value="shore">Low shore (no cliffs)</option>
+        <option value="woodland">Woodland (much forest)</option>
+        <option value="ruins">Old ruins</option>
+      </select>
+    </label>
+    <label id="tileLabel">Example tile (step 1) <output id="tileOut"></output>
+      <input type="range" id="tile" min="1" max="18" step="1">
+    </label>
+    <label id="stageLabel">Map stage (step 10) <output id="stageOut"></output>
+      <input type="range" id="stage" min="1" max="5" step="1">
+    </label>
+    <label id="turnLabel">Frontier (steps 10 and 11) <output id="turnOut"></output>
+      <input type="range" id="turn" min="0" max="10" step="1">
+    </label>
+    <label id="nodeLabel" class="wide">Island on the map (step 11) <output id="nodeOut"></output>
+      <input type="range" id="node" min="1" max="20" step="1">
+      <span class="row"><button class="btn small" id="study">Open in steps 1 to 9</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="rules"> Extra rules: no twins, no mirrored corners (step 4)</label>
+    <label class="check"><input type="checkbox" id="nav"> Walk check during the solve (step 6)</label>
+    <label class="check"><input type="checkbox" id="inside"> Show the inside (entropy, walk lines, grid, numbers)</label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why does an island fail?</strong> The tile rules only look at two neighbours at a time. They can't see that a stretch of cliff has closed off the last way up to a house,
+    or that the shore is all rock. So the generator does three things: it checks the walking routes after every choice, which catches most dead ends while they can still be avoided;
+    it checks the finished island against what play needs; and when that fails, it throws the attempt away and tries again from the saved start.
+    Set the size to 8, the heights to 4 or the ships to 8 and watch the number of attempts at step 8.
+  </div>
+
+  <h2 data-full-only>Same settings, eight seeds</h2>
+  <p class="lede" data-full-only>Each is a finished island, with its look chosen by its seed. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After Bad North, as described by Tommy Thompson, <a href="https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making" target="_blank" rel="noopener">How Townscaper Works</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="walkable-islands.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. It explains how Bad North (Plausible Concept, 2018) generates its islands and campaign, as far as public sources tell.
+      The game's code is closed: this page follows articles, posts and patch notes only, and uses none of the game's art, tiles, names or interface. Every tile here is original and drawn with plain shapes.
+      The repository's page <a href="../examples/bad-north/">Bad North</a> gives the evidence for each statement. Sources, by step.
+      <strong>1, 3 to 9:</strong> Tommy Thompson, <a href="https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making">How Townscaper Works: A Story Four Games in the Making</a> (Game Developer, 2022),
+      an analysis that quotes Oskar Stålberg: more than 300 hand-made tiles whose edges are scanned on import, the 3D grid with water below and sky above, the extra rules against identical and mirrored neighbours,
+      houses first, tiles that know where one can walk in and out, the check for reachability with forests on the ground that can't be reached, beaches for the ships, validation, the saved state and the restart,
+      and that small and tall islands fail most.
+      <strong>1 and 2:</strong> Boris the Brave, <a href="https://www.boristhebrave.com/2020/02/08/wave-function-collapse-tips-and-tricks/">Wave Function Collapse tips and tricks</a> (2020):
+      large tiles made of cells that only fit each other, and a subset of the tiles for each level, with caves on about one island in ten.
+      <strong>3 and 6:</strong> Maxim Gumin, <a href="https://github.com/mxgmn/WaveFunctionCollapse">WaveFunctionCollapse</a> (2016), for the algorithm, lowest entropy first, and its note that Stålberg's heuristic keeps the decided zone navigable at each step.
+      <strong>8:</strong> the game's <a href="https://www.badnorth.com/news/patch/1-06">patch 1.06</a> (December 2018), which made island generation fail less often: failing was a real cost.
+      <strong>10:</strong> Oskar Stålberg's <a href="https://x.com/OskSta/status/1042732450730913793">post on the campaign map</a> (20 September 2018), which lists the five steps.
+      Nothing is copied from these sources: this is a new implementation.
+    </p>
+    <p>
+      What is this page's own, and what is simplified.
+      <strong>The grid.</strong> Bad North's grid is 3D and its tiles are 3D models. This page uses a flat grid where each tile has one height, seen from above, so “water at the bottom, sky at the top” becomes “water on the border”.
+      <strong>The tiles.</strong> About 150 tiles at three heights, all generated from a few patterns: every combination of down sides for beach, rock and cliff, stairs on one of those sides, and four tiles that fill a cell. The game's set was modelled by hand.
+      <strong>The labels.</strong> An edge is level ground at a height, or a drop to the height below. Level fits level, and a drop fits level ground at its foot. How the game's importer compares edges isn't described in that detail.
+      <strong>The looks.</strong> Four looks with fixed odds, and caves on one island in ten; the sources name bans on cliffs, much forest, ruins and rare caves, but not how a level picks. Rules of their own for single levels are left out.
+      <strong>The shape.</strong> Water is weighted more heavily towards the border, with a wobble from the seed. That soft preference is this page's; the sources don't say how the game shapes an island.
+      <strong>The extra rules.</strong> Which tiles count as decoration, and that only corners are checked for mirror images, are this page's choices.
+      <strong>Houses.</strong> Two to four by island size: a two-cell hall on the highest ground that fits and small houses at random heights, at least three cells apart.
+      <strong>The walk check.</strong> After each choice the solver walks from the first house through open sides, treating an undecided cell as open wherever one of its remaining tiles is. If a cell that can only hold walkable tiles isn't found, the tile is refused and another is drawn; if every tile is refused, the first draw stands.
+      Ground that still can't be reached is drawn overgrown and counts as forest. Stålberg's heuristic is described only in outline, so the details here are a guess at its spirit, including its known flaw: a tile is assumed to be crossable between all its open sides.
+      <strong>The checks.</strong> Four beach sides for each ship, walkable ground on three tenths of the inner cells, and the limit of 30 attempts are this page's numbers. A cell with no options left ends the attempt; there is no backtracking.
+      <strong>The finish.</strong> The game merges 3D meshes and smooths normals. Here the outline of each level is traced and its corners are rounded.
+      <strong>The map.</strong> The five steps are Stålberg's. The number of nodes, how they are pushed apart, which nodes count as neighbours (no third node between them), that a walk never moves away from the finish, three walks and three extra nodes are this page's.
+      The frontier is a line that moves from left to right; in the game it advances by turns, and fleeing an island unlocks the next one.
+      <strong>What an island holds.</strong> The counts, the four abstract enemy types, the gold, the one-in-five hero and the way size and enemies set the island's settings are all this page's. Combat, the player's units and items are left out.
+      <strong>Random numbers.</strong> The seed is hashed with this page's own generator; a seed here never gives the island that the same seed gives in the game.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact island. Each island of the campaign has its own seed, the campaign seed followed by <code>~</code> and the island's number.
+      See also the sibling demos, <a href="wave-function-collapse.html">Wave Function Collapse, step by step</a>, where the solver itself is taken apart,
+      <a href="path-puzzles.html">path puzzles</a>, where a checker also throws away what can't be solved, and <a href="rust-island.html">an island from a seed and a size</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = text => { const r = mulberry32(hashString(text)); r(); r(); return r; };   // the first draws of close seeds are alike
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+
+// ---------------------------------------------------------------------------
+// The tiles. A tile has a height (0 is water) and four edges, clockwise from the top: N, E, S, W.
+// Each edge carries a label, the height of the ground at that edge, and a flag: open or closed for
+// walking. A "down" side is one level lower than the tile: a cliff (closed), stairs (open) or a
+// beach that slopes into the water. Two tiles may touch when the labels that meet are equal.
+// The two halves of the long hall share a label of their own, so they only fit each other.
+// ---------------------------------------------------------------------------
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], DIR = ["N", "E", "S", "W"], MAXH = 4, DROP = 30;
+const FAMS = [
+  ["water", "Water"], ["flat", "Flat ground"], ["beach", "Beach"], ["beachc", "Beach corner"], ["rock", "Rocky shore"],
+  ["rockc", "Rocky corner"], ["cliff", "Cliff edge"], ["cliffc", "Cliff corner"], ["stairs", "Stairs"], ["forest", "Forest"],
+  ["stairsx", "Stairs by a cliff"], ["house", "House"], ["hall", "Long hall"], ["ruin", "Ruin"], ["cave", "Cave"], ["beachn", "Sand spit"], ["rockn", "Rocky point"], ["cliffn", "Ridge"],
+];
+const FAMNAME = Object.fromEntries(FAMS);
+const WEIGHT = { water: 1, flat: 6, beach: 3, beachc: 1.2, rock: 0.9, rockc: 0.4, cliff: 1.3, cliffc: 0.6, stairs: 0.8, stairsx: 0.25, forest: 0.7, house: 0.12, hall: 0.04, ruin: 0, cave: 0.5, beachn: 0.15, rockn: 0.08, cliffn: 0.12 };
+const DECOR = { house: 1, ruin: 1, stairs: 0.8, stairsx: 0.25, cave: 1 };          // step 4: never twice side by side
+const CORNER = { beachc: 1, rockc: 1, cliffc: 1 };                 // step 4: never beside their mirror image
+const LOOKS = {
+  meadow:   { label: "Meadow", note: "the usual tiles, no ruins", share: 0.4, mul: {}, maxH: MAXH },
+  shore:    { label: "Low shore", note: "no cliffs, so nothing rises above the lowest level", share: 0.2, mul: { rock: 0, rockc: 0, rockn: 0 }, maxH: 1 },
+  woodland: { label: "Woodland", note: "forest is five times as likely", share: 0.2, mul: { forest: 5 }, maxH: MAXH },
+  ruins:    { label: "Old ruins", note: "ruins are allowed, houses are rarer", share: 0.2, mul: { ruin: 1, house: 0.5 }, maxH: MAXH },
+};
+const LOOKKEYS = Object.keys(LOOKS), CAVE_CHANCE = 0.1;
+
+const tileCache = new Map();
+function makeTiles(H) {
+  if (tileCache.has(H)) return tileCache.get(H);
+  const tiles = [];
+  const add = (fam, h, down, part, stair) => {
+    const lab = [h, h, h, h], open = [1, 1, 1, 1];
+    let mask = 0;
+    for (const d of down) { lab[d] = DROP + h - 1; open[d] = d === stair ? 1 : 0; mask |= 1 << d; }
+    if (fam === "water" || fam === "forest") open.fill(0);
+    if (part) lab[part.side] = part.label;
+    const turn = down.length ? " " + down.map(d => DIR[d]).join("") + (stair >= 0 && down.length > 1 ? ", steps " + DIR[stair] : "") : part ? " " + part.name : "";
+    tiles.push({ id: tiles.length, fam, h, lab, open, down: mask, stair: stair === undefined ? -1 : stair, part: part ? part.name : "", walk: open.some(Boolean), name: FAMNAME[fam].toLowerCase() + turn + (h ? ", height " + h : "") });
+  };
+  add("water", 0, []);
+  for (let h = 1; h <= H; h++) {
+    add("flat", h, []); add("forest", h, []); add("house", h, []); add("ruin", h, []);
+    add("hall", h, [], { side: 1, label: 10 + h, name: "west half" }); add("hall", h, [], { side: 3, label: 10 + h, name: "east half" });
+    add("hall", h, [], { side: 2, label: 20 + h, name: "north half" }); add("hall", h, [], { side: 0, label: 20 + h, name: "south half" });
+    // Every pattern of down sides: one side, a corner, and the narrow ones (two opposite sides, three or four).
+    for (const base of h === 1 ? ["beach", "rock"] : ["cliff"]) for (let m = 1; m < 16; m++) {
+      const down = [0, 1, 2, 3].filter(d => m >> d & 1), k = down.length;
+      if (k === 2 && down[0] === 0 && down[1] === 3) down.reverse();
+      add(base + (k === 1 ? "" : k === 2 && (down[0] + 1) % 4 === down[1] ? "c" : "n"), h, down);
+    }
+    // Stairs: any of those patterns above the lowest level, with steps on one of its down sides.
+    if (h > 1) for (let m = 1; m < 16; m++) for (let d = 0; d < 4; d++) if (m >> d & 1) add(m === 1 << d ? "stairs" : "stairsx", h, [0, 1, 2, 3].filter(e => m >> e & 1), null, d);
+    if (h === 2) for (let d = 0; d < 4; d++) add("cave", h, [d]);
+  }
+  tileCache.set(H, tiles);
+  return tiles;
+}
+const mirrorDown = (mask, d) => d % 2 ? (mask & 5) | (mask & 2) << 2 | (mask & 8) >> 2 : (mask & 10) | (mask & 1) << 2 | (mask & 4) >> 2;
+// The extra rules of step 4: is tile u forbidden on side d of tile t?
+function extraBan(t, d, u) {
+  if (t.lab[d] !== t.h || u.lab[(d + 2) % 4] !== u.h) return false;
+  if (t === u && DECOR[t.fam]) return true;
+  return !!CORNER[t.fam] && u.fam === t.fam && u.h === t.h && u.down === mirrorDown(t.down, d) && u !== t;
+}
+
+// A tileset: the tiles of H heights, the look's bans and weights, and the table of what may touch what.
+// Sets of tiles are bit sets of W 32-bit words.
+const setCache = new Map();
+function makeSet(H, look, cave, rules) {
+  const key = [H, look, cave ? 1 : 0, rules ? 1 : 0].join("|");
+  if (setCache.has(key)) return setCache.get(key);
+  const tiles = makeTiles(H), T = tiles.length, W = Math.ceil(T / 32), L = LOOKS[look];
+  // Labels: 0 to H is level ground at that height, 30 + h a drop down to height h, 11 to 14 and 21 to 24 the
+  // inside of a long hall. Level fits level of the same height, a drop fits level ground at its foot, and
+  // two drops never fit each other: that would be a crack with no floor.
+  const labIndex = l => l < 10 ? l : l < 20 ? H + (l - 10) : l < 30 ? 2 * H + (l - 20) : 3 * H + 1 + (l - DROP), NL = 4 * H + 1;
+  const fits = l => l < 10 ? [l, DROP + l] : l >= DROP ? [l - DROP] : [l];
+  const weight = tiles.map(t => WEIGHT[t.fam] * (t.fam in L.mul ? L.mul[t.fam] : 1) * (t.fam === "cave" && !cave ? 0 : 1) * (t.h > L.maxH ? 0 : 1));
+  const banned = weight.map(w => w <= 0);
+  const full = new Uint32Array(W), walk = new Uint32Array(W);
+  const open = [0, 1, 2, 3].map(() => new Uint32Array(W));
+  const byLab = [0, 1, 2, 3].map(() => new Uint32Array(NL * W));
+  tiles.forEach((t, i) => {
+    if (banned[i]) return;
+    full[i >> 5] |= 1 << (i & 31);
+    if (t.walk) walk[i >> 5] |= 1 << (i & 31);
+    for (let d = 0; d < 4; d++) {
+      if (t.open[d]) open[d][i >> 5] |= 1 << (i & 31);
+      byLab[d][labIndex(t.lab[d]) * W + (i >> 5)] |= 1 << (i & 31);
+    }
+  });
+  // match[d][label]: the tiles whose opposite side fits that label on side d.
+  const match = [0, 1, 2, 3].map(d => {
+    const M = new Uint32Array(NL * W), o = (d + 2) % 4;
+    for (const l of [...new Set(tiles.flatMap(t => t.lab))]) for (const m of fits(l)) if (labIndex(m) < NL)
+      for (let w = 0; w < W; w++) M[labIndex(l) * W + w] |= byLab[o][labIndex(m) * W + w];
+    return M;
+  });
+  // allow[d][t]: the tiles that may sit on side d of tile t.
+  const allow = [0, 1, 2, 3].map(d => {
+    const A = new Uint32Array(T * W), o = (d + 2) % 4;
+    tiles.forEach((t, i) => {
+      const src = labIndex(t.lab[d]) * W;
+      for (let w = 0; w < W; w++) A[i * W + w] = match[d][src + w];
+      if (rules) tiles.forEach((u, j) => { if (extraBan(t, d, u)) A[i * W + (j >> 5)] &= ~(1 << (j & 31)); });
+    });
+    return A;
+  });
+  const labOf = [0, 1, 2, 3].map(d => tiles.map(t => labIndex(t.lab[d])));
+  const find = (fam, h, part) => tiles.findIndex(t => t.fam === fam && t.h === h && (!part || t.part === part));
+  const S = { key, H, look, cave, rules, tiles, T, W, NL, weight, banned, full, walk, open, byLab, match, allow, labOf, find, allowed: banned.filter(b => !b).length, maxH: Math.min(H, L.maxH) };
+  setCache.set(key, S);
+  return S;
+}
+const pop32 = v => { v -= v >>> 1 & 0x55555555; v = (v & 0x33333333) + (v >>> 2 & 0x33333333); return Math.imul(v + (v >>> 4) & 0x0f0f0f0f, 0x01010101) >>> 24; };
+function countAt(dom, c, W) { let k = 0; for (let w = 0; w < W; w++) k += pop32(dom[c * W + w]); return k; }
+function tileAt(dom, c, W) { for (let w = 0; w < W; w++) { const v = dom[c * W + w]; if (v) return w * 32 + 31 - Math.clz32(v & -v); } return -1; }
+function tilesIn(dom, c, W) { const out = []; for (let w = 0; w < W; w++) for (let v = dom[c * W + w]; v; v &= v - 1) out.push(w * 32 + 31 - Math.clz32(v & -v)); return out; }
+const anyAnd = (dom, c, W, mask) => { for (let w = 0; w < W; w++) if (dom[c * W + w] & mask[w]) return true; return false; };
+
+// Which look a seed gets, and whether it is one of the rare islands with caves.
+function lookOf(seed, choice) {
+  const r = rng(seed + "/look"), a = r(), b = r();
+  let look = LOOKKEYS[0], acc = 0;
+  for (const k of LOOKKEYS) { acc += LOOKS[k].share; if (a < acc) { look = k; break; } }
+  if (LOOKS[choice]) look = choice;
+  return { look, auto: !LOOKS[choice], roll: a, caveRoll: b, cave: b < CAVE_CHANCE && LOOKS[look].maxH > 1 };
+}
+
+// ---------------------------------------------------------------------------
+// The solver. One island is a grid of n × n cells; each cell keeps the set of tiles still possible.
+// Everything it does is recorded as events, so that a run can be replayed:
+//   F  a border cell is fixed to water          H  a house is placed before anything else
+//   O  observe: a cell is chosen and gets a tile X  the walk check refused a tile for a cell
+//   P  propagate: a cell loses options because of a neighbour (no options left is a contradiction)
+// ---------------------------------------------------------------------------
+const MAX_TRIES = 30, SHIP_ROOM = 4, MIN_ROOM = 0.3;
+function waterWeights(seed, n) {
+  // A soft preference of this page: water is likelier towards the border, with a wobble from the seed.
+  const r = rng(seed + "/shape"), g = [];
+  for (let i = 0; i < 25; i++) g.push(r() * 2 - 1);
+  const out = new Float64Array(n * n), mid = (n - 1) / 2;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const fx = x / (n - 1) * 4, fy = y / (n - 1) * 4, ix = Math.min(3, fx | 0), iy = Math.min(3, fy | 0), tx = fx - ix, ty = fy - iy;
+    const v = (g[iy * 5 + ix] * (1 - tx) + g[iy * 5 + ix + 1] * tx) * (1 - ty) + (g[iy * 5 + 5 + ix] * (1 - tx) + g[iy * 5 + 6 + ix] * tx) * ty;
+    const b = Math.hypot(x - mid, y - mid) / (mid - 0.5) + 0.3 * v;
+    out[y * n + x] = 0.15 + 60 * Math.pow(Math.max(0, b - 0.55), 2);
+  }
+  return out;
+}
+
+function makeRun(P, dom, rand, events) {
+  const { S, n } = P, N = n * n, W = S.W, tiles = S.tiles;
+  const trail = [], queue = [], inq = new Uint8Array(N), sup = new Uint32Array(W);
+  const ent = new Float64Array(N), dirty = new Uint8Array(N).fill(1);
+  const R = { dom, events, clash: -1, observations: 0, refused: 0, given: 0, tried: false };
+  const nb = (c, d) => { const x = c % n + DX[d], y = (c - c % n) / n + DY[d]; return x < 0 || y < 0 || x >= n || y >= n ? -1 : y * n + x; };
+  R.nb = nb;
+  function save(c) { trail.push(c); for (let w = 0; w < W; w++) trail.push(dom[c * W + w]); dirty[c] = 1; }
+  R.mark = () => [trail.length, events ? events.length : 0];
+  R.undo = ([m, e]) => {
+    while (trail.length > m) {
+      const base = trail.length - W - 1, c = trail[base];
+      for (let w = 0; w < W; w++) dom[c * W + w] = trail[base + 1 + w];
+      dirty[c] = 1; trail.length = base;
+    }
+    if (events) events.length = e;
+    R.clash = -1;
+  };
+  const snap = c => dom.slice(c * W, c * W + W);
+  // Push the change in `start` outward. Returns false when some cell is left with no options.
+  function propagate(start) {
+    queue.length = 0; queue.push(start); inq[start] = 1;
+    let ok = true;
+    for (let head = 0; head < queue.length; head++) {
+      const c = queue[head]; inq[c] = 0;
+      if (!ok) continue;
+      const single = countAt(dom, c, W) === 1, t = single ? tileAt(dom, c, W) : -1;
+      for (let d = 0; d < 4 && ok; d++) {
+        const j = nb(c, d);
+        if (j < 0) continue;
+        let src = sup, off = 0;
+        if (single) { src = S.allow[d]; off = t * W; }      // exact, with the extra rules
+        else {                                              // by label: every tile that matches a label still possible here
+          sup.fill(0);
+          const mine = S.byLab[d], theirs = S.match[d];
+          for (let l = 0; l < S.NL; l++) {
+            let has = false;
+            for (let w = 0; w < W; w++) if (dom[c * W + w] & mine[l * W + w]) { has = true; break; }
+            if (has) for (let w = 0; w < W; w++) sup[w] |= theirs[l * W + w];
+          }
+        }
+        let changed = false, left = 0;
+        for (let w = 0; w < W; w++) if (dom[j * W + w] & ~src[off + w]) { changed = true; break; }
+        if (!changed) continue;
+        save(j);
+        for (let w = 0; w < W; w++) { dom[j * W + w] &= src[off + w]; left |= dom[j * W + w]; }
+        if (events) events.push({ t: "P", c: j, from: c, d: snap(j) });
+        if (!left) { ok = false; R.clash = j; }
+        else if (!inq[j]) { queue.push(j); inq[j] = 1; }
+      }
+    }
+    return ok;
+  }
+  // Set a cell to one tile (or take one tile away) and propagate.
+  R.put = (c, t, type, extra) => {
+    save(c);
+    for (let w = 0; w < W; w++) dom[c * W + w] = w === t >> 5 ? 1 << (t & 31) : 0;
+    if (events) events.push(Object.assign({ t: type, c, tile: t, d: snap(c) }, extra));
+    return propagate(c);
+  };
+  R.has = (c, t) => !!(dom[c * W + (t >> 5)] >>> (t & 31) & 1);
+  const weightOf = (c, t) => t === 0 ? P.water[c] : S.weight[t];
+  function entropy(c) {
+    if (!dirty[c]) return ent[c];
+    let sum = 0, sumLog = 0;
+    for (let w = 0; w < W; w++) for (let v = dom[c * W + w]; v; v &= v - 1) {
+      const x = weightOf(c, w * 32 + 31 - Math.clz32(v & -v)); sum += x; sumLog += x * Math.log(x);
+    }
+    dirty[c] = 0;
+    return (ent[c] = sum > 0 ? Math.log(sum) - sumLog / sum : 0);
+  }
+  R.entropy = entropy;
+  // The walk check of step 6. From the first house, cross every decided cell by its open sides, and
+  // every undecided cell by the sides that some tile still possible there has open. Every cell
+  // that can only hold tiles one can walk on must be found. Returns the first cell that is cut off, or -1.
+  const seen = new Uint8Array(N), stack = [], lost = new Uint8Array(N);
+  R.lost = lost;
+  R.cutOff = giveUp => {
+    seen.fill(0); stack.length = 0; stack.push(P.anchor); seen[P.anchor] = 1;
+    while (stack.length) {
+      const c = stack.pop();
+      for (let d = 0; d < 4; d++) {
+        const j = nb(c, d);
+        if (j < 0 || seen[j] || !anyAnd(dom, c, W, S.open[d]) || !anyAnd(dom, j, W, S.open[(d + 2) % 4])) continue;
+        seen[j] = 1; stack.push(j);
+      }
+    }
+    for (let c = 0; c < N; c++) if (!seen[c] && !lost[c]) {
+      let must = true;                                      // every tile still possible here can be walked on
+      for (let w = 0; w < W; w++) if (dom[c * W + w] & ~S.walk[w]) { must = false; break; }
+      if (!must) continue;
+      if (!giveUp) return c;
+      lost[c] = 1; R.given++;
+    }
+    return -1;
+  };
+  // Observe and propagate until every cell is decided, or a cell has no options left.
+  R.solve = () => {
+    for (;;) {
+      let min = Infinity, cell = -1;
+      for (let c = 0; c < N; c++) {
+        if (countAt(dom, c, W) < 2) continue;
+        const e = entropy(c);
+        if (e <= min) { const noise = 1e-6 * rand(); if (e + noise < min) { min = e + noise; cell = c; } }
+      }
+      if (cell < 0) return true;
+      const options = tilesIn(dom, cell, W), before = options.length;
+      let first = -1;
+      for (;;) {
+        let t = first;
+        if (options.length) {                               // a weighted draw among the tiles not yet tried
+          let sum = 0;
+          for (const u of options) sum += weightOf(cell, u);
+          let r = rand() * sum, k = 0;
+          for (; k < options.length - 1; k++) { r -= weightOf(cell, options[k]); if (r < 0) break; }
+          t = options[k]; options.splice(k, 1);
+          if (first < 0) first = t;
+        }
+        const last = !options.length && t === first && before > 1 && P.nav && R.tried, mark = R.mark();
+        if (!R.put(cell, t, "O", { n: R.observations + 1, before, forced: !!last })) return false;   // a contradiction ends the attempt
+        if (!P.nav) break;
+        if (last) { R.cutOff(true); break; }                // nothing passes: keep the first draw, and give the cut-off ground up
+        const cut = R.cutOff(false);
+        if (cut < 0) break;
+        R.undo(mark); R.refused++; R.tried = true;
+        if (events) events.push({ t: "X", c: cell, tile: t, cut });
+      }
+      R.tried = false;
+      R.observations++;
+    }
+  };
+  return R;
+}
+
+// The start of every attempt: water on the border and, from step 5, the houses. This is the state
+// the generator saves and goes back to when an island fails.
+const prepCache = new Map();
+function prepare(C) {
+  const key = [C.seed, C.n, C.H, C.look, C.cave ? 1 : 0, C.rules ? 1 : 0, C.houses ? 1 : 0, C.nav ? 1 : 0].join("|");
+  if (prepCache.has(key)) return prepCache.get(key);
+  const S = makeSet(C.H, C.look, C.cave, C.rules), n = C.n, N = n * n, W = S.W;
+  const P = { key, C, S, n, nav: C.nav && C.houses, water: waterWeights(C.seed, n), anchor: -1, houses: [], events: [], ok: true };
+  const dom = new Uint32Array(N * W);
+  for (let c = 0; c < N; c++) dom.set(S.full, c * W);
+  const R = makeRun(P, dom, null, P.events);
+  for (let c = 0; c < N && P.ok; c++) {
+    const x = c % n, y = (c - x) / n;
+    if ((x === 0 || y === 0 || x === n - 1 || y === n - 1) && !R.put(c, 0, "F")) P.ok = false;
+  }
+  P.borderEvents = P.events.length;
+  if (C.houses && P.ok) {
+    // Houses first: a long hall on the highest ground that still fits, then small houses, kept apart.
+    const rand = rng(C.seed + "/houses"), want = n <= 8 ? 2 : n <= 11 ? 3 : 4, taken = [];
+    const far = c => taken.every(o => Math.max(Math.abs(o % n - c % n), Math.abs(((o - o % n) - (c - c % n)) / n)) >= 3);
+    for (let i = 0; i < want; i++) {
+      const hall = i === 0, part = hall ? (rand() < 0.5 ? "west half" : "north half") : "";
+      const top = hall ? S.maxH : 1 + Math.floor(rand() * S.maxH);
+      let placed = false;
+      for (let h = top; h >= 1 && !placed; h--) {
+        const t = S.find(hall ? "hall" : "house", h, part), spots = [];
+        for (let c = 0; c < N; c++) if (R.has(c, t) && countAt(dom, c, W) > 1 && far(c)) spots.push(c);
+        for (let tries = 0; tries < 12 && spots.length && !placed; tries++) {
+          const c = spots.splice(Math.floor(rand() * spots.length), 1)[0], mark = R.mark();
+          if (R.put(c, t, "H", { hall }) && (P.anchor < 0 || !P.nav || R.cutOff() < 0)) {
+            placed = true; taken.push(c); P.houses.push({ c, h, hall });
+            if (hall) taken.push(c + (part === "west half" ? 1 : n));
+            if (P.anchor < 0) P.anchor = c;
+          } else R.undo(mark);
+        }
+      }
+    }
+  }
+  P.saved = dom.slice();
+  P.savedEvents = P.events.length;
+  if (prepCache.size > 400) prepCache.clear();
+  prepCache.set(key, P);
+  return P;
+}
+
+// What a finished island is like: where one can walk, what can be reached, the beach and the land.
+function analyse(P, dom, ships) {
+  const { S, n } = P, N = n * n, W = S.W, tiles = S.tiles;
+  const tile = new Int16Array(N), region = new Int16Array(N).fill(-1);
+  let land = 0, done = true;
+  for (let c = 0; c < N; c++) { tile[c] = countAt(dom, c, W) === 1 ? tileAt(dom, c, W) : -1; if (tile[c] < 0) done = false; else if (tiles[tile[c]].h) land++; }
+  const nb = (c, d) => { const x = c % n + DX[d], y = (c - c % n) / n + DY[d]; return x < 0 || y < 0 || x >= n || y >= n ? -1 : y * n + x; };
+  const step = (c, d) => { const j = nb(c, d); return j >= 0 && tile[c] >= 0 && tile[j] >= 0 && tiles[tile[c]].open[d] && tiles[tile[j]].open[(d + 2) % 4] ? j : -1; };
+  const sizes = [];
+  for (let c = 0; c < N; c++) {
+    if (tile[c] < 0 || !tiles[tile[c]].walk || region[c] >= 0) continue;
+    const id = sizes.length, stack = [c]; region[c] = id; let size = 0;
+    while (stack.length) { const a = stack.pop(); size++; for (let d = 0; d < 4; d++) { const j = step(a, d); if (j >= 0 && region[j] < 0) { region[j] = id; stack.push(j); } } }
+    sizes.push(size);
+  }
+  // The main region: the one of the first house, or the largest one when no house was placed first.
+  let main = P.anchor >= 0 ? region[P.anchor] : sizes.indexOf(Math.max(...sizes));
+  if (!sizes.length) main = -1;
+  // With the walk check on, ground that can't be reached is overgrown: trees show that nobody can go there.
+  const houses = [], beach = [], pairs = [], wild = new Uint8Array(N);
+  let cutOff = 0, forest = 0, wilds = 0;
+  for (let c = 0; c < N; c++) {
+    if (tile[c] < 0) continue;
+    const t = tiles[tile[c]];
+    if (t.walk && region[c] !== main) { if (P.nav && t.fam !== "house" && t.fam !== "hall") { wild[c] = 1; wilds++; } else cutOff++; }
+    if (t.fam === "forest") forest++;
+    if (t.fam === "house" || t.fam === "hall") houses.push({ c, ok: region[c] === main });
+    if ((t.fam === "beach" || t.fam === "beachc" || t.fam === "beachn") && region[c] === main) for (let d = 0; d < 4; d++) if (t.down >> d & 1) beach.push({ c, d });
+    for (let d = 1; d < 3; d++) { const j = nb(c, d); if (j >= 0 && tile[j] >= 0 && extraBan(t, d, tiles[tile[j]])) pairs.push({ c, d }); }
+  }
+  const need = ships * SHIP_ROOM, room = main >= 0 ? sizes[main] : 0, minRoom = Math.round(MIN_ROOM * (n - 2) * (n - 2));
+  const regions = P.nav ? Math.min(1, sizes.length) : sizes.length, reached = houses.filter(h => h.ok).length;
+  const M = { ships, tile, region, main, regions, sizes, cutOff, forest, wild, wilds, houses, beach, pairs, land, need, room, minRoom, done, step, nb };
+  M.checks = [
+    ["Every tile fits its neighbours", done, done ? "all " + N + " cells decided" : "a cell had no options left"],
+    ["One walkable region", done && regions === 1, plural(regions, "region") + (cutOff ? ", " + plural(cutOff, "cell") + " cut off" : "") + (wilds ? ", " + plural(wilds, "cut-off cell") + " overgrown" : "")],
+    ["Every house can be reached", done && houses.length > 0 && reached === houses.length && beach.length > 0, houses.length ? reached + " of " + plural(houses.length, "house cell") + (beach.length ? "" : ", but from no beach") : "no house"],
+    ["Beach for " + plural(ships, "ship"), done && beach.length >= need, beach.length + " of " + need + " beach sides"],
+    ["Room to walk", done && room >= minRoom, room + " of " + minRoom + " cells"],
+  ];
+  M.pass = M.checks.every(k => k[1]);
+  M.why = M.pass ? "" : M.checks.find(k => !k[1])[0];
+  return M;
+}
+
+function attempt(P, a, ships, record) {
+  const dom = P.saved.slice(), events = record ? [] : null;
+  const R = makeRun(P, dom, rng(P.C.seed + "/try/" + a), events);
+  const ok = P.ok && R.solve();
+  return { index: a, ok, clash: R.clash, observations: R.observations, refused: R.refused, given: R.given, dom, events, M: analyse(P, dom, ships) };
+}
+
+// An island: one attempt up to step 7; from step 8, attempts until one passes every check.
+const genCache = new Map();
+function generate(C) {
+  const P = prepare(C), key = P.key + "|" + C.ships + "|" + (C.restart ? 1 : 0);
+  let G = genCache.get(key);
+  if (G) return G;
+  const t0 = typeof performance !== "undefined" ? performance.now() : 0, attempts = [];
+  for (let a = 0; a < (C.restart ? MAX_TRIES : 1); a++) { attempts.push(attempt(P, a, C.ships, false)); if (attempts[a].M.pass) break; }
+  G = { P, C, attempts, final: attempts[attempts.length - 1], ms: (typeof performance !== "undefined" ? performance.now() : 0) - t0, rec: null };
+  G.record = () => G.rec || (G.rec = attempt(P, G.final.index, C.ships, true));     // the same attempt again, with its events
+  if (genCache.size > 300) genCache.clear();
+  genCache.set(key, G);
+  return G;
+}
+
+// ---------------------------------------------------------------------------
+// The campaign map, in the five steps of Stålberg's post, and what each island holds.
+// Positions are in a box 1.5 wide and 1 high.
+// ---------------------------------------------------------------------------
+const MAPW = 1.5, BOUNDS = [0.05, 0.07, 1.45, 0.93], RADIUS = [0, 0.036, 0.05, 0.066], KINDS = 4;
+const campCache = new Map();
+function campaign(seed) {
+  if (campCache.has(seed)) return campCache.get(seed);
+  const r = rng(seed + "/map"), nodes = [];
+  // 1. Nodes of varying sizes, thrown over an area larger than the map, then pushed apart.
+  for (let i = 0; i < 58; i++) { const size = 1 + Math.floor(r() * 3); nodes.push({ i, x0: -0.2 + r() * 1.9, y0: -0.2 + r() * 1.4, size, rad: RADIUS[size], id: 0 }); }
+  for (const a of nodes) { a.x = a.x0; a.y = a.y0; }
+  for (let it = 0; it < 60; it++) for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const a = nodes[i], b = nodes[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6, want = a.rad + b.rad + 0.055;
+    if (d < want) { const push = (want - d) / 2 / d; a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push; }
+  }
+  // 2. Remove the nodes outside the bounds.
+  for (const a of nodes) a.alive = a.x - a.rad >= BOUNDS[0] && a.x + a.rad <= BOUNDS[2] && a.y - a.rad >= BOUNDS[1] && a.y + a.rad <= BOUNDS[3];
+  const alive = nodes.filter(a => a.alive);
+  const start = alive.reduce((a, b) => b.x < a.x ? b : a, alive[0]), finish = alive.reduce((a, b) => b.x > a.x ? b : a, alive[0]);
+  // Which nodes count as neighbours (this page's choice): two nodes with no third node between them.
+  const near = new Map(alive.map(a => [a.i, []])), links = [];
+  for (let i = 0; i < alive.length; i++) for (let j = i + 1; j < alive.length; j++) {
+    const a = alive[i], b = alive[j], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, rr = ((a.x - b.x) ** 2 + (a.y - b.y) ** 2) / 4;
+    if (alive.every(c => c === a || c === b || (c.x - mx) ** 2 + (c.y - my) ** 2 >= rr)) { near.get(a.i).push(b); near.get(b.i).push(a); links.push([a, b]); }
+  }
+  const hops = from => { const h = new Map([[from.i, 0]]), q = [from]; for (let k = 0; k < q.length; k++) for (const b of near.get(q[k].i)) if (!h.has(b.i)) { h.set(b.i, h.get(q[k].i) + 1); q.push(b); } return h; };
+  const toEnd = hops(finish);
+  // 3 and 4. Random walks from start to finish: never away from the finish, never twice through a node.
+  const edges = new Map(), used = new Set(), walks = [];
+  const walk = stage => {
+    const path = [start], seen = new Set([start.i]);
+    for (let cur = start, guard = 0; cur !== finish && guard < 200; guard++) {
+      const d = toEnd.get(cur.i), all = near.get(cur.i);
+      let opts = all.filter(b => toEnd.get(b.i) <= d && !seen.has(b.i));
+      if (!opts.length) opts = all.filter(b => toEnd.get(b.i) < d);
+      const next = opts[Math.floor(r() * opts.length)], key = Math.min(cur.i, next.i) + "-" + Math.max(cur.i, next.i);
+      if (!edges.has(key)) edges.set(key, { a: cur, b: next, stage });
+      path.push(next); seen.add(next.i); cur = next;
+    }
+    for (const a of path) { if (!used.has(a.i)) a.stage = stage; used.add(a.i); }
+    walks.push(path);
+  };
+  walk(3); walk(4); walk(4);
+  // 5. Some more nodes, each joined to a neighbour that is already on the map.
+  const spare = alive.filter(a => !used.has(a.i) && near.get(a.i).some(b => used.has(b.i)));
+  for (let k = 0; k < 3 && spare.length; k++) {
+    const a = spare.splice(Math.floor(r() * spare.length), 1)[0], opts = near.get(a.i).filter(b => used.has(b.i)), b = opts[Math.floor(r() * opts.length)];
+    edges.set(Math.min(a.i, b.i) + "-" + Math.max(a.i, b.i), { a, b, stage: 5 }); a.stage = 5; used.add(a.i);
+  }
+  const map = nodes.filter(a => used.has(a.i)).sort((a, b) => a.x - b.x);
+  map.forEach((a, k) => { a.id = k + 1; a.next = []; });
+  for (const e of edges.values()) { e.a.next.push(e.b); e.b.next.push(e.a); }
+  const depth = new Map([[start.i, 0]]), q = [start];
+  for (let k = 0; k < q.length; k++) for (const b of q[k].next) if (!depth.has(b.i)) { depth.set(b.i, depth.get(q[k].i) + 1); q.push(b); }
+  const maxDepth = Math.max(1, ...depth.values());
+  // What each island holds (step 11): harder further from the start. Every number here is this page's.
+  for (const a of map) {
+    const c = rng(seed + "/hold/" + a.id), f = depth.get(a.i) / maxDepth, last = a === finish;
+    a.depth = depth.get(a.i); a.far = f;
+    a.enemies = Math.round(4 + 16 * f + c() * 4);
+    const types = last ? KINDS : clamp(1 + Math.floor(f * 2.6 + c() * 1.4), 1, KINDS), pool = [0, 1, 2, 3];
+    a.kinds = [];
+    for (let k = 0; k < types; k++) a.kinds.push(pool.splice(Math.floor(c() * pool.length), 1)[0]);
+    a.kinds.sort();
+    a.gold = 1 + Math.floor(c() * 3) + (a.size === 3 ? 1 : 0);
+    a.hero = a !== start && c() < 0.2;
+    a.n = [8, 10, 12][a.size - 1] + (c() < 0.3 ? 1 : 0);
+    a.H = clamp(1 + Math.floor(c() * 2 + f * 1.6), 1, MAXH);
+    a.ships = clamp(Math.ceil(a.enemies / 5), 1, [2, 4, 6][a.size - 1]);
+    a.seed = seed + "~" + a.id;
+  }
+  const K = { nodes, alive, links, edges: [...edges.values()], walks, map, start, finish, maxDepth, toEnd };
+  if (campCache.size > 60) campCache.clear();
+  campCache.set(seed, K);
+  return K;
+}
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Tiles", "Hand-made tiles with labelled edges",
+   "Bad North's islands are built from more than 300 hand-made 3D tiles, and an importer scans each tile's edges to find which tiles fit together (Thompson). This page has a small set of its own, seen from above. Every edge carries a label: the height of the ground there, and whether it is level or a drop to the level below. Two tiles may touch when their labels fit. Each tile also knows which of its sides are open for walking. The long hall covers two cells: its halves share a label that fits nothing else, the usual way to make a large tile (Boris the Brave)."],
+  ["Look", "Each level draws from a subset of the tiles",
+   "Every level of Bad North uses its own subset of the tiles: some ban cliffs, some have much forest, some have ruins, and only about one island in ten has caves (Boris the Brave). Here the seed picks one of four looks and rolls for caves. Crossed-out tiles can't appear on this island. The four looks and their odds are this page's."],
+  ["Grid", "Water on the border, every tile everywhere else",
+   "Bad North's grid is 3D, with water assumed at the bottom and sky at the top (Thompson). This page uses a flat grid of heights, so water is fixed on the outer border instead. Every other cell starts with every tile, and its number counts the tiles still possible. The solver picks the cell with the least left to decide (the lowest entropy), gives it one tile by weight, and takes from the neighbours whatever no longer fits. Drag “Replay” to watch. Nothing yet says that an island needs houses or paths."],
+  ["Rules", "Extra rules against repetition",
+   "Hard-coded rules in Bad North forbid neighbours that are the same tile or that mirror each other, so that islands look less generated (Thompson). Here a house, ruin, stair or cave may not sit beside a copy of itself, and a corner of beach, rock or cliff may not sit beside its mirror image, which would make a blunt stub two cells wide. Switch the rules off to see the pairs they prevent, marked in red."],
+  ["Houses", "Houses first",
+   "Generation usually starts with the houses, which every level needs for the player to defend, and the constraints roll out from the tiles already placed (Thompson). Here a long hall goes on the highest ground that fits, and small houses elsewhere. A house on high ground needs land around it, and that land must step down to the shore one level at a time: the tint shows the lowest height each open cell can still have. Drag “Replay” to let the rest of the island grow from them."],
+  ["Walk", "Keep the island walkable",
+   "Every tile knows where you can walk in and out of it. Without a check, the generator made islands that couldn't be crossed (Stålberg, quoted by Thompson). His heuristic keeps the decided part navigable at each step. Here, after each choice, the solver walks from the first house through open sides and refuses a tile that would cut ground off. Ground that still can't be reached is overgrown with trees, which shows players that they can't go there. Switch the check off to compare: red lines are places nobody can reach."],
+  ["Ships", "Room for the enemy",
+   "Every invading ship must find a beach, and later levels land more ships, so they need longer beaches and are harder to generate (Thompson). Here each ship needs four beach sides that can be reached from the houses; rocky shore doesn't count. The solver doesn't aim for beach, it only counts it afterwards. Raise “Ships” and the same island falls short."],
+  ["Check", "Validate, and restart when it fails",
+   "A finished island is checked against what play needs: one walkable region, every house within reach, enough beach, enough room. The tile rules are hard constraints and hold in every attempt; the rest can fail. Then the generator goes back to the state it saved after the first constraints, here the border and the houses, and tries again with new random draws: “I just restart the entire thing” (Stålberg). The side panel measures how often the first try fails for smaller, taller and busier islands."],
+  ["Finish", "One smooth shape",
+   "Bad North merges the tiles of an island into one mesh, and later added smoothing that “helps break up the grid” (Stålberg). This page does the same in 2D: it traces the outline of each height, rounds the corners and draws the island as one shape. The tiles underneath haven't changed: tick “Show the inside” to see the grid and the walking lines again."],
+  ["Map", "A campaign map from random walks",
+   "Stålberg posted the map generator in five steps: create nodes of varying sizes and spread them out; remove the nodes outside the bounds; walk at random from start to finish; walk at random some more; pick some more nodes at random. The edges walked are the routes between islands. Move “Map stage” through the five. “Frontier” shows the enemy advancing from the left: islands behind the line are lost. In the game, fleeing an island also unlocks the next one, which isn't shown."],
+  ["Islands", "What each island holds",
+   "Each island's enemies and resources are generated, and some islands have a hero who joins once the island is defended (see the Bad North page). Here every node draws its enemies, up to four enemy types, its gold and sometimes a hero from the campaign seed, and islands further along are harder. A node's size and enemies set its island's size and ships, and the island is generated from the node's own seed. Click a node to see its island. All the numbers are this page's."],
+];
+const ST = { TILES: 0, LOOK: 1, GRID: 2, RULES: 3, HOUSES: 4, WALK: 5, SHIPS: 6, CHECK: 7, FINISH: 8, MAP: 9, HOLD: 10 };
+const STAGES = ["Nodes of varying sizes, spread out", "Nodes outside the bounds removed", "A random walk from start to finish", "Two more random walks", "Three more nodes, picked at random"];
+// The catalogue of steps 1 and 2: one drawing for each kind of tile.
+const CATALOG = ["water", "flat", "forest", "beach", "beachc", "beachn", "rock", "rockc", "rockn", "cliff", "cliffc", "cliffn", "stairs", "stairsx", "cave", "house", "ruin", "hall"];
+
+const DEFAULTS = { seed: "harbour", step: 9, size: 11, heights: 3, ships: 4, look: "auto", rules: true, nav: true, tile: 10, play: null, stage: 5, turn: 0, node: 1, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// What the generator is asked for at a step: each step switches one more thing on.
+function configOf(P, step) {
+  const L = lookOf(P.seed, P.look);
+  return { seed: P.seed, n: P.size, H: P.heights, ships: P.ships, look: L.look, cave: L.cave, rules: step >= ST.RULES && P.rules, houses: step >= ST.HOUSES, nav: step >= ST.WALK && P.nav, restart: step >= ST.CHECK, L };
+}
+const nodeConfig = (a, P) => configOf({ seed: a.seed, size: a.n, heights: a.H, ships: a.ships, look: "auto", rules: P.rules, nav: P.nav }, ST.FINISH);
+
+// The grid after the first k events of the attempt on screen, with what is needed to explain the newest one.
+function viewOf(G, P) {
+  const R = G.record(), pre = G.P.events, ev = R.events, n = pre.length + ev.length, s = P.step;
+  const at = i => i < pre.length ? pre[i] : ev[i - pre.length];
+  let auto = n;
+  if (s === ST.GRID) {                                        // a third of the way through, so that both tiles and numbers show
+    const obs = [];
+    for (let i = pre.length; i < n; i++) if (at(i).t === "O") obs.push(i);
+    if (obs.length > 2) auto = obs[Math.ceil(obs.length / 3)];
+  } else if (s === ST.HOUSES) auto = G.P.savedEvents;         // the saved state: border and houses
+  const k = P.play == null ? auto : Math.round(clamp(P.play, 0, 100) / 100 * n);
+  const S = G.P.S, W = S.W, N = G.P.n * G.P.n, dom = new Uint32Array(N * W);
+  for (let c = 0; c < N; c++) dom.set(S.full, c * W);
+  let cause = -1, observed = 0;
+  for (let i = 0; i < k; i++) {
+    const e = at(i);
+    if (e.d) dom.set(e.d, e.c * W);
+    if (e.t !== "P" && e.t !== "X") cause = i;
+    if (e.t === "O") observed++;
+  }
+  const changed = new Set(), refused = [];
+  for (let i = cause + 1; i < k; i++) if (at(i).t === "P") changed.add(at(i).c);
+  for (let j = k > 0 && at(k - 1).t === "X" ? k - 1 : cause - 1; j >= 0 && at(j).t === "X"; j--) refused.unshift(at(j));
+  let decided = 0;
+  for (let c = 0; c < N; c++) if (countAt(dom, c, W) === 1) decided++;
+  const end = k === n;
+  return { R, n, k, auto, dom, at, cause: cause >= 0 ? at(cause) : null, last: k > 0 ? at(k - 1) : null, changed, refused, observed, decided, end,
+    M: end ? R.M : analyse(G.P, dom, G.C.ships), clash: end ? R.clash : -1, phase: k <= G.P.borderEvents ? 0 : k <= G.P.savedEvents ? 1 : 2 };
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: plain shapes, this page's own.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", open: "#e7e2d6", grid: "rgba(40,50,60,.16)", text: "#5f6670", ink: "#1f2328", plate: "rgba(255,255,255,.86)",
+    sea: "#86bfdd", shallow: "#a9d5ea", sand: "#eedca6", wet: "#d6bf7f", lv: ["", "#8fc777", "#a8d383", "#c0de93", "#d8eaa9"],
+    rock: "#8b8076", rockd: "#5f564e", shade: "rgba(40,30,20,.22)", step: "#e3d6b8", stepl: "#7a6c5c", tree: "#3f8251", treed: "#2b5f3a",
+    wall: "#f6efe0", roof: "#c4583f", roofd: "#93402d", hall: "#b07642", halld: "#7d512b", ruin: "#b9b3a9", ruind: "#77716a", cave: "#27221f",
+    ship: "#5a3a26", sail: "#fbf5e6", now: "#d9480f", changed: "#e8a23a", clash: "#d92d20", walk: "#1d2b36", land: "#e8590c",
+    ok: "#2b8a3e", bad: "#c92a2a", accent: "#2b6cb0", node: "#fdfbf5", lost: "rgba(60,40,40,.34)", gold: "#e0a800", hero: "#7b3fb5",
+    walkA: "#1c7ed6", walkB: "#2f9e44", walkC: "#e8590c",
+    heat: f => "hsl(" + Math.round(18 + 200 * f) + " 72% " + Math.round(62 + 18 * f) + "%)",
+  },
+  dark: {
+    bg: "#1a1c22", open: "#2a2e38", grid: "rgba(255,255,255,.12)", text: "#a2a9b3", ink: "#e6e8eb", plate: "rgba(21,23,28,.84)",
+    sea: "#22455f", shallow: "#2c5a7a", sand: "#bcab78", wet: "#998a5c", lv: ["", "#4c7d44", "#5d9150", "#71a45d", "#88b76c"],
+    rock: "#756b62", rockd: "#3f3832", shade: "rgba(0,0,0,.34)", step: "#b7a98b", stepl: "#4d443a", tree: "#215238", treed: "#143624",
+    wall: "#dfd8c8", roof: "#b3523c", roofd: "#7b3526", hall: "#99673a", halld: "#603e1e", ruin: "#958f86", ruind: "#55504a", cave: "#0d0b0a",
+    ship: "#d9b78f", sail: "#f3ecdc", now: "#ff922b", changed: "#f0b24a", clash: "#ff5a4d", walk: "#f1f3f5", land: "#ffa94d",
+    ok: "#69db7c", bad: "#ff8787", accent: "#6fa8f0", node: "#2a2e38", lost: "rgba(0,0,0,.42)", gold: "#ffd43b", hero: "#c08bf0",
+    walkA: "#6fa8f0", walkB: "#69db7c", walkC: "#ffa94d",
+    heat: f => "hsl(" + Math.round(18 + 200 * f) + " 60% " + Math.round(46 - 22 * f) + "%)",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const VW = 720, VH = 450, SCALE = 2;                          // the picture is drawn in 720 × 450 units, at twice that many pixels
+
+function text(ctx, str, x, y, size, colour, o) {
+  o = o || {};
+  ctx.font = (o.weight || 500) + " " + size + "px system-ui, sans-serif";
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = o.base || "middle";
+  if (o.plate) { const w = ctx.measureText(str).width + 6; ctx.fillStyle = o.plate; ctx.fillRect(o.align === "center" ? x - w / 2 : x - 3, y - size / 2 - 2, w, size + 4); }
+  ctx.fillStyle = colour; ctx.fillText(str, x, y + 0.5);
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+  ctx.strokeRect(x + width / 2, y + width / 2, w - width, h - width); ctx.setLineDash([]);
+}
+function cross(ctx, x, y, s, colour, width) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.beginPath();
+  ctx.moveTo(x, y); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y); ctx.lineTo(x, y + s); ctx.stroke(); ctx.lineCap = "butt";
+}
+const bandOf = (x, y, s, d, b) => d === 0 ? [x, y, s, b] : d === 1 ? [x + s - b, y, b, s] : d === 2 ? [x, y + s - b, s, b] : [x, y, b, s];
+const jitter = (c, k) => (hashString("j" + c + "/" + k) % 1000) / 1000 - 0.5;
+const isBeach = t => t.fam === "beach" || t.fam === "beachc" || t.fam === "beachn";
+const isRock = t => t.fam === "rock" || t.fam === "rockc" || t.fam === "rockn";
+
+// The ground of one tile: its colour by height, and a band along every down side.
+function drawGround(ctx, t, x, y, s, pal) {
+  if (!t.h) { ctx.fillStyle = pal.sea; ctx.fillRect(x, y, s, s); return; }
+  const beach = isBeach(t), b = Math.max(2, Math.round(s * 0.24));
+  ctx.fillStyle = beach ? pal.sand : pal.lv[t.h]; ctx.fillRect(x, y, s, s);
+  for (let d = 0; d < 4; d++) {
+    if (!(t.down >> d & 1)) continue;
+    const r = bandOf(x, y, s, d, b);
+    ctx.fillStyle = beach ? pal.wet : pal.rock; ctx.fillRect(...r);
+    if (!beach && s >= 12) { const l = Math.max(1, s * 0.05); ctx.fillStyle = pal.rockd; ctx.fillRect(...(d === 0 ? [x, y + b - l, s, l] : d === 1 ? [x + s - b, y, l, s] : d === 2 ? [x, y + s - b, s, l] : [x + b - l, y, l, s])); }
+    if (beach && s >= 12) { ctx.fillStyle = pal.shallow; ctx.fillRect(...bandOf(x, y, s, d, Math.max(1, s * 0.06))); }
+  }
+  if (t.stair >= 0) drawStair(ctx, t.stair, x, y, s, pal, b, 0);
+  if (t.fam === "cave") { const d = [0, 1, 2, 3].find(e => t.down >> e & 1), m = [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]][d]; ctx.fillStyle = pal.cave; ctx.beginPath(); ctx.arc(x + m[0] * s, y + m[1] * s, s * 0.2, 0, Math.PI * 2); ctx.save(); ctx.clip(); ctx.fillRect(...bandOf(x, y, s, d, b)); ctx.restore(); }
+}
+// Steps on side d: a light strip with lines across the way one walks.
+function drawStair(ctx, d, x, y, s, pal, depth, out) {
+  const w = s * 0.5, a = (s - w) / 2;
+  const r = d === 0 ? [x + a, y - out, w, depth + out] : d === 1 ? [x + s - depth, y + a, depth + out, w] : d === 2 ? [x + a, y + s - depth, w, depth + out] : [x - out, y + a, depth + out, w];
+  ctx.fillStyle = pal.step; ctx.fillRect(...r);
+  ctx.strokeStyle = pal.stepl; ctx.lineWidth = Math.max(0.6, s * 0.035); ctx.beginPath();
+  for (let i = 1; i <= 3; i++) {
+    if (d % 2) { const px = r[0] + r[2] * i / 4; ctx.moveTo(px, r[1]); ctx.lineTo(px, r[1] + r[3]); }
+    else { const py = r[1] + r[3] * i / 4; ctx.moveTo(r[0], py); ctx.lineTo(r[0] + r[2], py); }
+  }
+  ctx.stroke();
+}
+function drawTrees(ctx, x, y, s, pal, c, few) {
+  const at = few ? [[0.34, 0.38], [0.66, 0.64]] : [[0.3, 0.3], [0.7, 0.4], [0.42, 0.72]];
+  at.forEach(([u, v], i) => {
+    const cx = x + (u + jitter(c, i) * 0.14) * s, cy = y + (v + jitter(c, i + 9) * 0.14) * s, r = s * (few ? 0.17 : 0.2);
+    ctx.fillStyle = pal.treed; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pal.tree; ctx.beginPath(); ctx.arc(cx - r * 0.18, cy - r * 0.22, r * 0.7, 0, Math.PI * 2); ctx.fill();
+  });
+}
+// What stands on a tile: trees, a house, half of the long hall or a ruin.
+function drawThing(ctx, t, x, y, s, pal, c) {
+  if (t.fam === "forest") drawTrees(ctx, x, y, s, pal, c, false);
+  else if (t.fam === "house") {
+    const w = s * 0.52, h = s * 0.44, px = x + (s - w) / 2, py = y + (s - h) / 2;
+    ctx.fillStyle = pal.wall; ctx.fillRect(px - s * 0.03, py - s * 0.03, w + s * 0.06, h + s * 0.06);
+    ctx.fillStyle = pal.roof; ctx.fillRect(px, py, w, h / 2); ctx.fillStyle = pal.roofd; ctx.fillRect(px, py + h / 2, w, h / 2);
+  } else if (t.fam === "hall") {
+    // The roof runs to the side shared with the other half, and stops short of the far end.
+    const side = t.part === "west half" ? 1 : t.part === "east half" ? 3 : t.part === "north half" ? 2 : 0, across = s * 0.5, gap = s * 0.2, e = s * 0.035;
+    const r = side === 1 ? [x + gap, y + (s - across) / 2, s - gap, across] : side === 3 ? [x, y + (s - across) / 2, s - gap, across] : side === 2 ? [x + (s - across) / 2, y + gap, across, s - gap] : [x + (s - across) / 2, y, across, s - gap];
+    ctx.fillStyle = pal.wall; ctx.fillRect(r[0] - (side === 3 ? 0 : e), r[1] - (side === 0 ? 0 : e), r[2] + (side % 2 ? e : 2 * e), r[3] + (side % 2 ? 2 * e : e));
+    ctx.fillStyle = pal.hall; ctx.fillRect(...r);
+    ctx.fillStyle = pal.halld;
+    if (side % 2) ctx.fillRect(r[0], r[1] + r[3] / 2, r[2], r[3] / 2); else ctx.fillRect(r[0] + r[2] / 2, r[1], r[2] / 2, r[3]);
+  } else if (t.fam === "ruin") {
+    ctx.fillStyle = pal.ruin; ctx.strokeStyle = pal.ruind; ctx.lineWidth = Math.max(0.6, s * 0.03);
+    for (const [u, v, w, h] of [[0.24, 0.24, 0.34, 0.12], [0.24, 0.36, 0.12, 0.3], [0.62, 0.62, 0.16, 0.14]]) { ctx.fillRect(x + u * s, y + v * s, w * s, h * s); if (s >= 12) ctx.strokeRect(x + u * s, y + v * s, w * s, h * s); }
+  }
+}
+function drawTile(ctx, t, x, y, s, pal, c) { drawGround(ctx, t, x, y, s, pal); drawThing(ctx, t, x, y, s, pal, c); }
+
+// Lines between the cells one can walk between: the reachable part in one colour, cut-off ground in red.
+function drawWalk(ctx, G, M, x0, y0, cell, pal) {
+  const n = G.P.n, tiles = G.P.S.tiles;
+  ctx.lineCap = "round"; ctx.lineWidth = Math.max(1.2, cell * 0.055);
+  for (let pass = 0; pass < 2; pass++) for (let c = 0; c < n * n; c++) {
+    if (M.tile[c] < 0 || !tiles[M.tile[c]].walk || M.wild[c]) continue;
+    const main = M.region[c] === M.main, cx = x0 + (c % n + 0.5) * cell, cy = y0 + (Math.floor(c / n) + 0.5) * cell;
+    if (main !== (pass === 0)) continue;
+    ctx.strokeStyle = ctx.fillStyle = main ? pal.walk : pal.clash; ctx.globalAlpha = main ? 0.5 : 0.95;
+    for (let d = 1; d < 3; d++) { const j = M.step(c, d); if (j >= 0 && !M.wild[j]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + DX[d] * cell, cy + DY[d] * cell); ctx.stroke(); } }
+    ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.4, cell * (main ? 0.08 : 0.12)), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1; ctx.lineCap = "butt";
+}
+// Where the ships land: beach sides in the order they lie around the island, a ship at every so many.
+function landings(G, M) {
+  const n = G.P.n, mid = n / 2, sides = M.beach.map(b => {
+    const x = b.c % n + 0.5 + DX[b.d] * 0.5, y = Math.floor(b.c / n) + 0.5 + DY[b.d] * 0.5;
+    return { ...b, x, y, a: Math.atan2(y - mid, x - mid) };
+  }).sort((p, q) => p.a - q.a || p.c - q.c || p.d - q.d);
+  const ships = [], want = Math.min(M.ships, sides.length);
+  for (let i = 0; i < want; i++) ships.push(sides[Math.floor((i + 0.5) * sides.length / want)]);
+  return { sides, ships };
+}
+function drawShips(ctx, G, M, x0, y0, cell, pal, marks) {
+  const L = landings(G, M);
+  if (marks) {
+    ctx.strokeStyle = pal.land; ctx.lineWidth = Math.max(2, cell * 0.12); ctx.lineCap = "round"; ctx.beginPath();
+    for (const b of L.sides) {
+      const ex = DY[b.d] * 0.34, ey = DX[b.d] * 0.34;
+      ctx.moveTo(x0 + (b.x - ex) * cell, y0 + (b.y - ey) * cell); ctx.lineTo(x0 + (b.x + ex) * cell, y0 + (b.y + ey) * cell);
+    }
+    ctx.stroke(); ctx.lineCap = "butt";
+  }
+  for (const b of L.ships) {
+    const cx = x0 + (b.x + DX[b.d] * 0.42) * cell, cy = y0 + (b.y + DY[b.d] * 0.42) * cell;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.atan2(-DY[b.d], -DX[b.d]));
+    ctx.fillStyle = pal.ship; ctx.beginPath(); ctx.moveTo(cell * 0.36, 0); ctx.quadraticCurveTo(0, cell * 0.2, -cell * 0.3, cell * 0.12); ctx.lineTo(-cell * 0.3, -cell * 0.12); ctx.quadraticCurveTo(0, -cell * 0.2, cell * 0.36, 0); ctx.fill();
+    ctx.fillStyle = pal.sail; ctx.fillRect(-cell * 0.1, -cell * 0.09, cell * 0.16, cell * 0.18);
+    ctx.restore();
+  }
+  return L;
+}
+
+// An island as tiles on a grid (steps 3 to 8). `o` says which marks to add.
+function drawRaw(ctx, x0, y0, cell, G, V, pal, o) {
+  const P = G.P, S = P.S, n = P.n, W = S.W, tiles = S.tiles, M = V.M;
+  const px = c => x0 + (c % n) * cell, py = c => y0 + Math.floor(c / n) * cell;
+  let maxEnt = 1e-9;
+  const ents = o.heat ? Array.from({ length: n * n }, (_, c) => { if (M.tile[c] >= 0) return 0; let sum = 0, sl = 0; for (const t of tilesIn(V.dom, c, W)) { const w = t ? S.weight[t] : P.water[c]; sum += w; sl += w * Math.log(w); } const e = sum > 0 ? Math.log(sum) - sl / sum : 0; maxEnt = Math.max(maxEnt, e); return e; }) : null;
+  for (let c = 0; c < n * n; c++) {
+    const x = px(c), y = py(c), t = M.tile[c];
+    if (t >= 0) { drawTile(ctx, tiles[t], x, y, cell, pal, c); if (M.wild[c] && o.wild) drawTrees(ctx, x, y, cell, pal, c, true); continue; }
+    const left = tilesIn(V.dom, c, W);
+    if (!left.length) { ctx.fillStyle = pal.clash; ctx.fillRect(x, y, cell, cell); if (!o.mini) cross(ctx, x + cell * 0.28, y + cell * 0.28, cell * 0.44, "#fff", Math.max(2, cell * 0.1)); continue; }
+    ctx.fillStyle = o.heat ? pal.heat(ents[c] / maxEnt) : pal.open; ctx.fillRect(x, y, cell, cell);
+    if (o.low && !o.heat) {                                  // the lowest height this cell can still have
+      const low = Math.min(...left.map(u => tiles[u].h));
+      if (low > 0) { ctx.globalAlpha = 0.75; ctx.fillStyle = pal.lv[low]; ctx.fillRect(x, y, cell, cell); ctx.globalAlpha = 1; }
+    }
+    if (!o.mini && cell >= 16) text(ctx, String(left.length), x + cell / 2, y + cell / 2, Math.max(8, Math.min(12, Math.round(cell * 0.34))), o.heat ? pal.ink : pal.text, { align: "center", weight: 600 });
+  }
+  if (!o.mini) {
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for (let k = 0; k <= n; k++) { ctx.moveTo(x0 + k * cell, y0); ctx.lineTo(x0 + k * cell, y0 + n * cell); ctx.moveTo(x0, y0 + k * cell); ctx.lineTo(x0 + n * cell, y0 + k * cell); }
+    ctx.stroke();
+  }
+  if (o.walk) drawWalk(ctx, G, M, x0, y0, cell, pal);
+  if (o.ships) drawShips(ctx, G, M, x0, y0, cell, pal, !o.mini);
+  if (o.pairs) for (const p of M.pairs) {                    // neighbours that the extra rules forbid
+    const j = M.nb(p.c, p.d), w = Math.max(2, cell * 0.1);
+    frame(ctx, Math.min(px(p.c), px(j)) + 1, Math.min(py(p.c), py(j)) + 1, cell * (p.d === 1 ? 2 : 1) - 2, cell * (p.d === 2 ? 2 : 1) - 2, pal.clash, w);
+  }
+  if (o.houses) for (const h of P.houses) frame(ctx, px(h.c) - 1, py(h.c) - 1, cell + 2, cell + 2, pal.accent, Math.max(2, cell * 0.08));
+  if (o.front && V.cause && !V.end) {
+    const w = Math.max(2, Math.round(cell * 0.08));
+    for (const c of V.changed) frame(ctx, px(c), py(c), cell, cell, pal.changed, w);
+    for (const e of V.refused) if (e.cut >= 0) cross(ctx, px(e.cut) + cell * 0.3, py(e.cut) + cell * 0.3, cell * 0.4, pal.clash, w);
+    frame(ctx, px(V.cause.c) - 1, py(V.cause.c) - 1, cell + 2, cell + 2, pal.now, w + 1);
+  }
+  if (V.clash >= 0 && !o.mini) frame(ctx, px(V.clash) - 1, py(V.clash) - 1, cell + 2, cell + 2, pal.clash, 3);
+}
+
+// Step 9: the island as one smooth shape. The outline of a set of cells, as loops of grid points with
+// the cells on the right-hand side; where two cells touch only at a corner, the loops stay apart.
+function outline(mask, n) {
+  const out = new Map(), w = n + 1, has = (x, y) => x >= 0 && y >= 0 && x < n && y < n && mask[y * n + x];
+  const add = (x1, y1, x2, y2) => { const k = y1 * w + x1; if (!out.has(k)) out.set(k, []); out.get(k).push([x2, y2]); };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (!mask[y * n + x]) continue;
+    if (!has(x, y - 1)) add(x, y, x + 1, y);
+    if (!has(x + 1, y)) add(x + 1, y, x + 1, y + 1);
+    if (!has(x, y + 1)) add(x + 1, y + 1, x, y + 1);
+    if (!has(x - 1, y)) add(x, y + 1, x, y);
+  }
+  const loops = [];
+  for (const [k, list] of out) while (list.length) {
+    const x0 = k % w, y0 = (k - x0) / w, loop = [];
+    let x = x0, y = y0, dx = 0, dy = 0;
+    for (;;) {
+      const L = out.get(y * w + x);
+      if (!L || !L.length) break;
+      let best = 0, score = -1;
+      L.forEach(([a, b], i) => { const ex = a - x, ey = b - y, sc = ex === -dy && ey === dx ? 2 : ex === dx && ey === dy ? 1 : 0; if (sc > score) { score = sc; best = i; } });
+      const [a, b] = L.splice(best, 1)[0];
+      loop.push([x, y]); dx = a - x; dy = b - y; x = a; y = b;
+      if (x === x0 && y === y0) break;
+    }
+    if (loop.length > 2) loops.push(loop);
+  }
+  return loops;
+}
+// Round a closed loop by cutting its corners, twice.
+function rounded(loop) {
+  for (let t = 0; t < 2; t++) {
+    const out = [];
+    for (let i = 0; i < loop.length; i++) { const p = loop[i], q = loop[(i + 1) % loop.length]; out.push([0.75 * p[0] + 0.25 * q[0], 0.75 * p[1] + 0.25 * q[1]], [0.25 * p[0] + 0.75 * q[0], 0.25 * p[1] + 0.75 * q[1]]); }
+    loop = out;
+  }
+  return loop;
+}
+function drawSmooth(ctx, x0, y0, cell, G, M, pal, o) {
+  const P = G.P, n = P.n, N = n * n, tiles = P.S.tiles, tileOf = c => tiles[M.tile[c]];
+  ctx.fillStyle = pal.sea; ctx.fillRect(x0, y0, n * cell, n * cell);
+  if (!M.done) return;
+  const shape = test => {
+    const mask = new Uint8Array(N), p = new Path2D();
+    for (let c = 0; c < N; c++) mask[c] = test(tileOf(c)) ? 1 : 0;
+    for (const loop of outline(mask, n)) { rounded(loop).forEach(([x, y], i) => i ? p.lineTo(x0 + x * cell, y0 + y * cell) : p.moveTo(x0 + x * cell, y0 + y * cell)); p.closePath(); }
+    return p;
+  };
+  // Stroke an outline only along the sides picked by `test`: the clip is a strip along each such side.
+  const along = (path, test, colour, width) => {
+    const clip = new Path2D(), m = 0.3 * cell;
+    let any = false;
+    for (let c = 0; c < N; c++) for (let d = 0; d < 4; d++) if (test(tileOf(c), d)) {
+      const x = x0 + (c % n) * cell, y = y0 + Math.floor(c / n) * cell;
+      const r = d === 0 ? [x - m, y - m, cell + 2 * m, 2 * m] : d === 1 ? [x + cell - m, y - m, 2 * m, cell + 2 * m] : d === 2 ? [x - m, y + cell - m, cell + 2 * m, 2 * m] : [x - m, y - m, 2 * m, cell + 2 * m];
+      clip.rect(...r); any = true;
+    }
+    if (!any) return;
+    ctx.save(); ctx.clip(clip); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = "round"; ctx.stroke(path); ctx.restore();
+  };
+  const land = shape(t => t.h >= 1);
+  ctx.lineJoin = "round"; ctx.strokeStyle = pal.shallow; ctx.lineWidth = cell * 0.6; ctx.stroke(land);
+  ctx.fillStyle = pal.sand; ctx.fill(land, "evenodd");
+  along(land, (t, d) => isBeach(t) && t.down >> d & 1, pal.wet, cell * 0.24);
+  ctx.fillStyle = pal.lv[1]; ctx.fill(shape(t => t.h >= 1 && !isBeach(t)), "evenodd");
+  along(land, (t, d) => isRock(t) && t.down >> d & 1, pal.rock, cell * 0.3);
+  for (let L = 2; L <= P.S.maxH; L++) {
+    const p = shape(t => t.h >= L);
+    ctx.save(); ctx.translate(0, cell * 0.13); ctx.fillStyle = pal.shade; ctx.fill(p, "evenodd"); ctx.restore();
+    ctx.fillStyle = pal.lv[L]; ctx.fill(p, "evenodd");
+    along(p, (t, d) => t.h === L && t.down >> d & 1, pal.rock, cell * 0.3);
+  }
+  const depth = cell * 0.2;
+  for (let c = 0; c < N; c++) {
+    const t = tileOf(c), x = x0 + (c % n) * cell, y = y0 + Math.floor(c / n) * cell;
+    if (t.stair >= 0) drawStair(ctx, t.stair, x, y, cell, pal, depth, depth);
+    if (t.fam === "cave") { const d = [0, 1, 2, 3].find(e => t.down >> e & 1), m = [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]][d]; ctx.fillStyle = pal.cave; ctx.beginPath(); ctx.ellipse(x + m[0] * cell, y + m[1] * cell, cell * (d % 2 ? 0.1 : 0.2), cell * (d % 2 ? 0.2 : 0.1), 0, 0, Math.PI * 2); ctx.fill(); }
+  }
+  for (let c = 0; c < N; c++) {
+    const t = tileOf(c), x = x0 + (c % n) * cell, y = y0 + Math.floor(c / n) * cell;
+    drawThing(ctx, t, x, y, cell, pal, c);
+    if (M.wild[c]) drawTrees(ctx, x, y, cell, pal, c, true);
+  }
+  if (o.grid) {
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for (let k = 0; k <= n; k++) { ctx.moveTo(x0 + k * cell, y0); ctx.lineTo(x0 + k * cell, y0 + n * cell); ctx.moveTo(x0, y0 + k * cell); ctx.lineTo(x0 + n * cell, y0 + k * cell); }
+    ctx.stroke();
+  }
+  if (o.walk) drawWalk(ctx, G, M, x0, y0, cell, pal);
+  if (o.ships) drawShips(ctx, G, M, x0, y0, cell, pal, false);
+}
+
+// ---------------------------------------------------------------------------
+// Steps 1 and 2: the catalogue of tiles, with the labels on their edges.
+// ---------------------------------------------------------------------------
+const labelText = l => l >= DROP ? "↓" + (l - DROP) : l >= 10 ? "↔" : String(l);
+const labelWords = l => l >= DROP ? "a drop to " + (l === DROP ? "the water" : "height " + (l - DROP)) : l >= 10 ? "the inside of the hall" : l === 0 ? "water" : "level ground at height " + l;
+function sampleOf(tiles, fam, H) {
+  const h = fam === "water" ? 0 : fam.startsWith("beach") || fam.startsWith("rock") ? 1 : Math.min(H, 2), of = tiles.filter(t => t.fam === fam && t.h === h);
+  if (fam === "hall") return of.find(t => t.part === "west half");
+  if (fam === "cliffn" || fam === "beachn" || fam === "rockn") return of.find(t => t.down === 5);       // north and south
+  if (fam === "stairsx") return of.find(t => t.down === 3 && t.stair === 0);
+  if (fam === "cliffc" || fam === "beachc" || fam === "rockc") return of.find(t => t.down === 3);
+  return of.find(t => !t.down || t.down === 1) || of[0];
+}
+// Marks on the four edges of a tile: the label, and a dot (open for walking) or a bar (closed).
+function edgeMarks(ctx, t, x, y, s, pal, words) {
+  const mid = [[x + s / 2, y], [x + s, y + s / 2], [x + s / 2, y + s], [x, y + s / 2]];
+  for (let d = 0; d < 4; d++) {
+    const [mx, my] = mid[d], ox = DX[d], oy = DY[d];
+    if (t.open[d]) { ctx.fillStyle = pal.ok; ctx.beginPath(); ctx.arc(mx + ox * 4, my + oy * 4, 3, 0, Math.PI * 2); ctx.fill(); }
+    else { ctx.fillStyle = pal.bad; ctx.fillRect(mx + ox * 4 - (oy ? 6 : 1.5), my + oy * 4 - (ox ? 6 : 1.5), oy ? 12 : 3, ox ? 12 : 3); }
+    if (words !== false) text(ctx, labelText(t.lab[d]), mx + ox * 14, my + oy * 13, 10, pal.ink, { align: "center", weight: 600 });
+  }
+}
+function drawCatalogue(ctx, P, pal, lookStep) {
+  const H = P.heights, tiles = makeTiles(H), L = lookOf(P.seed, P.look), all = makeSet(H, "ruins", true, false), S = lookStep ? makeSet(H, L.look, L.cave, false) : all;
+  const slotW = 94, slotH = 109, tile = 40;
+  CATALOG.forEach((fam, i) => {
+    const col = i % 5, row = Math.floor(i / 5), wide = fam === "hall", x = 6 + col * slotW + (wide ? slotW / 2 - tile / 2 : 0) + (slotW - tile) / 2, y = 6 + row * slotH + 20;
+    const t = sampleOf(tiles, fam, H), of = tiles.filter(u => u.fam === fam), left = of.filter(u => !S.banned[u.id]).length, banned = lookStep && !left;
+    ctx.globalAlpha = banned ? 0.35 : 1;
+    drawTile(ctx, t, x, y, tile, pal, i);
+    edgeMarks(ctx, t, x, y, tile, pal, !wide);
+    if (wide) {                                              // the other half, drawn beside it
+      const u = tiles.find(v => v.fam === "hall" && v.h === t.h && v.part === "east half");
+      drawTile(ctx, u, x + tile, y, tile, pal, i); 
+      for (const [d, tt, xx] of [[0, t, x], [2, t, x], [3, t, x], [0, u, x + tile], [1, u, x + tile], [2, u, x + tile]]) {
+        const mx = d === 3 ? xx : d === 1 ? xx + tile : xx + tile / 2, my = d === 0 ? y : d === 2 ? y + tile : y + tile / 2;
+        text(ctx, labelText(tt.lab[d]), mx + DX[d] * 14, my + DY[d] * 13, 10, pal.ink, { align: "center", weight: 600 });
+      }
+      text(ctx, "↔", x + tile, y + tile / 2, 12, pal.ink, { align: "center", weight: 700, plate: pal.plate });
+    }
+    const cx = 6 + col * slotW + (wide ? slotW : slotW / 2);
+    text(ctx, FAMNAME[fam] + (wide ? ": two cells" : ""), cx, y + tile + 28, 11, pal.ink, { align: "center", weight: 600 });
+    const mul = lookStep && fam in LOOKS[L.look].mul && LOOKS[L.look].mul[fam] > 0 && fam !== "ruin" ? " · ×" + LOOKS[L.look].mul[fam] : "";
+    text(ctx, lookStep ? (banned ? "not on this island" : left + " of " + plural(of.length, "tile") + mul) : plural(of.length, "tile"), cx, y + tile + 42, 10, banned ? pal.bad : mul ? pal.accent : pal.text, { align: "center" });
+    ctx.globalAlpha = 1;
+    if (banned) cross(ctx, x - 2, y - 2, tile + 4, pal.bad, 2.5);
+    if (!lookStep && i === P.tile - 1) frame(ctx, 6 + col * slotW + 2, 6 + row * slotH + 1, slotW * (wide ? 2 : 1) - 4, slotH - 3, pal.now, 2);
+  });
+  const px = 484;
+  ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px - 8.5, 10); ctx.lineTo(px - 8.5, VH - 10); ctx.stroke();
+  if (lookStep) {
+    text(ctx, "The look of this island", px, 22, 13, pal.ink, { weight: 700 });
+    text(ctx, LOOKS[L.look].label + (L.cave ? ", with caves" : ""), px, 50, 19, pal.accent, { weight: 700 });
+    wrap(ctx, LOOKS[L.look].note + ".", px, 74, 222, 12, pal.text);
+    text(ctx, L.auto ? "The seed's roll: " + L.roll.toFixed(2) : "Chosen by hand (the seed rolled " + L.roll.toFixed(2) + ")", px, 122, 12, pal.ink, { weight: 600 });
+    let acc = 0, y = 144;
+    for (const k of LOOKKEYS) {
+      const lo = acc; acc += LOOKS[k].share;
+      const on = k === L.look;
+      text(ctx, (on ? "▸ " : "   ") + lo.toFixed(2) + " to " + acc.toFixed(2) + "  " + LOOKS[k].label, px, y, 12, on ? pal.ink : pal.text, { weight: on ? 700 : 500 }); y += 18;
+    }
+    text(ctx, "Caves: one island in ten", px, y + 16, 12, pal.ink, { weight: 600 });
+    wrap(ctx, "This seed rolled " + L.caveRoll.toFixed(2) + (L.caveRoll < CAVE_CHANCE ? ", below " : ", not below ") + CAVE_CHANCE.toFixed(2) + (L.cave ? ": caves." : L.caveRoll < CAVE_CHANCE ? ", but this look has no cliffs for them." : ": no caves."), px, y + 36, 222, 12, pal.text);
+    const near = [];
+    for (let i = 1; i <= 60 && near.length < 3; i++) if (lookOf(P.seed + "-" + i, "auto").cave) near.push(P.seed + "-" + i);
+    wrap(ctx, "Seeds with caves: " + (near.join(", ") || "none nearby") + ".", px, y + 78, 222, 12, pal.text);
+    text(ctx, S.allowed + " of " + plural(S.T, "tile") + " allowed", px, VH - 24, 13, pal.ink, { weight: 700 });
+    return { S, L, label: "the look " + LOOKS[L.look].label + (L.cave ? " with caves" : "") + ", " + S.allowed + " of " + S.T + " tiles allowed" };
+  }
+  // Step 1: one tile and a neighbour that fits on each side.
+  const fam = CATALOG[clamp(P.tile, 1, CATALOG.length) - 1], t = sampleOf(tiles, fam, H), big = 56, bx = 570, by = 104, sm = 40, gap = 24;
+  text(ctx, "How edges fit: " + FAMNAME[fam].toLowerCase(), px, 22, 13, pal.ink, { weight: 700 });
+  drawTile(ctx, t, bx, by, big, pal, 3);
+  edgeMarks(ctx, t, bx, by, big, pal, false);
+  frame(ctx, bx - 2, by - 2, big + 4, big + 4, pal.now, 2);
+  let y = 262;
+  for (let d = 0; d < 4; d++) {
+    const fits = [];
+    for (let w = 0; w < all.W; w++) for (let v = all.allow[d][t.id * all.W + w]; v; v &= v - 1) fits.push(w * 32 + 31 - Math.clz32(v & -v));
+    const u = fits.length ? tiles[fits[(t.id * 7 + d * 5) % fits.length]] : null;
+    const nx = d === 1 ? bx + big + gap : d === 3 ? bx - gap - sm : bx + (big - sm) / 2, ny = d === 0 ? by - gap - sm : d === 2 ? by + big + gap : by + (big - sm) / 2;
+    if (u) { drawTile(ctx, u, nx, ny, sm, pal, 5 + d); frame(ctx, nx, ny, sm, sm, pal.grid, 1); }
+    const gx = d === 1 ? bx + big + gap / 2 : d === 3 ? bx - gap / 2 : bx + big / 2, gy = d === 0 ? by - gap / 2 : d === 2 ? by + big + gap / 2 : by + big / 2;
+    if (u) {
+      const mine = labelText(t.lab[d]), theirs = labelText(u.lab[(d + 2) % 4]);
+      if (d % 2) { text(ctx, d === 1 ? mine : theirs, gx - 1, gy - 7, 10, pal.ink, { align: "center", weight: 700 }); text(ctx, d === 1 ? theirs : mine, gx + 1, gy + 7, 10, pal.text, { align: "center", weight: 600 }); }
+      else text(ctx, d === 0 ? theirs + "  " + mine : mine + "  " + theirs, gx + 22, gy, 10, pal.ink, { weight: 600 });
+    }
+    text(ctx, DIR[d], px, y, 12, pal.ink, { weight: 700 });
+    text(ctx, labelText(t.lab[d]), px + 20, y, 12, pal.ink, { weight: 700 });
+    text(ctx, (t.open[d] ? "open" : "closed") + " · " + plural(fits.length, "tile") + " fit" + (fits.length === 1 ? "s" : ""), px + 48, y, 12, t.open[d] ? pal.ok : pal.bad, { weight: 600 });
+    y += 19;
+  }
+  wrap(ctx, "A number is level ground at that height (0 is water); ↓ is a drop to that height. Level fits the same level, and a drop fits level ground at its foot.", px, y + 12, 224, 11, pal.text);
+  ctx.fillStyle = pal.ok; ctx.beginPath(); ctx.arc(px + 4, VH - 34, 3, 0, Math.PI * 2); ctx.fill();
+  text(ctx, "open for walking", px + 14, VH - 34, 11, pal.text);
+  ctx.fillStyle = pal.bad; ctx.fillRect(px - 2, VH - 19, 12, 3);
+  text(ctx, "closed", px + 14, VH - 17, 11, pal.text);
+  text(ctx, plural(all.T, "tile") + " at " + plural(H, "height"), px + 110, VH - 17, 11, pal.ink, { weight: 700 });
+  return { S: all, L, label: plural(all.T, "tile") + " in " + CATALOG.length + " kinds, with the edges of the " + FAMNAME[fam].toLowerCase() + " tile explained" };
+}
+function wrap(ctx, str, x, y, width, size, colour, o) {
+  ctx.font = ((o && o.weight) || 500) + " " + size + "px system-ui, sans-serif";
+  let line = "";
+  for (const word of str.split(" ")) {
+    if (line && ctx.measureText(line + " " + word).width > width) { text(ctx, line, x, y, size, colour, o); y += Math.round(size * 1.35); line = word; }
+    else line = line ? line + " " + word : word;
+  }
+  if (line) { text(ctx, line, x, y, size, colour, o); y += Math.round(size * 1.35); }
+  return y;
+}
+
+// The column beside the island: one line for each idea so far, the newest in bold.
+const SHORT = { "Every tile fits its neighbours": "a cell had no tile", "One walkable region": "cut-off ground", "Every house can be reached": "a house out of reach", "Room to walk": "too little room" };
+const shortWhy = M => M.pass ? "passes" : M.why.startsWith("Beach") ? "beach " + M.beach.length + " of " + M.need : SHORT[M.why];
+function islandPanel(ctx, G, V, P, pal, x) {
+  const s = P.step, M = V.M, C = G.C, S = G.P.S, N = G.P.n * G.P.n, rows = [];
+  const row = (step, mark, str) => { if (s >= step) rows.push({ step, mark, str }); };
+  row(ST.GRID, "", LOOKS[C.look].label + (C.cave ? " with caves" : "") + ": " + S.allowed + " of " + S.T + " tiles");
+  row(ST.GRID, V.clash >= 0 ? "bad" : "", V.clash >= 0 ? "A cell has no tile left: stuck" : V.decided + " of " + N + " cells decided" + (V.end ? "" : ", event " + V.k + " of " + V.n));
+  row(ST.RULES, C.rules ? "ok" : M.pairs.length ? "bad" : "", "Extra rules " + (C.rules ? "on" : "off") + ": " + (M.pairs.length ? plural(M.pairs.length, "twin or mirrored pair") : "no twins, no mirrors"));
+  const halls = G.P.houses.filter(h => h.hall).length, small = G.P.houses.length - halls;
+  row(ST.HOUSES, "", "Placed first: " + (halls ? "a hall on height " + G.P.houses[0].h + (small ? " and " : "") : "") + (small ? plural(small, "house") : halls ? "" : "no house fits"));
+  if (C.nav) row(ST.WALK, "ok", "Walk check on: " + plural(V.R.refused, "tile") + " refused" + (V.end && M.wilds ? ", " + M.wilds + " cells overgrown" : ""));
+  else row(ST.WALK, V.end && M.regions > 1 ? "bad" : "", "Walk check off: " + plural(M.regions, "region") + (M.cutOff ? ", " + plural(M.cutOff, "cell") + " cut off" : ""));
+  row(ST.SHIPS, V.end ? (M.beach.length >= M.need ? "ok" : "bad") : "", "Beach: " + M.beach.length + " of " + M.need + " sides for " + plural(M.ships, "ship"));
+  const tries = G.attempts.length;
+  row(ST.CHECK, G.final.M.pass ? "ok" : "bad", G.final.M.pass ? "Attempt " + tries + " passes every check" : "No island in " + plural(tries, "attempt"));
+  row(ST.FINISH, "", "Outlines traced and corners rounded");
+  let y = 26;
+  text(ctx, "Step " + (s + 1) + ": " + STEPS[s][0], x, y, 13, pal.ink, { weight: 700 }); y += 24;
+  for (const r of rows) {
+    const now = r.step === s || (s === ST.GRID && r.step === ST.GRID);
+    if (r.mark === "ok") text(ctx, "✓", x, y, 12, pal.ok, { weight: 700 });
+    else if (r.mark === "bad") text(ctx, "✗", x, y, 12, pal.bad, { weight: 700 });
+    else { ctx.fillStyle = pal.text; ctx.beginPath(); ctx.arc(x + 4, y, 2, 0, Math.PI * 2); ctx.fill(); }
+    y = wrap(ctx, r.str, x + 16, y, 236, 11.5, now ? pal.ink : pal.text, { weight: now ? 700 : 500 }) + 5;
+  }
+  if (s < ST.CHECK && V.end && s >= ST.SHIPS && !M.pass) y = wrap(ctx, "Nothing checks the island yet: that comes in step 8.", x, y + 4, 250, 11, pal.text);
+  if (s !== ST.CHECK) return;
+  // The attempts, as small pictures: the failures first, then the island that passed.
+  const A = G.attempts, show = A.length <= 6 ? A : A.slice(0, 4).concat(A.slice(-2)), th = 78, cell = Math.floor(th / G.P.n);
+  y += 6;
+  show.forEach((a, i) => {
+    const tx = x + (i % 3) * 86, ty = y + Math.floor(i / 3) * 112, w = cell * G.P.n;
+    drawRaw(ctx, tx, ty, cell, G, { M: a.M, dom: a.dom, clash: -1, end: true }, pal, { mini: true, wild: true });
+    frame(ctx, tx - 1, ty - 1, w + 2, w + 2, a.M.pass ? pal.ok : pal.bad, 2);
+    text(ctx, (a.index + 1) + (a.M.pass ? " ✓" : " ✗"), tx, ty + w + 10, 11, a.M.pass ? pal.ok : pal.bad, { weight: 700 });
+    wrap(ctx, shortWhy(a.M), tx, ty + w + 23, 84, 9.5, pal.text);
+  });
+  if (A.length > 6) text(ctx, "… " + (A.length - 6) + " more between", x + 2 * 86, y + 112 + cell * G.P.n + 23, 9.5, pal.text);
+}
+
+// ---------------------------------------------------------------------------
+// Steps 10 and 11: the campaign map.
+// ---------------------------------------------------------------------------
+const TURNS = 10;
+const frontierOf = turn => turn <= 0 ? -1 : BOUNDS[0] - 0.02 + turn / TURNS * (BOUNDS[2] - BOUNDS[0] + 0.04);
+function glyph(ctx, kind, x, y, r, colour) {                  // the four abstract enemy types
+  ctx.fillStyle = colour; ctx.beginPath();
+  if (kind === 0) ctx.arc(x, y, r, 0, Math.PI * 2);
+  else if (kind === 1) { ctx.moveTo(x, y - r * 1.1); ctx.lineTo(x + r, y + r * 0.8); ctx.lineTo(x - r, y + r * 0.8); }
+  else if (kind === 2) ctx.rect(x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7);
+  else { ctx.moveTo(x, y - r * 1.15); ctx.lineTo(x + r * 1.05, y); ctx.lineTo(x, y + r * 1.15); ctx.lineTo(x - r * 1.05, y); }
+  ctx.fill();
+}
+function star(ctx, x, y, r, colour) {
+  ctx.fillStyle = colour; ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  ctx.fill();
+}
+function drawMap(ctx, K, pal, rx, ry, rw, rh, o) {
+  const sc = Math.min(rw / MAPW, rh), ox = rx + (rw - MAPW * sc) / 2, oy = ry + (rh - sc) / 2, X = v => ox + v * sc, Y = v => oy + v * sc;
+  const stage = o.hold ? 5 : o.stage, dark = themeName() === "dark", hits = [];
+  ctx.save(); ctx.beginPath(); ctx.rect(rx, ry, rw, rh); ctx.clip();
+  ctx.fillStyle = pal.sea; ctx.fillRect(rx, ry, rw, rh);
+  if (stage <= 2) frame(ctx, X(BOUNDS[0]), Y(BOUNDS[1]), (BOUNDS[2] - BOUNDS[0]) * sc, (BOUNDS[3] - BOUNDS[1]) * sc, pal.ink, 1.5, [6, 4]);
+  if (o.inside && stage >= 3) {                              // every pair of neighbours a walk could use
+    ctx.strokeStyle = pal.ink; ctx.globalAlpha = 0.25; ctx.lineWidth = 1; ctx.beginPath();
+    for (const [a, b] of K.links) { ctx.moveTo(X(a.x), Y(a.y)); ctx.lineTo(X(b.x), Y(b.y)); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  const colourOf = { 3: pal.walkA, 4: pal.walkB, 5: pal.walkC };
+  ctx.lineCap = "round";
+  for (const e of K.edges) if (e.stage <= stage) { ctx.strokeStyle = o.hold ? pal.ink : colourOf[e.stage]; ctx.globalAlpha = o.hold ? 0.55 : 1; ctx.lineWidth = o.hold ? 2 : 3.5; ctx.beginPath(); ctx.moveTo(X(e.a.x), Y(e.a.y)); ctx.lineTo(X(e.b.x), Y(e.b.y)); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.lineCap = "butt";
+  const xf = frontierOf(o.turn);
+  for (const a of K.nodes) {
+    const on = a.id > 0 && a.stage <= stage, x = X(a.x), y = Y(a.y), r = a.rad * sc;
+    if (stage >= 2 && !a.alive) {
+      if (stage > 2) continue;
+      ctx.globalAlpha = 0.5; ctx.fillStyle = pal.open; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+      cross(ctx, x - r * 0.5, y - r * 0.5, r, pal.bad, 2); continue;
+    }
+    if (o.hold && !on) continue;
+    if (stage >= 5 && !on) ctx.globalAlpha = 0.3;
+    const lost = on && xf >= 0 && a.x < xf;
+    ctx.fillStyle = !on ? pal.open : o.hold ? "hsl(" + Math.round(48 - 40 * a.far) + " " + (dark ? 50 : 85) + "% " + Math.round(dark ? 44 - 14 * a.far : 82 - 24 * a.far) + "%)" : pal.sand;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = on && !o.hold ? colourOf[a.stage] : pal.ink; ctx.lineWidth = on ? 2 : 1; ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (o.hold) {
+      text(ctx, String(a.enemies), x, y, Math.max(9, Math.min(13, r * 0.95)), dark ? "#fff" : "#1f2328", { align: "center", weight: 700 });
+      if (a.hero) star(ctx, x + r * 0.8, y - r * 0.8, Math.max(5, r * 0.5), pal.hero);
+      if (a.id === o.node) { ctx.strokeStyle = pal.now; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 3.5, 0, Math.PI * 2); ctx.stroke(); }
+    } else if (o.inside && stage >= 3 && a.alive) text(ctx, String(K.toEnd.get(a.i)), x, y, 10, pal.ink, { align: "center", weight: 600 });
+    if (lost) cross(ctx, x - r * 0.6, y - r * 0.6, r * 1.2, pal.bad, 2.5);
+    if (on) hits.push({ id: a.id, x, y, r: r + 5 });
+    if (stage >= 2 && (a === K.start || a === K.finish)) text(ctx, a === K.start ? "start" : "finish", x, y + r + 9, 11, pal.ink, { align: "center", weight: 700, plate: pal.plate });
+  }
+  if (xf >= 0) {
+    ctx.fillStyle = pal.lost; ctx.fillRect(rx, ry, X(xf) - rx, rh);
+    ctx.strokeStyle = pal.bad; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.moveTo(X(xf), ry); ctx.lineTo(X(xf), ry + rh); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+  return hits;
+}
+
+// One picture for the current step. Returns what was drawn, for the side panel and the labels.
+let hits = [];
+function draw(canvas, P, inside) {
+  const pal = palette(), s = P.step;
+  canvas.width = VW * SCALE; canvas.height = VH * SCALE;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, VW, VH);
+  hits = [];
+  if (s <= ST.LOOK) return { kind: "tiles", ...drawCatalogue(ctx, P, pal, s === ST.LOOK) };
+  if (s === ST.MAP) {
+    const K = campaign(P.seed);
+    hits = drawMap(ctx, K, pal, 0, 0, VW, VH, { stage: P.stage, turn: P.turn, inside });
+    text(ctx, "Stage " + P.stage + " of 5: " + STAGES[P.stage - 1], 12, 18, 13, pal.ink, { weight: 700, plate: pal.plate });
+    text(ctx, K.nodes.length + " nodes, " + K.alive.length + " inside the bounds" + (P.stage >= 3 ? ", " + K.map.filter(a => a.stage <= P.stage).length + " on the map" : ""), 12, VH - 14, 11.5, pal.ink, { plate: pal.plate });
+    return { kind: "map", K };
+  }
+  if (s === ST.HOLD) {
+    const K = campaign(P.seed), a = K.map[clamp(P.node, 1, K.map.length) - 1], G = generate(nodeConfig(a, P)), M = G.final.M;
+    hits = drawMap(ctx, K, pal, 8, 8, 444, 296, { hold: true, turn: P.turn, node: a.id, inside });
+    frame(ctx, 8, 8, 444, 296, pal.grid, 1);
+    let y = 322;
+    const lost = frontierOf(P.turn) > a.x;
+    text(ctx, "Island " + a.id + " of " + K.map.length + (a === K.start ? ", the start" : a === K.finish ? ", the finish" : ", " + plural(a.depth, "crossing") + " from the start") + (lost ? ": lost" : ""), 10, y, 13, lost ? pal.bad : pal.ink, { weight: 700 }); y += 24;
+    const shown = Math.min(a.enemies, 26);
+    for (let i = 0; i < shown; i++) glyph(ctx, a.kinds[i % a.kinds.length], 16 + i * 11, y, 4, pal.ink);
+    text(ctx, plural(a.enemies, "enemy").replace("enemys", "enemies") + ", " + plural(a.kinds.length, "type"), 16 + shown * 11 + 6, y, 12, pal.ink, { weight: 600 }); y += 24;
+    for (let i = 0; i < a.gold; i++) { ctx.fillStyle = pal.gold; ctx.beginPath(); ctx.arc(16 + i * 13, y, 5, 0, Math.PI * 2); ctx.fill(); }
+    text(ctx, a.gold + " gold", 16 + a.gold * 13 + 4, y, 12, pal.ink, { weight: 600 });
+    if (a.hero) { star(ctx, 150, y, 7, pal.hero); text(ctx, "a hero lives here", 162, y, 12, pal.ink, { weight: 600 }); } else text(ctx, "no hero", 144, y, 12, pal.text);
+    y += 26;
+    wrap(ctx, "So its island gets " + a.n + " × " + a.n + " cells, " + plural(a.H, "height") + " and beach for " + plural(a.ships, "ship") + ": " + (a.size === 1 ? "a small" : a.size === 2 ? "a middle-sized" : "a large") + " node, " + plural(a.enemies, "enemy").replace("enemys", "enemies") + ".", 10, y, 436, 12, pal.text);
+    const cell = Math.floor(250 / a.n), ix = 462 + Math.floor((250 - cell * a.n) / 2);
+    drawSmooth(ctx, ix, 8, cell, G, M, pal, { grid: inside, walk: inside, ships: true });
+    if (!M.done) drawRaw(ctx, ix, 8, cell, G, { M, dom: G.final.dom, clash: G.final.clash, end: true }, pal, { mini: true });
+    frame(ctx, ix, 8, cell * a.n, cell * a.n, pal.grid, 1);
+    y = 8 + cell * a.n + 20;
+    text(ctx, "Seed " + a.seed, 462, y, 13, pal.ink, { weight: 700 }); y += 19;
+    text(ctx, LOOKS[G.C.look].label + (G.C.cave ? ", with caves" : ""), 462, y, 12, pal.text); y += 19;
+    text(ctx, M.pass ? "✓" : "✗", 462, y, 12, M.pass ? pal.ok : pal.bad, { weight: 700 });
+    text(ctx, M.pass ? "Attempt " + G.attempts.length + " passes every check" : "No island in " + plural(G.attempts.length, "attempt"), 478, y, 12, pal.ink, { weight: 600 }); y += 19;
+    const brief = ["", plural(M.regions, "walkable region") + (M.wilds ? ", " + M.wilds + " cells overgrown" : ""), "Houses reached: " + M.houses.filter(h => h.ok).length + " of " + M.houses.length + " cells", "Beach sides: " + M.beach.length + " of " + M.need, "Room to walk: " + M.room + " of " + M.minRoom + " cells"];
+    M.checks.forEach((k, i) => { if (!i) return; text(ctx, k[1] ? "✓" : "✗", 462, y, 11, k[1] ? pal.ok : pal.bad, { weight: 700 }); text(ctx, brief[i], 478, y, 11, pal.text); y += 16; });
+    return { kind: "hold", K, a, G };
+  }
+  const C = configOf(P, s), G = generate(C), V = viewOf(G, P), n = C.n, cell = Math.floor(430 / n), x0 = 10 + Math.floor((430 - cell * n) / 2);
+  if (s >= ST.FINISH && V.end && V.M.done) drawSmooth(ctx, x0, x0, cell, G, V.M, pal, { grid: inside, walk: inside, ships: true });
+  else drawRaw(ctx, x0, x0, cell, G, V, pal, { heat: inside, low: s === ST.HOUSES, walk: s >= ST.WALK, ships: s >= ST.SHIPS && V.end && V.M.done, pairs: s >= ST.RULES, houses: s === ST.HOUSES, front: true, wild: true });
+  islandPanel(ctx, G, V, P, pal, 456);
+  return { kind: "island", C, G, V };
+}
+// A small finished island, for the gallery.
+function drawMini(canvas, P) {
+  const pal = palette(), G = generate(configOf(P, ST.FINISH)), n = P.size, size = 156, cell = Math.floor(size * 2 / n), w = cell * n;
+  canvas.width = canvas.height = w;
+  const ctx = canvas.getContext("2d");
+  if (G.final.M.done) drawSmooth(ctx, 0, 0, cell, G, G.final.M, pal, { ships: true });
+  else drawRaw(ctx, 0, 0, cell, G, { M: G.final.M, dom: G.final.dom, clash: -1, end: true }, pal, { mini: true });
+  return G;
+}
+
+// ---------------------------------------------------------------------------
+// Step 8: how often the first attempt fails, for smaller, taller and busier islands. Measured on 20
+// islands for each setting, a little at a time so that the page stays responsive.
+// ---------------------------------------------------------------------------
+const STAT_N = 20, statCache = new Map();
+let statTimer = 0;
+function statsFor(C) {
+  const key = [C.seed, C.n, C.H, C.ships, C.look, C.cave ? 1 : 0, C.rules ? 1 : 0, C.nav ? 1 : 0].join("|");
+  let T = statCache.get(key);
+  if (!T) {
+    const uniq = list => [...new Set(list)].sort((a, b) => a - b);
+    T = { key, done: false, rows: [
+      ...uniq([8, C.n, 14]).map(v => ({ what: "size", label: v + " × " + v + " cells", v, C: { ...C, n: v }, now: v === C.n })),
+      ...uniq([1, C.H, MAXH]).map(v => ({ what: "heights", label: plural(v, "height"), v, C: { ...C, H: v }, now: v === C.H })),
+      ...uniq([1, C.ships, 8]).map(v => ({ what: "ships", label: plural(v, "ship"), v, C: { ...C, ships: v }, now: v === C.ships })),
+    ] };
+    if (statCache.size > 40) statCache.clear();
+    statCache.set(key, T);
+  }
+  return T;
+}
+function measure(row) {
+  let fails = 0;
+  for (let i = 0; i < STAT_N; i++) {
+    const C = { ...row.C, seed: row.C.seed + "/stat/" + i, restart: false }, P = prepare(C);
+    if (!attempt(P, 0, C.ships, false).M.pass) fails++;
+  }
+  row.fails = fails;
+}
+function runStats(T) {
+  clearTimeout(statTimer);
+  if (T.done) return;
+  statTimer = setTimeout(() => {
+    const row = T.rows.find(r => r.fails === undefined);
+    if (row) measure(row);
+    T.done = T.rows.every(r => r.fails !== undefined);
+    if (state.step === ST.CHECK && statsFor(configOf(state, ST.CHECK)) === T) { fillStats(T); runStats(T); }
+  }, 30);
+}
+function fillStats(T) {
+  const box = document.getElementById("stats");
+  if (!box) return;
+  box.textContent = "";
+  const table = el("table");
+  let was = "";
+  for (const r of T.rows) {
+    const tr = el("tr");
+    tr.append(el("td", r.what === was ? "" : r.what === "size" ? "Size" : r.what === "heights" ? "Heights" : "Ships"), el("td", r.label + (r.now ? " (now)" : "")),
+      el("td", r.fails === undefined ? "…" : Math.round(100 * r.fails / STAT_N) + "% fail"));
+    if (r.now) tr.style.fontWeight = "600";
+    was = r.what; table.append(tr);
+  }
+  box.append(table);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const xyOf = (c, n) => "(" + (c % n + 1) + ", " + (Math.floor(c / n) + 1) + ")";
+
+function legendItem(kind, label, mark) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette(), tiles = makeTiles(3), s = 44;
+  cv.width = cv.height = s; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d"), base = c => { ctx.fillStyle = c; ctx.fillRect(0, 0, s, s); };
+  if (FAMNAME[kind]) { const t = sampleOf(tiles, kind, 3); drawTile(ctx, kind === "flat" ? tiles.find(u => u.fam === "flat" && u.h === (mark || 1)) : t, 0, 0, s, pal, 2); }
+  else if (kind === "open") { base(pal.open); text(ctx, mark, 22, 22, 20, pal.text, { align: "center", weight: 600 }); }
+  else if (kind === "heat") { for (let i = 0; i < s; i++) { ctx.fillStyle = pal.heat(i / (s - 1)); ctx.fillRect(i, 0, 1, s); } }
+  else if (kind === "low") { base(pal.open); ctx.globalAlpha = 0.75; ctx.fillStyle = pal.lv[3]; ctx.fillRect(0, 0, s, s); ctx.globalAlpha = 1; text(ctx, "9", 22, 22, 20, pal.text, { align: "center", weight: 600 }); }
+  else if (kind === "now" || kind === "changed" || kind === "clash" || kind === "accent") { base(kind === "clash" ? pal.lv[2] : pal.open); frame(ctx, 3, 3, 38, 38, pal[kind], 7); }
+  else if (kind === "walk" || kind === "cut") { base(pal.lv[2]); ctx.strokeStyle = ctx.fillStyle = kind === "walk" ? pal.walk : pal.clash; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(44, 22); ctx.stroke(); ctx.beginPath(); ctx.arc(22, 22, 7, 0, Math.PI * 2); ctx.fill(); }
+  else if (kind === "wild") { base(pal.lv[2]); drawTrees(ctx, 0, 0, s, pal, 1, true); }
+  else if (kind === "refuse") { base(pal.lv[2]); cross(ctx, 12, 12, 20, pal.clash, 5); }
+  else if (kind === "side") { base(pal.sea); ctx.fillStyle = pal.sand; ctx.fillRect(0, 22, s, 22); ctx.fillStyle = pal.land; ctx.fillRect(6, 19, 32, 6); }
+  else if (kind === "ship") { base(pal.sea); ctx.translate(22, 22); ctx.fillStyle = pal.ship; ctx.beginPath(); ctx.ellipse(0, 0, 17, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = pal.sail; ctx.fillRect(-5, -5, 9, 10); }
+  else if (kind === "walkA" || kind === "walkB" || kind === "walkC") { base(pal.sea); ctx.strokeStyle = pal[kind]; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(4, 34); ctx.lineTo(40, 10); ctx.stroke(); }
+  else if (kind === "node") { base(pal.sea); ctx.fillStyle = mark === "off" ? pal.open : pal.sand; ctx.strokeStyle = pal.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(22, 22, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); if (mark === "x") cross(ctx, 12, 12, 20, pal.bad, 5); if (mark === "n") text(ctx, "12", 22, 22, 17, pal.ink, { align: "center", weight: 700 }); }
+  else if (kind === "lost") { base(pal.sea); ctx.fillStyle = pal.lost; ctx.fillRect(0, 0, 26, s); ctx.fillStyle = pal.bad; ctx.fillRect(24, 0, 4, s); }
+  else if (kind === "hero") { base(pal.sea); star(ctx, 22, 23, 16, pal.hero); }
+  else if (kind === "gold") { base(pal.bg); ctx.fillStyle = pal.gold; ctx.beginPath(); ctx.arc(22, 22, 12, 0, Math.PI * 2); ctx.fill(); }
+  else if (kind === "kinds") { base(pal.bg); for (let k = 0; k < 4; k++) glyph(ctx, k, 12 + (k % 2) * 20, 12 + Math.floor(k / 2) * 20, 7, pal.ink); }
+  li.append(cv, el("span", label));
+  return li;
+}
+function chips(items, hot) {
+  const q = el("div", null, "queue");
+  items.forEach((t, i) => q.append(el("span", t, i === hot ? "hot" : "")));
+  return q;
+}
+function checkList(M) {
+  const ul = el("ul");
+  for (const [name, ok, detail] of M.checks) { const li = el("li"); li.append(el("span", ok ? "✓ " : "✗ ", ok ? "ok" : "bad"), name + ": " + detail); ul.append(li); }
+  return ul;
+}
+// What the newest event did, in one sentence.
+function describe(G, V) {
+  const n = G.P.n, tiles = G.P.S.tiles, e = V.last;
+  if (!e) return "Nothing has happened yet: every cell still has all " + G.P.S.allowed + " tiles.";
+  const nope = V.refused.length ? " Before that, the walk check refused " + plural(V.refused.length, "tile") + " for this cell." : "";
+  if (e.t === "F") return "Border cell " + xyOf(e.c, n) + " is fixed to water.";
+  if (e.t === "H") return "Placed before the solve: " + tiles[e.tile].name + " in cell " + xyOf(e.c, n) + ".";
+  if (e.t === "O") return "Observation " + e.n + ": cell " + xyOf(e.c, n) + " had " + plural(e.before, "option") + " and became “" + tiles[e.tile].name + "”." + (e.forced ? " Every tile was refused by the walk check, so the first draw stands and the ground behind it is given up." : nope);
+  if (e.t === "X") return "The walk check refused “" + tiles[e.tile].name + "” for cell " + xyOf(e.c, n) + ": it would cut off cell " + xyOf(e.cut, n) + ".";
+  const left = countAt(e.d, 0, G.P.S.W);
+  if (!left) return "Contradiction: cell " + xyOf(e.c, n) + " lost its last option because of cell " + xyOf(e.from, n) + ". The attempt ends here.";
+  return "Cell " + xyOf(e.c, n) + " lost options because of cell " + xyOf(e.from, n) + " and has " + left + " left" + (left === 1 ? ": it is decided without ever being chosen." : ".");
+}
+
+function renderSide(out) {
+  const box = $("side"), s = state.step, inside = state.inside;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  if (out.kind === "tiles") {
+    for (const f of ["water", "beach", "rock", "flat", "cliff", "stairs", "forest", "house", "hall", "ruin", "cave"]) lg.append(legendItem(f, FAMNAME[f]));
+    box.append(lg);
+    box.append(el("h3", "Inside"));
+    if (!inside) { box.append(el("p", "Tick “Show the inside” to see how many tiles of each kind there are" + (s === ST.LOOK ? " and their weights." : "."))); return; }
+    const S = out.S, by = {};
+    for (const t of S.tiles) { by[t.fam] = by[t.fam] || [0, 0, 0]; by[t.fam][0]++; if (!S.banned[t.id]) { by[t.fam][1]++; by[t.fam][2] = S.weight[t.id]; } }
+    box.append(el("p", s === ST.LOOK ? "Kind: tiles allowed, and the weight of each. A heavier tile is drawn more often." : "Kind: number of tiles. A tile is one pattern of down sides at one height."));
+    box.append(chips(CATALOG.map(f => FAMNAME[f].toLowerCase() + ": " + (s === ST.LOOK ? by[f][1] + " × " + (by[f][1] ? by[f][2] : 0) : by[f][0]))));
+    box.append(el("p", "Water's weight changes from cell to cell: low in the middle, high near the border (step 3)."));
+    return;
+  }
+  if (out.kind === "map" || out.kind === "hold") {
+    const K = out.K;
+    if (out.kind === "map") {
+      lg.append(legendItem("node", "Node", "off"));
+      if (state.stage === 2) lg.append(legendItem("node", "Outside: removed", "x"));
+      if (state.stage >= 3) lg.append(legendItem("walkA", "First walk"));
+      if (state.stage >= 4) lg.append(legendItem("walkB", "More walks"));
+      if (state.stage >= 5) lg.append(legendItem("walkC", "Extra nodes"));
+    } else lg.append(legendItem("node", "Enemies", "n"), legendItem("hero", "Hero"), legendItem("kinds", "Enemy types"), legendItem("gold", "Gold"), legendItem("now", "Chosen island"));
+    if (state.turn > 0) lg.append(legendItem("lost", "Behind the frontier"));
+    box.append(lg);
+    box.append(el("h3", "The map"));
+    box.append(el("p", K.nodes.length + " nodes made, " + K.alive.length + " inside the bounds, " + K.map.length + " on the map with " + K.edges.length + " routes. The longest way from the start takes " + plural(K.maxDepth, "crossing") + ".", "num"));
+    if (out.kind === "hold") {
+      const a = out.a, G = out.G;
+      box.append(el("h3", "Island " + a.id));
+      box.append(el("p", "Seed “" + a.seed + "”. " + plural(a.enemies, "enemy").replace("enemys", "enemies") + " of " + plural(a.kinds.length, "type") + ", " + a.gold + " gold" + (a.hero ? ", a hero" : "") + ". Its island: " + a.n + " × " + a.n + " cells, " + plural(a.H, "height") + ", " + plural(a.ships, "ship") + ", look “" + LOOKS[G.C.look].label + "”.", "num"));
+      box.append(checkList(G.final.M));
+      box.append(el("p", "“Open in steps 1 to 9” loads this island with its own seed and settings."));
+    }
+    box.append(el("h3", "Inside"));
+    if (!inside) { box.append(el("p", out.kind === "map" ? "Tick “Show the inside” to see which nodes count as neighbours, and how many crossings each is from the finish." : "Tick “Show the inside” for the table of all islands, and the grid and walking lines on the island.")); return; }
+    if (out.kind === "map") {
+      box.append(el("p", "Thin lines join neighbours: two nodes with no third node between them. A walk steps to a random neighbour that is no further from the finish, and never visits a node twice. The numbers count crossings to the finish.", "num"));
+      box.append(el("p", "Walks: " + K.walks.map(w => plural(w.length, "node")).join(", ") + "."));
+    } else {
+      box.append(el("p", "Island: crossings from the start, enemies, types, gold, size, heights, ships. ★ is a hero."));
+      box.append(chips(K.map.map(a => a.id + ": " + [a.depth, a.enemies, a.kinds.length, a.gold, a.n, a.H, a.ships].join(" · ") + (a.hero ? " ★" : "")), out.a.id - 1));
+    }
+    return;
+  }
+  const { G, V, C } = out, M = V.M, n = G.P.n;
+  lg.append(legendItem("water", "Water"), legendItem("beach", "Beach"), legendItem("rock", "Rocky shore"), legendItem("flat", "Low ground", 1));
+  if (G.P.S.maxH > 1) lg.append(legendItem("flat", "Higher ground", 3), legendItem("cliff", "Cliff"), legendItem("stairs", "Stairs"));
+  lg.append(legendItem("forest", "Forest"), legendItem("house", "House"), legendItem("hall", "Long hall"));
+  if (C.look === "ruins") lg.append(legendItem("ruin", "Ruin"));
+  if (C.cave) lg.append(legendItem("cave", "Cave"));
+  if (!V.end) lg.append(inside ? legendItem("heat", "Low to high entropy") : legendItem("open", "Tiles still possible", "9"), legendItem("now", "Cell just decided"), legendItem("changed", "Lost options"));
+  if (s === ST.HOUSES && !V.end && !inside) lg.append(legendItem("low", "Can't be lower than this"));
+  if (s === ST.HOUSES) lg.append(legendItem("accent", "Placed first"));
+  if (s >= ST.RULES && M.pairs.length) lg.append(legendItem("clash", "Twin or mirrored pair"));
+  if (s >= ST.WALK && (s < ST.FINISH || inside || !V.end)) { lg.append(legendItem("walk", "Can be reached")); if (!C.nav) lg.append(legendItem("cut", "Cut off")); }
+  if (s >= ST.WALK && C.nav) lg.append(legendItem("wild", "Overgrown: out of reach"));
+  if (s >= ST.WALK && C.nav && !V.end) lg.append(legendItem("refuse", "Would be cut off"));
+  if (s >= ST.SHIPS && V.end) { if (s < ST.FINISH) lg.append(legendItem("side", "Beach side")); lg.append(legendItem("ship", "Ship")); }
+  box.append(lg);
+
+  box.append(el("h3", "Now"));
+  box.append(el("p", (V.end ? (V.clash >= 0 ? "The attempt is stuck. " : "Finished: every cell has one tile. ") + "The last event: " : "") + describe(G, V), "num"));
+  if (s >= ST.SHIPS && V.end) {
+    box.append(el("h3", s >= ST.CHECK ? "Checks on attempt " + (G.final.index + 1) : "What play needs (checked from step 8)"));
+    box.append(checkList(M));
+  }
+  if (s === ST.CHECK) {
+    box.append(el("h3", "Attempts for this seed"));
+    box.append(chips(G.attempts.map(a => (a.index + 1) + ": " + shortWhy(a.M)), G.attempts.length - 1));
+    if (!G.final.M.pass) box.append(el("p", "All " + MAX_TRIES + " attempts failed, so there is no island: what is shown is the last attempt. Early versions of the game could load forever like this; later patches made generation fail less often."));
+    box.append(el("h3", "How often the first attempt fails"));
+    box.append(el("p", "Out of " + STAT_N + " islands for each setting, with this island's look:"));
+    const stats = el("div"); stats.id = "stats"; stats.className = "num"; box.append(stats);
+    const T = statsFor(C); fillStats(T);
+    if (!state.embed || state.more) runStats(T);
+  }
+  box.append(el("h3", "Inside"));
+  if (!inside) { box.append(el("p", "Tick “Show the inside” to colour open cells by entropy, to see the grid and the walking lines on the finished island, and the numbers the solver keeps.")); return; }
+  const S = G.P.S, R = V.R;
+  box.append(el("p", "Event " + V.k + " of " + V.n + ": " + G.P.borderEvents + " for the border, " + (G.P.savedEvents - G.P.borderEvents) + " for the houses, then the solve. Cells decided: " + V.decided + " of " + n * n + ", after " + plural(V.observed, "observation") + ".", "num"));
+  box.append(el("p", "Whole attempt: " + plural(R.observations, "cell") + " chosen by observation, the others decided by propagation alone" + (C.nav ? "; " + plural(R.refused, "tile") + " refused by the walk check, " + plural(R.given, "cell") + " given up" : "") + ".", "num"));
+  if (V.cause && V.cause.t === "O" && !V.end) {
+    const left = tilesIn(V.dom, V.cause.c, S.W);
+    box.append(el("p", "Cell " + xyOf(V.cause.c, n) + " had " + plural(V.cause.before, "option") + (left.length === 1 ? "; it now holds “" + S.tiles[left[0]].name + "”." : "."), "num"));
+  }
+  if (V.end && M.done) box.append(el("p", "Land: " + plural(M.land, "cell") + ". Walkable region of the first house: " + plural(M.room, "cell") + " (at least " + M.minRoom + " needed). Forest: " + M.forest + ". Regions: " + M.sizes.join(", ") + ".", "num"));
+  box.append(el("p", "Tiles: " + S.allowed + " allowed of " + S.T + ". Entropy uses the weights of the tiles still possible, and water's weight depends on the cell."));
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce islands)
+// ---------------------------------------------------------------------------
+// Auto follows the system and writes no theme to the address; Light and Dark write theme=light or theme=dark.
+function applyTheme() {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+}
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? Math.round(clamp(v, lo, hi)) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) !== "0" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(num("step", 1, STEPS.length) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  applyTheme();
+  state.size = num("size", 7, 14);
+  state.heights = num("heights", 1, MAXH);
+  state.ships = num("ships", 1, 8);
+  state.look = q.get("look") in LOOKS ? q.get("look") : DEFAULTS.look;
+  state.rules = flag("rules"); state.nav = flag("nav");
+  state.tile = num("tile", 1, CATALOG.length);
+  state.stage = num("stage", 1, 5);
+  state.turn = num("turn", 0, TURNS);
+  state.node = num("node", 1, 99);
+  state.play = q.has("play") && Number.isFinite(parseFloat(q.get("play"))) ? clamp(parseFloat(q.get("play")), 0, 100) : null;
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, size: state.size, heights: state.heights, ships: state.ships, look: state.look,
+    rules: state.rules ? 1 : 0, nav: state.nav ? 1 : 0, tile: state.tile, stage: state.stage, turn: state.turn, node: state.node, inside: state.inside ? 1 : 0,
+  });
+  if (state.play != null) q.set("play", state.play);       // left out while the replay follows the step
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) { q.set("embed", 1); if (state.more) q.set("more", 1); }
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => setStep(i));
+    box.appendChild(b);
+  });
+}
+
+let galleryTimer = 0, renderCount = 0, playing = 0, current = null;
+function stopPlaying() { if (playing) { clearInterval(playing); playing = 0; } }
+function setStep(i) { stopPlaying(); state.step = clamp(i, state.lo, state.hi); state.play = null; update(); }
+function setEvent(k) {                                     // move the replay to event k of the attempt on screen
+  if (!current || !current.n) return;
+  state.play = Math.round(clamp(k, 0, current.n) / current.n * 1e4) / 100;
+  update();
+}
+
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 8; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    const G = drawMini(cv, { ...state, seed, look: "auto" });
+    const label = document.createElement("span");
+    label.textContent = seed + ": " + LOOKS[G.C.look].label.toLowerCase() + (G.C.cave ? ", caves" : "") + (G.final.M.pass ? "" : ", failed");
+    b.append(cv, label);
+    b.addEventListener("click", () => { stopPlaying(); state.seed = seed; state.look = "auto"; state.play = null; if (state.step < ST.GRID || state.step > ST.FINISH) state.step = ST.FINISH; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1, see "Embedded layout" in demos/README.md). Under the picture: one
+// row of step buttons, a one-sentence caption and the step's one or two key controls. Everything else
+// moves behind "More". The existing elements are moved, not copied, so every id and listener stays.
+// ---------------------------------------------------------------------------
+const CAPTIONS = [
+  "Every edge has a label, and each tile knows which sides are open for walking.",
+  "The seed picks a look, and crossed-out tiles can't appear on this island.",
+  "Each number counts the tiles still possible; the solver decides the surest cell first.",
+  "No twins and no mirrored corners: switch the rules off to see what they prevent.",
+  "The houses go down first, and the land around them must step down to the shore.",
+  "After each choice the solver checks that the houses can still be reached on foot.",
+  "Each ship needs four beach sides: more ships, and the same island falls short.",
+  "A finished island is checked, and a failed one is started again from the saved state.",
+  "The outline of each height is traced and rounded, which hides the grid.",
+  "Nodes, a cull, and random walks from start to finish: the edges walked are the routes.",
+  "Each node draws enemies, gold and maybe a hero, and its own island. Click a node."
+];
+// The controls that matter most at each step, by the id of their input.
+const KEYS = [["tile", "heights"], ["look", "seed"], ["play"], ["rules", "play"], ["play"], ["nav", "play"], ["ships", "size"], ["heights", "ships"], ["seed", "inside"], ["stage", "turn"], ["node"]];
+// Shorter label texts for the compact row: [short, full].
+const LABELS = { play: ["Replay", "Replay (steps 3 to 9)"], tile: ["Example tile", "Example tile (step 1)"], stage: ["Map stage", "Map stage (step 10)"], turn: ["Frontier", "Frontier (steps 10 and 11)"], node: ["Island", "Island on the map (step 11)"], look: ["Look", "Look of the level"] };
+const CHECKS = { rules: ["Extra rules", "Extra rules: no twins, no mirrored corners (step 4)"], nav: ["Walk check", "Walk check during the solve (step 6)"], inside: ["Show the inside", "Show the inside (entropy, walk lines, grid, numbers)"] };
+const LAY = { on: false, placed: -1, width: 0 };
+function applyLayout() {
+  if (!state.embed) return;
+  LAY.on = true;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), controls = document.querySelector(".controls"), explain = document.querySelector(".explain");
+  // step buttons: number and name in separate spans, so that narrow frames can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.innerHTML = `<span class="num">${i + 1}</span><span class="nm"> ${STEPS[i][0]}</span>`;
+    b.setAttribute("aria-label", `Step ${i + 1}: ${STEPS[i][0]}`); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = `<span aria-hidden="true">←</span><span class="nm"> Previous</span>`; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = `<span class="nm">Next </span><span aria-hidden="true">→</span>`; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  // label texts get a span, so that the compact row can lay them out and shorten them
+  for (const label of controls.querySelectorAll("label")) {
+    const input = label.querySelector("input, select"), check = label.classList.contains("check"), text = check ? label.lastChild : label.firstChild;
+    if (!text || text.nodeType !== 3 || !text.textContent.trim()) continue;
+    const names = (check ? CHECKS : LABELS)[input.id], span = mk("span", "lt");
+    if (names) span.append(mk("span", "ls", names[0]), mk("span", "lf", names[1])); else span.textContent = text.textContent.trim();
+    text.replaceWith(" ", span, " ");
+  }
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), cap = mk("p", "ccap"), key = mk("div", "ckey"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  cap.id = "ccap"; key.id = "ckey"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), open = $("openFull");
+  credit.innerHTML = "After Bad North, as told by <a href=\"https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making\" target=\"_blank\" rel=\"noopener\">Thompson<span class=\"nm\">, How Townscaper Works</span></a>";
+  credit.append(" · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers and every setting on the left; the legend and the inside view on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), controls, oldNav);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitLayout);
+}
+// Put a step's caption and key controls in place.
+function placeStep(s) {
+  const title = STEPS[s][1];
+  $("ccap").innerHTML = `<strong>${s + 1}. ${title}${/[.?!]$/.test(title) ? "" : "."}</strong> ${CAPTIONS[s]}`;
+  const labels = KEYS[s].map(id => $(id).closest("label"));
+  for (const label of labels) LAY.key.append(label);
+  for (const node of LAY.order) if (!labels.includes(node)) LAY.controls.append(node);
+  LAY.placed = s;
+}
+// Hide the names in the step row if they don't fit, and reserve the height of the tallest step of the
+// range, so that the frame keeps one height while the reader steps through.
+function fitLayout() {
+  if (!LAY.on || LAY.width === innerWidth) return;
+  LAY.width = innerWidth;
+  const cl = document.body.classList, cap = $("ccap"), key = LAY.key;
+  cl.remove("tight1", "tight2", "tight3");
+  if (LAY.nav.scrollWidth > LAY.nav.clientWidth) cl.add("tight1");
+  if (LAY.nav.scrollWidth > LAY.nav.clientWidth) cl.add("tight2");
+  if (LAY.nav.scrollWidth > LAY.nav.clientWidth) cl.add("tight3");
+  cap.style.minHeight = key.style.minHeight = "";
+  let capH = 0, keyH = 0;
+  for (let s = state.lo; s <= state.hi; s++) { placeStep(s); capH = Math.max(capH, cap.offsetHeight); keyH = Math.max(keyH, key.offsetHeight); }
+  cap.style.minHeight = capH + "px"; key.style.minHeight = keyH + "px";
+  placeStep(state.step);
+}
+function syncLayout() {
+  if (!LAY.on) return;
+  document.querySelector(".stage").style.background = palette().bg;   // the picture's own background, beside a picture that is narrower than the frame
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  if (LAY.placed !== state.step) placeStep(state.step);   // only when the step changes, never while a control is being dragged
+  fitLayout();
+}
+
+function update() {
+  const s = state.step, [, title, body] = STEPS[s];
+  const K = s >= ST.MAP ? campaign(state.seed) : null;
+  if (K) state.node = clamp(state.node, 1, K.map.length);
+  const out = draw(view, state, state.inside), V = out.V || null, n = state.size;
+  current = V;
+  renderSide(out);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = body;
+  const head = "Step " + (s + 1) + ": " + title + ", seed " + state.seed + ". ";
+  view.setAttribute("aria-label", head + (out.kind === "tiles" ? "The catalogue of tiles: " + out.label
+    : out.kind === "map" ? "The campaign map at stage " + state.stage + " of 5, " + STAGES[state.stage - 1].toLowerCase() + ": " + out.K.alive.length + " nodes inside the bounds, " + out.K.map.length + " on the map"
+    : out.kind === "hold" ? "The campaign map of " + out.K.map.length + " islands, and island " + out.a.id + " with " + out.a.enemies + " enemies of " + plural(out.a.kinds.length, "type") + ", " + out.a.gold + " gold" + (out.a.hero ? " and a hero" : "") + ", generated from seed " + out.a.seed
+    : "An island of " + n + " by " + n + " cells, look " + LOOKS[out.C.look].label + ", event " + V.k + " of " + V.n + ", " + V.decided + " cells decided" + (V.end ? ", " + (V.M.pass ? "passing" : "failing") + " the checks after " + plural(out.G.attempts.length, "attempt") : "")));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const replay = !!V && V.n > 0, island = out.kind === "island";
+  $("playLabel").hidden = state.embed && (state.hi < ST.GRID || state.lo > ST.FINISH);
+  $("tileLabel").hidden = state.embed && state.lo > ST.TILES;
+  $("stageLabel").hidden = state.embed && (state.lo > ST.MAP || state.hi < ST.MAP);
+  $("turnLabel").hidden = state.embed && state.hi < ST.MAP;
+  $("nodeLabel").hidden = state.embed && state.hi < ST.HOLD;
+  $("seed").value = state.seed;
+  $("size").value = state.size; $("sizeOut").textContent = n + " × " + n + " cells";
+  $("heights").value = state.heights; $("heightsOut").textContent = state.heights;
+  $("ships").value = state.ships; $("shipsOut").innerHTML = state.ships + `<span class="lf"> (${state.ships * SHIP_ROOM} beach sides)</span>`;
+  $("look").value = state.look;
+  $("tile").value = state.tile; $("tileOut").textContent = FAMNAME[CATALOG[state.tile - 1]].toLowerCase();
+  $("tile").disabled = s !== ST.TILES;
+  $("stage").value = state.stage; $("stageOut").textContent = state.stage + " of 5"; $("stage").disabled = s !== ST.MAP;
+  $("turn").value = state.turn; $("turnOut").textContent = state.turn ? state.turn + " of " + TURNS : "not yet"; $("turn").disabled = s < ST.MAP;
+  $("node").max = K ? K.map.length : 20; $("node").value = state.node; $("nodeOut").textContent = K ? state.node + " of " + K.map.length : "";
+  $("node").disabled = $("study").disabled = s !== ST.HOLD;
+  for (const id of ["size", "heights", "ships", "look"]) $(id).disabled = s >= ST.MAP;
+  $("play").max = V ? Math.max(1, V.n) : 1; $("play").value = V ? V.k : 0;
+  $("playOut").innerHTML = V ? `<span class="lf">event </span>${V.k} of ${V.n}` : "";
+  for (const id of ["play", "back", "fwd", "run"]) $(id).disabled = !replay;
+  $("run").textContent = playing ? "Pause" : "Play";
+  $("rules").checked = state.rules; $("nav").checked = state.nav; $("inside").checked = state.inside;
+  const G = out.G;
+  $("budget").textContent = island ? plural(out.G.P.S.allowed, "tile") + " · " + n + " × " + n + " cells · " + (s >= ST.CHECK ? plural(G.attempts.length, "attempt") : "one attempt, not checked")
+    : out.kind === "tiles" ? plural(out.S.allowed, "tile") + " of " + out.S.T + " allowed" : out.K.map.length + " islands · " + out.K.edges.length + " routes";
+  $("summary").textContent = G ? "generated in " + (G.ms < 10 ? G.ms.toFixed(1) : Math.round(G.ms)) + " ms" : "";
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed && !playing) galleryTimer = setTimeout(drawGallery, 150);
+  syncLayout();
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => setStep(state.step - 1));
+  $("next").addEventListener("click", () => setStep(state.step + 1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["atoll", "bight", "cove", "dune", "eyot", "firth", "gull", "holm", "inlet", "jetty", "kelp", "lagoon", "mole", "ness", "oyster", "pebble", "quay", "reef", "shoal", "tide"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    stopPlaying(); state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); state.play = null;
+    update();
+  });
+  $("seed").addEventListener("change", e => { stopPlaying(); state.seed = e.target.value.trim() || DEFAULTS.seed; state.play = null; update(); });
+  for (const id of ["size", "heights", "ships", "tile", "stage", "turn", "node"]) {
+    $(id).addEventListener("input", e => { stopPlaying(); state[id] = parseInt(e.target.value, 10); if (id === "size" || id === "heights") state.play = null; update(); });
+  }
+  $("look").addEventListener("change", e => { stopPlaying(); state.look = e.target.value; state.play = null; update(); });
+  for (const id of ["rules", "nav", "inside"]) $(id).addEventListener("change", e => { stopPlaying(); state[id] = e.target.checked; if (id !== "inside") state.play = null; update(); });
+  $("play").addEventListener("input", e => { stopPlaying(); setEvent(parseInt(e.target.value, 10)); });
+  $("back").addEventListener("click", () => { stopPlaying(); setEvent(current.k - 1); });
+  $("fwd").addEventListener("click", () => { stopPlaying(); setEvent(current.k + 1); });
+  $("run").addEventListener("click", () => {
+    if (playing) { stopPlaying(); update(); return; }
+    if (!current || !current.n) return;
+    if (current.k >= current.n) setEvent(0);
+    const stride = Math.max(1, Math.ceil(current.n / 300));  // a whole attempt takes about 12 seconds at most
+    playing = setInterval(() => {
+      if (!current || current.k >= current.n) { stopPlaying(); update(); return; }
+      setEvent(current.k + stride);
+    }, 40);
+    update();
+  });
+  // Step 11: open the chosen island of the campaign on its own, with its seed and settings.
+  $("study").addEventListener("click", () => {
+    const K = campaign(state.seed), a = K.map[clamp(state.node, 1, K.map.length) - 1];
+    stopPlaying(); Object.assign(state, { seed: a.seed, size: a.n, heights: a.H, ships: a.ships, look: "auto", play: null, node: 1, turn: 0 });
+    state.step = clamp(ST.FINISH, state.lo, state.hi); update();
+  });
+  // Steps 10 and 11: click a node of the map to choose its island.
+  view.addEventListener("click", e => {
+    if (state.step < ST.MAP) return;
+    const r = view.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * VW, y = (e.clientY - r.top) / r.height * VH;
+    let best = null;
+    for (const h of hits) { const d = Math.hypot(h.x - x, h.y - y); if (d <= h.r && (!best || d < best.d)) best = { d, id: h.id }; }
+    if (best) { state.node = best.id; update(); }
+  });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this island"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") setStep(state.step + 1);
+    if (e.key === "ArrowLeft") setStep(state.step - 1);
+  });
+  window.addEventListener("hashchange", () => { stopPlaying(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
+    state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; applyTheme(); update();
+  }));
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

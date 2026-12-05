@@ -43,6 +43,14 @@ The release of 2018, as Thompson and Stålberg describe it. Steps 1 to 9 make on
 | 10 | The campaign map. A graph made in five steps: create nodes of varying sizes and spread them out, remove the ones outside the bounds, walk at random from the start to the finish, walk at random some more, and pick some more nodes at random. Players move from island to island across it while the Vikings advance; fleeing an island unlocks the next one, and there may be another route around an island | [Dungeons: graphs](../../specific/dungeons/README.md) | Developer, Observed | [Stålberg, 20 September 2018](https://x.com/OskSta/status/1042732450730913793), [Bad North, release bugs](https://www.badnorth.com/news/2018/8/24/release-bugs-patching-plan), [Rock Paper Shotgun, 2018](https://www.rockpapershotgun.com/bad-north-and-the-golden-age-of-micro-tactics) |
 | 11 | What an island holds. Each island's enemies and resources are generated, and some islands have a hero living there, who joins the player's team once their island is defended | [Items](../../specific/items/README.md) | Observed, Developer (interview) | [PC Gamer, 2018](https://www.pcgamer.com/bad-north-is-a-strategy-roguelike-with-vikings-and-charming-brutality/), [Nintendo Life, 2018](https://www.nintendolife.com/news/2018/05/feature_battling_the_viking_horde_with_bad_north_dev_plausible_concept) |
 
+The demo below follows the eleven steps with a flat grid of heights and a tile set of its own, so it shows the order of the steps rather than the game's 3D tiles. Its walk check is a flood fill from the first house, simpler than the game's heuristic, and its numbers, such as the beach needed for each ship, are its own. It is built from [Thompson's account](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making), [Boris the Brave's notes](https://www.boristhebrave.com/2020/02/08/wave-function-collapse-tips-and-tricks/) and [Stålberg's description of the campaign map](https://x.com/OskSta/status/1042732450730913793).
+
+<div class="demo" data-demo="walkable-islands" data-step="9" data-steps="1-11" markdown>
+
+[Interactive demo: islands you can walk across, steps 1 to 11](../../demos/walkable-islands.html#step=9&steps=1-11)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |
