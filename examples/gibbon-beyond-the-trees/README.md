@@ -40,6 +40,14 @@ The steps in the order Boxerman describes them, from the prototype to the releas
 | 9 | Tolerances. Things "never quite line up perfectly", so the systems allow grabs that aren't ideal "but where players still expect them", vectors that aren't quite at right angles, and arms that bend or stretch; they put back energy that was lost, except where speed is bled on purpose. Against Rosen's original scene of endless swinging the new method wasn't "as big an improvement", but it felt more natural and physical; Boxerman judged it worth the effort, especially in levels with branches of different lengths | [Physics](../../specific/animation/README.md#physics) | Developer | [Boxerman, 2022](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees) |
 | 10 | The game has an hour-long story mode, a liberation mode through a procedurally generated jungle, and a Daily Run mode with leaderboards. No source found says how the jungle is generated or whether the Daily Run shares a seed | [Taxonomy](../../general/taxonomy.md) | Official data | [Steam, Gibbon: Beyond the Trees](https://store.steampowered.com/app/1837330/) |
 
+The demo below follows the article step by step with its own creature and pegs: the sine wave, the free swing, the grab at right angles, one hop, the planner's guesses and scores, a whole branch, the tolerances and the levels of detail. Its numbers and scoring are its own, because the article gives none ([Boxerman, 2022](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees)).
+
+<div class="demo" data-demo="swing-planner" data-step="7" data-steps="1-9" markdown>
+
+[Interactive demo: planning a swing through the trees, steps 1 to 9](../../demos/swing-planner.html#step=7&steps=1-9)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

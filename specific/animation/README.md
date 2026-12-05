@@ -39,6 +39,14 @@ Walking needs more than IK. A stepping system decides when each foot lifts and w
 
 </div>
 
+Swinging is a ballistic problem as much as a pose problem. Gibbon: Beyond the Trees models its gibbon as a hand and a centre of mass that swings around each handhold, lets go and flies under gravity, and it reaches for the next handhold with the arm at right angles to the velocity, so that the swing starts without a jerk and loses no energy ([Boxerman, 2022](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees)).
+
+<div class="demo" data-demo="swing-planner" data-step="3" data-steps="1-4" markdown>
+
+[Interactive demo: a swing around the handhold, steps 1 to 4](../../demos/swing-planner.html#step=3&steps=1-4)
+
+</div>
+
 Motion matching sits at the other end. It doesn't make poses: it keeps searching a database of motion capture for the frame that best matches both the current pose and the path the game plans for the character, and blends to it ([Clavet, GDC 2016](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road)). Its memory grows with the amount of data ([Holden, Learned Motion Matching](https://theorangeduck.com/page/learned-motion-matching)), and it needs recordings of the body it animates, which a generated creature doesn't have ([IK survey, section 9.3](https://www.andreasaristidou.com/publications/papers/IK_survey.pdf)).
 
 ## Techniques

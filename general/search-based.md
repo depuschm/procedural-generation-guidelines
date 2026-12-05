@@ -35,6 +35,14 @@ There are three classes of evaluation function ([Togelius et al., 2011](https://
 
 Search costs time, and how much is hard to predict. No general proof says such algorithms converge, so there is no guaranteed completion time and no guarantee of a good enough result. The time depends mostly on the evaluation function, and examples in the survey range from under a second to days. That makes search better suited to offline generation, although a whole game can be built on online search when the content it generates is optional ([Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf)); see [`TAX-1`](taxonomy.md#TAX-1) and [`TAX-3`](taxonomy.md#TAX-3).
 
+A search can also be small enough to run at every move. Gibbon: Beyond the Trees found no formula for the release that lands its gibbon on the next handhold, so while the game runs it guesses arcs at random, refines each one for five to ten rounds, scores it, penalising very high arcs and big changes in momentum, and keeps the best ([Boxerman, 2022](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees)).
+
+<div class="demo" data-demo="swing-planner" data-step="6" data-steps="5-7" markdown>
+
+[Interactive demo: guess, refine and score a swing, steps 5 to 7](../demos/swing-planner.html#step=6&steps=5-7)
+
+</div>
+
 A standard search returns one best solution. MAP-Elites instead returns a map of good solutions across dimensions of variation that the user chooses, such as the size and cost of a design. Each dimension is cut into ranges, which makes a grid of cells. The algorithm starts from random solutions, then repeatedly picks a solution from a random filled cell, mutates it, evaluates it, and puts it in the cell its features belong to if that cell is empty or holds a worse solution. It stops after a set time or amount of computation, or when enough cells are filled ([Mouret and Clune, 2015](https://arxiv.org/abs/1504.04909)). For content, the map shows during the search which kinds of content the generator can make well, the same question that expressive range analysis ([`TAX-7`](taxonomy.md#TAX-7)) answers after it ([Gravina et al., 2019](https://arxiv.org/abs/1907.04053)). Constrained MAP-Elites keeps a feasible and an infeasible population in every cell, so that content that breaks a hard constraint, such as an unplayable level, still helps the search without competing with playable content ([Khalifa et al., 2018](https://arxiv.org/abs/1806.04718), [Gravina et al., 2019](https://arxiv.org/abs/1907.04053)).
 
 <div class="demo" data-demo="map-elites" data-step="11" data-steps="7-12" markdown>
