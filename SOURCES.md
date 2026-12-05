@@ -43,7 +43,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1510 sources.
+1517 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -89,13 +89,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Godot Engine documentation, Large world coordinates](https://docs.godotengine.org/en/stable/tutorials/physics/large_world_coordinates.html) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 8 | [Grand, Cliff and Malhotra, Creatures: Artificial Life Autonomous Software Agents for Home Entertainment (University of Sussex, 1996)](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf) | [examples/creatures](examples/creatures/README.md), [general/search-based](general/search-based.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-04 |
 | 8 | [Gravina, Khalifa, Liapis, Togelius and Yannakakis, Procedural Content Generation through Quality Diversity (IEEE CoG 2019)](https://arxiv.org/abs/1907.04053) | [general/search-based](general/search-based.md) | 2026-11-28 |
+| 8 | [Guerrilla Games, GPU-Based Procedural Placement in Horizon Zero Dawn (van Muijden, GDC 2017)](https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
 | 8 | [Hecker et al., Real-time Motion Retargeting (free copy, Chalmers course page)](https://www.cse.chalmers.se/edu/year/2011/course/TDA361/Advanced%20Computer%20Graphics/027-hecker%20copy.pdf) | [examples/spore](examples/spore/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 8 | [Hillaire, A Scalable and Production Ready Sky and Atmosphere Rendering Technique (EGSR 2020)](https://sebh.github.io/publications/egsr2020.pdf) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 8 | [HyperRogue source code at tag v13.1p (GitHub)](https://github.com/zenorogue/hyperrogue/tree/v13.1p) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 8 | [Inigo Quilez, articles](https://iquilezles.org/articles/) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 8 | [Inigo Quilez, Domain warping](https://iquilezles.org/articles/warp/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 8 | [Inigo Quilez, fBM](https://iquilezles.org/articles/fbm/) | [general/noise](general/noise.md) | 2026-11-28 |
-| 8 | [Jaap van Muijden, GPU-Based Procedural Placement in Horizon Zero Dawn (GDC 2017, slides with notes)](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 8 | [Jaap van Muijden, GPU-Based Procedural Placement in Horizon Zero Dawn (GDC 2017, slides with notes)](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [general/density-functions](general/density-functions.md), [general/sampling](general/sampling.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 8 | [James Ryan, Curating Simulated Storyworlds (PhD dissertation, UC Santa Cruz, 2018)](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) | [examples/hammurabi](examples/hammurabi/README.md), [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 8 | [Jarzynski and Olano, Hash Functions for GPU Rendering (JCGT 2020)](https://jcgt.org/published/0009/03/02/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Johnson, Yannakakis and Togelius, Cellular automata for real-time generation of infinite cave levels (PCG Workshop 2010)](https://julian.togelius.com/Johnson2010Cellular.pdf) | [general/cellular-automata](general/cellular-automata.md) | 2026-12-05 |
@@ -176,6 +177,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Tom Coxon, Metazelda README](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/README.md) | [examples/lennas-inception](examples/lennas-inception/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-05 |
 | 8 | [Unciv 5.0.4, map generator source directory](https://github.com/yairm210/Unciv/tree/5.0.4/core/src/com/unciv/logic/map/mapgenerator) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 8 | [UO's resource system](https://www.raphkoster.com/2006/06/03/uos-resource-system/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 8 | [van Muijden, GPU-Based Procedural Placement in Horizon Zero Dawn (GDC 2017, slides, PDF on Guerrilla's site)](https://www.guerrilla-games.com/media/News/Files/GDC2017_VanMuijden_GPUBasedProceduralPlacementInHorizonZeroDawn.pdf) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [general/sampling](general/sampling.md) | 2026-12-05 |
 | 8 | [Veloren source code, world crate at v0.18.0 (GitLab)](https://gitlab.com/veloren/veloren/-/tree/v0.18.0/world/src) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 8 | [Walter Pullen, Think Labyrinth: Maze Algorithms](https://www.astrolog.org/labyrnth/algrithm.htm) | [general/agents](general/agents.md) | 2026-11-28 |
 | 8 | [Warner Bros. Entertainment, US 10,926,179 B2: Nemesis characters, nemesis forts, social vendettas and followers in computer games (Google Patents)](https://patents.google.com/patent/US10926179B2/en) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md), [general/simulation](general/simulation.md), [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/meshes](specific/meshes/README.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
@@ -387,7 +389,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Kopf, Cohen-Or, Deussen and Lischinski, Recursive Wang Tiles for Real-Time Blue Noise (SIGGRAPH 2006)](https://johanneskopf.de/publications/blue_noise/) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 7 | [Koster, Ultima Online terrain](https://www.raphkoster.com/games/snippets/ultima-online-terrain/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 7 | [Kreminski, Dickinson and Wardrip-Fruin, Felt: A Simple Story Sifter (ICIDS 2019)](https://mkremins.github.io/publications/Felt_SimpleStorySifter.pdf) | [specific/derived-content](specific/derived-content/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
-| 7 | [Lane and Prusinkiewicz, Generating Spatial Distributions for Multilevel Models of Plant Communities (Graphics Interface 2002)](https://algorithmicbotany.org/papers/eco.gi2002.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 7 | [Lane and Prusinkiewicz, Generating Spatial Distributions for Multilevel Models of Plant Communities (Graphics Interface 2002)](https://algorithmicbotany.org/papers/eco.gi2002.pdf) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Latitude, What goes into the Context sent to the AI? (AI Dungeon help)](https://help.voyage.io/faq/what-goes-into-the-context-sent-to-the-ai) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 7 | [Lengyel, The Transvoxel Algorithm for Voxel Terrain](https://transvoxel.org/) | [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Lim, Baumgarten and Colton, Evolving Behaviour Trees for the Commercial Game DEFCON (EvoGames 2010)](http://ccg.doc.gold.ac.uk/ccg_old/papers/lim_evogames10.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
@@ -571,6 +573,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Togelius and Schmidhuber, An Experiment in Automatic Game Design (2008)](https://julian.togelius.com/Togelius2008An.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Togelius, Nelson and Liapis, Characteristics of Generatable Games (2014)](https://www.kmjn.org/publications/Generatable_PCG14.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [TOGoS and Twinsen, Friday Facts #258 – New autoplace](https://factorio.com/blog/post/fff-258) | [examples/factorio](examples/factorio/README.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
+| 7 | [Tokarev, Horizon Zero Dawn: Interview With the Team (80 Level, 2018)](https://80.lv/articles/horizon-zero-dawn-interview-with-the-team) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
 | 7 | [Tom Coxon, Metazelda (GitHub repository)](https://github.com/tcoxon/metazelda) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 7 | [Tom Coxon, Quest Friends Forever (Starbound dev blog, 2016)](https://playstarbound.com/quest-friends-forever/) | [examples/starbound](examples/starbound/README.md), [specific/characters](specific/characters/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [Tom's Hardware, 2017](https://www.tomshardware.com/news/nemesis-system-shadow-of-war,35988.html) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
@@ -593,6 +596,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Vampire Survivors Wiki, Enemies (last edited October 2026)](https://vampire.survivors.wiki/w/Enemies) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 7 | [Vampire Survivors Wiki, Level up (last edited October 2026)](https://vampire.survivors.wiki/w/Level_up) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 7 | [Vampire Survivors Wiki, Treasure Chest (last edited June 2026)](https://vampire.survivors.wiki/w/Treasure_Chest) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
+| 7 | [van Muijden, GPU-Based Run-Time Procedural Placement in Horizon: Zero Dawn (GDC Vault, 2017)](https://www.gdcvault.com/play/1024120/GPU-Based-Run-Time-Procedural) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md) | 2026-12-05 |
 | 7 | [Vanegas, Aliaga, Wonka, Müller, Waddell and Watson, Modelling the Appearance and Behaviour of Urban Spaces (CGF 2010)](https://www.cs.purdue.edu/cgvlab/www/resources/papers/Vanegas-CGF-2010-Modelling_the_Appearance_and_Behaviour_of_Urban_Spaces.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Vanegas, Kelly, Weber, Halatsch, Aliaga and Müller, Procedural Generation of Parcels in Urban Modeling (Eurographics 2012)](https://www.cs.purdue.edu/cgvlab/papers/aliaga/eg2012.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Veloren 0.18.0, CHANGELOG.md (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/CHANGELOG.md) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
@@ -960,6 +964,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Google Patents, US6867776B2, Standard for perlin noise](https://patents.google.com/patent/US6867776B2/en) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Gordon, Black & White at 25 (Eurogamer, 2026)](https://www.eurogamer.net/black-and-white-lionhead-peter-moylneux-retrospective-google-deepmind-gemini-ai) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
 | 6 | [Grid Sage Games, Cogmind FAQ](https://www.gridsagegames.com/cogmind/faq.html) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Guerrilla Games, Streaming the World of Horizon Zero Dawn](https://www.guerrilla-games.com/read/Streaming-the-World-of-Horizon-Zero-Dawn) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md) | 2026-12-05 |
+| 6 | [Guerrilla Games, Streaming the World of Horizon Zero Dawn (slides, PDF)](https://d3d3g8mu99pzk9.cloudfront.net/AstridHuntjens/Streaming%20the%20world%20of%20Horizon%20Zero%20Dawn.pdf) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md) | 2026-12-05 |
 | 6 | [Hades Wiki, Chamber Reward](https://hades.fandom.com/wiki/Chamber_Reward) | [examples/hades](examples/hades/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 6 | [Hades Wiki, Chambers and Encounters](https://hades.fandom.com/wiki/Chambers_and_Encounters) | [examples/hades](examples/hades/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 6 | [Hastings, Guha and Stanley, Demonstrating Automatic Content Generation in the Galactic Arms Race Video Game (AIIDE 2009)](https://ojs.aaai.org/index.php/AIIDE/article/view/12345) | [general/search-based](general/search-based.md), [specific/items](specific/items/README.md) | 2026-11-28 |
@@ -1118,6 +1124,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Maxim Gumin, WaveFunctionCollapse, Program.cs](https://github.com/mxgmn/WaveFunctionCollapse/blob/master/Program.cs) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [Maxis, Spore API documentation](https://www.spore.com/comm/samples) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
+| 6 | [McLaren, Adventures with Deferred Texturing in Horizon Forbidden West (GDC 2022, slides with notes)](https://media.gdcvault.com/GDC+2022/Speaker+Slides/AdventuresWithDeferred_McLaren_James.pdf) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
 | 6 | [Mega Crit, Slay the Spire Weekly Patch 14: Bullet Time](https://steamcommunity.com/games/646570/announcements/detail/1667893138240704350) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [general/randomness](general/randomness.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-02 |
 | 6 | [Mega Crit, Slay the Spire Weekly Patch 19: Seed (Steam, 6 April 2018)](https://steamcommunity.com/games/646570/announcements/detail/1667896308899681894) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
 | 6 | [Menexopoulos, Pestana and Reiss, The State of the Art in Procedural Audio (JAES 2023, project page)](https://dmenex.github.io/proceduralaudioreview/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
@@ -1560,7 +1567,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2053 sources.
+2057 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2053,6 +2060,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [How 65daysofstatic built the soundtrack to No Man's Sky's infinite universe](https://www.musicradar.com/news/guitars/how-65daysofstatic-built-the-soundtrack-to-no-mans-skys-infinite-universe-641184) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 5 | [How Forza Motorsport 5 Handles Griefer Drivatars (Siliconera, 2013)](https://www.siliconera.com/how-forza-motorsport-5-handles-griefer-drivatars/) | [examples/forza](examples/forza/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
 | 5 | [How Watch Dogs: Legion's quantum systems create near infinite possibilities](https://www.pcgamesn.com/watch-dogs-legion/missions) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
+| 5 | [Huijbregts, Horizon Zero Dawn Remastered: A deep dive into its enhancements (PlayStation Blog, 2024)](https://blog.playstation.com/2024/10/17/horizon-zero-dawn-remastered-a-deep-dive-into-its-enhancements/) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
 | 5 | [hvcc, Heavy Compiler Collection (GitHub)](https://github.com/Wasted-Audio/hvcc) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [HyperRogue 13.1p, classes.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/classes.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 5 | [HyperRogue 13.1p, config.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/config.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
@@ -2531,6 +2539,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Rust Wiki, Terrain](https://wiki.facepunch.com/rust/Terrain) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Ryan Kuo, Interview: Gearbox Software explains their love of guns and Borderlands 2 (Kill Screen, 2012)](https://www.killscreen.com/interview-gearbox-software-explains-their-love-guns-and-borderlands-2/) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 5 | [Sahr, Discrete Global Grid Systems (PhD dissertation, University of Oregon, 2005)](https://www.cs.uoregon.edu/Reports/PHD-200508-Sahr.pdf) | [specific/space](specific/space/README.md) | 2026-12-05 |
+| 5 | [Sanders, Between Tech and Art: The Vegetation of Horizon Zero Dawn (GDC Vault, 2018)](https://www.gdcvault.com/play/1025530/Between-Tech-and-Art-The) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md) | 2026-12-05 |
 | 5 | [Sarah Lewin, Elite: Dangerous simulates Milky Way in stunning and accurate detail (Space.com, 2015)](https://www.space.com/31366-elite-dangerous-stellar-forge-interview.html) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [Schaeffer, Bulitko and Buro, Bots Get Smart (IEEE Spectrum, 2008)](https://spectrum.ieee.org/bots-get-smart) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 5 | [SciPy, scipy.stats.chisquare](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html) | [specific/characters](specific/characters/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
@@ -2811,6 +2820,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Freeciv](https://en.wikipedia.org/wiki/Freeciv) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, FTL: Faster Than Light](https://en.wikipedia.org/wiki/FTL:_Faster_Than_Light) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [Wikipedia, Hades (video game)](https://en.wikipedia.org/wiki/Hades_%28video_game%29) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Horizon Forbidden West](https://en.wikipedia.org/wiki/Horizon_Forbidden_West) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md) | 2026-12-05 |
+| 5 | [Wikipedia, Horizon Zero Dawn](https://en.wikipedia.org/wiki/Horizon_Zero_Dawn) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md) | 2026-12-05 |
 | 5 | [Wikipedia, HyperRogue](https://en.wikipedia.org/wiki/HyperRogue) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Life-like cellular automaton](https://en.wikipedia.org/wiki/Life-like_cellular_automaton) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Lloyd's algorithm](https://en.wikipedia.org/wiki/Lloyd%27s_algorithm) | [general/sampling](general/sampling.md) | 2026-11-28 |

@@ -138,6 +138,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
 |  | [Cube World](examples/cube-world/README.md) | Voxel worlds of regions and zones, from the developer's posts and reverse engineering |
 |  | [Veloren](examples/veloren/README.md) | A voxel world eroded and settled by simulation before play, from open-source code |
+|  | [Horizon Zero Dawn](examples/horizon-zero-dawn/README.md) | A hand-made landscape dressed during play on the GPU: a density map per asset from painted world maps, dithered into points by footprint |
 | Online role-playing games | [Ultima Online](examples/ultima-online/README.md) | An ecology of creatures spawned from surplus resources, the economy of sources and drains that replaced it, and loot from budgets |
 | Shooters | [Deep Rock Galactic](examples/deep-rock-galactic/README.md) | Caves carved from hand-made room templates and roughened by noise, with enemy pools and waves per mission |
 |  | [Left 4 Dead](examples/left-4-dead/README.md) | Hand-made maps and an AI Director that paces the Infected and places items during play from the Survivors' intensity |

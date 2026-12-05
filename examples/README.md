@@ -46,6 +46,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Realm of the Mad God](realm-of-the-mad-god/README.md) (MMORPG, bullet hell, roguelike): island maps from Voronoi polygons, and the line of map generators that followed them.
 - [Cube World](cube-world/README.md) (action RPG): voxel worlds of regions and zones, pieced together from the developer's posts and reverse engineering, with what isn't documented.
 - [Veloren](veloren/README.md) (action RPG, voxel): an open-source world simulated before play, with erosion by uplift and the stream power law, rivers and lakes, climate, civilisations with towns and roads, and centuries of economy.
+- [Horizon Zero Dawn](horizon-zero-dawn/README.md) (action role-playing, open world): a landscape laid out by hand, dressed during play by a placement system on the GPU that turns painted and baked world maps into a density map per asset and dithers it into plants, rocks, effects, pickups and wildlife, deterministically and around the player.
 
 ### Online role-playing games
 
