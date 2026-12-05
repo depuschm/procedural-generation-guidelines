@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stars in a tree of nodes: brightest first, made on demand, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey label output { min-width: 3.2em; }
+  .cmore .cwide { grid-column: 1 / -1; }
+  .cmore .cwide h4 { margin-top: 0; }
+  .cmore .cwide .controls { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 22px; align-items: end; }
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; min-height: 30px; }
+  .controls .row input[type="range"] { flex: 1 1 80px; min-width: 60px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Stars in a tree of nodes: brightest first, made on demand, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A galaxy holds far too many stars to store, or even to make all at once. One answer, which the developer of the space simulator SpaceEngine described in 2010,
+    is a tree of nodes over the galaxy's box: the top node holds the few brightest stars, each level below holds fainter and more numerous ones,
+    and a node is only made when the camera comes near. Every star gets its seed and its name from its place in the tree, so it is the same star on every visit.
+    This page builds a small flat galaxy of its own that way. It is a toy: the galaxy, the star names, the numbers and most of the rules are invented here.
+    Click through the steps, move the camera, and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="684" height="480" role="img" aria-label="A generated galaxy"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this galaxy</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Spiral arms</span><span class="ls">Arms</span> <output id="armsOut"></output>
+      <input type="range" id="arms" min="2" max="6" step="1">
+    </label>
+    <label><span class="lx">Step 1: the part of the density shown</span><span class="ls">Part</span>
+      <select id="layer">
+        <option value="all">All parts together</option>
+        <option value="disc">Disc only</option>
+        <option value="arms">Spiral arms only</option>
+        <option value="bulge">Bulge only</option>
+      </select>
+    </label>
+    <label><span class="lx">Steps 2 to 4: the deepest level shown</span><span class="ls">Deepest level</span> <output id="lvOut"></output>
+      <input type="range" id="lv" min="0" max="5" step="1">
+    </label>
+    <label><span class="lx">Step 4: the order in which the nodes are made (0 is the usual order)</span><span class="ls">Order</span> <output id="orderOut"></output>
+      <span class="row"><input type="range" id="order" min="0" max="12" step="1"><button class="btn" id="shuffle" type="button">Shuffle</button></span>
+    </label>
+    <label><span class="lx">From step 5: how far the camera makes nodes</span><span class="ls">Reach</span> <output id="reachOut"></output>
+      <input type="range" id="reach" min="50" max="200" step="10">
+    </label>
+    <label><span class="lx">Step 6: the camera's speed (each notch skips one more level)</span><span class="ls">Speed</span> <output id="speedOut"></output>
+      <input type="range" id="speed" min="0" max="4" step="1">
+    </label>
+    <label><span class="lx">From step 7: patterns in the pool of the two deepest levels</span><span class="ls">Pool</span>
+      <select id="pool">
+        <option value="0">No pool: every node unique</option>
+        <option value="4">4 patterns</option>
+        <option value="8">8 patterns</option>
+        <option value="16">16 patterns</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="sup"> <span class="lx">From step 8: leave out generated stars that would be too bright in the home sky</span><span class="ls">Protect the home sky</span></label>
+    <label><span class="lx">From step 8: the brightest a generated star may be in the home sky (a lower magnitude is brighter)</span><span class="ls">Limit</span> <output id="limitOut"></output>
+      <input type="range" id="limit" min="2" max="9" step="0.5">
+    </label>
+    <label><span class="lx">Step 9: the version of the generator</span><span class="ls">Generator</span>
+      <select id="ver">
+        <option value="1">Version 1 (kept)</option>
+        <option value="2">Version 2 (new)</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (node numbers, counts per node, stars coloured by level, dropped and skipped nodes, pattern numbers, stars left out, the other version)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>The tree is sorted by brightness, and that is what makes it work.</strong> From far away only bright stars can be seen, and there are few of them, so they sit in the few large nodes at the top.
+    Faint stars can only be seen from close by, so they sit in many small nodes, and only the handful of small nodes around the camera ever have to exist.
+    The same sorting makes the shortcuts safe: a fast camera can skip the deep levels (step 6), and the deep levels can repeat themselves (step 7),
+    because what gives a sky its look is the top of the tree.
+    The repository's page on <a href="../specific/space/">space</a> has the guidelines,
+    and the pages on <a href="../general/randomness/">randomness</a> and the <a href="../general/taxonomy/">taxonomy</a> have the rules about seeds from positions and about generating on demand.
+  </div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://spaceengine.org/news/blog100201/" target="_blank" rel="noopener">SpaceEngine, Procedural stars update</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="star-octree.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. It illustrates a technique that SpaceEngine's developer has described in public posts; it is not SpaceEngine, and it uses no code, data, names, naming format or art of it.
+      Sources, by step.
+      <strong>1 to 7:</strong> a hierarchical tree of nodes with 10 levels, the brightest stars in the nodes of level 0 and dim red dwarfs in the last level; a density of stars per node that follows a luminosity function;
+      stars generated after the shape of the galaxy, with a spiral pattern, disc, bulge and halo, a density that falls off exponentially, and many bright young blue giants in the arms;
+      nodes and their stars generated and removed on demand during flight; a unique seed for every star, so that the same stars appear at the same places; a name made of the galaxy's index, the level, the node's number and the star's index in the node;
+      nodes of the lower levels repeated many times while the highest are unique; and a smaller depth of the tree when the camera is fast, in
+      <a href="https://spaceengine.org/news/blog100201/">SpaceEngine, Procedural stars update</a> (2010).
+      <strong>6 and 8:</strong> stars generated in cubic blocks, the nodes, that can sometimes be seen; procedural stars that don't break the figures of the real constellations seen from near the Sun; and a setting for the greatest visible brightness of a procedural star, in
+      <a href="https://spaceengine.org/news/blog180921/">SpaceEngine, The Map mode upgrade</a> (2018).
+      <strong>8:</strong> a setting that suppresses procedural objects near the Sun, so that the real constellations keep their look from the Solar System, in the manual's
+      <a href="https://spaceengine.org/manual/making-addons/creating-a-dso/">Creating a DSO</a>.
+      <strong>9:</strong> a change to generation that resets the universe, with the earlier build kept as a legacy branch, in
+      <a href="https://spaceengine.org/news/blog251118">SpaceEngine, Update 0.991.49.2090: Universe Generation</a> (2025).
+    </p>
+    <p>
+      What is this page's own, and what is simplified:
+      <strong>the galaxy.</strong> It is flat and seen from above, with no halo and no height above the disc, and holds about 3,300 stars. The density is one formula of this page: a disc, a bulge and arms on a logarithmic spiral, whose winding and turn come from the seed.
+      <strong>The tree.</strong> Squares cut in four stand for cubes cut in eight, and there are 6 levels instead of 10. Every node of every level exists as an address; a node with no density is simply empty.
+      <strong>Brightness.</strong> Each level takes a band 2.5 magnitudes wide, from −6 at the top to 9 at the bottom, and holds 2.4 times the stars of the level above, 24 at level 0. Those numbers stand for a luminosity function and are not measured ones.
+      A node's count is its share of its level's density, rounded up or down by a hash of the node's address. The top levels give the arms more weight and the bulge less, which puts the blue stars in the arms.
+      <strong>Seeds and names.</strong> The post says that a star gets a unique seed and what its name is made of, but not how the seed is worked out. Here it is a 32-bit hash of the galaxy's seed, the generator's version, the level, the node and the index; the name format, such as <code>G7C2F.L3.N41.S7</code>, is this page's.
+      The comparison with “one shared stream” in step 4 is this page's own experiment.
+      <strong>On demand.</strong> A node is made when the camera is within a distance of it that halves with every level; the real generator's test isn't published in the posts read here. Brightness as seen from a place uses the usual magnitude formula with a made-up unit of distance.
+      <strong>Speed.</strong> One notch of speed skips one level. Dragging the camera sets the speed from the pointer and returns it to rest on release.
+      <strong>Repetition.</strong> The post only says that the lower nodes are repeated many times. Here the two deepest levels pick one of a few patterns by a hash of the node's address, take as many of the pattern's stars as the node's count asks for, and place them evenly inside the node.
+      <strong>Known stars.</strong> The twelve stars, their names, places and figures are invented, and they sit in a list of their own, outside the tree. The rule that leaves out a generated star, one limit on its brightness seen from the home star, is this page's; a star left out keeps its index, so no other name changes.
+      <strong>Versions.</strong> Version 2 changes the counts per level, the weight of the arms and the salt of the hash.
+      <strong>The sky rings</strong> show the stars that can be seen from a place, by direction, with brighter stars nearer the rim; magnitude 11 is the faintest shown.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact galaxy.
+      See also the sibling demos, <a href="top-down-galaxy.html">A galaxy from the top down</a>, which goes from a mass map down to planets with a 64-bit identifier,
+      and <a href="galaxy-from-seed.html">A galaxy from three numbers</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice is a hash of the seed and an address, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mix32(h) {
+  h |= 0; h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+  return h >>> 0;
+}
+// The hash of a list of numbers: an address in, 32 bits out.
+function H() {
+  let h = 0x9e3779b9;
+  for (let i = 0; i < arguments.length; i++) h = mix32((h ^ (arguments[i] >>> 0)) + Math.imul(h, 31) + 0x7f4a7c15);
+  return h;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const TAU = Math.PI * 2;
+function rngOf(a, b, c) {              // sfc32
+  let d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 8; i++) next();
+  const R = {
+    u32: next,
+    dbl: () => next() / 4294967296,
+    int: n => (n <= 1 ? 0 : Math.floor(next() / 4294967296 * n)),
+    shuffle: arr => { for (let i = arr.length - 1; i > 0; i--) { const j = R.int(i + 1), t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; },
+  };
+  return R;
+}
+const seedRng = s => rngOf(s | 0, mix32(s ^ 0x68bc21eb) | 0, mix32(s + 0x2545f491) | 0);
+const makeRng = text => seedRng(hashString(text));
+
+// ---------------------------------------------------------------------------
+// The toy model. All of these numbers are the demo's own.
+// ---------------------------------------------------------------------------
+const LEVELS = 6, DEEP = LEVELS - 1;      // levels 0 to 5 (the generator this is after has 10)
+const REPEAT = 4;                         // levels 4 and 5 may fill their nodes from a pool of patterns
+const GRID = 128;                         // cells a side of the grid that the density is summed on
+const D0 = 0.002;                         // the distance, in boxes, at which a star looks as bright as its absolute magnitude
+const SKY = 11;                           // the faintest magnitude shown in a sky ring
+const BAND = L => [-6 + 2.5 * L, -3.5 + 2.5 * L];
+const RULES = {
+  1: { n0: 24, g: 2.4, armW: [3, 2.2, 1.5, 1, 1, 1], bulW: [0.3, 0.6, 1, 1, 1, 1], salt: 0x51ed },
+  2: { n0: 20, g: 2.5, armW: [3.8, 2.6, 1.7, 1.1, 1, 1], bulW: [0.2, 0.5, 0.9, 1, 1, 1], salt: 0xa2c7 },
+};
+function parts(S, x, y) {                 // the three parts of the density at one place
+  const dx = x - 0.5, dy = y - 0.5, r = Math.hypot(dx, dy) / 0.5;
+  const disc = Math.exp(-r / 0.3) * (1 - smooth(0.84, 0.98, r));
+  const c = Math.cos(S.arms * (Math.atan2(dy, dx) - S.wind * Math.log(r + 0.06)) + S.phase);
+  return { disc: disc * 0.4, arm: disc * 2.4 * Math.pow((c + 1) / 2, 3) * smooth(0.07, 0.22, r), bulge: 2.2 * Math.exp(-(r / 0.12) * (r / 0.12)) };
+}
+const rho = (p, R, L) => p.disc + R.armW[L] * p.arm + R.bulW[L] * p.bulge;
+const appMag = (M, d) => M + 5 * Math.log10(Math.max(d, 1e-5) / D0);
+const nodeXY = (L, node) => { const n = 1 << L, i = node % n; return { n, i, j: (node - i) / n }; };
+const nodeAt = (L, x, y) => { const n = 1 << L; return clamp(Math.floor(y * n), 0, n - 1) * n + clamp(Math.floor(x * n), 0, n - 1); };
+
+// The known stars: invented, with a fixed place whatever the seed. Bearing in degrees, distance in
+// boxes and magnitude are as seen from the home star.
+const HOME = { x: 0.655, y: 0.585 };
+const KNOWN = [["Hearth", 0, 0, 0]].concat([
+  ["Marrowlight", 20, 0.05, 1.6], ["Tindle", 38, 0.08, 2.9], ["Quoin", 55, 0.045, 3.4], ["Sedge", 72, 0.09, 2.2],
+  ["Brask", 150, 0.03, 2.6], ["Ilvane", 172, 0.07, 1.9], ["Ostrel", 195, 0.06, 3.8],
+  ["Pellow", 250, 0.1, 2.4], ["Varnow", 272, 0.04, 3.1], ["Crayth", 295, 0.075, 1.2], ["Wicken", 318, 0.11, 3.6],
+]).map(([name, deg, d, m], k) => ({
+  known: true, name, k, key: "k" + k, x: HOME.x + Math.cos(deg * TAU / 360) * d, y: HOME.y + Math.sin(deg * TAU / 360) * d,
+  M: k ? m - 5 * Math.log10(d / D0) : 4.8, col: ["G", "A", "K", "F", "B", "K", "A", "M", "F", "G", "B", "K"][k],
+}));
+const FIGURES = [[1, 2, 4, 3, 1], [5, 6, 7], [8, 10, 11, 9, 8]];
+
+// ---------------------------------------------------------------------------
+// A galaxy: the density summed per node, and the stars of any node, made when asked for.
+// ---------------------------------------------------------------------------
+const GALAXIES = new Map();
+function galaxy(seed, arms, ver) {
+  const key = seed + "|" + arms + "|" + ver;
+  if (GALAXIES.has(key)) return GALAXIES.get(key);
+  const sh = hashString("shape|" + seed), S = { arms, phase: (sh & 1023) / 1024 * TAU, wind: 2.6 + ((sh >>> 10) & 255) / 255 };
+  const R = RULES[ver], seedH = hashString(seed), N2 = GRID * GRID;
+  const cell = { disc: new Float32Array(N2), arm: new Float32Array(N2), bulge: new Float32Array(N2) }, sum = { disc: 0, arm: 0, bulge: 0 };
+  for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) {
+    const p = parts(S, (i + 0.5) / GRID, (j + 0.5) / GRID), o = j * GRID + i;
+    cell.disc[o] = p.disc; cell.arm[o] = p.arm; cell.bulge[o] = p.bulge;
+    sum.disc += p.disc; sum.arm += p.arm; sum.bulge += p.bulge;
+  }
+  const G = { seed, seedH, tag: (mix32(seedH) >>> 16).toString(16).toUpperCase().padStart(4, "0"), arms, ver, S, R, cell, sum, want: [], count: [], cache: new Map(), tops: new Map(), all: new Map(), total: 0 };
+  for (let L = 0; L < LEVELS; L++) {
+    const n = 1 << L, sh2 = 7 - L, mass = new Float64Array(n * n), cnt = new Int16Array(n * n), NL = Math.round(R.n0 * Math.pow(R.g, L));
+    let tot = 0;
+    for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) {
+      const o = j * GRID + i, v = cell.disc[o] + R.armW[L] * cell.arm[o] + R.bulW[L] * cell.bulge[o];
+      mass[(j >> sh2) * n + (i >> sh2)] += v; tot += v;
+    }
+    const want = new Float32Array(n * n);
+    let made = 0;
+    for (let k = 0; k < n * n; k++) {
+      const e = NL * mass[k] / tot, f = Math.floor(e + 1e-9);      // the node's share, rounded up or down by a hash of its address
+      want[k] = e; cnt[k] = f + (H(seedH, R.salt, 7, L, k) / 4294967296 < e - f ? 1 : 0); made += cnt[k];
+    }
+    G.want.push(want); G.count.push(cnt); G.total += made;
+    (G.perLevel || (G.perLevel = [])).push(made);
+  }
+  if (GALAXIES.size > 16) GALAXIES.clear();
+  GALAXIES.set(key, G);
+  return G;
+}
+function nodeTop(G, L, node) {            // an upper bound of the density in a node, for placing stars by rejection
+  const key = L * 4096 + node;
+  if (G.tops.has(key)) return G.tops.get(key);
+  const { n, i, j } = nodeXY(L, node), q = L === 0 ? 48 : L === 1 ? 24 : 6;
+  let top = 0;
+  for (let b = 0; b <= q; b++) for (let a = 0; a <= q; a++) top = Math.max(top, rho(parts(G.S, (i + a / q) / n, (j + b / q) / n), G.R, L));
+  top *= 1.25;
+  G.tops.set(key, top);
+  return top;
+}
+const COLS = [["A", "F", "K"], ["A", "F", "G"], ["F", "G", "K"], ["G", "K", "K"], ["K", "K", "M"], ["K", "M", "M"]];
+const BLUE = [0.95, 0.85, 0.55, 0.2, 0.08, 0.03];
+const patternOf = (G, L, node, pool) => H(G.seedH, 0x9a77, L, node) % pool;
+// One star, from its seed alone. A star of a pattern must not look at where its node is, so it is placed evenly in the node.
+function starFrom(G, L, node, k, seed, pat) {
+  const r = seedRng(seed), { n, i, j } = nodeXY(L, node), R = G.R;
+  let x, y, p = null;
+  if (pat >= 0) { x = (i + r.dbl()) / n; y = (j + r.dbl()) / n; }
+  else {
+    const top = nodeTop(G, L, node);
+    for (let t = 0; t < 800; t++) { x = (i + r.dbl()) / n; y = (j + r.dbl()) / n; p = parts(G.S, x, y); if (r.dbl() * top <= rho(p, R, L)) break; }
+  }
+  const M = BAND(L)[0] + 2.5 * Math.pow(r.dbl(), 0.7), u = r.dbl(), v = r.dbl();
+  let col = COLS[L][Math.floor(v * 3)];
+  if (p) {
+    const tot = rho(p, R, L) || 1;
+    if (u < BLUE[L] * R.armW[L] * p.arm / tot) col = "B"; else if (R.bulW[L] * p.bulge / tot > 0.5) col = COLS[L][2];
+  }
+  return { L, node, k, x, y, M, col, seed, pat, key: L + "." + node + "." + k };
+}
+const seedOf = (G, L, node, k, pat) => (pat >= 0 ? H(G.seedH, G.R.salt, L, 0x40000000 + pat, k) : H(G.seedH, G.R.salt, L, node, k));
+function nodeStars(G, L, node, pool) {
+  const pooled = pool > 0 && L >= REPEAT, key = (pooled ? pool : 0) * 65536 + L * 4096 + node;
+  let out = G.cache.get(key);
+  if (out) return out;
+  out = [];
+  const pat = pooled ? patternOf(G, L, node, pool) : -1;
+  for (let k = 0; k < G.count[L][node]; k++) out.push(starFrom(G, L, node, k, seedOf(G, L, node, k, pat), pat));
+  G.cache.set(key, out);
+  return out;
+}
+function allStars(G, pool) {
+  if (G.all.has(pool)) return G.all.get(pool);
+  const out = [];
+  for (let L = 0; L < LEVELS; L++) for (let node = 0; node < (1 << (2 * L)); node++) for (const st of nodeStars(G, L, node, pool)) out.push(st);
+  G.all.set(pool, out);
+  return out;
+}
+const starName = (G, st) => (st.known ? st.name : "G" + G.tag + ".L" + st.L + ".N" + st.node + ".S" + st.k);
+
+// Step 4: make every node again from nothing, in the usual or a shuffled order, and compare each star with
+// the one made before. Then the same with one shared stream of random numbers handing out the seeds.
+const TESTS = new Map();
+function orderTest(G, order) {
+  const key = G.seed + "|" + G.arms + "|" + order;
+  if (TESTS.has(key)) return TESTS.get(key);
+  const usual = [];
+  for (let L = 0; L < LEVELS; L++) for (let node = 0; node < (1 << (2 * L)); node++) if (G.count[L][node]) usual.push([L, node]);
+  const list = usual.slice();
+  if (order >= 1) makeRng(G.seed + "|order|" + order).shuffle(list);
+  const T = { total: 0, same: 0, shared: 0, nodes: list.length, first: list.slice(0, 6) };
+  for (const [L, node] of list) {
+    const before = nodeStars(G, L, node, 0);
+    for (let k = 0; k < before.length; k++) {
+      const st = starFrom(G, L, node, k, seedOf(G, L, node, k, -1), -1);
+      T.total++;
+      if (st.x === before[k].x && st.y === before[k].y && st.M === before[k].M) T.same++;
+    }
+  }
+  const run = seq => {
+    const r = makeRng(G.seed + "|shared"), out = new Map();
+    for (const [L, node] of seq) for (let k = 0; k < G.count[L][node]; k++) out.set(L * 4096 * 256 + node * 256 + k, r.u32());
+    return out;
+  };
+  const a = run(usual), b = run(list);
+  for (const [k, v] of a) if (b.get(k) === v) T.shared++;
+  if (TESTS.size > 30) TESTS.clear();
+  TESTS.set(key, T);
+  return T;
+}
+
+// From step 5: the nodes that a camera makes. Level 0 always; each deeper level within half the distance.
+const reachOf = (L, reach) => (L === 0 ? Infinity : 1.2 * reach / 100 / (1 << L));
+function loadedNodes(at, speed, reach) {
+  const out = [];
+  for (let L = 0; L < LEVELS; L++) {
+    const arr = [], n = 1 << L, rr = reachOf(L, reach);
+    if (L <= DEEP - speed) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const dx = Math.max(i / n - at.x, 0, at.x - (i + 1) / n), dy = Math.max(j / n - at.y, 0, at.y - (j + 1) / n);
+      if (dx * dx + dy * dy <= rr * rr) arr.push(j * n + i);
+    }
+    out.push(arr);
+  }
+  return out;
+}
+function starsOf(G, loaded, pool) {
+  const out = [];
+  for (let L = 0; L < LEVELS; L++) for (const node of loaded[L]) for (const st of nodeStars(G, L, node, pool)) out.push(st);
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Shape", "The galaxy's shape is a density",
+    "Before any star exists, one function says how many stars each place should hold: a disc that thins out from the centre, a bulge in the middle, and spiral arms. The developer's post lists the same parts, with an “exponential decrease in density with distance from the center and disk plane”. The formula here is the demo's own, and it is flat: it has no halo and no height."],
+  ["Tree", "A tree of nodes over the galaxy",
+    "The galaxy's box is one node, level 0. It is cut into four nodes, each of those into four again, and so on, so each level has four times the nodes of the one above. The real generator works in 3D and cuts cubes into eight, in 10 levels; this demo has squares and 6 levels. Click the map to see the chain of nodes that holds one place."],
+  ["Brightness", "Each level holds one band of brightness",
+    "Stars are sorted into the levels by brightness: “nodes of level 0 contains the brightest stars”, and the deepest level holds dim red dwarfs. How many stars a node gets comes from the density over its square and from a luminosity function, which says how common each brightness is. Faint stars far outnumber bright ones, so the deep levels hold most of the stars. The bands and the counts are toy numbers. Move the slider to add the levels one by one."],
+  ["Seeds and names", "A star's address gives its seed and its name",
+    "A star's address is four numbers: the galaxy, the level, the node and the star's index in the node. The post says that each star gets “a unique seed”, “so the same stars are always created at the same places”, but not how; here the seed is a hash of the address, which is the demo's choice. The name is the address written out. Click a star to take its name apart, then press Shuffle: the nodes are made in another order, and every star comes out the same."],
+  ["On demand", "Nodes are made near the camera",
+    "Nothing above has to exist in advance. The camera makes only the nodes near it: level 0 always, and each deeper level only within half the distance of the level above, so faint stars exist only close by. Nodes left behind are dropped, and made again, the same, when the camera returns. Click or drag on the map to move the camera."],
+  ["Speed", "A fast camera skips the deep levels",
+    "Making nodes takes time. In the developer's words, “if the camera speed is too high, the tree recursion depth decreases, so the lower nodes, which contains the most of the stars, are not generated.” Drag the camera quickly, or raise the speed: the faint stars go, and they come back at rest. The stars stop at the borders of the nodes, so square blocks of stars can show; a later post calls them “cubes of stars”."],
+  ["Repetition", "The deep levels repeat, the top levels don't",
+    "From this step on, the two deepest levels fill each node from a small pool of patterns, so the same dwarfs turn up in many nodes: the boxes mark the nodes that share the camera's pattern. The post says such nodes “are repeated many times, but since the highest nodes are unique, you can't see ‘the same constellations’ anyway”. The rings show the sky at the camera, A, and at B, in another node with the same pattern: only a few faint stars agree. How a pattern is picked is the demo's choice."],
+  ["Known stars", "Known stars first, and a home sky that stays",
+    "Twelve known stars, invented for this demo, are placed first and never move, whatever the seed. Seen from the home star they make three figures. A generated star that would be brighter than the limit in the home sky is left out, so the figures stay as they are; a later post says that stars are generated so that “they do not break the figures of real constellations observed from vicinity of the Sun”. The rule here, one limit of brightness seen from home, is the demo's own."],
+  ["New version", "A new version moves every generated star",
+    "When the generator's rules change, every seed gives something else, so every generated star changes. The developers call this a universe reset: “recalculating the ‘where’ and ‘what’ of all procedural objects”. The known stars stay where they are, and the old version is kept beside the new one, as an earlier build was “saved as a legacy branch”. Switch between version 1 and version 2."],
+];
+const SHORT = [
+  "A disc, a bulge and spiral arms say how many stars belong where.",
+  "The box is cut in four, level after level; click for one place's chain.",
+  "Bright stars at the top, faint ones below, and far more of them.",
+  "Seed and name come from the address, so the order doesn't matter.",
+  "Only nodes near the camera exist, deeper ones only closer in. Drag it.",
+  "At speed the deep levels are skipped, and the faint stars with them.",
+  "Deep nodes share patterns, yet the sky at A and at B differs.",
+  "Stars too bright for the home sky are left out; the figures stay.",
+  "New rules: all generated stars change, the known stars stay.",
+];
+const KEYS = [["layer", "arms"], ["lv", "inside"], ["lv", "inside"], ["order", "lv"], ["reach", "inside"], ["speed", "inside"], ["pool", "inside"], ["sup", "limit"], ["ver", "inside"]];
+const CREDIT = ["SpaceEngine,", "Procedural stars update"];
+const INSIDE_NOTES = [
+  "The map now shows the density as level 0 sees it: the arms count three times and the bulge less, which is why the brightest stars follow the arms.",
+  "The numbers are the node numbers of the level shown (or of level 3 when deeper levels are shown): they count along the rows, from the top left.",
+  "Stars are coloured by level. Each node of the level shown (level 3 at most) shows the number of stars that the density asks it for, before rounding.",
+  "Stars are coloured by level, and the grid is that of the selected star's level.",
+  "Stars are coloured by level. Dashed squares are nodes that the camera's last place had made and this one has dropped; the line joins the two places.",
+  "Stars are coloured by level. Dashed squares are the nodes that a camera at rest would have here and that the speed skips.",
+  "Each level-4 node in reach shows the number of its pattern. Stars are coloured by level: levels 4 and 5 are the repeated ones.",
+  "A cross marks a generated star that the rule leaves out, wherever it is in reach. In the home ring, the dashed circle is the limit.",
+  "Grey rings are the stars of levels 0 to 2 under the other version of the generator.",
+];
+const DEFAULTS = { seed: "kelp", step: 1, arms: 3, layer: "all", lv: 5, order: 0, reach: 100, speed: 2, pool: 8, sup: true, limit: 6, ver: 2, inside: false, cam: [0.61, 0.555], was: [0.61, 0.555], star: "" };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// The view model: everything a step shows, from the address alone.
+// ---------------------------------------------------------------------------
+const EMPTY = new Set();
+const SUPS = new Map();
+function supSet(G, pool, limit) {             // generated stars that would be brighter than the limit in the home sky
+  const key = G.seed + "|" + G.arms + "|" + G.ver + "|" + pool + "|" + limit;
+  if (SUPS.has(key)) return SUPS.get(key);
+  const out = new Set();
+  for (const st of allStars(G, pool)) if (appMag(st.M, Math.hypot(st.x - HOME.x, st.y - HOME.y)) < limit) out.add(st.key);
+  if (SUPS.size > 40) SUPS.clear();
+  SUPS.set(key, out);
+  return out;
+}
+function skyOf(V, at, loaded) {               // what can be seen from a place: direction and brightness of each star in reach
+  const out = [];
+  const add = st => {
+    const dx = st.x - at.x, dy = st.y - at.y, d = Math.hypot(dx, dy);
+    if (d < 1e-6) return;
+    const m = appMag(st.M, d);
+    if (m <= SKY) out.push({ st, m, b: Math.atan2(dy, dx) });
+  };
+  for (const st of starsOf(V.G, loaded || loadedNodes(at, V.speed, V.P.reach), V.pool)) if (!(V.supOn && V.sup.has(st.key))) add(st);
+  if (V.known) for (const st of KNOWN) add(st);
+  out.sort((a, b) => b.m - a.m || (a.st.key < b.st.key ? -1 : 1));
+  return out;
+}
+function findTwin(V) {                        // the nearest other level-4 node with the camera's pattern, and the same spot inside it
+  const G = V.G, L = REPEAT, n = 1 << L, here = nodeAt(L, V.cam.x, V.cam.y), pat = patternOf(G, L, here, V.pool), a = nodeXY(L, here);
+  let best = -1, bd = Infinity;
+  const twins = [];
+  for (let node = 0; node < n * n; node++) {
+    if (node === here || patternOf(G, L, node, V.pool) !== pat || !G.count[L][node]) continue;
+    twins.push(node);
+    const b = nodeXY(L, node), d = Math.hypot(b.i - a.i, b.j - a.j);
+    if (d < bd) { bd = d; best = node; }
+  }
+  if (best < 0) return { here, pat, twins, at: null };
+  const b = nodeXY(L, best);
+  return { here, pat, twins, node: best, at: { x: V.cam.x + (b.i - a.i) / n, y: V.cam.y + (b.j - a.j) / n } };
+}
+function versionChange(P, pool, G) {
+  const O = galaxy(P.seed, P.arms, G.ver === 1 ? 2 : 1), before = new Map();
+  for (const st of allStars(O, pool)) before.set(st.key, st);
+  let kept = 0;
+  const now = allStars(G, pool);
+  for (const st of now) { const o = before.get(st.key); if (o && o.x === st.x && o.y === st.y && o.M === st.M) kept++; }
+  return { kept, total: now.length, other: O, ghosts: allStars(O, pool).filter(st => st.L <= 2) };
+}
+function compute(P) {
+  const t0 = performance.now(), s = P.step, G = galaxy(P.seed, P.arms, s >= 8 ? P.ver : 1), pool = s >= 6 ? P.pool : 0;
+  const V = { G, s, P, pool, cam: { x: P.cam[0], y: P.cam[1] }, was: { x: P.was[0], y: P.was[1] }, known: s >= 7, sup: EMPTY, supOn: false, speed: 0 };
+  if (s === 1) { V.chain = []; for (let L = 0; L <= P.lv; L++) V.chain.push(nodeAt(L, V.cam.x, V.cam.y)); }
+  if (s === 2 || s === 3) V.stars = allStars(G, 0).filter(st => st.L <= P.lv);
+  if (s === 3) {
+    V.sel = V.stars.find(st => st.key === P.star) || null;
+    if (!V.sel) {                             // by default, the star of levels 0 to 3 that is nearest to the camera
+      let bd = Infinity;
+      for (const st of V.stars) { if (st.L > 3) continue; const d = Math.hypot(st.x - V.cam.x, st.y - V.cam.y); if (d < bd) { bd = d; V.sel = st; } }
+    }
+    V.test = orderTest(G, P.order);
+  }
+  if (s >= 4) {
+    V.speed = s === 5 ? P.speed : 0;
+    V.loaded = loadedNodes(V.cam, V.speed, P.reach);
+    V.rest = V.speed ? loadedNodes(V.cam, 0, P.reach) : V.loaded;
+    if (s >= 7) { V.sup = supSet(G, pool, P.limit); V.supOn = P.sup; }
+    V.stars = starsOf(G, V.loaded, pool);
+    V.shown = V.supOn ? V.stars.filter(st => !V.sup.has(st.key)) : V.stars;
+    const prev = loadedNodes(V.was, V.speed, P.reach);
+    V.diff = { made: 0, kept: 0, dropped: 0, gone: [] };
+    V.levels = [];
+    for (let L = 0; L < LEVELS; L++) {
+      const now = new Set(V.loaded[L]);
+      for (const node of prev[L]) if (now.has(node)) V.diff.kept++; else { V.diff.dropped++; V.diff.gone.push([L, node]); }
+      V.diff.made += V.loaded[L].length - prev[L].filter(node => now.has(node)).length;
+      let stars = 0;
+      for (const node of V.loaded[L]) stars += G.count[L][node];
+      V.levels.push({ nodes: V.loaded[L].length, rest: V.rest[L].length, total: 1 << (2 * L), stars });
+    }
+    V.nodes = V.levels.reduce((a, l) => a + l.nodes, 0);
+  }
+  if (s >= 6) V.skyA = skyOf(V, V.cam, V.loaded);
+  if (s === 6 && pool) {
+    V.twin = findTwin(V);
+    V.same = new Set();
+    if (V.twin.at) {
+      V.skyB = skyOf(V, V.twin.at);
+      const sig_ = e => e.st.L + "|" + e.st.pat + "|" + e.st.k + "|" + e.m.toFixed(5) + "|" + e.b.toFixed(5), inA = new Map();
+      for (const e of V.skyA) if (e.st.pat >= 0) inA.set(sig_(e), e.st.key);
+      for (const e of V.skyB) if (e.st.pat >= 0 && inA.has(sig_(e))) { V.same.add(e.st.key); V.same.add(inA.get(sig_(e))); }
+      V.sameN = V.same.size / 2;
+    }
+  }
+  if (s >= 7) {
+    V.skyH = skyOf(V, HOME);
+    V.intruders = V.supOn ? 0 : V.skyH.filter(e => !e.st.known && V.sup.has(e.st.key)).length;
+  }
+  if (s === 8) V.change = versionChange(P, pool, G);
+  V.ms = performance.now() - t0;
+  return V;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#dcd7ca", accent: "#2b6cb0", accentFg: "#ffffff", hot: "#c2410c", paper: [243, 238, 224], wash: [44, 52, 74], halo: "rgba(247,245,239,.9)",
+    star: { B: "#2f5fe0", A: "#3d9ad6", F: "#9a8a1f", G: "#d98e12", K: "#dc6a1c", M: "#c93a30" }, ghost: "rgba(31,35,40,.38)", tint: "rgba(43,108,176,.07)", ring: "#ebe6d6",
+    lvl: ["#be185d", "#c2410c", "#a16207", "#2f855a", "#2b6cb0", "#7c3aed"] },
+  dark: { bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", accent: "#6fa8f0", accentFg: "#0d1117", hot: "#ff9a4d", paper: [22, 24, 32], wash: [214, 210, 196], halo: "rgba(26,28,34,.9)",
+    star: { B: "#8fb4ff", A: "#cfe6ff", F: "#fff3c4", G: "#ffd76a", K: "#ffab66", M: "#ff7d6c" }, ghost: "rgba(230,232,235,.4)", tint: "rgba(111,168,240,.08)", ring: "#12141a",
+    lvl: ["#f472b6", "#fb923c", "#facc15", "#4ade80", "#60a5fa", "#c4b5fd"] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const FIELD_C = ["#7c3aed", "#2b6cb0", "#2f855a", "#c2410c"], FIELD_D = ["#c4b5fd", "#6fa8f0", "#4ade80", "#fb923c"];
+const css = c => "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")";
+const num = n => n.toLocaleString("en-US");
+const plural = (n, word, many) => num(n) + " " + (n === 1 ? word : many || word + "s");
+const mag = m => (m < 0 ? "−" : "") + Math.abs(m).toFixed(1);
+const hex8 = h => "0x" + (h >>> 0).toString(16).padStart(8, "0");
+
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 11, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.lineWidth = 3; ctx.strokeStyle = o.halo; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function line(ctx, x0, y0, x1, y1, color, w, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = w || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function disc(ctx, x, y, r, fill, stroke, w, dash) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w || 1; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); }
+}
+function diamond(ctx, x, y, r, fill, stroke, w) {
+  ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w || 1.5; ctx.stroke(); }
+}
+function cross(ctx, x, y, r, color, w) { line(ctx, x - r, y - r, x + r, y + r, color, w); line(ctx, x - r, y + r, x + r, y - r, color, w); }
+function box(ctx, x, y, w, h, stroke, lw, dash, fill) {
+  if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.setLineDash(dash || []); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]); }
+}
+
+// The density as one small image, scaled up when drawn.
+const IMAGES = new Map();
+function densityImage(G, layer, theme) {
+  const key = G.seed + "|" + G.arms + "|" + G.ver + "|" + layer + "|" + theme;
+  if (IMAGES.has(key)) return IMAGES.get(key);
+  const pal = PALETTES[theme], N = GRID, cv = document.createElement("canvas"), C = G.cell, R = G.R;
+  cv.width = cv.height = N;
+  const c2 = cv.getContext("2d"), img = c2.createImageData(N, N), d = img.data;
+  for (let o = 0; o < N * N; o++) {
+    const v = layer === "disc" ? C.disc[o] * 2.2 : layer === "arms" ? C.arm[o] : layer === "bulge" ? C.bulge[o] : layer === "top" ? (C.disc[o] + R.armW[0] * C.arm[o] + R.bulW[0] * C.bulge[o]) * 0.7 : C.disc[o] + C.arm[o] + C.bulge[o];
+    const t = clamp(Math.sqrt(v / 2.4), 0, 1) * 0.9;
+    for (let k = 0; k < 3; k++) d[o * 4 + k] = pal.paper[k] + (pal.wash[k] - pal.paper[k]) * t;
+    d[o * 4 + 3] = 255;
+  }
+  c2.putImageData(img, 0, 0);
+  if (IMAGES.size > 16) IMAGES.clear();
+  IMAGES.set(key, cv);
+  return cv;
+}
+const starRadius = M => clamp(3.3 - (M + 6) * 0.185, 0.75, 3.3);
+const HIT = { map: null };       // where the map was last drawn, for clicks
+
+function drawMap(ctx, V, R) {
+  const { G, s, P } = V, pal = palette(), S = R.s, px = v => R.x + v * S, py = v => R.y + v * S, inside = P.inside;
+  HIT.map = R;
+  ctx.fillStyle = css(pal.paper); ctx.fillRect(R.x, R.y, S, S);
+  ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y, S, S); ctx.clip();
+  ctx.imageSmoothingEnabled = true;
+  ctx.globalAlpha = s === 0 ? 1 : themeName() === "dark" ? 0.2 : 0.26;
+  ctx.drawImage(densityImage(G, s === 0 ? (inside ? "top" : P.layer) : "all", themeName()), R.x, R.y, S, S);
+  ctx.globalAlpha = 1;
+  const nodeBox = (L, node, stroke, lw, dash, fill) => { const q = nodeXY(L, node), w = S / q.n; box(ctx, px(q.i / q.n) + 0.5, py(q.j / q.n) + 0.5, w - 1, w - 1, stroke, lw, dash, fill); };
+  const grid = (L, color, lw) => { ctx.globalAlpha = L >= 4 ? 0.35 : 0.6; for (let k = 1; k < (1 << L); k++) if (L === 1 || k % 2) { const v = k / (1 << L); line(ctx, px(v), R.y, px(v), R.y + S, color, lw); line(ctx, R.x, py(v), R.x + S, py(v), color, lw); } ctx.globalAlpha = 1; };
+  const starDot = (st, byLevel) => disc(ctx, px(st.x), py(st.y), starRadius(st.M), byLevel ? pal.lvl[st.L] : pal.star[st.col]);
+  const camera = (at, label) => {
+    const x = px(at.x), y = py(at.y);
+    disc(ctx, x, y, 7, null, pal.halo, 4); disc(ctx, x, y, 7, null, pal.accent, 2);
+    line(ctx, x - 11, y, x - 4, y, pal.accent, 2); line(ctx, x + 4, y, x + 11, y, pal.accent, 2); line(ctx, x, y - 11, x, y - 4, pal.accent, 2); line(ctx, x, y + 4, x, y + 11, pal.accent, 2);
+    if (label) T_(ctx, label, x + 10, y - 11, { size: 11, bold: true, color: pal.accent, halo: pal.halo });
+  };
+  if (s === 0) {
+    if (inside) T_(ctx, "The density for level 0, the brightest stars", R.x + 8, R.y + S - 12, { size: 10.5, color: pal.ink, halo: pal.halo });
+  } else if (s === 1) {
+    for (let L = P.lv; L >= 1; L--) grid(L, pal.lvl[L], L === 1 ? 2 : L === 2 ? 1.4 : 1);
+    box(ctx, R.x + 1, R.y + 1, S - 2, S - 2, pal.lvl[0], 2);
+    const LN = Math.min(P.lv, 3);
+    if (inside) for (let node = 0; node < (1 << (2 * LN)); node++) { const q = nodeXY(LN, node); T_(ctx, String(node), px((q.i + 0.5) / q.n), py((q.j + 0.5) / q.n), { size: LN === 3 ? 10 : 12, color: pal.lvl[LN], align: "center", halo: pal.halo, bold: true }); }
+    V.chain.forEach((node, L) => { if (L) nodeBox(L, node, pal.lvl[L], 2.5); });
+    const x = px(V.cam.x), y = py(V.cam.y);
+    cross(ctx, x, y, 5, pal.halo, 4); cross(ctx, x, y, 5, pal.ink, 2);
+  } else if (s === 2 || s === 3) {
+    const LN = s === 3 ? V.sel ? V.sel.L : 0 : Math.min(P.lv, 3);
+    if (inside || s === 3) { if (LN) grid(LN, pal.lvl[LN], 1); }
+    for (const st of V.stars) starDot(st, inside);
+    if (s === 2 && inside) for (let node = 0; node < (1 << (2 * LN)); node++) {
+      const q = nodeXY(LN, node), e = G.want[LN][node];
+      if (e >= 0.05) T_(ctx, e >= 10 ? e.toFixed(0) : e.toFixed(1), px((q.i + 0.5) / q.n), py((q.j + 0.5) / q.n), { size: LN === 3 ? 10 : 12, color: pal.ink, align: "center", halo: pal.halo, bold: true });
+    }
+    if (s === 3 && P.order) V.test.first.forEach(([L, node], k) => { const q = nodeXY(L, node); nodeBox(L, node, pal.ink, 1.2, [4, 3]); T_(ctx, String(k + 1), px(q.i / q.n) + 6, py(q.j / q.n) + 10, { size: 11, bold: true, color: pal.ink, halo: pal.halo }); });
+    if (s === 3 && V.sel) {
+      const st = V.sel;
+      if (st.L) nodeBox(st.L, st.node, pal.lvl[st.L], 2);
+      disc(ctx, px(st.x), py(st.y), starRadius(st.M) + 5, null, pal.halo, 4); disc(ctx, px(st.x), py(st.y), starRadius(st.M) + 5, null, pal.accent, 2);
+      const left = st.x > 0.6;
+      T_(ctx, starName(G, st), px(st.x) + (left ? -12 : 12), py(st.y) + (st.y < 0.08 ? 14 : -12), { size: 11, bold: true, mono: true, color: pal.ink, halo: pal.halo, align: left ? "right" : "left" });
+    }
+  } else {
+    for (let L = 2; L < LEVELS; L++) for (const node of V.loaded[L]) nodeBox(L, node, null, 0, null, pal.tint);
+    ctx.globalAlpha = 0.5;
+    for (let L = 1; L < LEVELS; L++) for (const node of V.loaded[L]) nodeBox(L, node, pal.lvl[L], L >= 4 ? 0.6 : 1);
+    ctx.globalAlpha = 1;
+    if (inside && s === 4) {
+      for (const [L, node] of V.diff.gone) nodeBox(L, node, pal.hot, 1, [3, 3]);
+      line(ctx, px(V.was.x), py(V.was.y), px(V.cam.x), py(V.cam.y), pal.hot, 1.5, [5, 4]);
+      disc(ctx, px(V.was.x), py(V.was.y), 3, pal.hot);
+    }
+    if (inside && s === 5) for (let L = 1; L < LEVELS; L++) if (L > DEEP - V.speed) for (const node of V.rest[L]) nodeBox(L, node, pal.hot, 1, [3, 3]);
+    if (s === 6 && V.twin) {
+      for (const node of V.twin.twins) nodeBox(REPEAT, node, pal.accent, node === V.twin.node ? 2.5 : 1.2);
+      nodeBox(REPEAT, V.twin.here, pal.accent, 2.5);
+      if (inside) for (const node of V.loaded[REPEAT]) { const q = nodeXY(REPEAT, node); T_(ctx, String(patternOf(G, REPEAT, node, V.pool)), px((q.i + 0.12) / q.n), py((q.j + 0.25) / q.n), { size: 9.5, bold: true, color: pal.ink, halo: pal.halo }); }
+    }
+    if (s === 8 && inside) for (const st of V.change.ghosts) disc(ctx, px(st.x), py(st.y), starRadius(st.M) + 1, null, pal.ghost, 1);
+    for (const st of V.shown) starDot(st, inside && s !== 7 && s !== 8);
+    if (s >= 7) {
+      for (const st of V.stars) if (V.sup.has(st.key)) {
+        if (!V.supOn) disc(ctx, px(st.x), py(st.y), starRadius(st.M) + 3.5, null, pal.hot, 1.5);
+        else if (inside || s === 7) cross(ctx, px(st.x), py(st.y), 3.5, pal.hot, 1.5);
+      }
+      ctx.globalAlpha = 0.55;
+      for (const f of FIGURES) for (let k = 1; k < f.length; k++) line(ctx, px(KNOWN[f[k - 1]].x), py(KNOWN[f[k - 1]].y), px(KNOWN[f[k]].x), py(KNOWN[f[k]].y), pal.hot, 1);
+      ctx.globalAlpha = 1;
+      for (const st of KNOWN) if (st.k) diamond(ctx, px(st.x), py(st.y), starRadius(st.M) + 1.5, pal.hot, pal.halo, 1);
+      disc(ctx, px(HOME.x), py(HOME.y), 6.5, null, pal.halo, 4); disc(ctx, px(HOME.x), py(HOME.y), 6.5, null, pal.hot, 2); disc(ctx, px(HOME.x), py(HOME.y), 2.2, pal.hot);
+      T_(ctx, "home", px(HOME.x) + 10, py(HOME.y) + 11, { size: 10.5, bold: true, color: pal.hot, halo: pal.halo });
+    }
+    if (s === 6 && V.twin && V.twin.at) camera(V.twin.at, "B");
+    camera(V.cam, s === 6 ? "A" : "");
+  }
+  ctx.restore();
+}
+
+// --- The panel beside the map: two blocks, stacked on a wide canvas and side by side on a narrow one. ---
+function drawRows(ctx, pal, rows, B) {
+  let y = B.y;
+  for (const [label, value, color] of rows) {
+    if (y + 13 > B.y + B.h + 1) break;
+    if (value == null) { T_(ctx, label, B.x, y + 6, { size: 10, color: color || pal.muted, max: B.w, bold: color === pal.ink }); y += 14; continue; }
+    setFont(ctx, 10.5, true);
+    const vw = Math.min(ctx.measureText(value).width, B.w * 0.66);
+    T_(ctx, label, B.x, y + 6, { size: 10.5, color: pal.muted, max: B.w - vw - 6 });
+    T_(ctx, value, B.x + B.w, y + 6, { size: 10.5, bold: true, color: color || pal.ink, align: "right", max: B.w * 0.66 });
+    y += 14;
+  }
+  return y;
+}
+function drawBars(ctx, pal, B, title, items) {     // one bar per level
+  T_(ctx, title, B.x, B.y + 6, { size: 10, color: pal.ink, bold: true, max: B.w });
+  const rh = Math.min(26, (B.h - 18) / items.length);
+  items.forEach((it, L) => {
+    const y = B.y + 18 + L * rh, bx = B.x + 22, bw = B.w - 22;
+    ctx.globalAlpha = it.dim ? 0.35 : 1;
+    T_(ctx, "L" + L, B.x, y + 6, { size: 10.5, bold: true, color: pal.lvl[L] });
+    ctx.fillStyle = pal.line; ctx.fillRect(bx, y + 1, bw, 9);
+    ctx.fillStyle = pal.lvl[L]; ctx.fillRect(bx, y + 1, Math.max(it.frac > 0 ? 1.5 : 0, bw * clamp(it.frac, 0, 1)), 9);
+    if (rh >= 22) T_(ctx, it.text, bx, y + 17, { size: 9.5, color: pal.muted, max: bw });
+    else T_(ctx, it.text, bx + bw - 3, y + 6, { size: 9, color: pal.ink, align: "right", halo: pal.halo, max: bw - 6 });
+    ctx.globalAlpha = 1;
+  });
+}
+function drawProfile(ctx, pal, B, V) {             // the density along a line from the centre to the right edge
+  const G = V.G, x0 = B.x + 2, y1 = B.y + B.h - 16, w = B.w - 4, h = B.h - 38, N = 90;
+  T_(ctx, "Density, centre to edge", B.x, B.y + 6, { size: 10, color: pal.ink, bold: true, max: B.w });
+  line(ctx, x0, y1, x0 + w, y1, pal.muted, 1); line(ctx, x0, y1, x0, y1 - h, pal.muted, 1);
+  const curve = (f, color, lw, dash) => {
+    ctx.beginPath();
+    for (let k = 0; k <= N; k++) { const p = parts(G.S, 0.5 + 0.5 * k / N, 0.5), v = clamp(f(p) / 2.7, 0, 1), X = x0 + w * k / N, Y = y1 - h * v; if (k) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+  };
+  curve(p => p.bulge, pal.hot, 1.5, [4, 3]); curve(p => p.disc * 2.5, pal.accent, 1.5, [4, 3]); curve(p => p.arm, pal.lvl[3], 1.5, [2, 2]); curve(p => p.disc + p.arm + p.bulge, pal.ink, 2);
+  T_(ctx, "centre", x0, y1 + 9, { size: 9.5, color: pal.muted }); T_(ctx, "edge", x0 + w, y1 + 9, { size: 9.5, color: pal.muted, align: "right" });
+  T_(ctx, "bulge", x0 + 14, y1 - h + 6, { size: 9.5, color: pal.hot, bold: true });
+  T_(ctx, "disc", x0 + w * 0.42, y1 - h + 6, { size: 9.5, color: pal.accent, bold: true });
+  T_(ctx, "arms", x0 + w * 0.66, y1 - h + 6, { size: 9.5, color: pal.lvl[3], bold: true });
+}
+function drawName(ctx, pal, B, V) {                // a star's name, taken apart
+  const G = V.G, st = V.sel, fc = themeName() === "dark" ? FIELD_D : FIELD_C;
+  T_(ctx, "The selected star's name", B.x, B.y + 6, { size: 10, color: pal.ink, bold: true, max: B.w });
+  if (!st) { T_(ctx, "No star at these levels", B.x, B.y + 26, { size: 10.5, color: pal.muted }); return; }
+  const q = nodeXY(st.L, st.node), bits = ["G" + G.tag, "L" + st.L, "N" + st.node, "S" + st.k];
+  let x = B.x;
+  const size = B.w < 200 ? 12.5 : 13.5;
+  bits.forEach((t, k) => {
+    const w = T_(ctx, t, x, B.y + 30, { size, bold: true, mono: true, color: fc[k] });
+    ctx.fillStyle = fc[k]; ctx.fillRect(x, B.y + 40, w, 2);
+    x += w;
+    if (k < 3) x += T_(ctx, ".", x, B.y + 30, { size, mono: true, color: pal.muted });
+  });
+  const rows = [["Galaxy", G.tag + ", from the seed", fc[0]], ["Level", st.L + ": magnitude " + mag(BAND(st.L)[0]) + " to " + mag(BAND(st.L)[1]), fc[1]],
+    ["Node", st.node + ": column " + q.i + ", row " + q.j, fc[2]], ["Star", st.k + ", of " + G.count[st.L][st.node] + " in the node", fc[3]]];
+  drawRows(ctx, pal, rows, { x: B.x, y: B.y + 52, w: B.w, h: B.h - 52 });
+}
+function drawRing(ctx, pal, B, title, sky, o) {    // the sky from one place: direction around the ring, brighter stars nearer the rim
+  T_(ctx, title, B.x, B.y + 6, { size: 10, color: pal.ink, bold: true, max: B.w });
+  const R = Math.min(B.w, B.h - 36) / 2 - 1, cx = B.x + B.w / 2, cy = B.y + 16 + R;
+  disc(ctx, cx, cy, R, pal.ring, pal.line, 1);
+  if (!sky) { T_(ctx, o.none || "", cx, cy, { size: 10.5, color: pal.muted, align: "center", max: R * 1.8 }); return; }
+  const rad = m => (R - 5) * (1 - 0.66 * clamp((m + 1) / (SKY + 1), 0, 1)), at = e => [cx + Math.cos(e.b) * rad(e.m), cy + Math.sin(e.b) * rad(e.m)];
+  if (o.limit != null) disc(ctx, cx, cy, rad(o.limit), null, pal.hot, 1, [3, 3]);
+  if (o.figures) {
+    const by = new Map(); for (const e of sky) if (e.st.known) by.set(e.st.k, at(e));
+    ctx.globalAlpha = 0.7;
+    for (const f of FIGURES) for (let k = 1; k < f.length; k++) { const a = by.get(f[k - 1]), b = by.get(f[k]); if (a && b) line(ctx, a[0], a[1], b[0], b[1], pal.hot, 1); }
+    ctx.globalAlpha = 1;
+  }
+  for (const e of sky) {
+    const [x, y] = at(e), r = 0.8 + 2.3 * (1 - clamp((e.m + 1) / (SKY + 1), 0, 1)), st = e.st;
+    if (st.known) diamond(ctx, x, y, r + 1.6, pal.hot, null);
+    else disc(ctx, x, y, r, o.byLevel ? pal.lvl[st.L] : pal.star[st.col]);
+    if (o.marks && o.marks.has(st.key)) disc(ctx, x, y, r + 3.5, null, pal.accent, 1.6);
+    if (o.intr && !st.known && o.intr.has(st.key)) disc(ctx, x, y, r + 3, null, pal.hot, 1.5);
+  }
+  if (o.centre === "home") { disc(ctx, cx, cy, 4.5, null, pal.hot, 1.5); disc(ctx, cx, cy, 1.6, pal.hot); }
+  else { disc(ctx, cx, cy, 4.5, null, pal.accent, 1.5); T_(ctx, o.centre || "", cx, cy + 0.5, { size: 8.5, bold: true, color: pal.accent, align: "center" }); }
+  T_(ctx, o.cap, cx, B.y + B.h - 7, { size: 10, color: o.capColor || pal.muted, align: "center", max: B.w });
+}
+
+function drawPanel(ctx, V, A, B) {
+  const { G, s, P } = V, pal = palette();
+  if (s === 0) {
+    drawProfile(ctx, pal, A, V);
+    const t = G.sum.disc + G.sum.arm + G.sum.bulge, pc = v => Math.round(100 * v / t) + "%";
+    drawRows(ctx, pal, [["Shares of the whole", null, pal.ink], ["Disc", pc(G.sum.disc)], ["Spiral arms", pc(G.sum.arm)], ["Bulge", pc(G.sum.bulge)], ["", null], ["From the settings", null, pal.ink], ["Arms", String(G.arms)],
+      ["From the seed", null, pal.ink], ["Winding", G.S.wind.toFixed(2)], ["Turn", Math.round(G.S.phase * 360 / TAU) + "°"], ["", null], ["Summed on", GRID + " × " + GRID + " cells"]], B);
+  } else if (s === 1) {
+    const rows = [["Nodes on each level", null, pal.ink]];
+    for (let L = 0; L < LEVELS; L++) rows.push(["L" + L + (L <= P.lv ? "" : " (not shown)"), num(1 << (2 * L)) + " · in 3D " + num(Math.pow(8, L)), L <= P.lv ? pal.lvl[L] : pal.muted]);
+    rows.push(["All levels", num(1365) + " · in 3D " + num(37449)]);
+    drawRows(ctx, pal, rows, A);
+    const chain = [["The marked place is in", null, pal.ink]];
+    V.chain.forEach((node, L) => { const q = nodeXY(L, node); chain.push(["L" + L + " node " + node, L ? "column " + q.i + ", row " + q.j : "the whole box", pal.lvl[L]]); });
+    drawRows(ctx, pal, chain, B);
+  } else if (s === 2) {
+    const max = G.perLevel[DEEP];
+    drawBars(ctx, pal, A, "Stars on each level", G.perLevel.map((n, L) => ({ frac: n / max, text: plural(n, "star") + " in " + plural(1 << (2 * L), "node"), dim: L > P.lv })));
+    const rows = [["Brightness of each level", null, pal.ink]];
+    for (let L = 0; L < LEVELS; L++) rows.push(["L" + L, "magnitude " + mag(BAND(L)[0]) + " to " + mag(BAND(L)[1]), L <= P.lv ? pal.lvl[L] : pal.muted]);
+    rows.push(["", null], ["Shown", num(V.stars.length) + " of " + num(G.total)], ["A lower magnitude is brighter", null]);
+    drawRows(ctx, pal, rows, B);
+  } else if (s === 3) {
+    drawName(ctx, pal, A, V);
+    const st = V.sel, T = V.test, rows = [];
+    if (st) rows.push(["Seed = hash(address)", hex8(st.seed)], ["From the seed", null, pal.ink], ["Place", st.x.toFixed(3) + ", " + st.y.toFixed(3)], ["Magnitude", mag(st.M)], ["Colour", { B: "blue", A: "blue-white", F: "white", G: "yellow", K: "orange", M: "red" }[st.col]], ["", null]);
+    rows.push([P.order ? "Nodes made in shuffled order " + P.order : "Nodes made in the usual order", null, pal.ink], ["By address", num(T.same) + " of " + num(T.total) + " same", T.same === T.total ? pal.lvl[3] : pal.hot],
+      ["Shared stream", num(T.shared) + " of " + num(T.total) + " same", T.shared === T.total ? pal.lvl[3] : pal.hot]);
+    drawRows(ctx, pal, rows, B);
+  } else if (s === 4 || s === 5) {
+    drawBars(ctx, pal, A, "Nodes made on each level", V.levels.map((l, L) => ({ frac: l.nodes / l.total, text: l.nodes ? num(l.nodes) + " of " + num(l.total) + " · " + plural(l.stars, "star") : l.rest ? "skipped: " + plural(l.rest, "node") : "none in reach", dim: !l.nodes })));
+    const stars = V.levels.reduce((a, l) => a + l.stars, 0);
+    const rows = [["Now in memory", null, pal.ink], ["Nodes", num(V.nodes) + " of 1,365"], ["Stars", num(stars) + " of " + num(G.total)], ["", null], ["Since the last place", null, pal.ink], ["Nodes made", "+" + num(V.diff.made)], ["Kept", num(V.diff.kept)], ["Dropped", "−" + num(V.diff.dropped), V.diff.dropped ? pal.hot : null]];
+    if (s === 5) rows.push(["", null], ["Speed", V.speed ? "skips " + plural(V.speed, "level") : "at rest", V.speed ? pal.hot : null], ["Deepest level made", "L" + (DEEP - V.speed)]);
+    drawRows(ctx, pal, rows, B);
+  } else if (s === 6) {
+    const lvl = P.inside;
+    if (!V.pool) {
+      drawRing(ctx, pal, A, "Sky at A, the camera", V.skyA, { centre: "A", byLevel: lvl, cap: plural(V.skyA.length, "star") + " to magnitude " + SKY });
+      drawRing(ctx, pal, B, "No pool: nothing repeats", null, { none: "Every node is unique" });
+    } else {
+      drawRing(ctx, pal, A, "Sky at A, the camera", V.skyA, { centre: "A", byLevel: lvl, marks: V.same, cap: plural(V.skyA.length, "star") + " to magnitude " + SKY });
+      drawRing(ctx, pal, B, "Sky at B, same pattern", V.skyB, { centre: "B", byLevel: lvl, marks: V.same, none: "No other node has this pattern", cap: V.skyB ? plural(V.sameN, "star") + " of " + num(V.skyB.length) + " the same as at A" : "", capColor: pal.accent });
+    }
+  } else {
+    const gen = V.skyH.length - V.skyH.filter(e => e.st.known).length;
+    const cap = s === 8 ? "11 known stars, as in version " + (G.ver === 1 ? 2 : 1) : V.supOn ? "figures kept: " + plural(V.sup.size, "star") + " left out" : plural(V.intruders, "bright star") + " among the figures";
+    drawRing(ctx, pal, A, s === 8 ? "Home sky, version " + G.ver : "Sky from the home star", V.skyH, { centre: "home", figures: true, limit: P.inside || !V.supOn ? P.limit : null, intr: V.supOn ? null : V.sup, cap, capColor: V.supOn || s === 8 ? pal.muted : pal.hot });
+    const capB = s === 8 ? num(V.change.kept) + " of " + num(V.change.total) + " generated stars kept" : "the same stars, other figures";
+    drawRing(ctx, pal, B, s === 8 ? "Camera sky, version " + G.ver : "Sky from the camera", V.skyA, { centre: "", figures: true, intr: V.supOn ? null : V.sup, cap: capB, capColor: s === 8 ? pal.hot : pal.muted });
+    void gen;
+  }
+}
+
+function draw(canvas, V, o) {
+  const t1 = performance.now(), pal = palette(), narrow = o.narrow, s = V.s, MS = 480;
+  const CW = narrow ? MS : 684, CH = narrow ? MS + 196 : MS;
+  if (canvas.width !== CW || canvas.height !== CH) { canvas.width = CW; canvas.height = CH; }
+  const ctx = canvas.getContext("2d");
+  ctx.save();                                 // every draw starts from the same canvas state, so the picture never depends on the one before
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.setLineDash([]);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, CW, CH);
+  drawMap(ctx, V, { x: 0, y: 0, s: MS });
+  const title = "STEP " + (s + 1) + " · " + STEPS[s][0].toUpperCase();
+  if (narrow) drawPanel(ctx, V, { x: 8, y: MS + 10, w: 226, h: 180 }, { x: 246, y: MS + 10, w: 226, h: 180 });
+  else {
+    T_(ctx, title, MS + 12, 12, { size: 9.5, bold: true, color: pal.muted, max: 184 });
+    drawPanel(ctx, V, { x: MS + 12, y: 26, w: 184, h: 218 }, { x: MS + 12, y: 254, w: 184, h: 220 });
+  }
+  ctx.restore();
+  return { ms: performance.now() - t1 };
+}
+
+function stepLabel(V) {
+  const { G, s, P } = V;
+  if (s === 0) return "A density map with a bulge, a disc and " + G.arms + " spiral arms, showing " + (P.layer === "all" ? "all parts" : "the " + P.layer + " only");
+  if (s === 1) return "The box cut into nodes down to level " + P.lv + "; the marked place is in node " + V.chain[V.chain.length - 1] + " of that level";
+  if (s === 2) return plural(V.stars.length, "star") + " of levels 0 to " + P.lv + ", out of " + num(G.total) + "; level 0 holds " + G.perLevel[0] + " and level 5 holds " + num(G.perLevel[5]);
+  if (s === 3) return (V.sel ? "Selected star " + starName(G, V.sel) + ", seed " + hex8(V.sel.seed) : "No star selected") + "; nodes made in " + (P.order ? "shuffled order " + P.order : "the usual order") + ", " + num(V.test.same) + " of " + num(V.test.total) + " stars the same";
+  let t = "The camera at " + V.cam.x.toFixed(2) + ", " + V.cam.y.toFixed(2) + " has made " + plural(V.nodes, "node") + " of 1,365, holding " + plural(V.stars.length, "star") + " of " + num(G.total);
+  if (s === 5) t += V.speed ? "; at speed " + V.speed + " the deepest level made is " + (DEEP - V.speed) : "; at rest, down to level 5";
+  if (s === 6) t += !V.pool ? "; no pool of patterns" : "; a pool of " + V.pool + " patterns; " + (V.skyB ? V.sameN + " of " + V.skyB.length + " stars in the sky at B are the same as at A" : "no other node shares the camera's pattern");
+  if (s >= 7) t += "; twelve known stars; " + (V.supOn ? plural(V.sup.size, "generated star") + " brighter than magnitude " + P.limit + " in the home sky left out" : plural(V.intruders, "generated star") + " brighter than magnitude " + P.limit + " in the home sky");
+  if (s === 8) t += "; generator version " + G.ver + ", " + V.change.kept + " of " + num(V.change.total) + " generated stars as in the other version";
+  return t;
+}
+function legendFor(V) {
+  const pal = palette(), s = V.s, it = [], lv = V.P.inside && s >= 2 && s !== 7 && s !== 8;
+  if (s === 0) return [{ c: css(pal.wash), s: "darker: more stars" }, { c: pal.ink, s: "all parts", kind: "dash" }, { c: pal.hot, s: "bulge", kind: "dash" }, { c: pal.accent, s: "disc", kind: "dash" }, { c: pal.lvl[3], s: "arms", kind: "dash" }];
+  if (s === 1 || lv || s === 4 || s === 5) for (let L = 0; L < LEVELS; L++) it.push({ c: pal.lvl[L], s: "level " + L, kind: s === 1 || !lv ? "box" : "dot" });
+  if (s >= 2 && !lv) for (const [k, n] of [["B", "blue"], ["A", "blue-white"], ["F", "white"], ["G", "yellow"], ["K", "orange"], ["M", "red"]]) it.push({ c: pal.star[k], s: n + " star", kind: "dot" });
+  if (s === 1) it.push({ c: pal.ink, s: "✕ marked place", kind: "none" });
+  if (s === 3) it.push({ c: pal.accent, s: "selected star", kind: "ring" });
+  if (s === 3 && V.P.order) it.push({ c: pal.ink, s: "1 to 6: first nodes made", kind: "box" });
+  if (s >= 4) it.push({ c: pal.accent, s: "camera", kind: "ring" }, { c: pal.tint, s: "node in memory" });
+  if (s === 4 && V.P.inside) it.push({ c: pal.hot, s: "dropped node", kind: "box" });
+  if (s === 5 && V.P.inside) it.push({ c: pal.hot, s: "skipped node", kind: "box" });
+  if (s === 6) it.push({ c: pal.accent, s: "node with A's pattern", kind: "box" }, { c: pal.accent, s: "same star at A and B", kind: "ring" });
+  if (s >= 7) it.push({ c: pal.hot, s: "◆ known star", kind: "none" }, { c: pal.hot, s: "home star", kind: "ring" }, { c: pal.hot, s: V.supOn ? "✕ left out" : "too bright from home", kind: V.supOn ? "none" : "ring" });
+  if (s === 8 && V.P.inside) it.push({ c: pal.ghost, s: "other version", kind: "ring" });
+  return it;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the galaxy in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(it) {
+  const li = el("li"), box_ = el("span", null, "sw" + (it.kind === "ring" || it.kind === "dot" ? " round" : ""));
+  box_.style.background = it.c;
+  if (it.kind === "ring" || it.kind === "box") { box_.style.background = "none"; box_.style.border = "2px solid " + it.c; }
+  if (it.kind === "dot") { box_.style.width = box_.style.height = "12px"; box_.style.margin = "0 3px"; }
+  if (it.kind === "dash") { box_.style.height = "0"; box_.style.border = "0"; box_.style.borderTop = "2px dashed " + it.c; box_.style.background = "none"; box_.style.borderRadius = "0"; }
+  if (it.kind === "none") { box_.style.display = "none"; li.style.color = it.c; li.style.fontWeight = "600"; }
+  li.append(box_, el("span", it.kind === "none" ? it.s : it.s[0].toUpperCase() + it.s.slice(1)));
+  return li;
+}
+function renderSide(V) {
+  const box_ = $("side"), { G, s, P } = V;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  for (const it of legendFor(V)) lg.append(chip(it));
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  const code = text => { const q = el("p"); q.append(el("code", text)); box_.append(q); };
+  box_.append(el("h3", "This galaxy"));
+  p("Seed “" + state.seed + "”, galaxy " + G.tag + ", " + G.arms + " arms" + (s >= 2 ? ": " + num(G.total) + " stars in 6 levels, " + G.perLevel.join(", ") + "." : "."));
+  if (s === 3 && V.sel) {
+    box_.append(el("h3", "Selected star"));
+    code(starName(G, V.sel));
+    p("Level " + V.sel.L + ", node " + V.sel.node + ", star " + V.sel.k + ". Seed " + hex8(V.sel.seed) + ", absolute magnitude " + mag(V.sel.M) + ".");
+    p("Made again in " + (P.order ? "shuffled order " + P.order : "the usual order") + ": " + num(V.test.same) + " of " + num(V.test.total) + " stars are the same. With one shared stream of random numbers handing out the seeds, " + num(V.test.shared) + " would be.");
+  }
+  if (s >= 4) {
+    box_.append(el("h3", "The camera"));
+    p(plural(V.nodes, "node") + " of 1,365 and " + plural(V.stars.length, "star") + " of " + num(G.total) + " are in memory. Since its last place the camera made " + V.diff.made + ", kept " + V.diff.kept + " and dropped " + V.diff.dropped + ".");
+    if (s === 5) p(V.speed ? "At speed " + V.speed + ", levels " + (DEEP - V.speed + 1) + " to 5 are skipped." : "At rest: all six levels.");
+  }
+  if (s === 6) p(!V.pool ? "No pool: every node of every level is unique." : "Levels 4 and 5 use a pool of " + V.pool + " patterns. " + plural(V.twin.twins.length, "other level-4 node") + " share" + (V.twin.twins.length === 1 ? "s" : "") + " pattern " + V.twin.pat + " with the camera's node." + (V.skyB ? " In the sky at B, " + V.sameN + " of " + V.skyB.length + " stars are the same as at A." : ""));
+  if (s >= 7) {
+    box_.append(el("h3", "Known stars"));
+    p(KNOWN.map(k => k.name).join(", ") + ". Hearth is the home star.");
+    p(V.supOn ? plural(V.sup.size, "generated star") + " would be brighter than magnitude " + P.limit + " in the home sky and " + (V.sup.size === 1 ? "is" : "are") + " left out." : "The rule is off: " + plural(V.intruders, "generated star") + " brighter than magnitude " + P.limit + " shine" + (V.intruders === 1 ? "s" : "") + " among the figures.");
+  }
+  if (s === 8) p("Version " + G.ver + ": " + V.change.kept + " of " + num(V.change.total) + " generated stars are the same as in version " + V.change.other.ver + ". All 12 known stars are.");
+  p("A toy model: the galaxy, the names, the rules and the numbers are this page's own. The footer of the full demo lists what is simplified.");
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  p(INSIDE_NOTES[s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce galaxies)
+// ---------------------------------------------------------------------------
+const RANGES = { arms: [2, 6, 1], lv: [0, 5, 1], order: [0, 12, 1], reach: [50, 200, 10], speed: [0, 4, 1], limit: [2, 9, 0.5] };
+const FLAGS = ["sup", "inside"], LAYERS = ["all", "disc", "arms", "bulge"], POOLS = [0, 4, 8, 16];
+const readPoint = (text, fallback) => { const m = /^(\d{1,4}),(\d{1,4})$/.exec(text || ""); return m ? [clamp(+m[1], 0, 1000) / 1000, clamp(+m[2], 0, 1000) / 1000] : fallback.slice(); };
+const writePoint = p => Math.round(p[0] * 1000) + "," + Math.round(p[1] * 1000);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const mm = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (mm) {
+    const a = clamp(parseInt(mm[1], 10), 1, STEPS.length), b = clamp(parseInt(mm[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) { const [lo, hi, st] = RANGES[k]; state[k] = Math.round(numq(k, lo, hi) / st) * st; }
+  for (const k of FLAGS) state[k] = q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.layer = LAYERS.includes(q.get("layer")) ? q.get("layer") : DEFAULTS.layer;
+  state.pool = POOLS.includes(+q.get("pool")) && q.has("pool") ? +q.get("pool") : DEFAULTS.pool;
+  state.ver = q.get("ver") === "1" ? 1 : q.get("ver") === "2" ? 2 : DEFAULTS.ver;
+  state.cam = readPoint(q.get("cam"), DEFAULTS.cam);
+  state.was = readPoint(q.get("was"), state.cam);
+  state.star = /^\d\.\d{1,4}\.\d{1,3}$/.test(q.get("star") || "") ? q.get("star") : "";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  q.set("arms", state.arms); q.set("layer", state.layer); q.set("lv", state.lv); q.set("star", state.star); q.set("order", state.order);
+  q.set("cam", writePoint(state.cam)); q.set("was", writePoint(state.was)); q.set("reach", state.reach); q.set("speed", state.speed);
+  q.set("pool", state.pool); q.set("sup", state.sup ? 1 : 0); q.set("limit", state.limit); q.set("ver", state.ver); q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage_ = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text and the numbers under the picture on the left, the legend and the inside on the right, the settings below
+  const left = mk_("div"), right = mk_("div"), wide = mk_("div", "cwide");
+  left.append(explain, document.querySelector(".meta"));
+  right.append($("side"));
+  wide.append(mk_("h4", "", "Settings"), controls);
+  more.append(left, right, wide);
+  stage_.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// On a narrow page the picture is drawn narrow, with the panel under the map, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 560;
+let renderCount = 0, lastV = null;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const V = compute(state), G = V.G;
+  if (V.sel) state.star = V.sel.key;         // the selection, as the address it resolved to
+  const R_ = draw(view, V, { narrow: state.narrow });
+  lastV = V;
+  renderSide(V);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", "A toy galaxy whose stars sit in a tree of nodes. Step " + (s + 1) + ": " + title + ". " + stepLabel(V) + ". Seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  view.style.cursor = s === 1 || s === 3 ? "pointer" : s >= 4 ? "move" : "default";
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  for (const k in RANGES) $(k).value = state[k];
+  $("armsOut").textContent = state.arms; $("lvOut").textContent = "level " + state.lv;
+  $("orderOut").textContent = state.order === 0 ? "usual" : "shuffle " + state.order;
+  $("reachOut").textContent = state.reach + "%";
+  $("speedOut").textContent = state.speed === 0 ? "at rest" : "skips " + state.speed;
+  $("limitOut").textContent = "mag " + state.limit.toFixed(1);
+  $("layer").value = state.layer; $("pool").value = state.pool; $("ver").value = state.ver;
+  for (const k of FLAGS) $(k).checked = state[k];
+  $("budget").textContent = s <= 1 ? GRID + " × " + GRID + " cells · " + state.arms + " arms · 1,365 nodes in 6 levels" : s <= 3 ? num(V.stars.length) + " of " + num(G.total) + " stars shown" : plural(V.nodes, "node") + " and " + plural(V.stars.length, "star") + " in memory, of 1,365 and " + num(G.total);
+  $("summary").textContent = "worked out in " + (V.ms < 10 ? V.ms.toFixed(1) : Math.round(V.ms)) + " ms · drawn in " + (R_.ms < 10 ? R_.ms.toFixed(1) : Math.round(R_.ms)) + " ms";
+  syncLayout();
+  writeHash();
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+// The pointer: a click marks a place (step 2) or picks a star (step 4); from step 5 it moves the camera, and a drag carries it along.
+const DRAG = { on: false, t: 0, timer: 0 };
+function mapPoint(e) {
+  const m = HIT.map;
+  if (!m) return null;
+  const box_ = view.getBoundingClientRect(), cx = (e.clientX - box_.left) * view.width / box_.width, cy = (e.clientY - box_.top) * view.height / box_.height;
+  const gx = (cx - m.x) / m.s, gy = (cy - m.y) / m.s;
+  return gx < 0 || gy < 0 || gx > 1 || gy > 1 ? null : [Math.round(gx * 1000) / 1000, Math.round(gy * 1000) / 1000];
+}
+function pointerDown(e) {
+  const p = mapPoint(e), s = state.step;
+  if (!p || !lastV || e.button > 0) return;
+  if (s === 1) { state.cam = p; state.was = p.slice(); update(); return; }
+  if (s === 3) {
+    let best = null, bd = 0.05;
+    for (const st of lastV.stars) { const d = Math.hypot(st.x - p[0], st.y - p[1]) - starRadius(st.M) / 480 * 0.5; if (d < bd) { bd = d; best = st; } }
+    if (best) { state.star = best.key; update(); }
+    return;
+  }
+  if (s < 4) return;
+  state.was = state.cam.slice(); state.cam = p;
+  DRAG.on = true; DRAG.t = performance.now();
+  try { view.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
+  update();
+}
+function pointerMove(e) {
+  if (!DRAG.on) return;
+  const p = mapPoint(e);
+  if (!p) return;
+  const now = performance.now(), dt = Math.max(8, now - DRAG.t), d = Math.hypot(p[0] - state.cam[0], p[1] - state.cam[1]);
+  if (d === 0) return;
+  DRAG.t = now;
+  if (state.step === 5) {                       // the faster the drag, the more levels are skipped; a pause brings them back
+    state.speed = clamp(Math.floor(d / dt * 1000 / 0.3), 0, 4);
+    clearTimeout(DRAG.timer);
+    DRAG.timer = setTimeout(() => { if (DRAG.on && state.speed) { state.speed = 0; update(); } }, 220);
+  }
+  state.cam = p;
+  update();
+}
+function pointerUp() {
+  if (!DRAG.on) return;
+  DRAG.on = false; clearTimeout(DRAG.timer);
+  if (state.step === 5 && state.speed) { state.speed = 0; update(); }
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "brine", "cinder", "drift", "ember", "fathom", "gale", "harbour", "ivory", "juniper", "kestrel", "loam", "marrow", "nettle", "orchard", "pewter"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  for (const id of FLAGS) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  $("layer").addEventListener("change", e => { state.layer = e.target.value; update(); });
+  $("pool").addEventListener("change", e => { state.pool = +e.target.value; update(); });
+  $("ver").addEventListener("change", e => { state.ver = +e.target.value; update(); });
+  $("shuffle").addEventListener("click", e => { e.preventDefault(); state.order = state.order >= 12 ? 1 : state.order + 1; update(); });
+  view.style.touchAction = "pan-y";
+  view.addEventListener("pointerdown", pointerDown);
+  view.addEventListener("pointermove", pointerMove);
+  view.addEventListener("pointerup", pointerUp);
+  view.addEventListener("pointercancel", pointerUp);
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this galaxy"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
