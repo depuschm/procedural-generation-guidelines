@@ -55,6 +55,14 @@ Swinging is a ballistic problem as much as a pose problem. Gibbon: Beyond the Tr
 
 </div>
 
+**A few poses, many layers.** Overgrowth starts from poses that an animator keys in Blender; the exporter records only the frames that have keys ([export_anm.py](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Data/BlenderScript/addons/io_anm/export_anm.py)). The code blends the four key frames around the current time with cubic spline weights, each bone by its angle relative to its parent ([animation.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Asset/Asset/animation.cpp)), and plays a cycle faster or slower by the ratio of the character's real speed to the speed the animation was made for ([syncedanimation.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Asset/Asset/syncedanimation.cpp)). Then the script tilts the body from its acceleration and puts each foot on the ground ([aschar.as](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Data/Scripts/aschar.as)), ears and tails follow as damped chains ([movementobject.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Objects/movementobject.cpp)), and when the character becomes a ragdoll, each joint is pulled towards its angle in the animated pose with a strength that the script sets, and goes limp at 0 ([riggedobject.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Objects/riggedobject.cpp), [aschar.as](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Data/Scripts/aschar.as)). The demo below adds these layers one at a time to a run made of four key poses, with a creature of its own.
+
+<div class="demo" data-demo="few-keys-runner" data-step="2" data-steps="1-8" markdown>
+
+[Interactive demo: a run from four key poses, with blending, speed, tilt, feet, ears and an active ragdoll, steps 1 to 8](../../demos/few-keys-runner.html#step=2&steps=1-8)
+
+</div>
+
 Motion matching sits at the other end. It doesn't make poses: it keeps searching a database of motion capture for the frame that best matches both the current pose and the path the game plans for the character, and blends to it ([Clavet, GDC 2016](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road)). Its memory grows with the amount of data ([Holden, Learned Motion Matching](https://theorangeduck.com/page/learned-motion-matching)), and it needs recordings of the body it animates, which a generated creature doesn't have ([IK survey, section 9.3](https://www.andreasaristidou.com/publications/papers/IK_survey.pdf)).
 
 ## Techniques

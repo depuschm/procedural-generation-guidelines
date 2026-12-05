@@ -55,6 +55,14 @@ The steps follow the layers of one animation update, from the key poses to the p
 | 13 | Ragdoll behaviours. The script gives a ragdoll one of four types: falling, limp, injured and "animation". A falling character flails, with a strength of 0.1 times its speed, at most 0.8, which fades out within a second of being knocked out. A sphere around the body finds nearby surfaces: the closer they are, the more one layer curls the body into a ball, and another puts the arms out in front when the danger is ahead. An injured character writhes with a strength that falls over 12 seconds, and then goes limp. A limp ragdoll has strength 0. A body that has been still for a while freezes, since it "no longer needs to be simulated". A character that is still conscious counts down a recovery time and then gets up, standing or falling, or rolls or flips out | [Active ragdoll](../../specific/animation/README.md#techniques) | Developer | [aschar.as](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Data/Scripts/aschar.as), [a114](https://www.wolfire.com/blog/2011/01/Overgrowth-a114-video-changelog/) |
 | 14 | Attacks. The player holds the attack button, and the attack starts once the target is in range. The script picks the attack from the character's state and the distance: "stationary", "moving" or "low", with a "close" version within the close-attack range, 1.0 times the character's scale. The character's file names the attack file for each, and the attack file names its animation. Computer-controlled characters attack from a random side; the player's side follows the direction they steer. The script sets "attack_height_coord" from the target's height. In the middle of an attack, if the target is more than three times the size of the leg sphere (0.45) away, the script pulls the attacker towards it; since version 1.2 this "magnet" is weaker and works only in casual mode | [Physics](../../specific/animation/README.md#physics) | Developer | [aschar.as](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Data/Scripts/aschar.as), [Rosen, 2010](https://www.wolfire.com/blog/2010/10/First-fighting-test/), [Wolfire, Overgrowth 1.2](https://www.wolfire.com/blog/2018/03/Overgrowth-1-2---Combat-improvements/) |
 
+The demo below builds steps 1, 2, 3, 4, 7, 9, 11, 12 and 13 one layer at a time, in two dimensions, with a creature, poses and numbers of its own; its footer lists what it simplifies.
+
+<div class="demo" data-demo="few-keys-runner" data-step="2" data-steps="1-8" markdown>
+
+[Interactive demo: a run from four key poses, with blending, speed, tilt, feet, ears and an active ragdoll, steps 1 to 8](../../demos/few-keys-runner.html#step=2&steps=1-8)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |
