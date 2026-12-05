@@ -46,6 +46,14 @@ The run that produced Yavalath, in the order Ludi makes and judges a child game,
 | 13 | People and the program disagreed a little. Ludi ranked Yavalath fourth of the evolved games and people second; both put Ndengrod first. Ludi's own player had trouble with Yavalath, because its linear evaluation can't model that three in a row is "infinitely bad" while four is "infinitely good", yet it played competently. The computer player on Browne's page for the game uses UCT, and finds good openings knowing only the legal moves and the winning conditions | [Game rules: judging by play](../../specific/game-design/README.md) | Developer | [Browne, 2012](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf), [Browne, thesis](https://eprints.qut.edu.au/17025/1/Cameron_Browne_Thesis.pdf), [Browne, Yavalath](https://www.cambolbro.com/games/yavalath/) |
 | 14 | People finished the games. The three-player version, in which a player must block the next player's win and is out on making three without four, wasn't suggested by Ludi but extrapolated from the two-player rules. For publication Ndengrod was renamed Pentalath and moved from Ludi's trapezoidal board of 70 cells to Yavalath's hexagonal board of 61, so that the two could be sold as a set; years of play showed that Ludi's board was better, and Ndengrod was released again on it | [Game rules and whole games](../../specific/game-design/README.md) | Developer | [Browne, Yavalath](https://www.cambolbro.com/games/yavalath/), [Browne, 2012](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) |
 
+The demo below runs the same loop at toy scale: rule sets written as trees, a search player that plays each game against itself, a few measures of those games, crossover of whole branches, mutation, and checks before a child is named and joins the population. Its rule language, measures and numbers are its own and far smaller than Ludi's, whose language described 79 known games and whose fitness came from 16 of 57 criteria. As in Ludi, a child that fails a check is thrown away, but weak games are ranked low and kept ([Browne, thesis](https://eprints.qut.edu.au/17025/1/Cameron_Browne_Thesis.pdf), [Browne, 2012](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf)).
+
+<div class="demo" data-demo="board-games" data-step="9" data-steps="1-12" markdown>
+
+[Interactive demo: new board games, judged by playing themselves, steps 1 to 12](../../demos/board-games.html#step=9&steps=1-12)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

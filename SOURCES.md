@@ -41,7 +41,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1413 sources.
+1417 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -212,6 +212,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Boris the Brave, Dungeon Generation in Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/) | [examples/unexplored](examples/unexplored/README.md), [general/cellular-automata](general/cellular-automata.md), [general/grammars](general/grammars.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Editable WFC](https://www.boristhebrave.com/2022/04/25/editable-wfc/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Model Synthesis and Modifying in Blocks](https://www.boristhebrave.com/2021/10/26/model-synthesis-and-modifying-in-blocks/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 7 | [Boris the Brave, Procedural Puzzle Generation in The Witness (2026)](https://www.boristhebrave.com/2026/11/13/procedural-puzzle-generation-in-the-witness/) | [examples/the-witness](examples/the-witness/README.md), [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-05 |
 | 7 | [Boris the Brave, Wave Function Collapse Explained](https://www.boristhebrave.com/2020/04/13/wave-function-collapse-explained/) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Wave Function Collapse tips and tricks](https://www.boristhebrave.com/2020/02/08/wave-function-collapse-tips-and-tricks/) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 7 | [Bostock, Visualizing Algorithms: Sampling (2014)](https://bost.ocks.org/mike/algorithms/#sampling) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -249,6 +250,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [cppreference, Pseudo-random number generation](https://en.cppreference.com/cpp/numeric/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Craddock, Procedural Dungeons of Doom: The Making of Rogue, chapter 2 (Episodic Content, 2016)](https://episodiccontentmag.com/2016/06/10/rogue_chapter2/) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Cubiomes (C library mimicking Minecraft biome and structure generation)](https://github.com/Cubitect/cubiomes) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
+| 7 | [Dahlskog, Togelius and Nelson, Linear levels through n-grams (MindTrek 2014)](https://www.kmjn.org/publications/NgramLevels_MT14.pdf) | [general/machine-learning](general/machine-learning.md) | 2026-12-05 |
 | 7 | [Daniel Holden, Learned Motion Matching (2020)](https://theorangeduck.com/page/learned-motion-matching) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [Daniel Holden, Spring-It-On: The Game Developer's Spring-Roll-Call (2021)](https://theorangeduck.com/page/spring-roll-call) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Darius Kazemi, Spelunky Generator Lessons, part 1](https://tinysubversions.com/spelunkyGen/) | [examples/delver](examples/delver/README.md), [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
@@ -567,6 +569,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Werkkzeug3 kkrieger branch (original tag), player_kkrieger/kkrieger_main.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/player_kkrieger/kkrieger_main.cpp) | [examples/kkrieger](examples/kkrieger/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-02 |
 | 7 | [Werkkzeug3 kkrieger branch (original tag), player_kkrieger/kkrieger_oplist.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/player_kkrieger/kkrieger_oplist.cpp) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 7 | [Werkkzeug3 kkrieger branch (original tag), werkkzeug.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/werkkzeug.cpp) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
+| 7 | [Will Betts, Algorithms, apes and improv: the new world of reactive game music (MusicTech, 2019)](https://musictech.com/features/interviews/ape-out-matt-boch-game-soundtrack/) | [examples/ape-out](examples/ape-out/README.md), [general/machine-learning](general/machine-learning.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-05 |
 | 7 | [Willmott, Fast Object Distribution (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0312-ObjectDistribution.pdf) | [examples/spore](examples/spore/README.md), [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Willmott, Maxis Sketches (SIGGRAPH 2007)](https://www.andrewwillmott.com/maxis-sketches) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 7 | [Wilson, Harvest Crafting manifesto](https://www.pathofexile.com/forum/view-thread/3069670) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-12-01 |
@@ -800,6 +803,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Earendel, Friday Facts #386 – Vulcanus](https://factorio.com/blog/post/fff-386) | [examples/factorio](examples/factorio/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 6 | [Earendel, Friday Facts #429 – Vulcanus Demolisher Enemies](https://factorio.com/blog/post/fff-429) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Ebert et al., Texturing and Modeling: A Procedural Approach, 3rd edition (Elsevier)](https://shop.elsevier.com/books/texturing-and-modeling/ebert/978-1-55860-848-1) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 6 | [Ed Key, Proteus coming to PS3 and Vita in October with geographically-generated islands (PlayStation Blog, 2013)](https://blog.playstation.com/archive/2013/10/08/proteus-coming-to-ps3-and-vita-in-october-with-geographically-generated-islands/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-05 |
 | 6 | [Edmund McMillen, Postmortem: McMillen and Himsl's The Binding of Isaac](https://www.gamedeveloper.com/business/postmortem-mcmillen-and-himsl-s-i-the-binding-of-isaac-i-) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [specific/items](specific/items/README.md) | 2026-11-28 |
 | 6 | [Embark Studios, texture-synthesis (GitHub)](https://github.com/EmbarkStudios/texture-synthesis) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Emily Short, Bowls of Oatmeal and Text Generation](https://emshort.blog/2016/09/21/bowls-of-oatmeal-and-text-generation/) | [examples/voyageur](examples/voyageur/README.md), [general/showcase](general/showcase.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
@@ -1461,7 +1465,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1957 sources.
+1960 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1649,6 +1653,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Chad Cuddigan, Level Editor (Steam discussion, September 2013)](https://steamcommunity.com/app/249630/discussions/1/135514402721397662/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Changelogs (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Changelogs) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [ChipTone (SFB Games, itch.io)](https://sfbgames.itch.io/chiptone) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [Chris Baker, Road to the Student IGF: Gabe Cuzzillo's Ape Out (Game Developer, 2016)](https://www.gamedeveloper.com/design/road-to-the-student-igf-gabe-cuzzillo-s-i-ape-out-i-) | [examples/ape-out](examples/ape-out/README.md) | 2026-12-05 |
 | 5 | [Chris Burke, Does Borderlands 3 have too many guns? (GamesRadar+, Official Xbox Magazine interview, 2019)](https://www.gamesradar.com/does-borderlands-3-have-too-many-guns-we-definitely-reached-a-threshold-where-it-doesnt-matter-how-big-the-number-is/) | [examples/borderlands](examples/borderlands/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
 | 5 | [ChrisMiuchiz, CWSDK, modding SDK for the Cube World release (GitHub)](https://github.com/coremaze/CWSDK) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [Christof and others, Five years of Veloren (2023)](https://veloren.net/blog/birthday-5y/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
@@ -2620,6 +2625,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Age of Empires](https://en.wikipedia.org/wiki/Age_of_Empires) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Age of Empires IV](https://en.wikipedia.org/wiki/Age_of_Empires_IV) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Ape Out](https://en.wikipedia.org/wiki/Ape_Out) | [examples/ape-out](examples/ape-out/README.md) | 2026-12-05 |
 | 5 | [Wikipedia, Balatro](https://en.wikipedia.org/wiki/Balatro) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Borderlands (video game)](https://en.wikipedia.org/wiki/Borderlands_%28video_game%29) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Wikipedia, Brotato](https://en.wikipedia.org/wiki/Brotato) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
@@ -2684,6 +2690,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Tales of Maj'Eyal](https://en.wikipedia.org/wiki/Tales_of_Maj%27Eyal) | [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, The Binding of Isaac (video game)](https://en.wikipedia.org/wiki/The_Binding_of_Isaac_%28video_game%29) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, The Binding of Isaac: Rebirth](https://en.wikipedia.org/wiki/The_Binding_of_Isaac:_Rebirth) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
+| 5 | [Wikipedia, The Witness (2016 video game)](https://en.wikipedia.org/wiki/The_Witness_%282016_video_game%29) | [examples/the-witness](examples/the-witness/README.md) | 2026-12-05 |
 | 5 | [Wikipedia, Transport Tycoon](https://en.wikipedia.org/wiki/Transport_Tycoon) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, UFO: Enemy Unknown](https://en.wikipedia.org/wiki/UFO:_Enemy_Unknown) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Ultima Online](https://en.wikipedia.org/wiki/Ultima_Online) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |

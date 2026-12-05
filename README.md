@@ -171,8 +171,10 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | Board games | [Yavalath](examples/yavalath/README.md) | Rules evolved by Ludi from 79 known games and judged by self-play; published in 2009 |
 | Puzzle games | [Simon Tatham's Portable Puzzle Collection](examples/simon-tathams-puzzles/README.md) | 40 puzzles generated when a game starts, by reverse play or with a solver of human deductions, under a written policy of fairness |
 |  | [Mini Metro](examples/mini-metro/README.md) | Music without loops: each subway line plays a note and a rhythm from the city's series, on one clock with the game |
+|  | [The Witness](examples/the-witness/README.md) | Hand-made puzzles, except for a timed section whose puzzles are random recipes kept only if a solver finds a solution |
 | Action-adventure | [Middle-earth: Shadow of Mordor](examples/shadow-of-mordor/README.md) | The Nemesis system: generated orc captains that are promoted when they kill the player, come back with scars and remember the last meeting |
 |  | [Watch Dogs: Legion](examples/watch-dogs-legion/README.md) | A city of generated people, each a possible recruit, with profiles, schedules, relations and memories made on demand |
+| Action games | [Ape Out](examples/ape-out/README.md) | A simulated jazz drummer that picks patterns by intensity and similarity from a pool a neural network generated |
 | Platform and adventure games | [Gibbon: Beyond the Trees](examples/gibbon-beyond-the-trees/README.md) | Procedural animation of a swinging gibbon in levels of detail, with each flight between handholds chosen by scoring random arcs |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |
 | Interactive fiction | [Voyageur](examples/voyageur/README.md) | Planet descriptions from a grammar that keeps the text consistent with a model of the planet |

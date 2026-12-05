@@ -106,11 +106,16 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 
 - [Simon Tatham's Portable Puzzle Collection](simon-tathams-puzzles/README.md) (puzzle, on its home page): 40 small puzzles, each generated when a game starts from a seed that players can share, by methods its author lists for developers: reverse play, a solver that tweaks a grid until it can finish, or clues removed while the solver still succeeds, under a written policy of fairness.
 - [Mini Metro](mini-metro/README.md) (puzzle, strategy): a subway game whose cities grow at random and whose music has no loops: each line plays a note and a rhythm from the city's own series, timed to one clock that also sets when passengers appear and board.
+- [The Witness](the-witness/README.md) (puzzle, exploration): an island of more than 650 hand-made puzzles, and one timed section, the Challenge, whose puzzles are generated each time from short random recipes and kept only if a solver finds a solution; two decoy panels in a set are kept only if it finds none.
 
 ### Action-adventure
 
 - [Middle-earth: Shadow of Mordor](shadow-of-mordor/README.md) (action-adventure): the Nemesis system, an army of generated orc captains with names, traits, strengths and weaknesses, which promotes the orc who kills the player, brings captains back with scars, and lets each one remember the last meeting; and what Shadow of War added.
 - [Watch Dogs: Legion](watch-dogs-legion/README.md) (action-adventure): a London of generated people, each a possible recruit, with a profile filled in on demand, a job, a schedule, relations and memories that the game keeps consistent as the player meets, recruits or harms them.
+
+### Action games
+
+- [Ape Out](ape-out/README.md) (top-down action): a gorilla escapes through generated levels while a simulated jazz drummer improvises: rules pick the next pattern by intensity, density and similarity from a pool that a neural network generated before release, and every kill crashes a cymbal chosen by where it happened on screen.
 
 ### Platform and adventure games
 
