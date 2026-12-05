@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music from a tram map: one clock, a loop for each line</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 666px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .board { position: relative; }
+  #playhead { position: absolute; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; border-radius: 1px; }
+  .btn.play { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; min-width: 5.6em; }
+  .ckey .btn.play { min-height: 32px; padding: 3px 14px; font-size: .86rem; flex: none; }
+  canvas#view { cursor: pointer; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .row { gap: 5px; }
+  .ctl .btn { padding: 4px 11px; min-height: 32px; font-weight: 600; }
+  .ctl output { color: var(--fg); font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .ckey .ctl { flex-direction: row; align-items: center; gap: 8px; font-size: .84rem; flex: 1 1 auto; flex-wrap: wrap; }
+  .ckey .ctl .row { flex: 0 1 auto; }
+  .btn.play[aria-pressed="true"] { background: var(--chip); color: var(--fg); }
+  select:disabled, input:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Music from a tram map: one clock, a loop for each line</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Mini Metro (Dinosaur Polo Club, 2015) has no recorded music. Its composer, Rich Vreeland (Disasterpeace), describes a system in which the player's network is the score:
+    one clock, a loop of pulses for every line, harmony and rhythm that move on when a line is redrawn, and a set of musical choices for each city.
+    This page rebuilds that idea, a step at a time, for the tramways of an invented town, Brindle Quay. The picture is the score, and it can be read without sound. Nothing plays until you press Play.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="666" height="450" role="img" aria-label="A tram network and the music it plays"></canvas>
+      <div id="playhead" hidden aria-hidden="true"></div>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn play" id="play" type="button">▶ Play</button>
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this network</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="weekLabel"><span class="lx">Week: the town grows, two stations a week</span><span class="ls">Week</span> <output id="weekOut"></output>
+      <input type="range" id="week" min="1" max="6" step="1">
+    </label>
+    <label id="lineLabel"><span class="lx">Line to look at (steps 3, 7 and 8)</span><span class="ls">Line</span>
+      <select id="line"></select>
+    </label>
+    <div class="ctl" id="alterBox" role="group" aria-label="Alter a line">
+      <span class="lx">Alter a line: redraw its route (step 4 shows what the music does)</span><span class="ls">Alter line</span>
+      <span class="row" id="alterBtns"></span>
+      <output id="alterOut"></output>
+    </div>
+    <label id="loadoutLabel"><span class="lx">Loadout: the town's musical choices (step 5)</span><span class="ls">Loadout</span>
+      <select id="loadout"></select>
+    </label>
+    <label id="grooveLabel"><span class="lx">Groove of the line loops</span><span class="ls">Groove</span>
+      <select id="groove">
+        <option value="auto">As the loadout says</option>
+        <option value="straight">Straight</option>
+        <option value="swing">Swing</option>
+        <option value="limp">Inverted swing</option>
+      </select>
+    </label>
+    <label id="rushLabel"><span class="lx">Passengers: how busy the hour is (step 6)</span><span class="ls">Passengers</span> <output id="rushOut"></output>
+      <input type="range" id="rush" min="1" max="4" step="1">
+    </label>
+    <label id="pickLabel"><span class="lx">Boarding rhythm: one passenger every… (step 7)</span><span class="ls">Boarding</span>
+      <select id="pick">
+        <option value="auto">As the loadout says</option>
+        <option value="quarter">Quarter note (one hour)</option>
+        <option value="triplet">Quarter-note triplet (⅔ hour)</option>
+      </select>
+    </label>
+    <label id="speedLabel"><span class="lx">Game speed (step 8)</span><span class="ls">Speed</span>
+      <select id="speed">
+        <option value="ff">Fast forward</option>
+        <option value="pff">Paused from fast forward</option>
+        <option value="normal">Normal</option>
+        <option value="pn">Paused from normal</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (station numbers, the sixteenth-note grid, and the list of events in the side panel)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why build music this way?</strong> Because the network is already a score. A line has an order, a length and a place on the screen, and the game knows how full every station is.
+    Mapping each of those to one property of a sound means the music grows with the network and answers every change at once, and no two games sound the same.
+    The authored parts, the notes and the rhythms, keep it musical; the game's data keeps it tied to play.
+  </div>
+
+  <h2 data-full-only>Same rules, eight seeds</h2>
+  <p class="lede" data-full-only>Each map is Brindle Quay from another seed, in the week chosen above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://disasterpeace.com/blog/mini-metro.postmortem" target="_blank" rel="noopener">Vreeland, Mini Metro postmortem</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="transit-music.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. It follows what Rich Vreeland (Disasterpeace) has written and said about the music system of Mini Metro, not the game's code:
+      his talk notes <a href="https://disasterpeace.com/blog/mini-metro.serialism-talk.html">Mini Metro: Serialism and Sonification</a>,
+      his <a href="https://disasterpeace.com/blog/mini-metro.postmortem">Mini Metro postmortem</a>,
+      and the interview <a href="https://designingsound.org/2016/02/18/the-programmed-music-of-mini-metro-interview-with-rich-vreeland-disasterpeace/">The Programmed Music of Mini Metro</a> (Designing Sound, 2016).
+      Step 1 follows the game's <a href="https://store.steampowered.com/app/287980/">Steam page</a>: a city that starts with three stations and grows as new ones open.
+      Step 2 follows the talk notes and the postmortem: one in-game hour lasts 0.8 seconds, which is one beat at 72 beats a minute, and most sounds start on that pulse or on an even division of it; the interview adds that the audio plugin let the team run an update loop 5 or 16 times a bar.
+      Step 3 follows the talk notes and the postmortem: each line is a sequence of pulses at one pitch, one pulse for each station, with the number of stations as the length, their order as the order, their type as the timbre, how full they are as the loudness and their place on the screen as the panning.
+      Step 4 follows the interview: each level has strings of notes, each line holds a note and a rhythm, altering the line that was altered least recently replaces the oldest note of the harmony with the next one, altering a line moves it to the next rhythm in a list, and the harmony sometimes changes with the week.
+      Step 5 follows the postmortem and the interview: harmony written as lists of note names such as C3, E3, G3, B3, a chance of moving a line's pitch up or down an octave, an optional kick drum that builds from week to week, straight, swing and custom grooves, and seven sets of train engine sounds, with mostly the same sound sources in every city.
+      Step 6 follows the postmortem and the interview: an engine sound in rhythm at the pitch of its line, tonal when the train carries passengers and noise when it is empty; a percussive sound shared by stations and passengers of one shape; passengers of different shapes acting at different times of the hour; and a module, called Arpeggio, that fans events out in sixteenth notes and lets only so many be heard, seven in the interview's example.
+      Step 7 follows the interview: the game listens to the music system, each loadout sets the timing of spawns, pick-ups and drop-offs, and picking up in quarter notes or in quarter-note triplets changes how fast trains move passengers.
+      Step 8 follows the postmortem and the interview: four speeds (fast forward, paused from fast forward, normal, paused from normal), longer attacks the slower the clock, and the most ambient music when paused.
+      The limits named in the text (at most 7 lines, and 4 locomotives on each) are from the interview.
+    </p>
+    <p>
+      What is this page's own, and what is simplified:
+      The town, its river, the tram network and the way it grows are invented; nothing here copies the game's maps, cities, look, sounds or music. The station shapes (ring, diamond, bar, cross) and the colours are this page's own.
+      The sounds are made in the page from sine waves and noise; the game plays samples, which are not used or imitated here. Which shape gets which timbre is this page's choice.
+      The three loadouts (Harbour, Foundry, Lantern), their strings of notes, their lists of rhythms, their grooves, octave chances, kick patterns, attack and decay times, passenger timings and boarding rhythms are all this page's own, and so is every number except these from the sources: 0.8 seconds and 72 beats a minute, 5 and 16 updates a bar, seven engine sets, seven events heard, sixteenth notes between them, and the limits of 7 lines and 4 locomotives.
+      The network grows by a fixed timetable (two stations a week, a new line in weeks 2, 3 and 5), stops at 13 stations, 4 lines and 6 weeks, and attaches each new station to the nearest end of a line; in the game the player draws the lines.
+      “Alter” extends the line to the nearest station it doesn't serve, or, when it has six stops or nothing is left, moves its first stop to the far end. The growth of the network by week does not count as an alteration.
+      The interview's sentence about the harmony can be read in more than one way. Here: altering any line moves that line to its next rhythm; only when the altered line is the one altered least recently does the oldest note of the harmony, the one that was set longest ago, give way to the next note of the string. New lines take the next free notes in the order they open, and start on different rhythms.
+      The harmony changes with the week in the simplest way: each loadout has one string for weeks 1 to 3 and another from week 4. The chords at the end of each week and of the game, and the bass notes for new stations and stations that change shape, are left out; stations here never change shape.
+      The octave chance is drawn for every pulse; the sources say only that it happens on the fly. The inverted swing is one example of the custom grooves the postmortem mentions, with this page's own ratios (2 to 1 for swing, 1 to 2 inverted).
+      Loudness is 25% plus 75% of the share of a station's six places that are taken; the six places, and the number of people waiting, are this page's own.
+      Only three of seven engine sets exist here, as three rhythms. Each line has one tram, where the game allows four, and whether it carries passengers is drawn from the seed for every two hours.
+      The numbers of passengers that appear are drawn from the seed, with one crowd an hour placed on purpose so that the limit of seven shows. Passengers past the seventh still appear but make no sound here; the sources don't say more than that only the first seven are heard.
+      Step 7 is a toy model: one tram goes up and down one line, takes one hour between stops, carries six, and lets one passenger on or off on every boarding beat; a passenger appears at every stop every two hours. Its totals show the direction of the effect, not the game's numbers.
+      Fast forward is twice the normal tempo here, and while the game is paused the loops go on at the tempo they had, with longer attacks; the sources give neither detail. The speed setting changes step 8 only.
+      The interface sounds, which the postmortem describes as controlled random variations on sine wave samples, are not part of this page.
+    </p>
+    <p>
+      Everything is deterministic: the seed and the settings are stored in the page's address, so a copied link reproduces this exact network and its music.
+      See also the sibling demo <a href="sound-effects.html">Sound from a few numbers</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded random numbers. Nothing in generation uses Math.random: every draw is a hash of the seed
+// text and the name of the thing being drawn, so the same address always gives the same town and music.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = text => mulberry32(hashString(text));
+const h01 = (...parts) => rng(parts.join("/"))();      // one number from 0 to 1 for a named thing
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+
+// ---------------------------------------------------------------------------
+// The clock. From the sources: one in-game hour = 0.8 seconds = one beat at 72 beats a minute.
+// The page counts time in ticks, twelve to the hour, so halves, thirds and quarters of an hour are whole numbers.
+// ---------------------------------------------------------------------------
+const HOUR_S = 0.8, TPH = 12, HOURS = 8, TICKS = TPH * HOURS;
+const FRAC = { 3: "¼ h", 4: "⅓ h", 6: "½ h", 8: "⅔ h", 12: "1 h", 16: "1⅓ h", 24: "2 h" };
+const MAX_HEARD = 7;                    // the interview's example: only the first 7 are heard
+const CAPACITY = 6;                     // this page's own: places at a station and on a tram
+
+// ---------------------------------------------------------------------------
+// Authored data, all this page's own: shapes and their timbres, and three loadouts.
+// ---------------------------------------------------------------------------
+const SHAPES = {
+  ring:    { name: "Ring",    timbre: "soft: a plain sine",          harm: [1],                        dec: 1.0, perc: 880 },
+  diamond: { name: "Diamond", timbre: "bell: a sine and its octave", harm: [1, 0.55],                  dec: 0.9, perc: 1175 },
+  bar:     { name: "Bar",     timbre: "hollow: odd harmonics",       harm: [1, 0, 0.42, 0, 0.2],       dec: 0.8, perc: 660 },
+  cross:   { name: "Cross",   timbre: "bright: six harmonics",       harm: [1, 0.6, 0.42, 0.3, 0.2, 0.14], dec: 0.6, perc: 1480 },
+};
+const SHAPE_IDS = Object.keys(SHAPES);
+const LINE_IDS = ["A", "B", "C", "D"], LINE_WEEK = [1, 2, 3, 5], MAX_STOPS = 6, WEEKS = 6, LATE_WEEK = 4;
+const GROOVES = { straight: { name: "straight", off: 0 }, swing: { name: "swing", off: 1 / 3 }, limp: { name: "inverted swing", off: -1 / 3 } };
+const LOADOUTS = {
+  harbour: {
+    name: "Harbour", mood: "calm and even",
+    strings: [["D3", "A3", "F3", "C4", "E3", "G3", "A2", "D4"], ["D3", "G3", "Bb3", "F3", "C4", "A3", "E3", "G2"]],
+    rhythms: [12, 6, 24, 8], groove: "straight", octave: 0.15, kick: null, engine: 2, att: 0.06, dec: 0.30,
+    slots: { ring: 0, diamond: 6, bar: 3, cross: 9 }, pick: "quarter", vary: 0.5,
+  },
+  foundry: {
+    name: "Foundry", mood: "hard and driving",
+    strings: [["A2", "E3", "C3", "G3", "A3", "D3", "E2", "C4"], ["F2", "C3", "A3", "E3", "G3", "D3", "A2", "B3"]],
+    rhythms: [6, 3, 12, 4], groove: "straight", octave: 0, engine: 5, att: 0.005, dec: 0.16,
+    kick: [[], [0], [0, 24], [0, 12, 24, 36], [0, 12, 24, 36, 42], [0, 12, 18, 24, 36, 42]],     // ticks in a bar of four hours, for weeks 1 to 6
+    slots: { ring: 0, diamond: 0, bar: 6, cross: 3 }, pick: "quarter", vary: 0,
+  },
+  lantern: {
+    name: "Lantern", mood: "loose and swung",
+    strings: [["G3", "D4", "B3", "E3", "A3", "D3", "G2", "B2"], ["E3", "B3", "G3", "D4", "A3", "C4", "E2", "F#3"]],
+    rhythms: [8, 12, 4, 16], groove: "swing", octave: 0.35, kick: null, engine: 7, att: 0.12, dec: 0.45,
+    slots: { ring: 0, diamond: 4, bar: 8, cross: 4 }, pick: "triplet", vary: 2,
+  },
+};
+const LOADOUT_IDS = Object.keys(LOADOUTS);
+const ENGINES = { 2: { name: "putter", ticks: [0, 6] }, 5: { name: "clatter", ticks: [0, 3, 6, 9] }, 7: { name: "lope", ticks: [0, 8] } };   // three of seven sets
+const PICKS = { quarter: { name: "quarter notes", unit: 12 }, triplet: { name: "quarter-note triplets", unit: 8 } };
+const SPEEDS = {
+  ff:     { name: "Fast forward",             hour: 0.4, att: 0.35, dec: 0.5, gain: 1,   paused: false },
+  pff:    { name: "Paused from fast forward", hour: 0.4, att: 4,    dec: 2,   gain: 0.7, paused: true },
+  normal: { name: "Normal",                   hour: 0.8, att: 1,    dec: 1,   gain: 1,   paused: false },
+  pn:     { name: "Paused from normal",       hour: 0.8, att: 8,    dec: 3,   gain: 0.7, paused: true },
+};
+const SPEED_IDS = Object.keys(SPEEDS);
+
+const SEMIS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function midiOf(name) { const m = /^([A-G])([#b]?)(\d)$/.exec(name); return 12 * (parseInt(m[3], 10) + 1) + SEMIS[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0); }
+const hzOf = midi => 440 * Math.pow(2, (midi - 69) / 12);
+const pretty = name => name.replace("#", "♯").replace("b", "♭");
+
+// ---------------------------------------------------------------------------
+// The town: a river and up to 13 stations, in the order they open. Positions run from 0 to 1.
+// ---------------------------------------------------------------------------
+const ASPECT = 1.2;
+const gap = (a, b) => Math.hypot((a.u - b.u) * ASPECT, a.v - b.v);
+function buildTown(seed) {
+  const r = rng(seed + "/town");
+  const river = { cx: 0.3 + 0.4 * r(), amp: 0.05 + 0.07 * r(), f: 3 + 3 * r(), ph: 6.283 * r(), hw: 0.03 + 0.02 * r() };
+  river.x = v => river.cx + river.amp * Math.sin(v * river.f + river.ph);
+  const st = [];
+  for (let i = 0; i < 13; i++) {
+    let best = null, bd = -9;
+    for (let c = 0; c < 16; c++) {                       // best of sixteen candidates: the one farthest from the others
+      const u = 0.07 + 0.86 * r(), v = 0.1 + 0.8 * r();
+      if (Math.abs(u - river.x(v)) < river.hw + 0.055) continue;
+      let d = 9;
+      for (const s of st) d = Math.min(d, gap({ u, v }, s));
+      if (i < 3) d = Math.min(d, 0.42) - 0.7 * gap({ u, v }, { u: 0.5, v: 0.5 });   // the first three open near the middle
+      if (d > bd) { bd = d; best = { u, v }; }
+    }
+    if (!best) best = { u: clamp(river.x(0.5) + 0.25, 0.07, 0.93), v: 0.5 };
+    let shape = SHAPE_IDS[i];
+    if (i >= 3) { const x = r() * 11; shape = x < 5 ? "ring" : x < 8 ? "diamond" : x < 10 ? "bar" : "cross"; }
+    st.push({ id: i, n: i + 1, u: best.u, v: best.v, shape, week: i < 3 ? 1 : 2 + Math.floor((i - 3) / 2) });
+  }
+  return { river, stations: st };
+}
+
+// The network of a week: the first line joins the first three stations, later stations join the nearest end
+// of a line, and a new line opens in weeks 2, 3 and 5.
+function buildNet(town, week) {
+  const S = town.stations, lines = [];
+  const attach = (line, s) => {
+    const a = gap(S[line.stops[0]], s), b = gap(S[line.stops[line.stops.length - 1]], s);
+    if (a < b) line.stops.unshift(s.id); else line.stops.push(s.id);
+  };
+  const nearestEnd = (s, pool) => {
+    let best = null, bd = 9;
+    for (const L of pool) { const d = Math.min(gap(S[L.stops[0]], s), gap(S[L.stops[L.stops.length - 1]], s)); if (d < bd) { bd = d; best = L; } }
+    return best;
+  };
+  let order = [0, 1, 2], len = 9;
+  for (const o of [[0, 1, 2], [1, 0, 2], [0, 2, 1]]) { const l = gap(S[o[0]], S[o[1]]) + gap(S[o[1]], S[o[2]]); if (l < len) { len = l; order = o; } }
+  lines.push({ i: 0, id: "A", stops: order });
+  for (let w = 2; w <= week; w++) {
+    const fresh = S.filter(s => s.week === w), k = LINE_WEEK.indexOf(w);
+    if (k > 0 && fresh.length) {
+      const s = fresh.shift();
+      let o = null, od = 9;
+      for (const t of S) if (t.week < w) { const d = gap(t, s); if (d < od) { od = d; o = t; } }
+      lines.push({ i: k, id: LINE_IDS[k], stops: [o.id, s.id] });
+    }
+    for (const s of fresh) attach(nearestEnd(s, lines.filter(L => L.stops.length < MAX_STOPS)), s);
+  }
+  return lines;
+}
+
+// ---------------------------------------------------------------------------
+// The whole state behind a picture: town, network, the music each line holds, and the events of eight hours.
+// ---------------------------------------------------------------------------
+const cache = new Map();
+function model(P) {
+  const key = [P.seed, P.week, P.alter, P.loadout, P.groove, P.rush, P.line, P.pick].join("|");
+  if (cache.has(key)) return cache.get(key);
+  if (cache.size > 60) cache.clear();
+  const town = buildTown(P.seed), S = town.stations, week = P.week;
+  const open = S.filter(s => s.week <= week);
+  const lines = buildNet(town, week), LO = LOADOUTS[P.loadout];
+  const string = LO.strings[week >= LATE_WEEK ? 1 : 0];
+  const groove = GROOVES[P.groove === "auto" ? LO.groove : P.groove];
+  for (const s of open) { s.wait = Math.floor(h01(P.seed, "wait", s.id, week) * (CAPACITY + 1)); s.pan = clamp((s.u - 0.5) * 2.2, -1, 1); }
+
+  // Each line holds a note and a rhythm. Lines take the notes of the string in the order they open.
+  let clock = 0, ptr = 0;
+  for (const L of lines) { L.note = ptr++; L.rhythm = L.i % LO.rhythms.length; L.alteredAt = L.noteAt = clock++; L.changes = 0; }
+  const log = [];
+  for (const ch of P.alter) {
+    const L = lines.find(x => x.id === ch.toUpperCase());
+    if (!L) continue;
+    const e = { line: L.id };
+    // the route: extend to the nearest station the line doesn't serve, or move the first stop to the far end
+    const free = open.filter(s => !L.stops.includes(s.id));
+    if (L.stops.length < MAX_STOPS && free.length) {
+      let best = null, bd = 9;
+      for (const s of free) { const d = Math.min(gap(S[L.stops[0]], s), gap(S[L.stops[L.stops.length - 1]], s)); if (d < bd) { bd = d; best = s; } }
+      if (gap(S[L.stops[0]], best) < gap(S[L.stops[L.stops.length - 1]], best)) L.stops.unshift(best.id); else L.stops.push(best.id);
+      e.route = "extended to station " + best.n;
+    } else { const first = L.stops.shift(); L.stops.push(first); e.route = "station " + S[first].n + " moved to the far end"; }
+    // the music: the line's next rhythm, and, if it was the line altered least recently, the next note of the string
+    const least = lines.reduce((a, b) => b.alteredAt < a.alteredAt ? b : a);
+    L.rhythm = (L.rhythm + 1) % LO.rhythms.length;
+    e.rhythm = LO.rhythms[L.rhythm];
+    if (L === least) {
+      const old = lines.reduce((a, b) => b.noteAt < a.noteAt ? b : a);
+      e.from = string[old.note % string.length]; old.note = ptr++; old.noteAt = clock; e.to = string[old.note % string.length]; e.holder = old.id;
+    } else e.least = least.id;
+    L.alteredAt = clock++; L.changes++;
+    log.push(e);
+  }
+  const least = lines.reduce((a, b) => b.alteredAt < a.alteredAt ? b : a), oldest = lines.reduce((a, b) => b.noteAt < a.noteAt ? b : a);
+  const sel = clamp(P.line, 0, lines.length - 1);
+
+  // The line loops: a pulse every `interval` ticks, one station after the other, round and round.
+  const pulses = [];
+  for (const L of lines) {
+    L.name = string[L.note % string.length]; L.midi = midiOf(L.name); L.hz = hzOf(L.midi); L.interval = LO.rhythms[L.rhythm];
+    L.pulses = [];
+    for (let k = 0; k * L.interval < TICKS; k++) {
+      const s = S[L.stops[k % L.stops.length]], u = h01(P.seed, "oct", L.id, k);
+      const oct = u < LO.octave / 2 ? 1 : u < LO.octave ? -1 : 0;
+      const p = { line: L.i, k, t: k * L.interval + (k % 2 ? groove.off * L.interval : 0), st: s, first: k % L.stops.length === 0,
+        gain: 0.25 + 0.75 * s.wait / CAPACITY, pan: s.pan, oct, hz: L.hz * Math.pow(2, oct) };
+      L.pulses.push(p); pulses.push(p);
+    }
+  }
+  const kicks = [];
+  if (LO.kick) for (let bar = 0; bar < HOURS / 4; bar++) for (const t of LO.kick[week - 1]) kicks.push(bar * 48 + t);
+
+  // Trams: one on each line. Its engine ticks in the rhythm of the loadout's engine set; whether it carries
+  // anyone is drawn from the seed for every two hours.
+  const engine = ENGINES[LO.engine], engines = [];
+  for (const L of lines) {
+    L.engine = [];
+    for (let h = 0; h < HOURS; h++) {
+      const load = Math.max(0, Math.floor(h01(P.seed, "load", L.id, Math.floor(h / 2), week) * 5) - 1);
+      for (const t of engine.ticks) { const e = { line: L.i, t: h * TPH + t, load, hz: L.hz / 2, pan: (L.i - 1.5) * 0.4 }; L.engine.push(e); engines.push(e); }
+    }
+  }
+  // Passengers: every shape appears at its own time of the hour, a sixteenth note apart, and only the first seven are heard.
+  const crowdHour = 1 + Math.floor(h01(P.seed, "crowdhour", week) * (HOURS - 3));
+  const present = SHAPE_IDS.filter(id => open.some(s => s.shape === id));
+  const crowdShape = present[Math.floor(h01(P.seed, "crowdshape", week) * present.length)];
+  const spawns = SHAPE_IDS.map(() => []), counts = [];
+  SHAPE_IDS.forEach((id, si) => {
+    const weight = [1, 0.8, 0.6, 0.45][si], here = present.includes(id);
+    for (let h = 0; h < HOURS; h++) {
+      const x = h01(P.seed, "spawn", id, h, week);
+      let n = here ? Math.floor(x * x * (1 + week * 0.25) * P.rush * weight * 0.7) : 0;
+      if (id === crowdShape && (h === crowdHour + 1 || h === crowdHour + 2)) n = 0;      // the crowd is still arriving
+      if (id === crowdShape && h === crowdHour) n += 3 * P.rush;
+      if (n) counts.push({ shape: id, hour: h, n });
+      for (let j = 0; j < n; j++) {
+        const t = h * TPH + LO.slots[id] + j * 3;
+        if (t < TICKS) spawns[si].push({ shape: id, t, j, hour: h, heard: j < MAX_HEARD, det: (h01(P.seed, "det", id, h, j) - 0.5) * LO.vary });
+      }
+    }
+  });
+  const M = { town, S, open, lines, LO, string, groove, log, least, oldest, ptr, sel, pulses, kicks, engine, engines, spawns, counts, week,
+    pickId: P.pick === "auto" ? LO.pick : P.pick };
+  M.sims = { quarter: simulate(P.seed, M, lines[sel], 12), triplet: simulate(P.seed, M, lines[sel], 8) };
+  cache.set(key, M);
+  return M;
+}
+
+// Step 7's toy model: one tram goes up and down a line; one passenger gets off or on at every boarding beat.
+const SIM_HOURS = 48, HOP = 12;
+function simulate(seed, M, L, unit) {
+  const n = L.stops.length, T = SIM_HOURS * TPH, queue = L.stops.map(() => []), arrivals = [];
+  for (let j = 0; j < n; j++) {
+    const ph = Math.floor(h01(seed, "simphase", L.id, j) * 24);
+    for (let t = ph, c = 0; t < T; t += 24, c++) { let d = Math.floor(h01(seed, "simdest", L.id, j, c) * (n - 1)); if (d >= j) d++; arrivals.push({ t, j, d }); }
+  }
+  arrivals.sort((a, b) => a.t - b.t || a.j - b.j);
+  let ai = 0;
+  const feed = t => { while (ai < arrivals.length && arrivals[ai].t <= t) { queue[arrivals[ai].j].push(arrivals[ai].d); ai++; } };
+  let pos = 0, dir = 1, t = 0, cargo = [];
+  const acts = [], stays = [], delivered = [];
+  while (t < T) {
+    const arrive = t;
+    let a = Math.ceil(t / unit) * unit;
+    for (let i = cargo.length - 1; i >= 0; i--) if (cargo[i] === pos) { cargo.splice(i, 1); acts.push({ t: a, type: "drop", stop: pos }); if (a < T) delivered.push(a); a += unit; }
+    feed(a);
+    while (cargo.length < CAPACITY && queue[pos].length) { cargo.push(queue[pos].shift()); acts.push({ t: a, type: "pick", stop: pos }); a += unit; feed(a); }
+    stays.push({ stop: pos, from: arrive, to: a });
+    if (pos + dir < 0 || pos + dir >= n) dir = -dir;
+    pos += dir;
+    t = a + HOP;
+  }
+  return { unit, acts, stays, delivered, total: delivered.length, waiting: arrivals.filter(x => x.t < T).length };
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Town", "A town and its tramways",
+    "Brindle Quay starts with three stations and one tram line. Every week two more stations open, each with a shape, and in some weeks a new line. The network is the only input the music gets: move the week and watch the score to come grow with it."],
+  ["Clock", "One clock for everything",
+    "One in-game hour lasts 0.8 seconds, which is one beat at 72 beats a minute. Every sound starts on that pulse or on an even division of it: halves, thirds, quarters. In the picture, every line ticks at its own division of the same hour, so nothing ever drifts apart."],
+  ["Loop", "A line is a loop of pulses",
+    "A line plays one pulse for each of its stations, in order, and then starts again. The number of stations is the length of the loop. The shape of a station is the timbre of its pulse, how full the station is sets how loud it is, and its place on the map sets how far left or right it sounds. The pitch is the line's own, so the ear can tell the lines apart."],
+  ["Alter", "Altering a line moves the music on",
+    "The town has a string of notes, and each line holds one note and one rhythm. Altering a line moves it to the next rhythm in a list. If it was the line altered least recently, the oldest note of the harmony also gives way to the next note of the string. The player never chooses a note, yet every change to the map is heard."],
+  ["Loadout", "Every town has its own loadout",
+    "The sounds are nearly the same everywhere. What changes is a loadout of authored data: the strings of notes, the list of rhythms, a straight or swung groove, a chance that a pulse jumps an octave, and an optional kick drum that builds from week to week. Switch the loadout and the same network plays different music."],
+  ["Trams", "Trams and passengers join in",
+    "Every tram's engine ticks in rhythm at the pitch of its line: a tone while it carries passengers, noise while it is empty. Passengers of one shape share a percussive sound and appear at their own time of the hour, a sixteenth note apart. If more than seven appear at once, only the first seven are heard."],
+  ["Timing", "The music sets the timing of the simulation",
+    "The game listens to the music, not the other way round: passengers board and leave on the beat of the loadout. Here one tram serves one line twice, letting a passenger on every quarter note or every quarter-note triplet. The shorter beat empties the platforms sooner, so a musical choice changes how the network performs."],
+  ["Speed", "Four speeds, four kinds of attack",
+    "The same loop has to work at four game speeds. The slower the clock, the longer each pulse takes to fade in; fast forward needs tight attacks so that the pulses don't blur. Paused, the music is at its most ambient."],
+];
+const S_ = { TOWN: 0, CLOCK: 1, LOOP: 2, ALTER: 3, LOADOUT: 4, TRAMS: 5, TIMING: 6, SPEED: 7 };
+const DEFAULTS = { seed: "quay", step: 3, week: 4, line: 0, alter: "", loadout: "harbour", groove: "auto", rush: 3, pick: "auto", speed: "normal", inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// The events a step plays, in seconds: the same marks that the picture shows.
+function eventsFor(P, M) {
+  const s = P.step, LO = M.LO, tick = HOUR_S / TPH, evs = [];
+  const pulse = (p, sp, k) => ({ t: p.t * k, kind: "tone", hz: p.hz, harm: SHAPES[p.st.shape].harm, gain: 0.34 * p.gain * sp.gain, pan: p.pan,
+    att: LO.att * sp.att, dec: LO.dec * sp.dec * SHAPES[p.st.shape].dec, label: LINE_IDS[p.line] + " · station " + p.st.n + " (" + p.st.shape + ") · " + pretty(M.lines[p.line].name) + (p.oct ? (p.oct > 0 ? " +8ve" : " −8ve") : "") + " · loud " + Math.round(p.gain * 100) + "% · pan " + panText(p.pan) });
+  let dur = HOURS * HOUR_S, perHour = HOUR_S;
+  if (s === S_.TRAMS) {
+    for (const e of M.engines) evs.push(e.load
+      ? { t: e.t * tick, kind: "tone", hz: e.hz, harm: [1, 0.5, 0.3], gain: 0.2, pan: e.pan, att: 0.004, dec: 0.05, label: LINE_IDS[e.line] + " engine · tone, " + plural(e.load, "passenger") + " aboard" }
+      : { t: e.t * tick, kind: "noise", gain: 0.11, pan: e.pan, att: 0.002, dec: 0.035, label: LINE_IDS[e.line] + " engine · noise, empty" });
+    M.spawns.forEach(row => row.forEach(p => { if (p.heard) evs.push({ t: p.t * tick, kind: "perc", hz: SHAPES[p.shape].perc * Math.pow(2, p.det / 12), gain: 0.26, pan: 0, att: 0.002, dec: 0.07,
+      label: p.shape + " passenger " + (p.j + 1) + " appears" }); }));
+  } else if (s === S_.TIMING) {
+    const sim = M.sims[M.pickId], L = M.lines[M.sel];
+    dur = 16 * HOUR_S;
+    for (const a of sim.acts) if (a.t < 16 * TPH) evs.push({ t: a.t * tick, kind: "perc", hz: a.type === "pick" ? 990 : 660, gain: 0.3, pan: M.S[L.stops[a.stop]].pan, att: 0.002, dec: 0.08,
+      label: (a.type === "pick" ? "one boards" : "one gets off") + " at station " + M.S[L.stops[a.stop]].n });
+    for (let h = 0; h < 16; h++) evs.push({ t: h * HOUR_S, kind: "tone", hz: L.hz, harm: [1], gain: 0.1, pan: 0, att: 0.01, dec: 0.12, label: "the hour" });
+  } else if (s === S_.SPEED) {
+    const sp = SPEEDS[P.speed]; perHour = sp.hour;
+    const k = sp.hour / TPH, L = M.lines[M.sel];
+    for (let rep = 0; rep * TICKS * k < dur - 1e-6; rep++) for (const p of L.pulses) { const e = pulse(p, sp, k); e.t += rep * TICKS * k; evs.push(e); }
+  } else {
+    for (const p of M.pulses) if (s !== S_.LOOP || p.line === M.sel) evs.push(pulse(p, SPEEDS.normal, tick));
+    if (s >= S_.LOADOUT) for (const t of M.kicks) evs.push({ t: t * tick, kind: "kick", gain: 0.5, pan: 0, att: 0.002, dec: 0.12, label: "kick drum" });
+  }
+  evs.sort((a, b) => a.t - b.t);
+  return { evs, dur, perHour };
+}
+const panText = p => Math.abs(p) < 0.05 ? "centre" : (p < 0 ? "left " : "right ") + Math.round(Math.abs(p) * 100) + "%";
+const clockText = (sec, perHour) => { const h = sec / perHour, whole = Math.floor(h + 1e-6), f = h - whole; return String(6 + whole).padStart(2, "0") + ":" + String(Math.round(f * 60)).padStart(2, "0"); };
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#efeadf", land: "#f6f2e8", water: "#c9dde0", ripple: "rgba(40,96,112,.35)", card: "#fffdf8", ink: "#22262b", muted: "#5f6670",
+    soft: "rgba(60,64,72,.34)", faint: "rgba(60,64,72,.13)", accent: "#2b6cb0", band: "rgba(43,108,176,.12)",
+    lines: ["#8a3d8f", "#c2552d", "#157f86", "#6b7f1e"], off: "rgba(60,64,72,.5)",
+  },
+  dark: {
+    bg: "#16181d", land: "#1f2229", water: "#17313b", ripple: "rgba(130,190,205,.35)", card: "#22252d", ink: "#e6e8eb", muted: "#a2a9b3",
+    soft: "rgba(225,230,240,.32)", faint: "rgba(225,230,240,.12)", accent: "#6fa8f0", band: "rgba(111,168,240,.14)",
+    lines: ["#d58fdb", "#f08a5d", "#4fc3c9", "#b5cc5a"], off: "rgba(225,230,240,.5)",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+const F = (px, bold, mono) => (bold ? "600 " : "") + px + "px " + (mono ? MONO : SANS);
+const W = 666, H = 450;
+const MAP = { x: 10, y: 10, w: 228, h: 190 }, PANEL = { x: 248, y: 10, w: 408, h: 190 }, ROLL = { x: 10, y: 210, w: 646, h: 230 };
+
+function text(ctx, s, x, y, font, colour, align) {
+  ctx.font = font; ctx.fillStyle = colour; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function box(ctx, R, fill, stroke, r) {
+  ctx.beginPath();
+  const q = r == null ? 6 : r;
+  ctx.moveTo(R.x + q, R.y); ctx.arcTo(R.x + R.w, R.y, R.x + R.w, R.y + R.h, q); ctx.arcTo(R.x + R.w, R.y + R.h, R.x, R.y + R.h, q);
+  ctx.arcTo(R.x, R.y + R.h, R.x, R.y, q); ctx.arcTo(R.x, R.y, R.x + R.w, R.y, q); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+}
+// The four station shapes, this page's own: ring, diamond, bar, cross.
+function glyph(ctx, shape, x, y, r, fill, stroke, lw, hole) {
+  ctx.beginPath();
+  if (shape === "ring") ctx.arc(x, y, r, 0, 6.2832);
+  else if (shape === "diamond") { ctx.moveTo(x, y - r * 1.25); ctx.lineTo(x + r * 1.05, y); ctx.lineTo(x, y + r * 1.25); ctx.lineTo(x - r * 1.05, y); ctx.closePath(); }
+  else if (shape === "bar") { const w = r * 1.3, h = r * 0.66; ctx.moveTo(x - w + h, y - h); ctx.lineTo(x + w - h, y - h); ctx.arc(x + w - h, y, h, -1.5708, 1.5708); ctx.lineTo(x - w + h, y + h); ctx.arc(x - w + h, y, h, 1.5708, 4.7124); ctx.closePath(); }
+  else { const a = r * 0.4, b = r * 1.15; ctx.moveTo(x - a, y - b); ctx.lineTo(x + a, y - b); ctx.lineTo(x + a, y - a); ctx.lineTo(x + b, y - a); ctx.lineTo(x + b, y + a); ctx.lineTo(x + a, y + a);
+    ctx.lineTo(x + a, y + b); ctx.lineTo(x - a, y + b); ctx.lineTo(x - a, y + a); ctx.lineTo(x - b, y + a); ctx.lineTo(x - b, y - a); ctx.lineTo(x - a, y - a); ctx.closePath(); }
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.lineJoin = "round"; ctx.stroke(); }
+  if (shape === "ring" && hole && r > 2.4) { ctx.beginPath(); ctx.arc(x, y, r * 0.4, 0, 6.2832); ctx.fillStyle = hole; ctx.fill(); }
+}
+function badge(ctx, pal, i, x, y, r) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fillStyle = pal.lines[i]; ctx.fill();
+  text(ctx, LINE_IDS[i], x, y + r * 0.42, F(Math.round(r * 1.25), true), pal.card, "center");
+}
+function spline(ctx, pts) {            // a smooth curve through the stops
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+  }
+}
+
+// The map: a river, the lines as stitched ribbons, and the stations. `hi` is a line to pick out, or -1.
+function drawMap(ctx, pal, R, M, o) {
+  const big = R.w > 300, k = big ? 1 : 0.66, X = u => R.x + u * R.w, Y = v => R.y + v * R.h, rv = M.town.river;
+  ctx.save();
+  box(ctx, R, pal.land, pal.soft, 6); ctx.clip();
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) { const v = i / 40; ctx.lineTo(X(rv.x(v) - rv.hw), Y(v)); }
+  for (let i = 40; i >= 0; i--) { const v = i / 40; ctx.lineTo(X(rv.x(v) + rv.hw), Y(v)); }
+  ctx.closePath(); ctx.fillStyle = pal.water; ctx.fill();
+  ctx.strokeStyle = pal.ripple; ctx.lineWidth = 1; ctx.setLineDash([7, 9]);
+  ctx.beginPath(); for (let i = 0; i <= 40; i++) { const v = i / 40; ctx.lineTo(X(rv.x(v)), Y(v)); } ctx.stroke();
+  ctx.setLineDash([]);
+  M.lines.forEach((L, n) => {
+    const d = (L.i - 1.5) * 2.2 * k, pts = L.stops.map(id => [X(M.S[id].u) + d, Y(M.S[id].v) + d]);
+    ctx.globalAlpha = o.hi >= 0 && o.hi !== n ? 0.25 : 1;
+    ctx.lineCap = ctx.lineJoin = "round";
+    spline(ctx, pts); ctx.strokeStyle = pal.lines[L.i]; ctx.lineWidth = 6.5 * k; ctx.stroke();
+    spline(ctx, pts); ctx.strokeStyle = pal.land; ctx.lineWidth = 1.3 * k; ctx.setLineDash([5 * k, 5 * k]); ctx.stroke(); ctx.setLineDash([]);
+    const a = pts[0], b = pts[1], len = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, e = 20 * k;      // the letter sits past the first stop
+    badge(ctx, pal, L.i, clamp(a[0] + (a[0] - b[0]) / len * e, R.x + 9, R.x + R.w - 9), clamp(a[1] + (a[1] - b[1]) / len * e, R.y + 9, R.y + R.h - 9), 7 * k + 1);
+  });
+  ctx.globalAlpha = 1;
+  const onHi = id => o.hi >= 0 && M.lines[o.hi].stops.includes(id);
+  for (const s of M.open) {
+    const x = X(s.u), y = Y(s.v), dim = o.hi >= 0 && !onHi(s.id), r = 8.5 * k;
+    ctx.globalAlpha = dim ? 0.4 : 1;
+    glyph(ctx, s.shape, x, y, r, pal.card, pal.ink, 2.2 * k);
+    if (s.shape === "ring") { ctx.beginPath(); ctx.arc(x, y, r * 0.38, 0, 6.2832); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.4 * k; ctx.stroke(); }
+    for (let j = 0; j < s.wait; j++) { ctx.beginPath(); ctx.arc(x - (s.wait - 1) * 2.6 * k + j * 5.2 * k, y + r + 6.5 * k, 1.9 * k, 0, 6.2832); ctx.fillStyle = pal.ink; ctx.fill(); }   // people waiting
+    if (big || o.inside || onHi(s.id)) text(ctx, String(s.n), x + r + 3, y - r * 0.6, F(big ? 12 : 10.5, true), pal.ink);
+    if (o.fresh && s.week === M.week && M.week > 1) { ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 6.2832); ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+// The roll: time runs to the right, one row for each voice. Returns where time runs, for the play head.
+function drawRoll(ctx, pal, R, rows, o) {
+  const x0 = R.x + (o.label || 70), x1 = R.x + R.w - 8, top = R.y + 20, X = t => x0 + (x1 - x0) * t / o.ticks;
+  const rowH = Math.min(o.maxRow || 48, (R.y + R.h - 6 - top) / rows.length), bot = top + rowH * rows.length;
+  box(ctx, R, pal.card, pal.soft, 6);
+  ctx.save(); ctx.beginPath(); ctx.rect(R.x + 1, R.y + 1, R.w - 2, R.h - 2); ctx.clip();
+  const hours = o.ticks / TPH;
+  for (let h = 0; h <= hours; h++) {
+    const x = Math.round(X(h * TPH)) + 0.5;
+    ctx.strokeStyle = h % 4 === 0 ? pal.soft : pal.faint; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, top - (h % 4 === 0 ? 14 : 5)); ctx.lineTo(x, bot); ctx.stroke();
+    if (h < hours && (hours <= 8 || h % 2 === 0)) text(ctx, o.hourLabel ? o.hourLabel(h) : String(6 + h).padStart(2, "0") + ":00", x + 3, top - 5, F(10.5), pal.muted);
+  }
+  if (o.inside) { ctx.strokeStyle = pal.faint; for (let t = 0; t < o.ticks; t += 3) if (t % TPH) { const x = Math.round(X(t)) + 0.5; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke(); } }
+  rows.forEach((row, i) => {
+    const y = top + rowH * i, yc = y + rowH / 2;
+    ctx.strokeStyle = pal.faint; ctx.beginPath(); ctx.moveTo(R.x + 6, Math.round(y) + 0.5); ctx.lineTo(x1, Math.round(y) + 0.5); ctx.stroke();
+    ctx.globalAlpha = row.dim ? 0.28 : 1;
+    if (row.badge != null) badge(ctx, pal, row.badge, R.x + 16, yc, 8);
+    else if (row.shape) glyph(ctx, row.shape, R.x + 16, yc, 6.5, pal.card, pal.ink, 1.6);
+    else if (row.kick) { ctx.beginPath(); ctx.arc(R.x + 16, yc, 6, 0, 6.2832); ctx.fillStyle = pal.ink; ctx.fill(); }
+    const two = row.sub && rowH >= 30;
+    text(ctx, row.title, R.x + 29, yc + (two ? -2 : 4), F(11.5, true), pal.ink);
+    if (two) text(ctx, row.sub, R.x + 29, yc + 11, F(10.5), pal.muted);
+    const colour = row.colour || pal.ink;
+    for (const m of row.marks) {
+      const x = X(m.t);
+      if (m.kind === "pulse") {
+        if (m.first) { ctx.strokeStyle = colour; ctx.globalAlpha = (row.dim ? 0.28 : 1) * 0.45; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + 3); ctx.lineTo(x, y + rowH - 3); ctx.stroke(); ctx.globalAlpha = row.dim ? 0.28 : 1; }
+        if (o.plain) { ctx.fillStyle = colour; ctx.fillRect(x - 1.5, yc - (m.first ? 11 : 7), 3, m.first ? 22 : 14); continue; }
+        const r = 2.4 + 3.8 * m.gain, pan = rowH >= 34, cy = yc - (pan ? 4 : 0) - m.oct * 7;
+        if (m.oct) { ctx.strokeStyle = colour; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, yc - (pan ? 4 : 0)); ctx.lineTo(x, cy); ctx.stroke(); }
+        glyph(ctx, m.shape, x, cy, r, colour, null, 0, pal.card);
+        if (pan) { const py = y + rowH - 6.5; ctx.strokeStyle = pal.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 5, py); ctx.lineTo(x + 5, py); ctx.stroke(); ctx.fillStyle = pal.ink; ctx.fillRect(x + m.pan * 5 - 1.25, py - 2.5, 2.5, 5); }
+        if (o.inside && rowH >= 34 && m.n) text(ctx, String(m.n), x + 5, y + 11, F(9.5), pal.muted);
+      } else if (m.kind === "kick") { ctx.beginPath(); ctx.arc(x, yc, 5.5, 0, 6.2832); ctx.fillStyle = colour; ctx.fill(); }
+      else if (m.kind === "tone") { ctx.fillStyle = colour; ctx.fillRect(x - 2, yc - 7, 4, 14); }
+      else if (m.kind === "noise") { ctx.fillStyle = colour; for (const [dx, dy] of [[-2, -6], [1, -3], [-1, 0], [2, 3], [-2, 5], [1, 7]]) ctx.fillRect(x + dx - 0.75, yc + dy - 1.5, 1.5, 1.5); }
+      else if (m.kind === "spawn") { if (m.heard) glyph(ctx, m.shape, x, yc, 4.4, colour, null, 0, pal.card); else glyph(ctx, m.shape, x, yc, 3.6, null, pal.off, 1); }
+    }
+    ctx.globalAlpha = 1;
+  });
+  ctx.strokeStyle = pal.faint; ctx.beginPath(); ctx.moveTo(R.x + 6, Math.round(bot) + 0.5); ctx.lineTo(x1, Math.round(bot) + 0.5); ctx.stroke();
+  ctx.restore();
+  return { x0, x1, y0: top, y1: bot };
+}
+const lineRows = (M, pal, solo, sub) => M.lines.map((L, n) => ({
+  badge: L.i, colour: pal.lines[L.i], title: pretty(L.name), sub: sub ? sub(L) : "every " + FRAC[L.interval], dim: solo >= 0 && solo !== n,
+  marks: L.pulses.map(p => ({ kind: "pulse", t: p.t, shape: p.st.shape, gain: p.gain, pan: p.pan, oct: p.oct, first: p.first, n: p.st.n })),
+}));
+const kickRow = (M, pal) => ({ kick: true, title: "Kick", sub: "week " + M.week, marks: M.kicks.map(t => ({ kind: "kick", t })) });
+
+function waveIcon(ctx, harm, x, y, w, h, colour) {
+  let peak = 0; const v = [];
+  for (let i = 0; i <= w; i++) { let s = 0; harm.forEach((a, n) => { s += a * Math.sin(6.2832 * (n + 1) * i / w * 1.5); }); v.push(s); peak = Math.max(peak, Math.abs(s)); }
+  ctx.beginPath(); v.forEach((s, i) => ctx.lineTo(x + i, y - s / peak * h)); ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.lineJoin = "round"; ctx.stroke();
+}
+function title(ctx, pal, R, s, sub) {
+  box(ctx, R, pal.card, pal.soft, 6);
+  const w = text(ctx, s, R.x + 12, R.y + 20, F(12.5, true), pal.ink);
+  if (sub) text(ctx, sub, R.x + 20 + w, R.y + 20, F(11), pal.muted);
+}
+
+// --- the panel at the top right, one for each step ---
+function panelClock(ctx, pal, R, M) {
+  title(ctx, pal, R, "1 hour = 0.8 s = 1 beat", "at 72 beats a minute");
+  const lanes = [["hours", 12, "the master pulse"], ["halves", 6, ""], ["thirds", 4, "triplets"], ["quarters", 3, "16 in a bar"], ["fifths of a bar", 9.6, "5 in a bar"]];
+  const x0 = R.x + 108, x1 = R.x + R.w - 76, X = t => x0 + (x1 - x0) * t / 48;
+  lanes.forEach(([name, step, note], i) => {
+    const y = R.y + 44 + i * 27;
+    text(ctx, name, R.x + 12, y + 4, F(11.5), pal.ink);
+    ctx.strokeStyle = pal.faint; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y + 0.5); ctx.lineTo(x1, y + 0.5); ctx.stroke();
+    for (let t = 0; t < 47.99; t += step) { const on = Math.abs(t / 12 - Math.round(t / 12)) < 1e-6; ctx.fillStyle = on ? pal.ink : pal.muted; ctx.fillRect(X(t) - 1, y - (on ? 8 : 5), 2, on ? 16 : 10); }
+    let x = x1 + 10;
+    M.lines.forEach(L => { const base = { 12: 12, 24: 12, 6: 6, 4: 4, 8: 4, 16: 4, 3: 3 }[L.interval]; if (base === step) { badge(ctx, pal, L.i, x + 6, y, 6.5); x += 16; } });
+    if (x === x1 + 10 && note) text(ctx, note, x, y + 4, F(10.5), pal.muted);
+  });
+  for (let h = 0; h < 4; h++) text(ctx, (h * HOUR_S).toFixed(1) + " s", X(h * 12), R.y + R.h - 8, F(10.5), pal.muted, "center");
+  text(ctx, "one bar", x1 + 10, R.y + R.h - 8, F(10.5), pal.muted);
+}
+function panelLoop(ctx, pal, R, M, inside) {
+  const L = M.lines[M.sel], n = L.stops.length, lx = 58, cw = Math.min(74, (R.w - lx - 14) / n);
+  title(ctx, pal, R, "Line " + L.id + ": " + plural(n, "station") + ", " + plural(n, "pulse"), "at " + pretty(L.name) + ", one every " + FRAC[L.interval]);
+  [["station", 40], ["shape", 59], ["timbre", 86], ["loudness", 114], ["waiting", 127], ["pan", 148]].forEach(([s, y]) => text(ctx, s, R.x + 12, R.y + y, F(10.5), pal.muted));
+  L.stops.forEach((id, j) => {
+    const s = M.S[id], x = R.x + lx + 8 + cw * j, cx = x + cw / 2 - 3, col = pal.lines[L.i];
+    text(ctx, String(s.n), cx, R.y + 40, F(11.5, true), pal.ink, "center");
+    glyph(ctx, s.shape, cx, R.y + 55, 7.5, col, null, 0, pal.card);
+    waveIcon(ctx, SHAPES[s.shape].harm, cx - 20, R.y + 86, 40, 9, pal.ink);
+    const g = 0.25 + 0.75 * s.wait / CAPACITY;
+    ctx.fillStyle = pal.faint; ctx.fillRect(cx - 20, R.y + 106, 40, 8); ctx.fillStyle = col; ctx.fillRect(cx - 20, R.y + 106, 40 * g, 8);
+    text(ctx, inside ? Math.round(g * 100) + "%" : s.wait + " of " + CAPACITY, cx, R.y + 127, F(10.5), pal.muted, "center");
+    ctx.strokeStyle = pal.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - 20, R.y + 144.5); ctx.lineTo(cx + 20, R.y + 144.5); ctx.moveTo(cx + 0.5, R.y + 141); ctx.lineTo(cx + 0.5, R.y + 148); ctx.stroke();
+    ctx.fillStyle = pal.ink; ctx.fillRect(cx + s.pan * 20 - 2, R.y + 139, 4, 11);
+    text(ctx, panText(s.pan), cx, R.y + 164, F(10.5), pal.muted, "center");
+    if (j < n - 1) text(ctx, "→", x + cw - 3, R.y + 59, F(12), pal.muted, "center");
+  });
+  text(ctx, "↺ then the loop starts again at station " + M.S[L.stops[0]].n, R.x + 12, R.y + R.h - 8, F(10.5), pal.muted);
+}
+function panelHarmony(ctx, pal, R, M, inside) {
+  const str = M.string, n = str.length, cw = (R.w - 24) / n, last = M.log[M.log.length - 1];
+  title(ctx, pal, R, "The string of notes", "weeks " + (M.week >= LATE_WEEK ? LATE_WEEK + " to " + WEEKS : "1 to " + (LATE_WEEK - 1)) + " · " + M.LO.name);
+  str.forEach((name, j) => {
+    const x = R.x + 12 + cw * j, holders = M.lines.filter(L => L.note % n === j), next = M.ptr % n === j, old = holders.includes(M.oldest);
+    box(ctx, { x: x + 2, y: R.y + 40, w: cw - 4, h: 24 }, holders.length ? pal.band : null, old ? pal.ink : next ? pal.accent : pal.soft, 4);
+    if (old) { ctx.lineWidth = 2; ctx.stroke(); }
+    text(ctx, pretty(name), x + cw / 2, R.y + 57, F(12, holders.length > 0, true), holders.length ? pal.ink : pal.muted, "center");
+    holders.forEach((L, h) => badge(ctx, pal, L.i, x + cw / 2 + (h - (holders.length - 1) / 2) * 15, R.y + 74, 6.5));
+    if (old) text(ctx, "oldest", x + cw / 2, R.y + 36, F(10.5, true), pal.ink, "center");
+    else if (next) text(ctx, "next ↓", x + cw / 2, R.y + 36, F(10.5, true), pal.accent, "center");
+  });
+  M.lines.forEach((L, i) => {
+    const y = R.y + 99 + i * 18.5;
+    badge(ctx, pal, L.i, R.x + 20, y - 4, 7);
+    let x = R.x + 34;
+    x += text(ctx, pretty(L.name), x, y, F(11.5, true, true), pal.ink) + 10;
+    M.LO.rhythms.forEach((r, j) => {
+      const on = j === L.rhythm, w = 34;
+      if (on) box(ctx, { x, y: y - 12, w, h: 16 }, pal.lines[L.i], null, 4);
+      text(ctx, FRAC[r], x + w / 2, y, F(10.5, on), on ? pal.card : pal.muted, "center"); x += w + 3;
+    });
+    const tag = L === M.least ? "altered least recently" : L.changes ? plural(L.changes, "change") : "";
+    text(ctx, inside ? "altered at " + L.alteredAt + ", note set at " + L.noteAt : tag, x + 8, y, F(10.5, L === M.least && !inside), L === M.least ? pal.ink : pal.muted);
+  });
+  const msg = !last ? "Nothing altered yet. Alter line " + M.least.id + " to move the harmony on."
+    : "Line " + last.line + ": " + (last.to ? pretty(last.from) + " → " + pretty(last.to) + (last.holder !== last.line ? " on line " + last.holder : "") + ", and its " : "only its ") + "rhythm → " + FRAC[last.rhythm] + (last.to ? "" : " (" + last.least + " was least recent)");
+  text(ctx, msg, R.x + 12, R.y + R.h - 8, F(10.5), pal.muted);
+}
+function panelLoadout(ctx, pal, R, M, inside) {
+  const LO = M.LO, late = M.week >= LATE_WEEK;
+  title(ctx, pal, R, "Loadout: " + LO.name, LO.mood);
+  const rows = [
+    ["notes, weeks 1–" + (LATE_WEEK - 1), LO.strings[0].map(pretty).join(" "), !late],
+    ["notes, weeks " + LATE_WEEK + "–" + WEEKS, LO.strings[1].map(pretty).join(" "), late],
+    ["rhythms", LO.rhythms.map(r => FRAC[r]).join(" · "), true],
+    ["groove", M.groove.name + (M.groove.name !== GROOVES[LO.groove].name ? " (set by hand)" : ""), true],
+    ["octave chance", Math.round(LO.octave * 100) + "% of pulses jump an octave", true],
+    ["kick drum", LO.kick ? "" : "none", true],
+    ["engine set", LO.engine + " of 7: “" + M.engine.name + "”", true],
+    ["boarding", "in " + PICKS[LO.pick].name, true],
+  ];
+  rows.forEach(([k, v, on], i) => {
+    const y = R.y + 41 + i * 19.5;
+    text(ctx, k, R.x + 12, y, F(11), pal.muted);
+    text(ctx, inside && i < 2 ? JSON.stringify(LO.strings[i]).replace(/,/g, ", ") : v, R.x + 122, y, F(i < 2 ? (inside ? 9.5 : 11) : 11.5, on && i < 2, i < 2), on ? pal.ink : pal.muted);
+    if (i === 3) { const x = R.x + 122 + ctx.measureText(v).width + 16, off = M.groove.off; ctx.font = F(11.5);
+      for (let p = 0; p < 2; p++) { ctx.fillStyle = pal.ink; ctx.fillRect(x + p * 44, y - 9, 2.5, 10); ctx.fillStyle = pal.accent; ctx.fillRect(x + p * 44 + 22 * (1 + off), y - 7, 2.5, 8); }
+      ctx.fillStyle = pal.soft; ctx.fillRect(x, y + 2, 90, 1); }
+    if (i === 5 && LO.kick) {
+      const x = R.x + 122, pat = LO.kick[M.week - 1];
+      for (let t = 0; t < 48; t += 6) { ctx.beginPath(); ctx.arc(x + 6 + t * 3.4, y - 4, pat.includes(t) ? 5 : 1.6, 0, 6.2832); ctx.fillStyle = pat.includes(t) ? pal.ink : pal.soft; ctx.fill(); }
+      text(ctx, "week " + M.week + ": " + plural(pat.length, "hit") + " a bar", x + 180, y, F(11), pal.muted);
+    }
+  });
+}
+function panelTrams(ctx, pal, R, M) {
+  title(ctx, pal, R, "Who sounds when", "loadout " + M.LO.name);
+  const x0 = R.x + 30, x1 = R.x + 250, X = t => x0 + (x1 - x0) * t / 12, y = R.y + 78;
+  text(ctx, "One hour: each shape has its own moment", R.x + 12, R.y + 42, F(11), pal.muted);
+  ctx.strokeStyle = pal.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y + 0.5); ctx.lineTo(x1, y + 0.5); ctx.stroke();
+  for (let t = 0; t <= 12; t++) { ctx.fillStyle = t % 3 ? pal.soft : pal.muted; ctx.fillRect(X(t) - 0.5, y - (t % 12 ? 3 : 7), 1, t % 12 ? 6 : 14); }
+  [[0, ":00"], [3, ":15"], [4, ":20"], [6, ":30"], [8, ":40"], [9, ":45"]].forEach(([t, s]) => { if (Object.values(M.LO.slots).includes(t)) text(ctx, s, X(t), y + 20, F(10.5), pal.muted, "center"); });
+  const used = {};
+  SHAPE_IDS.forEach(id => { const t = M.LO.slots[id], k = used[t] = (used[t] || 0) + 1; glyph(ctx, id, X(t), y - 9 - (k - 1) * 15, 5.5, pal.ink, null, 0, pal.card); });
+  const lx = R.x + 272;
+  text(ctx, "At most " + MAX_HEARD + " of a shape", lx, R.y + 42, F(11), pal.muted); text(ctx, "are heard at once:", lx, R.y + 56, F(11), pal.muted);
+  for (let j = 0; j < 9; j++) { if (j < MAX_HEARD) glyph(ctx, "diamond", lx + 5 + j * 13, R.y + 74, 4.4, pal.ink); else glyph(ctx, "diamond", lx + 5 + j * 13, R.y + 74, 3.6, null, pal.off, 1); }
+  text(ctx, "heard", lx, R.y + 94, F(10.5), pal.muted); text(ctx, "silent", lx + 91, R.y + 94, F(10.5), pal.muted);
+  const ey = R.y + 132;
+  text(ctx, "Engines, set " + M.LO.engine + " of 7 (“" + M.engine.name + "”), at the pitch of the line:", R.x + 12, ey - 14, F(11), pal.muted);
+  ctx.fillStyle = pal.ink; for (let j = 0; j < 3; j++) ctx.fillRect(R.x + 16 + j * 12, ey, 4, 14);
+  text(ctx, "a tone: passengers aboard", R.x + 56, ey + 11, F(11), pal.ink);
+  for (let j = 0; j < 3; j++) for (const [dx, dy] of [[-2, -6], [1, -3], [-1, 0], [2, 3], [-2, 5], [1, 7]]) ctx.fillRect(R.x + 18 + j * 12 + dx, ey + 26 + dy, 1.5, 1.5);
+  text(ctx, "noise: the tram is empty", R.x + 56, ey + 31, F(11), pal.ink);
+  text(ctx, "Limits in the game: 7 lines,", lx, ey + 11, F(10.5), pal.muted); text(ctx, "4 locomotives on each.", lx, ey + 25, F(10.5), pal.muted);
+}
+function panelTiming(ctx, pal, R, M) {
+  const L = M.lines[M.sel];
+  title(ctx, pal, R, "Line " + L.id + ", one tram, two boarding rhythms", "");
+  ["quarter", "triplet"].forEach((id, i) => {
+    const sim = M.sims[id], on = M.pickId === id, x = R.x + 12 + i * 196, B = { x, y: R.y + 30, w: 188, h: 112 };
+    box(ctx, B, on ? pal.band : null, on ? pal.accent : pal.soft, 6);
+    text(ctx, "One every " + (id === "quarter" ? "quarter note" : "triplet"), x + 10, B.y + 20, F(11.5, true), pal.ink);
+    text(ctx, FRAC[sim.unit] + " = " + (sim.unit / TPH * HOUR_S).toFixed(2) + " s a passenger", x + 10, B.y + 37, F(11), pal.muted);
+    text(ctx, String(sim.total), x + 10, B.y + 78, F(32, true), on ? pal.accent : pal.ink);
+    const w = ctx.measureText(String(sim.total)).width;
+    text(ctx, "delivered", x + 18 + w, B.y + 64, F(11), pal.muted); text(ctx, "in " + SIM_HOURS + " hours", x + 18 + w, B.y + 78, F(11), pal.muted);
+    text(ctx, "a full tram of " + CAPACITY + " boards in " + (CAPACITY * sim.unit / TPH * HOUR_S).toFixed(1) + " s", x + 10, B.y + 99, F(10.5), pal.muted);
+  });
+  const d = M.sims.triplet.total - M.sims.quarter.total;
+  text(ctx, "Same tram, same passengers: " + (d > 0 ? "triplets move " + d + " more." : d < 0 ? "quarter notes move " + (-d) + " more." : "the totals are equal here."), R.x + 12, R.y + R.h - 22, F(10.5), pal.muted);
+  text(ctx, "Loadout " + M.LO.name + " boards in " + PICKS[M.LO.pick].name + ".", R.x + 12, R.y + R.h - 8, F(10.5), pal.muted);
+}
+function panelSpeed(ctx, pal, R, M, P) {
+  title(ctx, pal, R, "The slower the clock, the longer the attack", "");
+  const cols = [12, 186, 284, 346];
+  ["speed", "the clock", "attack", "decay"].forEach((s, i) => text(ctx, s, R.x + cols[i], R.y + 44, F(10.5), pal.muted));
+  SPEED_IDS.forEach((id, i) => {
+    const sp = SPEEDS[id], y = R.y + 68 + i * 26, on = id === P.speed;
+    if (on) box(ctx, { x: R.x + 6, y: y - 16, w: R.w - 12, h: 24 }, pal.band, pal.accent, 5);
+    text(ctx, sp.name, R.x + cols[0], y, F(11.5, on), pal.ink);
+    text(ctx, sp.paused ? "stopped" : sp.hour.toFixed(1) + " s an hour", R.x + cols[1], y, F(11), sp.paused ? pal.muted : pal.ink);
+    text(ctx, Math.round(M.LO.att * sp.att * 1000) + " ms", R.x + cols[2], y, F(11.5, true, true), pal.ink);
+    text(ctx, Math.round(M.LO.dec * sp.dec * 1000) + " ms", R.x + cols[3], y, F(11.5, false, true), pal.ink);
+  });
+  text(ctx, "Times of loadout " + M.LO.name + ", for line " + M.lines[M.sel].id + ". Paused, the loop keeps the tempo it had.", R.x + 12, R.y + R.h - 10, F(10.5), pal.muted);
+}
+
+// --- the lower half of steps 7 and 8 ---
+function drawTiming(ctx, pal, R, M) {
+  const L = M.lines[M.sel], x0 = R.x + 96, x1 = R.x + R.w - 10, span = 16 * TPH, X = t => x0 + (x1 - x0) * t / span;
+  box(ctx, R, pal.card, pal.soft, 6);
+  ctx.save(); ctx.beginPath(); ctx.rect(R.x + 1, R.y + 1, R.w - 2, R.h - 2); ctx.clip();
+  for (let h = 0; h <= 16; h++) { const x = Math.round(X(h * TPH)) + 0.5; ctx.strokeStyle = h % 4 ? pal.faint : pal.soft; ctx.beginPath(); ctx.moveTo(x, R.y + (h % 4 ? 16 : 6)); ctx.lineTo(x, R.y + 108); ctx.stroke();
+    if (h % 2 === 0 && h < 16) text(ctx, String((6 + h) % 24).padStart(2, "0") + ":00", x + 3, R.y + 15, F(10.5), pal.muted); }
+  ["quarter", "triplet"].forEach((id, i) => {
+    const sim = M.sims[id], y = R.y + 44 + i * 42, on = M.pickId === id, col = on ? pal.accent : pal.muted;
+    text(ctx, id === "quarter" ? "Quarter notes" : "Triplets", R.x + 10, y - 1, F(11.5, on), pal.ink);
+    text(ctx, "every " + FRAC[sim.unit], R.x + 10, y + 12, F(10.5), pal.muted);
+    ctx.strokeStyle = pal.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y + 0.5); ctx.lineTo(x1, y + 0.5); ctx.stroke();
+    for (const s of sim.stays) if (s.from < span) {
+      const a = X(s.from), b = Math.max(a + 3, X(Math.min(s.to, span)));
+      ctx.fillStyle = pal.lines[L.i]; ctx.globalAlpha = 0.3; ctx.fillRect(a, y - 12, b - a, 24); ctx.globalAlpha = 1;
+      ctx.fillRect(a, y - 12, 2, 24);
+      text(ctx, String(M.S[L.stops[s.stop]].n), a + 4, y + 22, F(9.5), pal.muted);
+    }
+    for (const a of sim.acts) if (a.t < span) { ctx.beginPath(); ctx.arc(X(a.t), y + (a.type === "pick" ? -5 : 5), 3, 0, 6.2832); if (a.type === "pick") { ctx.fillStyle = col; ctx.fill(); } else { ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); } }
+  });
+  // passengers delivered over 48 hours, both rhythms
+  const gy0 = R.y + 122, gy1 = R.y + R.h - 20, gx0 = x0, gx1 = x1 - 70, T = SIM_HOURS * TPH, top = Math.max(1, M.sims.quarter.total, M.sims.triplet.total);
+  text(ctx, "Delivered", R.x + 10, gy0 + 12, F(11.5, true), pal.ink); text(ctx, "over " + SIM_HOURS + " hours", R.x + 10, gy0 + 26, F(10.5), pal.muted);
+  ctx.fillStyle = pal.muted; ctx.beginPath(); ctx.arc(R.x + 15, gy0 + 42, 3, 0, 6.2832); ctx.fill(); text(ctx, "one boards", R.x + 23, gy0 + 46, F(10), pal.muted);
+  ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(R.x + 15, gy0 + 56, 3, 0, 6.2832); ctx.stroke(); text(ctx, "one gets off", R.x + 23, gy0 + 60, F(10), pal.muted);
+  ctx.strokeStyle = pal.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1 + 0.5); ctx.lineTo(gx1, gy1 + 0.5); ctx.stroke();
+  for (let h = 0; h <= SIM_HOURS; h += 12) text(ctx, h + " h", gx0 + (gx1 - gx0) * h / SIM_HOURS, gy1 + 14, F(10.5), pal.muted, h === SIM_HOURS ? "right" : h ? "center" : "left");
+  ["quarter", "triplet"].forEach(id => {
+    const sim = M.sims[id], on = M.pickId === id;
+    ctx.beginPath(); ctx.moveTo(gx0, gy1);
+    sim.delivered.forEach((t, k) => { const x = gx0 + (gx1 - gx0) * t / T; ctx.lineTo(x, gy1 - (gy1 - gy0 - 6) * k / top); ctx.lineTo(x, gy1 - (gy1 - gy0 - 6) * (k + 1) / top); });
+    ctx.lineTo(gx1, gy1 - (gy1 - gy0 - 6) * sim.total / top);
+    ctx.strokeStyle = on ? pal.accent : pal.muted; ctx.lineWidth = on ? 2.2 : 1.4; if (id === "triplet") ctx.setLineDash([6, 3]); ctx.stroke(); ctx.setLineDash([]);
+  });
+  const yq = gy1 - (gy1 - gy0 - 6) * M.sims.quarter.total / top, yt = gy1 - (gy1 - gy0 - 6) * M.sims.triplet.total / top, apart = Math.abs(yq - yt) < 12 ? (yq <= yt ? -6 : 6) : 0;
+  text(ctx, M.sims.quarter.total + " quarter", gx1 + 5, yq + 4 + apart, F(11, M.pickId === "quarter"), M.pickId === "quarter" ? pal.accent : pal.muted);
+  text(ctx, M.sims.triplet.total + " triplet", gx1 + 5, yt + 4 - apart, F(11, M.pickId === "triplet"), M.pickId === "triplet" ? pal.accent : pal.muted);
+  ctx.restore();
+  return { x0, x1, y0: R.y + 20, y1: R.y + 108 };
+}
+function drawSpeeds(ctx, pal, R, M, P) {
+  const L = M.lines[M.sel], x0 = R.x + 168, x1 = R.x + R.w - 10, dur = HOURS * HOUR_S, X = t => x0 + (x1 - x0) * t / dur, top = R.y + 20, lane = (R.h - 26) / 4;
+  box(ctx, R, pal.card, pal.soft, 6);
+  ctx.save(); ctx.beginPath(); ctx.rect(R.x + 1, R.y + 1, R.w - 2, R.h - 2); ctx.clip();
+  for (let s = 0; s <= 6; s++) { const x = Math.round(X(s)) + 0.5; ctx.strokeStyle = pal.faint; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, top - 6); ctx.lineTo(x, top + lane * 4); ctx.stroke(); text(ctx, s + " s", x + 3, top - 5, F(10.5), pal.muted); }
+  let axis = null;
+  SPEED_IDS.forEach((id, i) => {
+    const sp = SPEEDS[id], y = top + lane * i, base = y + lane - 5, on = id === P.speed, k = sp.hour / TPH, col = pal.lines[L.i];
+    if (on) { ctx.fillStyle = pal.band; ctx.fillRect(R.x + 1, y, R.w - 2, lane); axis = { y0: y, y1: y + lane }; }
+    ctx.strokeStyle = pal.faint; ctx.beginPath(); ctx.moveTo(R.x + 6, Math.round(y) + 0.5); ctx.lineTo(x1, Math.round(y) + 0.5); ctx.stroke();
+    text(ctx, sp.name, R.x + 10, y + lane / 2 - 1, F(11.5, on), pal.ink);
+    text(ctx, "attack " + Math.round(M.LO.att * sp.att * 1000) + " ms", R.x + 10, y + lane / 2 + 13, F(10.5), pal.muted);
+    for (let h = 0; h * sp.hour < dur; h++) { ctx.fillStyle = pal.soft; ctx.fillRect(X(h * sp.hour), base, 1, 4); }
+    const att = M.LO.att * sp.att;
+    for (let rep = 0; rep * TICKS * k < dur - 1e-6; rep++) for (const p of L.pulses) {
+      const t = p.t * k + rep * TICKS * k; if (t >= dur) continue;
+      const dec = M.LO.dec * sp.dec * SHAPES[p.st.shape].dec, hgt = (lane - 14) * p.gain * sp.gain;
+      ctx.beginPath(); ctx.moveTo(X(t), base); ctx.lineTo(X(t + att), base - hgt);
+      for (let j = 1; j <= 12; j++) { const u = j / 12 * dec * 3; ctx.lineTo(X(t + att + u), base - hgt * Math.exp(-u / dec)); }
+      ctx.lineTo(X(t + att + dec * 3), base); ctx.closePath();
+      ctx.fillStyle = col; ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(t), base); ctx.lineTo(X(t + att), base - hgt); ctx.stroke();
+    }
+  });
+  ctx.restore();
+  return { x0, x1, y0: axis.y0, y1: axis.y1 };
+}
+function drawTownStep(ctx, pal, M, P) {
+  drawMap(ctx, pal, { x: 10, y: 10, w: 516, h: 430 }, M, { hi: -1, inside: P.inside, fresh: true });
+  const R = { x: 536, y: 10, w: 120, h: 430 };
+  box(ctx, R, pal.card, pal.soft, 6);
+  text(ctx, "Brindle Quay", R.x + 10, R.y + 22, F(12.5, true), pal.ink);
+  text(ctx, "week " + M.week + " of " + WEEKS, R.x + 10, R.y + 38, F(11), pal.muted);
+  for (let w = 1; w <= WEEKS; w++) { ctx.fillStyle = w <= M.week ? pal.accent : pal.faint; ctx.fillRect(R.x + 10 + (w - 1) * 17, R.y + 46, 14, 5); }
+  text(ctx, plural(M.open.length, "station"), R.x + 10, R.y + 74, F(11.5, true), pal.ink);
+  SHAPE_IDS.forEach((id, i) => { const y = R.y + 93 + i * 20, n = M.open.filter(s => s.shape === id).length;
+    glyph(ctx, id, R.x + 18, y - 4, 6, pal.card, pal.ink, 1.6); text(ctx, n + " " + SHAPES[id].name.toLowerCase(), R.x + 32, y, F(11), n ? pal.ink : pal.muted); });
+  text(ctx, plural(M.lines.length, "line"), R.x + 10, R.y + 190, F(11.5, true), pal.ink);
+  M.lines.forEach((L, i) => { const y = R.y + 210 + i * 34; badge(ctx, pal, L.i, R.x + 18, y - 4, 7.5);
+    text(ctx, plural(L.stops.length, "stop"), R.x + 32, y, F(11), pal.ink);
+    text(ctx, L.stops.map(id => M.S[id].n).join("–"), R.x + 12, y + 15, F(10.5, false, true), pal.muted); });
+  const y = R.y + 360;
+  for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.arc(R.x + 14 + j * 5.2, y, 1.9, 0, 6.2832); ctx.fillStyle = pal.ink; ctx.fill(); }
+  text(ctx, "people waiting", R.x + 32, y + 4, F(10.5), pal.muted);
+  if (M.week > 1) { ctx.beginPath(); ctx.arc(R.x + 18, y + 20, 6, 0, 6.2832); ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]); text(ctx, "new this week", R.x + 32, y + 24, F(10.5), pal.muted); }
+  if (P.inside) text(ctx, "numbers: order of opening", R.x + 10, R.y + R.h - 10, F(9.5), pal.muted);
+}
+
+let axis = null;                         // where time runs in the last main drawing, for the play head
+function draw(canvas, P, mini) {
+  const t0 = performance.now(), M = model(P), pal = palette(), ctx = canvas.getContext("2d"), s = P.step;
+  if (mini) {
+    canvas.width = 300; canvas.height = 250;
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 300, 250);
+    drawMap(ctx, pal, { x: 4, y: 4, w: 292, h: 242 }, M, { hi: -1, inside: false });
+    return { M };
+  }
+  canvas.width = W; canvas.height = H;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  let ax = null;
+  if (s === S_.TOWN) drawTownStep(ctx, pal, M, P);
+  else {
+    const solo = s === S_.LOOP || s === S_.TIMING || s === S_.SPEED ? M.sel : -1;
+    drawMap(ctx, pal, MAP, M, { hi: solo, inside: P.inside });
+    if (s === S_.CLOCK) panelClock(ctx, pal, PANEL, M);
+    else if (s === S_.LOOP) panelLoop(ctx, pal, PANEL, M, P.inside);
+    else if (s === S_.ALTER) panelHarmony(ctx, pal, PANEL, M, P.inside);
+    else if (s === S_.LOADOUT) panelLoadout(ctx, pal, PANEL, M, P.inside);
+    else if (s === S_.TRAMS) panelTrams(ctx, pal, PANEL, M);
+    else if (s === S_.TIMING) panelTiming(ctx, pal, PANEL, M);
+    else panelSpeed(ctx, pal, PANEL, M, P);
+    if (s === S_.TIMING) { ax = drawTiming(ctx, pal, ROLL, M); ax.dur = 16 * HOUR_S; }
+    else if (s === S_.SPEED) { ax = drawSpeeds(ctx, pal, ROLL, M, P); ax.dur = HOURS * HOUR_S; }
+    else {
+      let rows;
+      if (s === S_.TRAMS) {
+        rows = M.lines.map(L => ({ badge: L.i, colour: pal.lines[L.i], title: "Engine", marks: L.engine.map(e => ({ kind: e.load ? "tone" : "noise", t: e.t })) }))
+          .concat(SHAPE_IDS.map((id, i) => ({ shape: id, title: SHAPES[id].name, marks: M.spawns[i].map(p => ({ kind: "spawn", t: p.t, shape: id, heard: p.heard })) })));
+      } else {
+        rows = lineRows(M, pal, s === S_.LOOP ? M.sel : -1, s === S_.CLOCK ? L => "every " + FRAC[L.interval] + " = " + (L.interval / TPH * HOUR_S).toFixed(1) + " s" : null);
+        if (s === S_.LOADOUT && M.LO.kick) rows.push(kickRow(M, pal));
+      }
+      ax = drawRoll(ctx, pal, ROLL, rows, { ticks: TICKS, inside: P.inside, plain: s === S_.CLOCK, label: s === S_.CLOCK ? 136 : s === S_.TRAMS ? 88 : 104, maxRow: s === S_.TRAMS ? 26 : 62 });
+      ax.dur = HOURS * HOUR_S;
+    }
+  }
+  return { M, axis: ax, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the state behind the picture in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(kind, label, arg) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = pal.card; ctx.fillRect(0, 0, 44, 44);
+  if (kind === "shape") glyph(ctx, arg, 22, 22, 11, pal.ink, null, 0, pal.card);
+  else if (kind === "size") { glyph(ctx, "diamond", 12, 22, 5, pal.ink); glyph(ctx, "diamond", 30, 22, 11, pal.ink); }
+  else if (kind === "pan") { ctx.fillStyle = pal.soft; ctx.fillRect(6, 21, 32, 2); ctx.fillStyle = pal.ink; ctx.fillRect(10, 12, 6, 20); }
+  else if (kind === "oct") { ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(22, 30); ctx.lineTo(22, 12); ctx.stroke(); glyph(ctx, "ring", 22, 12, 7, pal.ink, null, 0, pal.card); }
+  else if (kind === "loop") { ctx.fillStyle = pal.muted; ctx.fillRect(12, 4, 2, 36); glyph(ctx, "bar", 14, 22, 7, pal.ink); }
+  else if (kind === "tone") { ctx.fillStyle = pal.ink; ctx.fillRect(10, 8, 8, 28); ctx.fillRect(26, 8, 8, 28); }
+  else if (kind === "noise") { ctx.fillStyle = pal.ink; for (const [dx, dy] of [[-4, -12], [2, -6], [-2, 0], [4, 6], [-4, 10], [2, 14], [10, -8], [8, 4], [-10, 4]]) ctx.fillRect(21 + dx, 20 + dy, 3, 3); }
+  else if (kind === "silent") glyph(ctx, "diamond", 22, 22, 10, null, pal.off, 2.5);
+  else if (kind === "kick") { ctx.beginPath(); ctx.arc(22, 22, 11, 0, 6.2832); ctx.fillStyle = pal.ink; ctx.fill(); }
+  else if (kind === "env") { ctx.fillStyle = pal.muted; ctx.beginPath(); ctx.moveTo(4, 36); ctx.lineTo(16, 8); ctx.quadraticCurveTo(22, 32, 40, 36); ctx.fill(); }
+  li.append(cv, el("span", label));
+  return li;
+}
+function renderSide(info, ev) {
+  const M = info.M, s = state.step, side = $("side");
+  side.textContent = "";
+  const legend = el("ul", null, "legend");
+  if (s === S_.TRAMS) legend.append(legendItem("tone", "Engine: tone, carrying"), legendItem("noise", "Engine: noise, empty"), legendItem("shape", "A passenger appears", "diamond"), legendItem("silent", "Past the 7th: silent"));
+  else if (s === S_.TIMING) legend.append(legendItem("kick", "One boards"), legendItem("silent", "One gets off"));
+  else if (s === S_.SPEED) legend.append(legendItem("env", "A pulse: attack, then decay"));
+  else {
+    for (const id of SHAPE_IDS) legend.append(legendItem("shape", SHAPES[id].name + ": " + SHAPES[id].timbre.split(":")[0], id));
+    if (s >= S_.LOOP) legend.append(legendItem("size", "Bigger: louder (fuller station)"), legendItem("pan", "Under a pulse: left or right"), legendItem("loop", "The loop starts again"));
+    if (s >= S_.LOADOUT) legend.append(legendItem("oct", "Raised or lowered an octave"));
+  }
+  side.append(el("h3", "Legend"), legend);
+  side.append(el("h3", "Lines: note and rhythm"));
+  const ul = el("ul");
+  for (const L of M.lines) {
+    const li = el("li");
+    li.append(el("strong", L.id + " "), el("span", pretty(L.name) + " · every " + FRAC[L.interval] + " · stations " + L.stops.map(id => M.S[id].n).join("–") + (L === M.least ? " · altered least recently" : ""), "num"));
+    ul.append(li);
+  }
+  side.append(ul);
+  side.append(el("h3", "Harmony string (" + M.LO.name + ")"));
+  const q = el("div", null, "queue"), n = M.string.length;
+  M.string.forEach((name, j) => {
+    const held = M.lines.filter(L => L.note % n === j), old = held.includes(M.oldest), next = M.ptr % n === j;
+    const sp = el("span", pretty(name) + (held.length ? " " + held.map(L => L.id).join("") : "") + (old ? " · oldest" : next ? " · next" : ""), held.length ? "" : "done");
+    if (old) sp.style.fontWeight = "700";
+    q.append(sp);
+  });
+  side.append(q);
+  if (M.log.length) {
+    side.append(el("h3", "Alterations"));
+    const ol = el("ul");
+    M.log.slice(-4).forEach(e => ol.append(el("li", e.line + ": " + e.route + "; rhythm → " + FRAC[e.rhythm] + (e.to ? "; " + pretty(e.from) + " → " + pretty(e.to) + " on " + e.holder : "; no new note (" + e.least + " was least recent)"))));
+    side.append(ol);
+  }
+  if (s === S_.TRAMS && M.counts.some(c => c.n > MAX_HEARD)) {
+    const c = M.counts.find(c => c.n > MAX_HEARD);
+    side.append(el("h3", "The limit"), el("p", c.n + " " + c.shape + " passengers appear in the hour from " + String(6 + c.hour).padStart(2, "0") + ":00; " + MAX_HEARD + " are heard, " + (c.n - MAX_HEARD) + " are silent."));
+  }
+  side.append(el("h3", "Events" + (state.inside ? "" : " (tick “Show the inside” for the list)")));
+  side.append(el("p", plural(ev.evs.length, "event") + " in " + ev.dur.toFixed(1) + " s" + (s === S_.TOWN ? ", the line loops of step 3" : "")));
+  if (state.inside) {
+    const list = el("ul", null, "mono");
+    list.style.fontSize = ".78rem";
+    ev.evs.slice(0, 18).forEach(e => list.append(el("li", clockText(e.t, ev.perHour) + "  " + e.label)));
+    if (ev.evs.length > 18) list.append(el("li", "… and " + (ev.evs.length - 18) + " more"));
+    side.append(list);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sound: only when the reader asks. The events of the picture are turned into samples with sine waves and
+// seeded noise, and looped. All of it is this page's own synthesis.
+// ---------------------------------------------------------------------------
+const SR = 44100;
+function renderAudio(ev, seed) {
+  const n = Math.round(ev.dur * SR), L = new Float32Array(n), R = new Float32Array(n), noise = rng(seed + "/noise");
+  for (const e of ev.evs) {
+    const start = Math.round(e.t * SR), len = Math.min(n, Math.round((e.att + e.dec * 5) * SR));
+    const a = (e.pan + 1) * Math.PI / 4, gl = Math.cos(a) * e.gain, gr = Math.sin(a) * e.gain, w = 6.283185307 * (e.hz || 0) / SR;
+    let hsum = 0; if (e.harm) for (const h of e.harm) hsum += h;
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / SR, env = t < e.att ? t / e.att : Math.exp(-(t - e.att) / e.dec);
+      let s;
+      if (e.kind === "tone") { s = 0; for (let h = 0; h < e.harm.length; h++) if (e.harm[h]) s += e.harm[h] * Math.sin(w * (h + 1) * i); s /= hsum; }
+      else if (e.kind === "noise") { lp += 0.35 * (noise() * 2 - 1 - lp); s = lp * 1.8; }
+      else if (e.kind === "kick") s = Math.sin(6.283185307 * (46 * t + 5.2 * (1 - Math.exp(-t / 0.035))));
+      else s = Math.sin(w * i * (1 + 0.5 * Math.exp(-t / 0.012))) * 0.8 + (i < 90 ? (noise() - 0.5) * 0.5 : 0);
+      const k = (start + i) % n;
+      L[k] += s * env * gl; R[k] += s * env * gr;
+    }
+  }
+  for (let i = 0; i < n; i++) { L[i] = Math.tanh(L[i]); R[i] = Math.tanh(R[i]); }
+  return { L, R, n };
+}
+let actx = null, playing = null, current = null;
+function stopPlaying() {
+  if (!playing) return;
+  const p = playing; playing = null;
+  try { p.src.stop(); } catch (e) { /* already stopped */ }
+  cancelAnimationFrame(p.raf);
+  $("playhead").hidden = true;
+  $("play").textContent = "▶ Play";
+  $("play").setAttribute("aria-pressed", "false");
+}
+function startPlaying() {
+  if (playing) { stopPlaying(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !current) { $("play").textContent = "No audio here"; return; }
+  try {
+    actx = actx || new AC();
+    if (actx.state === "suspended") actx.resume();
+    const a = renderAudio(current.ev, state.seed), buf = actx.createBuffer(2, a.n, SR);
+    buf.getChannelData(0).set(a.L); buf.getChannelData(1).set(a.R);
+    const src = actx.createBufferSource();
+    src.buffer = buf; src.loop = true; src.connect(actx.destination);
+    const me = playing = { src, t0: actx.currentTime, dur: current.ev.dur, raf: 0 };
+    src.start();
+    $("play").textContent = "■ Stop";
+    $("play").setAttribute("aria-pressed", "true");
+    const head = $("playhead"), tick = () => {
+      if (playing !== me) return;
+      const t = (actx.currentTime - me.t0) % me.dur, k = view.offsetWidth / W;
+      if (axis) {
+        head.hidden = false;
+        head.style.left = (view.offsetLeft + (axis.x0 + (axis.x1 - axis.x0) * t / axis.dur) * k) + "px";
+        head.style.top = (view.offsetTop + axis.y0 * k) + "px"; head.style.height = ((axis.y1 - axis.y0) * k) + "px";
+      }
+      me.raf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) { playing = null; $("play").textContent = "No audio here"; }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce the network)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(Math.round(n), lo, hi) : DEFAULTS[k]; };
+  const one = (k, list) => list.includes(q.get(k)) ? q.get(k) : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");       // optional range of steps, such as steps=3-5 (numbered from 1)
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(num("step", 1, STEPS.length) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.week = num("week", 1, WEEKS);
+  const li = LINE_IDS.indexOf((q.get("line") || "").toUpperCase());
+  state.line = li < 0 ? DEFAULTS.line : li;
+  state.alter = (q.get("alter") || "").toLowerCase().replace(/[^a-d]/g, "").slice(0, 16);
+  state.loadout = one("loadout", LOADOUT_IDS);
+  state.groove = one("groove", ["auto", ...Object.keys(GROOVES)]);
+  state.rush = num("rush", 1, 4);
+  state.pick = one("pick", ["auto", ...Object.keys(PICKS)]);
+  state.speed = one("speed", SPEED_IDS);
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, week: state.week, line: LINE_IDS[state.line].toLowerCase(), alter: state.alter, loadout: state.loadout,
+    groove: state.groove, rush: state.rush, pick: state.pick, speed: state.speed, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", location.pathname + location.search + "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+  for (const id of LOADOUT_IDS) { const o = el("option", LOADOUTS[id].name + ": " + LOADOUTS[id].mood); o.value = id; $("loadout").append(o); }
+  LINE_IDS.forEach((id, i) => { const o = el("option", "Line " + id); o.value = i; $("line").append(o); });
+  LINE_IDS.forEach((id, i) => {
+    const b = el("button", id, "btn"); b.type = "button"; b.dataset.alter = id.toLowerCase();
+    b.addEventListener("click", () => { if (state.alter.length < 16) { state.alter += id.toLowerCase(); update(); } });
+    $("alterBtns").append(b);
+  });
+  const undo = el("button", "Undo", "btn"); undo.type = "button"; undo.id = "alterUndo";
+  undo.addEventListener("click", () => { state.alter = state.alter.slice(0, -1); update(); });
+  $("alterBtns").append(undo);
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption, and Play with the step's key control; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Two stations open every week, and the network is the only input the music gets.",
+  "An hour is a beat of 0.8 seconds, and every sound starts on an even division of it.",
+  "One pulse for each station: shape is timbre, fullness is loudness, place is pan.",
+  "The altered line takes its next rhythm; the least recently altered one also moves the harmony on.",
+  "Notes, rhythms, groove, octave jumps and a kick drum are authored data for each town.",
+  "Engines sound as tone or noise, and at most seven passengers of a shape are heard at once.",
+  "Boarding on quarter notes or on triplets changes how many passengers a tram moves.",
+  "The slower the clock, the longer each pulse takes to fade in.",
+];
+const KEYS = [["weekLabel"], ["weekLabel"], ["lineLabel"], ["alterBox"], ["loadoutLabel"], ["rushLabel"], ["pickLabel"], ["speedLabel"]];
+const CREDIT = ["Vreeland", "Mini Metro postmortem"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  key.append($("play"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+function fitNav() {                      // show as many step names as fit on one row: all, only the current one, or none
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being used
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "", audioKey = "";
+function drawGallery() {
+  const key = [state.seed, state.week, state.alter, themeName()].join("|");
+  if (key === galleryKey) return;
+  galleryKey = key;
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 8; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed, alter: "", inside: false }, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.alter = ""; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function describe(M, s, ev) {
+  const L = M.lines[M.sel], net = plural(M.open.length, "station") + " and " + plural(M.lines.length, "tram line");
+  const notes = M.lines.map(x => "line " + x.id + " plays " + pretty(x.name) + " every " + FRAC[x.interval].replace(" h", " hour") + " over " + plural(x.stops.length, "station")).join(", ");
+  return s === S_.TOWN ? "A map of the invented town Brindle Quay in week " + M.week + ": a river, " + net + ". " + M.lines.map(x => "Line " + x.id + " runs through stations " + x.stops.map(id => M.S[id].n).join(", ")).join(". ")
+    : s === S_.CLOCK ? "A small map, a diagram of one bar of four hours divided into hours, halves, thirds, quarters and fifths, and a score of eight hours in which " + notes.replace(/ plays [^ ]+/g, " ticks")
+    : s === S_.LOOP ? "A small map with line " + L.id + " picked out, the " + plural(L.stops.length, "pulse") + " of its loop with timbre, loudness and pan for stations " + L.stops.map(id => M.S[id].n + " (" + M.S[id].shape + ", " + M.S[id].wait + " of " + CAPACITY + " waiting, " + panText(M.S[id].pan) + ")").join(", ") + ", and a score of eight hours where " + notes
+    : s === S_.ALTER ? "A small map, the string of notes " + M.string.map(pretty).join(" ") + " with the oldest note " + pretty(M.oldest.name) + " on line " + M.oldest.id + " marked, each line's note and rhythm, and a score of eight hours where " + notes + ". Line " + M.least.id + " was altered least recently; " + plural(M.log.length, "alteration") + " so far"
+    : s === S_.LOADOUT ? "A small map, the loadout " + M.LO.name + " (" + M.LO.mood + ": groove " + M.groove.name + ", octave chance " + Math.round(M.LO.octave * 100) + "%, " + (M.LO.kick ? "a kick drum with " + plural(M.LO.kick[M.week - 1].length, "hit") + " a bar in week " + M.week : "no kick drum") + "), and a score of eight hours where " + notes
+    : s === S_.TRAMS ? "A small map, a diagram of when each passenger shape appears within the hour, and a score of eight hours with an engine row for each of " + plural(M.lines.length, "line") + ", as tone when carrying and noise when empty, and a row for each passenger shape; " + (M.counts.some(c => c.n > MAX_HEARD) ? "a crowd of more than seven is cut to seven sounds" : "no crowd passes seven")
+    : s === S_.TIMING ? "A small map with line " + L.id + " picked out, and a tram serving it twice over 48 hours: boarding on quarter notes it delivers " + M.sims.quarter.total + " passengers, on quarter-note triplets " + M.sims.triplet.total + "; two timelines of the first sixteen hours and a chart of passengers delivered"
+    : "A small map with line " + L.id + " picked out, a table of four game speeds with attack and decay times, and the pulses of the line drawn as envelopes over 6.4 seconds at each speed; " + SPEEDS[state.speed].name.toLowerCase() + " is selected";
+}
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const info = draw(view, state, false), M = info.M, s = state.step, ev = eventsFor(state, M);
+  state.line = M.sel;
+  const key = [s, state.seed, state.week, state.alter, state.loadout, state.groove, state.rush, state.line, state.pick, state.speed].join("|");
+  if (key !== audioKey) stopPlaying();        // a new score: the old sound stops, and nothing starts by itself
+  audioKey = key; current = { ev }; axis = info.axis;
+  renderSide(info, ev);
+  const [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", describe(M, s, ev) + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : "") + ". Press Play to hear it.");
+  view.title = "Click to play or stop";
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("week").value = state.week; $("weekOut").textContent = state.week + " of " + WEEKS + " · " + plural(M.open.length, "station");
+  [...$("line").options].forEach((o, i) => { o.hidden = o.disabled = i >= M.lines.length; });
+  $("line").value = M.sel;
+  [...$("alterBtns").querySelectorAll("[data-alter]")].forEach((b, i) => {
+    b.hidden = i >= M.lines.length; b.disabled = state.alter.length >= 16;
+    const least = M.lines[i] === M.least;
+    b.textContent = LINE_IDS[i] + (least ? " ◂" : ""); b.style.borderColor = palette().lines[i]; b.style.borderWidth = "2px";
+    b.setAttribute("aria-label", "Alter line " + LINE_IDS[i] + (least ? ", the line altered least recently" : "")); b.title = least ? "Altered least recently: altering it moves the harmony on" : "Altering it changes its rhythm";
+  });
+  $("alterUndo").disabled = !state.alter;
+  $("alterOut").textContent = "◂ least recent: " + M.least.id + " · " + state.alter.length + " so far";
+  $("alterOut").title = state.alter ? "Altered so far: " + state.alter.toUpperCase().split("").join(" ") : "";
+  $("loadout").value = state.loadout; $("groove").value = state.groove; $("pick").value = state.pick; $("speed").value = state.speed;
+  $("rush").value = state.rush; $("rushOut").textContent = ["", "quiet", "steady", "busy", "rush hour"][state.rush];
+  $("line").disabled = !(s === S_.LOOP || s === S_.TIMING || s === S_.SPEED);
+  $("groove").disabled = s === S_.TOWN || s >= S_.TRAMS;
+  $("rush").disabled = s !== S_.TRAMS;
+  $("pick").disabled = s !== S_.TIMING;
+  $("speed").disabled = s !== S_.SPEED;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "Brindle Quay · week " + M.week + " · " + plural(M.open.length, "station") + " · " + plural(M.lines.length, "line") + " · loadout " + M.LO.name;
+  $("summary").textContent = plural(ev.evs.length, "event") + " in " + ev.dur.toFixed(1) + " s · drawn in " + (info.ms < 10 ? info.ms.toFixed(1) : Math.round(info.ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("play").addEventListener("click", startPlaying);
+  view.addEventListener("click", startPlaying);
+  $("reroll").addEventListener("click", () => {
+    const words = ["quay", "ferry", "tide", "gull", "kiln", "mill", "weir", "lamp", "bell", "rope", "salt", "tram", "wharf", "sluice", "anchor", "ember", "reed", "slate", "copper", "loom"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); state.alter = "";
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["week", "rush"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  $("line").addEventListener("change", e => { state.line = parseInt(e.target.value, 10) || 0; update(); });
+  for (const id of ["loadout", "groove", "pick", "speed"]) $(id).addEventListener("change", e => { state[id] = e.target.value; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this network"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

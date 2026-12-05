@@ -43,6 +43,14 @@ The music system as Vreeland describes it for the game released in 2015, from th
 | 9 | Game speed. The music works at four speeds: fast forward, paused from fast forward, normal, and paused from normal. The slower the clock, the longer the attacks of the line pulses, because faster speeds need tighter attacks to stay clear; in São Paulo the line tones get longer as the clock slows, and when the game is paused the music is at its most ambient | [Sound and music: music](../../specific/sound-and-music/README.md#music) | Developer | [Vreeland, Postmortem](https://disasterpeace.com/blog/mini-metro.postmortem), [Vreeland, Designing Sound](https://designingsound.org/2016/02/18/the-programmed-music-of-mini-metro-interview-with-rich-vreeland-disasterpeace/) |
 | 10 | The sounds. Most tonal sounds were made with a software synthesiser. For many interface sounds, Vreeland ran sine tones through a tool for semi-chaotic sound design, "random in a range", rendered hundreds of random variations and used that pool as a starting point; the effects and interface sounds are "controlled random variations on sine wave samples". Passengers are mostly mouth sounds and old drum machine samples | [Sound and music: sound effects](../../specific/sound-and-music/README.md#sound-effects) | Developer | [Vreeland, Designing Sound](https://designingsound.org/2016/02/18/the-programmed-music-of-mini-metro-interview-with-rich-vreeland-disasterpeace/), [Vreeland, Postmortem](https://disasterpeace.com/blog/mini-metro.postmortem) |
 
+The demo below follows Vreeland's descriptions in an invented town, with a tram network, sounds, harmonies and loadouts of its own: one clock, a line as a loop of pulses, harmony and rhythm that step when a line is altered, loadouts, trains and passengers, boarding on the beat, and the four speeds.
+
+<div class="demo" data-demo="transit-music" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: music from a growing tram network, steps 1 to 8](../../demos/transit-music.html#step=4&steps=1-8)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

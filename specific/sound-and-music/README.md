@@ -35,6 +35,14 @@ Generated audio comes in two kinds that are often mixed up. Paul Weir, audio dir
 
 </div>
 
+The second demo makes music from a network, as Mini Metro does, in an invented town with sounds and harmonies of its own: one clock, each line a loop of pulses whose stations set its length, timbre, loudness and panning, harmony and rhythm that step when a line is altered, a loadout for each town, passengers capped by what can be heard, boarding on the beat, and four speeds.
+
+<div class="demo" data-demo="transit-music" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: music from a growing tram network, steps 1 to 8](../../demos/transit-music.html#step=4&steps=1-8)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
