@@ -41,7 +41,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1424 sources.
+1429 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -160,6 +160,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Taylor and Parberry, Procedural Generation of Sokoban Levels (GAMEON-NA 2011)](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 8 | [Thompson, 2020](https://www.gamedeveloper.com/design/how-watch-dogs-legion-s-play-as-anyone-simulation-works) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [general/grammars](general/grammars.md), [general/simulation](general/simulation.md), [specific/characters](specific/characters/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 8 | [Tippetts, 3D Cube World Level Generation (Accidental Noise Library)](https://accidentalnoise.sourceforge.net/minecraftworlds.html) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
+| 8 | [Tom Coxon, Metazelda DungeonGenerator.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/generators/DungeonGenerator.java) | [examples/lennas-inception](examples/lennas-inception/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-05 |
+| 8 | [Tom Coxon, Metazelda README](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/README.md) | [examples/lennas-inception](examples/lennas-inception/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-05 |
 | 8 | [Unciv 5.0.4, map generator source directory](https://github.com/yairm210/Unciv/tree/5.0.4/core/src/com/unciv/logic/map/mapgenerator) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 8 | [UO's resource system](https://www.raphkoster.com/2006/06/03/uos-resource-system/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 8 | [Veloren source code, world crate at v0.18.0 (GitLab)](https://gitlab.com/veloren/veloren/-/tree/v0.18.0/world/src) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
@@ -531,6 +533,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Togelius and Schmidhuber, An Experiment in Automatic Game Design (2008)](https://julian.togelius.com/Togelius2008An.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Togelius, Nelson and Liapis, Characteristics of Generatable Games (2014)](https://www.kmjn.org/publications/Generatable_PCG14.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [TOGoS and Twinsen, Friday Facts #258 – New autoplace](https://factorio.com/blog/post/fff-258) | [examples/factorio](examples/factorio/README.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
+| 7 | [Tom Coxon, Metazelda (GitHub repository)](https://github.com/tcoxon/metazelda) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 7 | [Tom Coxon, Quest Friends Forever (Starbound dev blog, 2016)](https://playstarbound.com/quest-friends-forever/) | [examples/starbound](examples/starbound/README.md), [specific/characters](specific/characters/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [Tom's Hardware, 2017](https://www.tomshardware.com/news/nemesis-system-shadow-of-war,35988.html) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
 | 7 | [ToME 1.7.6 source archive without music (te4.org, t-engine4-src-1.7.6-nomusic.tar.bz2)](https://te4.org/dl/t-engine/t-engine4-src-1.7.6-nomusic.tar.bz2) | [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
@@ -1377,6 +1380,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Tobias Mansfield-Williams, Procedural City Generation (tmwhere)](https://www.tmwhere.com/city_generation.html) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 6 | [Togelius et al., Procedural Content Generation: Goals, Challenges and Actionable Steps](https://julian.togelius.com/Togelius2013Procedural.pdf) | [general/reading-list](general/reading-list.md) | 2026-12-01 |
 | 6 | [TOGoS and others, Friday Facts #282 – 0.17 in sight](https://factorio.com/blog/post/fff-282) | [examples/factorio](examples/factorio/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-01 |
+| 6 | [Tom Coxon, Flow in Procedural Generation (PROCJAM 2014, slides)](https://bytten-studio.com/downloads/talks/talk-tomc-2014-11-08.pdf) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 6 | [Tom Coxon, Metazelda LinearDungeonGenerator.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/generators/LinearDungeonGenerator.java) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 6 | [Tomas and Cube, Friday Facts #112 – Better noise](https://factorio.com/blog/post/fff-112) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Tommy Thompson, How Townscaper Works: A Story Four Games in the Making](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making) | [examples/bad-north](examples/bad-north/README.md), [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md), [specific/cities](specific/cities/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 6 | [Townscaper (official site)](https://www.townscapergame.com/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -1472,7 +1477,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1985 sources.
+2009 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1981,6 +1986,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Into the Breach Wiki, Islands](https://intothebreach.fandom.com/wiki/Islands) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Into the Breach Wiki, Time Pod](https://intothebreach.fandom.com/wiki/Time_Pod) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Into the Breach Wiki, Vek](https://intothebreach.fandom.com/wiki/Vek) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 5 | [Isaac Karth, Map Generation in Lenna's Inception (2016)](https://procedural-generation.isaackarth.com/2016/04/21/map-generation-in-lennas-inception-its-worth.html) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 5 | [Jakobsson, devlog, 11 April 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/056#1113) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Jakobsson, devlog, 15 October 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/071#1416) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Jakobsson, devlog, 25 January 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/077#1538) | [examples/rain-world](examples/rain-world/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
@@ -2565,6 +2571,19 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Thomas Harris, AOE2 Random Map Scripting Part 1 – The Basics (2021)](https://twharris.dev/2021/04/11/aoe2-random-map-scripting-part-1-the-basics/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [Thompson, Watch Dogs 2, 2020](https://www.gamedeveloper.com/design/how-spreadsheets-power-civilian-ai-in-watch-dogs-2) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/characters](specific/characters/README.md) | 2026-12-03 |
 | 5 | [TOGoS, Friday Facts #207 – Lua noise specification](https://factorio.com/blog/post/fff-207) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
+| 5 | [Tom Coxon, Flow In Procedural Generation (PROCJAM 2014, video)](https://www.youtube.com/watch?v=z6lweIGJYS8) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Lenna's Inception patch v1.0.7 (2020)](https://steamcommunity.com/games/1114870/announcements/detail/1694977519791882242) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Lenna's Inception patch v1.0.8 (2020)](https://steamcommunity.com/games/1114870/announcements/detail/1702859468599321656) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Lenna's Inception patches v1.0.4 and v1.0.5 (2020)](https://steamcommunity.com/games/1114870/announcements/detail/4064996260132207597) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Lenna's Inception update 1.1 (2020)](https://steamcommunity.com/games/1114870/announcements/detail/2871562581369910945) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Metazelda commit 1d02e77: integration in Lenna's Inception (2012)](https://github.com/tcoxon/metazelda/commit/1d02e77c449ad9913214d91864af6142341e5d81) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Metazelda commit 27fc4df: helmet spacemap from Lenna's Inception (2014)](https://github.com/tcoxon/metazelda/commit/27fc4dfe14cf713d74120adbb3337316a98a75c8) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Metazelda commit 2b5dfae: LennasDungeonGenerator (2012)](https://github.com/tcoxon/metazelda/commit/2b5dfaef60aca66ed9b6627218566ac64d6a1954) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Metazelda commit 44f6687: linear intensity (2012)](https://github.com/tcoxon/metazelda/commit/44f6687d5beded2cd0e973a8a408e47cc763f887) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Metazelda commit 952cd21: graphify after placing keys (2017)](https://github.com/tcoxon/metazelda/commit/952cd2187897af9812d73751ae5fb71a9459613c) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Metazelda Condition.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/Condition.java) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Metazelda IDungeonConstraints.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/constraints/IDungeonConstraints.java) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Coxon, Metazelda SpaceConstraints.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/constraints/SpaceConstraints.java) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 5 | [Tommy Thompson, Unexplored's Secret: 'Cyclic Dungeon Generation'](https://www.gamedeveloper.com/design/unexplored-s-secret-cyclic-dungeon-generation-) | [examples/unexplored](examples/unexplored/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
 | 5 | [Town Events](https://darkestdungeon.wiki.gg/wiki/Town_Events) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [trimesh 5.2.2 documentation, trimesh.base (Trimesh)](https://trimesh.org/trimesh.base.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
@@ -2827,6 +2846,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Brotato Wiki, Primal Dread DLC (last edited November 2026)](https://brotato.wiki.spellsandguns.com/Primal_Dread_DLC) | [examples/brotato](examples/brotato/README.md) | 2026-12-03 |
 | 4 | [Brotato Wiki, Updates (list of patches)](https://brotato.wiki.spellsandguns.com/Updates) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Brzozowski, New content in KeeperRL Alpha 29 (3 September 2019)](https://keeperrl.com/new-content-in-keeperrl-alpha-29/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [Bytten Studio](https://www.bytten-studio.com/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 4 | [Bytten Studio, Lenna's Inception patch notes for v1.1.8 (2022)](https://steamcommunity.com/games/1114870/announcements/detail/3122684555903189868) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [Calamity](https://wildermyth.com/wiki/Calamity) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Caligari87, ObAddon repository (GitHub)](https://github.com/caligari87/ObAddon) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 4 | [Campaign](https://wildermyth.com/wiki/Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -2860,6 +2881,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [ColePowered Games, Shadows of Doubt V 33.19 Patch Notes (Steam, 2023)](https://store.steampowered.com/news/app/986130/view/6557848386955465984) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [ColePowered Games, Shadows of Doubt V 34.06 Patch Notes (Steam, 2023)](https://store.steampowered.com/news/app/986130/view/5124584686264287019) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [ColePowered Games, Shadows of Doubt V 35.08 Experimental Branch Patch Notes (Steam, 2023)](https://store.steampowered.com/news/app/986130/view/5382426458973890384) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 4 | [Craig Stern, Lenna's Inception announced (Indie RPGs, 2014)](https://indierpgs.com/2014/03/lennas-inception-announced/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [Cube World Wiki, Artifacts](https://cubeworld.fandom.com/wiki/Artifacts) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Cube World Wiki, Landscape](https://cubeworld.fandom.com/wiki/Landscape) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [cuwo, tgen.pyx (zone data wrapper)](https://github.com/matpow2/cuwo/blob/master/cuwo/tgen.pyx) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -2885,6 +2907,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Delver Engine tags (GitHub)](https://github.com/Interrupt/delverengine/tags) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Dierk Ohlerich, A History of Farbrausch Tools (Assembly 2003, video on scene.org)](https://files.scene.org/view/parties/2003/assembly03/seminars/20-dierk_ohlerich-a_history_of_farbrausch_tools_xvid.avi) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 4 | [dinodeck, rogue_dungeon_gen (C#, How to Make an RPG)](https://github.com/dinodeck/rogue_dungeon_gen) | [examples/rogue](examples/rogue/README.md) | 2026-12-01 |
+| 4 | [DualShockers, Bytten Studio announces split from Chucklefish (2019)](https://www.dualshockers.com/lennas-inception-first-trailer/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [Dwarf Fortress Wiki, Engraving](https://dwarffortresswiki.org/index.php/Engraving) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 4 | [Dwarf Fortress Wiki, Legends](https://dwarffortresswiki.org/index.php/Legends) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
 | 4 | [Earendel, Alien Biomes (Factorio Mods)](https://mods.factorio.com/mod/alien-biomes) | [examples/factorio](examples/factorio/README.md) | 2026-12-02 |
@@ -2937,6 +2960,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [GamesRadar+, Tiny Tina's Wonderlands uses the same weapon tech that put a billion guns in Borderlands 3 (2021)](https://www.gamesradar.com/tiny-tinas-wonderlands-uses-the-same-weapon-tech-that-put-a-billion-guns-in-borderlands-3/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [GamingBolt, 2024](https://gamingbolt.com/path-of-exile-2s-new-endgame-detailed-waystones-towers-corruption-and-more-revealed) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [GamingBolt, Vermintide 2 interview (2017)](https://gamingbolt.com/warhammer-vermintide-2-interview-rat-kings-crew) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
+| 4 | [GamingOnLinux, Lenna's Inception arrives January 17 (2020)](https://www.gamingonlinux.com/2020/01/lennas-inception-the-zelda-inspired-adventure-with-a-glitched-world-arrives-january-17/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [GDC Vault, Designing Without a Pitch - FTL Postmortem (2013)](https://www.gdcvault.com/play/1018034/Designing-Without-a-Pitch-FTL) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [Gearbox, 1.5.1 Update (Steam, 30 November 2026)](https://steamcommunity.com/games/632360/announcements/detail/680768104678034191) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [Gearbox, Seekers of the Storm Dev Diary (Steam, 10 November 2023)](https://steamcommunity.com/games/632360/announcements/detail/3778017276247723534) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
@@ -3005,6 +3029,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Into the Breach Wiki, Volcanic Hive](https://intothebreach.fandom.com/wiki/Volcanic_Hive) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Inverse, O'Driscoll interview (2021)](https://www.inverse.com/gaming/back-4-blood-matt-odriscoll-interview-ai-card-system) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 4 | [itch.io, Delver](https://priorityinterrupt.itch.io/delver) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [itch.io, Lenna's Inception](https://tccoxon.itch.io/lennas-inception) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [ItemDropObj.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Game%20Objects/ItemDropObj.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [James Ryan, talktown (GitHub)](https://github.com/james-owen-ryan/talktown) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 4 | [Josh Ge, Cogmind Alpha Access LAUNCHED! (2015)](https://www.gridsagegames.com/blog/2015/05/cogmind-alpha-access-launched/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
@@ -3287,6 +3312,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Steam, Elite Dangerous: Odyssey](https://store.steampowered.com/app/1336350/Elite_Dangerous_Odyssey/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 4 | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Steam, Left 4 Dead](https://store.steampowered.com/app/500/Left_4_Dead/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
+| 4 | [Steam, Lenna's Inception](https://store.steampowered.com/app/1114870/Lennas_Inception/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [Steam, Mindustry (store page)](https://store.steampowered.com/app/1127400/Mindustry/) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [Steam, Screeps: World](https://store.steampowered.com/app/464350/Screeps_World/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 4 | [Steam, Spelunky 2 (store page)](https://store.steampowered.com/app/418530/Spelunky_2/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -3313,6 +3339,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Tina Amini, The Worst Thing Players Did in Borderlands Made It Better (Kotaku, 2012)](https://kotaku.com/the-worst-thing-players-did-in-borderlands-made-it-bett-5898475) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [tModLoader, 1.4.5 Update Information (issue 5070)](https://github.com/tModLoader/tModLoader/issues/5070) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [TOGoS and others, Friday Facts #309 – Controversial opinions](https://factorio.com/blog/post/fff-309) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
+| 4 | [Tom Coxon, Lenna's Inception patch v1.0.6 (2020)](https://steamcommunity.com/games/1114870/announcements/detail/1694977519777776166) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 4 | [Tom Coxon, Metazelda commit 692b9d9: no one-way links (2012)](https://github.com/tcoxon/metazelda/commit/692b9d9f82d92ae60f1b77593b78b0900daf128b) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 4 | [Tom Coxon, Metazelda commit af72b8e: fail when too few keys are placed (2014)](https://github.com/tcoxon/metazelda/commit/af72b8ee6f087560a647ea3f8b253d44541dd59a) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [townsclipper](https://github.com/alvaro-cuesta/townsclipper) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Trollmire (te4.org wiki)](https://te4.org/wiki/Trollmire) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 4 | [UFOpaedia, Alien Base Terrain](https://www.ufopaedia.org/index.php/Alien_Base_Terrain) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
