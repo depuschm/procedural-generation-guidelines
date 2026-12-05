@@ -3209,6 +3209,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.nomanssky.com/2026/09/cosmos-7-04/ | fetch.py on 2026-12-05 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | 7.04: improvements to creature navigation and IK | [no-mans-sky](../examples/no-mans-sky/README.md) |
 | https://www.nomanssky.com/2026/09/cosmos-7-05/ | fetch.py on 2026-12-05 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | 7.05: derelict freighters in one region shared a name; insufficiently random distribution of interior styles | [no-mans-sky](../examples/no-mans-sky/README.md) |
 | https://www.nomanssky.com/2026/12/holiday-expeditions-2026-7-16/ | fetch.py on 2026-12-05 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | 7.16 dated December 02, 2026, live on Steam first; rare underground creature odds | [no-mans-sky](../examples/no-mans-sky/README.md) |
+| https://iquilezles.org/articles/functions/ | fetch.py on 2026-12-05 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | Shaping functions such as gain remap the unit interval into the unit interval | [characters](../specific/characters/README.md) |
 
 ## Only partly checked
 

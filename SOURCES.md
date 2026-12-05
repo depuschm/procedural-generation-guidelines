@@ -42,7 +42,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1501 sources.
+1502 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Freeciv map generator at release 3.2.7 (GitHub)](https://github.com/freeciv/freeciv/tree/R3_2_7/server/generator) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 8 | [Garland and Heckbert, Surface Simplification Using Quadric Error Metrics (SIGGRAPH 1997)](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 8 | [Geiss, Generating Complex Procedural Terrains Using the GPU (GPU Gems 3, chapter 1)](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
-| 8 | [Ghost Ship Games, Below Decks at Ghost Ship: Cave generation in Deep Rock Galactic (Steam, 6 September 2024)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/4593196713081471259) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
+| 8 | [Ghost Ship Games, Below Decks at Ghost Ship: Cave generation in Deep Rock Galactic (Steam, 6 September 2024)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/4593196713081471259) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 8 | [Godot Engine documentation, Large world coordinates](https://docs.godotengine.org/en/stable/tutorials/physics/large_world_coordinates.html) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 8 | [Grand, Cliff and Malhotra, Creatures: Artificial Life Autonomous Software Agents for Home Entertainment (University of Sussex, 1996)](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf) | [examples/creatures](examples/creatures/README.md), [general/search-based](general/search-based.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-04 |
 | 8 | [Gravina, Khalifa, Liapis, Togelius and Yannakakis, Procedural Content Generation through Quality Diversity (IEEE CoG 2019)](https://arxiv.org/abs/1907.04053) | [general/search-based](general/search-based.md) | 2026-11-28 |
@@ -1307,6 +1307,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Red Blob Games, Rotmg Map Seeds (write-up)](https://www.redblobgames.com/x/2544-rotmg-map-seeds/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 6 | [redblobgames/mapgen2 (GitHub)](https://github.com/redblobgames/mapgen2) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 6 | [redblobgames/mapgen4 (GitHub)](https://github.com/redblobgames/mapgen4) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
+| 6 | [Remapping functions](https://iquilezles.org/articles/functions/) | [specific/characters](specific/characters/README.md) | 2026-12-05 |
 | 6 | [RePoE, mods.json](https://github.com/repoe-fork/repoe/blob/master/RePoE/docs/mods.md) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Rich Stanton, Vampire Survivors creator 'didn't have a vision' (PC Gamer, 30 March 2022)](https://www.pcgamer.com/vampire-survivors-creator-didnt-have-a-vision-when-he-started-making-the-game-that-allowed-him-to-quit-his-job/) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 6 | [Rich Vreeland, Talk: Serialism & Sonification in Mini Metro (GDC 2018)](https://disasterpeace.com/blog/mini-metro.serialism-talk.html) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
@@ -1321,7 +1322,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Risk of Rain 2 Wiki, Chests](https://riskofrain2.wiki.gg/wiki/Chests) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 6 | [Risk of Rain 2 Wiki, Difficulty](https://riskofrain2.wiki.gg/wiki/Difficulty) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [Risk of Rain 2 Wiki, Environments](https://riskofrain2.wiki.gg/wiki/Environments) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
-| 6 | [Rmgen Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Rmgen_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 6 | [Rmgen Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Rmgen_Library) | [examples/0-ad](examples/0-ad/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 6 | [Robert Friis, Dev Blog: Biomes (Ghost Ship Games, Steam, 23 March 2017)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/244724582836678600) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 6 | [Robert Heaton, The Wavefunction Collapse Algorithm explained very clearly](https://robertheaton.com/2018/12/17/wavefunction-collapse-algorithm/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [Rock Paper Shotgun, The Making of Wildermyth (2022)](https://www.rockpapershotgun.com/the-making-of-wildermyth-how-two-ex-riot-devs-and-a-college-grad-built-the-most-innovative-rpg-in-years) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -1457,7 +1458,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Tomas and Cube, Friday Facts #112 – Better noise](https://factorio.com/blog/post/fff-112) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Tommy Thompson, How Townscaper Works: A Story Four Games in the Making](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making) | [examples/bad-north](examples/bad-north/README.md), [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md), [specific/cities](specific/cities/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 6 | [Townscaper (official site)](https://www.townscapergame.com/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
-| 6 | [Toy and Arnold, A Guide to the Dungeons of Doom (4.4BSD documents)](https://docs-archive.freebsd.org/44doc/usd/30.rogue/paper.pdf) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 6 | [Toy and Arnold, A Guide to the Dungeons of Doom (4.4BSD documents)](https://docs-archive.freebsd.org/44doc/usd/30.rogue/paper.pdf) | [examples/rogue](examples/rogue/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 6 | [Trac #5276 Symmetric / Mirror maps (Wildfire Games)](https://trac.wildfiregames.com/ticket/5276) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [TraitType.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Types/TraitType.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
 | 6 | [TrueBrain, OpenTTD PR #8891 (custom terrain type, snow and desert coverage)](https://github.com/OpenTTD/OpenTTD/pull/8891) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
@@ -3263,7 +3264,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [OpenXcom 4a4bae5, AIModule.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Battlescape/AIModule.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [OpenXcom 4a4bae5, AlienDeployment.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/AlienDeployment.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [OpenXcom 4a4bae5, ConfirmLandingState.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Geoscape/ConfirmLandingState.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
-| 4 | [OpenXcom 4a4bae5, en-US.yml (strings)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/common/Language/en-US.yml) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 4 | [OpenXcom 4a4bae5, en-US.yml (strings)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/common/Language/en-US.yml) | [examples/openxcom](examples/openxcom/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 4 | [OpenXcom 4a4bae5, MapBlock.h (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/MapBlock.h) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [OpenXcom 4a4bae5, Mod.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/Mod.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [OpenXcom 4a4bae5, Node.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Savegame/Node.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
