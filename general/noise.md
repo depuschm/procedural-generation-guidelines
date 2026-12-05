@@ -40,6 +40,14 @@ Ridged noise has its crests where the underlying noise crosses zero, so it forms
 
 </div>
 
+Noise doesn't have to be a height. In a flow field, a grid of angles laid over a picture, each noise value becomes an angle, and a curve is drawn by reading the angle under it, taking a small step that way, and reading again. Because the noise is continuous, the curves bend smoothly and don't cross; rounding the angles to a few directions gives sharp bends instead. Tyler Hobbs, who uses flow fields in much of his generative art, finds Perlin noise overdone for this and recommends inventing other ways to set the angles ([Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields)).
+
+<div class="demo" data-demo="flow-fields" data-step="4" data-steps="3-7" markdown>
+
+[Interactive demo: curves that follow a grid of angles, steps 3 to 7](../demos/flow-fields.html#step=4&steps=3-7)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

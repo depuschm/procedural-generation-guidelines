@@ -61,6 +61,14 @@ Games whose generators are worth seeing, with the best explanation of each. Wher
 
 ## Generative art
 
+Generative artists use many of the same tools as games, often with more care for how the result looks. The demo below builds one of them, the flow field, step by step from Tyler Hobbs's essay ([Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields)).
+
+<div class="demo" data-demo="flow-fields" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: curves that follow a grid of angles, steps 1 to 10](../demos/flow-fields.html#step=5&steps=1-10)
+
+</div>
+
 - `7` [Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) (Tyler Hobbs, 2020): a grid of angles that curves follow, with variations and tips for making them look good; his [Probability Distributions for Algorithmic Artists](https://www.tylerxhobbs.com/words/probability-distributions-for-algorithmic-artists) covers how to shape randomness. **An artist sharing his main tool, with the aesthetic judgement that usually goes unsaid.**
 - `7` [On Generative Algorithms](https://inconvergent.net/generative/) (Anders Hoff, inconvergent, 2015–2016): an illustrated essay of algorithms such as hyphae, trees, differential line and mesh, fractures and sand spline. **Simple rules, intricate results, and a frank note on the artists who inspired them.**
 - `6` [Floraform: an exploration of differential growth](https://n-e-r-v-o-u-s.com/blog/?p=6721) (Nervous System, 2015): a simulated elastic surface that grows faster in some places than others, inspired by leaves and flowers, and made into 3D-printed jewellery. **Biology, simulation and craft in one project, from first idea to object you can wear.**
