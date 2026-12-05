@@ -27,7 +27,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 9 | [Ken Perlin, Improving Noise (SIGGRAPH 2002)](https://mrl.cs.nyu.edu/~perlin/paper445.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 9 | [Kniberg, Reinventing Minecraft world generation (Jfokus 2022, video)](https://www.youtube.com/watch?v=ob3VwY4JyzE) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/showcase](general/showcase.md) | 2026-11-29 |
 | 9 | [Lorensen and Cline, Marching Cubes: A High Resolution 3D Surface Construction Algorithm (SIGGRAPH 1987)](https://doi.org/10.1145/37402.37422) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
-| 9 | [Maxim Gumin, WaveFunctionCollapse (GitHub)](https://github.com/mxgmn/WaveFunctionCollapse) | [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
+| 9 | [Maxim Gumin, WaveFunctionCollapse (GitHub)](https://github.com/mxgmn/WaveFunctionCollapse) | [examples/bad-north](examples/bad-north/README.md), [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 9 | [Mouret and Clune, Illuminating search spaces by mapping elites (MAP-Elites, arXiv 2015)](https://arxiv.org/abs/1504.04909) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 9 | [Müller, Wonka, Haegler, Ulmer and Van Gool, Procedural Modeling of Buildings (SIGGRAPH 2006)](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf) | [general/grammars](general/grammars.md), [specific/cities](specific/cities/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 9 | [Patel, Polygonal Map Generation for Games](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
@@ -41,7 +41,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1417 sources.
+1421 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -214,7 +214,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Boris the Brave, Model Synthesis and Modifying in Blocks](https://www.boristhebrave.com/2021/10/26/model-synthesis-and-modifying-in-blocks/) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Boris the Brave, Procedural Puzzle Generation in The Witness (2026)](https://www.boristhebrave.com/2026/11/13/procedural-puzzle-generation-in-the-witness/) | [examples/the-witness](examples/the-witness/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-05 |
 | 7 | [Boris the Brave, Wave Function Collapse Explained](https://www.boristhebrave.com/2020/04/13/wave-function-collapse-explained/) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-11-28 |
-| 7 | [Boris the Brave, Wave Function Collapse tips and tricks](https://www.boristhebrave.com/2020/02/08/wave-function-collapse-tips-and-tricks/) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
+| 7 | [Boris the Brave, Wave Function Collapse tips and tricks](https://www.boristhebrave.com/2020/02/08/wave-function-collapse-tips-and-tricks/) | [examples/bad-north](examples/bad-north/README.md), [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 7 | [Bostock, Visualizing Algorithms: Sampling (2014)](https://bost.ocks.org/mike/algorithms/#sampling) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 7 | [Bourke, Polygonising a scalar field (Marching Cubes)](https://paulbourke.net/geometry/polygonise/) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 7 | [Brian Bucklew, Math for Game Developers: Tile-Based Map Generation using Wave Function Collapse in 'Caves of Qud' (GDC 2019)](https://www.gdcvault.com/play/1026263/Math-for-Game-Developers-Tile) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
@@ -430,7 +430,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [OpenTTD 15.3, src/tgp.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tgp.cpp) | [examples/openttd](examples/openttd/README.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [OpenTTD 15.3, src/town_cmd.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp) | [examples/openttd](examples/openttd/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
 | 7 | [OpenXcom 4a4bae5, MapScript.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/MapScript.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
-| 7 | [Oskar Stalberg, Wave Function Collapse in Bad North (EPC2018, video)](https://www.youtube.com/watch?v=0bcZb-SsnrA) | [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-12-02 |
+| 7 | [Oskar Stalberg, Wave Function Collapse in Bad North (EPC2018, video)](https://www.youtube.com/watch?v=0bcZb-SsnrA) | [examples/bad-north](examples/bad-north/README.md), [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-12-02 |
 | 7 | [Palubicki et al., Self-organizing tree models for image synthesis (SIGGRAPH 2009)](https://algorithmicbotany.org/papers/selforg.sig2009.small.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Park et al., Generative Agents: Interactive Simulacra of Human Behavior (UIST 2023)](https://arxiv.org/abs/2304.03442) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 7 | [part 3](https://www.raphkoster.com/2006/06/05/uos-resource-system-part-3/) | [examples/ultima-online](examples/ultima-online/README.md), [general/grammars](general/grammars.md), [general/simulation](general/simulation.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -1187,6 +1187,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Oskar Stalberg, Planet (web demo)](https://oskarstalberg.com/game/planet/planet.html) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Oskar Stalberg, Wave (web demo)](https://oskarstalberg.com/game/wave/wave.html) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Oskar Stålberg, Organic Towns from Square Tiles (IndieCade Europe 2019, video)](https://www.youtube.com/watch?v=1hqt8JkYRdI) | [examples/townscaper](examples/townscaper/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
+| 6 | [Oskar Stålberg, post on X about Bad North's merged island mesh (13 November 2018)](https://x.com/OskSta/status/1062374549407350790) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 6 | [Oskar Stålberg, post on X about Bad North's navigability check (9 October 2017)](https://x.com/OskSta/status/917405214638006273) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 6 | [part 2](https://wildermyth.itch.io/wildermyth/devlog/97578/how-to-write-your-own-villain-for-wildermyth-part-2) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 6 | [Patch notes, 0.3.0](https://www.cellardoorgames.com/roguelegacy2-patch/v030) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [Patch notes, 0.4.0](https://www.cellardoorgames.com/roguelegacy2-patch/v040) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -1198,6 +1200,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Peters, Free blue noise textures (2016)](https://momentsingraphics.de/BlueNoise.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Pixel Dungeon source code (Watabou, GitHub, GPL-3.0)](https://github.com/watabou/pixel-dungeon) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 6 | [Pixel Dungeon, RegularLevel.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/RegularLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 6 | [Plausible Concept, Bad North patch 1.02 (2018)](https://www.badnorth.com/news/patch/1-02) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 6 | [Plausible Concept, Bad North patch 1.06 (2018)](https://www.badnorth.com/news/patch/1-06) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 6 | [Plotkin, Text in spaaaace: FTL, Out There, Voyageur (2017)](https://blog.zarfhome.com/2017/02/text-in-spaaaace-ftl-out-there-voyageur) | [examples/voyageur](examples/voyageur/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 6 | [PoEDB community wiki, Modifiers](https://poedb.tw/us/Modifiers) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Polygon, Dwarf Fortress will crush your CPU because creating history is hard (2014)](https://www.polygon.com/2014/7/23/5926447/dwarf-fortress-will-crush-your-cpu-because-creating-history-is-hard/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/showcase](general/showcase.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-28 |
@@ -1371,7 +1375,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Togelius et al., Procedural Content Generation: Goals, Challenges and Actionable Steps](https://julian.togelius.com/Togelius2013Procedural.pdf) | [general/reading-list](general/reading-list.md) | 2026-12-01 |
 | 6 | [TOGoS and others, Friday Facts #282 – 0.17 in sight](https://factorio.com/blog/post/fff-282) | [examples/factorio](examples/factorio/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-01 |
 | 6 | [Tomas and Cube, Friday Facts #112 – Better noise](https://factorio.com/blog/post/fff-112) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
-| 6 | [Tommy Thompson, How Townscaper Works: A Story Four Games in the Making](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making) | [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md), [specific/cities](specific/cities/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
+| 6 | [Tommy Thompson, How Townscaper Works: A Story Four Games in the Making](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making) | [examples/bad-north](examples/bad-north/README.md), [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md), [specific/cities](specific/cities/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 6 | [Townscaper (official site)](https://www.townscapergame.com/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Toy and Arnold, A Guide to the Dungeons of Doom (4.4BSD documents)](https://docs-archive.freebsd.org/44doc/usd/30.rogue/paper.pdf) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Trac #5276 Symmetric / Mirror maps (Wildfire Games)](https://trac.wildfiregames.com/ticket/5276) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
@@ -1465,7 +1469,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1960 sources.
+1974 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1541,7 +1545,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Anuken, v8 Build 157 release notes (GitHub, 9 April 2026)](https://github.com/Anuken/Mindustry/releases/tag/v157) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Armagon, July 17th – The challenges of making a microdungeon (Starbound dev blog, 2014)](https://playstarbound.com/july-17th-the-challenges-of-making-a-microdungeon/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Austin Wood, We finally get our first look at Risk of Rain 2 (PC Gamer, 2017)](https://www.pcgamer.com/we-finally-get-our-first-look-at-risk-of-rain-2/) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
-| 5 | [Bad North (official site)](https://www.badnorth.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 5 | [Bad North (official site)](https://www.badnorth.com/) | [examples/bad-north](examples/bad-north/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Balatro Wiki, Blinds and Antes: Boss Blind](https://balatrowiki.org/w/Blinds_and_Antes#Boss_Blind) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Balatro Wiki, Blinds and Antes: List of Antes](https://balatrowiki.org/w/Blinds_and_Antes#List_of_Antes) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Balatro Wiki, Booster Packs: rates](https://balatrowiki.org/w/Booster_Packs#Booster_Pack_rates) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
@@ -2173,6 +2177,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [New Release: Alpha 5 Edetania (Wildfire Games forums)](https://wildfiregames.com/forum/topic/14739-new-release-alpha-5-edetania/) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Nicolas Cannasse, CastleDB (GitHub)](https://github.com/ncannasse/castle) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Nikoli, Why hand made (Sudoku)](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 5 | [Nintendo Life, Battling the Viking horde with Bad North dev Plausible Concept (2018)](https://www.nintendolife.com/news/2018/05/feature_battling_the_viking_horde_with_bad_north_dev_plausible_concept) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 5 | [Nintendo UK, Interview: Taking on hordes of invading Vikings in Bad North (April 2018)](https://www.nintendo.com/en-gb/News/2018/April/Interview-Taking-on-hordes-of-invading-Vikings-in-Bad-North-1368315.html) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [No Man's Sky Wiki, Portal address](https://nomanssky.fandom.com/wiki/Portal_address) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [No Man's Sky Wiki, Region](https://nomanssky.fandom.com/wiki/Region) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [No Man's Sky Wiki, Universe](https://nomanssky.fandom.com/wiki/Universe) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -2261,6 +2267,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [OpenXcom, About](https://openxcom.org/about/) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [Operatives](https://watchdogs.fandom.com/wiki/Category:Operatives) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [Oskar Stalberg, Townscaper web demo](https://oskarstalberg.com/Townscaper/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
+| 5 | [Oskar Stålberg, The graph generator for the Bad North campaign maps (X, 2018)](https://x.com/OskSta/status/1042732450730913793) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Park et al., generative_agents (GitHub)](https://github.com/joonspk-research/generative_agents) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 5 | [Patch notes](https://wildermyth.com/wiki/Patch_notes) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Patch notes, 0.1.1](https://www.cellardoorgames.com/roguelegacy2-patch/v011) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -2278,6 +2285,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PC Gamer, 2021](https://www.pcgamer.com/dan-abnett-wrote-all-the-orc-dialogue-in-both-mordor-games-and-has-never-recovered/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, 2021](https://www.pcgamer.com/darkest-dungeon-2-charts-a-new-path-through-terror-in-a-roguelike-road-trip-to-save-humanity/) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [PC Gamer, 2025](https://www.pcgamer.com/gaming-industry/shadow-of-mordors-beloved-nemesis-system-exists-because-the-publisher-threw-a-tantrum-about-second-hand-sales/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 5 | [PC Gamer, Bad North is a strategy roguelike with Vikings and charming brutality (2018)](https://www.pcgamer.com/bad-north-is-a-strategy-roguelike-with-vikings-and-charming-brutality/) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [PC Gamer, Dwarf Fortress creator on how he's 42% towards simulating existence (2016)](https://www.pcgamer.com/dwarf-fortress-creator-on-how-hes-42-towards-simulating-existence/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [PC Gamer, The making of Path of Exile (2019)](https://www.pcgamer.com/the-making-of-path-of-exile/) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, The world's busiest toilet temporarily made Shadows of Doubt a murder-free zone (2025)](https://www.pcgamer.com/games/adventure/the-worlds-busiest-toilet-temporarily-made-detective-sim-shadows-of-doubt-a-murder-free-zone-you-cant-always-legislate-for-the-fact-that-everyones-going-to-need-a-wee-at-midnight/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [general/simulation](general/simulation.md) | 2026-12-01 |
@@ -2292,6 +2300,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Pixel Dungeon, Dungeon.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/Dungeon.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [Pixel Dungeon, Level.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Level.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [planetmaker, OpenTTD 1.2.0-beta1 (openttd.org, 2011)](https://www.openttd.org/news/2011/12/24/openttd-1-2-0-beta1) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 5 | [Plausible Concept, Bad North patch 1.01 (2018)](https://www.badnorth.com/news/patches/1-01) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 5 | [Plausible Concept, Bad North patch 1.03 (2018)](https://www.badnorth.com/news/patch/1-03) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 5 | [Plausible Concept, Bad North patch 1.05 (2018)](https://www.badnorth.com/news/patch/1-05) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 5 | [Plausible Concept, Bad North patch 2.00, Jotunn Edition (24 July 2019)](https://www.badnorth.com/news/patch/2-00-jotunn-edition) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 5 | [Plausible Concept, Bad North press kit](https://www.badnorth.com/press-kit) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 5 | [Plausible Concept, Release bugs and patching plan (24 August 2018)](https://www.badnorth.com/news/2018/8/24/release-bugs-patching-plan) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [PlayStation Blog, First look at Spelunky 2 gameplay, plus new Derek Yu interview (2018)](https://blog.playstation.com/archive/2018/08/29/first-look-at-spelunky-2-gameplay-plus-new-derek-yu-interview) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [PoE2DB community wiki, Crafting](https://poe2db.tw/us/Crafting) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [PoEDB community wiki, Currency](https://poedb.tw/us/Currency) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -2363,6 +2377,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Risk of Rain 2 Wiki, Prismatic Trials](https://riskofrain2.wiki.gg/wiki/Prismatic_Trials) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 5 | [Risk of Rain 2 Wiki, Shrine of the Mountain](https://riskofrain2.wiki.gg/wiki/Shrine_of_the_Mountain) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 5 | [Risk of Rain 2 Wiki, Teleporter](https://riskofrain2.wiki.gg/wiki/Teleporter) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 5 | [Rock Paper Shotgun, Bad North and the golden age of micro-tactics (2018)](https://www.rockpapershotgun.com/bad-north-and-the-golden-age-of-micro-tactics) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Rock Paper Shotgun, Booth interview (2022)](https://www.rockpapershotgun.com/left-4-dead-creator-mike-booth-says-there-still-arent-enough-co-op-games) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 5 | [Rogue 3.6.3, command.c (Rogue Collection)](https://github.com/mikeyk730/Rogue-Collection/blob/main/src/RogueVersions/Rogue_3_6_3/command.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Rogue 3.6.3, newlevel.c (Rogue Collection)](https://github.com/mikeyk730/Rogue-Collection/blob/main/src/RogueVersions/Rogue_3_6_3/newlevel.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -2626,6 +2641,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Age of Empires IV](https://en.wikipedia.org/wiki/Age_of_Empires_IV) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Angband (video game)](https://en.wikipedia.org/wiki/Angband_%28video_game%29) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Ape Out](https://en.wikipedia.org/wiki/Ape_Out) | [examples/ape-out](examples/ape-out/README.md) | 2026-12-05 |
+| 5 | [Wikipedia, Bad North](https://en.wikipedia.org/wiki/Bad_North) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Wikipedia, Balatro](https://en.wikipedia.org/wiki/Balatro) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Borderlands (video game)](https://en.wikipedia.org/wiki/Borderlands_%28video_game%29) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Wikipedia, Brotato](https://en.wikipedia.org/wiki/Brotato) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
@@ -3142,6 +3158,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Phosit, PR #8104 Make rmgen2 modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8104) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Pixel Dungeon, Patch.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Patch.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Pixel Dungeon, Room.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Room.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 4 | [Plausible Concept, Bad North news archive (2018)](https://www.badnorth.com/news?offset=1545413640036) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 4 | [Plausible Concept, Bad North team](https://www.badnorth.com/team) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 4 | [PoE2DB community wiki, Currency](https://poe2db.tw/us/Currency) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [PoE2DB, Chaos Orb](https://poe2db.tw/us/Chaos_Orb) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [PoE2DB, Greater Exalted Orb](https://poe2db.tw/us/Greater_Exalted_Orb) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
