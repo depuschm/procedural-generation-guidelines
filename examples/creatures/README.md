@@ -39,6 +39,14 @@ The first game as the report describes it for its release in 1996.
 | 7 | Each gene's header says when it switches on. The genome is scanned again at intervals, so new genes can change a creature's structure, looks and behaviour as it grows, for example at puberty. Senescence genes may kill a creature that reaches old age | Staged development | Developer | [Grand, Cliff and Malhotra, 1996](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf) |
 | 8 | When two creatures breed, their genes are crossed and spliced at gene boundaries, and genes lie at distances that make nearby traits more likely to be inherited together. Crossover errors sometimes leave a gene out or duplicate it, and a few random mutations change gene bodies. A header on every gene says which of omission, duplication and mutation may happen to it, so that critical genes are protected. Each gene carries the instructions for both sexes | [Search-based generation](../../general/search-based.md) | Developer | [Grand, Cliff and Malhotra, 1996](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf) |
 
+The demo below follows the report with creatures, objects, chemicals and genes of its own, much smaller than the game's: a genome cut into genes, the brain and chemistry they build, drives, learning from rewards and punishments, genes that switch on with age, breeding with slips and mutations, and mutated genomes that still run.
+
+<div class="demo" data-demo="creatures-genome" data-step="6" data-steps="1-7" markdown>
+
+[Interactive demo: a creature from a genome, its brain, chemistry, learning and children, steps 1 to 7](../../demos/creatures-genome.html#step=6&steps=1-7)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |
