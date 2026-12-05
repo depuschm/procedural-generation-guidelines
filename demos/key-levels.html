@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locks and keys that always work: a dungeon by key-levels, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 600px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+
+  /* This demo's picture is wide, so the legend and the inside sit under it. */
+  .board { flex: 1 1 100%; max-width: none; }
+  .side { flex: 1 1 100%; }
+  .side .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 4px 28px; }
+  .side .cols > div { min-width: 0; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .cmore .side .cols { display: block; }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .side p { overflow-wrap: anywhere; }
+  .side code { font: .82rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--chip); border-radius: 4px; padding: 1px 4px; overflow-wrap: anywhere; }
+  .queue span.now { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Locks and keys that always work</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Metazelda is Tom Coxon's open-source library for dungeons with lock-and-key puzzles in the style of early Zelda games, written for his game Lenna's Inception.
+    Its puzzles can always be solved, and it never has to test that: the way the dungeon is built makes it so. This page rebuilds the method a step at a time, in its own code:
+    a shape to fill, a tree of rooms locked in order, a boss and a goal, an optional switch, an intensity for every room, the keys, extra doors that make loops without
+    opening a way around a lock, and at the end ten dungeons of which the one with the least walking back is kept. It follows
+    <a href="https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/generators/DungeonGenerator.java">the library's code</a>,
+    and says where <a href="https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/README.md">its README</a> tells it differently.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="900" height="480" role="img" aria-label="Generated dungeon"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this dungeon</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed, a word</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed, a word"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label><span class="lx">Shape the dungeon must fit (the spacemap)</span><span class="ls">Shape</span>
+      <select id="shape" aria-label="Shape the dungeon must fit"></select>
+    </label>
+    <label><span class="lx">Rooms, at most the cells of the shape</span><span class="ls">Rooms</span> <output id="roomsOut"></output>
+      <input type="range" id="rooms" min="10" max="42" step="1">
+    </label>
+    <label><span class="lx">Keys, the boss room's key included</span><span class="ls">Keys</span> <output id="keysOut"></output>
+      <input type="range" id="keys" min="1" max="6" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="sw"> <span class="lx">Add a switch puzzle (from step 4)</span><span class="ls">Switch puzzle</span></label>
+    <label><span class="lx">Chance of an extra link between two rooms (step 7)</span><span class="ls">Extra links</span> <output id="linksOut"></output>
+      <input type="range" id="links" min="0" max="100" step="5">
+    </label>
+    <label><span class="lx">Rooms coloured by (from step 5)</span><span class="ls">Colour</span>
+      <select id="paint" aria-label="Rooms coloured by">
+        <option value="auto">What the step is about</option>
+        <option value="level">Key-level</option>
+        <option value="heat">Intensity</option>
+      </select>
+    </label>
+    <label><span class="lx">Which of the ten dungeons is shown</span><span class="ls">Dungeon</span>
+      <select id="show" aria-label="Which of the ten dungeons is shown"></select>
+    </label>
+    <label id="legLabel"><span class="lx">Leg of the solver's walk (step 8)</span><span class="ls">Leg</span> <output id="legOut"></output>
+      <input type="range" id="leg" min="0" max="7" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the order the rooms were made in, then each room's intensity)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why it can't go wrong.</strong> Keys are found in a fixed order, so every room can carry one small label: how many keys the player needs to stand in it.
+    A key is then only ever put in a room with a lower label than the doors it opens, and a new door is only ever added between rooms whose labels are equal, or differ by the one thing the door asks for.
+    No step can break the puzzle, so nobody has to solve it to know it works. The solver in step 8 is there to show you, not the generator.
+  </div>
+
+  <h2 data-full-only>Same step, twelve seeds</h2>
+  <p class="lede" data-full-only>The same settings with other seed words. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/README.md" target="_blank" rel="noopener">Tom Coxon, Metazelda</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="key-levels.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Technique: Metazelda, Tom Coxon's library (Java, BSD 3-clause licence) for dungeons with item-based puzzles, made for Lenna's Inception (Bytten Studio, 2020).
+      From the <a href="https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/README.md">Metazelda README</a>: keys that are kept and found in order, key-levels, the condition of a room, the phases of the algorithm and what intensity is for.
+      From <a href="https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/generators/DungeonGenerator.java">DungeonGenerator.java</a>, at the last commit of November 2017:
+      the order of the phases, a new lock every rooms ÷ keys rooms, the 9-in-10 rule for where a room grows, which dead ends can be the goal, how switch locks are spread, the numbers for intensity
+      (plus 1 per room, a jitter of ±5 %, 20 % off at the start of the next key-level, then scaled so that the highest is 0.99, the boss room 1 and the goal 0), keys by a shuffle and a stable sort, which extra links are allowed, and 20 retries.
+      The spacemap and its bottom row are from SpaceConstraints.java, the rules for conditions from
+      <a href="https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/Condition.java">Condition.java</a>, and the ten dungeons and the measure of backtracking from
+      <a href="https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/generators/LinearDungeonGenerator.java">LinearDungeonGenerator.java</a>.
+      The change from exponential to linear intensity is <a href="https://github.com/tcoxon/metazelda/commit/44f6687d5beded2cd0e973a8a408e47cc763f887">Coxon's commit of 13 April 2012</a>.
+      The idea of a difficulty number for every room, taken from the flow the designer wants, is in his slides <a href="https://bytten-studio.com/downloads/talks/talk-tomc-2014-11-08.pdf">Flow in Procedural Generation</a> (PROCJAM 2014).
+      The repository's page about the game, <a href="../examples/lennas-inception/">Lenna's Inception</a>, describes the whole generator with its sources; this demo covers steps 3 to 10 of it.
+      No code is copied from the library: this page is a new implementation in JavaScript, written from the description above. Nothing is taken from either game: the shapes, colours and icons are this page's own.
+    </p>
+    <p>
+      Where the README and the code differ, this page follows the code. The README lists “make the tree into a graph” before intensity and keys; since
+      <a href="https://github.com/tcoxon/metazelda/commit/952cd2187897af9812d73751ae5fb71a9459613c">a commit of October 2017</a> the code adds the extra links after the keys, so here they are step 7.
+      A comment in the code says keys go to the rooms with the fewest links; the code sorts by intensity, and so does this page.
+      The README says rooms can be linked when their conditions differ by a single symbol; in the code two rooms whose key-levels differ by more than one also count, and the door takes the higher key, which is one symbol because keys come in order.
+      The code always adds a link that differs by the switch's state, without rolling the chance, and asks every pair of neighbours twice, once from each side. It lets a switch lock reach the door between the boss room and the goal.
+      The code retries 20 times, so a dungeon gets at most 21 attempts. Its measure of backtracking doesn't count the entrance as visited at the start, and treats switch doors as open; the numbers here do the same.
+    </p>
+    <p>
+      What is simplified. The library uses Java's random number generator; this page uses a small generator of its own, so the same number gives a different dungeon here. How the game turns a seed word into a number isn't published; here the word is hashed with FNV-1a.
+      Rooms are single cells of a square grid with four neighbours; the library also has rooms of several cells and free-form maps. In the library a dungeon fills its spacemap; the “Rooms” setting is this page's addition.
+      A game can add locks of its own (a river that needs a key to cross), refuse a room for an item and reject a finished dungeon; none of that is here, so the only failures are the generator's own, and the library's fallback for running out of room is left out.
+      The README asks for an empty parent for the boss room and the code leaves that to the game; here the parent must be empty.
+      The shortest paths use breadth-first search instead of A*, which gives paths of the same length. Metazelda's viewer turns the choice among ten dungeons off when switches are on; here it stays on.
+      The solver that flips the switch, the check that no link skips a lock, the chart and the enemy dots (intensity × 5, rounded) are this page's own: the library hands the intensity to the game, and what Lenna's Inception does with it isn't in the library.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact dungeon.
+      See also the sibling demos, <a href="unexplored-cycles.html">Dungeons grown from cycles</a>, <a href="room-floors.html">Rooms on a grid</a> and <a href="path-puzzles.html">Path puzzles by generate and test</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// The seed is a word; it is hashed to a number, and one generator seeded with that number makes
+// every choice of all ten dungeons, in order, as one java.util.Random does in Metazelda.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function makeRng(n) {
+  const next = mulberry32(n), int = k => Math.floor(next() * k);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = int(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  return { next, int, shuffle };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+
+// ---------------------------------------------------------------------------
+// Spacemaps: the cells a dungeon may use. These four outlines are this page's own.
+// ---------------------------------------------------------------------------
+const SHAPES = {
+  crown: { name: "Crown", rows: ["#..#..#", "##.#.##", "#######", "#######", "#######", ".#####."] },
+  helm: { name: "Helm", rows: ["..###..", ".#####.", "#######", "#..#..#", "#######", "##.#.##", "##...##"] },
+  arch: { name: "Arch", rows: [".#####.", "#######", "#######", "##...##", "##...##", "##...##"] },
+  rect: { name: "Rectangle", rows: ["#######", "#######", "#######", "#######", "#######", "#######"] },
+};
+const SHAPE_IDS = Object.keys(SHAPES);
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const shapeCache = {};
+function shapeOf(id) {
+  if (shapeCache[id]) return shapeCache[id];
+  const rows = SHAPES[id].rows, H = rows.length, W = rows[0].length, cells = [], idx = {};
+  rows.forEach((row, y) => { for (let x = 0; x < W; x++) if (row[x] === "#") { idx[x + "," + y] = cells.length; cells.push({ x, y }); } });
+  const maxY = Math.max(...cells.map(c => c.y)), bottom = [];
+  cells.forEach((c, i) => { if (c.y === maxY) bottom.push(i); });
+  const at = (x, y) => { const v = idx[x + "," + y]; return v === undefined ? -1 : v; };
+  return (shapeCache[id] = { id, name: SHAPES[id].name, W, H, cells, bottom, at });
+}
+
+// ---------------------------------------------------------------------------
+// Conditions. A room's condition is what the player needs to stand in it: a key-level lv (keys 1 to lv)
+// and a state of the switch, sw: 0 either, ON or OFF. A door's lock is 0 (open), n > 0 (key n), ON or OFF.
+// Key n is the key that opens key-level n.
+// ---------------------------------------------------------------------------
+const ON = -1, OFF = -2;
+const implies = (a, b) => a.lv >= b.lv && (a.sw === b.sw || b.sw === 0);      // whoever can stand in a can stand in b
+const sameCond = (a, b) => a.lv === b.lv && a.sw === b.sw;
+// The one thing that makes up the difference between two conditions, or 0 when there is none or more than one.
+function oneDifference(a, b) {
+  if (sameCond(a, b)) return 0;
+  if (a.sw === b.sw) return Math.max(a.lv, b.lv);          // keys come in order, so the higher key stands for all below it
+  if (a.lv !== b.lv || (a.sw !== 0 && b.sw !== 0)) return 0;
+  return a.sw !== 0 ? a.sw : b.sw;
+}
+const ek = (a, b) => a < b ? a + "-" + b : b + "-" + a;
+
+// ---------------------------------------------------------------------------
+// One attempt at a dungeon. It returns the dungeon; when a phase fails, .fail says why and .done is the
+// last step that was finished. Phases, in the order of Metazelda's code: entrance, tree of rooms, boss and
+// goal, switch, intensity, keys, extra links.
+// ---------------------------------------------------------------------------
+function attempt(R, S, P) {
+  const maxRooms = Math.min(P.rooms, S.cells.length), K = P.keys, perLock = Math.floor(maxRooms / K);
+  const rooms = [], cellRoom = new Array(S.cells.length).fill(-1), edges = [], em = {}, levels = [[]];
+  const G = { S, K, maxRooms, perLock, rooms, edges, levels, boss: -1, goal: -1, swRoom: -1, base: -1, keyRoom: [], cands: [], fail: "", done: 0, grew: { level: 0, lock: 0, roll: 0, full: 0 }, extra: { open: 0, key: 0, sw: 0 } };
+  const level = k => levels[k] || (levels[k] = []);
+  const addRoom = (cell, parent, lv, how) => {
+    const c = S.cells[cell], r = { i: rooms.length, cell, x: c.x, y: c.y, parent: parent ? parent.i : -1, kids: [], lv, lv1: lv, sw: 0, item: "", key: 0, I: 0, how };
+    rooms.push(r); cellRoom[cell] = r.i; level(lv).push(r.i);
+    if (parent) parent.kids.push(r.i);
+    return r;
+  };
+  const link = (a, b, s, extra) => {
+    let e = em[ek(a.i, b.i)];
+    if (!e) { e = em[ek(a.i, b.i)] = { a: a.i, b: b.i, s: 0, s1: 0, s2: 0, extra: !!extra }; edges.push(e); }
+    e.s = s;
+    return e;
+  };
+  const freeCells = r => DIRS.map(d => S.at(r.x + d[0], r.y + d[1])).filter(c => c >= 0 && cellRoom[c] < 0);
+  const withFree = list => { for (const i of R.shuffle(list.slice())) if (freeCells(rooms[i]).length) return rooms[i]; return null; };
+  const stop = why => { G.fail = why; return G; };
+
+  // Step 1: the entrance, in a cell of the bottom row.
+  addRoom(S.bottom[R.int(S.bottom.length)], null, 0, "start").item = "start";
+
+  // Step 2: a tree of rooms, locked in order. The last key is kept for the boss room.
+  let lv = 0;
+  while (rooms.length < maxRooms) {
+    let lock = false, how = "level", parent = null;
+    if (level(lv).length >= perLock && lv < K - 1) { lv++; lock = true; how = "lock"; }
+    if (!lock && R.int(10) > 0) parent = withFree(level(lv));
+    else if (!lock) how = "roll";
+    if (!parent) { if (how === "level") how = "full"; parent = withFree(rooms.map(r => r.i)); lock = true; }
+    if (!parent) return stop("no free cell is left beside any room");
+    const free = freeCells(parent), r = addRoom(free[R.int(free.length)], parent, lv, how);
+    G.grew[how]++;
+    link(parent, r, lock ? lv : 0);          // at key-level 0 there is no key yet, so the door stays open
+  }
+  for (const e of edges) e.s1 = e.s;
+  G.levels1 = levels.map(l => l.length);
+  G.done = 1;
+
+  // Step 3: boss and goal. A dead end with nothing in it, whose parent has nothing in it and no other child,
+  // and which isn't behind a lock of its own.
+  for (const r of rooms) {
+    if (r.kids.length || r.item || r.parent < 0) continue;
+    const p = rooms[r.parent];
+    if (p.kids.length !== 1 || p.item || !implies(p, r)) continue;
+    G.cands.push(r.i);
+  }
+  if (!G.cands.length) return stop("no dead end could be the goal");
+  const goal = rooms[G.cands[R.int(G.cands.length)]], boss = rooms[goal.parent];
+  goal.item = "goal"; boss.item = "boss"; G.goal = goal.i; G.boss = boss.i;
+  const last = Math.min(levels.length, K);
+  for (const r of [goal, boss]) { const old = level(r.lv); old.splice(old.indexOf(r.i), 1); r.lv = last; level(last).push(r.i); }
+  link(rooms[boss.parent], boss, last);
+  link(boss, goal, 0);
+  for (const e of edges) e.s2 = e.s;
+  G.done = 2;
+
+  // Step 4: the switch. A room with several children on the way from the goal to the entrance is the base;
+  // doors below it need the switch on or off, by turns; the switch goes outside that branch.
+  if (P.sw) {
+    const path = [];
+    for (let r = goal; r; r = rooms[r.parent]) path.push(r.i);
+    const lockBelow = (room, given) => {
+      let any = false, state = given || (R.int(2) === 0 ? ON : OFF);
+      for (const k of room.kids) {
+        const kid = rooms[k], e = em[ek(room.i, k)];
+        if (e.s === 0 && R.int(4) !== 0) {
+          link(room, kid, state);
+          const mark = q => { q.sw = state; q.kids.forEach(j => mark(rooms[j])); };
+          mark(kid);
+          any = true;
+        } else if (lockBelow(kid, state)) any = true;       // an already locked child passes the state down to its own children
+        if (!given) state = state === ON ? OFF : ON;
+      }
+      return any;
+    };
+    let placed = false;
+    for (let t = 0; t < 10 && !placed; t++) {
+      const order = R.shuffle(rooms.map(r => r.i));
+      R.shuffle(path);
+      const base = path.map(i => rooms[i]).find(r => r.kids.length > 1 && r.parent >= 0);
+      if (!base) return stop("no room on the way to the goal has two children for a switch");
+      const below = new Set(), walk = r => { below.add(r.i); r.kids.forEach(j => walk(rooms[j])); };
+      walk(base);
+      const home = order.map(i => rooms[i]).find(r => !below.has(r.i) && !r.item && implies(base, r));
+      if (!home) continue;
+      if (lockBelow(base, 0)) { home.item = "switch"; G.swRoom = home.i; G.base = base.i; placed = true; }
+    }
+    if (!placed) return stop("no place for a switch and its doors");
+  }
+  G.done = 3;
+
+  // Step 5: intensity. Inside a key-level a child gets its parent's value plus 1, with a jitter of ±5 %;
+  // the next key-level starts 20 % below the highest value so far. Then everything is scaled to 0–1.
+  const spread = (r, v) => {
+    v *= 0.95 + 0.1 * R.next();
+    r.I = v;
+    let top = v;
+    for (const k of r.kids) if (implies(r, rooms[k])) top = Math.max(top, spread(rooms[k], v + 1));
+    return top;
+  };
+  let peak = 0;
+  for (let k = 0; k < levels.length; k++) {
+    const from = peak * 0.8;
+    for (const i of level(k)) { const r = rooms[i]; if (r.parent < 0 || !implies(rooms[r.parent], r)) peak = Math.max(peak, spread(r, from)); }
+  }
+  const top = Math.max(...rooms.map(r => r.I));
+  for (const r of rooms) { r.raw = r.I; r.I = r.I * 0.99 / top; }
+  boss.I = 1; goal.I = 0;
+  G.done = 4;
+
+  // Step 6: keys. Key n goes in the most intense free room of key-level n − 1: shuffle, then a stable sort.
+  G.keyPick = [];
+  for (let k = 0; k < levels.length - 1; k++) {
+    const list = R.shuffle(level(k));
+    list.sort((a, b) => rooms[b].I - rooms[a].I);            // Array.prototype.sort is stable
+    const i = list.find(j => !rooms[j].item);
+    if (i === undefined) return stop("no free room for key " + (k + 1) + " in key-level " + k);
+    rooms[i].item = "key"; rooms[i].key = k + 1; G.keyRoom[k + 1] = i;
+    G.keyPick.push({ key: k + 1, order: list.slice(), room: i });
+  }
+  if (levels.length - 1 !== K) return stop("only " + (levels.length - 1) + " of " + K + " keys were placed");
+  G.done = 5;
+
+  // Step 7: extra links, which never touch the boss room or the goal. Same condition: an open door.
+  // One difference: a door locked with that difference. Each pair of neighbours is asked from both sides.
+  const p = P.links / 100;
+  for (const r of rooms) {
+    if (r.item === "boss" || r.item === "goal") continue;
+    for (const d of DIRS) {
+      const c = S.at(r.x + d[0], r.y + d[1]), q = c >= 0 && cellRoom[c] >= 0 ? rooms[cellRoom[c]] : null;
+      if (!q || em[ek(r.i, q.i)] || q.item === "boss" || q.item === "goal") continue;
+      if (sameCond(r, q)) { if (R.next() < p) { link(r, q, 0, true); G.extra.open++; } continue; }
+      const diff = oneDifference(r, q);
+      if (!diff || (diff > 0 && R.next() >= p)) continue;     // a difference of the switch's state is always linked
+      link(r, q, diff, true);
+      if (diff > 0) G.extra.key++; else G.extra.sw++;
+    }
+  }
+  G.adj = rooms.map(() => []);
+  for (const e of edges) { G.adj[e.a].push(e); G.adj[e.b].push(e); }
+  G.done = 6;
+  return G;
+}
+
+// ---------------------------------------------------------------------------
+// Searches on a finished dungeon (breadth-first; Metazelda uses A*, which finds paths of the same length).
+// ---------------------------------------------------------------------------
+const passes = (s, held, sw) => s === 0 || (s > 0 && s <= held) || (s < 0 && (sw === null || (s === ON) === (sw === 1)));
+// The rooms reached from the entrance with `held` keys and the switch fixed in one state.
+function reach(G, held, sw, withExtra) {
+  const seen = new Set([0]), queue = [0];
+  while (queue.length) {
+    const i = queue.shift();
+    for (const e of G.adj[i]) {
+      const j = e.a === i ? e.b : e.a;
+      if (seen.has(j) || (e.extra && !withExtra) || !passes(e.s, held, sw)) continue;
+      seen.add(j); queue.push(j);
+    }
+  }
+  return seen;
+}
+// Step 7's check: with every number of keys and every state of the switch, the links must reach exactly the
+// rooms that the conditions allow, no more.
+function checkLinks(G) {
+  const states = G.swRoom >= 0 ? [0, 1] : [0], rows = [];
+  let ok = true;
+  for (let held = 0; held <= G.K; held++) {
+    const row = { held, want: [], tree: [], all: [] };
+    for (const sw of states) {
+      const allowed = r => r.lv <= held && (r.sw === 0 || (r.sw === ON) === (sw === 1));
+      const want = G.rooms.filter(allowed).length, all = reach(G, held, sw, true);
+      row.want.push(want); row.tree.push(reach(G, held, sw, false).size); row.all.push(all.size);
+      if (all.size !== want || [...all].some(i => !allowed(G.rooms[i]))) ok = false;
+    }
+    rows.push(row);
+  }
+  return { rows, ok };
+}
+// A shortest route from one room to another with `held` keys. sw is the switch's state (0 off, 1 on), and
+// flipping it in its room is a move; sw === null treats switch doors as open, as Metazelda's measure does.
+function route(G, from, to, held, sw) {
+  const real = sw !== null, id = (i, s) => i * 2 + s, start = id(from, real ? sw : 0);
+  const prev = new Map([[start, -1]]), queue = [start];
+  while (queue.length) {
+    const n = queue.shift(), i = n >> 1, s = n & 1;
+    if (i === to) {
+      const steps = [];
+      for (let m = n; m !== start; m = prev.get(m)) steps.unshift({ r: m >> 1, flip: (prev.get(m) >> 1) === (m >> 1) });
+      return { steps, sw: real ? s : null };
+    }
+    const next = [];
+    for (const e of G.adj[i]) if (passes(e.s, held, real ? s : null)) next.push(id(e.a === i ? e.b : e.a, s));
+    if (real && i === G.swRoom) next.push(id(i, 1 - s));
+    for (const m of next) if (!prev.has(m)) { prev.set(m, n); queue.push(m); }
+  }
+  return null;
+}
+// Walk from the entrance to key 1, from each key to the next, and from the last key to the goal. `again`
+// counts the rooms entered that were entered before: Metazelda's "nonlinearity". As in its code, the
+// entrance doesn't count as visited at the start.
+function walkThrough(G, real) {
+  const seen = new Set(), legs = [];
+  let cur = 0, sw = real ? 0 : null, again = 0, moves = 0, flips = 0;
+  for (let held = 0; held <= G.K; held++) {
+    const to = held < G.K ? G.keyRoom[held + 1] : G.goal, got = route(G, cur, to, held, sw);
+    if (!got) return { ok: false, legs, again, moves, flips, stuck: held };
+    for (const st of got.steps) { if (st.flip) { flips++; continue; } moves++; if (seen.has(st.r)) again++; seen.add(st.r); }
+    legs.push({ from: cur, key: held < G.K ? held + 1 : 0, steps: got.steps });
+    cur = to; sw = got.sw;
+  }
+  return { ok: true, legs, again, moves, flips };
+}
+
+// ---------------------------------------------------------------------------
+// Step 8: ten dungeons, each with up to 20 retries, and the one with the least backtracking wins.
+// ---------------------------------------------------------------------------
+const TEN = 10, RETRIES = 20;
+const genCache = new Map();
+function generate(P) {
+  const key = [P.seed, P.shape, P.rooms, P.keys, P.sw ? 1 : 0, P.links].join("|");
+  if (genCache.has(key)) return genCache.get(key);
+  const t0 = performance.now(), num = hashString(P.seed), R = makeRng(num), S = shapeOf(P.shape);
+  const D = { num, S, K: P.keys, maxRooms: Math.min(P.rooms, S.cells.length), cands: [], best: -1, failed: null, attempts: 0 };
+  D.perLock = Math.floor(D.maxRooms / D.K);
+  for (let c = 0; c < TEN && !D.failed; c++) {
+    const fails = [];
+    let G = null;
+    while (!G) {
+      const g = attempt(R, S, P);
+      D.attempts++;
+      if (!g.fail) { G = g; break; }
+      fails.push(g.fail);
+      if (fails.length > RETRIES) { D.failed = g; break; }
+    }
+    const cand = { fails, G, score: -1 };
+    if (G) {
+      cand.measure = walkThrough(G, false);                       // what Metazelda measures
+      cand.walk = G.swRoom >= 0 ? walkThrough(G, true) : cand.measure;   // what a player who flips the switch walks
+      cand.score = cand.measure.again;
+      cand.check = checkLinks(G);
+      if (D.best < 0 || cand.score < D.cands[D.best].score) D.best = c;
+    }
+    D.cands.push(cand);
+  }
+  D.ms = performance.now() - t0;
+  if (genCache.size > 60) genCache.clear();
+  genCache.set(key, D);
+  return D;
+}
+const enemies = r => r.item === "boss" || r.item === "goal" || r.item === "start" ? 0 : Math.round(r.I * 5);
+// The rooms from the entrance to the goal along the tree.
+function treePath(G) { const out = []; for (let r = G.rooms[G.goal]; r; r = G.rooms[r.parent]) out.unshift(r); return out; }
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Shape", "A shape the dungeon must fit",
+   "Metazelda can keep a dungeon inside a “spacemap”: a mask of the grid cells that rooms may use, so that a dungeon can have the outline of a crown or a helmet. The entrance goes in a cell of the mask's bottom row. The seed is a word, as in Lenna's Inception; the page hashes it to a number, and every random choice below comes from a generator started with that number."],
+  ["Tree", "A tree of rooms, locked in order",
+   "Rooms grow one at a time, each with a door to the room it grew from, so the dungeon is a tree. Keys work like Doom's coloured keys: a key is kept for good, and keys are found in order, so “key-level n” is every room that needs keys 1 to n. At regular intervals (rooms ÷ keys) the key-level goes up, and the new room's door to its parent is locked with the new key. Nine times in ten a room grows from a room of the current key-level; otherwise it grows from any room, behind a lock."],
+  ["Boss and goal", "A boss room and a goal behind the last lock",
+   "The generator looks for a dead end with nothing in it, whose parent is empty too, has no other child and isn't locked away from it. It picks one at random: the dead end becomes the goal and its parent the boss room. Both move to a new, last key-level, and the boss room's door is locked with the last key. If no dead end qualifies, the whole dungeon is thrown away (step 8)."],
+  ["Switch", "A switch that opens some doors and shuts others",
+   "Optional. The dungeon gets one switch, which the player can turn on and off. The generator picks a room with several children on the way from the goal back to the entrance, so the switch matters, and locks doors below it by turns with “switch on” and “switch off”. The switch itself goes in an empty room outside that branch, at the same key-level or a lower one, so it can always be reached."],
+  ["Intensity", "An intensity for every room",
+   "Every room gets an intensity from 0 to 1: how hard it should be, compared with the others. Inside a key-level a child gets its parent's value plus 1, with a small random jitter; the next key-level starts a little below the highest value so far; then all values are scaled to fit, the boss room is set to 1 and the goal to 0, which gives a jagged tension curve. Coxon changed the growth from exponential to linear in April 2012, “for better gameplay in Lenna's Inception”, and the game chooses its enemies from this number: the dots are a simple count made from it."],
+  ["Keys", "Each key in the hardest room before its lock",
+   "The key for each key-level goes in the most intense free room of the key-level before it: the rooms are shuffled, then sorted by intensity with a stable sort, highest first, and the first one with nothing in it takes the key. So a key is always in a room the player can already reach, and the puzzle can be solved by construction. A comment in Metazelda's code says keys go to the rooms with the fewest links, but the code sorts by intensity, and this page follows the code."],
+  ["Extra links", "Extra doors that can't skip a lock",
+   "A tree means walking back a lot, so some neighbouring rooms are joined. Two rooms with the same condition get an open door; two rooms whose conditions differ by one key or by the switch's state get a door locked with that difference; the boss room and the goal are left alone. So no new door lets the player into a room sooner, and the table shows a search that checks it. Metazelda's README puts this step before intensity and keys; since October 2017 its code runs it after the keys, as here."],
+  ["Best of ten", "Retries, and the best of ten dungeons",
+   "When a phase fails, the whole dungeon is thrown away and made again, up to 20 times, and then the generator reports a failure. A second generator makes ten dungeons this way and keeps the one with the least backtracking: on the shortest walk from the entrance through every key in order to the goal, the number of rooms the player enters again. Steps 1 to 7 showed the winner, and the solver walks it key by key, which proves it can be finished."],
+];
+const DEFAULTS = { seed: "lantern", step: 8, shape: "crown", rooms: 30, keys: 4, sw: false, links: 20, paint: "auto", show: 0, leg: 0, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// What the picture shows for a state: all ten dungeons, the one that is shown, and how far it got.
+function viewOf(P) {
+  const D = generate(P), n = D.cands.filter(c => c.G).length;
+  const idx = D.failed ? -1 : P.show >= 1 && P.show <= n ? P.show - 1 : D.best;
+  const cand = idx >= 0 ? D.cands[idx] : null, G = cand ? cand.G : D.failed;
+  const s = Math.min(P.step, G.fail ? G.done : 7);                 // a failed dungeon is drawn as far as it got
+  const heat = s >= 4 && (P.paint === "heat" || (P.paint === "auto" && (P.step === 4 || P.step === 5)));
+  const legs = cand ? cand.walk.legs : [];
+  return { D, G, cand, idx, s, heat, legs, leg: clamp(P.leg, 0, legs.length) };
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: plain shapes on a canvas of 900 × 480. The dungeon is on the left, 440 pixels square;
+// the panel on the right shows what the step counts, sorts or checks.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", card: "#fbf8f1", ink: "#1f2328", text: "#4d463a", soft: "#756d5e", line: "#b3ab99", accent: "#1c6fc4", onAccent: "#ffffff", hl: "#c2255c",
+    mask: "rgba(60,50,35,.07)", maskLine: "rgba(60,50,35,.38)", wall: "#5b5446", open: "#fbf8f1",
+    lv: ["#e4e0d5", "#f6dd7a", "#a6d3f3", "#f4b5db", "#aadcb0", "#d0b9ef", "#f8c096"],
+    key: ["#8a8577", "#c79a00", "#1c7fc4", "#c2408f", "#2f9e44", "#7b4fc4", "#d9601a"],
+    keyInk: ["#ffffff", "#1f2328", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff"],
+    sw: "#0b7285", boss: "#b01e1e", goal: "#f0b400", heat: [[255, 245, 204], [255, 172, 66], [201, 42, 42]],
+  },
+  dark: {
+    bg: "#1a1c22", card: "#20232b", ink: "#e9ebee", text: "#c3c8d0", soft: "#9aa1ab", line: "#596070", accent: "#6fb4ff", onAccent: "#0d1117", hl: "#ff8fb4",
+    mask: "rgba(255,255,255,.04)", maskLine: "rgba(255,255,255,.3)", wall: "#aab1bd", open: "#20232b",
+    lv: ["#3b3e48", "#6e5d12", "#1e4f75", "#70305a", "#275a31", "#4c377a", "#7c4520"],
+    key: ["#9aa1ab", "#ffd43b", "#5ab8f5", "#f783c8", "#69db7c", "#b99bf5", "#ffa25e"],
+    keyInk: ["#15171c", "#15171c", "#15171c", "#15171c", "#15171c", "#15171c", "#15171c"],
+    sw: "#3bc9db", boss: "#ff6b6b", goal: "#ffd43b", heat: [[45, 50, 66], [176, 98, 10], [255, 107, 74]],
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+
+const W = 900, H = 480, BX = 20, BY = 20, BS = 440, RX = 484, RW = 396;
+const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+
+function txt(ctx, s, x, y, size, color, align, weight, family) {
+  ctx.font = (weight || 400) + " " + size + "px " + (family || "system-ui, sans-serif");
+  ctx.textAlign = align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = color; ctx.fillText(s, x, y + 0.5);
+}
+function textW(ctx, s, size, weight, family) { ctx.font = (weight || 400) + " " + size + "px " + (family || "system-ui, sans-serif"); return ctx.measureText(s).width; }
+// Wrapped text; returns the y of the line after the last.
+function wrap(ctx, s, x, y, maxW, size, color, weight) {
+  const lh = Math.round(size * 1.4);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && textW(ctx, next, size, weight) > maxW) { txt(ctx, line, x, y, size, color, "left", weight); y += lh; line = word; } else line = next;
+  }
+  if (line) { txt(ctx, line, x, y, size, color, "left", weight); y += lh; }
+  return y;
+}
+const head = (ctx, pal, s, x, y) => txt(ctx, s, x, y, 11, pal.soft, "left", 700);
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r); ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
+}
+function disc(ctx, x, y, r, fill, stroke, width) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); }
+}
+function poly(ctx, pts, fill, stroke, width) {
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.lineJoin = "round"; ctx.stroke(); }
+}
+function heatRGB(pal, v) {
+  const h = pal.heat, t = clamp(v, 0, 1) * 2, a = h[t < 1 ? 0 : 1], b = h[t < 1 ? 1 : 2], f = t < 1 ? t : t - 1;
+  return a.map((c, i) => Math.round(c + (b[i] - c) * f));
+}
+const rgb = c => "rgb(" + c.join(",") + ")";
+const inkOn = c => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] > 140 ? "#1f2328" : "#f3f4f6";
+
+// Icons, all of this page's own: plain pictograms of radius s around (x, y).
+function icon(ctx, pal, what, x, y, s, n) {
+  if (what === "start") {                          // an archway
+    ctx.beginPath(); ctx.moveTo(x - s * .62, y + s * .75); ctx.lineTo(x - s * .62, y - s * .1); ctx.arc(x, y - s * .1, s * .62, Math.PI, 0); ctx.lineTo(x + s * .62, y + s * .75); ctx.closePath();
+    ctx.fillStyle = pal.ink; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - s * .3, y + s * .75); ctx.lineTo(x - s * .3, y); ctx.arc(x, y, s * .3, Math.PI, 0); ctx.lineTo(x + s * .3, y + s * .75); ctx.closePath();
+    ctx.fillStyle = pal.card; ctx.fill();
+  } else if (what === "key") {                     // a ring, a shaft and two teeth, in the key's colour
+    const c = pal.key[n], draw = (col, w) => {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.arc(x - s * .45, y, s * .34, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - s * .1, y); ctx.lineTo(x + s * .85, y); ctx.moveTo(x + s * .45, y); ctx.lineTo(x + s * .45, y + s * .42); ctx.moveTo(x + s * .8, y); ctx.lineTo(x + s * .8, y + s * .42); ctx.stroke();
+      ctx.lineCap = "butt";
+    };
+    draw(pal.ink, s * .46); draw(c, s * .26);
+  } else if (what === "boss") {                    // a spiky disc with two eyes
+    const pts = [];
+    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 - Math.PI / 2, r = i % 2 ? s * .58 : s; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); }
+    poly(ctx, pts, pal.boss, pal.ink, Math.max(1, s * .1));
+    disc(ctx, x - s * .24, y - s * .05, s * .13, pal.card); disc(ctx, x + s * .24, y - s * .05, s * .13, pal.card);
+  } else if (what === "goal") {                    // a cut gem
+    poly(ctx, [[x - s * .5, y - s * .7], [x + s * .5, y - s * .7], [x + s * .95, y - s * .15], [x, y + s * .9], [x - s * .95, y - s * .15]], pal.goal, pal.ink, Math.max(1, s * .1));
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = Math.max(1, s * .07); ctx.beginPath(); ctx.moveTo(x - s * .95, y - s * .15); ctx.lineTo(x + s * .95, y - s * .15); ctx.stroke();
+  } else if (what === "switch") {                  // a lever on a base
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = Math.max(1.5, s * .2); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x - s * .1, y + s * .5); ctx.lineTo(x + s * .45, y - s * .5); ctx.stroke(); ctx.lineCap = "butt";
+    ctx.fillStyle = pal.ink; rr(ctx, x - s * .8, y + s * .4, s * 1.6, s * .42, s * .12); ctx.fill();
+    disc(ctx, x + s * .45, y - s * .5, s * .32, pal.sw, pal.ink, Math.max(1, s * .1));
+  }
+}
+// The mark of a switch state: a solid diamond for "on", a hollow one for "off".
+function diamond(ctx, pal, state, x, y, r) {
+  poly(ctx, [[x, y - r], [x + r, y], [x, y + r], [x - r, y]], state === ON ? pal.sw : pal.card, pal.sw, Math.max(1.2, r * .32));
+}
+// A door between two points: open, locked with a key, or on the switch.
+function door(ctx, pal, s, x, y, horiz, u, mini, mark) {
+  const across = 18 * u, along = 24 * u, w = horiz ? across : along, h = horiz ? along : across;
+  if (mark) { ctx.strokeStyle = pal.hl; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); rr(ctx, x - w / 2 - 4, y - h / 2 - 4, w + 8, h + 8, 5); ctx.stroke(); ctx.setLineDash([]); }
+  ctx.fillStyle = s > 0 ? pal.key[s] : s < 0 ? pal.card : pal.open;
+  rr(ctx, x - w / 2, y - h / 2, w, h, 3 * u); ctx.fill();
+  ctx.strokeStyle = s < 0 ? pal.sw : pal.wall; ctx.lineWidth = s < 0 ? Math.max(1, 2 * u) : Math.max(.8, 1.2 * u); ctx.stroke();
+  if (s > 0 && !mini) txt(ctx, String(s), x, y, 11 * u, pal.keyInk[s], "center", 700);
+  if (s < 0) diamond(ctx, pal, s, x, y, 5 * u);
+}
+
+function geom(S, bx, by, bs) {
+  const cs = Math.floor(Math.min(bs / S.W, bs / S.H));
+  return { cs, u: cs / 62, ox: bx + (bs - cs * S.W) / 2, oy: by + (bs - cs * S.H) / 2 };
+}
+// The dungeon as it stands after step s (from 0), inside the square (bx, by, bs).
+function paintBoard(ctx, pal, G, s, o, bx, by, bs) {
+  const S = G.S, g = geom(S, bx, by, bs), { cs, u } = g, mini = cs < 34, pad = Math.max(2, 7 * u);
+  const cx = r => g.ox + (r.x + .5) * cs, cy = r => g.oy + (r.y + .5) * cs;
+  for (const c of S.cells) {                       // the spacemap
+    const x = g.ox + c.x * cs, y = g.oy + c.y * cs;
+    ctx.fillStyle = pal.mask; ctx.fillRect(x + 1, y + 1, cs - 2, cs - 2);
+    if (!mini) { ctx.strokeStyle = pal.maskLine; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.strokeRect(x + 1.5, y + 1.5, cs - 3, cs - 3); ctx.setLineDash([]); }
+  }
+  if (s === 0 && !mini) for (const i of S.bottom) {  // the bottom row, where the entrance may go
+    const c = S.cells[i];
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.strokeRect(g.ox + c.x * cs + 4, g.oy + c.y * cs + 4, cs - 8, cs - 8); ctx.setLineDash([]);
+  }
+  const rooms = s === 0 ? G.rooms.slice(0, 1) : G.rooms, lvOf = r => s >= 2 ? r.lv : r.lv1, fills = [];
+  for (const r of rooms) {
+    const x = g.ox + r.x * cs + pad, y = g.oy + r.y * cs + pad, w = cs - 2 * pad;
+    const heat = o.heat ? heatRGB(pal, r.I) : null;
+    fills[r.i] = heat ? inkOn(heat) : pal.ink;
+    ctx.fillStyle = heat ? rgb(heat) : pal.lv[s === 0 ? 0 : lvOf(r)];
+    rr(ctx, x, y, w, w, 5 * u); ctx.fill();
+    ctx.strokeStyle = pal.wall; ctx.lineWidth = Math.max(.8, 1.3 * u); ctx.stroke();
+    if (heat && !mini) { ctx.strokeStyle = pal.key[lvOf(r)]; ctx.lineWidth = 3 * u; rr(ctx, x + 3 * u, y + 3 * u, w - 6 * u, w - 6 * u, 3 * u); ctx.stroke(); }
+    if (mini) continue;
+    const ring = (col, dash) => { ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.setLineDash(dash || []); rr(ctx, x - 3, y - 3, w + 6, w + 6, 7); ctx.stroke(); ctx.setLineDash([]); };
+    if (o.step === 2 && s === 2 && G.cands.includes(r.i)) ring(pal.hl, [6, 4]);
+    if (o.step === 3 && s === 3 && r.i === G.base) ring(pal.accent);
+    if (o.step === 5 && s === 5 && r.item === "key") ring(pal.hl);
+  }
+  if (s >= 1) for (const e of G.edges) {
+    if (e.extra && s < 6) continue;
+    const a = G.rooms[e.a], b = G.rooms[e.b], lock = e.extra || s >= 3 ? e.s : s >= 2 ? e.s2 : e.s1;
+    door(ctx, pal, lock, (cx(a) + cx(b)) / 2, (cy(a) + cy(b)) / 2, a.y === b.y, u, mini, e.extra && o.step === 6 && !mini);
+  }
+  if (s >= 7 && o.legs && !mini) {                 // the solver's walk, one colour per leg
+    o.legs.forEach((leg, li) => {
+      if (o.leg && o.leg !== li + 1) return;
+      const off = o.leg ? 0 : (li - (o.legs.length - 1) / 2) * 3.2, col = leg.key ? pal.key[leg.key] : pal.ink;
+      const pts = [G.rooms[leg.from]].concat(leg.steps.filter(st => !st.flip).map(st => G.rooms[st.r])).map(r => [cx(r) + off, cy(r) + off + 9 * u]);
+      if (pts.length < 2) return;
+      const stroke = (c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.lineCap = "butt"; };
+      stroke(pal.ink, o.leg ? 7 : 5); stroke(col, o.leg ? 4.5 : 2.6);
+      const p = pts[pts.length - 1], q = pts[pts.length - 2], a = Math.atan2(p[1] - q[1], p[0] - q[0]), z = o.leg ? 11 : 8;
+      poly(ctx, [[p[0] + Math.cos(a) * z, p[1] + Math.sin(a) * z], [p[0] + Math.cos(a + 2.4) * z, p[1] + Math.sin(a + 2.4) * z], [p[0] + Math.cos(a - 2.4) * z, p[1] + Math.sin(a - 2.4) * z]], col, pal.ink, 1.2);
+    });
+  }
+  for (const r of rooms) {                         // what is in each room
+    const x = cx(r), y = cy(r), item = r.item === "start" || (r.item === "key" && s >= 5) || (r.item === "switch" && s >= 3) || ((r.item === "boss" || r.item === "goal") && s >= 2) ? r.item : "";
+    if (mini) { if (item) disc(ctx, x, y, cs * .2, item === "key" ? pal.key[r.key] : item === "boss" ? pal.boss : item === "goal" ? pal.goal : item === "switch" ? pal.sw : pal.ink, pal.ink, .8); continue; }
+    if (item) icon(ctx, pal, item, item === "key" ? x - 4 * u : x, y - 2 * u, 12 * u, r.key);
+    if (item === "key") txt(ctx, String(r.key), x + 17 * u, y - 3 * u, 12 * u, fills[r.i], "center", 700);
+    if (r.sw && s >= 3) diamond(ctx, pal, r.sw, x + 17 * u, y - 17 * u, 4.5 * u);
+    if (s >= 4) { const n = enemies(r); for (let k = 0; k < n; k++) disc(ctx, x + (k - (n - 1) / 2) * 7 * u, y + 18 * u, 2.4 * u, fills[r.i]); }
+    if (o.inside) txt(ctx, s >= 4 ? r.I.toFixed(2).replace(/^0/, "") : String(r.i + 1), x - 21 * u, y - 16 * u, 10 * u, fills[r.i], "left", 600, MONO);
+  }
+}
+
+// One line per key-level: its colour, what it needs and how many rooms it has.
+function levelRows(ctx, pal, G, s, x, y) {
+  const n = s >= 2 ? G.K : G.levels1.length - 1, lvOf = r => s >= 2 ? r.lv : r.lv1;
+  for (let k = 0; k <= n; k++) {
+    ctx.fillStyle = pal.lv[k]; rr(ctx, x, y - 9, 18, 18, 4); ctx.fill(); ctx.strokeStyle = pal.wall; ctx.lineWidth = 1; ctx.stroke();
+    if (k) door(ctx, pal, k, x + 36, y, true, .9, false);
+    const count = G.rooms.filter(r => lvOf(r) === k).length;
+    txt(ctx, "Key-level " + k, x + 56, y, 13, pal.ink, "left", 600);
+    txt(ctx, (k === 0 ? "no key" : k === 1 ? "key 1" : "keys 1 to " + k) + " · " + (s >= 2 && k === G.K ? "boss and goal" : plural(count, "room")), x + 142, y, 13, pal.text);
+    y += 24;
+  }
+  return y + 4;
+}
+// Intensity along a list of rooms: a line from 0 to 1, a dot per room in its key-level's colour.
+function chart(ctx, pal, x, y, w, h, pts) {
+  const x0 = x + 18, x1 = x + w - 8, y0 = y + 8, y1 = y + h - 8, n = pts.length;
+  const px = i => n > 1 ? x0 + 6 + i * (x1 - x0 - 12) / (n - 1) : (x0 + x1) / 2, py = v => y1 - v * (y1 - y0);
+  ctx.fillStyle = pal.card; rr(ctx, x, y - 2, w, h + 4, 6); ctx.fill();
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke(); ctx.setLineDash([]);
+  txt(ctx, "1", x + 9, y0, 10, pal.soft, "center"); txt(ctx, "0", x + 9, y1, 10, pal.soft, "center");
+  for (let i = 1; i < n; i++) if (pts[i].lv !== pts[i - 1].lv) {          // a change of key-level: a locked door
+    const lx = (px(i) + px(i - 1)) / 2;
+    ctx.strokeStyle = pal.key[Math.max(pts[i].lv, pts[i - 1].lv)]; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(lx, y0); ctx.lineTo(lx, y1); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.8; ctx.lineJoin = "round"; ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(px(i), py(p.I)) : ctx.moveTo(px(i), py(p.I))); ctx.stroke();
+  const r = n > 45 ? 2.2 : n > 25 ? 2.8 : 3.6;
+  pts.forEach((p, i) => {
+    if (p.key) { ctx.strokeStyle = pal.key[p.key]; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px(i), py(p.I), r + 3.5, 0, Math.PI * 2); ctx.stroke(); }
+    disc(ctx, px(i), py(p.I), r, pal.key[p.lv], pal.ink, 1);
+  });
+}
+function paintPanel(ctx, pal, V, P) {
+  const { D, G, cand, s } = V, x = RX, w = RW;
+  let y = 30;
+  if (G.fail) {                                    // 21 attempts failed: Metazelda gives up here too
+    head(ctx, pal, "GENERATION FAILED", x, y); y += 22;
+    y = wrap(ctx, "Dungeon " + D.cands.length + " of " + TEN + " failed " + (RETRIES + 1) + " times in a row, so the generator stops and reports a failure. The picture shows the last attempt, as far as it got.", x, y, w, 13, pal.ink) + 8;
+    const counts = {};
+    for (const f of D.cands[D.cands.length - 1].fails) counts[f] = (counts[f] || 0) + 1;
+    for (const f of Object.keys(counts)) y = wrap(ctx, counts[f] + " × " + f, x, y, w, 13, pal.text);
+    y = wrap(ctx, "Try more rooms, fewer keys or another seed.", x, y + 8, w, 13, pal.text);
+    return;
+  }
+  if (s === 0) {
+    head(ctx, pal, "THE SEED", x, y); y += 24;
+    ctx.fillStyle = pal.card; rr(ctx, x, y - 16, w, 34, 6); ctx.fill();
+    let seed = "“" + P.seed + "”";
+    while (seed.length > 6 && textW(ctx, seed + "  →  " + D.num, 15, 600, MONO) > w - 24) seed = seed.slice(0, -2) + "…";
+    txt(ctx, seed + "  →  " + D.num, x + 12, y, 15, pal.ink, "left", 600, MONO); y += 32;
+    y = wrap(ctx, "The word is hashed to this number, which starts the one random number generator.", x, y, w, 13, pal.text) + 12;
+    head(ctx, pal, "THE SPACEMAP", x, y); y += 14;
+    SHAPE_IDS.forEach((id, i) => {
+      const S2 = shapeOf(id), bx = x + i * 100, on = id === P.shape;
+      ctx.fillStyle = pal.card; rr(ctx, bx, y, 92, 92, 6); ctx.fill();
+      if (on) { ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.5; ctx.stroke(); }
+      const g = geom(S2, bx + 8, y + 8, 76);
+      for (const c of S2.cells) { ctx.fillStyle = on ? pal.accent : pal.line; ctx.fillRect(g.ox + c.x * g.cs + 1, g.oy + c.y * g.cs + 1, g.cs - 2, g.cs - 2); }
+      txt(ctx, S2.name, bx + 46, y + 106, 12, on ? pal.ink : pal.soft, "center", on ? 700 : 400);
+    });
+    y += 132;
+    y = wrap(ctx, G.S.name + ": " + G.S.cells.length + " cells. The dungeon will use " + G.maxRooms + " of them for rooms. The entrance is in one of the " + plural(G.S.bottom.length, "cell") + " of the bottom row, outlined in blue.", x, y, w, 13, pal.ink);
+  } else if (s <= 3) {
+    head(ctx, pal, "KEY-LEVELS", x, y); y += 22;
+    y = levelRows(ctx, pal, G, s, x, y);
+    if (s === 1) {
+      y = wrap(ctx, "A new lock every " + plural(G.perLock, "room") + ": " + G.maxRooms + " rooms ÷ " + plural(G.K, "key") + ", rounded down. The last key is kept for the boss room.", x, y + 4, w, 13, pal.ink) + 6;
+      y = wrap(ctx, G.grew.level + " rooms grew from their own key-level, " + (G.grew.lock + G.grew.roll + G.grew.full) + " from any room, behind a lock.", x, y, w, 13, pal.text);
+    } else if (s === 2) {
+      y = wrap(ctx, plural(G.cands.length, "dead end") + " qualified" + (P.step === 2 ? " (dashed outlines)" : "") + ". Room " + (G.goal + 1) + " became the goal and room " + (G.boss + 1) + ", its parent, the boss room.", x, y + 4, w, 13, pal.ink) + 6;
+      y = wrap(ctx, "Both moved to key-level " + G.K + ", and the boss room's door now needs key " + G.K + ".", x, y, w, 13, pal.text);
+    } else if (G.swRoom < 0) {
+      y = wrap(ctx, "The switch puzzle is turned off in the settings, so this step changes nothing.", x, y + 4, w, 13, pal.ink);
+    } else {
+      head(ctx, pal, "THE SWITCH", x, y + 6); y += 28;
+      const on = G.edges.filter(e => !e.extra && e.s === ON).length, off = G.edges.filter(e => !e.extra && e.s === OFF).length;
+      icon(ctx, pal, "switch", x + 10, y, 9); txt(ctx, "The switch, in room " + (G.swRoom + 1), x + 30, y, 13, pal.ink); y += 22;
+      diamond(ctx, pal, ON, x + 10, y, 6); txt(ctx, plural(on, "door needs", "doors need") + " the switch on", x + 30, y, 13, pal.ink); y += 22;
+      diamond(ctx, pal, OFF, x + 10, y, 6); txt(ctx, plural(off, "door needs", "doors need") + " the switch off", x + 30, y, 13, pal.ink); y += 24;
+      y = wrap(ctx, "Room " + (G.base + 1) + " is the base" + (P.step === 3 ? " (blue outline)" : "") + ": the doors are below it. " + plural(G.rooms.filter(r => r.sw).length, "room") + " now also need the switch in one state.", x, y, w, 13, pal.text);
+    }
+  } else if (s === 4) {
+    const plain = r => ({ I: r.I, lv: r.lv });
+    const all = G.rooms.filter(r => r.lv < G.K).sort((a, b) => a.lv - b.lv || a.I - b.I).concat([G.rooms[G.boss], G.rooms[G.goal]]);
+    head(ctx, pal, "EVERY ROOM, KEY-LEVEL BY KEY-LEVEL: A JAGGED CURVE", x, y); y += 14;
+    chart(ctx, pal, x, y, w, 112, all.map(plain)); y += 134;
+    head(ctx, pal, "ALONG THE TREE FROM THE ENTRANCE TO THE GOAL", x, y); y += 14;
+    chart(ctx, pal, x, y, w, 92, treePath(G).map(plain)); y += 114;
+    head(ctx, pal, "ENEMIES, A SIMPLE COUNT FROM INTENSITY", x, y); y += 22;
+    for (let k = 0; k <= 5; k++) {
+      const bx = x + k * 66, c = heatRGB(pal, k / 5);
+      ctx.fillStyle = rgb(c); rr(ctx, bx, y - 12, 58, 34, 5); ctx.fill(); ctx.strokeStyle = pal.wall; ctx.lineWidth = 1; ctx.stroke();
+      txt(ctx, (k / 5).toFixed(1), bx + 29, y - 2, 11, inkOn(c), "center", 600);
+      for (let d = 0; d < k; d++) disc(ctx, bx + 29 + (d - (k - 1) / 2) * 7, y + 12, 2.4, inkOn(c));
+    }
+    y += 38;
+    y = wrap(ctx, "Each key-level starts a little below the top of the one before (dashed lines are locks). The boss room is 1 and the goal 0.", x, y, w, 12, pal.text);
+  } else if (s === 5) {
+    head(ctx, pal, "EACH KEY-LEVEL'S ROOMS, MOST INTENSE FIRST", x, y); y += 20;
+    const rowH = Math.min(62, Math.floor(380 / G.keyPick.length));
+    for (const pick of G.keyPick) {
+      icon(ctx, pal, "key", x + 14, y + 12, 11, pick.key);
+      txt(ctx, "Key " + pick.key, x + 34, y + 6, 13, pal.ink, "left", 600);
+      txt(ctx, "level " + (pick.key - 1), x + 34, y + 22, 11, pal.soft);
+      const bw = Math.min(16, Math.floor((w - 96) / pick.order.length)), bh = rowH - 22;
+      pick.order.forEach((i, k) => {
+        const r = G.rooms[i], hgt = Math.max(2, r.I * bh), bx = x + 92 + k * bw;
+        ctx.fillStyle = i === pick.room ? pal.key[pick.key] : r.item === "start" || r.item === "switch" ? "transparent" : pal.line;
+        ctx.fillRect(bx, y + bh - hgt, bw - 3, hgt);
+        if (i === pick.room || r.item === "start" || r.item === "switch") { ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.strokeRect(bx, y + bh - hgt, bw - 3, hgt); }
+      });
+      txt(ctx, "room " + (pick.room + 1) + ", intensity " + G.rooms[pick.room].I.toFixed(2), x + 92, y + bh + 9, 11, pal.text);
+      y += rowH;
+    }
+    wrap(ctx, "Hollow bars are rooms that already hold the entrance or the switch.", x, Math.min(y + 6, 446), w, 12, pal.soft);
+  } else if (s === 6) {
+    head(ctx, pal, "EXTRA LINKS", x, y); y += 22;
+    door(ctx, pal, 0, x + 10, y, true, .9, false, false); txt(ctx, plural(G.extra.open, "open door") + " between rooms with the same condition", x + 30, y, 13, pal.ink); y += 24;
+    door(ctx, pal, Math.min(2, G.K), x + 10, y, true, .9, false, false); txt(ctx, plural(G.extra.key, "door") + " locked with the key that differs", x + 30, y, 13, pal.ink); y += 24;
+    if (G.swRoom >= 0) { door(ctx, pal, ON, x + 10, y, true, .9, false, false); txt(ctx, plural(G.extra.sw, "door") + " on the switch's state that differs", x + 30, y, 13, pal.ink); y += 24; }
+    y += 10; head(ctx, pal, "CAN A NEW DOOR SKIP A LOCK? A SEARCH FROM THE ENTRANCE", x, y); y += 20;
+    const two = G.swRoom >= 0, show = a => a.join(" / ");
+    txt(ctx, "Keys held", x, y, 12, pal.soft); txt(ctx, "Rooms allowed", x + 110, y, 12, pal.soft); txt(ctx, "Reached, all doors", x + 240, y, 12, pal.soft); y += 6;
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x + w, y + 4); ctx.stroke(); y += 18;
+    for (const row of cand.check.rows) {
+      if (row.held) door(ctx, pal, row.held, x + 10, y, true, .8, false, false);
+      txt(ctx, row.held ? (row.held === 1 ? "key 1" : "1 to " + row.held) : "none", x + (row.held ? 26 : 0), y, 13, pal.ink);
+      txt(ctx, show(row.want), x + 110, y, 13, pal.ink, "left", 400, MONO); txt(ctx, show(row.all), x + 240, y, 13, pal.ink, "left", 400, MONO);
+      txt(ctx, row.want.join() === row.all.join() ? "same" : "MORE", x + w, y, 12, row.want.join() === row.all.join() ? pal.soft : pal.hl, "right", 600);
+      y += 21;
+    }
+    y = wrap(ctx, (cand.check.ok ? "No. With every number of keys" + (two ? " and both states of the switch (off / on)" : "") + ", the player reaches exactly the rooms of those key-levels, as in the tree." : "Yes: a room is reached too soon. This should never happen.") , x, y + 8, w, 13, cand.check.ok ? pal.ink : pal.hl, 600);
+  } else {
+    head(ctx, pal, "TEN DUNGEONS: ROOMS WALKED AGAIN ON THE SHORTEST WALK", x, y); y += 12;
+    D.cands.forEach((c, i) => {
+      const bx = x + (i % 5) * 80, by = y + Math.floor(i / 5) * 96, best = i === D.best, shown = i === V.idx;
+      ctx.fillStyle = pal.card; rr(ctx, bx, by, 74, 74, 6); ctx.fill();
+      if (shown) { ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.5; ctx.stroke(); }
+      paintBoard(ctx, pal, c.G, 6, {}, bx + 4, by + 4, 66);
+      txt(ctx, (i + 1) + ":  " + c.score + (best ? "  least" : ""), bx + 37, by + 84, 12, best ? pal.ink : pal.soft, "center", best ? 700 : 400);
+    });
+    y += 204;
+    const walk = cand.walk, pts = [{ I: G.rooms[0].I, lv: 0 }];
+    for (const leg of walk.legs) { const moves = leg.steps.filter(st => !st.flip); moves.forEach((st, k) => pts.push({ I: G.rooms[st.r].I, lv: G.rooms[st.r].lv, key: k === moves.length - 1 ? leg.key : 0 })); }
+    head(ctx, pal, "THE SOLVER'S WALK IN DUNGEON " + (V.idx + 1) + ": INTENSITY, ROOM BY ROOM", x, y); y += 14;
+    chart(ctx, pal, x, y, w, 118, pts); y += 138;
+    wrap(ctx, walk.ok ? "Finished: " + plural(G.K, "key") + " in order, then the goal, in " + walk.moves + " moves; " + plural(walk.again, "room") + " entered again" + (walk.flips ? ", the switch flipped " + plural(walk.flips, "time") : "") + ". Rings mark the keys." : "The solver got stuck. This should never happen.", x, y, w, 13, walk.ok ? pal.ink : pal.hl);
+  }
+}
+
+function draw(canvas, P, mini) {
+  const pal = palette(), V = viewOf(P), ctx = canvas.getContext("2d");
+  if (mini) { canvas.width = canvas.height = 300; } else { canvas.width = W; canvas.height = H; }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (mini) { const k = 300 / (BS + 16); ctx.setTransform(k, 0, 0, k, (8 - BX) * k, (8 - BY) * k); }
+  ctx.fillStyle = pal.card; rr(ctx, BX - 6, BY - 6, BS + 12, BS + 12, 8); ctx.fill();
+  paintBoard(ctx, pal, V.G, V.s, { step: mini ? -1 : P.step, heat: V.heat, inside: P.inside && !mini, legs: mini ? null : V.legs, leg: V.leg }, BX, BY, BS);
+  if (!mini) paintPanel(ctx, pal, V, P);
+  return V;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(kind, text) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = pal.card; ctx.fillRect(0, 0, 44, 44);
+  const room = fill => { ctx.fillStyle = fill; rr(ctx, 5, 5, 34, 34, 5); ctx.fill(); ctx.strokeStyle = pal.wall; ctx.lineWidth = 1.5; ctx.stroke(); };
+  const [k, v] = kind.split(":"), n = parseInt(v, 10);
+  if (k === "cell") { ctx.fillStyle = pal.mask; ctx.fillRect(5, 5, 34, 34); ctx.strokeStyle = pal.maskLine; ctx.setLineDash([2, 4]); ctx.strokeRect(5.5, 5.5, 33, 33); }
+  else if (k === "bottom") { ctx.strokeStyle = pal.accent; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.strokeRect(7, 7, 30, 30); }
+  else if (k === "lv") room(pal.lv[n]);
+  else if (k === "heat") room(rgb(heatRGB(pal, n / 10)));
+  else if (k === "door") door(ctx, pal, n, 22, 22, true, 1.5, false, false);
+  else if (k === "new") door(ctx, pal, 0, 22, 22, true, 1.2, false, true);
+  else if (k === "on") diamond(ctx, pal, ON, 22, 22, 11);
+  else if (k === "off") diamond(ctx, pal, OFF, 22, 22, 11);
+  else if (k === "ring") { ctx.strokeStyle = v === "base" ? pal.accent : pal.hl; ctx.lineWidth = 4; if (v === "cand") ctx.setLineDash([8, 5]); rr(ctx, 6, 6, 32, 32, 7); ctx.stroke(); }
+  else if (k === "dots") { room(pal.lv[0]); for (let d = 0; d < 3; d++) disc(ctx, 14 + d * 8, 30, 3, pal.ink); }
+  else if (k === "walk") { ctx.strokeStyle = pal.ink; ctx.lineWidth = 8; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(8, 30); ctx.lineTo(22, 30); ctx.lineTo(22, 14); ctx.lineTo(36, 14); ctx.stroke(); ctx.strokeStyle = pal.key[1]; ctx.lineWidth = 4; ctx.stroke(); }
+  else icon(ctx, pal, k, 22, 22, 15, n || 1);
+  li.append(cv, el("span", text));
+  return li;
+}
+function chips(items, now) {
+  const q = el("div", null, "queue");
+  items.forEach((t, i) => q.append(el("span", t, i === now ? "now" : "")));
+  return q;
+}
+
+function renderSide(V) {
+  const box = $("side"), step = state.step, { D, G, cand, s } = V;
+  box.textContent = "";
+  const cols = el("div", null, "cols"), left = el("div"), right = el("div");
+  box.append(cols); cols.append(left, right);
+  left.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (kind, text) => lg.append(legendItem(kind, text));
+  add("cell", "Cell of the shape"); add("start", "Entrance");
+  if (s === 0) add("bottom", "Bottom row");
+  if (s >= 1 && !V.heat) { const top = s >= 2 ? G.K : G.levels1.length - 1; for (let k = 0; k <= top; k++) add("lv:" + k, "Key-level " + k); }
+  if (V.heat) { add("heat:0", "Intensity 0"); add("heat:5", "Intensity 0.5"); add("heat:10", "Intensity 1"); }
+  if (s >= 1) { add("door:0", "Open door"); add("door:1", "Door, needs key 1"); }
+  if (s >= 2) { add("boss", "Boss room"); add("goal", "Goal"); }
+  if (step === 2 && s === 2) add("ring:cand", "Could be the goal");
+  if (s >= 3 && G.swRoom >= 0) { add("switch", "The switch"); add("on", "Needs the switch on"); add("off", "Needs it off"); }
+  if (step === 3 && s === 3 && G.swRoom >= 0) add("ring:base", "Base of the switch doors");
+  if (s >= 4) add("dots", "Enemies");
+  if (s >= 5) for (let k = 1; k <= G.K; k++) add("key:" + k, "Key " + k);
+  if (step === 6 && s === 6) add("new", "Extra link");
+  if (s >= 7) add("walk", "The solver's walk");
+  left.append(lg);
+
+  right.append(el("h3", "The inside"));
+  const p = t => right.append(el("p", t));
+  if (G.fail) {
+    p("Generation failed: dungeon " + D.cands.length + " of " + TEN + " was thrown away " + (RETRIES + 1) + " times. The reasons, in order:");
+    right.append(chips(D.cands[D.cands.length - 1].fails.map((f, i) => (i + 1) + ". " + f), -1));
+    p("Metazelda reports a failure here too, and leaves it to the game to try other settings.");
+    return;
+  }
+  const levelSizes = (s >= 2 ? G.levels.map(l => l.length) : G.levels1).join(", ");
+  if (s === 0) {
+    p("The seed “" + state.seed + "” is hashed to " + D.num + ". One generator started with that number makes every choice of all ten dungeons of step 8, one after another, as one generator does in Metazelda.");
+    p("The shape “" + G.S.name + "” is " + G.S.W + " × " + G.S.H + " cells, " + G.S.cells.length + " of them usable. The entrance is cell " + (G.S.bottom.indexOf(G.rooms[0].cell) + 1) + " of " + G.S.bottom.length + " in the bottom row, counted from the left.");
+  } else if (s === 1) {
+    p("Rooms per lock: " + G.maxRooms + " ÷ " + G.K + " = " + G.perLock + ", rounded down. Rooms in key-levels 0 to " + (G.levels1.length - 1) + ": " + levelSizes + ". The tree uses " + plural(G.K - 1, "key") + "; key " + G.K + " is kept for the boss room.");
+    p("How the " + (G.rooms.length - 1) + " rooms after the entrance grew:");
+    right.append(chips([G.grew.level + " from their own key-level", G.grew.lock + " as the first of a new key-level", G.grew.roll + " from any room, on the 1-in-10 roll", G.grew.full + " from any room, because their key-level had no free side"], -1));
+    p("The last three kinds get a locked door. At key-level 0 there is no key yet, so such a door stays open.");
+  } else if (s === 2) {
+    p("Dead ends that qualified, by room number: " + G.cands.map(i => i + 1).join(", ") + ". Picked: room " + (G.goal + 1) + " as the goal; its parent, room " + (G.boss + 1) + ", as the boss room.");
+    p("Rooms in key-levels 0 to " + G.K + " now: " + levelSizes + ". If the move had emptied a key-level, step 6 would find no room for its key and the dungeon would be thrown away.");
+  } else if (s === 3) {
+    if (G.swRoom < 0) p("No switch: tick “Add a switch puzzle” to see one. With a switch, a room's condition is its key-level and one state of the switch.");
+    else {
+      p("Base: room " + (G.base + 1) + ", on the way from the goal to the entrance, with " + plural(G.rooms[G.base].kids.length, "child", "children") + ". Each open door to a child is locked three times in four; the state alternates from child to child. An already locked child passes the state down to its own children.");
+      p("The switch is in room " + (G.swRoom + 1) + ", key-level " + G.rooms[G.swRoom].lv + ": outside the base's branch, and at a key-level no higher than the base's (" + G.rooms[G.base].lv + ").");
+    }
+  } else if (s === 4) {
+    const raw = Math.max(...G.rooms.map(r => r.raw));
+    p("Before scaling, the highest value was " + raw.toFixed(2) + ". All values were multiplied by 0.99 ÷ " + raw.toFixed(2) + "; then the boss room was set to 1 and the goal to 0.");
+    p("Along the tree from the entrance to the goal: " + treePath(G).map(r => r.I.toFixed(2)).join(" → ") + ".");
+    p("The enemy count is this page's own: intensity × 5, rounded, and none at the entrance, in the boss room or at the goal.");
+  } else if (s === 5) {
+    p("Where each key went:");
+    right.append(chips(G.keyPick.map(k => "key " + k.key + ": room " + (k.room + 1) + ", level " + (k.key - 1) + ", intensity " + G.rooms[k.room].I.toFixed(2) + (k.order[0] !== k.room ? " (a more intense room was taken)" : "")), -1));
+    p("Key n is in key-level n − 1, which needs only keys 1 to n − 1. That is the whole proof that the dungeon can be finished.");
+  } else if (s === 6) {
+    p(plural(G.extra.open + G.extra.key + G.extra.sw, "extra link") + " at a chance of " + state.links + " %: " + G.extra.open + " open, " + G.extra.key + " locked with a key" + (G.swRoom >= 0 ? ", " + G.extra.sw + " on the switch (always added)" : "") + ". Each pair of neighbours is asked twice, once from each side, so the real chance is higher than the setting.");
+    p("The check: " + (cand.check.ok ? "passed" : "FAILED") + " for " + plural(cand.check.rows.length * (G.swRoom >= 0 ? 2 : 1), "case") + ". The tree alone reaches the same rooms: " + cand.check.rows.map(r => r.tree.join(" / ")).join(", ") + ".");
+  } else {
+    p("Attempts needed for each of the ten dungeons (" + D.attempts + " in all):");
+    right.append(chips(D.cands.map((c, i) => (i + 1) + ": " + (c.fails.length + 1) + (c.fails.length ? " (" + [...new Set(c.fails)].join("; ") + ")" : "")), V.idx));
+    p("Backtracking of the ten: " + D.cands.map(c => c.score).join(", ") + ". Dungeon " + (D.best + 1) + " is the first with the lowest number, so it wins." + (G.swRoom >= 0 ? " As in Metazelda, the measure treats switch doors as open; the solver's walk doesn't, and enters " + plural(cand.walk.again, "room") + " again." : ""));
+    p("The walk in dungeon " + (V.idx + 1) + ", leg by leg:");
+    right.append(chips(V.legs.map(l => (l.key ? "to key " + l.key : "to the goal") + ": " + plural(l.steps.filter(st => !st.flip).length, "move") + (l.steps.some(st => st.flip) ? ", switch flipped" : "")), V.leg - 1));
+  }
+  if (s <= 6) p(state.inside ? (s >= 4 ? "The numbers in the rooms are intensities." : "The numbers in the rooms are the order they were made in.") : "Show the inside to see " + (s >= 4 ? "each room's intensity." : "the order the rooms were made in."));
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce dungeons)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.shape = SHAPES[q.get("shape")] ? q.get("shape") : DEFAULTS.shape;
+  state.rooms = Math.round(num("rooms", 10, 42));
+  state.keys = Math.round(num("keys", 1, 6));
+  state.sw = q.has("sw") ? q.get("sw") === "1" : DEFAULTS.sw;
+  state.links = Math.round(num("links", 0, 100) / 5) * 5;
+  state.paint = ["auto", "level", "heat"].includes(q.get("paint")) ? q.get("paint") : DEFAULTS.paint;
+  state.show = Math.round(num("show", 0, TEN));          // 0: the winner
+  state.leg = Math.round(num("leg", 0, 7));              // 0: the whole walk
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, shape: state.shape, rooms: state.rooms, keys: state.keys, sw: state.sw ? 1 : 0, links: state.links, paint: state.paint, show: state.show, leg: state.leg, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+  for (const id of SHAPE_IDS) { const o = el("option", SHAPES[id].name + " (" + shapeOf(id).cells.length + " cells)"); o.value = id; $("shape").append(o); }
+  for (let i = 0; i <= TEN; i++) { const o = el("option", i ? "Dungeon " + i : "The winner"); o.value = i; $("show").append(o); }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  V => "“" + V.G.S.name + "” has " + V.G.S.cells.length + " cells; the entrance is in its bottom row.",
+  V => "A new key-level every " + plural(V.G.perLock, "room") + ", each behind a door locked with the next key.",
+  V => "One of " + plural(V.G.cands.length, "dead end") + " that qualified became the goal, and its parent the boss room, behind key " + V.G.K + ".",
+  V => V.G.swRoom >= 0 ? "Doors below room " + (V.G.base + 1) + " need the switch on or off; the switch is in room " + (V.G.swRoom + 1) + "." : "No switch in this dungeon: tick “Switch puzzle” to add one.",
+  () => "It rises inside a key-level and drops a little after each lock; the dots are enemies counted from it.",
+  V => "Key n is in the most intense free room of key-level n − 1, so it can always be reached.",
+  V => plural(V.G.extra.open + V.G.extra.key + V.G.extra.sw, "extra door") + ", and a search confirms that none lets the player skip a lock.",
+  V => "Dungeon " + (V.D.best + 1) + " of 10 wins with " + plural(V.D.cands[V.D.best].score, "room") + " walked again; " + V.D.attempts + " attempts in all.",
+];
+const FAILED = "Generation failed after 21 attempts; try more rooms or fewer keys.";
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["shape", "seed"], ["keys", "rooms"], ["seed", "inside"], ["sw", "seed"], ["paint", "seed"], ["keys", "seed"], ["links", "seed"], ["show", "leg"]];
+const CREDIT = ["Tom Coxon", "Metazelda"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout(V) {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + (V.G.fail ? FAILED : SHORT[state.step](V)));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = GALLERY[(hashString(state.seed) + i) % GALLERY.length];
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed, show: 0, leg: 0 }, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.show = 0; state.leg = 0; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+// Seed words of this page's own, for the gallery and the Random button.
+const GALLERY = ["Amberlin", "Brindle", "Cobalto", "Dunmere", "Eskari", "Farrow", "Gorsedd", "Halvane", "Ibrit", "Jorund", "Kestrel", "Lumen", "Morrow", "Nettle", "Orrery", "Pelagos", "Quillon", "Rushlight", "Sablefen", "Tamarisk", "Umbril", "Vesper", "Wendle", "Yarrow"];
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const V = draw(view, state, false), { D, G, cand, s } = V;
+  renderSide(V);
+  const [, title, text] = STEPS[state.step];
+  $("stepTitle").textContent = "Step " + (state.step + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const lockCount = G.edges.filter(e => !e.extra && (s >= 3 ? e.s : s >= 2 ? e.s2 : e.s1) > 0).length;
+  view.setAttribute("aria-label", "A dungeon with locks and keys built by key-levels, step " + (state.step + 1) + ": " + title + ". Seed " + state.seed + ", hashed to " + D.num + "; the shape " + G.S.name + " with " + G.S.cells.length + " cells" +
+    (G.fail ? ". Generation failed after " + (RETRIES + 1) + " attempts; the last reason: " + G.fail + ". The picture shows that attempt as far as it got"
+      : (s >= 1 ? "; " + G.rooms.length + " rooms in a tree, in key-levels 0 to " + (s >= 2 ? G.K : G.levels1.length - 1) + ", with " + plural(lockCount, "door") + " locked by keys" : "; the entrance in the bottom row") +
+        (s >= 2 ? "; a boss room and a goal behind key " + G.K : "") + (s >= 3 ? (G.swRoom >= 0 ? "; a switch, with doors that need it on or off" : "; no switch") : "") +
+        (s >= 4 ? "; every room has an intensity from 0 to 1, " + (V.heat ? "shown as a heat colour" : "shown as dots for enemies") : "") + (s >= 5 ? "; key n lies in key-level n − 1" : "") +
+        (s >= 6 ? "; " + plural(G.extra.open + G.extra.key + G.extra.sw, "extra door") + ", and a search finds that none skips a lock" : "") +
+        (s >= 7 ? "; this is dungeon " + (V.idx + 1) + " of 10, with " + plural(cand.score, "room") + " walked again" + (V.idx === D.best ? ", the fewest" : "; dungeon " + (D.best + 1) + " has the fewest") + ", and the solver's walk reaches the goal" : "")) + ".");
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === state.step));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = state.step <= state.lo;
+  $("next").disabled = state.step >= state.hi;
+  $("seed").value = state.seed;
+  $("shape").value = state.shape;
+  $("rooms").value = state.rooms; $("roomsOut").textContent = state.rooms > G.S.cells.length ? G.S.cells.length + " (the shape is full)" : String(state.rooms);
+  $("keys").value = state.keys; $("keysOut").textContent = String(state.keys);
+  $("sw").checked = state.sw;
+  $("links").value = state.links; $("linksOut").textContent = state.links + " %";
+  $("paint").value = state.paint;
+  $("show").value = String(state.show);
+  $("leg").max = Math.max(1, V.legs.length); $("leg").value = V.leg;
+  $("legOut").textContent = !V.leg ? "all " + V.legs.length : V.leg + " of " + V.legs.length + (state.embed ? "" : V.legs[V.leg - 1].key ? ", to key " + V.legs[V.leg - 1].key : ", to the goal");
+  $("inside").checked = state.inside;
+  $("budget").textContent = "seed “" + state.seed + "” → " + D.num + " · " + G.S.name.toLowerCase() + ", " + G.maxRooms + " rooms, " + plural(G.K, "key") + (state.sw ? ", a switch" : "");
+  $("summary").textContent = (G.fail ? "failed after " + D.attempts + " attempts" : "dungeon " + (V.idx + 1) + " of " + TEN + (V.idx === D.best ? ", the winner" : "") + " · " + plural(cand.score, "room") + " walked again · " + D.attempts + " attempts") + " · generated in " + (D.ms < 10 ? D.ms.toFixed(1) : Math.round(D.ms)) + " ms";
+  syncLayout(V);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: state.step + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { const to = clamp(state.step + d, state.lo, state.hi); if (to !== state.step) { state.step = to; update(); } };
+  const fresh = () => { state.show = 0; state.leg = 0; update(); };     // another dungeon: back to the winner and the whole walk
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    const r = crypto.getRandomValues(new Uint32Array(1));   // only for picking a new seed word, never inside generation
+    const a = ["Am", "Bri", "Co", "Dun", "Es", "Far", "Gor", "Hal", "Ib", "Jor", "Kes", "Lu", "Mor", "Net", "Or", "Pel", "Quil", "Rush", "Sab", "Tam", "Um", "Ves", "Wen", "Yar"];
+    const b = ["ber", "dle", "bal", "mere", "kari", "row", "sedd", "vane", "rit", "und", "trel", "men", "ran", "tle", "rery", "agos", "lon", "light", "fen", "arisk", "bril", "per", "dren", "rin"];
+    state.seed = a[r[0] % a.length] + b[(r[0] >>> 8) % b.length];
+    fresh();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; fresh(); });
+  $("shape").addEventListener("change", e => { state.shape = e.target.value; fresh(); });
+  $("rooms").addEventListener("input", e => { state.rooms = parseInt(e.target.value, 10); fresh(); });
+  $("keys").addEventListener("input", e => { state.keys = parseInt(e.target.value, 10); fresh(); });
+  $("sw").addEventListener("change", e => { state.sw = e.target.checked; fresh(); });
+  $("links").addEventListener("input", e => { state.links = parseInt(e.target.value, 10); fresh(); });
+  $("paint").addEventListener("change", e => { state.paint = e.target.value; update(); });
+  $("show").addEventListener("change", e => { state.show = parseInt(e.target.value, 10); state.leg = 0; update(); });
+  $("leg").addEventListener("input", e => { state.leg = parseInt(e.target.value, 10); update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this dungeon"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
