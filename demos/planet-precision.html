@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precision at planet scale: why far things jitter, and the remedies, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey label output { min-width: 3.2em; }
+  .cmore .cwide { grid-column: 1 / -1; }
+  .cmore .cwide h4 { margin-top: 0; }
+  .cmore .cwide .controls { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 22px; align-items: end; }
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; min-height: 30px; }
+  .controls .row input[type="range"] { flex: 1 1 80px; min-width: 60px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Precision at planet scale: why far things jitter, and the remedies, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A floating-point number keeps a fixed count of digits. Near zero that is plenty; a planet's radius away from zero, a 32-bit float can only move in steps of half a metre,
+    and a light-year away even a 64-bit double moves in steps of two metres. Positions jitter, terrain noise turns into blocks, and two machines stop agreeing about where the ground is.
+    This page measures the gaps and then tries the remedies one by one: rendering relative to the camera, a floating origin, frames of reference for each scale, and wider numbers for noise.
+    It emulates 32-bit floats and dual-floats in the browser; real graphics hardware and engines differ in detail. The toy planet, the distances and the scenes are the page's own.
+    Click through the steps and move the sliders.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="684" height="480" role="img" aria-label="Precision at planet scale"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this view</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Step 1: the distance from the origin (click the chart too)</span><span class="ls">Distance</span> <output id="dOut"></output>
+      <input type="range" id="d" min="0" max="21" step="0.05">
+    </label>
+    <label><span class="lx">Steps 2 and 4: how far the scene is from the origin</span><span class="ls">From origin</span> <output id="farOut"></output>
+      <input type="range" id="far" min="3" max="10" step="0.1">
+    </label>
+    <label><span class="lx">Step 2: how far the object has walked</span><span class="ls">Walk</span> <output id="tOut"></output>
+      <input type="range" id="t" min="0" max="40" step="1">
+    </label>
+    <label><span class="lx">Steps 3 and 9: the smallest detail that must stay exact</span><span class="ls">Smallest detail</span> <output id="unitOut"></output>
+      <input type="range" id="unit" min="0" max="4" step="1">
+    </label>
+    <label><span class="lx">Step 4: how positions reach the screen</span><span class="ls">Render</span>
+      <select id="mode">
+        <option value="abs">Floats from the world origin</option>
+        <option value="rte">Camera-relative, in doubles</option>
+        <option value="gpu">Camera-relative, two floats on the GPU</option>
+      </select>
+    </label>
+    <label><span class="lx">Step 5: how far the camera has travelled</span><span class="ls">Trip</span> <output id="tripOut"></output>
+      <input type="range" id="trip" min="0" max="100" step="1">
+    </label>
+    <label><span class="lx">Step 5: how far the camera may be from the origin before the origin moves</span><span class="ls">Shift beyond</span> <output id="shiftOut"></output>
+      <input type="range" id="shift" min="0" max="3" step="1">
+    </label>
+    <label><span class="lx">Step 6: the frame looked at</span><span class="ls">Frame</span> <output id="levelOut"></output>
+      <input type="range" id="level" min="1" max="4" step="1">
+    </label>
+    <label><span class="lx">Steps 7 and 8: the size of the terrain's largest features</span><span class="ls">Feature size</span> <output id="featOut"></output>
+      <input type="range" id="feat" min="0" max="6" step="1">
+    </label>
+    <label><span class="lx">Step 8: the number type on player B's machine</span><span class="ls">Player B</span>
+      <select id="pb">
+        <option value="f32">32-bit floats</option>
+        <option value="df">Dual-floats</option>
+        <option value="f64">64-bit doubles, as player A</option>
+      </select>
+    </label>
+    <label><span class="lx">Step 8: where player A puts the marker</span><span class="ls">Marker</span> <output id="markOut"></output>
+      <input type="range" id="mark" min="0" max="100" step="1">
+    </label>
+    <label><span class="lx">Step 9: how far the world reaches from one origin</span><span class="ls">World</span>
+      <select id="world">
+        <option value="0">A town: 10 km</option>
+        <option value="1">A planet: 6,400 km</option>
+        <option value="2">A star system: 150 million km</option>
+        <option value="3">One light-year</option>
+        <option value="4">A galaxy: 100,000 light-years</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the power-of-two band, a position added up in floats, the other sources' figures, the high and low floats, drift from shifting, one frame in metres, the double's line under the others)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>No remedy adds digits; each one keeps the numbers small.</strong> Rendering relative to the camera makes the numbers near the viewer small. A floating origin does the same for everything the game stores.
+    Frames of reference split one huge number into a chain of small ones, and a dual-float splits it into two. Which of them a game needs depends on how far its world reaches and on the smallest detail that has to stay exact,
+    and it is far cheaper to decide that before anything moves than after.
+    The repository's page on <a href="../specific/space/">space</a> has the guideline, and the pages on <a href="../general/noise/">noise</a> and <a href="../specific/terrain/">terrain</a> have the rules about testing far from the origin.
+  </div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.gamedeveloper.com/programming/a-real-time-procedural-universe-part-three-matters-of-scale" target="_blank" rel="noopener">O'Neil, A Real-Time Procedural Universe, Part Three</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="planet-precision.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. It illustrates techniques that the sources below describe; it is not any game or engine, and it uses no code, data, names or art of one.
+      Sources, by step.
+      <strong>1 and 2:</strong> objects that appear to “vibrate” far from the world origin, the range of whole numbers a single-precision float can hold, and a table of the step between values at each distance, in
+      <a href="https://docs.godotengine.org/en/stable/tutorials/physics/large_world_coordinates.html">Godot, Large world coordinates</a>.
+      <strong>3, 4 and 6:</strong> the rule of thumb for a millimetre, the camera treated as the origin with each model placed by subtracting the camera's position, doubles needed for positions only, and frames of reference at different scales, in
+      <a href="https://www.gamedeveloper.com/programming/a-real-time-procedural-universe-part-three-matters-of-scale">Sean O'Neil, A Real-Time Procedural Universe, Part Three: Matters of Scale</a> (2002).
+      <strong>3 and 4:</strong> the largest number with increments of about a centimetre, rendering “relative to eye”, and each double encoded into two single-precision values, in
+      <a href="https://help.agi.com/AGIComponents/html/BlogPrecisionsPrecisions.htm">AGI, Precisions, Precisions</a>.
+      <strong>5:</strong> the observation kept at the origin with the objects moved the other way, in
+      <a href="https://www.floatingorigin.com/Original-site/">Chris Thorne, Hi Fidelity Visualisation and Simulation</a> (2007), and origin shifting and its cost to game logic and multiplayer, in Godot's page.
+      <strong>6 and 7:</strong> a planet-centred coordinate system that cannot reliably hold features a metre in size, and a viewer that stays still while the universe moves, in
+      <a href="https://www.evl.uic.edu/documents/kooima-dissertation-uic.pdf">Robert Kooima's dissertation</a> (2008).
+      <strong>7:</strong> single-precision shaders that limit detail to about ten metres on a planet the size of the Earth, in
+      <a href="https://spaceengine.org/news/blog171016/">SpaceEngine, Terrain engine upgrade #1</a> (2017), and one metre per pixel as that engine's limit, in
+      <a href="https://spaceengine.org/news/blog171120/">Terrain engine upgrade #3</a> (2017).
+      <strong>7 and 8:</strong> millimetre precision for consistency on the screen and between users, noise functions written in double and in dual-float precision, and terrain noise that takes a point's position and the planet's identifier, in
+      <a href="https://80.lv/articles/generating-the-universe-in-elite-dangerous">Kay Ross (credited as Doc Ross), Generating the Universe in Elite: Dangerous</a>;
+      the same build type on the server and every client, in Godot's page.
+    </p>
+    <p>
+      What is this page's own, and what is simplified:
+      <strong>the emulation.</strong> JavaScript numbers are 64-bit doubles. A 32-bit float is emulated by rounding every result to the nearest float (<code>Math.fround</code>).
+      A dual-float is a pair of floats, a high part and a low part, added and multiplied with error-free steps (two-sum, and a product whose rounding error is kept); the page takes the exact product from a double where hardware would use a fused multiply-add or a splitting trick.
+      Real hardware differs: compilers reorder operations, some GPUs keep extra bits or fewer, and the sources' own libraries are not public.
+      <strong>The gaps</strong> are measured, not looked up: the page takes a float, moves to the next one and subtracts. One unit is one metre unless a step says otherwise.
+      <strong>The sizes</strong> are round numbers: a planet 6,400 km in radius, an orbit of 150 million km, a light-year of 9.46 thousand billion km and a galaxy that reaches 100,000 light-years.
+      <strong>Step 3.</strong> By these gaps a millimetre is lost near 16 km with floats and near 8.8 billion km with doubles, much sooner than O'Neil's round figures of 1,000 km and 1 trillion km; the page shows both and does not explain the difference.
+      <strong>Step 4.</strong> The scene, and the screen with 1,000 pixels per radian, are invented. The two-float split is the plain one, a float and the remainder; AGI's article describes its own encoding.
+      <strong>Step 5.</strong> The trip, the things along it and the four limits are invented. The origin moves to the camera when the camera passes the limit; each stored position is rewritten by subtracting the shift in floats, which is where the drift comes from. Thorne's continuous floating origin moves the world every frame instead.
+      <strong>Step 6.</strong> O'Neil names the galaxy and star system frames and their units. The planet frame, the ground patch and all positions are this page's.
+      <strong>Steps 7 and 8.</strong> The noise is plain value noise on a 3D lattice, three octaves, with heights a quarter of the feature size; no source publishes its noise. The exact point on the planet is converted to each number type first, then everything up to the lattice cell is done in that type, and the blend inside the cell in floats (in doubles for the double).
+      SpaceEngine's “about ten meters” is that engine's figure; this page only shows that at ten metres a float has about twenty positions per feature.
+      <strong>Step 9.</strong> The test, a gap no larger than the smallest detail, and the list of remedies are a summary of this page, not a rule from a source.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact view.
+      See also the sibling demos, <a href="star-octree.html">Stars in a tree of nodes</a> and <a href="top-down-galaxy.html">A galaxy from the top down</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice is a hash of the seed and an address, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mix32(h) {
+  h |= 0; h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+  return h >>> 0;
+}
+// The hash of a list of numbers: an address in, 32 bits out.
+function H() {
+  let h = 0x9e3779b9;
+  for (let i = 0; i < arguments.length; i++) h = mix32((h ^ (arguments[i] >>> 0)) + Math.imul(h, 31) + 0x7f4a7c15);
+  return h;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const TAU = Math.PI * 2;
+function seedRng(s) {                  // sfc32
+  let a = s | 0, b = mix32(s ^ 0x68bc21eb) | 0, c = mix32(s + 0x2545f491) | 0, d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 8; i++) next();
+  return { dbl: () => next() / 4294967296 };
+}
+
+// ---------------------------------------------------------------------------
+// Emulated number types. JavaScript numbers are 64-bit doubles; a 32-bit float is a double rounded
+// with Math.fround after every operation; a dual-float is a pair of floats [high, low].
+// ---------------------------------------------------------------------------
+const f = Math.fround, ID = x => x;
+const F32 = new Float32Array(1), U32 = new Uint32Array(F32.buffer);
+const F64 = new Float64Array(1), U64 = new BigUint64Array(F64.buffer);
+const next32 = x => { F32[0] = x; U32[0] += 1; return F32[0]; };          // the next float above a positive float
+const prev32 = x => { F32[0] = x; U32[0] -= 1; return F32[0]; };
+const floor32 = x => { const v = f(x); return v > x ? prev32(v) : v; };   // the float at or below a positive number
+// The gap between the two neighbouring values that a distance lies between: measured, not looked up.
+const gap32 = x => { const a = floor32(Math.max(Math.abs(x), 1e-30)); return next32(a) - a; };
+const gap64 = x => { F64[0] = Math.max(Math.abs(x), 1e-300); const a = F64[0]; U64[0] += 1n; return F64[0] - a; };
+// The distance up to which the gap stays at or under a unit (the gap doubles at every power of two).
+function reach(gap, unit) { let r = 0; for (let e = -40; e < 90; e++) if (gap(Math.pow(2, e)) <= unit) r = Math.pow(2, e + 1); return r; }
+
+// Error-free steps on floats, for the dual-float.
+function twoSum(a, b) { const s = f(a + b), bb = f(s - a); return [s, f(f(a - f(s - bb)) + f(b - bb))]; }
+function quickTwoSum(a, b) { const s = f(a + b); return [s, f(b - f(s - a))]; }
+// The product of two floats fits a double exactly, so its rounding error is taken from there.
+function twoProd(a, b) { const p = f(a * b); return [p, f(a * b - p)]; }
+const dfOf = x => { const hi = f(x); return [hi, f(x - hi)]; };
+function dfAdd(x, y) { const s = twoSum(x[0], y[0]); return quickTwoSum(s[0], f(s[1] + f(x[1] + y[1]))); }
+function dfMul(x, y) { const p = twoProd(x[0], y[0]); return quickTwoSum(p[0], f(p[1] + f(f(x[0] * y[1]) + f(x[1] * y[0])))); }
+function dfFloor(x) { const fl = Math.floor(x[0]); return fl === x[0] ? fl + (x[1] < 0 ? -1 : 0) : fl; }
+// One interface for the three types: convert, multiply, subtract, find the lattice cell, and hand a fraction on as a plain number.
+const ARITH = {
+  f32: { name: "32-bit floats", short: "float32", single: true, of: f, mul: (a, b) => f(a * b), sub: (a, b) => f(a - b), floor: Math.floor, num: ID },
+  df: { name: "dual-floats", short: "dual-float", single: true, of: dfOf, mul: dfMul, sub: (a, b) => dfAdd(a, [-b[0], -b[1]]), floor: dfFloor, num: x => f(x[0] + x[1]) },
+  f64: { name: "64-bit doubles", short: "float64", single: false, of: ID, mul: (a, b) => a * b, sub: (a, b) => a - b, floor: Math.floor, num: ID },
+};
+
+// ---------------------------------------------------------------------------
+// The demo's own round numbers, in metres.
+// ---------------------------------------------------------------------------
+const LY = 9.46e15, R_PLANET = 6.4e6, R_ORBIT = 1.5e11, R_GALAXY = 1e5 * LY;
+const MARKS = [[R_PLANET, "planet radius", "6,400 km"], [R_ORBIT, "orbit", "150 million km"], [LY, "light-year", "1 light-year"], [R_GALAXY, "galaxy", "100,000 light-years"]];
+const UNITS = [1e-3, 1e-2, 0.1, 1, 10];
+const FEATS = [1000, 300, 100, 30, 10, 3, 1];
+const SHIFTS = [16, 64, 256, 1024];                    // kilometres from the origin before it moves
+const WORLDS = [[1e4, "a town"], [R_PLANET, "a planet"], [R_ORBIT, "a star system"], [LY, "one light-year"], [R_GALAXY, "a galaxy"]];
+const PX_PER_RAD = 1000;                               // the demo's screen
+const N_LINE = 440, N_PATCH = 72;
+
+// ---------------------------------------------------------------------------
+// Terrain noise: value noise on a 3D lattice, three octaves. Everything up to the lattice cell is done
+// in the chosen number type; the blend inside the cell is done in floats (in doubles for the double).
+// ---------------------------------------------------------------------------
+function noise3(A, m, h, P, fq) {
+  const I = [0, 0, 0], U = [0, 0, 0];
+  for (let k = 0; k < 3; k++) {
+    const p = A.mul(P[k], fq), i = A.floor(p), t = A.num(A.sub(p, A.of(i)));
+    I[k] = i;
+    U[k] = m(m(m(t * t) * t) * m(m(t * m(m(t * 6) - 15)) + 10));       // the quintic fade
+  }
+  const v = (a, b, c) => m(H(h, I[0] + a, I[1] + b, I[2] + c) / 2147483648 - 1);
+  const L = (a, b, t) => m(a + m(t * m(b - a)));
+  const x00 = L(v(0, 0, 0), v(1, 0, 0), U[0]), x10 = L(v(0, 1, 0), v(1, 1, 0), U[0]);
+  const x01 = L(v(0, 0, 1), v(1, 0, 1), U[0]), x11 = L(v(0, 1, 1), v(1, 1, 1), U[0]);
+  return L(L(x00, x10, U[1]), L(x01, x11, U[1]), U[2]);
+}
+function heightAt(A, seedH, feat, x, y, z) {
+  const m = A.single ? f : ID, P = [A.of(x), A.of(y), A.of(z)];
+  let sum = 0, amp = 1;
+  for (let o = 0; o < 3; o++) { sum = m(sum + m(amp * noise3(A, m, H(seedH, 0x7e44, o), P, A.of((1 << o) / feat)))); amp *= 0.5; }
+  return m(m(0.25 * feat) * sum);
+}
+// A flat patch that touches the planet at a place chosen by the seed, with a line across it. The picture
+// from above shows one feature's width around the middle of the line.
+function geometry(seedH) {
+  const r = seedRng(H(seedH, 0x6e01)), th = (35 + 20 * r.dbl()) * Math.PI / 180, ph = (30 + 30 * r.dbl()) * Math.PI / 180, al = (20 + 50 * r.dbl()) * Math.PI / 180;
+  const d = [Math.sin(th) * Math.cos(ph), Math.sin(th) * Math.sin(ph), Math.cos(th)];
+  const n = Math.hypot(d[1], d[0]), t1 = [d[1] / n, -d[0] / n, 0];
+  const t2 = [d[1] * t1[2] - d[2] * t1[1], d[2] * t1[0] - d[0] * t1[2], d[0] * t1[1] - d[1] * t1[0]];
+  const u = t1.map((v, k) => Math.cos(al) * v + Math.sin(al) * t2[k]), w = t1.map((v, k) => -Math.sin(al) * v + Math.cos(al) * t2[k]);
+  return { d, u, w };
+}
+const TERRAIN = new Map();
+function terrain(seedH, radius, feat, type, patch) {
+  const key = [seedH, radius, feat, type, patch ? 1 : 0].join("|");
+  if (TERRAIN.has(key)) return TERRAIN.get(key);
+  const G = geometry(seedH), A = ARITH[type], span = 4 * feat;
+  const at = (s, t) => heightAt(A, seedH, feat, radius * G.d[0] + s * G.u[0] + t * G.w[0], radius * G.d[1] + s * G.u[1] + t * G.w[1], radius * G.d[2] + s * G.u[2] + t * G.w[2]);
+  let out;
+  if (patch) {
+    out = new Float64Array(N_PATCH * N_PATCH);
+    for (let j = 0; j < N_PATCH; j++) for (let i = 0; i < N_PATCH; i++) out[j * N_PATCH + i] = at(feat * (1.5 + (i + 0.5) / N_PATCH), feat * ((j + 0.5) / N_PATCH - 0.5));
+  } else {
+    out = new Float64Array(N_LINE);
+    for (let i = 0; i < N_LINE; i++) out[i] = at(span * i / (N_LINE - 1), 0);
+  }
+  if (TERRAIN.size > 60) TERRAIN.clear();
+  TERRAIN.set(key, out);
+  return out;
+}
+function maxDiff(a, b) { let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return m; }
+function distinct(a) { return new Set(a).size; }
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Gaps", "Floats have steps",
+    "A floating-point number keeps a fixed count of digits, so the gap between one value and the next grows with the number itself. The chart shows that gap at every distance from the origin, for 32-bit floats and for 64-bit doubles, with one unit as one metre. Pick a distance: the ruler below the chart shows the float values around it. The marked sizes are the demo's own round numbers."],
+  ["Vibration", "Far from the origin, things vibrate",
+    "A small object walks in steps of 22 cm on a toy planet whose centre is the origin. Its position is stored in floats, so it can only sit on the grid of values that floats can hold there, and it jumps from one to the next. Godot's documentation describes the result: objects appear to “vibrate” when far away from the world origin. Move the object further from the origin and watch the grid grow coarser."],
+  ["Rule of thumb", "Where a millimetre is lost",
+    "Sean O'Neil's rule of thumb: “if the smallest unit you care about keeping track of is a millimeter, you start to lose accuracy around 1,000 km with floats and around 1 trillion km with doubles.” By this demo's count the gap between neighbouring values passes a millimetre much sooner, near 16 km and near 8.8 billion km; at O'Neil's distances it is already several centimetres. The lesson is the same either way: floats cannot cover a planet and doubles cannot cover a galaxy. AGI's figure, “approximate 1 cm increments” up to 131,071, and Godot's range of whole numbers, up to 16,777,216, match the gaps computed here."],
+  ["Camera-relative", "Subtract the camera first, then convert",
+    "Graphics hardware mostly works in floats, whatever the game stores. O'Neil's remedy: “Start out by pretending the camera is at the origin”, then place each model “by subtracting the camera's position from the model's position”, in doubles, and convert to floats only after that. Things near the camera now have small numbers and tiny errors; the grey squares show where plain floats would have drawn them. Far things keep an error in metres, but they are small on the screen, so it is far less than a pixel. AGI calls this rendering “relative to eye”, and shows that the subtraction can also run on the GPU, with each double sent as two floats."],
+  ["Floating origin", "Move the origin to the camera",
+    "A floating origin keeps every number small without doubles: when the camera gets too far from the origin, the origin jumps to the camera and every stored position is rewritten. Thorne goes all the way, “keeping the observation at the origin and moving objects in the other direction instead”. Godot's documentation warns that origin shifting “introduces more complexity to game logic, especially in multiplayer games”: after a shift every stored position means something else, and two players far apart have different origins. Move the trip slider, and change how far the camera may go before a shift."],
+  ["Frames", "A frame of reference for each scale",
+    "O'Neil prefers “different frames of reference at different scales”: a galaxy frame “with 1 unit being equal to 1 light-year”, then a star system frame with “the star centered at the origin and 1 unit being equal to 1 kilometer”. A position is then a chain of frames with a small offset in each, and no single number has to span the galaxy. The planet frame and the ground patch, in metres, are the demo's additions: with offsets in floats, it is the patch that makes walking smooth."],
+  ["Noise", "Noise at planet scale turns into blocks",
+    "Terrain noise takes a point's position as its input, so it inherits the position's gaps. Here the same noise is evaluated along a line on a toy planet 6,400 km in radius, from the 3D point, in floats, in dual-floats (a value kept as a high float plus a low float) and in doubles. In floats the position moves in steps of about half a metre, so small features turn into stairs and blocks. SpaceEngine's developer reported that single-precision shaders “do not allow generating details less than about ten meters on a planet the size of the Earth”. Make the features smaller and compare."],
+  ["Players", "The same ground for every player",
+    "Two machines make the same terrain from the same seed, but with different number types, and their heights disagree. A marker that player A puts on the ground floats above it or sinks into it on player B's screen. The fix is the same numbers on every machine: Elite Dangerous needs “millimeter precision” for “consistent visuals and gameplay on the screen and between users”, and Godot's documentation says that “the server and all clients should be using the same build type”. Change player B's number type and move the marker."],
+  ["Choose", "Choose the remedies before you build",
+    "Pick how far the world reaches from one origin and the smallest detail that must stay exact. The list shows which remedies that world needs, by the demo's own simple test: the gap between neighbouring values must not be larger than the smallest detail. The two strips show terrain noise at that distance, with features twenty times the smallest detail. Real engines and graphics hardware differ in detail, so test at the largest coordinates the game allows."],
+];
+const SHORT = [
+  "The gap between neighbouring values grows with the distance from the origin.",
+  "Stored in floats, a walking object jumps between the few values there are.",
+  "Each curve crosses the line where that number type stops keeping the detail.",
+  "Subtract the camera's position in doubles, then convert to floats.",
+  "The origin jumps to the camera, and every stored position is rewritten.",
+  "A position is a chain of frames with a small offset in each.",
+  "In floats, positions move in half-metre steps, so small features turn blocky.",
+  "With different number types the ground differs, and A's marker floats or sinks for B.",
+  "Pick a world size and a smallest detail to see which remedies it needs.",
+];
+const KEYS = [["d", "inside"], ["far", "t"], ["unit", "inside"], ["mode", "far"], ["trip", "shift"], ["level", "inside"], ["feat", "inside"], ["pb", "mark"], ["world", "unit"]];
+const CREDIT = ["O'Neil,", "A Real-Time Procedural Universe, Part Three"];
+const INSIDE_NOTES = [
+  "The shaded band runs from one power of two to the next. Inside it every float has the same gap; at its right edge the gap doubles.",
+  "The dashed path adds each 22 cm step to the stored position in floats, instead of storing the true position. Where a step is under half a gap, adding it changes nothing and the object stands still on that axis.",
+  "The extra dots are the other sources' figures: AGI's 131,071, where the gap is still under a centimetre, and Godot's 16,777,216, where the gap reaches one whole unit.",
+  "The panel lists the camera's first coordinate as one float, and as the high float and the low float that the two-float method sends to the GPU.",
+  "Drift is the distance between a thing's stored position and where it should be. It grows because every shift subtracts in floats and rounds once more.",
+  "One frame for everything, in metres: the panel shows the distance from the galaxy's centre as a single number, and the gap of a float and of a double there.",
+  "The thin line over the float and dual-float strips is the double's result. The ticks mark where the float position changes its value.",
+  "The thin line in player B's strip is player A's ground.",
+  "The panel lists how far each number type keeps the chosen detail, and the gaps at the world's edge.",
+];
+const DEFAULTS = { seed: "kelp", step: 1, d: 6.8, far: 6.8, t: 40, unit: 0, mode: "rte", trip: 70, shift: 2, level: 4, feat: 4, pb: "f32", mark: 37, world: 1, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+
+// ---------------------------------------------------------------------------
+// Drawing helpers
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#dcd7ca", accent: "#2b6cb0", accentFg: "#ffffff", hot: "#c2410c", green: "#2f855a", paper: [243, 238, 224], wash: [44, 52, 74], halo: "rgba(247,245,239,.9)",
+    sun: "#d98e12", ghost: "rgba(31,35,40,.38)", tint: "rgba(43,108,176,.09)", warm: "rgba(194,65,12,.10)", card: "#fffdf8" },
+  dark: { bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", accent: "#6fa8f0", accentFg: "#0d1117", hot: "#ff9a4d", green: "#4ade80", paper: [22, 24, 32], wash: [214, 210, 196], halo: "rgba(26,28,34,.9)",
+    sun: "#ffd76a", ghost: "rgba(230,232,235,.4)", tint: "rgba(111,168,240,.10)", warm: "rgba(255,154,77,.12)", card: "#20232b" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const typeColour = (pal, type) => (type === "f32" ? pal.hot : type === "df" ? pal.green : pal.accent);
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const num = n => n.toLocaleString("en-US");
+const sig = (x, n) => Number(x.toPrecision(n || 3)).toLocaleString("en-US", { maximumSignificantDigits: n || 3 });
+const fixed = (x, n) => (x < 0 ? "−" : "") + Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: n, maximumFractionDigits: n });
+// A length in metres, in the unit that reads best.
+function fmtLen(m, n) {
+  const a = Math.abs(m), s = m < 0 ? "−" : "";
+  if (a === 0) return "0";
+  if (a < 1e-12) return s + sig(a * 1e15, n) + " fm";
+  if (a < 1e-9) return s + sig(a * 1e12, n) + " pm";
+  if (a < 1e-6) return s + sig(a * 1e9, n) + " nm";
+  if (a < 1e-3) return s + sig(a * 1e6, n) + " µm";
+  if (a < 1e-2) return s + sig(a * 1e3, n) + " mm";
+  if (a < 1) return s + sig(a * 100, n) + " cm";
+  if (a < 1e3) return s + sig(a, n) + " m";
+  if (a < 1e9) return s + sig(a / 1e3, n) + " km";
+  if (a < 1e12) return s + sig(a / 1e9, n) + " million km";
+  if (a < 1e15) return s + sig(a / 1e12, n) + " billion km";
+  if (a < LY) return s + sig(a / 1e15, n) + " trillion km";
+  return s + sig(a / LY, n) + " light-years";
+}
+
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 11, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.lineWidth = 3; ctx.strokeStyle = o.halo; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+// Text that wraps inside a width; returns the y under the last line.
+function wrap(ctx, s, x, y, w, o) {
+  setFont(ctx, o.size || 11, o.bold, o.mono);
+  let ln = "";
+  for (const word of s.split(" ")) {
+    if (ln && ctx.measureText(ln + " " + word).width > w) { T_(ctx, ln, x, y, o); y += (o.size || 11) + 3; ln = word; }
+    else ln = ln ? ln + " " + word : word;
+  }
+  if (ln) { T_(ctx, ln, x, y, o); y += (o.size || 11) + 3; }
+  return y;
+}
+function line(ctx, x0, y0, x1, y1, color, w, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = w || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function poly(ctx, pts, color, w, dash) {
+  if (pts.length < 2) return;
+  ctx.strokeStyle = color; ctx.lineWidth = w || 1; ctx.setLineDash(dash || []); ctx.lineJoin = "round";
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.setLineDash([]);
+}
+function disc(ctx, x, y, r, fill, stroke, w, dash) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w || 1; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); }
+}
+function cross(ctx, x, y, r, color, w) { line(ctx, x - r, y, x + r, y, color, w); line(ctx, x, y - r, x, y + r, color, w); }
+function box(ctx, x, y, w, h, stroke, lw, dash, fill) {
+  if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.setLineDash(dash || []); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]); }
+}
+function clipTo(ctx, R, fn) { ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip(); fn(); ctx.restore(); }
+// The panel: a label and a value per row, in as many columns as fit.
+function drawRows(ctx, pal, B, rows) {
+  const cols = Math.max(1, Math.floor(B.w / 150)), cw = B.w / cols, per = Math.ceil(rows.length / cols), rh = Math.min(33, B.h / per);
+  rows.forEach((r, i) => {
+    const x = B.x + Math.floor(i / per) * cw, y = B.y + 7 + (i % per) * rh;
+    const size = (s, big, small, bold) => { let z = big; for (; z > small; z -= 0.5) { setFont(ctx, z, bold); if (ctx.measureText(s).width <= cw - 8) break; } return z; };
+    T_(ctx, r[0], x, y, { size: size(r[0], 9.5, 8.5, false), color: pal.muted, max: cw - 8 });
+    T_(ctx, r[1], x, y + 13, { size: size(r[1], 11.5, 9.5, true), bold: true, color: r[2] || pal.ink, max: cw - 8 });
+  });
+}
+const HIT = { key: null };             // where the picture can be clicked or dragged, and the setting it changes
+
+// ---------------------------------------------------------------------------
+// The chart of gaps: distance from the origin across, the gap between neighbouring values up, both on log scales.
+// ---------------------------------------------------------------------------
+const XMAX = 21.5, YMIN = -16.5, YMAX = 14.5;
+function drawPlot(ctx, pal, R, o) {
+  const L = R.x + 50, Rr = R.x + R.w - 10, T = R.y + 30, Bm = R.y + R.h - 22;
+  const X = m => L + Math.log10(m) / XMAX * (Rr - L), Y = g => T + (YMAX - Math.log10(g)) / (YMAX - YMIN) * (Bm - T);
+  const xt = [[1, "1 m"], [1e3, "1 km"], [1e6, "1,000 km"], [1e9, "10⁶ km"], [1e12, "10⁹ km"], [1e15, "10¹² km"], [1e18, "10¹⁵ km"]];
+  const yt = [[1e-15, "1 fm"], [1e-12, "1 pm"], [1e-9, "1 nm"], [1e-6, "1 µm"], [1e-3, "1 mm"], [1, "1 m"], [1e3, "1 km"], [1e6, "1,000 km"], [1e9, "10⁶ km"], [1e12, "10⁹ km"]];
+  const few = Bm - T < 220;
+  for (const [v, s] of xt) { line(ctx, X(v), T, X(v), Bm, pal.line, 1); T_(ctx, s, X(v), Bm + 11, { size: 9, color: pal.muted, align: "center" }); }
+  yt.forEach(([v, s], i) => { line(ctx, L, Y(v), Rr, Y(v), pal.line, 1); if (!few || i % 2 === 1) T_(ctx, s, L - 5, Y(v), { size: 9, color: pal.muted, align: "right" }); });
+  box(ctx, L, T, Rr - L, Bm - T, pal.muted, 1);
+  T_(ctx, "gap between values", L - 44, R.y + 9, { size: 9, color: pal.muted });
+  if (o.band) { const e = Math.floor(Math.log2(o.band)); box(ctx, X(Math.pow(2, e)), T, X(Math.pow(2, e + 1)) - X(Math.pow(2, e)), Bm - T, null, 0, null, pal.tint); }
+  MARKS.forEach((mk, i) => {
+    line(ctx, X(mk[0]), T, X(mk[0]), Bm, pal.muted, 1, [3, 3]);
+    T_(ctx, mk[1], X(mk[0]) + (i === 3 ? 2 : 0), R.y + 9 + (i % 2) * 11, { size: 9, color: pal.ink, align: i === 3 ? "right" : "center", halo: pal.halo });
+  });
+  clipTo(ctx, { x: L, y: T, w: Rr - L, h: Bm - T }, () => {
+    for (const [gap, col] of [[gap32, pal.hot], [gap64, pal.accent]]) {
+      const pts = [];
+      for (let e = 0; e < 72; e++) { const g = gap(Math.pow(2, e)); pts.push([X(Math.pow(2, e)), Y(g)], [X(Math.pow(2, e + 1)), Y(g)]); }
+      poly(ctx, pts, col, 2);
+    }
+    if (o.unit) { line(ctx, L, Y(o.unit), Rr, Y(o.unit), pal.ink, 1.5, [6, 4]); }
+  });
+  const lift = 0.09 * (Bm - T);
+  if (!o.plain) T_(ctx, "32-bit floats", X(1e8), Y(gap32(1e8)) - lift, { size: 10.5, bold: true, color: pal.hot, halo: pal.halo, align: "right" });
+  if (!o.plain) T_(ctx, "64-bit doubles", X(1e12), Y(gap64(1e12)) + lift, { size: 10.5, bold: true, color: pal.accent, halo: pal.halo });
+  if (o.unit) T_(ctx, "smallest detail: " + fmtLen(o.unit), Rr - 4, Y(o.unit) - 8, { size: 9.5, bold: true, color: pal.ink, align: "right", halo: pal.halo });
+  if (o.d) {
+    line(ctx, X(o.d), T, X(o.d), Bm, pal.ink, 1.5);
+    disc(ctx, X(o.d), Y(gap32(o.d)), 4.5, pal.hot, pal.bg, 1.5);
+    disc(ctx, X(o.d), Y(gap64(o.d)), 4.5, pal.accent, pal.bg, 1.5);
+    const right = X(o.d) < (L + Rr) / 2, tx = X(o.d) + (right ? 8 : -8), al = right ? "left" : "right";
+    T_(ctx, fmtLen(gap32(o.d)), tx, Y(gap32(o.d)) - 9, { size: 11, bold: true, color: pal.hot, align: al, halo: pal.halo });
+    T_(ctx, fmtLen(gap64(o.d)), tx, Y(gap64(o.d)) + 10, { size: 11, bold: true, color: pal.accent, align: al, halo: pal.halo });
+  }
+  for (const p of o.points || []) {
+    disc(ctx, X(p.x), Y(p.g), p.r || 4.5, p.hollow ? pal.bg : p.c, p.hollow ? p.c : pal.bg, p.hollow ? 2 : 1.5);
+    const o2 = { size: 9.5, bold: true, color: p.c, align: p.left ? "right" : "left", halo: pal.halo };
+    if (p.s) T_(ctx, p.s, X(p.x) + (p.left ? -8 : 8), Y(p.g) + (p.dy || 0), o2);
+    if (p.s2) T_(ctx, p.s2, X(p.x) + (p.left ? -8 : 8), Y(p.g) + (p.dy || 0) + 12, o2);
+  }
+  return { L, Rr, T, Bm };
+}
+
+// ---------------------------------------------------------------------------
+// The view model: everything a step shows, from the address alone. Each step returns the rows of its
+// panel, a sentence for screen readers, a legend, and a function that paints its picture.
+// ---------------------------------------------------------------------------
+const M = { x: 0, y: 0, w: 480, h: 480 };
+
+function stepGaps(P, pal) {
+  const d = Math.pow(10, P.d), g32 = gap32(d), g64 = gap64(d), st = f(d);
+  const dec = Math.max(0, Math.min(9, Math.ceil(-Math.log10(g32)) + 1));
+  const exact = v => (v < 1e12 ? v.toLocaleString("en-US", { minimumFractionDigits: v < 1e9 ? dec : 0, maximumFractionDigits: dec }) + " m" : fmtLen(v, 8));
+  const rows = [["Chosen distance from the origin", fmtLen(d)], ["Gap between floats there", fmtLen(g32), pal.hot], ["Gap between doubles there", fmtLen(g64), pal.accent],
+    ["A float stores the distance as", exact(st)], ["which is off by", fmtLen(Math.abs(st - d))], ["Doubles between two floats", num(Math.round(g32 / g64))]];
+  for (const mk of MARKS) rows.push([mk[1][0].toUpperCase() + mk[1].slice(1) + ": float · double", fmtLen(gap32(mk[0])) + " · " + fmtLen(gap64(mk[0]))]);
+  return {
+    rows, label: "A chart of the gap between neighbouring values against the distance from the origin. At " + fmtLen(d) + " the gap is " + fmtLen(g32) + " for 32-bit floats and " + fmtLen(g64) + " for 64-bit doubles",
+    legend: [{ c: pal.hot, s: "32-bit floats", kind: "line" }, { c: pal.accent, s: "64-bit doubles", kind: "line" }, { c: pal.muted, s: "marked sizes", kind: "dash" }, { c: pal.ink, s: "chosen distance", kind: "line" }],
+    paint(ctx) {
+      const A = drawPlot(ctx, pal, { x: 0, y: 0, w: 480, h: 326 }, { d, band: P.inside ? d : 0 });
+      HIT.key = "d"; HIT.x0 = A.L; HIT.x1 = A.L + (A.Rr - A.L) * 21 / XMAX; HIT.y0 = A.T; HIT.y1 = A.Bm; HIT.lo = 0; HIT.hi = 21; HIT.st = 0.05;
+      // The ruler: the floats around the chosen distance, as ticks.
+      const y = 408, cx = 240, pxGap = 24;
+      T_(ctx, "THE 32-BIT FLOATS AROUND " + fmtLen(d).toUpperCase(), 12, 346, { size: 9.5, bold: true, color: pal.muted });
+      T_(ctx, "The distance " + exact(d) + " is stored as " + exact(st) + ".", 12, 364, { size: 11, color: pal.ink, max: 456 });
+      line(ctx, 12, y, 468, y, pal.muted, 1);
+      const ticks = [st]; let a = st, b = st;
+      for (let k = 0; k < 9; k++) { a = prev32(a); b = next32(b); ticks.push(a, b); }
+      clipTo(ctx, { x: 12, y: y - 30, w: 456, h: 60 }, () => {
+        for (const v of ticks) { const x = cx + (v - st) / g32 * pxGap; line(ctx, x, y - (v === st ? 16 : 9), x, y + (v === st ? 16 : 9), v === st ? pal.hot : pal.ink, v === st ? 2.5 : 1.2); }
+        const xd = cx + (d - st) / g32 * pxGap;
+        ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.moveTo(xd, y - 12); ctx.lineTo(xd - 5, y - 24); ctx.lineTo(xd + 5, y - 24); ctx.closePath(); ctx.fill();
+      });
+      const up = next32(st), xg0 = cx, xg1 = cx + (up - st) / g32 * pxGap;
+      line(ctx, xg0, y + 24, xg1, y + 24, pal.hot, 1.5); line(ctx, xg0, y + 20, xg0, y + 28, pal.hot, 1.5); line(ctx, xg1, y + 20, xg1, y + 28, pal.hot, 1.5);
+      T_(ctx, "one gap: " + fmtLen(up - st), xg1 + 8, y + 24, { size: 11, bold: true, color: pal.hot });
+      T_(ctx, "▼ the chosen distance   │ a value a float can hold", 12, y - 38 + 82, { size: 9.5, color: pal.muted });
+      T_(ctx, "Doubles here are " + fmtLen(g64) + " apart: " + num(Math.round(g32 / g64)) + " of them fit between two float ticks.", 12, 468, { size: 10, color: pal.accent, max: 456 });
+    },
+  };
+}
+
+function walkOf(seedH, far) {
+  const r = seedRng(H(seedH, 0x3a11)), ang = (25 + 40 * r.dbl()) * Math.PI / 180, R = Math.pow(10, far), C = [R * Math.cos(ang), R * Math.sin(ang)];
+  const loc = [[-4.4, 1.6 * r.dbl() - 0.8]]; let h = (r.dbl() - 0.5) * 0.4;
+  for (let k = 0; k < 40; k++) { h = h * 0.9 + (r.dbl() - 0.5) * 0.55; const p = loc[k]; loc.push([p[0] + 0.22 * Math.cos(h), p[1] + 0.22 * Math.sin(h)]); }
+  return { ang, R, C, loc };
+}
+function stepWalk(P, pal, seedH) {
+  const W = walkOf(seedH, P.far), C = W.C, gx = gap32(C[0]), gy = gap32(C[1]), t = P.t;
+  const world = W.loc.map(p => [C[0] + p[0], C[1] + p[1]]);
+  const stored = world.map(p => [f(p[0]) - C[0], f(p[1]) - C[1]]);                  // what the float holds, drawn relative to the middle of the window
+  const acc = [[f(world[0][0]), f(world[0][1])]];                                    // the inside: add each step in floats
+  for (let k = 1; k <= 40; k++) acc.push([f(acc[k - 1][0] + f(world[k][0] - world[k - 1][0])), f(acc[k - 1][1] + f(world[k][1] - world[k - 1][1]))]);
+  let worst = 0; const seen = new Set();
+  for (let k = 0; k <= t; k++) { worst = Math.max(worst, Math.hypot(stored[k][0] - W.loc[k][0], stored[k][1] - W.loc[k][1])); seen.add(stored[k].join()); }
+  const err = Math.hypot(stored[t][0] - W.loc[t][0], stored[t][1] - W.loc[t][1]), accMoved = Math.hypot(acc[t][0] - acc[0][0], acc[t][1] - acc[0][1]);
+  const rows = [["Distance from the origin", fmtLen(W.R)], ["Gap between floats, across", fmtLen(gx), pal.hot], ["Gap between floats, up", fmtLen(gy), pal.hot], ["Steps walked, 22 cm each", t + " of 40"],
+    ["Truly walked", fmtLen(0.22 * t)], ["Different stored positions", seen.size + " for " + (t + 1) + " true ones", pal.hot], ["Stored position is off by", fmtLen(err), pal.hot], ["Largest error so far", fmtLen(worst)]];
+  if (P.inside) rows.push(["Adding steps in floats: moved", accMoved === 0 ? "nothing" : fmtLen(accMoved), pal.green]);
+  return {
+    rows, label: "A walk of " + t + " steps of 22 cm, " + fmtLen(W.R) + " from the origin, where floats are " + fmtLen(Math.max(gx, gy)) + " apart: the stored position takes " + seen.size + " different values for " + (t + 1) + " true positions and is off by " + fmtLen(err),
+    legend: [{ c: pal.ink, s: "true path", kind: "line" }, { c: pal.hot, s: "stored in floats", kind: "dot" }, { c: pal.line, s: "values a float can hold", kind: "box" }].concat(P.inside ? [{ c: pal.green, s: "steps added in floats", kind: "dash" }] : []),
+    paint(ctx) {
+      HIT.key = null;
+      const S = 40, sx = x => 240 + x * S, sy = y => 240 - y * S;
+      clipTo(ctx, M, () => {
+        // the grid of values a float can hold, if it is coarse enough to see
+        if (gx * S >= 5) for (let v = floor32(C[0] - 6.5), n = 0; v <= C[0] + 6.5 && n < 200; v = next32(v), n++) line(ctx, sx(v - C[0]), 0, sx(v - C[0]), 480, pal.line, 1);
+        if (gy * S >= 5) for (let v = floor32(C[1] - 6.5), n = 0; v <= C[1] + 6.5 && n < 200; v = next32(v), n++) line(ctx, 0, sy(v - C[1]), 480, sy(v - C[1]), pal.line, 1);
+        poly(ctx, W.loc.map(p => [sx(p[0]), sy(p[1])]), pal.ghost, 1, [2, 3]);
+        poly(ctx, W.loc.slice(0, t + 1).map(p => [sx(p[0]), sy(p[1])]), pal.ink, 1.5);
+        if (P.inside) { poly(ctx, acc.slice(0, t + 1).map(p => [sx(p[0] - C[0]), sy(p[1] - C[1])]), pal.green, 2, [5, 3]); disc(ctx, sx(acc[t][0] - C[0]), sy(acc[t][1] - C[1]), 5, null, pal.green, 2); }
+        poly(ctx, stored.slice(0, t + 1).map(p => [sx(p[0]), sy(p[1])]), pal.hot, 2);
+        for (let k = 0; k <= t; k++) disc(ctx, sx(stored[k][0]), sy(stored[k][1]), 3, pal.hot);
+        line(ctx, sx(W.loc[t][0]), sy(W.loc[t][1]), sx(stored[t][0]), sy(stored[t][1]), pal.hot, 1.5, [3, 2]);
+        disc(ctx, sx(W.loc[t][0]), sy(W.loc[t][1]), 6, pal.bg, pal.ink, 2);
+        disc(ctx, sx(stored[t][0]), sy(stored[t][1]), 6, pal.hot, pal.bg, 1.5);
+      });
+      const off = Math.abs(stored[t][0]) > 6 || Math.abs(stored[t][1]) > 6;
+      if (off) T_(ctx, "The stored position is " + fmtLen(err) + " away, outside this window.", 240, 452, { size: 11.5, bold: true, color: pal.hot, align: "center", halo: pal.halo });
+      else if (gx * S < 5 && gy * S < 5) T_(ctx, "The gap, " + fmtLen(Math.max(gx, gy)) + ", is too small to see here.", 240, 452, { size: 11.5, bold: true, color: pal.muted, align: "center", halo: pal.halo });
+      // the toy planet, with the origin at its centre
+      box(ctx, 8, 8, 176, 104, pal.line, 1, null, pal.halo);
+      disc(ctx, 52, 60, 34, pal.tint, pal.muted, 1); cross(ctx, 52, 60, 4, pal.ink, 1.5);
+      disc(ctx, 52 + 34 * Math.cos(W.ang), 60 - 34 * Math.sin(W.ang), 3.5, pal.hot);
+      line(ctx, 52, 60, 52 + 34 * Math.cos(W.ang), 60 - 34 * Math.sin(W.ang), pal.muted, 1, [2, 2]);
+      T_(ctx, "+ origin", 96, 30, { size: 9.5, color: pal.ink }); T_(ctx, "● the walk", 96, 46, { size: 9.5, color: pal.hot });
+      T_(ctx, fmtLen(W.R), 96, 66, { size: 10.5, bold: true, color: pal.ink, max: 84 }); T_(ctx, "apart", 96, 80, { size: 9.5, color: pal.muted });
+      line(ctx, 400, 464, 440, 464, pal.ink, 2); T_(ctx, "1 m", 420, 452, { size: 10, color: pal.ink, align: "center", halo: pal.halo });
+      T_(ctx, "a window 12 m wide", 472, 14, { size: 9.5, color: pal.muted, align: "right", halo: pal.halo });
+    },
+  };
+}
+
+function stepThumb(P, pal) {
+  const u = UNITS[P.unit], r32 = reach(gap32, u), r64 = reach(gap64, u);
+  const rows = [["Smallest detail", fmtLen(u)], ["Floats keep it up to", fmtLen(r32), pal.hot], ["Doubles keep it up to", fmtLen(r64), pal.accent],
+    ["O'Neil, a millimetre, floats", "around 1,000 km"], ["Gap between floats at 1,000 km", fmtLen(gap32(1e6)), pal.hot],
+    ["O'Neil, a millimetre, doubles", "around 1 trillion km"], ["Gap between doubles there", fmtLen(gap64(1e15)), pal.accent],
+    ["AGI, about 1 cm, up to", "131,071"], ["Gap at 131,071 · at 131,072", fmtLen(gap32(131071)) + " · " + fmtLen(gap32(131072)), pal.hot],
+    ["Godot, whole numbers up to", "16,777,216"], ["Gap just below it · at it", sig(gap32(16777215)) + " · " + sig(gap32(16777216)), pal.hot]];
+  const points = [{ x: r32, g: u, c: pal.hot, s: fmtLen(r32), dy: 13 }, { x: r64, g: u, c: pal.accent, s: fmtLen(r64), dy: 13 },
+    { x: 1e6, g: gap32(1e6), c: pal.hot, hollow: true, s: "O'Neil: 1,000 km", s2: "gap " + fmtLen(gap32(1e6)), dy: -22, left: true },
+    { x: 1e15, g: gap64(1e15), c: pal.accent, hollow: true, s: "O'Neil: 1 trillion km", s2: "gap " + fmtLen(gap64(1e15)), dy: -22, left: true }];
+  if (P.inside) points.push({ x: 131071, g: gap32(131071), c: pal.green, r: 3.5, s: "AGI", left: true, dy: -6 }, { x: 16777216, g: gap32(16777216), c: pal.green, r: 3.5, s: "Godot", dy: 9 });
+  return {
+    rows, label: "The chart of gaps with a line at " + fmtLen(u) + ": floats keep that detail up to " + fmtLen(r32) + " from the origin and doubles up to " + fmtLen(r64) + ". At O'Neil's 1,000 km floats are " + fmtLen(gap32(1e6)) + " apart, and at 1 trillion km doubles are " + fmtLen(gap64(1e15)) + " apart",
+    legend: [{ c: pal.hot, s: "32-bit floats", kind: "line" }, { c: pal.accent, s: "64-bit doubles", kind: "line" }, { c: pal.ink, s: "smallest detail", kind: "dash" }, { c: pal.hot, s: "where the detail is lost", kind: "dot" }, { c: pal.hot, s: "O'Neil's figures", kind: "ring" }].concat(P.inside ? [{ c: pal.green, s: "AGI's and Godot's figures", kind: "dot" }] : []),
+    paint(ctx) { HIT.key = null; drawPlot(ctx, pal, { x: 0, y: 0, w: 480, h: 474 }, { unit: u, points }); },
+  };
+}
+
+function stepCamera(P, pal, seedH) {
+  const W = walkOf(seedH, P.far), r = seedRng(H(seedH, 0x4c0a)), cam = [W.C[0] + 0.31 + 0.2 * r.dbl(), W.C[1] - 0.17 + 0.2 * r.dbl()];
+  const things = [];
+  for (let k = 0; k < 9; k++) { const a = TAU * (k + r.dbl() * 0.8) / 9, d = 1.1 + 2.6 * r.dbl(); things.push({ name: "Crate " + (k + 1), rel: [d * Math.cos(a) * 1.35, d * Math.sin(a) * 0.95], near: true }); }
+  const b1 = TAU * r.dbl(), b2 = TAU * r.dbl(), b3 = TAU * r.dbl();
+  things.push({ name: "A hill, 5 km away", rel: [5e3 * Math.cos(b1), 5e3 * Math.sin(b1)] }, { name: "A ridge, 200 km away", rel: [2e5 * Math.cos(b2), 2e5 * Math.sin(b2)] }, { name: "A moon, 400,000 km away", rel: [4e8 * Math.cos(b3), 4e8 * Math.sin(b3)] });
+  const render = (o, c, mode) => {
+    if (mode === "abs") return f(f(o) - f(c));                         // both stored in floats, subtracted in floats
+    if (mode === "rte") return f(o - c);                               // subtracted in doubles, then converted
+    const oh = f(o), ol = f(o - oh), ch = f(c), cl = f(c - ch);        // two floats each, subtracted in floats on the GPU
+    return f(f(oh - ch) + f(ol - cl));
+  };
+  for (const th of things) {
+    const w = [cam[0] + th.rel[0], cam[1] + th.rel[1]], truth = [w[0] - cam[0], w[1] - cam[1]];
+    th.dist = Math.hypot(truth[0], truth[1]);
+    th.ghost = [render(w[0], cam[0], "abs"), render(w[1], cam[1], "abs")];
+    th.at = [render(w[0], cam[0], P.mode), render(w[1], cam[1], P.mode)];
+    th.err = Math.hypot(th.at[0] - truth[0], th.at[1] - truth[1]);
+    th.px = th.err / th.dist * PX_PER_RAD;
+  }
+  const near = things.filter(t => t.near), nearest = near.reduce((a, b) => (a.dist < b.dist ? a : b)), worstNear = near.reduce((a, b) => (a.px > b.px ? a : b));
+  const far = things.filter(t => !t.near), worstFar = far.reduce((a, b) => (a.px > b.px ? a : b));
+  const fpx = v => (v === 0 ? "0" : v < 0.001 ? "under 0.001" : sig(v)) + " px";
+  const modeName = { abs: "Floats from the world origin", rte: "Camera-relative, in doubles", gpu: "Camera-relative, two floats" }[P.mode];
+  const rows = [["Method", { abs: "Plain floats", rte: "Subtract in doubles", gpu: "Two floats on the GPU" }[P.mode]], ["Camera, from the origin", fmtLen(W.R)], ["Gap between floats there", fmtLen(gap32(cam[0])), pal.hot],
+    ["Worst crate: error", worstNear.err === 0 ? "none" : fmtLen(worstNear.err), pal.hot], ["Worst crate: on the screen", fpx(worstNear.px), pal.hot],
+    ["Worst far thing: error", worstFar.err === 0 ? "none" : fmtLen(worstFar.err)], ["Worst far thing: on the screen", fpx(worstFar.px)], ["The demo's screen", "1,000 px per radian"]];
+  if (P.inside) { const ch = f(cam[0]); rows.push(["Camera, across, as one float", fixed(ch, 3) + " m"], ["Sent as a high float", fixed(ch, 3) + " m", pal.green], ["and a low float", fixed(f(cam[0] - ch), 5) + " m", pal.green]); }
+  const tab = [nearest, near.reduce((a, b) => (a.dist > b.dist ? a : b))].concat(far);
+  return {
+    rows, label: modeName + ", " + fmtLen(W.R) + " from the origin: the worst crate near the camera is drawn " + (worstNear.err === 0 ? "exactly" : fmtLen(worstNear.err) + " off, " + fpx(worstNear.px) + " on the screen") + "; the worst far thing is " + fmtLen(worstFar.err) + " off, " + fpx(worstFar.px),
+    legend: [{ c: pal.ink, s: "true place", kind: "box" }, { c: pal.accent, s: "where it is drawn", kind: "fill" }, { c: pal.hot, s: "error", kind: "line" }, { c: pal.ink, s: "▲ camera", kind: "none" }].concat(P.mode !== "abs" ? [{ c: pal.ghost, s: "with floats from the origin", kind: "fill" }] : []),
+    paint(ctx) {
+      HIT.key = null;
+      const R = { x: 0, y: 0, w: 480, h: 318 }, S = 40, sx = x => 240 + x * S, sy = y => 159 - y * S;
+      clipTo(ctx, R, () => {
+        for (let k = -6; k <= 6; k++) { line(ctx, sx(k), 0, sx(k), R.h, pal.line, 1); line(ctx, 0, sy(k), 480, sy(k), pal.line, 1); }
+        for (const th of near) {
+          if (P.mode !== "abs") box(ctx, sx(th.ghost[0]) - 7, sy(th.ghost[1]) - 7, 14, 14, null, 0, null, pal.ghost);
+          line(ctx, sx(th.rel[0]), sy(th.rel[1]), sx(th.at[0]), sy(th.at[1]), pal.hot, 2);
+          box(ctx, sx(th.at[0]) - 7, sy(th.at[1]) - 7, 14, 14, pal.bg, 1, null, pal.accent);
+          box(ctx, sx(th.rel[0]) - 8, sy(th.rel[1]) - 8, 16, 16, pal.ink, 1.5);
+        }
+        ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.moveTo(240, 150); ctx.lineTo(233, 166); ctx.lineTo(247, 166); ctx.closePath(); ctx.fill();
+      });
+      line(ctx, 0, R.h, 480, R.h, pal.line, 1);
+      T_(ctx, "seen from above: 12 m across, the camera in the middle", 472, 12, { size: 9.5, color: pal.muted, align: "right", halo: pal.halo });
+      T_(ctx, modeName.toUpperCase(), 10, 12, { size: 9.5, bold: true, color: pal.ink, halo: pal.halo });
+      line(ctx, 420, 304, 460, 304, pal.ink, 2); T_(ctx, "1 m", 440, 293, { size: 10, color: pal.ink, align: "center", halo: pal.halo });
+      // the table: near and far things, the error in metres and on the screen
+      const cx = [10, 196, 288, 380], y0 = 336;
+      ["Thing", "From camera", "Error", "On the screen"].forEach((s, i) => T_(ctx, s.toUpperCase(), cx[i], y0, { size: 9, bold: true, color: pal.muted }));
+      tab.forEach((th, i) => {
+        const y = y0 + 22 + i * 24, bad = th.px >= 1;
+        if (i % 2 === 0) box(ctx, 4, y - 12, 472, 24, null, 0, null, pal.tint);
+        T_(ctx, th.near ? (i === 0 ? "The nearest crate" : "The farthest crate") : th.name, cx[0], y, { size: 11, color: pal.ink, max: 180 });
+        T_(ctx, fmtLen(th.dist), cx[1], y, { size: 11, color: pal.ink, max: 88 });
+        T_(ctx, th.err === 0 ? "none" : fmtLen(th.err), cx[2], y, { size: 11, color: pal.ink, max: 88 });
+        T_(ctx, fpx(th.px), cx[3], y, { size: 11, bold: true, color: bad ? pal.hot : pal.green, max: 94 });
+      });
+    },
+  };
+}
+
+function stepOrigin(P, pal, seedH) {
+  const r = seedRng(H(seedH, 0x51f7)), ph1 = r.dbl() * TAU, ph2 = r.dbl() * TAU, LEN = 4e6, SIM = 4000;
+  const raw = u => [LEN * u, 4.2e5 * Math.sin(TAU * 1.3 * u + ph1) + 1.4e5 * Math.sin(TAU * 3.1 * u + ph2)], y0 = raw(0)[1];
+  const at = u => { const p = raw(u); return [p[0], p[1] - y0]; };
+  let yLo = 0, yHi = 0; for (let k = 0; k <= 200; k++) { const y = at(k / 200)[1]; yLo = Math.min(yLo, y); yHi = Math.max(yHi, y); }
+  const yMid = (yLo + yHi) / 2;
+  const thr = SHIFTS[P.shift] * 1000, n = Math.round(P.trip / 100 * SIM), side = () => (r.dbl() < 0.5 ? -1 : 1) * (9e4 + 9e4 * r.dbl());
+  const things = [["Beacon", 0.22], ["Depot", 0.55], ["Wreck", 0.86]].map(([name, u]) => { const p = at(u); return { name, w: [p[0] + 3e4 * r.dbl(), p[1] + side()] }; });
+  for (const th of things) th.s = [f(th.w[0]), f(th.w[1])];                        // stored relative to the origin, in floats
+  let org = [0, 0]; const shifts = [];
+  for (let k = 1; k <= n; k++) {
+    const p = at(k / SIM), lx = p[0] - org[0], ly = p[1] - org[1];
+    if (Math.hypot(lx, ly) > thr) {                                                 // too far: the origin moves to the camera
+      const dx = f(lx), dy = f(ly);
+      org = [org[0] + dx, org[1] + dy]; shifts.push(org.slice());
+      for (const th of things) { th.s[0] = f(th.s[0] - dx); th.s[1] = f(th.s[1] - dy); }
+    }
+  }
+  const cam = at(n / SIM), camL = [cam[0] - org[0], cam[1] - org[1]];
+  let worstDrift = 0;
+  for (const th of things) { th.drift = Math.hypot(th.s[0] - (th.w[0] - org[0]), th.s[1] - (th.w[1] - org[1])); th.gap = Math.max(gap32(th.s[0]), gap32(th.s[1])); worstDrift = Math.max(worstDrift, th.drift); }
+  const km = p => "(" + fixed(p[0] / 1000, 1) + ", " + fixed(p[1] / 1000, 1) + ")", camFar = Math.hypot(cam[0], cam[1]);
+  const rows = [["The origin moves beyond", num(SHIFTS[P.shift]) + " km"], ["Gap between floats at that limit", fmtLen(gap32(thr)), pal.hot], ["Travelled", fmtLen(LEN * n / SIM) + " of 4,000 km"],
+    ["Shifts so far", num(shifts.length), pal.accent], ["Positions rewritten per shift", "every stored one: " + things.length + " here"], ["Camera, from the current origin", fmtLen(Math.hypot(camL[0], camL[1]))],
+    ["With no shifts it would be at", fmtLen(camFar)], ["and the gap there would be", fmtLen(gap32(Math.max(Math.abs(cam[0]), Math.abs(cam[1]), 1))), pal.hot], ["Largest drift from the shifts", worstDrift === 0 ? "none" : fmtLen(worstDrift), pal.hot]];
+  return {
+    rows, label: "A trip of " + fmtLen(LEN * n / SIM) + " with the origin moved to the camera whenever it is more than " + num(SHIFTS[P.shift]) + " km away: " + shifts.length + " shifts so far, each rewriting " + things.length + " stored positions; the largest drift is " + (worstDrift === 0 ? "none" : fmtLen(worstDrift)),
+    legend: [{ c: pal.accent, s: "path travelled", kind: "line" }, { c: pal.hot, s: "⊕ an origin", kind: "none" }, { c: pal.hot, s: "limit around the origin", kind: "ring" }, { c: pal.green, s: "■ stored thing", kind: "none" }, { c: pal.ink, s: "▲ camera", kind: "none" }],
+    paint(ctx) {
+      const R = { x: 0, y: 0, w: 480, h: 250 }, S = 464 / 4.4e6, sx = x => 8 + (x + 2e5) * S, sy = y => 135 + (y - yMid) * -S;
+      HIT.key = "trip"; HIT.x0 = sx(0); HIT.x1 = sx(LEN); HIT.y0 = 0; HIT.y1 = R.h; HIT.lo = 0; HIT.hi = 100; HIT.st = 1;
+      clipTo(ctx, R, () => {
+        const pts = []; for (let k = 0; k <= 200; k++) { const p = at(k / 200); pts.push([sx(p[0]), sy(p[1])]); }
+        poly(ctx, pts, pal.ghost, 1.5, [3, 3]);
+        const done = []; for (let k = 0; k <= n; k += 10) { const p = at(k / SIM); done.push([sx(p[0]), sy(p[1])]); } done.push([sx(cam[0]), sy(cam[1])]);
+        poly(ctx, done, pal.accent, 2.5);
+        const all = [[0, 0]].concat(shifts);
+        all.forEach((o, i) => {
+          const last = i === all.length - 1;
+          if (last) disc(ctx, sx(o[0]), sy(o[1]), Math.max(2, thr * S), pal.warm, pal.hot, 1.5, [4, 3]);
+          if (all.length <= 40 || last) { disc(ctx, sx(o[0]), sy(o[1]), last ? 5 : 3.5, pal.bg, pal.hot, 1.5); cross(ctx, sx(o[0]), sy(o[1]), last ? 5 : 3.5, pal.hot, 1); }
+          else line(ctx, sx(o[0]), sy(o[1]) - 4, sx(o[0]), sy(o[1]) + 4, pal.hot, 1);
+          if (all.length <= 14) T_(ctx, String(i), sx(o[0]), sy(o[1]) - 13, { size: 9.5, bold: true, color: pal.hot, align: "center", halo: pal.halo });
+        });
+        for (const th of things) { box(ctx, sx(th.w[0]) - 4, sy(th.w[1]) - 4, 8, 8, pal.bg, 1, null, pal.green); T_(ctx, th.name, sx(th.w[0]), sy(th.w[1]) + (th.w[1] > at(th.w[0] / LEN)[1] ? -13 : 14), { size: 10, bold: true, color: pal.green, align: "center", halo: pal.halo }); }
+        ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.moveTo(sx(cam[0]) + 8, sy(cam[1])); ctx.lineTo(sx(cam[0]) - 6, sy(cam[1]) - 6); ctx.lineTo(sx(cam[0]) - 6, sy(cam[1]) + 6); ctx.closePath(); ctx.fill();
+        T_(ctx, "B", sx(0) - 1, sy(0) + 16, { size: 10, bold: true, color: pal.ink, align: "center", halo: pal.halo });
+      });
+      line(ctx, 0, R.h, 480, R.h, pal.line, 1);
+      T_(ctx, "A TRIP OF 4,000 KM · ORIGIN " + shifts.length + " OF PLAYER A", 10, 12, { size: 9.5, bold: true, color: pal.ink, halo: pal.halo });
+      line(ctx, sx(3.5e6), 238, sx(4e6), 238, pal.ink, 2); T_(ctx, "500 km", sx(3.75e6), 227, { size: 10, color: pal.ink, align: "center", halo: pal.halo });
+      // what is stored now, relative to the current origin
+      const cx = [10, 96, 262, 366], y0 = 268;
+      ["Stored", "Position from origin " + shifts.length + ", km", "Float gap there", "Drift"].forEach((s, i) => T_(ctx, s.toUpperCase(), cx[i], y0, { size: 9, bold: true, color: pal.muted, max: i === 1 ? 160 : 110 }));
+      [{ name: "Camera", s: [f(camL[0]), f(camL[1])], gap: Math.max(gap32(camL[0] || 1), gap32(camL[1] || 1)), drift: 0, cam: true }].concat(things).forEach((th, i) => {
+        const y = y0 + 22 + i * 23;
+        if (i % 2 === 0) box(ctx, 4, y - 11.5, 472, 23, null, 0, null, pal.tint);
+        T_(ctx, th.name, cx[0], y, { size: 11, bold: true, color: th.cam ? pal.ink : pal.green });
+        T_(ctx, km(th.s), cx[1], y, { size: 11, color: pal.ink, mono: true, max: 160 });
+        T_(ctx, fmtLen(th.gap), cx[2], y, { size: 11, color: pal.ink, max: 100 });
+        T_(ctx, th.cam ? "—" : th.drift === 0 ? "none" : fmtLen(th.drift), cx[3], y, { size: 11, bold: true, color: th.drift > 0.001 ? pal.hot : pal.ink, max: 106 });
+      });
+      const b = things[0], yb = y0 + 22 + 4 * 23 + 8;
+      const end = wrap(ctx, "Player B stayed at the start and still uses origin 0. For B the beacon is at " + km(b.w) + " km; for A it is at " + km(b.s) + " km.", 10, yb, 460, { size: 11, color: pal.ink });
+      wrap(ctx, "A position sent from one player to the other has to say which origin it counts from.", 10, end + 2, 460, { size: 11, bold: true, color: pal.accent });
+    },
+  };
+}
+
+function stepFrames(P, pal, seedH) {
+  const r = seedRng(H(seedH, 0x7f2a)), pol = (rad, a) => [rad * Math.cos(a), rad * Math.sin(a)];
+  const aS = TAU * r.dbl(), aP = TAU * r.dbl(), aG = TAU * r.dbl();
+  const FR = [
+    { name: "Galaxy", unit: "light-years", u: "ly", m: LY, off: pol(24000 + 9000 * r.dbl(), aS), half: 52000, origin: "the galaxy's centre", holds: "stars", dec: 1 },
+    { name: "Star system", unit: "kilometres", u: "km", m: 1000, off: pol(1.5e8, aP), half: 2.15e8, origin: "the star", holds: "planets and ships in flight", dec: 0 },
+    { name: "Planet", unit: "metres", u: "m", m: 1, off: pol(R_PLANET, aG), half: 8.6e6, origin: "the planet's centre", holds: "places on the surface", dec: 1 },
+    { name: "Ground patch", unit: "metres", u: "m", m: 1, off: [(r.dbl() - 0.5) * 1300, (r.dbl() - 0.5) * 1300], half: 1000, origin: "an anchor on the surface", holds: "feet, wheels and stones", dec: 3 },
+  ];
+  for (const F of FR) { F.g32 = Math.max(gap32(F.off[0]), gap32(F.off[1])) * F.m; F.g64 = Math.max(gap64(F.off[0]), gap64(F.off[1])) * F.m; }
+  const stars = []; for (let k = 0; k < 260; k++) { const t = r.dbl(), arm = k % 2, a = arm * Math.PI + t * 7 + (r.dbl() - 0.5) * 0.9, rad = (0.08 + 0.9 * t) * 50000 * (0.9 + 0.2 * r.dbl()); stars.push(pol(rad, a)); }
+  const rocks = []; for (let k = 0; k < 16; k++) rocks.push([(r.dbl() - 0.5) * 1900, (r.dbl() - 0.5) * 1900, 2 + 3 * r.dbl()]);
+  const sel = FR[P.level - 1];
+  const total = Math.hypot(FR[0].off[0], FR[0].off[1]) * LY;                        // one number, in metres, from the galaxy's centre
+  const coord = F => "(" + fixed(F.off[0], F.dec) + ", " + fixed(F.off[1], F.dec) + ") " + F.u;
+  const rows = [["Frame " + P.level + " of 4", sel.name, pal.accent], ["Its origin", sel.origin], ["One unit is", "1 " + sel.unit.replace(/s$/, "")], ["Offset in this frame, across", fixed(sel.off[0], sel.dec) + " " + sel.u], ["Offset in this frame, up", fixed(sel.off[1], sel.dec) + " " + sel.u], ["It places", sel.holds],
+    ["Gap of a float offset", fmtLen(sel.g32), pal.hot], ["Gap of a double offset", fmtLen(sel.g64), pal.accent]];
+  FR.forEach((F, i) => { if (i !== P.level - 1) rows.push([F.name + ": float · double", fmtLen(F.g32) + " · " + fmtLen(F.g64)]); });
+  if (P.inside) rows.push(["One frame, in metres: distance", fmtLen(total)], ["Gap there: float · double", fmtLen(gap32(total)) + " · " + fmtLen(gap64(total)), pal.hot]);
+  return {
+    rows, label: "Four frames of reference, each inside the one before: galaxy in light-years, star system in kilometres, planet in metres and ground patch in metres. In the " + sel.name.toLowerCase() + " frame the offset is " + coord(sel) + ", with a gap of " + fmtLen(sel.g32) + " in floats and " + fmtLen(sel.g64) + " in doubles",
+    legend: [{ c: pal.accent, s: "the frame looked at", kind: "box" }, { c: pal.hot, s: "the position in each frame", kind: "ring" }, { c: pal.ink, s: "+ a frame's origin", kind: "none" }],
+    paint(ctx) {
+      HIT.key = null;
+      FR.forEach((F, i) => {
+        const T = { x: 6 + (i % 2) * 238, y: 6 + Math.floor(i / 2) * 238, w: 230, h: 230 }, on = i === P.level - 1;
+        const cx = T.x + T.w / 2, cy = T.y + 24 + (T.h - 62) / 2, S = (T.h - 70) / 2 / F.half, sx = x => cx + x * S, sy = y => cy - y * S;
+        box(ctx, T.x, T.y, T.w, T.h, on ? pal.accent : pal.line, on ? 2.5 : 1, null, on ? pal.tint : null);
+        clipTo(ctx, { x: T.x + 1, y: T.y + 20, w: T.w - 2, h: T.h - 54 }, () => {
+          if (i === 0) for (const s of stars) disc(ctx, sx(s[0]), sy(s[1]), 1, pal.ghost);
+          if (i === 1) { for (const k of [0.4, 0.7, 1, 1.32]) disc(ctx, cx, cy, 1.5e8 * k * S, null, k === 1 ? pal.muted : pal.line, 1); disc(ctx, cx, cy, 5, pal.sun); }
+          if (i === 2) disc(ctx, cx, cy, R_PLANET * S, pal.tint, pal.muted, 1.5);
+          if (i === 3) for (const k of rocks) disc(ctx, sx(k[0]), sy(k[1]), k[2], pal.line);
+          cross(ctx, cx, cy, 5, pal.ink, 1.5);
+          line(ctx, cx, cy, sx(F.off[0]), sy(F.off[1]), pal.hot, 1, [3, 2]);
+          disc(ctx, sx(F.off[0]), sy(F.off[1]), 6, null, pal.hot, 2); disc(ctx, sx(F.off[0]), sy(F.off[1]), 2, pal.hot);
+        });
+        T_(ctx, (i + 1) + ". " + F.name.toUpperCase() + " · " + F.unit, T.x + 8, T.y + 12, { size: 9.5, bold: true, color: on ? pal.accent : pal.ink, max: T.w - 16 });
+        T_(ctx, coord(F), T.x + 8, T.y + T.h - 26, { size: 10, color: pal.ink, mono: true, max: T.w - 16 });
+        T_(ctx, "float gap " + fmtLen(F.g32), T.x + 8, T.y + T.h - 11, { size: 10, bold: true, color: pal.hot, max: T.w - 16 });
+        if (i < 3) T_(ctx, "frame " + (i + 2) + " starts here", sx(F.off[0]) + (F.off[0] > 0 ? -10 : 10), sy(F.off[1]) + (F.off[1] > 0 ? 14 : -13), { size: 9, color: pal.muted, align: F.off[0] > 0 ? "right" : "left", halo: pal.halo });
+        else T_(ctx, "you are here", sx(F.off[0]) + (F.off[0] > 0 ? -10 : 10), sy(F.off[1]) + (F.off[1] > 0 ? 14 : -13), { size: 9, color: pal.muted, align: F.off[0] > 0 ? "right" : "left", halo: pal.halo });
+      });
+    },
+  };
+}
+
+// One strip of terrain: the heights along the line, filled up from the bottom of the strip.
+function drawStrip(ctx, pal, R, hs, lo, hi, col, o) {
+  const X = i => R.x + i / (hs.length - 1) * R.w, Y = h => R.y + R.h - 4 - (h - lo) / (hi - lo || 1) * (R.h - 12);
+  clipTo(ctx, R, () => {
+    ctx.beginPath(); ctx.moveTo(R.x, R.y + R.h);
+    for (let i = 0; i < hs.length; i++) ctx.lineTo(X(i), Y(hs[i]));
+    ctx.lineTo(R.x + R.w, R.y + R.h); ctx.closePath();
+    ctx.globalAlpha = 0.16; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = 1;
+    const pts = []; for (let i = 0; i < hs.length; i++) pts.push([X(i), Y(hs[i])]);
+    poly(ctx, pts, col, 1.6);
+    if (o && o.ghost) { const g = []; for (let i = 0; i < o.ghost.length; i++) g.push([X(i), Y(o.ghost[i])]); poly(ctx, g, pal.ink, 1); }
+  });
+  line(ctx, R.x, R.y + R.h, R.x + R.w, R.y + R.h, pal.line, 1);
+  return { X, Y };
+}
+const PATCHES = new Map();
+function patchImage(hs, lo, hi, theme, key) {
+  const k = key + "|" + theme;
+  if (PATCHES.has(k)) return PATCHES.get(k);
+  const pal = PALETTES[theme], c = document.createElement("canvas"); c.width = c.height = N_PATCH;
+  const g = c.getContext("2d"), img = g.createImageData(N_PATCH, N_PATCH);
+  for (let i = 0; i < hs.length; i++) {
+    const t = clamp((hs[i] - lo) / (hi - lo || 1), 0, 1);
+    for (let q = 0; q < 3; q++) img.data[i * 4 + q] = Math.round(pal.paper[q] + (pal.wash[q] - pal.paper[q]) * t);
+    img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  if (PATCHES.size > 40) PATCHES.clear();
+  PATCHES.set(k, c);
+  return c;
+}
+const range = hs => { let lo = Infinity, hi = -Infinity; for (const h of hs) { lo = Math.min(lo, h); hi = Math.max(hi, h); } const pad = (hi - lo) * 0.08 || 1; return [lo - pad, hi + pad]; };
+
+function stepNoise(P, pal, seedH) {
+  const feat = FEATS[P.feat], types = ["f32", "df", "f64"], lines = {}, patches = {};
+  for (const t of types) { lines[t] = terrain(seedH, R_PLANET, feat, t, false); patches[t] = terrain(seedH, R_PLANET, feat, t, true); }
+  const G = geometry(seedH), gap = Math.max(gap32(R_PLANET * G.d[0]), gap32(R_PLANET * G.d[1]), gap32(R_PLANET * G.d[2]));
+  const d32 = maxDiff(lines.f32, lines.f64), ddf = maxDiff(lines.df, lines.f64), [lo, hi] = range(lines.f64);
+  const rows = [["Planet's radius", "6,400 km"], ["Largest features", fmtLen(feat)], ["Three octaves, the smallest", fmtLen(feat / 4)], ["The line shown", fmtLen(4 * feat) + ", " + N_LINE + " samples"],
+    ["Gap between float positions", fmtLen(gap), pal.hot], ["Float positions per feature", sig(feat / gap), pal.hot], ["and per smallest feature", sig(feat / 4 / gap), pal.hot],
+    ["Different heights: float", distinct(lines.f32) + " of " + N_LINE, pal.hot], ["dual-float · double", distinct(lines.df) + " · " + distinct(lines.f64)],
+    ["Float against double, at most", d32 === 0 ? "the same" : fmtLen(d32), pal.hot], ["Dual-float against double", ddf === 0 ? "the same" : fmtLen(ddf), pal.green]];
+  return {
+    rows, label: "Terrain noise with features of " + fmtLen(feat) + " along a line of " + fmtLen(4 * feat) + " on a planet 6,400 km in radius, where float positions are " + fmtLen(gap) + " apart: in floats the " + N_LINE + " samples take " + distinct(lines.f32) + " different heights and differ from the double by up to " + fmtLen(d32) + "; dual-floats differ by up to " + (ddf === 0 ? "nothing" : fmtLen(ddf)),
+    legend: types.map(t => ({ c: typeColour(pal, t), s: ARITH[t].name, kind: "line" })).concat([{ c: `rgb(${pal.wash.join(",")})`, s: "darker: higher ground" }], P.inside ? [{ c: pal.ink, s: "the double's line", kind: "line" }] : []),
+    paint(ctx) {
+      HIT.key = null;
+      T_(ctx, "HEIGHTS ALONG A LINE OF " + fmtLen(4 * feat).toUpperCase() + " · FEATURES OF " + fmtLen(feat).toUpperCase(), 10, 12, { size: 9.5, bold: true, color: pal.ink, max: 460 });
+      types.forEach((t, i) => {
+        const R = { x: 8, y: 24 + i * 86, w: 464, h: 78 };
+        const S = drawStrip(ctx, pal, R, lines[t], lo, hi, typeColour(pal, t), { ghost: P.inside && t !== "f64" ? lines.f64 : null });
+        if (P.inside && t === "f32") { let last = NaN; for (let k = 0; k < N_LINE; k++) { const v = f(R_PLANET * G.d[0] + 4 * feat * k / (N_LINE - 1) * G.u[0]); if (v !== last && k) line(ctx, S.X(k), R.y + R.h - 5, S.X(k), R.y + R.h, pal.hot, 1); last = v; } }
+        T_(ctx, ARITH[t].name, R.x + 4, R.y + 9, { size: 11, bold: true, color: typeColour(pal, t), halo: pal.halo });
+      });
+      T_(ctx, "THE MIDDLE OF THE LINE FROM ABOVE, " + fmtLen(feat).toUpperCase() + " A SIDE", 10, 294, { size: 9.5, bold: true, color: pal.ink, max: 460 });
+      const [plo, phi] = range(patches.f64);
+      ctx.imageSmoothingEnabled = false;
+      types.forEach((t, i) => {
+        const x = 8 + i * 158, y = 306;
+        ctx.drawImage(patchImage(patches[t], plo, phi, themeName(), [seedH, feat, t].join("|")), x, y, 148, 148);
+        box(ctx, x, y, 148, 148, typeColour(pal, t), 2);
+        line(ctx, x - 4, y + 74, x + 3, y + 74, pal.ink, 1.5); line(ctx, x + 145, y + 74, x + 152, y + 74, pal.ink, 1.5);
+        T_(ctx, ARITH[t].name, x + 74, y + 160, { size: 10.5, bold: true, color: typeColour(pal, t), align: "center" });
+      });
+      ctx.imageSmoothingEnabled = true;
+    },
+  };
+}
+
+function stepPlayers(P, pal, seedH) {
+  const feat = FEATS[P.feat], A = terrain(seedH, R_PLANET, feat, "f64", false), B = terrain(seedH, R_PLANET, feat, P.pb, false);
+  const k = Math.round(P.mark / 100 * (N_LINE - 1)), diff = B[k] - A[k], worst = maxDiff(A, B), [lo, hi] = range(A);
+  const d32 = maxDiff(A, terrain(seedH, R_PLANET, feat, "f32", false)), ddf = maxDiff(A, terrain(seedH, R_PLANET, feat, "df", false));
+  const verdict = diff === 0 ? "sits on the ground" : diff > 0 ? "is " + fmtLen(diff) + " under B's ground" : "floats " + fmtLen(-diff) + " above B's ground";
+  const brief = diff === 0 ? "on the ground" : diff > 0 ? fmtLen(diff) + " under ground" : fmtLen(-diff) + " above ground";
+  const rows = [["Player A's machine", "64-bit doubles", pal.accent], ["Player B's machine", ARITH[P.pb].name, typeColour(pal, P.pb)], ["Largest features", fmtLen(feat)], ["Marker, along the line", fmtLen(4 * feat * k / (N_LINE - 1))],
+    ["Ground height for A", fixed(A[k], 4) + " m"], ["Ground height for B", fixed(B[k], 4) + " m"], ["For B, A's marker is", brief, diff === 0 ? pal.green : pal.hot], ["Largest difference on the line", worst === 0 ? "none" : fmtLen(worst), worst > 0.001 ? pal.hot : pal.green],
+    ["Floats against doubles, at most", d32 === 0 ? "none" : fmtLen(d32)], ["Dual-floats against doubles", ddf === 0 ? "none" : fmtLen(ddf)], ["A millimetre kept?", worst <= 0.001 ? "yes" : "no", worst <= 0.001 ? pal.green : pal.hot]];
+  return {
+    rows, label: "Player A's machine uses 64-bit doubles and player B's uses " + ARITH[P.pb].name + ". The marker that A puts on the ground " + verdict + " for B; along the line the two grounds differ by up to " + (worst === 0 ? "nothing" : fmtLen(worst)),
+    legend: [{ c: pal.accent, s: "player A's ground", kind: "line" }, { c: typeColour(pal, P.pb), s: "player B's ground", kind: "line" }, { c: pal.ink, s: "⚑ A's marker", kind: "none" }, { c: pal.hot, s: "gap or overlap for B", kind: "line" }],
+    paint(ctx) {
+      const RA = { x: 8, y: 24, w: 464, h: 124 }, RB = { x: 8, y: 172, w: 464, h: 124 }, RD = { x: 8, y: 330, w: 464, h: 110 };
+      HIT.key = "mark"; HIT.x0 = RA.x; HIT.x1 = RA.x + RA.w; HIT.y0 = 0; HIT.y1 = 300; HIT.lo = 0; HIT.hi = 100; HIT.st = 1;
+      const flag = (S, col) => { const x = S.X(k), y = S.Y(A[k]); line(ctx, x, y, x, y - 30, pal.ink, 2); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - 30); ctx.lineTo(x + 14, y - 25); ctx.lineTo(x, y - 20); ctx.closePath(); ctx.fill(); disc(ctx, x, y, 2.5, pal.ink); };
+      T_(ctx, "PLAYER A · 64-BIT DOUBLES · PUTS A MARKER ON THE GROUND", 10, 12, { size: 9.5, bold: true, color: pal.accent, max: 460 });
+      flag(drawStrip(ctx, pal, RA, A, lo, hi, pal.accent), pal.accent);
+      T_(ctx, "PLAYER B · " + ARITH[P.pb].name.toUpperCase() + " · SEES THE MARKER AT A'S HEIGHT", 10, 160, { size: 9.5, bold: true, color: typeColour(pal, P.pb), max: 460 });
+      const SB = drawStrip(ctx, pal, RB, B, lo, hi, typeColour(pal, P.pb), { ghost: P.inside ? A : null });
+      if (diff !== 0) line(ctx, SB.X(k), SB.Y(A[k]), SB.X(k), SB.Y(B[k]), pal.hot, 4);
+      flag(SB, pal.accent);
+      const right = k < N_LINE * 0.6;
+      T_(ctx, "The marker " + verdict + ".", SB.X(k) + (right ? 18 : -10), RB.y + 12, { size: 11, bold: true, color: diff === 0 ? pal.green : pal.hot, align: right ? "left" : "right", halo: pal.halo });
+      // the difference along the whole line
+      T_(ctx, "B'S GROUND MINUS A'S GROUND, ALONG THE LINE" + (worst === 0 ? "" : " · UP TO " + fmtLen(worst).toUpperCase()), 10, 316, { size: 9.5, bold: true, color: pal.ink, max: 460 });
+      const mid = RD.y + RD.h / 2, sc = worst ? (RD.h / 2 - 6) / worst : 0;
+      box(ctx, RD.x, RD.y, RD.w, RD.h, pal.line, 1);
+      line(ctx, RD.x, mid, RD.x + RD.w, mid, pal.muted, 1);
+      const pts = []; for (let i = 0; i < N_LINE; i++) pts.push([RD.x + i / (N_LINE - 1) * RD.w, mid - (B[i] - A[i]) * sc]);
+      poly(ctx, pts, typeColour(pal, P.pb), 1.5);
+      line(ctx, SB.X(k), RD.y, SB.X(k), RD.y + RD.h, pal.ink, 1, [3, 3]);
+      disc(ctx, SB.X(k), mid - diff * sc, 4, pal.hot, pal.bg, 1.5);
+      if (worst) { T_(ctx, "+" + fmtLen(worst), RD.x + 4, RD.y + 9, { size: 9.5, color: pal.muted, halo: pal.halo }); T_(ctx, "−" + fmtLen(worst), RD.x + 4, RD.y + RD.h - 9, { size: 9.5, color: pal.muted, halo: pal.halo }); }
+      else T_(ctx, "No difference: the same numbers on both machines.", 240, mid - 14, { size: 11.5, bold: true, color: pal.green, align: "center" });
+      T_(ctx, "Line of " + fmtLen(4 * feat) + " on a planet 6,400 km in radius, features of " + fmtLen(feat) + ". Drag the marker.", 10, 458, { size: 10, color: pal.muted, max: 460 });
+    },
+  };
+}
+
+function stepChoose(P, pal, seedH) {
+  const [W, wname] = WORLDS[P.world], u = UNITS[P.unit], r32 = reach(gap32, u), r64 = reach(gap64, u), ok32 = W <= r32, ok64 = W <= r64, feat = 20 * u;
+  const A = terrain(seedH, W, feat, "f32", false), B = terrain(seedH, W, feat, "f64", false);
+  const list = [
+    [true, ok32, "Plain floats from one origin", (ok32 ? "enough: gap of " : "not enough: gap of ") + fmtLen(gap32(W)) + " at the edge"],
+    [!ok32, ok64, "Doubles, for positions only", ok32 ? "not needed" : (ok64 ? "enough: gap of " : "not enough alone: gap of ") + fmtLen(gap64(W)) + " at the edge"],
+    [!ok32, true, "Render relative to the camera", ok32 ? "not needed" : "needed: the screen is drawn in floats"],
+    [!ok32, true, "Or a floating origin", ok32 ? "not needed" : "shift within " + fmtLen(r32) + " of the origin"],
+    [!ok64, true, "A frame of reference for each scale", ok64 ? "not needed" : "needed: no single number reaches that far"],
+    [!ok32, true, "Noise in doubles or dual-floats", ok32 ? "not needed" : "needed for terrain, or use local positions"],
+    [true, true, "The same numbers on every machine", "always, when players share the world"],
+  ];
+  const rows = [["The world reaches", fmtLen(W)], ["Smallest detail", fmtLen(u)], ["Floats keep it up to", fmtLen(r32), pal.hot], ["Doubles keep it up to", fmtLen(r64), pal.accent],
+    ["Gap at the edge, floats", fmtLen(gap32(W)), ok32 ? pal.green : pal.hot], ["Gap at the edge, doubles", fmtLen(gap64(W)), ok64 ? pal.green : pal.hot],
+    ["Noise features in the strips", fmtLen(feat)], ["Different heights: float · double", distinct(A) + " · " + distinct(B) + " of " + N_LINE]];
+  const needs = list.filter(l => l[0]).map(l => l[2].toLowerCase());
+  return {
+    rows, label: "For " + wname + " that reaches " + fmtLen(W) + " from one origin, with a smallest detail of " + fmtLen(u) + ": floats keep the detail up to " + fmtLen(r32) + " and doubles up to " + fmtLen(r64) + ". Marked in the list: " + needs.join("; "),
+    legend: [{ c: pal.hot, s: "32-bit floats", kind: "line" }, { c: pal.accent, s: "64-bit doubles", kind: "line" }, { c: pal.ink, s: "smallest detail", kind: "dash" }, { c: pal.ink, s: "the world's edge", kind: "line" }, { c: pal.accent, s: "● applies to this world", kind: "none" }, { c: pal.muted, s: "○ not needed", kind: "none" }],
+    paint(ctx) {
+      HIT.key = null;
+      const A_ = drawPlot(ctx, pal, { x: 0, y: 0, w: 480, h: 196 }, { unit: u, plain: true, points: [{ x: r32, g: u, c: pal.hot }, { x: r64, g: u, c: pal.accent }] });
+      line(ctx, 12, 200, 30, 200, pal.hot, 2.5); const w1 = T_(ctx, "32-bit floats", 35, 200, { size: 10, bold: true, color: pal.hot });
+      line(ctx, 47 + w1, 200, 65 + w1, 200, pal.accent, 2.5); T_(ctx, "64-bit doubles", 70 + w1, 200, { size: 10, bold: true, color: pal.accent });
+      const xw = A_.L + Math.log10(W) / XMAX * (A_.Rr - A_.L);
+      line(ctx, xw, A_.T, xw, A_.Bm, pal.ink, 2);
+      T_(ctx, "the world's edge", xw + (P.world > 2 ? -6 : 6), A_.Bm - 9, { size: 9.5, bold: true, color: pal.ink, align: P.world > 2 ? "right" : "left", halo: pal.halo });
+      list.forEach((l, i) => {
+        const y = 219 + i * 17.5, on = l[0], bad = on && !l[1];
+        disc(ctx, 16, y, 5, on ? (bad ? pal.hot : pal.accent) : null, on ? null : pal.muted, 1.5);
+        T_(ctx, l[2], 28, y, { size: 11, bold: on, color: on ? pal.ink : pal.muted, max: 200 });
+        T_(ctx, l[3], 234, y, { size: 10.5, color: bad ? pal.hot : on ? pal.ink : pal.muted, max: 240 });
+      });
+      const [lo, hi] = range(B);
+      [["f32", A], ["f64", B]].forEach(([t, hs], i) => {
+        const R = { x: 8, y: 356 + i * 62, w: 464, h: 44 };
+        drawStrip(ctx, pal, R, hs, lo, hi, typeColour(pal, t));
+        T_(ctx, "Noise in " + ARITH[t].name + ", " + fmtLen(W) + " from the origin: " + (distinct(hs) < 3 ? "flat" : distinct(hs) + " different heights in " + N_LINE + " samples"), R.x + 2, R.y - 7, { size: 10.5, bold: true, color: typeColour(pal, t), max: 460 });
+      });
+    },
+  };
+}
+
+const STEP_FN = [stepGaps, stepWalk, stepThumb, stepCamera, stepOrigin, stepFrames, stepNoise, stepPlayers, stepChoose];
+function compute(P) {
+  const t0 = performance.now(), V = STEP_FN[P.step]({ ...P }, palette(), hashString(P.seed));
+  V.s = P.step; V.ms = performance.now() - t0;
+  return V;
+}
+
+function draw(canvas, V, o) {
+  const t1 = performance.now(), pal = palette(), narrow = o.narrow, s = V.s;
+  const CW = narrow ? 480 : 684, CH = narrow ? 676 : 480;
+  if (canvas.width !== CW || canvas.height !== CH) { canvas.width = CW; canvas.height = CH; }
+  const ctx = canvas.getContext("2d");
+  ctx.save();                                 // every draw starts from the same canvas state, so the picture never depends on the one before
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.imageSmoothingEnabled = true;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, CW, CH);
+  V.paint(ctx);
+  if (narrow) { line(ctx, 0, 480.5, 480, 480.5, pal.line, 1); drawRows(ctx, pal, { x: 10, y: 490, w: 462, h: 182 }, V.rows); }
+  else {
+    line(ctx, 480.5, 0, 480.5, 480, pal.line, 1);
+    T_(ctx, "STEP " + (s + 1) + " · " + STEPS[s][0].toUpperCase(), 492, 12, { size: 9.5, bold: true, color: pal.muted, max: 184 });
+    drawRows(ctx, pal, { x: 492, y: 26, w: 186, h: 450 }, V.rows);
+  }
+  ctx.restore();
+  return { ms: performance.now() - t1 };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the step in numbers.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(it) {
+  const li = el("li"), box_ = el("span", null, "sw" + (it.kind === "ring" || it.kind === "dot" ? " round" : ""));
+  box_.style.background = it.c;
+  if (it.kind === "ring" || it.kind === "box") { box_.style.background = "none"; box_.style.border = "2px solid " + it.c; }
+  if (it.kind === "dot") { box_.style.width = box_.style.height = "12px"; box_.style.margin = "0 3px"; }
+  if (it.kind === "line" || it.kind === "dash") { box_.style.height = "0"; box_.style.border = "0"; box_.style.borderTop = (it.kind === "dash" ? "2px dashed " : "3px solid ") + it.c; box_.style.background = "none"; box_.style.borderRadius = "0"; }
+  if (it.kind === "none") { box_.style.display = "none"; li.style.color = it.c; li.style.fontWeight = "600"; }
+  li.append(box_, el("span", it.kind === "none" ? it.s : it.s[0].toUpperCase() + it.s.slice(1)));
+  return li;
+}
+function renderSide(V) {
+  const box_ = $("side");
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  for (const it of V.legend) lg.append(chip(it));
+  box_.append(lg);
+  box_.append(el("h3", "This step in numbers"));
+  const ul = el("ul");
+  for (const r of V.rows) { const li = el("li"); li.append(r[0] + ": ", el("strong", r[1])); ul.append(li); }
+  box_.append(ul);
+  box_.append(el("p", "An emulation: floats and dual-floats are imitated in the browser, and real hardware differs in detail. The scenes and round numbers are this page's own."));
+  if (!state.inside) return;
+  box_.append(el("h3", "Inside"));
+  box_.append(el("p", INSIDE_NOTES[V.s]));
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce the view)
+// ---------------------------------------------------------------------------
+const RANGES = { d: [0, 21, 0.05], far: [3, 10, 0.1], t: [0, 40, 1], unit: [0, 4, 1], trip: [0, 100, 1], shift: [0, 3, 1], level: [1, 4, 1], feat: [0, 6, 1], mark: [0, 100, 1] };
+const SELECTS = { mode: ["abs", "rte", "gpu"], pb: ["f32", "df", "f64"], world: ["0", "1", "2", "3", "4"] };
+const FLAGS = ["inside"];
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const mm = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (mm) {
+    const a = clamp(parseInt(mm[1], 10), 1, STEPS.length), b = clamp(parseInt(mm[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) { const [lo, hi, st] = RANGES[k]; state[k] = Math.round(Math.round(numq(k, lo, hi) / st) * st * 100) / 100; }
+  for (const k in SELECTS) state[k] = SELECTS[k].includes(q.get(k)) ? q.get(k) : String(DEFAULTS[k]);
+  state.world = +state.world;
+  for (const k of FLAGS) state[k] = q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in RANGES) q.set(k, state[k]);
+  for (const k in SELECTS) q.set(k, state[k]);
+  for (const k of FLAGS) q.set(k, state[k] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage_ = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text and the numbers under the picture on the left, the legend and the inside on the right, the settings below
+  const left = mk_("div"), right = mk_("div"), wide = mk_("div", "cwide");
+  left.append(explain, document.querySelector(".meta"));
+  right.append($("side"));
+  wide.append(mk_("h4", "", "Settings"), controls);
+  more.append(left, right, wide);
+  stage_.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// On a narrow page the picture is drawn narrow, with the panel under it, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 560;
+let renderCount = 0;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const V = compute(state);
+  const R_ = draw(view, V, { narrow: state.narrow });
+  renderSide(V);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", "Precision at planet scale, emulated. Step " + (s + 1) + ": " + title + ". " + V.label + ". Seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  view.style.cursor = HIT.key ? "pointer" : "default";
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  for (const k in RANGES) $(k).value = state[k];
+  for (const k in SELECTS) $(k).value = state[k];
+  $("dOut").textContent = fmtLen(Math.pow(10, state.d), 2); $("farOut").textContent = fmtLen(Math.pow(10, state.far), 2);
+  $("tOut").textContent = state.t + " steps"; $("unitOut").textContent = fmtLen(UNITS[state.unit]);
+  $("tripOut").textContent = num(state.trip * 40) + " km"; $("shiftOut").textContent = num(SHIFTS[state.shift]) + " km";
+  $("levelOut").textContent = ["galaxy", "star system", "planet", "ground patch"][state.level - 1];
+  $("featOut").textContent = fmtLen(FEATS[state.feat]); $("markOut").textContent = state.mark + "%";
+  for (const k of FLAGS) $(k).checked = state[k];
+  $("budget").textContent = "Floats and dual-floats are emulated; real hardware differs in detail";
+  $("summary").textContent = "worked out in " + (V.ms < 10 ? V.ms.toFixed(1) : Math.round(V.ms)) + " ms · drawn in " + (R_.ms < 10 ? R_.ms.toFixed(1) : Math.round(R_.ms)) + " ms";
+  syncLayout();
+  writeHash();
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+// The pointer: a click or a drag on the picture sets the distance (step 1), the trip (step 5) or the marker (step 8).
+const DRAG = { on: false };
+function pointerSet(e) {
+  if (!HIT.key) return false;
+  const box_ = view.getBoundingClientRect(), cx = (e.clientX - box_.left) * view.width / box_.width, cy = (e.clientY - box_.top) * view.height / box_.height;
+  if (!DRAG.on && (cy < HIT.y0 || cy > HIT.y1 || cx < HIT.x0 - 8 || cx > HIT.x1 + 8)) return false;
+  const v = HIT.lo + clamp((cx - HIT.x0) / (HIT.x1 - HIT.x0), 0, 1) * (HIT.hi - HIT.lo), r = Math.round(Math.round(v / HIT.st) * HIT.st * 100) / 100;
+  if (state[HIT.key] !== r) { state[HIT.key] = r; update(); }
+  return true;
+}
+function pointerDown(e) {
+  if (e.button > 0 || !pointerSet(e)) return;
+  DRAG.on = true;
+  try { view.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "brine", "cinder", "drift", "ember", "fathom", "gale", "harbour", "ivory", "juniper", "kestrel", "loam", "marrow", "nettle", "orchard", "pewter"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  for (const id in SELECTS) $(id).addEventListener("change", e => { state[id] = id === "world" ? +e.target.value : e.target.value; update(); });
+  for (const id of FLAGS) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  view.style.touchAction = "pan-y";
+  view.addEventListener("pointerdown", pointerDown);
+  view.addEventListener("pointermove", e => { if (DRAG.on) pointerSet(e); });
+  view.addEventListener("pointerup", () => { DRAG.on = false; });
+  view.addEventListener("pointercancel", () => { DRAG.on = false; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this view"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

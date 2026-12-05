@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A grid for a planet: latitude and longitude, a cube with a warp and a quadtree, an icosahedron and Fibonacci points, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled, select:disabled { opacity: .55; }
+  select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1 1 auto; min-height: 30px; }
+  /* The globe turns when it is dragged. Up and down still scrolls the page on a touch screen. */
+  canvas#view { touch-action: pan-y; cursor: grab; }
+  canvas#view.dragging { cursor: grabbing; }
+  canvas#view.pick { cursor: crosshair; }
+  /* Many settings: two columns of them behind "More". */
+  .cmore .controls { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 16px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A grid for a planet: latitude and longitude, a cube with a warp and a quadtree, an icosahedron and Fibonacci points, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A planet is a sphere, and no grid covers a sphere evenly. This page puts four grids on the same globe and measures them the same way:
+    how much the cells differ in area, how many neighbours a cell has, and whether the cells are squares that 2D code can use.
+    It also shows where a field such as terrain noise has to be read: at the point in space, never at latitude and longitude or at a face's own coordinates.
+    <strong>Drag the globe to turn it.</strong> Click through the steps and change the settings.
+    The grids follow the articles and papers cited in the footer; every number on the page is measured by the page on its own grids.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A globe with a grid"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this globe</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (the noise of steps 2, 5 and 6; the jitter of steps 8 and 9)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label id="nLabel"><span class="lx">Grid: cells along an edge of a cube face (four times as many around the equator at step 1)</span><span class="ls">Grid</span> <output id="nOut"></output>
+      <input type="range" id="n" min="2" max="24" step="1">
+    </label>
+    <label id="sampleLabel"><span class="lx">Where the noise is read (steps 2 and 5)</span><span class="ls">Read at</span>
+      <select id="sample">
+        <option value="grid">the grid's own coordinates</option>
+        <option value="drop">two of the three coordinates</option>
+        <option value="point">the 3D point</option>
+      </select>
+    </label>
+    <label id="freqLabel"><span class="lx">Frequency of the noise: higher gives smaller features</span><span class="ls">Frequency</span> <output id="freqOut"></output>
+      <input type="range" id="freq" min="1" max="6" step="0.5">
+    </label>
+    <label id="warpLabel"><span class="lx">Warp of the cube's grid lines (from step 4)</span><span class="ls">Warp</span>
+      <select id="warp">
+        <option value="none">none</option>
+        <option value="tangent">tangent, θ = π/4</option>
+        <option value="tuned">tangent, θ = 0.8687</option>
+      </select>
+    </label>
+    <label id="depthLabel"><span class="lx">Deepest level of the quadtree (step 6)</span><span class="ls">Levels</span> <output id="depthOut"></output>
+      <input type="range" id="depth" min="1" max="6" step="1">
+    </label>
+    <label class="check" id="fixLabel"><input type="checkbox" id="fix"> <span class="lx">Fix the cracks, this page's own way (step 6)</span><span class="ls">Fix the cracks</span></label>
+    <label id="vlonLabel"><span class="lx">Viewpoint: longitude (step 6; or click the globe)</span><span class="ls">Viewpoint east</span> <output id="vlonOut"></output>
+      <input type="range" id="vlon" min="0" max="355" step="5">
+    </label>
+    <label id="vlatLabel"><span class="lx">Viewpoint: latitude (step 6; or click the globe)</span><span class="ls">Viewpoint north</span> <output id="vlatOut"></output>
+      <input type="range" id="vlat" min="-85" max="85" step="5">
+    </label>
+    <label id="levelLabel"><span class="lx">Splits of the icosahedron (step 7)</span><span class="ls">Splits</span> <output id="levelOut"></output>
+      <input type="range" id="level" min="0" max="5" step="1">
+    </label>
+    <label id="pointsLabel"><span class="lx">Points on the Fibonacci spiral (step 8)</span><span class="ls">Points</span> <output id="pointsOut"></output>
+      <input type="range" id="points" min="100" max="2000" step="100">
+    </label>
+    <label id="jitterLabel"><span class="lx">Jitter of the points (step 8)</span><span class="ls">Jitter</span> <output id="jitterOut"></output>
+      <input type="range" id="jitter" min="0" max="100" step="5">
+    </label>
+    <label id="jobLabel"><span class="lx">The job the grid is for (step 9)</span><span class="ls">Job</span>
+      <select id="job">
+        <option value="heightmap">a heightmap with level of detail</option>
+        <option value="strategy">a strategy map of equal cells</option>
+        <option value="regions">irregular regions</option>
+      </select>
+    </label>
+    <label id="turnLabel"><span class="lx">Turn the globe (degrees; or drag it)</span><span class="ls">Turn</span> <output id="turnOut"></output>
+      <input type="range" id="turn" min="0" max="355" step="5">
+    </label>
+    <label id="tiltLabel"><span class="lx">Tilt the globe (degrees; or drag it)</span><span class="ls">Tilt</span> <output id="tiltOut"></output>
+      <input type="range" id="tilt" min="-85" max="85" step="5">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the grid as stored, grid lines over the noise, one face's quadtree, the triangles between the points)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why not just pick the most even grid?</strong> Because the grid is only half of the choice. A heightmap, a texture, an erosion pass and a quadtree all want squares,
+    and the cube gives six of them. A game whose rules count neighbours wants every cell to have the same number of them. A map of countries wants cells that don't look like a grid at all.
+    What stays the same for every grid is where its fields come from: a function of the point in space, so that any two cells that meet agree, whatever grid they belong to.
+    The repository's <a href="../specific/space/#techniques">space guidelines</a> list these grids with their sources, and rules <code>SPACE-2</code> and <code>SPACE-3</code> say the same in two sentences.
+  </div>
+
+  <p class="credit" data-embed-only>
+    Method: <a id="creditLink" href="https://acko.net/blog/making-worlds-1-of-spheres-and-cubes/" target="_blank" rel="noopener">Wittens, Making Worlds 1</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="sphere-grids.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. What comes from where:
+      <strong>reading noise at the 3D point</strong>, and what goes wrong at latitude and longitude or with a coordinate left out, follows Sean O'Neil,
+      <a href="https://www.gamedeveloper.com/programming/a-real-time-procedural-universe-part-one-generating-planetary-bodies">A Real-Time Procedural Universe, Part One</a> (2001);
+      the warning about cracks between patches of different levels is from
+      <a href="https://www.gamedeveloper.com/programming/a-real-time-procedural-universe-part-two-rendering-planetary-bodies">Part Two</a>.
+      <strong>The cube pushed out to a sphere, with a quadtree on each face</strong>, follows Steven Wittens,
+      <a href="https://acko.net/blog/making-worlds-1-of-spheres-and-cubes/">Making Worlds 1: Of Spheres and Cubes</a> (2009), and Jasper Flick's tutorial
+      <a href="https://catlikecoding.com/unity/tutorials/cube-sphere/">Cube Sphere</a> (Catlike Coding), which normalises the vertices of a cube and then looks for a mapping with more even cells.
+      Games store planets this way: Maxis's sketch <a href="https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds.pdf">Creating Spherical Worlds</a> (Compton et al., SIGGRAPH 2007) says
+      “The heightfield and other attribute maps are stored as six face grids”, and SpaceEngine's
+      <a href="https://spaceengine.org/news/blog171120/">Terrain engine upgrade #3</a> (2017) describes a cube “each face of which is represented by a quadtree”.
+      <strong>The tangent warp</strong>, u = tan(a·θ) / tan(θ), and the idea of comparing warps by the error of the cells' area as a root mean square and a worst case, are from Matt Zucker and Yasuhiro Higashi,
+      <a href="https://jcgt.org/published/0007/02/01/paper.pdf">Cube-to-sphere Projections for Procedural Texturing and Beyond</a> (JCGT, 2018); θ = π/4 is the usual value and θ ≈ 0.8687 is the one their optimisation found.
+      <strong>The subdivided icosahedron</strong>, and the comparison of the two tessellations, follow Robert Kooima's dissertation
+      <a href="https://www.evl.uic.edu/documents/kooima-dissertation-uic.pdf">Planetary-scale Terrain Composition</a> (2008).
+      <strong>The Fibonacci points with jitter, and Voronoi cells from the convex hull</strong>, follow Amit Patel (Red Blob Games),
+      <a href="https://www.redblobgames.com/x/1842-delaunay-voronoi-sphere/">Delaunay+Voronoi on a sphere</a> and
+      <a href="https://www.redblobgames.com/x/1843-planet-generation/">Procedural map generation on a sphere</a> (2018).
+      Nothing is copied from the sources or from any game: the code is a new implementation written from those descriptions, and the globes are drawn with flat colours.
+    </p>
+    <p>
+      Where the page departs from the sources, and what is its own:
+      <strong>every number is the page's own measure of its own grids.</strong> A cell's area error is its area divided by the mean area of the grid's cells, minus one;
+      the page reports the root mean square and the worst case over all cells. Zucker and Higashi measure the area element of the continuous mapping instead, so their figures are close to the page's cube figures but not the same.
+      Areas are those of spherical polygons, except for latitude and longitude, where the exact formula for a cell between two parallels is used.
+      <strong>The noise</strong> is four octaves of gradient noise with a table shuffled by the seed, and its colours are a plain map of sea and land; the sources use their own noise.
+      For latitude and longitude the page passes the two angles, in radians, to the same noise; for “two of the three coordinates” it leaves out the coordinate that points to the right of the 0° meridian.
+      <strong>The rule that splits the quadtree</strong> (a patch splits while the viewpoint is closer to its centre than 1.5 times its width, measured as angles on the sphere) is the page's own, and the viewpoint sits on the surface.
+      <strong>The fix for cracks is the page's own choice</strong>, one of several in use: patches are split until neighbours differ by one level at most, and the smaller patch then puts its extra vertex on the larger patch's edge.
+      The sources don't prescribe it. The size of a crack is measured on the page's noise, as the gap between the extra vertex's own height and the larger patch's edge below it.
+      <strong>The icosahedron</strong> is split by halving every edge and pushing the new point out to the sphere, which is one of several ways to subdivide it.
+      <strong>The Fibonacci spiral and its jitter use the page's own formulas</strong>: point <em>i</em> of <em>N</em> sits at height 1 − (2<em>i</em> + 1) / <em>N</em>, a golden angle further round than the last,
+      and the jitter moves it by up to the given share of 0.6 of the mean spacing in each direction. Red Blob Games' pages use their own formulas, and build the triangles in more than one way.
+      The convex hull is a simple incremental one. Step 9's three jobs and its suggestions restate the guideline <code>SPACE-3</code>; they are a summary, not a result of the measures.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact globe.
+      See also the sibling demos, <a href="spore-planets.html">A planet from brushes</a>, <a href="terrain-pipeline.html">A world from one function</a>
+      and <a href="sampling-and-voronoi.html">Points, cells and a map graph</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+// ---------------------------------------------------------------------------
+// Numbers: a hash for the seed text and a small seeded generator. All randomness in generation
+// comes from here.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function makeRng(seed) {               // mulberry32
+  let a = seed >>> 0;
+  const next = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return { next, range: (lo, hi) => lo + (hi - lo) * next(), int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)) };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const thousands = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+const plural = (n, word) => thousands(n) + " " + word + (n === 1 ? "" : "s");
+const pct = x => Math.round(x * 100) + "%";
+const pct1 = x => (x * 100).toFixed(1) + "%";
+const RAD = Math.PI / 180;
+const MEMO = new Map();
+function memo(key, make) {             // grids and fields are kept, so turning the globe only redraws
+  if (!MEMO.has(key)) { if (MEMO.size > 60) MEMO.clear(); MEMO.set(key, make()); }
+  return MEMO.get(key);
+}
+
+// ---------------------------------------------------------------------------
+// Vectors on the unit sphere. The poles are on the y axis; longitude 0 points along +z.
+// ---------------------------------------------------------------------------
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const m = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / m, a[1] / m, a[2] / m]; };
+const mid = (a, b) => norm([a[0] + b[0], a[1] + b[1], a[2] + b[2]]);
+const lerpN = (a, b, t) => norm([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
+const latLon = (lat, lon) => { const c = Math.cos(lat); return [c * Math.sin(lon), Math.sin(lat), c * Math.cos(lon)]; };
+// The area of a spherical triangle (its solid angle).
+function triArea(a, b, c) {
+  const t = Math.abs(a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]));
+  return 2 * Math.atan2(t, 1 + dot(a, b) + dot(b, c) + dot(c, a));
+}
+// What the page measures for every grid: each cell's area against the mean of the grid's cells.
+function stats(areas) {
+  const n = areas.length, bins = new Float64Array(40);
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += areas[i];
+  const mean = sum / n;
+  let min = Infinity, max = 0, sq = 0, worst = 0;
+  for (let i = 0; i < n; i++) {
+    const r = areas[i] / mean, e = r - 1;
+    if (r < min) min = r;
+    if (r > max) max = r;
+    sq += e * e;
+    if (Math.abs(e) > worst) worst = Math.abs(e);
+    bins[clamp(Math.floor(r * 20), 0, 39)]++;
+  }
+  return { n, mean, min, max, rms: Math.sqrt(sq / n), worst, bins };
+}
+
+// ---------------------------------------------------------------------------
+// Noise: gradient noise in 3D with a table shuffled by the seed, four octaves. Steps 2, 5 and 6 read it.
+// ---------------------------------------------------------------------------
+function makeNoise(seed) {
+  const p = new Uint8Array(512), R = makeRng(seed);
+  const t = []; for (let i = 0; i < 256; i++) t.push(i);
+  for (let i = 255; i > 0; i--) { const j = R.int(0, i), q = t[i]; t[i] = t[j]; t[j] = q; }
+  for (let i = 0; i < 512; i++) p[i] = t[i & 255];
+  const grad = (h, x, y, z) => { h &= 15; const u = h < 8 ? x : y, v = h < 4 ? y : (h === 12 || h === 14 ? x : z); return ((h & 1) ? -u : u) + ((h & 2) ? -v : v); };
+  function n3(x, y, z) {
+    const fx = Math.floor(x), fy = Math.floor(y), fz = Math.floor(z), X = fx & 255, Y = fy & 255, Z = fz & 255;
+    x -= fx; y -= fy; z -= fz;
+    const u = x * x * x * (x * (x * 6 - 15) + 10), v = y * y * y * (y * (y * 6 - 15) + 10), w = z * z * z * (z * (z * 6 - 15) + 10);
+    const A = p[X] + Y, AA = p[A] + Z, AB = p[A + 1] + Z, B = p[X + 1] + Y, BA = p[B] + Z, BB = p[B + 1] + Z;
+    const a1 = grad(p[AA], x, y, z), a2 = grad(p[BA], x - 1, y, z), a3 = grad(p[AB], x, y - 1, z), a4 = grad(p[BB], x - 1, y - 1, z);
+    const b1 = grad(p[AA + 1], x, y, z - 1), b2 = grad(p[BA + 1], x - 1, y, z - 1), b3 = grad(p[AB + 1], x, y - 1, z - 1), b4 = grad(p[BB + 1], x - 1, y - 1, z - 1);
+    const l1 = a1 + u * (a2 - a1), l2 = a3 + u * (a4 - a3), l3 = b1 + u * (b2 - b1), l4 = b3 + u * (b4 - b3);
+    const m1 = l1 + v * (l2 - l1), m2 = l3 + v * (l4 - l3);
+    return m1 + w * (m2 - m1);
+  }
+  return (x, y, z) => {                // about -1..1
+    const s = n3(x, y, z) + 0.5 * n3(2 * x + 31.4, 2 * y + 47.1, 2 * z + 12.9) + 0.25 * n3(4 * x + 5.3, 4 * y + 71.7, 4 * z + 88.2) + 0.125 * n3(8 * x + 19.9, 8 * y + 3.3, 8 * z + 61.5);
+    return clamp(s * 1.55, -1, 1);
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The cube: six faces, each with its own two grid coordinates a and b from -1 to 1. A warp moves the
+// grid lines before the point is pushed out to the sphere. The faces are laid out so that they also
+// unfold into a cross: +Y above +Z, -Y below it, and -X, +Z, +X, -Z in a row.
+// ---------------------------------------------------------------------------
+const FACES = [
+  { name: "+Z", O: [0, 0, 1], U: [1, 0, 0], V: [0, 1, 0], net: [1, 1] },
+  { name: "+X", O: [1, 0, 0], U: [0, 0, -1], V: [0, 1, 0], net: [2, 1] },
+  { name: "−Z", O: [0, 0, -1], U: [-1, 0, 0], V: [0, 1, 0], net: [3, 1] },
+  { name: "−X", O: [-1, 0, 0], U: [0, 0, 1], V: [0, 1, 0], net: [0, 1] },
+  { name: "+Y", O: [0, 1, 0], U: [1, 0, 0], V: [0, 0, -1], net: [1, 0] },
+  { name: "−Y", O: [0, -1, 0], U: [1, 0, 0], V: [0, 0, 1], net: [1, 2] },
+];
+const tangentWarp = theta => { const k = Math.tan(theta); return { fwd: a => Math.tan(a * theta) / k, inv: u => Math.atan(u * k) / theta }; };
+const WARPS = {
+  none: { fwd: a => a, inv: u => u, name: "no warp", head: "None" },
+  tangent: { ...tangentWarp(Math.PI / 4), name: "the tangent warp", head: "Tangent" },      // Zucker and Higashi, equation 9, with the usual angle
+  tuned: { ...tangentWarp(0.8687), name: "the tuned tangent warp", head: "Tuned" },         // the angle their optimisation found
+};
+function facePoint(f, a, b, W) {
+  const F = FACES[f], u = W.fwd(a), v = W.fwd(b);
+  return norm([F.O[0] + F.U[0] * u + F.V[0] * v, F.O[1] + F.U[1] * u + F.V[1] * v, F.O[2] + F.U[2] * u + F.V[2] * v]);
+}
+function faceOf(x, y, z) {
+  const ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z);
+  if (az >= ax && az >= ay) return z > 0 ? 0 : 2;
+  if (ax >= ay) return x > 0 ? 1 : 3;
+  return y > 0 ? 4 : 5;
+}
+
+// ---------------------------------------------------------------------------
+// The fields of steps 2, 5 and 6: one noise, read in four ways.
+// ---------------------------------------------------------------------------
+function makeField(seedText, freq) {
+  const fbm = makeNoise(hashString("noise:" + seedText)), k = freq * Math.PI / 4;
+  return {
+    point: (x, y, z) => fbm(x * freq, y * freq, z * freq),                    // at the point in space
+    latlong: (lon, lat) => fbm(lon * freq, lat * freq, 7.31),                 // at two angles, in radians
+    drop: (x, y, z) => fbm(z * freq, y * freq, 7.31),                         // with one coordinate left out
+    face: (f, a, b) => fbm(a * k + 11.3 * f, b * k, 3.17 + 5.71 * f),         // at a face's own grid coordinates
+  };
+}
+const field = P => memo("field|" + P.seed + "|" + P.freq, () => makeField(P.seed, P.freq));
+// The field in a direction, read the way `mode` says. `f` forces a face (to compare two faces on their shared edge).
+function fieldAt(F, mode, W, x, y, z, f) {
+  if (mode === "point") { const m = Math.hypot(x, y, z); return F.point(x / m, y / m, z / m); }
+  if (mode === "drop") { const m = Math.hypot(x, y, z); return F.drop(x / m, y / m, z / m); }
+  if (mode === "latlong") {
+    const m = Math.hypot(x, y, z);
+    let lon = Math.atan2(x, z); if (lon < 0) lon += 2 * Math.PI;
+    return F.latlong(lon, Math.asin(clamp(y / m, -1, 1)));
+  }
+  if (f == null) f = faceOf(x, y, z);
+  const Fc = FACES[f], d = x * Fc.O[0] + y * Fc.O[1] + z * Fc.O[2];
+  return F.face(f, W.inv((x * Fc.U[0] + y * Fc.U[1] + z * Fc.U[2]) / d), W.inv((x * Fc.V[0] + y * Fc.V[1] + z * Fc.V[2]) / d));
+}
+// Step 2: how far the field jumps where longitude wraps from 360 to 0 degrees (mean over the meridian, as a share of the range).
+function seamJump(F, mode, W) {
+  let sum = 0; const K = 90, eps = 1e-6;
+  for (let i = 0; i < K; i++) {
+    const lat = (-85 + 170 * (i + 0.5) / K) * RAD, a = latLon(lat, eps), b = latLon(lat, 2 * Math.PI - eps);
+    sum += Math.abs(fieldAt(F, mode, W, a[0], a[1], a[2]) - fieldAt(F, mode, W, b[0], b[1], b[2]));
+  }
+  return sum / K / 2;
+}
+// Step 5: how far the field jumps across the twelve edges of the cube (as a share of the range).
+function edgeJump(F, mode, W) {
+  let sum = 0, worst = 0, count = 0;
+  for (let f = 0; f < 6; f++) for (let g = f + 1; g < 6; g++) {
+    const A = FACES[f].O, B = FACES[g].O;
+    if (dot(A, B) !== 0) continue;
+    const C = cross(A, B);
+    for (let i = 0; i < 32; i++) {
+      const t = -0.97 + 1.94 * i / 31, x = A[0] + B[0] + C[0] * t, y = A[1] + B[1] + C[1] * t, z = A[2] + B[2] + C[2] * t;
+      const d = Math.abs(fieldAt(F, mode, W, x, y, z, f) - fieldAt(F, mode, W, x, y, z, g)) / 2;
+      sum += d; count++; if (d > worst) worst = d;
+    }
+  }
+  return { mean: sum / count, worst };
+}
+
+// ---------------------------------------------------------------------------
+// The grids. Each returns its cells as polygons on the sphere (with extra points along long edges,
+// so that they draw as curves) and each cell's area.
+// ---------------------------------------------------------------------------
+const subFor = n => Math.max(1, Math.ceil(11 / n));
+function latLongGrid(n) {
+  const cols = 4 * n, rows = 2 * n, sub = subFor(n), polys = [], areas = new Float64Array(cols * rows), rowArea = new Float64Array(rows);
+  for (let r = 0; r < rows; r++) {
+    const lat1 = Math.PI / 2 - Math.PI * r / rows, lat2 = Math.PI / 2 - Math.PI * (r + 1) / rows;
+    rowArea[r] = (2 * Math.PI / cols) * (Math.sin(lat1) - Math.sin(lat2));
+    for (let c = 0; c < cols; c++) {
+      const lon1 = 2 * Math.PI * c / cols, lon2 = 2 * Math.PI * (c + 1) / cols, poly = [];
+      if (r === 0) poly.push(latLon(lat1, lon1)); else for (let k = 0; k < sub; k++) poly.push(latLon(lat1, lon1 + (lon2 - lon1) * k / sub));
+      poly.push(latLon(lat1, lon2));
+      if (r === rows - 1) poly.push(latLon(lat2, lon2)); else for (let k = 0; k < sub; k++) poly.push(latLon(lat2, lon2 + (lon1 - lon2) * k / sub));
+      if (r !== rows - 1) poly.push(latLon(lat2, lon1));
+      areas[r * cols + c] = rowArea[r];
+      polys.push(poly);
+    }
+  }
+  return { polys, areas, cols, rows, rowArea, st: stats(areas) };
+}
+function cubeGrid(n, warp) {
+  const W = WARPS[warp], sub = subFor(n), polys = [], areas = new Float64Array(6 * n * n);
+  for (let f = 0; f < 6; f++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const a1 = -1 + 2 * i / n, a2 = -1 + 2 * (i + 1) / n, b1 = -1 + 2 * j / n, b2 = -1 + 2 * (j + 1) / n, poly = [];
+    for (let k = 0; k < sub; k++) poly.push(facePoint(f, a1 + (a2 - a1) * k / sub, b1, W));
+    for (let k = 0; k < sub; k++) poly.push(facePoint(f, a2, b1 + (b2 - b1) * k / sub, W));
+    for (let k = 0; k < sub; k++) poly.push(facePoint(f, a2 + (a1 - a2) * k / sub, b2, W));
+    for (let k = 0; k < sub; k++) poly.push(facePoint(f, a1, b2 + (b1 - b2) * k / sub, W));
+    const A = poly[0], B = poly[sub], C = poly[2 * sub], D = poly[3 * sub];
+    areas[polys.length] = triArea(A, B, C) + triArea(A, C, D);
+    polys.push(poly);
+  }
+  return { polys, areas, n, st: stats(areas) };
+}
+// The 12 edges of the cube as arcs, and the borders of one face.
+const CUBE_EDGES = (() => {
+  const list = [];
+  for (let f = 0; f < 6; f++) for (const [a1, b1, a2, b2] of [[-1, -1, 1, -1], [-1, -1, -1, 1]]) {
+    const pts = [];
+    for (let k = 0; k <= 12; k++) pts.push(facePoint(f, a1 + (a2 - a1) * k / 12, b1 + (b2 - b1) * k / 12, WARPS.tangent));
+    list.push(pts);
+  }
+  return list;
+})();
+const ICO = (() => {
+  const t = (1 + Math.sqrt(5)) / 2;
+  const v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(norm);
+  const f = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  return { v, f };
+})();
+function icoGrid(level) {
+  let verts = ICO.v.slice(), tris = ICO.f.slice();
+  for (let l = 0; l < level; l++) {
+    const cache = new Map(), next = [];
+    const half = (a, b) => {
+      const key = a < b ? a * 100000 + b : b * 100000 + a;
+      if (!cache.has(key)) { cache.set(key, verts.length); verts.push(mid(verts[a], verts[b])); }
+      return cache.get(key);
+    };
+    for (const [a, b, c] of tris) { const ab = half(a, b), bc = half(b, c), ca = half(c, a); next.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]); }
+    tris = next;
+  }
+  const sub = Math.max(1, 8 >> level), polys = [], areas = new Float64Array(tris.length), degree = new Uint8Array(verts.length), edges = new Map();
+  tris.forEach(([a, b, c], i) => {
+    const A = verts[a], B = verts[b], C = verts[c], poly = [];
+    for (let k = 0; k < sub; k++) poly.push(lerpN(A, B, k / sub));
+    for (let k = 0; k < sub; k++) poly.push(lerpN(B, C, k / sub));
+    for (let k = 0; k < sub; k++) poly.push(lerpN(C, A, k / sub));
+    polys.push(poly);
+    areas[i] = triArea(A, B, C);
+    for (const [p, q] of [[a, b], [b, c], [c, a]]) {
+      const key = p < q ? p * 100000 + q : q * 100000 + p;
+      if (!edges.has(key)) { edges.set(key, [i, -1]); degree[p]++; degree[q]++; } else edges.get(key)[1] = i;
+    }
+  });
+  let five = 0, six = 0;
+  for (let i = 0; i < verts.length; i++) { if (degree[i] === 5) five++; else if (degree[i] === 6) six++; }
+  const centres = tris.map(([a, b, c]) => norm([verts[a][0] + verts[b][0] + verts[c][0], verts[a][1] + verts[b][1] + verts[c][1], verts[a][2] + verts[b][2] + verts[c][2]]));
+  return { polys, areas, verts, tris, degree, five, six, edges, centres, st: stats(areas) };
+}
+// The convex hull of points on a sphere, built one point at a time. Its triangles are the Delaunay
+// triangles of the points. Returns triangles whose corners run anticlockwise seen from outside.
+function hull(P) {
+  const n = P.length, fa = [], fb = [], fc = [], nx = [], ny = [], nz = [], nd = [], alive = [];
+  const add = (a, b, c) => {
+    const A = P[a], B = P[b], C = P[c];
+    const x = (B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), y = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), z = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
+    fa.push(a); fb.push(b); fc.push(c); nx.push(x); ny.push(y); nz.push(z); nd.push(x * A[0] + y * A[1] + z * A[2]); alive.push(1);
+  };
+  const start = [0, Math.floor(n / 3), Math.floor(2 * n / 3), n - 1], used = new Uint8Array(n);
+  for (const i of start) used[i] = 1;
+  const [a, b, c, d] = start, side = dot(cross([P[b][0] - P[a][0], P[b][1] - P[a][1], P[b][2] - P[a][2]], [P[c][0] - P[a][0], P[c][1] - P[a][1], P[c][2] - P[a][2]]), [P[d][0] - P[a][0], P[d][1] - P[a][1], P[d][2] - P[a][2]]);
+  if (side < 0) { add(a, b, c); add(a, d, b); add(b, d, c); add(c, d, a); } else { add(a, c, b); add(a, b, d); add(b, c, d); add(c, a, d); }
+  const seen = new Map();
+  for (let i = 0; i < n; i++) {
+    if (used[i]) continue;
+    const p = P[i], vis = [];
+    for (let f = 0; f < fa.length; f++) if (alive[f] && nx[f] * p[0] + ny[f] * p[1] + nz[f] * p[2] - nd[f] > 1e-13) vis.push(f);
+    if (!vis.length) continue;
+    seen.clear();
+    for (const f of vis) { seen.set(fa[f] * n + fb[f], 1); seen.set(fb[f] * n + fc[f], 1); seen.set(fc[f] * n + fa[f], 1); alive[f] = 0; }
+    for (const f of vis) for (const [u, v] of [[fa[f], fb[f]], [fb[f], fc[f]], [fc[f], fa[f]]]) if (!seen.has(v * n + u)) add(u, v, i);
+  }
+  const tris = [];
+  for (let f = 0; f < fa.length; f++) if (alive[f]) tris.push([fa[f], fb[f], fc[f]]);
+  return tris;
+}
+// Jittered points on a Fibonacci spiral, and their Voronoi cells. The spiral and the jitter are this page's formulas.
+function fibGrid(N, jitter, seedText) {
+  const R = makeRng(hashString("jitter:" + seedText)), pts = [], golden = Math.PI * (3 - Math.sqrt(5)), reach = 0.6 * Math.sqrt(4 * Math.PI / N) * jitter / 100;
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (2 * i + 1) / N, r = Math.sqrt(1 - y * y), lon = i * golden;
+    const jx = R.range(-1, 1), jy = R.range(-1, 1), jz = R.range(-1, 1);   // always drawn, so a point keeps its numbers when the jitter changes
+    pts.push(norm([r * Math.sin(lon) + jx * reach, y + jy * reach, r * Math.cos(lon) + jz * reach]));
+  }
+  const tris = hull(pts), centres = tris.map(([a, b, c]) => norm(cross([pts[b][0] - pts[a][0], pts[b][1] - pts[a][1], pts[b][2] - pts[a][2]], [pts[c][0] - pts[a][0], pts[c][1] - pts[a][1], pts[c][2] - pts[a][2]])));
+  const byEdge = new Map(), first = new Int32Array(N).fill(-1);
+  tris.forEach(([a, b, c], t) => { byEdge.set(a * N + b, t); byEdge.set(b * N + c, t); byEdge.set(c * N + a, t); first[a] = t; first[b] = t; first[c] = t; });
+  const polys = [], areas = new Float64Array(N), degree = new Uint8Array(N);
+  for (let i = 0; i < N; i++) {
+    const poly = [];
+    let t = first[i], guard = 0;
+    while (t >= 0 && guard++ < 40) {
+      poly.push(centres[t]);
+      const T = tris[t], last = T[0] === i ? T[2] : T[1] === i ? T[0] : T[1];   // the corner before i: the next triangle round i shares the edge i -> last
+      t = byEdge.has(i * N + last) ? byEdge.get(i * N + last) : -1;
+      if (t === first[i]) break;
+    }
+    let area = 0;
+    for (let k = 0; k < poly.length; k++) area += triArea(pts[i], poly[k], poly[(k + 1) % poly.length]);
+    polys.push(poly); areas[i] = area; degree[i] = poly.length;
+  }
+  const counts = new Map();
+  for (let i = 0; i < N; i++) counts.set(degree[i], (counts.get(degree[i]) || 0) + 1);
+  return { pts, tris, polys, areas, degree, counts: [...counts].sort((a, b) => a[0] - b[0]), st: stats(areas) };
+}
+const fibOf = P => memo("fib|" + P.points + "|" + P.jitter + "|" + P.seed, () => fibGrid(P.points, P.jitter, P.seed));
+const cubeOf = (n, warp) => memo("cube|" + n + "|" + warp, () => cubeGrid(n, warp));
+const llOf = n => memo("ll|" + n, () => latLongGrid(n));
+const icoOf = level => memo("ico|" + level, () => icoGrid(level));
+
+// ---------------------------------------------------------------------------
+// Step 6: a quadtree on each face. Corners are whole numbers on the cube (0 to QR along an edge), so
+// two patches that share a corner agree on it exactly, also across the edges of the cube.
+// ---------------------------------------------------------------------------
+const QR = 128, SPLIT = 1.5;
+const cubeInt = (f, i, j) => { const F = FACES[f], u = 2 * i - QR, v = 2 * j - QR; return [QR * F.O[0] + F.U[0] * u + F.V[0] * v, QR * F.O[1] + F.U[1] * u + F.V[1] * v, QR * F.O[2] + F.U[2] * u + F.V[2] * v]; };
+const intKey = X => (X[0] + QR) + 257 * ((X[1] + QR) + 257 * (X[2] + QR));
+function intToSphere(X, W) {           // a whole-number point on the cube, warped and pushed out
+  const p = [0, 0, 0];
+  for (let k = 0; k < 3; k++) p[k] = Math.abs(X[k]) === QR ? X[k] / QR : W.fwd(X[k] / QR);
+  return norm(p);
+}
+function quadtree(P) {
+  const W = WARPS[P.warp], eye = latLon(P.vlat * RAD, P.vlon * RAD), F = field(P);
+  let leaves = [];
+  const centre = (f, i, j, sz) => facePoint(f, (2 * i + sz) / QR - 1, (2 * j + sz) / QR - 1, W);
+  const grow = (f, i, j, sz, level) => {
+    const far = Math.acos(clamp(dot(centre(f, i, j, sz), eye), -1, 1)), width = (Math.PI / 2) / (1 << level);
+    if (level < P.depth && far < SPLIT * width) { const h = sz / 2; grow(f, i, j, h, level + 1); grow(f, i + h, j, h, level + 1); grow(f, i, j + h, h, level + 1); grow(f, i + h, j + h, h, level + 1); }
+    else leaves.push({ f, i, j, sz, level });
+  };
+  for (let f = 0; f < 6; f++) grow(f, 0, 0, QR, 0);
+  const first = leaves.length;
+  const corners = L => [cubeInt(L.f, L.i, L.j), cubeInt(L.f, L.i + L.sz, L.j), cubeInt(L.f, L.i + L.sz, L.j + L.sz), cubeInt(L.f, L.i, L.j + L.sz)];
+  const half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  let verts;
+  const collect = () => { verts = new Set(); for (const L of leaves) for (const c of corners(L)) verts.add(intKey(c)); };
+  const long = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  const deep = (a, b) => { if (long(a, b) < 2) return 0; const m = half(a, b); return verts.has(intKey(m)) ? 1 + Math.max(deep(a, m), deep(m, b)) : 0; };
+  collect();
+  if (P.fix) for (let pass = 0; pass < 12; pass++) {       // the fix, part one: neighbours differ by one level at most
+    const next = []; let changed = false;
+    for (const L of leaves) {
+      const c = corners(L);
+      if (Math.max(deep(c[0], c[1]), deep(c[1], c[2]), deep(c[2], c[3]), deep(c[3], c[0])) >= 2) {
+        const h = L.sz / 2, l = L.level + 1; changed = true;
+        next.push({ f: L.f, i: L.i, j: L.j, sz: h, level: l }, { f: L.f, i: L.i + h, j: L.j, sz: h, level: l }, { f: L.f, i: L.i, j: L.j + h, sz: h, level: l }, { f: L.f, i: L.i + h, j: L.j + h, sz: h, level: l });
+      } else next.push(L);
+    }
+    leaves = next;
+    if (!changed) break;
+    collect();
+  }
+  // Every edge of a patch that has smaller patches on its other side, with the extra vertices that sit on it.
+  const h = X => { const p = intToSphere(X, W); return F.point(p[0], p[1], p[2]); };
+  const cracks = [];
+  let hanging = 0, worstGap = 0, worst = null, deepest = 0;
+  for (const L of leaves) {
+    const c = corners(L);
+    for (let e = 0; e < 4; e++) {
+      const a = c[e], b = c[(e + 1) % 4], d = deep(a, b);
+      if (!d) continue;
+      const ha = h(a), hb = h(b), extra = [];
+      const walk = (p, q, t0, t1) => {
+        if (long(p, q) < 2) return;
+        const m = half(p, q);
+        if (!verts.has(intKey(m))) return;
+        const t = (t0 + t1) / 2, own = h(m), edge = ha + (hb - ha) * t;
+        walk(p, m, t0, t);
+        extra.push({ X: m, t, own, edge });
+        walk(m, q, t, t1);
+      };
+      walk(a, b, 0, 1);
+      hanging += extra.length; if (d > deepest) deepest = d;
+      const crack = { a, b, ha, hb, extra, gap: Math.max(...extra.map(x => Math.abs(x.own - x.edge))) / 2 };
+      cracks.push(crack);
+      if (crack.gap > worstGap) { worstGap = crack.gap; worst = crack; }
+    }
+  }
+  const levels = [0, 0, 0, 0, 0, 0, 0];
+  for (const L of leaves) levels[L.level]++;
+  return { leaves, cracks, hanging, worstGap, worst, deepest, levels, eye, W, added: leaves.length - first, eyeFace: faceOf(eye[0], eye[1], eye[2]) };
+}
+function leafPoly(L, W) {
+  const sub = Math.max(1, 8 >> L.level), poly = [], at = (i, j) => facePoint(L.f, 2 * i / QR - 1, 2 * j / QR - 1, W);
+  for (let k = 0; k < sub; k++) poly.push(at(L.i + L.sz * k / sub, L.j));
+  for (let k = 0; k < sub; k++) poly.push(at(L.i + L.sz, L.j + L.sz * k / sub));
+  for (let k = 0; k < sub; k++) poly.push(at(L.i + L.sz - L.sz * k / sub, L.j + L.sz));
+  for (let k = 0; k < sub; k++) poly.push(at(L.i, L.j + L.sz - L.sz * k / sub));
+  return poly;
+}
+
+// ---------------------------------------------------------------------------
+// Steps and state
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Lat-long", "A grid of latitude and longitude",
+    "The first grid anyone tries on a planet has rows of latitude and columns of longitude: one rectangle of cells, like a flat map. Every row has the same number of cells, but the rows get shorter towards the poles, so the cells shrink into slivers that meet at a point. The colour shows each cell's area against the mean. Steven Wittens notes that on such a grid “the grid spacing actually approaches zero near the poles”. Drag the globe to turn it."],
+  ["Noise at lat-long", "Noise read at latitude and longitude",
+    "Give a noise function the latitude and longitude of each point and two things go wrong, as Sean O'Neil describes: the features are “compressed up near the poles”, and “a discontinuity would exist where the longitude wrapped around from 360 degrees to 0 degrees”. Leaving out one of the three coordinates is no better: “you would end up with two hemispheres mirroring each other”. His answer is 3D noise and “a normalized direction vector”: the point itself. Switch between the three, and look at the pole and at the 0° meridian."],
+  ["Cube", "A cube pushed out to a sphere",
+    "Start, as Wittens does, “with a cube whose faces have been divided into regular grids, and project every surface point out from the middle to an enclosing sphere”. Now there are six square grids and no poles. The cells are still uneven: the largest are in the middle of a face, and they shrink towards its corners. No cell shrinks to nothing as at a pole, but the smallest cells are still a fraction of the largest: the numbers beside the globe are this page's own measure."],
+  ["Warp", "A warp that evens out the cells",
+    "Move the grid lines before the points are pushed out: closer together in the middle of a face, wider apart towards its edges. The tangent warp does it in one line, u = tan(a·θ) / tan(θ), where a runs from −1 to 1 across the face. Zucker and Higashi compare such warps by the error of the area, as a root mean square and a worst case, and recommend the tangent method “to maximize ease of implementation”. The table is this page's own measure of its own grids, with the usual angle and with the one their optimisation found."],
+  ["Face or point", "Read fields at the point, not at the face",
+    "Each face has its own two grid coordinates, and it is tempting to read noise there, as on a flat map. Then each face gets its own patch of noise, and the field breaks along all twelve edges of the cube. Read at the 3D point of each cell, the same noise agrees across every edge, because the two faces ask about the same point in space. The grid only stores the answers; the point decides them."],
+  ["Quadtree", "A quadtree on each face",
+    "For level of detail, “Every face of the cube map becomes a quadtree, with each level splitting four ways” (Wittens). Here a patch splits while the viewpoint is close to it; click the globe to move the viewpoint. Where a patch meets smaller ones, they have a vertex in the middle of its edge. That vertex takes its own height, the edge of the larger patch runs straight below or above it, and the surface opens: O'Neil warns that “care must be taken to ensure that no cracks or seams appear in the mesh”. The fix shown is this page's own choice: neighbours may differ by one level only, and the extra vertex moves onto the larger patch's edge."],
+  ["Icosahedron", "A subdivided icosahedron",
+    "Start from an icosahedron, 20 equal triangles, and split every triangle into four, pushing each new corner out to the sphere. The triangles stay close in size at every level. Kooima notes that “Vertex degree is 5 at the 12 nodes and 6 elsewhere”: every corner has six neighbours, except the first twelve, which have five. What the cube has and this grid lacks is squares, which Kooima values for “planar terrain algorithms originally devised to work with rectangles”."],
+  ["Fibonacci points", "Jittered points on a Fibonacci spiral",
+    "Regions with irregular shapes need points, not a grid. Red Blob Games spreads the points along a spiral, a Fibonacci sphere, and then adds “random jitter to the points to make them look interesting”, because “Evenly distributed points look boring!”. Each point's cell is the part of the sphere nearest to it, found from the convex hull of the points, which gives their Delaunay triangles. Set the jitter to 0 and turn a pole towards you: “the patterns at the poles is different than the pattern elsewhere”."],
+  ["Choose", "Choose the grid by the job",
+    "No grid covers a sphere evenly, so choose by what runs on it. A cube with a warp keeps six square grids, so heightmaps, textures and other 2D code carry over, and each face splits into a quadtree. A subdivided icosahedron has cells close in size, with the same number of neighbours almost everywhere. Jittered Fibonacci points give irregular regions. Pick a job to see which grid the guidelines suggest. The numbers are this page's own measures of its own grids, at the current settings."],
+];
+const S = { LATLONG: 0, NOISE: 1, CUBE: 2, WARP: 3, FACES: 4, QUAD: 5, ICO: 6, FIB: 7, CHOOSE: 8 };
+const SAMPLES = ["grid", "drop", "point"], WARP_NAMES = ["none", "tangent", "tuned"], JOBS = ["heightmap", "strategy", "regions"];
+const DEFAULTS = { seed: "meridian-4", step: 9, n: 8, sample: "grid", freq: 2.5, warp: "tangent", depth: 5, fix: false, vlon: 40, vlat: 25, level: 3, points: 600, jitter: 50, job: "heightmap", turn: 25, tilt: 28, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+const warpAt = P => (P.step === S.CUBE ? "none" : P.warp);                        // step 3 is always the plain cube
+const modeAt = P => (P.sample === "point" ? "point" : P.step === S.NOISE ? (P.sample === "drop" ? "drop" : "latlong") : "face");
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", line: "#e0dbce", soft: "#ece8dc", accent: "#2b6cb0", mark: "#d6362b", ok: "#1f8a4c", sun: "#f2c200",
+    gridLine: "rgba(31,35,40,.34)", edge: "#1f2328", faceEdge: "rgba(20,22,26,.85)",
+    area: [[168, 62, 30], [247, 242, 226], [36, 92, 168]],
+    levels: [[240, 240, 228], [214, 228, 214], [182, 212, 204], [146, 192, 196], [108, 166, 188], [76, 136, 176], [52, 104, 158]],
+    degree: { 5: [226, 132, 84], 6: [240, 236, 222], 7: [96, 150, 214], other: [150, 110, 190] },
+  },
+  dark: {
+    bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", soft: "#272b34", accent: "#6fa8f0", mark: "#ff7a66", ok: "#5fd08f", sun: "#ffd84a",
+    gridLine: "rgba(8,10,14,.6)", edge: "#f1f2f4", faceEdge: "rgba(250,250,252,.9)",
+    area: [[250, 150, 84], [84, 82, 76], [110, 172, 250]],
+    levels: [[52, 58, 62], [56, 76, 80], [60, 96, 100], [66, 118, 124], [76, 142, 152], [94, 168, 184], [124, 196, 218]],
+    degree: { 5: [232, 142, 92], 6: [82, 82, 80], 7: [104, 160, 236], other: [176, 132, 220] },
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {    // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+function disc(ctx, x, y, r, colour) { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function ring(ctx, x, y, r, colour, width) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
+const rgb = c => "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")";
+// A cell's area against the mean: brown for small, pale for the mean, blue for large (a log scale, from about a third to about three times).
+function areaColour(ratio, pal) {
+  const t = ratio <= 0 ? -1 : clamp(Math.log2(ratio) / 1.5, -1, 1), a = pal.area[1], b = t < 0 ? pal.area[0] : pal.area[2], k = Math.pow(Math.abs(t), 0.8);
+  return rgb([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]);
+}
+// The noise as a plain map: sea below zero, land above.
+const LAND = [[-1, 14, 38, 92], [-0.25, 36, 92, 164], [-0.001, 104, 176, 210], [0, 228, 212, 152], [0.14, 108, 162, 88], [0.42, 96, 128, 76], [0.62, 138, 120, 92], [0.85, 240, 240, 240], [1, 252, 252, 252]];
+const COL = [0, 0, 0];
+function landColour(h) {
+  let i = 0;
+  while (i < LAND.length - 2 && h > LAND[i + 1][0]) i++;
+  const a = LAND[i], b = LAND[i + 1], t = clamp((h - a[0]) / (b[0] - a[0]), 0, 1);
+  COL[0] = a[1] + (b[1] - a[1]) * t; COL[1] = a[2] + (b[2] - a[2]) * t; COL[2] = a[3] + (b[3] - a[3]) * t;
+  return COL;
+}
+
+// The view: the point of the globe at longitude `turn` and latitude `tilt` faces the reader.
+function makeView(cx, cy, R, turn, tilt) { return { cx, cy, R, cT: Math.cos(turn * RAD), sT: Math.sin(turn * RAD), ct: Math.cos(tilt * RAD), st: Math.sin(tilt * RAD) }; }
+const PT = [0, 0, 0];
+function project(p, V, out) {          // a point behind the globe lands on its outline, so cells at the rim keep their shape
+  const x1 = p[0] * V.cT - p[2] * V.sT, z1 = p[0] * V.sT + p[2] * V.cT, y2 = p[1] * V.ct - z1 * V.st, z2 = p[1] * V.st + z1 * V.ct;
+  if (z2 < 0) { const m = Math.hypot(x1, y2) || 1; out[0] = V.cx + V.R * x1 / m; out[1] = V.cy - V.R * y2 / m; }
+  else { out[0] = V.cx + V.R * x1; out[1] = V.cy - V.R * y2; }
+  out[2] = z2;
+  return out;
+}
+function unproject(sx, sy, V) {
+  const x1 = (sx - V.cx) / V.R, y2 = -(sy - V.cy) / V.R, r2 = x1 * x1 + y2 * y2;
+  if (r2 > 1) return null;
+  const z2 = Math.sqrt(1 - r2), y = y2 * V.ct + z2 * V.st, z1 = -y2 * V.st + z2 * V.ct;
+  return [x1 * V.cT + z1 * V.sT, y, -x1 * V.sT + z1 * V.cT];
+}
+function globeBase(ctx, V, pal) { disc(ctx, V.cx, V.cy, V.R, pal.soft); }
+function globeRim(ctx, V, pal) { ring(ctx, V.cx, V.cy, V.R, pal.edge, 1.5); }
+function drawMesh(ctx, V, polys, colourOf, line, lw) {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(V.cx, V.cy, V.R, 0, 7); ctx.clip();
+  ctx.lineJoin = "round"; ctx.lineWidth = lw || 0.8;
+  for (let i = 0; i < polys.length; i++) {
+    const poly = polys[i];
+    let seen = false;
+    ctx.beginPath();
+    for (let k = 0; k < poly.length; k++) {
+      project(poly[k], V, PT);
+      if (PT[2] > 0) seen = true;
+      if (k) ctx.lineTo(PT[0], PT[1]); else ctx.moveTo(PT[0], PT[1]);
+    }
+    if (!seen) continue;
+    ctx.closePath();
+    const c = colourOf(i);
+    ctx.fillStyle = c; ctx.fill();
+    ctx.strokeStyle = line || c; ctx.stroke();
+  }
+  ctx.restore();
+}
+function sphereLine(ctx, V, pts, colour, width, dash) {      // only the parts on the near side
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineCap = "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath();
+  let pen = false;
+  for (const p of pts) {
+    project(p, V, PT);
+    if (PT[2] > 0) { if (pen) ctx.lineTo(PT[0], PT[1]); else ctx.moveTo(PT[0], PT[1]); pen = true; } else pen = false;
+  }
+  ctx.stroke(); ctx.restore();
+}
+function sphereDot(ctx, V, p, r, fill, stroke) {
+  project(p, V, PT);
+  if (PT[2] <= 0) return false;
+  if (fill) disc(ctx, PT[0], PT[1], r, fill);
+  if (stroke) ring(ctx, PT[0], PT[1], r, stroke, 1.5);
+  return true;
+}
+const arc = (a, b, k) => { const pts = []; for (let i = 0; i <= k; i++) pts.push(lerpN(a, b, i / k)); return pts; };
+const meridian = lon => { const pts = []; for (let i = 0; i <= 36; i++) pts.push(latLon((-90 + 5 * i) * RAD, lon)); return pts; };
+const parallel = lat => { const pts = []; for (let i = 0; i <= 72; i++) pts.push(latLon(lat, 5 * i * RAD)); return pts; };
+function poles(ctx, V, pal) {
+  for (const y of [1, -1]) if (sphereDot(ctx, V, [0, y, 0], 3.5, pal.card, pal.edge)) { /* drawn */ }
+}
+// One sphere of noise, pixel by pixel.
+let SCRATCH = null;
+function fieldSphere(ctx, V, fn) {
+  const R = V.R, size = 2 * Math.ceil(R) + 2, c = size / 2;
+  if (!SCRATCH) SCRATCH = document.createElement("canvas");
+  SCRATCH.width = size; SCRATCH.height = size;
+  const sx = SCRATCH.getContext("2d"), img = sx.createImageData(size, size), d = img.data;
+  for (let py = 0; py < size; py++) {
+    const y2 = -(py + 0.5 - c) / R;
+    for (let px = 0; px < size; px++) {
+      const x1 = (px + 0.5 - c) / R, r2 = x1 * x1 + y2 * y2;
+      if (r2 > 1.02) continue;
+      const z2 = Math.sqrt(Math.max(0, 1 - r2)), y = y2 * V.ct + z2 * V.st, z1 = -y2 * V.st + z2 * V.ct;
+      const col = landColour(fn(x1 * V.cT + z1 * V.sT, y, -x1 * V.sT + z1 * V.cT)), shade = 0.74 + 0.26 * z2, o = (py * size + px) * 4;
+      d[o] = col[0] * shade; d[o + 1] = col[1] * shade; d[o + 2] = col[2] * shade; d[o + 3] = 255;
+    }
+  }
+  sx.putImageData(img, 0, 0);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(V.cx, V.cy, R, 0, 7); ctx.clip();
+  ctx.drawImage(SCRATCH, V.cx - c, V.cy - c);
+  ctx.restore();
+}
+function fieldImage(ctx, x, y, w, h, fn) {     // fn(px, py) -> height, or null for an empty pixel
+  if (!SCRATCH) SCRATCH = document.createElement("canvas");
+  SCRATCH.width = w; SCRATCH.height = h;
+  const sx = SCRATCH.getContext("2d"), img = sx.createImageData(w, h), d = img.data;
+  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    const v = fn(px, py);
+    if (v == null) continue;
+    const col = landColour(v), o = (py * w + px) * 4;
+    d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+  }
+  sx.putImageData(img, 0, 0);
+  ctx.drawImage(SCRATCH, x, y);
+}
+
+// ---- The panel beside the globe: a title, rows of numbers, and small pictures ----
+function rows(ctx, pal, x, y, w, list, cols) {         // cols: x offsets of extra value columns, from the right
+  for (const row of list) {
+    if (row.head) { T(ctx, row.head, x, y + 9, { size: 13, bold: true, color: pal.ink, max: w }); y += 22; continue; }
+    const values = row.slice(1), n = values.length, cw = cols || 0;
+    T(ctx, row[0], x, y + 8, { size: 12, color: pal.muted, max: n > 1 ? w - n * cw + 8 : w - measure(ctx, values[0], row.bold) - 8 });
+    values.forEach((v, i) => T(ctx, v, x + w - (n - 1 - i) * cw, y + 8, { size: 12, bold: row.bold === true || row.bold === i, color: row.color || pal.ink, align: "right" }));
+    y += 18;
+  }
+  return y;
+}
+function measure(ctx, s, bold) { setFont(ctx, 12, bold); return ctx.measureText(s).width; }
+const areaRows = st => [
+  ["Cells", thousands(st.n)],
+  ["Smallest cell", pct(st.min) + " of the mean"],
+  ["Largest cell", pct(st.max) + " of the mean"],
+  ["Area error, root mean square", pct1(st.rms)],
+  ["Area error, worst case", pct1(st.worst)],
+];
+function histogram(ctx, pal, x, y, w, h, st) {         // cells by area: 0 to twice the mean
+  T(ctx, "Cells by area", x, y + 7, { size: 11, color: pal.muted });
+  y += 16;
+  const top = Math.max(...st.bins), bw = w / 40;
+  for (let b = 0; b < 40; b++) {
+    if (!st.bins[b]) continue;
+    const bh = Math.max(1.5, (h - 2) * st.bins[b] / top);
+    ctx.fillStyle = areaColour((b + 0.5) / 20, pal);
+    ctx.fillRect(x + b * bw, y + h - bh, bw - 0.6, bh);
+    frame(ctx, x + b * bw + 0.25, y + h - bh + 0.25, bw - 1.1, bh - 0.5, pal.gridLine, 0.5);
+  }
+  seg(ctx, x, y + h + 0.5, x + w, y + h + 0.5, pal.muted, 1);
+  seg(ctx, x + w / 2, y + h, x + w / 2, y + h + 4, pal.muted, 1);
+  T(ctx, "0", x, y + h + 11, { size: 10.5, color: pal.muted });
+  T(ctx, "the mean", x + w / 2, y + h + 11, { size: 10.5, color: pal.muted, align: "center" });
+  T(ctx, "twice the mean", x + w, y + h + 11, { size: 10.5, color: pal.muted, align: "right" });
+  return y + h + 22;
+}
+const NOTE_OWN = "The page's own measure: a cell's area against the mean of the grid's cells.";
+function note(ctx, pal, s, x, y, w) { return para(ctx, s, x, y, w, { size: 11, color: pal.muted, lh: 15 }) + 4; }
+function netGeometry(x, y, sq) { return FACES.map(F => ({ x: x + F.net[0] * sq, y: y + F.net[1] * sq })); }
+function netFrame(ctx, pal, x, y, sq) { for (const g of netGeometry(x, y, sq)) frame(ctx, g.x + 0.5, g.y + 0.5, sq, sq, pal.edge, 1); }
+
+// ---- Steps 1, 3, 4, 7 and 8: a grid whose cells are coloured by area ----
+function stepLatLong(ctx, pal, P, V, L) {
+  const g = llOf(P.n), st = g.st;
+  globeBase(ctx, V, pal);
+  drawMesh(ctx, V, g.polys, i => areaColour(g.areas[i] / st.mean, pal), pal.gridLine);
+  globeRim(ctx, V, pal); poles(ctx, V, pal);
+  let y = rows(ctx, pal, L.x, L.y, L.w, [{ head: "Latitude and longitude" }, ...areaRows(st), ["Columns × rows", g.cols + " × " + g.rows]]);
+  y = histogram(ctx, pal, L.x, y + 8, L.w, 56, st);
+  y = note(ctx, pal, NOTE_OWN + " The row at each pole is a ring of thin triangles.", L.x, y + 2, L.w);
+  if (P.inside) {
+    const mw = Math.min(L.w, 224), mh = mw / 2, rh = mh / g.rows;
+    T(ctx, "As stored: one rectangle of equal cells", L.x, y + 10, { size: 11, color: pal.muted, max: L.w }); y += 20;
+    for (let r = 0; r < g.rows; r++) { ctx.fillStyle = areaColour(g.rowArea[r] / st.mean, pal); ctx.fillRect(L.x, y + r * rh, mw, rh + 0.5); }
+    if (rh >= 3) { for (let r = 1; r < g.rows; r++) seg(ctx, L.x, y + r * rh, L.x + mw, y + r * rh, pal.gridLine, 0.6); for (let c = 1; c < g.cols; c++) seg(ctx, L.x + c * mw / g.cols, y, L.x + c * mw / g.cols, y + mh, pal.gridLine, 0.6); }
+    frame(ctx, L.x + 0.5, y + 0.5, mw - 1, mh - 1, pal.edge, 1);
+    y += mh + 6;
+  }
+  return { bottom: y, st, g };
+}
+function cubeFaceEdges(ctx, V, pal, width) { for (const pts of CUBE_EDGES) sphereLine(ctx, V, pts, pal.faceEdge, width || 1.6); }
+function netAreas(ctx, pal, g, st, x, y, sq) {
+  const n = g.n, cs = sq / n, geo = netGeometry(x, y, sq);
+  for (let f = 0; f < 6; f++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    ctx.fillStyle = areaColour(g.areas[f * n * n + j * n + i] / st.mean, pal);
+    ctx.fillRect(geo[f].x + i * cs, geo[f].y + sq - (j + 1) * cs, cs + 0.5, cs + 0.5);
+  }
+  netFrame(ctx, pal, x, y, sq);
+}
+function stepCube(ctx, pal, P, V, L) {
+  const warp = warpAt(P), g = cubeOf(P.n, warp), st = g.st, plain = cubeOf(P.n, "none").st;
+  globeBase(ctx, V, pal);
+  drawMesh(ctx, V, g.polys, i => areaColour(g.areas[i] / st.mean, pal), pal.gridLine);
+  cubeFaceEdges(ctx, V, pal);
+  globeRim(ctx, V, pal);
+  let y;
+  if (P.step === S.CUBE) {
+    y = rows(ctx, pal, L.x, L.y, L.w, [{ head: "A cube, pushed out" }, ...areaRows(st), ["Six faces of", P.n + " × " + P.n]]);
+  } else {
+    const all = WARP_NAMES.map(w => cubeOf(P.n, w).st), k = WARP_NAMES.indexOf(warp), b = { bold: k };
+    y = rows(ctx, pal, L.x, L.y, L.w, [{ head: warp === "tuned" ? "The cube, tuned tangent warp" : "The cube with " + WARPS[warp].name },
+      Object.assign(["Warp", ...WARP_NAMES.map(w => WARPS[w].head)], b),
+      Object.assign(["Smallest", ...all.map(s => pct(s.min))], b),
+      Object.assign(["Largest", ...all.map(s => pct(s.max))], b),
+      Object.assign(["Error, RMS", ...all.map(s => pct1(s.rms))], b),
+      Object.assign(["Error, worst", ...all.map(s => pct1(s.worst))], b),
+    ], 52);
+    y += 2;
+  }
+  y = histogram(ctx, pal, L.x, y + 8, L.w, L.wide && P.inside ? 34 : 56, st);
+  y = note(ctx, pal, P.step === S.CUBE ? NOTE_OWN + " Thick lines are the edges of the cube." : "The page's own measure of its own grids: cell areas against the mean, in per cent of the mean. Bold is the grid shown.", L.x, y + 2, L.w);
+  if (P.inside) {
+    const sq = L.wide ? 42 : 54;
+    T(ctx, "As stored: six square grids", L.x, y + 10, { size: 11, color: pal.muted }); y += 20;
+    netAreas(ctx, pal, g, st, L.x, y, sq);
+    y += 3 * sq + 6;
+  }
+  return { bottom: y, st, plain, warp, g };
+}
+function stepIco(ctx, pal, P, V, L) {
+  const g = icoOf(P.level), st = g.st, many = g.polys.length > 6000;
+  globeBase(ctx, V, pal);
+  drawMesh(ctx, V, g.polys, i => areaColour(g.areas[i] / st.mean, pal), many ? null : pal.gridLine, many ? 0.6 : 0.8);
+  if (P.inside) {                      // the cell around each corner: a line from each triangle's centre to its neighbours'
+    ctx.save(); ctx.beginPath(); ctx.arc(V.cx, V.cy, V.R, 0, 7); ctx.clip();
+    for (const [a, b] of g.edges.values()) if (b >= 0) sphereLine(ctx, V, g.polys.length <= 320 ? arc(g.centres[a], g.centres[b], 4) : [g.centres[a], g.centres[b]], pal.accent, many ? 0.8 : 1.3);
+    ctx.restore();
+  }
+  for (let i = 0; i < 12; i++) sphereDot(ctx, V, g.verts[i], 4.5, pal.sun, pal.edge);
+  globeRim(ctx, V, pal);
+  let y = rows(ctx, pal, L.x, L.y, L.w, [{ head: "A subdivided icosahedron" },
+    ["Triangles", thousands(st.n)], ["Smallest triangle", pct(st.min) + " of the mean"], ["Largest triangle", pct(st.max) + " of the mean"],
+    ["Area error, root mean square", pct1(st.rms)], ["Area error, worst case", pct1(st.worst)],
+    ["Corners with 5 neighbours", String(g.five)], ["Corners with 6 neighbours", thousands(g.six)]]);
+  y = histogram(ctx, pal, L.x, y + 8, L.w, 50, st);
+  y = note(ctx, pal, NOTE_OWN + " The yellow dots are the 12 corners with five neighbours." + (P.inside ? " Blue lines: the cell around each corner, a hexagon, or a pentagon at the 12." : ""), L.x, y + 2, L.w);
+  return { bottom: y, st, g };
+}
+function stepFib(ctx, pal, P, V, L) {
+  const g = fibOf(P), st = g.st, deg = pal.degree;
+  globeBase(ctx, V, pal);
+  drawMesh(ctx, V, g.polys, i => (P.inside ? rgb(deg[g.degree[i]] || deg.other) : areaColour(g.areas[i] / st.mean, pal)), pal.gridLine, 0.9);
+  if (P.inside) {
+    ctx.save(); ctx.beginPath(); ctx.arc(V.cx, V.cy, V.R, 0, 7); ctx.clip();
+    for (const [a, b, c] of g.tris) sphereLine(ctx, V, [g.pts[a], g.pts[b], g.pts[c], g.pts[a]], pal.accent, 0.7);
+    ctx.restore();
+  }
+  if (g.pts.length <= 1200) for (const p of g.pts) { project(p, V, PT); if (PT[2] > 0.05) disc(ctx, PT[0], PT[1], g.pts.length > 700 ? 1.1 : 1.6, pal.edge); }
+  globeRim(ctx, V, pal); poles(ctx, V, pal);
+  const list = [{ head: "Jittered Fibonacci points" }, ["Cells", thousands(st.n)], ["Smallest cell", pct(st.min) + " of the mean"], ["Largest cell", pct(st.max) + " of the mean"],
+    ["Area error, root mean square", pct1(st.rms)], ["Area error, worst case", pct1(st.worst)],
+    ["Neighbours: share of cells", ""], ["", g.counts.slice().sort((a, b) => b[1] - a[1]).slice(0, 4).sort((a, b) => a[0] - b[0]).map(c => c[0] + ": " + pct(c[1] / st.n)).join(" · ")]];
+  let y = rows(ctx, pal, L.x, L.y, L.w, list);
+  y = histogram(ctx, pal, L.x, y + 8, L.w, 50, st);
+  y = note(ctx, pal, NOTE_OWN + " The spiral and the jitter use the page's own formulas." + (P.inside ? " Colours: cells with 5, 6 and 7 neighbours. Blue lines: the triangles of the convex hull." : ""), L.x, y + 2, L.w);
+  if (P.inside) {
+    let x = L.x;
+    for (const k of [5, 6, 7, "other"]) { ctx.fillStyle = rgb(deg[k]); ctx.fillRect(x, y + 2, 12, 12); frame(ctx, x + 0.5, y + 2.5, 11, 11, pal.muted, 1); x += 16 + T(ctx, k === 7 ? "7 neighbours" : String(k), x + 16, y + 8, { size: 11, color: pal.muted }) + 10; }
+    y += 20;
+  }
+  return { bottom: y, st, g };
+}
+
+// ---- Steps 2 and 5: where the noise is read ----
+function stepNoise(ctx, pal, P, V, L) {
+  const F = field(P), mode = modeAt(P), W = WARPS.none, fn = (x, y, z) => fieldAt(F, mode, W, x, y, z);
+  fieldSphere(ctx, V, fn);
+  if (P.inside) {
+    for (let k = 0; k < 12; k++) sphereLine(ctx, V, meridian(k * 30 * RAD), "rgba(255,255,255,.4)", 0.8);
+    for (let k = -2; k <= 2; k++) sphereLine(ctx, V, parallel(k * 30 * RAD), "rgba(255,255,255,.4)", 0.8);
+    sphereLine(ctx, V, meridian(0), "#ffffff", 2.4); sphereLine(ctx, V, meridian(0), "#d6362b", 1.4, [6, 5]);
+    if (mode === "drop") { sphereLine(ctx, V, meridian(Math.PI), "#ffffff", 2.4); sphereLine(ctx, V, meridian(Math.PI), "#d6362b", 1.4, [6, 5]); }
+  }
+  globeRim(ctx, V, pal); poles(ctx, V, pal);
+  const jump = seamJump(F, mode, W);
+  const what = { latlong: "latitude and longitude", drop: "two coordinates of three", point: "the 3D point" }[mode];
+  const list = [{ head: "Read at " + what }, ["Jump at the seam", jump < 0.0005 ? "none" : pct1(jump) + " of the range"],
+    ["Near the poles", mode === "latlong" ? "squeezed" : mode === "drop" ? "as elsewhere" : "as elsewhere"],
+    ["Two halves", mode === "drop" ? "mirror images" : "different"]];
+  let y = rows(ctx, pal, L.x, L.y, L.w, list);
+  const mw = Math.min(L.w, 224), mh = mw / 2;
+  T(ctx, "The globe unrolled: 0° to 360°, pole to pole", L.x, y + 14, { size: 11, color: pal.muted, max: L.w }); y += 24;
+  fieldImage(ctx, L.x, y, mw, mh, (px, py) => { const p = latLon((90 - 180 * (py + 0.5) / mh) * RAD, 2 * Math.PI * (px + 0.5) / mw); return fn(p[0], p[1], p[2]); });
+  if (P.inside) { for (let k = 1; k < 12; k++) seg(ctx, L.x + k * mw / 12, y, L.x + k * mw / 12, y + mh, "rgba(255,255,255,.4)", 0.8); for (let k = 1; k < 6; k++) seg(ctx, L.x, y + k * mh / 6, L.x + mw, y + k * mh / 6, "rgba(255,255,255,.4)", 0.8); }
+  frame(ctx, L.x + 0.5, y + 0.5, mw - 1, mh - 1, pal.edge, 1);
+  y += mh + 8;
+  y = note(ctx, pal, mode === "latlong" ? "Unrolled, this noise looks even: it was made for a flat map. On the globe the top and bottom rows shrink to a point, and the left and right edges meet without matching."
+    : mode === "drop" ? "With one coordinate left out, the noise can't tell the two halves of the globe apart, and it is smeared where the surface runs along the missing direction."
+    : "Read at the point in space, the noise has no seam and no poles. Unrolled, it looks stretched at the top and bottom: that is the map's distortion, not the noise's.", L.x, y, L.w);
+  if (P.inside) y = note(ctx, pal, "Dashed: the 0° meridian" + (mode === "drop" ? " and the one opposite, where the mirror stands." : ", where longitude wraps."), L.x, y, L.w);
+  return { bottom: y, mode, jump, what };
+}
+function stepFaces(ctx, pal, P, V, L) {
+  const F = field(P), mode = modeAt(P), W = WARPS[P.warp], fn = (x, y, z) => fieldAt(F, mode, W, x, y, z);
+  fieldSphere(ctx, V, fn);
+  if (P.inside) {
+    const n = P.n;
+    for (let f = 0; f < 6; f++) for (let k = 1; k < n; k++) {
+      const a = -1 + 2 * k / n, u = [], v = [];
+      for (let q = 0; q <= 12; q++) { u.push(facePoint(f, a, -1 + q / 6, W)); v.push(facePoint(f, -1 + q / 6, a, W)); }
+      sphereLine(ctx, V, u, "rgba(255,255,255,.4)", 0.7); sphereLine(ctx, V, v, "rgba(255,255,255,.4)", 0.7);
+    }
+  }
+  for (const pts of CUBE_EDGES) { sphereLine(ctx, V, pts, "rgba(255,255,255,.9)", 2.6); sphereLine(ctx, V, pts, "rgba(20,22,26,.95)", 1.2); }
+  globeRim(ctx, V, pal);
+  const jump = edgeJump(F, mode, W), what = mode === "point" ? "the 3D point" : "each face's coordinates";
+  let y = rows(ctx, pal, L.x, L.y, L.w, [{ head: "Read at " + what },
+    ["Mean jump", jump.mean < 0.0005 ? "none" : pct1(jump.mean) + " of the range"],
+    ["Largest jump", jump.worst < 0.0005 ? "none" : pct1(jump.worst) + " of the range"]]);
+  const sq = Math.floor(Math.min(L.w, 216) / 4), geo = netGeometry(L.x, y + 26, sq);
+  T(ctx, "As stored: six square grids, unfolded", L.x, y + 14, { size: 11, color: pal.muted, max: L.w }); y += 26;
+  FACES.forEach((Fc, f) => fieldImage(ctx, geo[f].x, geo[f].y, sq, sq, (px, py) => {
+    const a = W.fwd(-1 + 2 * (px + 0.5) / sq), b = W.fwd(1 - 2 * (py + 0.5) / sq);
+    return fieldAt(F, mode, W, Fc.O[0] + Fc.U[0] * a + Fc.V[0] * b, Fc.O[1] + Fc.U[1] * a + Fc.V[1] * b, Fc.O[2] + Fc.U[2] * a + Fc.V[2] * b, f);
+  }));
+  netFrame(ctx, pal, L.x, y, sq);
+  y += 3 * sq + 8;
+  y = note(ctx, pal, mode === "point" ? "Every cell asks the noise about its own point in space, so two cells that touch get answers that agree, whichever faces they are on."
+    : "Every face reads the noise at its own two coordinates, so each face is a flat map of its own, and no two of them meet.", L.x, y, L.w);
+  y = note(ctx, pal, "Jumps are the page's own measure, across the twelve edges of the cube.", L.x, y, L.w);
+  return { bottom: y, mode, jump, what };
+}
+
+// ---- Step 6: the quadtree ----
+function stepQuad(ctx, pal, P, V, L) {
+  const Q = quadtree(P), W = Q.W;
+  globeBase(ctx, V, pal);
+  drawMesh(ctx, V, Q.leaves.map(l => leafPoly(l, W)), i => rgb(pal.levels[Q.leaves[i].level]), pal.gridLine, 1);
+  cubeFaceEdges(ctx, V, pal, 1.5);
+  const colour = P.fix ? pal.ok : pal.mark;
+  for (const c of Q.cracks) {
+    const a = intToSphere(c.a, W), b = intToSphere(c.b, W);
+    sphereLine(ctx, V, arc(a, b, 6), colour, 2.6);
+    for (const e of c.extra) sphereDot(ctx, V, intToSphere(e.X, W), 2.6, P.fix ? pal.card : colour, P.fix ? colour : null);
+  }
+  if (sphereDot(ctx, V, Q.eye, 6.5, pal.sun, "#14161a")) { project(Q.eye, V, PT); disc(ctx, PT[0], PT[1], 2.2, "#14161a"); }
+  globeRim(ctx, V, pal);
+  const used = Q.levels.map((n, l) => (n ? l : -1)).filter(l => l >= 0);
+  let y = rows(ctx, pal, L.x, L.y, L.w, [{ head: "A quadtree on each face" },
+    ["Patches", thousands(Q.leaves.length) + (P.fix && Q.added ? " (" + Q.added + " added)" : "")],
+    ["Levels in use", used[0] + " to " + used[used.length - 1]],
+    ["Edges beside smaller patches", String(Q.cracks.length)],
+    ["Extra vertices on those edges", String(Q.hanging)],
+    ["Most levels apart", String(Q.deepest)],
+    Object.assign(["Largest crack", P.fix ? "closed" : pct1(Q.worstGap) + " of the range"], { color: colour, bold: true })]);
+  // The worst edge, seen from the side: the larger patch's straight edge and the smaller patches' vertices.
+  const w = Math.min(L.w, 224), h = 62, x = L.x, c = Q.worst;
+  T(ctx, "The worst edge, seen from the side", x, y + 14, { size: 11, color: pal.muted, max: L.w }); y += 24;
+  ctx.fillStyle = pal.card; ctx.fillRect(x, y, w, h); frame(ctx, x + 0.5, y + 0.5, w - 1, h - 1, pal.line, 1);
+  if (c) {
+    const hs = [c.ha, c.hb, ...c.extra.map(e => e.own)], lo = Math.min(...hs), hi = Math.max(...hs), span = Math.max(hi - lo, 0.04);
+    const X = t => x + 12 + (w - 24) * t, Y = v => y + h - 12 - (h - 24) * (v - lo) / span;
+    const line = [[0, c.ha], ...c.extra.map(e => [e.t, P.fix ? e.edge : e.own]), [1, c.hb]];
+    if (!P.fix) { ctx.fillStyle = pal.mark; ctx.globalAlpha = 0.3; ctx.beginPath(); line.forEach(([t, v], i) => (i ? ctx.lineTo(X(t), Y(v)) : ctx.moveTo(X(t), Y(v)))); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+    seg(ctx, X(0), Y(c.ha), X(1), Y(c.hb), pal.ink, 2);
+    ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = 1.6; ctx.setLineDash(P.fix ? [4, 3] : []); ctx.beginPath(); line.forEach(([t, v], i) => (i ? ctx.lineTo(X(t), Y(v)) : ctx.moveTo(X(t), Y(v)))); ctx.stroke(); ctx.restore();
+    for (const [t, v] of line) disc(ctx, X(t), Y(v), 3, t === 0 || t === 1 ? pal.ink : colour);
+  } else T(ctx, "no patch has a smaller neighbour", x + w / 2, y + h / 2, { size: 11, color: pal.muted, align: "center" });
+  y += h + 8;
+  y = note(ctx, pal, P.fix ? "Fixed, this page's way: neighbours differ by one level at most, and each extra vertex sits on the larger patch's edge (green)."
+    : "Red: edges where a patch meets smaller ones. Their extra vertices (dots) take their own height, the larger patch's edge doesn't bend, and a gap opens.", x, y, L.w);
+  if (P.inside) {
+    const sq = Math.min(132, L.w), k = sq / QR, f = Q.eyeFace;
+    T(ctx, "Face " + FACES[f].name + " as stored: its quadtree, flat", x, y + 10, { size: 11, color: pal.muted, max: L.w }); y += 20;
+    for (const l of Q.leaves) if (l.f === f) { ctx.fillStyle = rgb(pal.levels[l.level]); ctx.fillRect(x + l.i * k, y + sq - (l.j + l.sz) * k, l.sz * k, l.sz * k); frame(ctx, x + l.i * k + 0.5, y + sq - (l.j + l.sz) * k + 0.5, l.sz * k, l.sz * k, pal.gridLine, 0.8); }
+    frame(ctx, x + 0.5, y + 0.5, sq, sq, pal.edge, 1);
+    y += sq + 8;
+  }
+  return { bottom: y, Q, used };
+}
+
+// ---- Step 9: the four grids side by side ----
+const JOB = {
+  heightmap: { pick: 1, name: "a heightmap with level of detail", why: "the cube. Its six square grids take 2D heightmap code as it is, every face splits four ways into a quadtree, and a warp keeps the cells close in area." },
+  strategy: { pick: 2, name: "a strategy map of equal cells", why: "the subdivided icosahedron. Its cells are the closest in size, and every corner has six neighbours except twelve, so the rules of the game meet few special cases." },
+  regions: { pick: 3, name: "irregular regions", why: "jittered Fibonacci points. Their cells have no grid to betray them, any number of points will do, and the jitter sets how uneven they are." },
+};
+function chooseData(P) {
+  const ll = llOf(P.n), cube = cubeOf(P.n, P.warp), ico = icoOf(P.level), fib = fibOf(P);
+  const degs = fib.counts.map(c => c[0]), most = fib.counts.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+  return [
+    { title: "Latitude, longitude", g: ll, neighbours: "4; a fan at each pole", shape: "squares, one grid", lines: true },
+    { title: "Cube, " + (P.warp === "none" ? "no warp" : P.warp === "tuned" ? "tuned warp" : "tangent warp"), g: cube, neighbours: "4; 3 meet at 8 corners", shape: "squares, six grids", lines: true, cube: true },
+    { title: "Icosahedron, split " + P.level + "×", g: ico, neighbours: "6 a corner; 5 at 12", shape: "triangles", lines: ico.polys.length <= 6000 },
+    { title: "Fibonacci, jitter " + P.jitter + "%", g: fib, neighbours: degs[0] + " to " + degs[degs.length - 1] + ", mostly " + most, shape: "irregular", lines: true },
+  ];
+}
+function stepChoose(ctx, pal, P, narrow) {
+  const data = chooseData(P), job = JOB[P.job];
+  const globe = (d, cx, cy, R) => {
+    const V = makeView(cx, cy, R, P.turn, P.tilt), st = d.g.st;
+    globeBase(ctx, V, pal);
+    drawMesh(ctx, V, d.g.polys, i => areaColour(d.g.areas[i] / st.mean, pal), d.lines && d.g.polys.length <= 2600 ? pal.gridLine : null, 0.6);
+    if (d.cube) cubeFaceEdges(ctx, V, pal, 1.1);
+    ring(ctx, cx, cy, R, pal.edge, 1.2);
+  };
+  const measures = d => [["Cells", thousands(d.g.st.n)], ["Area error, RMS", pct1(d.g.st.rms)], ["Area error, worst", pct1(d.g.st.worst)],
+    ...(P.inside ? [["Smallest cell", pct(d.g.st.min)], ["Largest cell", pct(d.g.st.max)]] : []), ["Neighbours", d.neighbours], ["Cells are", d.shape]];
+  const sentence = "For " + job.name + ", the guidelines suggest " + job.why;
+  let y;
+  if (narrow) {
+    y = 8;
+    data.forEach((d, k) => {
+      const list = measures(d), h = Math.max(112, 30 + list.length * 16);
+      if (k === job.pick) { ctx.fillStyle = pal.card; ctx.fillRect(6, y, 360, h); frame(ctx, 6.5, y + 0.5, 359, h - 1, pal.accent, 2); }
+      globe(d, 58, y + h / 2, 44);
+      T(ctx, d.title, 114, y + 16, { size: 13, bold: true, color: pal.ink, max: 244 });
+      list.forEach(([a, b], i) => { T(ctx, a, 114, y + 36 + i * 16, { size: 11.5, color: pal.muted }); T(ctx, b, 358, y + 36 + i * 16, { size: 11.5, color: pal.ink, align: "right", max: 150 }); });
+      y += h + 6;
+    });
+    y = para(ctx, sentence, 12, y + 4, 348, { size: 12.5, color: pal.ink, lh: 17 });
+    y = note(ctx, pal, "The numbers are the page's own measures of its own grids.", 12, y + 4, 348);
+    return { bottom: y, data, job };
+  }
+  const x0 = 118, cw = 143, R = 66, cyy = 104, list = data.map(measures), top = 188, rh = 22, tableBottom = top + list[0].length * rh;
+  ctx.fillStyle = pal.card; ctx.fillRect(x0 + job.pick * cw + 2, 6, cw - 4, tableBottom + 2);
+  frame(ctx, x0 + job.pick * cw + 2.5, 6.5, cw - 5, tableBottom + 1, pal.accent, 2);
+  data.forEach((d, k) => {
+    const cx = x0 + k * cw + cw / 2;
+    T(ctx, d.title, cx, 20, { size: 12, bold: true, color: pal.ink, align: "center", max: cw - 12 });
+    globe(d, cx, cyy, R);
+    list[k].forEach(([, b], i) => T(ctx, b, cx, top + i * rh + rh / 2, { size: 11.5, color: pal.ink, align: "center", max: cw - 10 }));
+  });
+  list[0].forEach(([a], i) => { T(ctx, a, 12, top + i * rh + rh / 2, { size: 11.5, color: pal.muted, max: x0 - 14 }); if (i) seg(ctx, 12, top + i * rh + 0.5, x0 + 4 * cw - 4, top + i * rh + 0.5, pal.line, 1); });
+  T(ctx, "Cell area", 12, 86, { size: 11, color: pal.muted });
+  for (let i = 0; i < 80; i++) { ctx.fillStyle = areaColour(Math.pow(2, -1.5 + 3 * i / 79), pal); ctx.fillRect(12 + i, 98, 1.5, 10); }
+  frame(ctx, 12.5, 98.5, 80, 9, pal.muted, 1);
+  T(ctx, "small", 12, 118, { size: 10.5, color: pal.muted }); T(ctx, "large", 93, 118, { size: 10.5, color: pal.muted, align: "right" });
+  y = para(ctx, sentence, 12, tableBottom + 20, 676, { size: 13, color: pal.ink, lh: 18 });
+  y = note(ctx, pal, "The numbers are the page's own measures of its own grids at the current settings: a cell's area against the mean of the grid's cells. The suggestions restate the guideline; they don't follow from the numbers alone.", 12, y + 6, 676);
+  return { bottom: y, data, job };
+}
+
+let lastView = null;
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step;
+  let info = null;
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (s === S.CHOOSE) { info = stepChoose(ctx, pal, P, narrow); if (o.main) lastView = null; return info.bottom + 8; }
+    const V = narrow ? makeView(186, 172, 160, P.turn, P.tilt) : makeView(226, 225, 206, P.turn, P.tilt);
+    const L = narrow ? { x: 14, y: 348, w: 344 } : { x: 462, y: 14, w: 226, wide: true };
+    if (!narrow) seg(ctx, 449.5, 10, 449.5, 440, pal.line, 1);
+    info = (s === S.LATLONG ? stepLatLong : s === S.NOISE ? stepNoise : s === S.CUBE || s === S.WARP ? stepCube : s === S.FACES ? stepFaces : s === S.QUAD ? stepQuad : s === S.ICO ? stepIco : stepFib)(ctx, pal, P, V, L);
+    if (o.main) lastView = V;
+    return info.bottom + 8;
+  };
+  canvas.width = width; canvas.height = narrow ? 1100 : 450;
+  const height = run(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 300, 1100)); run(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { info, ms: performance.now() - t1, bottom: height };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(info) {
+  const box_ = $("side"), s = state.step, P = state, pal = palette();
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Box = (fill, text) => lg.append(legendItem((ctx, pl) => { ctx.fillStyle = fill; ctx.fillRect(1, 1, 16, 16); frame(ctx, 1.5, 1.5, 15, 15, pl.line, 1); }, text));
+  const Dot = (fill, text) => lg.append(legendItem((ctx, pl) => { disc(ctx, 9, 9, 5, fill); ring(ctx, 9, 9, 5, pl.edge, 1); }, text));
+  const Ln = (colour, text, width) => lg.append(legendItem(ctx => seg(ctx, 2, 9, 16, 9, colour, width || 2.5), text));
+  const areaLegend = () => { Box(areaColour(0.4, pal), "a small cell"); Box(areaColour(1, pal), "the mean area"); Box(areaColour(2.4, pal), "a large cell"); };
+  if (s === S.NOISE || s === S.FACES) {
+    Box(rgb([36, 92, 164]), "low: sea"); Box(rgb([108, 162, 88]), "middle: land"); Box(rgb([240, 240, 240]), "high: peaks");
+    if (s === S.FACES) Ln(pal.edge, "an edge of the cube"); else Dot(pal.card, "a pole");
+    if (P.inside) Ln("#d6362b", s === S.NOISE ? "the 0° meridian" : "", 2);
+    if (s === S.FACES && P.inside) lg.lastChild.remove();
+  } else if (s === S.QUAD) {
+    for (const l of info.used) Box(rgb(pal.levels[l]), "level " + l);
+    Ln(P.fix ? pal.ok : pal.mark, P.fix ? "an edge stitched shut" : "an edge that cracks");
+    Dot(pal.sun, "the viewpoint");
+  } else {
+    areaLegend();
+    if (s === S.CUBE || s === S.WARP || s === S.CHOOSE) Ln(pal.edge, "an edge of the cube");
+    if (s === S.LATLONG || s === S.FIB) Dot(pal.card, "a pole");
+    if (s === S.ICO) Dot(pal.sun, "5 neighbours");
+    if (s === S.ICO && P.inside) Ln(pal.accent, "cell round a corner", 1.5);
+    if (s === S.FIB && P.inside) { Box(rgb(pal.degree[5]), "5 neighbours"); Box(rgb(pal.degree[6]), "6 neighbours"); Box(rgb(pal.degree[7]), "7 neighbours"); Box(rgb(pal.degree.other), "another number"); Ln(pal.accent, "a Delaunay triangle", 1.5); }
+  }
+  box_.append(lg);
+  const p = text => box_.append(el("p", text));
+  box_.append(el("h3", "This globe"));
+  if (s === S.LATLONG) p("A grid of " + info.g.cols + " × " + info.g.rows + " cells. The smallest is " + pct(info.st.min) + " of the mean area and the largest " + pct(info.st.max) + ": the area error is " + pct1(info.st.rms) + " as a root mean square and " + pct1(info.st.worst) + " at worst.");
+  else if (s === S.NOISE) p("Seed “" + P.seed + "”. The noise is read at " + info.what + ". Where longitude wraps, the field jumps by " + (info.jump < 0.0005 ? "nothing" : pct1(info.jump) + " of its range on average") + ".");
+  else if (s === S.CUBE || s === S.WARP) p("Six faces of " + P.n + " × " + P.n + " cells with " + WARPS[info.warp].name + ". The smallest cell is " + pct(info.st.min) + " of the mean area and the largest " + pct(info.st.max) + ": the area error is " + pct1(info.st.rms) + " as a root mean square and " + pct1(info.st.worst) + " at worst" + (s === S.WARP && info.warp !== "none" ? ", against " + pct1(info.plain.rms) + " and " + pct1(info.plain.worst) + " without a warp." : "."));
+  else if (s === S.FACES) p("Seed “" + P.seed + "”. The noise is read at " + info.what + ". Across the twelve edges the field jumps by " + (info.jump.mean < 0.0005 ? "nothing" : pct1(info.jump.mean) + " of its range on average, and " + pct1(info.jump.worst) + " at worst") + ".");
+  else if (s === S.QUAD) p("Viewpoint at " + P.vlon + "° east, " + P.vlat + "° north. " + plural(info.Q.leaves.length, "patch").replace("patchs", "patches") + " on levels " + info.used[0] + " to " + info.used[info.used.length - 1] + ". " + plural(info.Q.cracks.length, "edge") + " lie beside smaller patches, with " + plural(info.Q.hanging, "extra vertex").replace("vertexs", "vertices") + "; " + (P.fix ? "all are stitched shut." : "the largest crack is " + pct1(info.Q.worstGap) + " of the height range."));
+  else if (s === S.ICO) p(plural(info.st.n, "triangle") + " and " + plural(info.g.verts.length, "corner") + ": " + info.g.five + " corners have five neighbours and " + thousands(info.g.six) + " have six. The area error is " + pct1(info.st.rms) + " as a root mean square and " + pct1(info.st.worst) + " at worst.");
+  else if (s === S.FIB) p("Seed “" + P.seed + "”, " + plural(P.points, "point") + ", jitter " + P.jitter + "%. " + info.g.counts.map(c => pct(c[1] / info.st.n) + " of the cells have " + c[0] + " neighbours").join(", ") + ". The area error is " + pct1(info.st.rms) + " as a root mean square and " + pct1(info.st.worst) + " at worst.");
+  else p("Seed “" + P.seed + "”. For " + info.job.name + ", the guidelines suggest " + info.job.why);
+  if (s !== S.NOISE && s !== S.FACES && s !== S.QUAD && s !== S.FIB && s !== S.CHOOSE) p("The seed changes nothing here: this grid has no randomness.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.LATLONG) p("The rectangle is the grid as a program stores it: every cell is one element of an array, and all look alike. Only on the globe do they differ, by the cosine of the latitude.");
+  else if (s === S.NOISE) p("The white lines are meridians and parallels 30° apart. The dashed line is the 0° meridian, where longitude wraps from 360° to 0°: the left and right edges of the unrolled map.");
+  else if (s === S.CUBE || s === S.WARP) p("The cross is the grid as a program stores it: six square arrays. The warp changes no array, only where each cell's corners land on the sphere.");
+  else if (s === S.FACES) p("The white lines are the cells of the six grids, " + P.n + " × " + P.n + " a face. A cell's value is the noise at one point in space; the cross shows the same values as six arrays.");
+  else if (s === S.QUAD) p("The square is the quadtree of the face under the viewpoint, as stored: each leaf is a patch with its own small grid. A patch splits while the viewpoint is closer to its centre than " + SPLIT + " times its width (the page's own rule).");
+  else if (s === S.ICO) p("The blue lines join the centre of each triangle to its neighbours'. They outline the cell around each corner: a hexagon, or a pentagon at the twelve first corners. A map of such cells has " + thousands(info.g.verts.length) + " of them.");
+  else if (s === S.FIB) p("The blue lines are the convex hull of the points, which is their Delaunay triangulation. A cell's corners are the centres of the triangles round its point, and its neighbours are the points it shares a triangle with.");
+  else p("The two extra rows give the smallest and the largest cell, as a share of the mean area.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce globes)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  const oneOf = (k, list) => (list.includes(q.get(k)) ? q.get(k) : DEFAULTS[k]);
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.n = Math.round(numq("n", 2, 24));
+  state.sample = oneOf("sample", SAMPLES);
+  state.freq = Math.round(numq("freq", 1, 6) * 2) / 2;
+  state.warp = oneOf("warp", WARP_NAMES);
+  state.depth = Math.round(numq("depth", 1, 6));
+  state.fix = flag("fix");
+  state.vlon = ((Math.round(numq("vlon", -360, 720)) % 360) + 360) % 360;
+  state.vlat = Math.round(numq("vlat", -85, 85));
+  state.level = Math.round(numq("level", 0, 5));
+  state.points = Math.round(numq("points", 100, 2000) / 100) * 100;
+  state.jitter = Math.round(numq("jitter", 0, 100) / 5) * 5;
+  state.job = oneOf("job", JOBS);
+  state.turn = ((Math.round(numq("turn", -360, 720)) % 360) + 360) % 360;
+  state.tilt = Math.round(numq("tilt", -85, 85));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, n: state.n, sample: state.sample, freq: state.freq, warp: state.warp, depth: state.depth, fix: state.fix ? 1 : 0, vlon: state.vlon, vlat: state.vlat,
+    level: state.level, points: state.points, jitter: state.jitter, job: state.job, turn: state.turn, tilt: state.tilt, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  try { history.replaceState(null, "", "#" + stateParams(false)); } catch { /* a browser may limit how often the address changes; the next change writes it */ }
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The cells shrink towards the poles, where they are slivers that meet at a point.",
+  "At latitude and longitude, noise is squeezed at the poles and breaks at a seam; at the 3D point it does neither.",
+  "Six square grids and no poles, but the cells shrink towards the corners of each face.",
+  "Moving the grid lines before the points are pushed out makes the cells far more even.",
+  "At each face's own coordinates the noise breaks at every edge; at the 3D point it agrees.",
+  "Patches split four ways near the viewpoint (click the globe to move it); red edges would crack.",
+  "Triangles close in size; twelve corners have five neighbours and all the others six.",
+  "Irregular cells from points on a spiral; with no jitter, the poles show a pattern of their own.",
+  "Four grids measured the same way: pick a job to see which one suits it.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["n", "inside"], ["sample", "freq"], ["n", "inside"], ["warp", "n"], ["sample", "inside"], ["fix", "depth"], ["level", "inside"], ["jitter", "points"], ["job", "inside"]];
+// The source each step follows most closely, for the credit line.
+const WITTENS = ["Wittens", "Making Worlds 1", "https://acko.net/blog/making-worlds-1-of-spheres-and-cubes/"];
+const ONEIL = ["O'Neil", "A Real-Time Procedural Universe, Part One", "https://www.gamedeveloper.com/programming/a-real-time-procedural-universe-part-one-generating-planetary-bodies"];
+const ZUCKER = ["Zucker and Higashi", "Cube-to-sphere Projections", "https://jcgt.org/published/0007/02/01/paper.pdf"];
+const KOOIMA = ["Kooima", "Planetary-scale Terrain Composition", "https://www.evl.uic.edu/documents/kooima-dissertation-uic.pdf"];
+const PATEL = ["Red Blob Games", "Delaunay+Voronoi on a sphere", "https://www.redblobgames.com/x/1842-delaunay-voronoi-sphere/"];
+const CREDITS = [WITTENS, ONEIL, WITTENS, ZUCKER, ONEIL, WITTENS, KOOIMA, PATEL, KOOIMA];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = $("creditLink"), open = $("openFull");
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  const [who, what, href] = CREDITS[state.step], source = $("creditLink");
+  source.href = href; source.textContent = who; source.append(el("span", ", " + what, "nm"));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let renderCount = 0;
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+
+function update(quiet) {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { info, ms } = draw(view, state, { narrow: state.narrow, main: true });
+  renderSide(info);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const err = st => "area error " + pct1(st.rms) + " as a root mean square and " + pct1(st.worst) + " at worst";
+  const what = [
+    () => "A globe with a grid of latitude and longitude, " + info.g.cols + " by " + info.g.rows + " cells, coloured by area: the cells shrink to slivers at the poles, " + err(info.st),
+    () => "A globe of sea and land from noise read at " + info.what + (info.mode === "latlong" ? ": the features are squeezed round the poles and break along the 0° meridian" : info.mode === "drop" ? ": the two halves of the globe mirror each other" : ": no seam and no squeezing") + ", with the same globe unrolled into a flat map",
+    () => "A globe with the six grids of a cube pushed out to the sphere, " + state.n + " by " + state.n + " cells a face, coloured by area: the cells shrink towards the corners of each face, " + err(info.st),
+    () => "A globe with the six grids of a cube and " + WARPS[info.warp].name + ", coloured by area, " + err(info.st) + ", and a table comparing no warp, the tangent warp and the tuned tangent warp",
+    () => "A globe of sea and land on a cube's six grids, with the noise read at " + info.what + (info.mode === "point" ? ": the field agrees across every edge of the cube" : ": the field breaks along every edge of the cube") + ", and the six faces unfolded",
+    () => "A globe whose cube faces are split into a quadtree round a viewpoint at " + state.vlon + "° east and " + state.vlat + "° north, " + info.Q.leaves.length + " patches, with the " + info.Q.cracks.length + " edges beside smaller patches " + (state.fix ? "stitched shut" : "marked as cracks"),
+    () => "A globe covered by an icosahedron split " + state.level + " times, " + thousands(info.st.n) + " triangles coloured by area, with the twelve corners that have five neighbours marked, " + err(info.st),
+    () => "A globe covered by the Voronoi cells of " + state.points + " points on a Fibonacci spiral with " + state.jitter + "% jitter, coloured by " + (state.inside ? "number of neighbours" : "area") + ", " + err(info.st),
+    () => "Four small globes side by side, latitude and longitude, a cube, an icosahedron and Fibonacci points, with a table of their cells, area errors, neighbours and shapes; for " + info.job.name + ", the " + ["", "cube", "icosahedron", "Fibonacci points"][info.job.pick] + " is marked",
+  ][s]();
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  view.classList.toggle("pick", s === S.QUAD);
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(q => q >= state.lo && q <= state.hi), on = (...list) => list.includes(s);
+  const use = { n: [S.LATLONG, S.CUBE, S.WARP, S.FACES, S.CHOOSE], sample: [S.NOISE, S.FACES], freq: [S.NOISE, S.FACES, S.QUAD], warp: [S.WARP, S.FACES, S.QUAD, S.CHOOSE], depth: [S.QUAD], fix: [S.QUAD], vlon: [S.QUAD], vlat: [S.QUAD],
+    level: [S.ICO, S.CHOOSE], points: [S.FIB, S.CHOOSE], jitter: [S.FIB, S.CHOOSE], job: [S.CHOOSE] };
+  for (const id in use) { $(id + "Label").hidden = state.embed && !any(...use[id]); $(id).disabled = !on(...use[id]); }
+  $("seed").value = state.seed;
+  $("n").value = state.n; $("nOut").textContent = s === S.LATLONG ? (4 * state.n) + " × " + (2 * state.n) : "6 × " + state.n + " × " + state.n;
+  const sample = $("sample");
+  sample.options[0].textContent = s === S.NOISE ? "latitude and longitude" : s === S.FACES ? "each face's coordinates" : "the grid's own coordinates";
+  sample.options[1].hidden = sample.options[1].disabled = s !== S.NOISE;
+  sample.value = s !== S.NOISE && state.sample === "drop" ? "grid" : state.sample;
+  $("freq").value = state.freq; $("freqOut").textContent = state.freq.toFixed(1);
+  $("warp").value = state.warp;
+  $("depth").value = state.depth; $("depthOut").textContent = "0 to " + state.depth;
+  $("fix").checked = state.fix;
+  $("vlon").value = state.vlon; $("vlonOut").textContent = state.vlon + "°";
+  $("vlat").value = state.vlat; $("vlatOut").textContent = signed(state.vlat) + "°";
+  $("level").value = state.level; $("levelOut").textContent = state.level + " (" + thousands(20 * Math.pow(4, state.level)) + " triangles)";
+  $("points").value = state.points; $("pointsOut").textContent = thousands(state.points);
+  $("jitter").value = state.jitter; $("jitterOut").textContent = state.jitter + "%";
+  $("job").value = state.job;
+  $("turn").value = state.turn; $("turnOut").textContent = state.turn + "°";
+  $("tilt").value = state.tilt; $("tiltOut").textContent = signed(state.tilt) + "°";
+  $("inside").checked = state.inside;
+  $("budget").textContent = [
+    () => thousands(info.st.n) + " cells · area error " + pct1(info.st.rms) + " (root mean square), " + pct1(info.st.worst) + " (worst)",
+    () => "noise read at " + info.what + " · frequency " + state.freq.toFixed(1),
+    () => thousands(info.st.n) + " cells · area error " + pct1(info.st.rms) + " (root mean square), " + pct1(info.st.worst) + " (worst)",
+    () => thousands(info.st.n) + " cells · area error " + pct1(info.st.rms) + " (root mean square), " + pct1(info.st.worst) + " (worst)",
+    () => "noise read at " + info.what + " · 6 × " + state.n + " × " + state.n + " cells",
+    () => info.Q.leaves.length + " patches · " + info.Q.cracks.length + " edges beside smaller patches",
+    () => thousands(info.st.n) + " triangles · area error " + pct1(info.st.rms) + " (root mean square), " + pct1(info.st.worst) + " (worst)",
+    () => thousands(info.st.n) + " cells · area error " + pct1(info.st.rms) + " (root mean square), " + pct1(info.st.worst) + " (worst)",
+    () => "four grids · the job: " + info.job.name,
+  ][s]();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms · drag the globe to turn it";
+  syncLayout();
+  if (!quiet) writeHash();
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["azimuth", "cairn", "chart", "compass", "equator", "gnomon", "horizon", "isthmus", "meridian", "orbit", "parallel", "solstice", "tropic", "zenith"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["n", "freq", "depth", "vlon", "vlat", "level", "points", "jitter", "turn", "tilt"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  for (const id of ["sample", "warp", "job"]) $(id).addEventListener("change", e => { state[id] = e.target.value; update(); });
+  for (const id of ["fix", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  // Dragging turns the globe. A click without a drag, at step 6, moves the viewpoint.
+  let drag = null, frameId = 0;
+  const scale = () => view.width / view.getBoundingClientRect().width;
+  view.addEventListener("pointerdown", e => {
+    if (e.button) return;
+    drag = { x: e.clientX, y: e.clientY, turn: state.turn, tilt: state.tilt, moved: false };
+    try { view.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
+  });
+  view.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = (e.clientX - drag.x) * scale(), dy = (e.clientY - drag.y) * scale();
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+    drag.moved = true; view.classList.add("dragging");
+    const R = lastView ? lastView.R : 64, k = 180 / Math.PI / R;
+    state.turn = ((Math.round(drag.turn - dx * k) % 360) + 360) % 360;
+    state.tilt = clamp(Math.round(drag.tilt + dy * k), -85, 85);
+    if (!frameId) frameId = requestAnimationFrame(() => { frameId = 0; update(true); });   // the address is written when the drag ends
+  });
+  const drop = e => {
+    if (!drag) return;
+    const was = drag; drag = null; view.classList.remove("dragging");
+    if (!was.moved && e.type === "pointerup" && state.step === S.QUAD && lastView) {
+      const box_ = view.getBoundingClientRect(), p = unproject((e.clientX - box_.left) * scale(), (e.clientY - box_.top) * scale(), lastView);
+      if (p) { state.vlat = clamp(Math.round(Math.asin(clamp(p[1], -1, 1)) / RAD), -85, 85); state.vlon = ((Math.round(Math.atan2(p[0], p[2]) / RAD) % 360) + 360) % 360; }
+    }
+    update();
+  };
+  view.addEventListener("pointerup", drop);
+  view.addEventListener("pointercancel", drop);
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this globe"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", () => update());
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

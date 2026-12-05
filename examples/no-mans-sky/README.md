@@ -56,6 +56,14 @@ The demo below follows steps 1 to 7 and 10 on a flat patch, with parameter value
 
 </div>
 
+Step 2 is the subject of a second demo, on a globe of its own: a grid of latitude and longitude, a cube pushed out to the sphere and warped, and noise read at each face's own coordinates, which breaks along the edges, or at the 3D point, which agrees across them.
+
+<div class="demo" data-demo="sphere-grids" data-step="5" data-steps="2-5" markdown>
+
+[Interactive demo: a grid for a planet, steps 2 to 5](../../demos/sphere-grids.html#step=5&steps=2-5)
+
+</div>
+
 ### Seeds and the shared universe
 
 | Question | Answer | Evidence | Source |

@@ -48,6 +48,14 @@ The demo below follows the same order on a flat toy galaxy of its own, about 6,0
 
 </div>
 
+The millimetre precision of step 7 is the subject of a second demo, on a toy planet 6,400 km in radius with noise of its own: the same ground computed in floats, dual-floats and doubles, and a marker that one player places and another sees float or sink.
+
+<div class="demo" data-demo="planet-precision" data-step="8" data-steps="7-8" markdown>
+
+[Interactive demo: precision at planet scale, steps 7 to 8](../../demos/planet-precision.html#step=8&steps=7-8)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

@@ -50,6 +50,14 @@ The demo below follows steps 3 and 4 on a flat toy galaxy of its own. It cuts sq
 
 </div>
 
+The limit of step 9, about ten metres of detail with single-precision shaders on a planet the size of the Earth, is the subject of a second demo: noise on a toy planet 6,400 km in radius computed in floats, dual-floats and doubles, and a choice of remedies for a given world size and smallest detail.
+
+<div class="demo" data-demo="planet-precision" data-step="7" data-steps="7-9" markdown>
+
+[Interactive demo: precision at planet scale, steps 7 to 9](../../demos/planet-precision.html#step=7&steps=7-9)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |
