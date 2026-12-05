@@ -41,7 +41,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1411 sources.
+1412 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -60,7 +60,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Bob Nystrom, Rooms and Mazes: A Procedural Dungeon Generator](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) | [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-04 |
 | 8 | [Booth, GDC 2009](https://steamcdn-a.akamaihd.net/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 8 | [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) | [examples/delver](examples/delver/README.md), [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
-| 8 | [Browne, Evolutionary Game Design: Automated Game Design Comes of Age (SIGEVOlution 6(2), 2012)](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 8 | [Browne, Automatic generation and evaluation of recombination games (PhD thesis, QUT, 2008)](https://eprints.qut.edu.au/17025/1/Cameron_Browne_Thesis.pdf) | [examples/yavalath](examples/yavalath/README.md), [general/grammars](general/grammars.md), [specific/game-design](specific/game-design/README.md) | 2026-12-05 |
+| 8 | [Browne, Evolutionary Game Design: Automated Game Design Comes of Age (SIGEVOlution 6(2), 2012)](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) | [examples/yavalath](examples/yavalath/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Bruce Dawson, Floating-Point Determinism](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Brzozowski, Universal Map Generator documentation (2020)](https://keeperrl.com/~michal/umg/docs/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 8 | [Cataclysm-DDA 0.I-1, doc/JSON/MAPGEN.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/MAPGEN.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
@@ -128,7 +129,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [PCG book, chapter 12: Evaluating content generators](https://www.pcgbook.com/chapter12.pdf) | [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [PCG book, chapter 2: The search-based approach](https://www.pcgbook.com/chapter02.pdf) | [general/machine-learning](general/machine-learning.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [PCG book, chapter 5: Grammars and L-systems](https://www.pcgbook.com/chapter05.pdf) | [general/grammars](general/grammars.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
-| 8 | [PCG book, chapter 6: Rules and mechanics (Nelson, Togelius, Browne and Cook)](https://www.pcgbook.com/chapter06.pdf) | [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 8 | [PCG book, chapter 6: Rules and mechanics (Nelson, Togelius, Browne and Cook)](https://www.pcgbook.com/chapter06.pdf) | [examples/yavalath](examples/yavalath/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [PCG book, chapter 8: ASP with applications to mazes and levels](https://www.pcgbook.com/chapter08.pdf) | [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 1: Graphical modeling using L-systems](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 2: Modeling of trees](https://algorithmicbotany.org/papers/abop/abop-ch2.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
@@ -224,7 +225,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Brzozowski, Upcoming features in KeeperRL 1.0 (August 2023)](https://keeperrl.com/upcoming-features-in-keeperrl-1-0/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 7 | [Brzozowski, Z-levels and other new goodies coming in Alpha 27 (January 2019)](https://keeperrl.com/z-levels-and-other-new-goodies-coming-in-alpha-27/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 7 | [Bucklew and Grinblat, End-to-End Procedural Generation in Caves of Qud (GDC 2019, video)](https://www.youtube.com/watch?v=jV-DZqdKlnE) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
-| 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
+| 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [examples/yavalath](examples/yavalath/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
 | 7 | [Cataclysm-DDA 0.I-1, data/json/regional_map_settings.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/json/regional_map_settings.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 7 | [Cataclysm-DDA 0.I-1, doc/JSON/REGION_SETTINGS.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/REGION_SETTINGS.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 7 | [Cataclysm-DDA 0.I-1, src/mapgen.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/mapgen.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -1459,7 +1460,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1956 sources.
+1957 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2055,6 +2056,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ludeon, Build 254 released (2013)](https://ludeon.com/blog/2013/11/build-254-released/) | [examples/rimworld](examples/rimworld/README.md), [specific/quests](specific/quests/README.md) | 2026-11-30 |
 | 5 | [Ludeon, He's Got a History (2013)](https://ludeon.com/blog/2013/06/hes-got-a-history/) | [examples/rimworld](examples/rimworld/README.md), [specific/characters](specific/characters/README.md) | 2026-11-30 |
 | 5 | [Ludeon, Ludeon Studios Exists (2013)](https://ludeon.com/blog/2013/06/ludeon-studios-exists/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Ludii Portal, Yavalath (Digital Ludeme Project)](https://ludii.games/details.php?keyword=Yavalath) | [examples/yavalath](examples/yavalath/README.md) | 2026-12-05 |
 | 5 | [Ludii tutorials](https://ludiitutorials.readthedocs.io/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Ludomotion, Rooms Remade Update (version 1.12) (Steam news, 2017)](https://store.steampowered.com/news/app/506870/view/3044845282390766097) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 5 | [Ludomotion, Unexplored on Steam](https://store.steampowered.com/app/506870/Unexplored/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |

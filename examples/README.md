@@ -98,6 +98,10 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [0 A.D.](0-ad/README.md) (real-time strategy): an open-source game of ancient warfare whose random maps are JavaScript scripts run in a sandbox with a seeded generator, built from placers, painters and constraints, biomes kept as data, and starts made fair by giving every player the same base.
 - [Age of Empires](age-of-empires/README.md) (real-time strategy): the series' random maps, from Age of Empires II's plain-text random map scripts, with lands grown from their origins to their share of the map and fair starts by construction, to the XS scripts of Age of Mythology and Age of Empires III and Age of Empires IV's balanced distribution of resources.
 
+### Board games
+
+- [Yavalath](yavalath/README.md) (abstract board game): a game whose rules a program wrote: Cameron Browne's Ludi bred new rule sets from 79 known games, repaired, named, timed and judged each one by self-play, and its losing condition grew from a rule that could never fire until one number mutated.
+
 ### Puzzle games
 
 - [Simon Tatham's Portable Puzzle Collection](simon-tathams-puzzles/README.md) (puzzle, on its home page): 40 small puzzles, each generated when a game starts from a seed that players can share, by methods its author lists for developers: reverse play, a solver that tweaks a grid until it can finish, or clues removed while the solver still succeeds, under a written policy of fairness.
