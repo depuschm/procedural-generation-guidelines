@@ -3176,6 +3176,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://spaceengine.org/news/blog131222/ | fetch.py on 2026-12-05 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | Pseudo rivers | [spaceengine](../examples/spaceengine/README.md) |
 | https://spaceengine.org/news/blog190623/ | fetch.py on 2026-12-05 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | Fixed a galaxy/quasar seed bug that destroyed saved locations | [spaceengine](../examples/spaceengine/README.md) |
 | https://store.steampowered.com/app/314650/SpaceEngine/ | fetch.py on 2026-12-05 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | What is generated; Early Access release 11 June 2019; GPU surfaces | [spaceengine](../examples/spaceengine/README.md) |
+| https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/technical-issues/incorrect-image-output | fetch.py on 2026-12-05 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | Stepped gradients come from 8-bit nodes; keep a node and all nodes upstream at 16-bit integer precision or more | [textures](../specific/textures/README.md) |
 
 ## Only partly checked
 

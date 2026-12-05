@@ -42,7 +42,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1487 sources.
+1488 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -486,7 +486,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Red Blob Games, Procedural map generation on a sphere (2018)](https://www.redblobgames.com/x/1843-planet-generation/) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 7 | [Red Blob Games, RotMG map seeds](https://www.redblobgames.com/blog/2025-11-07-rotmg-seeds/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 7 | [Red Blob Games, Voronoi maps tutorial](https://www.redblobgames.com/x/2022-voronoi-maps-tutorial/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/reading-list](general/reading-list.md), [general/sampling](general/sampling.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
-| 7 | [Rich Vreeland, Postmortem: Mini Metro (working draft, 2017)](https://disasterpeace.com/blog/mini-metro.postmortem) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
+| 7 | [Rich Vreeland, Postmortem: Mini Metro (working draft, 2017)](https://disasterpeace.com/blog/mini-metro.postmortem) | [examples/mini-metro](examples/mini-metro/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-05 |
 | 7 | [Rick Lane, PC Gamer, The challenges of developing the colony sim (PC Gamer #305, 2017)](https://www.pcgamer.com/games/strategy/the-challenges-of-developing-the-colony-sim-from-dungeon-keeper-to-dwarf-fortress-and-beyond/) | [examples/left-4-dead](examples/left-4-dead/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 7 | [Riedl and Bulitko, Interactive Narrative: An Intelligent Systems Approach (AI Magazine 2013, copy on cs.uky.edu)](https://cs.uky.edu/~sgware/reading/papers/riedl2013interactive.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [RimWorld Wiki, Raid points](https://rimworldwiki.com/wiki/Raid_points) | [examples/rimworld](examples/rimworld/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
@@ -634,6 +634,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [2TallTyler, OpenTTD PR #9628 (Feature: Wide rivers)](https://github.com/OpenTTD/OpenTTD/pull/9628) | [examples/openttd](examples/openttd/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [4Gamer, Census talk, 2021](https://www.4gamer.net/games/464/G046433/20210726074/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [general/constraint-solving](general/constraint-solving.md), [general/simulation](general/simulation.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 6 | [80 Level, Interview With the Developers of Dead Cells (Steve Filby, 2017)](https://80.lv/articles/interview-with-the-developers-of-dead-cells) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Adobe Substance 3D Designer, Incorrect image output](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/technical-issues/incorrect-image-output) | [specific/textures](specific/textures/README.md) | 2026-12-05 |
 | 6 | [Adobe Substance 3D Designer, Output size](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/output-size) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Adobe Substance 3D Designer, Substance graphs](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/substance-compositing-graphs) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Age of Empires II: Definitive Edition, Update 39284 (July 2020)](https://www.ageofempires.com/news/aoe2de-update-39284/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
@@ -865,7 +866,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Evil Empire, New Dawn Update is Available Now! (Steam, 27 October 2025)](https://steamcommunity.com/games/1942280/announcements/detail/505091568004235626) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [Evil Empire, The All Pain No Gain update is available now! (Steam, 12 May 2026)](https://steamcommunity.com/games/1942280/announcements/detail/672867776636912253) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [ExileCon Dev Talk: Procedural World Generation in Path of Exile](https://www.youtube.com/watch?v=EXnoHTqO7TE) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-02 |
-| 6 | [Fabian Giesen, Fast blurs 1 (2012)](https://fgiesen.wordpress.com/2012/07/30/fast-blurs-1/) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
+| 6 | [Fabian Giesen, Fast blurs 1 (2012)](https://fgiesen.wordpress.com/2012/07/30/fast-blurs-1/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-12-02 |
 | 6 | [Fabian Giesen, GenThree overview (2012)](https://fgiesen.wordpress.com/2012/04/15/genthree-overview/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Fabian Giesen, Half-edge based mesh representations: practice (2012)](https://fgiesen.wordpress.com/2012/03/24/half-edge-based-mesh-representations-practice/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 6 | [Fabian Giesen, Half-edge based mesh representations: theory (2012)](https://fgiesen.wordpress.com/2012/02/21/half-edge-based-mesh-representations-theory/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
