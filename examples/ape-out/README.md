@@ -41,6 +41,14 @@ The music system as Boch describes it for the released game of 2019, from the le
 | 8 | The feel. At high intensity the drummer plays ahead of the beat, and at low intensity behind it, to unsettle the player in a fight. The team meant the most bombastic version of the score to be the one that a skilled player hears | [Sound and music: music](../../specific/sound-and-music/README.md#music) | Developer | [MusicTech, 2019](https://musictech.com/features/interviews/ape-out-matt-boch-game-soundtrack/) |
 | 9 | Each album sounds different. Many choices in the first album follow the drum solos that Cuzzillo had chosen, and the first four levels mostly use a heavily compressed room microphone on a drum kit, for a live, garage feel. The office uses bucket drumming, then stomps and claps mixed with power tools and hammers once the player reaches the part under construction, with beats closer to rock and funk than to jazz | [Sound and music: music](../../specific/sound-and-music/README.md#music) | Developer | [MusicTech, 2019](https://musictech.com/features/interviews/ape-out-matt-boch-game-soundtrack/) |
 
+The demo below follows [what Maxi Boch told MusicTech](https://musictech.com/features/interviews/ape-out-matt-boch-game-soundtrack/), with a pool of patterns, a fight and a kit of its own, and a simpler generator in place of the neural network. It shows a bar as a grid of hits, why a library of loops wasn't enough, the pool and each pattern's nearest and farthest neighbours, the fight as a curve of intensity, the choice of the next pattern at each bar line, harder hits before the next bar can start, the shot and the motif, kills mapped onto the kit, velocity levels and round robins, and playing ahead of or behind the beat. It can also play the drums through the browser.
+
+<div class="demo" data-demo="drum-patterns" data-step="6" data-steps="1-11" markdown>
+
+[Interactive demo: drum patterns picked bar by bar, steps 1 to 11](../../demos/drum-patterns.html#step=6&steps=1-11)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

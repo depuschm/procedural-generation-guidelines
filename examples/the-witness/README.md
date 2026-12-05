@@ -39,6 +39,14 @@ The Challenge as Boris the Brave describes the streamed code. Each puzzle's name
 | 8 | Cylinders. A 6 × 7 grid that wraps around horizontally, always drawn with two paths half a turn apart. Two random choices decide whether both paths start at the bottom and whether they turn the same way. Eight dots, or three white and three black squares, are added | [Randomness](../../general/randomness.md) | Analysis | [Boris the Brave, 2026](https://www.boristhebrave.com/2026/11/13/procedural-puzzle-generation-in-the-witness/) |
 | 9 | The result. Boris finds the generated puzzles worse than the average of the game, and says that players rush too much to notice. In his view, generating puzzles with real "aha" moments is still an unsolved problem | [Puzzles: difficulty](../../specific/puzzles/README.md#difficulty) | Analysis | [Boris the Brave, 2026](https://www.boristhebrave.com/2026/11/13/procedural-puzzle-generation-in-the-witness/) |
 
+The demo below follows [Boris the Brave's account of the Challenge](https://www.boristhebrave.com/2026/11/13/procedural-puzzle-generation-in-the-witness/) with a line puzzle of its own: cut edges, knots that the line must pass through and numbered cells take the place of the game's symbols. It shows a recipe of random picks, a solver, the generate-and-test loop, how rare solvable candidates become as elements are added, a placement rule, decoys made by inverting the test and filtered for obvious ones, the lack of any steering towards a difficulty, and a new timed set on every attempt.
+
+<div class="demo" data-demo="path-puzzles" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: path puzzles by generate and test, steps 1 to 10](../../demos/path-puzzles.html#step=4&steps=1-10)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

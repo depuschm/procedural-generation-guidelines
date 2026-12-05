@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Path puzzles by generate and test, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"], .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"], .ckey select { font: inherit; font-size: .84rem; padding: 3px 8px; min-height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* ---- This demo ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  canvas#view { touch-action: manipulation; }
+  canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .side code, .explain code, .note code, .lede code, footer code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; overflow-wrap: anywhere; }
+  .legend i { flex: none; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; font-style: normal; font-size: 11px; font-weight: 700; line-height: 1; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  ol.log { margin: 2px 0 0; padding: 0 0 0 2.1em; max-height: 232px; overflow: auto; font-size: .82rem; line-height: 1.4; }
+  ol.log li { margin: 0 0 3px; }
+  ol.log li.now { font-weight: 600; }
+  ol.log li.bad { color: var(--muted); }
+  .controls select, .controls input[type="number"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+  .controls input[type="number"] { width: 5em; }
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .ckey .ctl { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 0 1 auto; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey input[type="number"] { font: inherit; font-size: .84rem; padding: 3px 6px; min-height: 30px; width: 4.4em; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+  .ckey select { width: auto; }
+  footer ul { margin: 0 0 8px; padding-left: 1.2em; }
+  footer li { margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Path puzzles by generate and test, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    The simplest generator that can promise a solvable puzzle knows nothing about puzzles. It places a few elements at random, asks a solver whether the result has a solution, and tries again if not.
+    Boris the Brave found exactly this in the one section of The Witness whose puzzles are generated, and described it in
+    <a href="https://www.boristhebrave.com/2026/11/13/procedural-puzzle-generation-in-the-witness/">Procedural Puzzle Generation in The Witness</a>.
+    This page rebuilds the method with a small line puzzle of its own: recipes of random picks, a solver, the loop, placement rules, puzzles that are unsolvable on purpose, and what the loop can't promise.
+    Click through the steps, change the recipe, show the inside, and solve a few puzzles yourself.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="A line puzzle made by generate and test"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this puzzle</button>
+  </div>
+
+  <div class="controls">
+    <label data-ctl><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label data-ctl id="atLabel"><span class="lx">Moment: walk through the picks or the solver's search</span><span class="ls">Moment</span> <output id="atOut"></output>
+      <input type="range" id="at" min="0" max="1" step="1">
+    </label>
+    <label data-ctl class="check"><input type="checkbox" id="answer"> <span class="lx">Step 1: draw one solution on the puzzle (dashed)</span><span class="ls">Show one solution</span></label>
+    <div data-ctl class="ctl"><span class="lx">Your line (also Backspace and Delete in the picture)</span>
+      <span class="row"><button class="btn" id="undo" type="button">Undo</button><button class="btn" id="clear" type="button">Clear line</button></span>
+    </div>
+    <label data-ctl><span class="lx">Recipe: cells along each side of the grid</span><span class="ls">Grid</span> <output id="sizeOut"></output>
+      <input type="range" id="size" min="3" max="5" step="1">
+    </label>
+    <label data-ctl><span class="lx">Recipe: picks of an edge to cut</span><span class="ls">Cuts</span> <output id="cutsOut"></output>
+      <input type="range" id="cuts" min="0" max="20" step="1">
+    </label>
+    <label data-ctl><span class="lx">Recipe: picks of an edge for a knot</span><span class="ls">Knots</span> <output id="knotsOut"></output>
+      <input type="range" id="knots" min="0" max="6" step="1">
+    </label>
+    <label data-ctl><span class="lx">Recipe: picks of a cell for a number</span><span class="ls">Numbers</span> <output id="cluesOut"></output>
+      <input type="range" id="clues" min="0" max="10" step="1">
+    </label>
+    <label data-ctl><span class="lx">Step 5: the setting that grows along the chart</span><span class="ls">Chart of</span>
+      <select id="vary">
+        <option value="clues">Numbers</option>
+        <option value="cuts">Cuts</option>
+        <option value="knots">Knots</option>
+      </select>
+    </label>
+    <label data-ctl class="check"><input type="checkbox" id="rule"> <span class="lx">Placement rule: no knot on an edge that touches the start or the exit</span><span class="ls">No knot beside the start or the exit</span></label>
+    <label data-ctl class="check"><input type="checkbox" id="filter"> <span class="lx">Steps 7 and 8: reject decoys that fail a cheap check</span><span class="ls">Reject obvious decoys</span></label>
+    <div data-ctl class="ctl"><span class="lx">Step 10: the attempt (each one has its own five puzzles)</span><span class="ls">Attempt</span>
+      <span class="row"><input type="number" id="attempt" min="1" max="999" step="1" aria-label="Attempt number"><button class="btn" id="again" type="button">Try again</button></span>
+    </div>
+    <label data-ctl><span class="lx">Step 10: the puzzle of the set in view</span><span class="ls">Puzzle</span> <output id="panelOut"></output>
+      <input type="range" id="panel" min="1" max="5" step="1">
+    </label>
+    <label data-ctl class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (solutions, verdicts, search counts, where picks land)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Reading the picture.</strong> The line runs along the grey edges, from the filled disc (the start) to the ring (the exit). A broken edge is cut and can't be used.
+    An orange diamond is a knot: the line must pass through it. A number says how many of that cell's four sides the line uses.
+    In steps 1 and 10 you can draw: click the point next to the end of the line, or drag from point to point. Click a point on the line to go back to it.
+    With the keyboard, move to the picture with Tab and use the arrow keys (W, A, S and D work without that); Backspace takes back one edge, Delete clears the line, and Escape leaves the picture.
+    The puzzle, its rules, the solver and every number on this page are the page's own: see the list at the bottom.
+  </div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.boristhebrave.com/2026/11/13/procedural-puzzle-generation-in-the-witness/" target="_blank" rel="noopener">Boris the Brave, Procedural Puzzle Generation in The Witness</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="path-puzzles.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. The method follows
+      <a href="https://www.boristhebrave.com/2026/11/13/procedural-puzzle-generation-in-the-witness/">Procedural Puzzle Generation in The Witness</a>
+      (Boris the Brave, November 2026), an analysis of the code that Jonathan Blow showed on a stream. The Witness (Thekla, 2016) has one timed section, the Challenge, whose puzzles are generated at random;
+      the article summarises the recipe of each of them. The game's code and the stream were not used here, only the article.
+    </p>
+    <p>What each step takes from the article, in this page's words:</p>
+    <ul>
+      <li><strong>Step 1</strong>: nothing. The puzzle is this page's own.</li>
+      <li><strong>Step 2</strong>: each kind of puzzle in the Challenge is a short recipe: a grid of a fixed size and a fixed number of random picks, such as a 4 × 4 grid with 9 random edges cut “with duplicates”. Where picks overlap, a puzzle gets fewer elements.</li>
+      <li><strong>Step 3</strong>: after the random placement, “the result is checked to see if it has a solution”. The article doesn't describe the game's solver.</li>
+      <li><strong>Step 4</strong>: the puzzles “rely on generate-and-test”: a simple random generator places the elements, and if the result has no solution, “you simply retry until you get a good one”.</li>
+      <li><strong>Step 5</strong>: one recipe originally had only random cuts and shapes, and a comment in the code says that this was too boring, and too hard with three shapes. The article gives no success rates.</li>
+      <li><strong>Step 6</strong>: in one recipe, the two dots that the line must touch “are never placed next to the start or end, as this would make the gates section later too easy”. Another recipe keeps two of its elements at least three steps apart, and others exclude the end from the random cuts.</li>
+      <li><strong>Step 7</strong>: in a set of three panels, two “are always unsolvable, which is done by inverting the condition at the end of generate-and-test”.</li>
+      <li><strong>Step 8</strong>: for a similar set, the game “looks for some patterns that are too obviously unsolvable and rejects them, even when generating unsolvable puzzles”. The article doesn't say which patterns.</li>
+      <li><strong>Step 9</strong>: “There's little attempt at making puzzles too easy, or too hard, as long as they are solvable”, and playing the section there was a good chance of meeting a puzzle that was too hard, or very quick.</li>
+      <li><strong>Step 10</strong>: the Challenge is the only timed section of the game, and its puzzles are random “to stop you simply memorising the puzzle answers”. The article's verdict: the generated puzzles “are not as good as the average for the rest of the game”, but players are rushing too much to notice, and generating puzzles with real “aha” moments is still an unsolved problem.</li>
+    </ul>
+    <p>What is this page's own, and what is simplified:</p>
+    <ul>
+      <li><strong>The puzzle.</strong> This page doesn't recreate any puzzle, panel, symbol or rule set of The Witness. Its puzzle is made up for the demo: one line along the edges of a square grid of points, from one corner to the opposite one, that visits no point twice, avoids cut edges, passes through every knot and uses as many sides of each numbered cell as the number says. Counting the sides of a cell that a line uses is a clue long known from pencil puzzles such as Slitherlink. The look is the page's own too.</li>
+      <li><strong>The recipe's numbers.</strong> Grids of 3 to 5 cells a side, 0 to 20 picks of a cut, 0 to 6 of a knot and 0 to 10 of a number, each number 1, 2 or 3 with equal odds. A knot pick that lands on a cut edge, or on an edge the placement rule forbids, is made again. None of these numbers comes from the game.</li>
+      <li><strong>The solver</strong> is a plain depth-first search over lines, in the fixed order up, right, down, left. It backs up when a cell would get more sides than its number, when a knot or a number can no longer be met, or when the rest of the grid no longer connects the line's end to the exit. It gives up after 20,000 points (5,000 in the measurements, which try hundreds of candidates, and 3,000 in the chart of step 5), and a candidate it gives up on is treated as rejected and never used as a decoy.</li>
+      <li><strong>The cap and the fallback</strong> in step 4: at most 40 tries, then a bare grid without elements, which can always be solved. A decoy that isn't found in 40 tries is reported as missing. The article describes a loop that simply retries.</li>
+      <li><strong>The measurements</strong> in steps 5, 6, 8 and 9: 200 candidates for each bar or sample on the smallest grid, 150 on the middle one and 60 on the largest, 300 candidates for the placement rule, and up to 80 kept puzzles for the last chart. The number of solutions and the solver's count of points are stand-ins for difficulty; they say little about how hard a person finds a puzzle.</li>
+      <li><strong>The reason for the placement rule</strong> in step 6 is this page's own. In the game the rule protects a later section; here a knot beside the start or the exit gives away the first or the last move.</li>
+      <li><strong>The four checks for obvious decoys</strong> in step 8 are this page's own: the exit or a knot cut off from the start by cuts, a number larger than the uncut sides of its cell, a number smaller than the knots on its cell's sides, and a knot on an edge that leads into a dead end.</li>
+      <li><strong>The timed set</strong> in step 10: five puzzles, two and a half minutes, and puzzles made from the seed and the attempt number. The article describes no seed and no attempt counter; the game's section is longer and mixes many kinds of puzzle. The clock starts with your first move and is not stored in the address.</li>
+      <li>The step-by-step view, the colours and the inside view are additions for teaching.</li>
+    </ul>
+    <p>
+      Everything is deterministic: the seed, the recipe, the attempt and even the line you have drawn are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demo <a href="solver-puzzles.html">fair puzzles from a solver</a>, where the solver does more than say yes or no.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+// One stream of numbers per name, so that every candidate has its own and a setting changes only what it must.
+const stream = (seed, name) => mulberry32(hashString(seed + "/" + name));
+const range = n => Array.from({ length: n }, (_, i) => i);
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+const big = n => n.toLocaleString("en-US");
+
+// The caps: this page's own numbers. They keep every picture fast; when one is reached the page says so.
+const MAX_TRIES = 40;       // candidates tried before the loop gives up
+const NODE_CAP = 20000;     // points the solver visits before it gives up on one candidate
+const BULK_CAP = 5000;      // the same, in the measurements that try hundreds of candidates
+const RARE_CAP = 3000;      // the same, in the chart of step 5, which tries the most
+const TRACE_MAX = 400;      // moves of the search that step 3 can walk through
+const SET_SIZE = 5;         // puzzles in a timed set
+const SET_SECONDS = 150;    // the time for a set
+
+// ---------------------------------------------------------------------------
+// The grid: N × N cells, so (N + 1) × (N + 1) points. Edges join neighbouring points.
+// The start is the bottom-left point and the exit the top-right one.
+// ---------------------------------------------------------------------------
+const GEO = new Map();
+function geo(N) {
+  if (GEO.has(N)) return GEO.get(N);
+  const P = N + 1, H = N * P, E = 2 * H, ea = new Int16Array(E), eb = new Int16Array(E), ecells = [], cellEdges = [], adj = [], cellsAt = [];
+  for (let e = 0; e < E; e++) {
+    const cs = []; let a, b;
+    if (e < H) { const x = e % N, y = Math.floor(e / N); a = y * P + x; b = a + 1; if (y > 0) cs.push((y - 1) * N + x); if (y < N) cs.push(y * N + x); }
+    else { const k = e - H, x = k % P, y = Math.floor(k / P); a = y * P + x; b = a + P; if (x > 0) cs.push(y * N + x - 1); if (x < N) cs.push(y * N + x); }
+    ea[e] = a; eb[e] = b; ecells.push(cs);
+  }
+  for (let p = 0; p < P * P; p++) {          // neighbours in a fixed order: up, right, down, left
+    const x = p % P, y = Math.floor(p / P), l = [], cs = [];
+    if (y > 0) l.push([p - P, H + (y - 1) * P + x, "U"]);
+    if (x < N) l.push([p + 1, y * N + x, "R"]);
+    if (y < N) l.push([p + P, H + y * P + x, "D"]);
+    if (x > 0) l.push([p - 1, y * N + x - 1, "L"]);
+    adj.push(l);
+    for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const cx = x + dx, cy = y + dy; if (cx >= 0 && cy >= 0 && cx < N && cy < N) cs.push(cy * N + cx); }
+    cellsAt.push(cs);
+  }
+  for (let c = 0; c < N * N; c++) { const x = c % N, y = Math.floor(c / N); cellEdges.push([y * N + x, (y + 1) * N + x, H + y * P + x, H + y * P + x + 1]); }
+  const g = { N, P, H, E, ea, eb, ecells, cellEdges, adj, cellsAt, start: N * P, exit: N };
+  g.touchy = e => ea[e] === g.start || eb[e] === g.start || ea[e] === g.exit || eb[e] === g.exit;
+  GEO.set(N, g);
+  return g;
+}
+const pointName = (p, N) => String.fromCharCode(65 + p % (N + 1)) + (Math.floor(p / (N + 1)) + 1);
+const edgeName = (e, N) => { const g = geo(N); return pointName(g.ea[e], N) + "–" + pointName(g.eb[e], N); };
+const cellName = (c, N) => "column " + (c % N + 1) + ", row " + (Math.floor(c / N) + 1);
+const edgeBetween = (g, a, b) => { for (const [q, e] of g.adj[a]) if (q === b) return e; return -1; };
+
+// ---------------------------------------------------------------------------
+// The recipe: a fixed number of random picks of each element. Picks can repeat.
+// rec: { size, cuts, knots, clues, rule }.
+// ---------------------------------------------------------------------------
+function makePuzzle(rng, rec) {
+  const g = geo(rec.size), cut = new Uint8Array(g.E), knot = new Uint8Array(g.E), num = new Int8Array(g.N * g.N).fill(-1), picks = [];
+  for (let i = 0; i < rec.cuts; i++) { const e = Math.floor(rng() * g.E); picks.push({ t: "cut", at: e, dup: !!cut[e] }); cut[e] = 1; }
+  for (let i = 0; i < rec.knots; i++) {
+    let e = -1, again = 0;
+    for (let t = 0; t < 40 && e < 0; t++) { const c = Math.floor(rng() * g.E); if (cut[c] || (rec.rule && g.touchy(c))) again++; else e = c; }
+    picks.push({ t: "knot", at: e, dup: e >= 0 && !!knot[e], again });
+    if (e >= 0) knot[e] = 1;
+  }
+  for (let i = 0; i < rec.clues; i++) { const c = Math.floor(rng() * g.N * g.N), v = 1 + Math.floor(rng() * 3); picks.push({ t: "num", at: c, v, dup: num[c] >= 0 }); num[c] = v; }
+  return { N: g.N, cut, knot, num, picks };
+}
+const counts = Z => { let cuts = 0, knots = 0, nums = 0; for (const v of Z.cut) cuts += v; for (const v of Z.knot) knots += v; for (const v of Z.num) if (v >= 0) nums++; return { cuts, knots, nums }; };
+
+// ---------------------------------------------------------------------------
+// The solver: a depth-first search over lines. It extends the line one edge at a time and backs up
+// as soon as the line breaks a rule or can no longer be finished.
+// o: cap (points before giving up), maxSol (stop after this many solutions), trace (record this many moves)
+// ---------------------------------------------------------------------------
+function solve(Z, o) {
+  o = o || {};
+  const g = geo(Z.N), { adj, ea, eb, ecells, cellEdges, cellsAt } = g, PP = g.P * g.P;
+  const cap = o.cap || NODE_CAP, maxSol = o.maxSol || 1, trace = o.trace ? [] : null;
+  const vis = new Uint8Array(PP), used = new Uint8Array(g.E), cnt = new Int8Array(g.N * g.N), path = [g.start], mark = new Int32Array(PP), stack = new Int16Array(PP);
+  let stamp = 0, nodes = 1, deads = 0, sols = 0, first = null, firstNodes = 0, capped = false, knotsLeft = 0;
+  for (let e = 0; e < g.E; e++) if (Z.knot[e]) knotsLeft++;
+  vis[g.start] = 1;
+  const free = (e, head) => { if (used[e] || Z.cut[e]) return false; const a = ea[e], b = eb[e]; return (!vis[a] || a === head) && (!vis[b] || b === head); };
+  function hopeless(a, b) {      // the line has just moved from a to b: why can't it be finished? "" if it still can
+    for (const [, f] of adj[a]) if (Z.knot[f] && !used[f]) return "knot";
+    for (const [q, f] of adj[b]) if (Z.knot[f] && !used[f] && vis[q]) return "knot";
+    for (const p of [a, b]) for (const c of cellsAt[p]) if (Z.num[c] >= 0) {
+      let can = cnt[c]; for (const f of cellEdges[c]) if (free(f, b)) can++;
+      if (can < Z.num[c]) return "few";
+    }
+    if (b === g.exit) return "";
+    stamp++; let n = 0; stack[n++] = b; mark[b] = stamp;      // the points the line's end can still reach
+    while (n) { const p = stack[--n]; for (const [q, f] of adj[p]) if (!Z.cut[f] && !vis[q] && mark[q] !== stamp) { mark[q] = stamp; stack[n++] = q; } }
+    if (mark[g.exit] !== stamp) return "exit";
+    for (let f = 0; f < g.E; f++) if (Z.knot[f] && !used[f] && (mark[ea[f]] !== stamp || mark[eb[f]] !== stamp)) return "knot";
+    for (let c = 0; c < cnt.length; c++) if (Z.num[c] > cnt[c]) {
+      let can = cnt[c]; for (const f of cellEdges[c]) if (!used[f] && !Z.cut[f] && mark[ea[f]] === stamp && mark[eb[f]] === stamp) can++;
+      if (can < Z.num[c]) return "few";
+    }
+    return "";
+  }
+  // A recorded move: the line so far, ending at the point just tried.
+  const ev = (kind, line, why) => { if (trace && trace.length < o.trace) trace.push({ kind, path: line, why, nodes, deads }); };
+  function go(a) {
+    if (a === g.exit) {
+      let ok = knotsLeft === 0;
+      if (ok) for (let c = 0; c < cnt.length; c++) if (Z.num[c] >= 0 && cnt[c] !== Z.num[c]) { ok = false; break; }
+      if (!ok) { deads++; ev("dead", path.slice(), knotsLeft ? "knot" : "few"); return false; }
+      sols++; if (!first) { first = path.slice(); firstNodes = nodes; }
+      ev("sol", path.slice(), "");
+      return sols >= maxSol;
+    }
+    for (const [b, e] of adj[a]) {
+      if (Z.cut[e] || vis[b]) continue;
+      let over = false; for (const c of ecells[e]) if (Z.num[c] >= 0 && cnt[c] + 1 > Z.num[c]) over = true;
+      if (over) { deads++; if (trace) ev("dead", path.concat(b), "many"); continue; }
+      if (nodes >= cap) { capped = true; return true; }
+      nodes++;
+      vis[b] = 1; used[e] = 1; path.push(b); for (const c of ecells[e]) cnt[c]++; if (Z.knot[e]) knotsLeft--;
+      const why = hopeless(a, b);
+      let stop = false;
+      if (why) { deads++; if (trace) ev("dead", path.slice(), why); }
+      else { if (trace && b !== g.exit) ev("step", path.slice(), ""); stop = go(b); }
+      vis[b] = 0; used[e] = 0; path.pop(); for (const c of ecells[e]) cnt[c]--; if (Z.knot[e]) knotsLeft++;
+      if (stop) return true;
+    }
+    return false;
+  }
+  go(g.start);
+  return { ok: sols > 0, sols, first, nodes, deads, firstNodes, capped, trace, verdict: sols > 0 ? "yes" : capped ? "cap" : "no" };
+}
+
+// Cheap checks for a decoy that is too easy to see through (this page's own). Each needs one look
+// at the grid and no search.
+const OBVIOUS = { off: "cut off from the start", big: "number larger than its uncut sides", small: "number smaller than its knots", dead: "knot on a dead end" };
+function obvious(Z) {
+  const g = geo(Z.N), out = [], seen = new Uint8Array(g.P * g.P), st = [g.start];
+  seen[g.start] = 1;
+  while (st.length) { const p = st.pop(); for (const [q, f] of g.adj[p]) if (!Z.cut[f] && !seen[q]) { seen[q] = 1; st.push(q); } }
+  if (!seen[g.exit]) out.push({ why: "off", t: "point", at: g.exit });
+  const degree = p => { let d = 0; for (const [, f] of g.adj[p]) if (!Z.cut[f]) d++; return d; };
+  for (let e = 0; e < g.E; e++) if (Z.knot[e]) {
+    if (!seen[g.ea[e]]) out.push({ why: "off", t: "edge", at: e });
+    else if ([g.ea[e], g.eb[e]].some(p => p !== g.start && p !== g.exit && degree(p) === 1)) out.push({ why: "dead", t: "edge", at: e });
+  }
+  for (let c = 0; c < Z.num.length; c++) if (Z.num[c] >= 0) {
+    let sides = 0, ks = 0; for (const f of g.cellEdges[c]) { if (!Z.cut[f]) sides++; if (Z.knot[f]) ks++; }
+    if (Z.num[c] > sides) out.push({ why: "big", t: "cell", at: c }); else if (Z.num[c] < ks) out.push({ why: "small", t: "cell", at: c });
+  }
+  return out;
+}
+
+// The loop. It keeps the first candidate that can be solved, or, with decoy set, the first that can't.
+function generate(seed, name, rec, o) {
+  o = o || {};
+  const tries = [];
+  for (let k = 0; k < MAX_TRIES; k++) {
+    const Z = makePuzzle(stream(seed, name + "/" + k), rec), r = solve(Z, { cap: NODE_CAP });
+    const ob = o.decoy && r.verdict === "no" ? obvious(Z) : [];
+    const keep = o.decoy ? r.verdict === "no" && !(o.filter && ob.length) : r.ok;
+    tries.push({ k, Z, r, ob, keep });
+    if (keep) return { tries, Z, r, ob, idx: k, fallback: false };
+  }
+  if (o.decoy) { const t = tries[tries.length - 1]; return { tries, Z: t.Z, r: t.r, ob: t.ob, idx: t.k, fallback: true }; }
+  const Z = makePuzzle(() => 0, { ...rec, cuts: 0, knots: 0, clues: 0 });      // the fallback: a bare grid
+  return { tries, Z, r: solve(Z), ob: [], idx: -1, fallback: true };
+}
+
+// A line drawn by the reader, as a text of moves (U, R, D, L). Moves that aren't allowed end it.
+function replay(Z, moves) {
+  const g = geo(Z.N), path = [g.start], seen = new Set(path); let ok = "";
+  for (const ch of moves || "") {
+    const head = path[path.length - 1], m = g.adj[head].find(a => a[2] === ch);
+    if (head === g.exit || !m || Z.cut[m[1]] || seen.has(m[0])) break;
+    path.push(m[0]); seen.add(m[0]); ok += ch;
+  }
+  return { path, moves: ok };
+}
+const movesOf = (Z, path) => { const g = geo(Z.N); let s = ""; for (let i = 1; i < path.length; i++) s += g.adj[path[i - 1]].find(a => a[0] === path[i])[2]; return s; };
+function judge(Z, path) {
+  const g = geo(Z.N), used = new Uint8Array(g.E), cnt = new Int8Array(g.N * g.N);
+  for (let i = 1; i < path.length; i++) { const e = edgeBetween(g, path[i - 1], path[i]); used[e] = 1; for (const c of g.ecells[e]) cnt[c]++; }
+  let knots = 0, knotsDone = 0, nums = 0, numsOk = 0;
+  for (let e = 0; e < g.E; e++) if (Z.knot[e]) { knots++; if (used[e]) knotsDone++; }
+  for (let c = 0; c < cnt.length; c++) if (Z.num[c] >= 0) { nums++; if (cnt[c] === Z.num[c]) numsOk++; }
+  const atExit = path[path.length - 1] === g.exit;
+  return { used, cnt, knots, knotsDone, nums, numsOk, atExit, solved: atExit && knotsDone === knots && numsOk === nums };
+}
+
+// ---------------------------------------------------------------------------
+// Everything a step needs, worked out on demand and remembered.
+// ---------------------------------------------------------------------------
+const MEMO = new Map();
+function memo(key, fn) {
+  if (MEMO.has(key)) return MEMO.get(key);
+  if (MEMO.size > 80) MEMO.clear();
+  const v = fn(); MEMO.set(key, v); return v;
+}
+const BUCKETS = [[1, 1, "1"], [2, 3, "2–3"], [4, 9, "4–9"], [10, 29, "10–29"], [30, 99, "30–99"], [100, Infinity, "100+"]];
+function compute(P) {
+  const rec = { size: P.size, cuts: P.cuts, knots: P.knots, clues: P.clues, rule: P.rule };
+  const rk = [P.seed, P.size, P.cuts, P.knots, P.clues, P.rule ? 1 : 0].join("|");
+  const SAMPLE = P.size >= 5 ? 60 : P.size === 4 ? 150 : 200;      // candidates in a measurement: fewer on larger grids, where each costs more
+  const R = { rec, rk, SAMPLE, g: geo(P.size) };
+  R.kept = () => memo("kept|" + rk, () => generate(P.seed, "cand", rec));
+  R.trace = () => memo("trace|" + rk, () => solve(R.kept().Z, { cap: NODE_CAP, trace: TRACE_MAX }));
+  // Step 5: the share of candidates that can be solved as one setting grows.
+  R.rare = () => {
+    const xs = P.vary === "cuts" ? range(11).map(i => i * 2) : P.vary === "knots" ? range(7) : range(11);
+    if (!xs.includes(P[P.vary])) { xs.push(P[P.vary]); xs.sort((a, b) => a - b); }
+    const others = ["seed", "size", "cuts", "knots", "clues", "rule"].map(k => k === P.vary ? "" : P[k]).join("|");      // the varied setting's own value doesn't matter
+    return memo("rare|" + others + "|" + P.vary + "|" + xs.join(), () => ({ vary: P.vary, n: SAMPLE, rows: xs.map(v => {
+      let yes = 0, cap = 0;
+      for (let k = 0; k < SAMPLE; k++) {
+        const r = solve(makePuzzle(stream(P.seed, "rare/" + P.vary + "/" + v + "/" + k), { ...rec, [P.vary]: v }), { cap: RARE_CAP });
+        if (r.ok) yes++; else if (r.capped) cap++;
+      }
+      return { v, yes, cap };
+    }) }));
+  };
+  // Step 6: where knots land with and without the placement rule, and one candidate the rule changes.
+  R.placement = () => memo("place|" + rk, () => {
+    const g = R.g, n = 300, heat = new Float32Array(g.E), off = { ...rec, rule: false };
+    let touch = 0, ex = -1, exSolved = false, solves = 0;
+    for (let k = 0; k < n; k++) {
+      const Z0 = makePuzzle(stream(P.seed, "place/" + k), off), hit = range(g.E).some(e => Z0.knot[e] && g.touchy(e));
+      if (hit) {
+        touch++;
+        if (!exSolved && solves < 40) { solves++; if (solve(Z0, { cap: BULK_CAP }).ok) { ex = k; exSolved = true; } else if (ex < 0) ex = k; }
+      }
+      const Z = rec.rule ? makePuzzle(stream(P.seed, "place/" + k), rec) : Z0;
+      for (let e = 0; e < g.E; e++) if (Z.knot[e]) heat[e]++;
+    }
+    let max = 0; for (const v of heat) max = Math.max(max, v);
+    const Zex = makePuzzle(stream(P.seed, "place/" + Math.max(0, ex)), rec);
+    return { n, touch, ex, exSolved, heat, max, Z: Zex, r: solve(Zex, { cap: BULK_CAP }), forbidden: range(g.E).filter(g.touchy) };
+  });
+  // Step 7: three panels, one that can be solved and two decoys.
+  R.trio = () => memo("trio|" + rk + "|" + (P.filter ? 1 : 0), () => {
+    const slot = Math.floor(stream(P.seed, "trio/slot")() * 3);
+    return { slot, panels: range(3).map(i => generate(P.seed, "trio/" + i, rec, { decoy: i !== slot, filter: P.filter })) };
+  });
+  // Step 8: the candidates with no solution, and which of them fail a cheap check.
+  R.decoys = () => memo("decoys|" + rk, () => {
+    const list = [], tally = { off: 0, big: 0, small: 0, dead: 0 }; let nObv = 0, undecided = 0;
+    for (let k = 0; k < SAMPLE; k++) {
+      const Z = makePuzzle(stream(P.seed, "decoy/" + k), rec), r = solve(Z, { cap: BULK_CAP });
+      if (r.verdict === "cap") undecided++;
+      if (r.verdict !== "no") continue;
+      const ob = obvious(Z);
+      if (ob.length) { nObv++; for (const w of new Set(ob.map(x => x.why))) tally[w]++; }
+      list.push({ k, Z, r, ob });
+    }
+    return { scanned: SAMPLE, list, tally, nObv, undecided };
+  });
+  // Step 9: kept puzzles, with all their solutions counted.
+  R.spread = () => memo("spread|" + rk, () => {
+    const want = P.size >= 5 ? 40 : 80, most = want * 7, acc = []; let k = 0;
+    for (; k < most && acc.length < want; k++) {
+      const Z = makePuzzle(stream(P.seed, "spread/" + k), rec), r = solve(Z, { cap: BULK_CAP, maxSol: 999 });
+      if (r.ok) acc.push({ k, Z, r });
+    }
+    const hist = BUCKETS.map(([lo, hi]) => acc.filter(a => a.r.sols >= lo && a.r.sols <= hi).length);
+    const by = (f) => acc.slice().sort(f)[0] || null;
+    return { want, scanned: k, acc, hist,
+      few: by((a, b) => a.r.sols - b.r.sols || b.r.firstNodes - a.r.firstNodes), many: by((a, b) => b.r.sols - a.r.sols || a.r.firstNodes - b.r.firstNodes),
+      minN: Math.min(...acc.map(a => a.r.firstNodes)), maxN: Math.max(...acc.map(a => a.r.firstNodes)) };
+  });
+  // Step 10: the set of an attempt. The attempt number is part of every stream's name.
+  R.set = () => memo("set|" + rk + "|" + P.attempt, () => range(SET_SIZE).map(i => generate(P.seed, "set/" + P.attempt + "/" + i, rec)));
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture
+// instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f5f3ec", ink: "#1f2328", muted: "#646b76", line: "#d6d1c3", card: "#fffdf7", rail: "#b9b4a6", dot: "#8f8a7c",
+    path: "#2563a8", sol: "#2f8a4a", knot: "#e2660f", num: "#3a3f47", current: "#d9480f", heat: "#7a4fd0",
+    ok: "#2f7d3a", okSoft: "#cfe8d2", warn: "#c4473d", warnSoft: "#f4cfca", accent: "#2b6cb0", accentSoft: "#d5e4f4", bar: "#5b9a68", barOff: "#d9d4c7" },
+  dark: { bg: "#191b21", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", card: "#20232b", rail: "#565d6b", dot: "#7b8494",
+    path: "#74aef5", sol: "#6fcf87", knot: "#ff9440", num: "#d5d9df", current: "#ffa94d", heat: "#b196f5",
+    ok: "#74c47f", okSoft: "#22402a", warn: "#f0766c", warnSoft: "#55292a", accent: "#6fa8f0", accentSoft: "#223650", bar: "#4f9a62", barOff: "#343944" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const font = (px, weight) => (weight || 400) + " " + px + "px " + SANS;
+
+function box(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
+}
+function wrap(ctx, text, maxW) {
+  const lines = []; let line = "";
+  for (const word of String(text).split(" ")) {
+    const t = line ? line + " " + word : word;
+    if (line && ctx.measureText(t).width > maxW) { lines.push(line); line = word; } else line = t;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function ellipsis(ctx, text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  while (text.length > 1 && ctx.measureText(text + "…").width > maxW) text = text.slice(0, -1);
+  return text + "…";
+}
+// A paragraph; y is the first baseline, and the next free baseline is returned.
+function para(L, text, x, y, w, o) {
+  o = o || {};
+  const { ctx, pal } = L, lh = o.lh || 17;
+  ctx.font = o.font || font(12.5); ctx.fillStyle = o.color || pal.ink; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  for (const line of wrap(ctx, text, w)) { ctx.fillText(line, x, y); y += lh; }
+  return y + (o.gap == null ? 5 : o.gap);
+}
+function heading(L, title) {
+  const { ctx, pal, narrow, W } = L, pad = narrow ? 12 : 14;
+  ctx.font = font(narrow ? 13 : 14, 700); ctx.fillStyle = pal.ink; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  const lines = narrow ? wrap(ctx, title, W - 2 * pad) : [ellipsis(ctx, title, W - 2 * pad)];
+  lines.forEach((line, i) => ctx.fillText(line, pad, (narrow ? 21 : 25) + i * 17));
+  return (narrow ? 32 : 38) + (lines.length - 1) * 17;
+}
+// A column of text: headings, paragraphs and gaps.
+function column(L, x, y, w) {
+  const { ctx, pal } = L, f = {};
+  f.h = t => { ctx.font = font(10.5, 700); ctx.fillStyle = pal.muted; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillText(t.toUpperCase(), x, y); y += 17; };
+  f.p = (t, o) => { y = para(L, t, x, y, w, o); };
+  f.gap = n => { y += n; };
+  f.y = () => y;
+  f.x = x; f.w = w;
+  return f;
+}
+// The usual picture: a title, a square board, and a column of text beside it (below it on a narrow page).
+function frame(L, title) {
+  const { narrow, W } = L, top = heading(L, title), pad = 12;
+  const b = narrow ? { bx: pad, by: top, B: W - 2 * pad, px: pad, py: top + W - 2 * pad + 24, pw: W - 2 * pad } : { bx: 14, by: 38, B: 388, px: 422, py: 50, pw: 264 };
+  const f = Object.assign(column(L, b.px, b.py, b.pw), b);
+  f.end = () => narrow ? f.y() + 4 : WIDE_H;
+  return f;
+}
+function arrow(ctx, x1, y1, x2, y2, color, w) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 7 + w;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * h * 0.6, y2 - Math.sin(a) * h * 0.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - Math.cos(a - 0.45) * h, y2 - Math.sin(a - 0.45) * h); ctx.lineTo(x2 - Math.cos(a + 0.45) * h, y2 - Math.sin(a + 0.45) * h); ctx.closePath(); ctx.fill();
+}
+
+// One puzzle in a square of side S. o: line (points), lineColor, bad (the last edge of the line is a dead end),
+// ghost (a solution, dashed), check (colour knots and numbers by the line), cross, frame, marks, badges,
+// heat, forbid, arrow, hit (the reader can draw on it), head (ring at the line's end)
+function drawPuzzle(L, x, y, S, Z, o) {
+  o = o || {};
+  const { ctx, pal } = L, g = geo(Z.N), mini = S < 190, tiny = S < 80;
+  const pad = S * (mini ? 0.13 : 0.115), c = (S - 2 * pad) / g.N;
+  const X = p => x + pad + (p % g.P) * c, Y = p => y + pad + Math.floor(p / g.P) * c;
+  const mid = e => [(X(g.ea[e]) + X(g.eb[e])) / 2, (Y(g.ea[e]) + Y(g.eb[e])) / 2];
+  const rail = tiny ? 1.5 : mini ? 2.5 : Math.max(4, c * 0.065), lw = tiny ? 3 : mini ? 4.5 : Math.max(7, c * 0.13);
+  box(ctx, x, y, S, S, mini ? 6 : 10); ctx.fillStyle = pal.card; ctx.fill();
+  ctx.strokeStyle = o.frame || pal.line; ctx.lineWidth = o.frame ? o.frameW || 2.5 : 1; ctx.stroke();
+  if (o.hit) L.hits.push({ type: "board", x, y, S, pad, c, N: g.N });
+  const J = o.check && o.line ? judge(Z, o.line) : null;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const seg = (e, color, w) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(X(g.ea[e]), Y(g.ea[e])); ctx.lineTo(X(g.eb[e]), Y(g.eb[e])); ctx.stroke(); };
+  if (o.forbid) for (const e of o.forbid) seg(e, pal.warnSoft, rail + (mini ? 6 : 14));
+  if (o.heat) for (let e = 0; e < g.E; e++) if (o.heat[e] > 0) { ctx.globalAlpha = 0.12 + 0.5 * o.heat[e]; seg(e, pal.heat, rail + 2 + (mini ? 4 : 10) * o.heat[e]); ctx.globalAlpha = 1; }
+  // the edges: whole when they can be used, two stubs when cut
+  for (let e = 0; e < g.E; e++) {
+    if (!Z.cut[e]) { seg(e, pal.rail, rail); continue; }
+    const ax = X(g.ea[e]), ay = Y(g.ea[e]), bx = X(g.eb[e]), by = Y(g.eb[e]), k = 0.2;
+    ctx.strokeStyle = pal.rail; ctx.lineWidth = rail;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + (bx - ax) * k, ay + (by - ay) * k); ctx.moveTo(bx, by); ctx.lineTo(bx + (ax - bx) * k, by + (ay - by) * k); ctx.stroke();
+  }
+  // numbers
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let i = 0; i < Z.num.length; i++) if (Z.num[i] >= 0) {
+    const cx = x + pad + (i % g.N + 0.5) * c, cy = y + pad + (Math.floor(i / g.N) + 0.5) * c;
+    ctx.fillStyle = J ? (J.cnt[i] === Z.num[i] ? pal.ok : J.cnt[i] > Z.num[i] ? pal.warn : pal.num) : pal.num;
+    if (c < 12) { ctx.fillRect(cx - 1.5, cy - 1.5, 3, 3); continue; }      // too small for a digit: a dot says "a number here"
+    ctx.font = font(Math.max(8, Math.round(c * (mini ? 0.5 : 0.36))), 700);
+    ctx.fillText(String(Z.num[i]), cx, cy + 1);
+  }
+  // a solution (dashed) and the line
+  const stroke = (pts, color, w, dash) => {
+    if (!pts || pts.length < 2) return;
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))); ctx.stroke(); ctx.setLineDash([]);
+  };
+  if (o.ghost) stroke(o.ghost, pal.sol, tiny ? 2 : mini ? 3 : Math.max(4, lw * 0.5), tiny ? null : mini ? [5, 4] : [2, 11]);
+  if (o.line) {
+    const pts = o.line, n = pts.length;
+    stroke(o.bad ? pts.slice(0, n - 1) : pts, o.lineColor || pal.path, lw);
+    if (o.bad && n > 1) stroke(pts.slice(n - 2), pal.warn, lw, [lw * 0.1, lw * 1.5]);
+  }
+  // points
+  const pr = tiny ? 1.6 : mini ? 2.6 : Math.max(4, c * 0.06);
+  ctx.fillStyle = pal.dot;
+  for (let p = 0; p < g.P * g.P; p++) if (p !== g.start && p !== g.exit) { ctx.beginPath(); ctx.arc(X(p), Y(p), pr, 0, 7); ctx.fill(); }
+  // knots: diamonds on edges
+  const kd = tiny ? 3.4 : mini ? 5 : c * 0.13;
+  for (let e = 0; e < g.E; e++) if (Z.knot[e]) {
+    const [mx, my] = mid(e), done = !J || J.used[e];
+    ctx.beginPath(); ctx.moveTo(mx, my - kd); ctx.lineTo(mx + kd, my); ctx.lineTo(mx, my + kd); ctx.lineTo(mx - kd, my); ctx.closePath();
+    ctx.fillStyle = done ? pal.knot : pal.card; ctx.fill(); ctx.strokeStyle = done && J ? pal.card : pal.knot; ctx.lineWidth = tiny ? 1 : mini ? 1.5 : 2.5; ctx.stroke();
+  }
+  // the start (a disc) and the exit (a ring)
+  const er = tiny ? 3.4 : mini ? 5.5 : c * 0.15, lineCol = o.lineColor || pal.path, onLine = o.line && o.line.length > 1;
+  ctx.beginPath(); ctx.arc(X(g.start), Y(g.start), er, 0, 7); ctx.fillStyle = onLine ? lineCol : pal.ink; ctx.fill();
+  const atExit = o.line && o.line[o.line.length - 1] === g.exit && !o.bad;
+  ctx.beginPath(); ctx.arc(X(g.exit), Y(g.exit), er - (tiny ? 0.8 : mini ? 1.2 : 2), 0, 7); ctx.fillStyle = atExit ? lineCol : pal.card; ctx.fill();
+  ctx.strokeStyle = atExit ? lineCol : pal.ink; ctx.lineWidth = tiny ? 1.6 : mini ? 2.4 : 4; ctx.stroke();
+  if (S >= 260) {
+    ctx.font = font(11); ctx.fillStyle = pal.muted; ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left"; ctx.fillText("start", X(g.start) - er, Y(g.start) + er + 15);
+    ctx.textAlign = "right"; ctx.fillText("exit", X(g.exit) + er, Y(g.exit) - er - 8);
+  }
+  if (o.head && o.line) {
+    const h = o.line[o.line.length - 1];
+    ctx.beginPath(); ctx.arc(X(h), Y(h), lw * 0.95, 0, 7); ctx.fillStyle = pal.card; ctx.fill(); ctx.strokeStyle = lineCol; ctx.lineWidth = 3; ctx.stroke();
+  }
+  if (o.arrow) {                 // beside the edge, so that it doesn't hide what sits on it
+    const [a, b] = o.arrow, dx = X(b) - X(a), dy = Y(b) - Y(a), ox = (dy ? 1 : 0) * c * 0.3, oy = (dx ? 1 : 0) * c * 0.3;
+    arrow(ctx, X(a) + dx * 0.1 + ox, Y(a) + dy * 0.1 + oy, X(b) - dx * 0.1 + ox, Y(b) - dy * 0.1 + oy, pal.current, mini ? 2.5 : 4);
+  }
+  // what a check points at
+  for (const m of o.marks || []) {
+    ctx.strokeStyle = pal.warn; ctx.lineWidth = mini ? 2 : 3; ctx.beginPath();
+    if (m.t === "cell") { const cx = x + pad + (m.at % g.N + 0.5) * c, cy = y + pad + (Math.floor(m.at / g.N) + 0.5) * c; ctx.arc(cx, cy, c * 0.36, 0, 7); }
+    else if (m.t === "edge") { const [mx, my] = mid(m.at); ctx.arc(mx, my, Math.max(kd * 1.9, c * 0.3), 0, 7); }
+    else ctx.arc(X(m.at), Y(m.at), Math.max(er * 1.7, c * 0.3), 0, 7);
+    ctx.stroke();
+  }
+  // the order of the picks
+  if (o.badges) {
+    const taken = new Map();
+    for (const b of o.badges) {
+      let bx, by;
+      if (b.t === "num") { bx = x + pad + (b.at % g.N) * c + 15; by = y + pad + Math.floor(b.at / g.N) * c + 15; }
+      else { const [mx, my] = mid(b.at), hor = b.at < g.H; bx = mx + (hor ? 0 : 15); by = my + (hor ? -15 : 0); if (b.t === "knot") { bx = mx - (hor ? 0 : 15); by = my + (hor ? 15 : 0); } }
+      const key = b.t + b.at, n = taken.get(key) || 0; taken.set(key, n + 1);
+      if (b.t === "num") bx += n * 17; else if (b.at < g.H) bx += n * 17; else by += n * 17;
+      ctx.beginPath(); ctx.arc(bx, by, 8, 0, 7); ctx.fillStyle = b.now ? pal.current : b.dup ? pal.muted : pal.ink; ctx.fill();
+      ctx.font = font(9.5, 700); ctx.fillStyle = pal.bg; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(b.i), bx, by + 0.5);
+    }
+  }
+  if (o.cross) {
+    ctx.strokeStyle = pal.warn; ctx.globalAlpha = 0.5; ctx.lineWidth = tiny ? 2 : mini ? 2.5 : 5; const m = S * 0.1;
+    ctx.beginPath(); ctx.moveTo(x + m, y + m); ctx.lineTo(x + S - m, y + S - m); ctx.moveTo(x + S - m, y + m); ctx.lineTo(x + m, y + S - m); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+}
+const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "0%";
+const eventAt = (P, total) => P.at === "end" ? total : clamp(P.at, 0, total);
+const under = (L, text, cx, y, color, weight) => { const { ctx } = L; ctx.font = font(10.5, weight || 400); ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillText(text, cx, y); };
+const recipeText = rec => rec.size + " × " + rec.size + " cells, " + plural(rec.cuts, "cut") + ", " + plural(rec.knots, "knot") + ", " + plural(rec.clues, "number");
+const fallbackNote = "None of " + MAX_TRIES + " candidates could be solved, so this is the fallback: a bare grid.";
+
+// ---- Step 1: the puzzle ----
+function ruleLines(f, L, J, drawn) {
+  const { pal } = L, row = (ok, text) => f.p((drawn ? (ok ? "✓ " : "○ ") : "• ") + text, { color: drawn && ok ? pal.ok : pal.ink, gap: 3 });
+  row(J.atExit, "One line along the edges, from the start (the disc) to the exit (the ring).");
+  row(true, "No point twice, and never over a cut edge.");
+  row(J.knotsDone === J.knots, "Through every knot, the orange diamonds" + (drawn && J.knots ? ": " + J.knotsDone + " of " + J.knots + "." : "."));
+  row(J.numsOk === J.nums, "A number: the line uses that many of the cell's four sides" + (drawn && J.nums ? ": " + J.numsOk + " of " + J.nums + " right." : "."));
+}
+function paintPuzzle(L, R, P) {
+  const { pal } = L, K = R.kept(), Z = K.Z, f = frame(L, "The puzzle: one line from the start to the exit");
+  const play = replay(Z, P.line), J = judge(Z, play.path), drawn = play.path.length > 1;
+  drawPuzzle(L, f.bx, f.by, f.B, Z, { line: play.path, ghost: P.answer ? K.r.first : null, check: drawn, hit: true, head: drawn && !J.atExit });
+  f.h("The rules");
+  ruleLines(f, L, J, drawn);
+  f.gap(8);
+  f.h("Your line");
+  if (J.solved) f.p("Solved ✓ in " + plural(play.path.length - 1, "edge") + ".", { color: pal.ok, font: font(12.5, 600) });
+  else if (drawn) f.p(plural(play.path.length - 1, "edge") + " so far" + (J.atExit ? ", and at the exit, but not every rule is met. Click a point on the line to go back to it." : ". Click a point on the line to go back to it."), { color: pal.muted });
+  else f.p("Click the point next to the start, or drag along the edges. With the keyboard: focus the picture, then the arrow keys.", { color: pal.muted });
+  if (P.answer) f.p("The dashed line is one solution, found by the solver.", { color: pal.sol });
+  if (K.fallback) f.p(fallbackNote, { color: pal.warn });
+  const n = counts(Z);
+  return { height: f.end(), total: 0, k: 0, legend: ["start", "exit", "cut", "knot", "num", "line"].concat(P.answer ? ["sol"] : []),
+    label: "A grid of " + Z.N + " by " + Z.N + " cells with " + plural(n.cuts, "cut edge") + ", " + plural(n.knots, "knot") + " and " + plural(n.nums, "numbered cell") + ". The line starts at the bottom left and must reach the top right."
+      + (drawn ? " Your line has " + plural(play.path.length - 1, "edge") + " and ends at point " + pointName(play.path[play.path.length - 1], Z.N) + (J.solved ? ". Solved." : ". Knots " + J.knotsDone + " of " + J.knots + ", numbers " + J.numsOk + " of " + J.nums + ".") : " No line drawn yet.")
+      + (P.answer ? " One solution is drawn as a dashed line." : ""),
+    short: J.solved ? "Solved: your line meets every rule." : "Draw the line yourself: click or drag from point to point, or use the arrow keys.",
+    logTitle: "This puzzle", log: [{ text: "Grid: " + Z.N + " × " + Z.N + " cells, " + (Z.N + 1) + " × " + (Z.N + 1) + " points" }, { text: "Cut edges: " + (range(geo(Z.N).E).filter(e => Z.cut[e]).map(e => edgeName(e, Z.N)).join(", ") || "none") },
+      { text: "Knots: " + (range(geo(Z.N).E).filter(e => Z.knot[e]).map(e => edgeName(e, Z.N)).join(", ") || "none") }, { text: "Your line: " + (play.path.map(p => pointName(p, Z.N)).join(" ")) }] };
+}
+
+// ---- Step 2: the recipe ----
+function sayPick(p, i, N) {
+  const head = "Pick " + (i + 1) + ": ";
+  if (p.t === "cut") return head + "cut edge " + edgeName(p.at, N) + (p.dup ? ". It was cut already, so nothing changes." : ".");
+  if (p.t === "knot") return head + (p.at < 0 ? "no free edge was found for a knot." : "a knot on edge " + edgeName(p.at, N) + (p.again ? ", after " + plural(p.again, "pick") + " that landed on a cut or forbidden edge" : "") + (p.dup ? ". There was a knot already, so nothing changes." : "."));
+  return head + "the number " + p.v + " in the cell at " + cellName(p.at, N) + (p.dup ? ". The cell had a number, which is replaced." : ".");
+}
+function paintRecipe(L, R, P) {
+  const { pal } = L, Z = R.kept().tries[0].Z, N = Z.N, g = geo(N), picks = Z.picks, total = picks.length, k = eventAt(P, total), rec = R.rec;      // the first candidate the recipe makes
+  const f = frame(L, "A recipe: a fixed grid and a fixed number of random picks");
+  const part = { N, cut: new Uint8Array(g.E), knot: new Uint8Array(g.E), num: new Int8Array(N * N).fill(-1) }, badges = [];
+  picks.slice(0, k).forEach((p, i) => {
+    if (p.at < 0) return;
+    if (p.t === "cut") part.cut[p.at] = 1; else if (p.t === "knot") part.knot[p.at] = 1; else part.num[p.at] = p.v;
+    badges.push({ t: p.t, at: p.at, i: i + 1, now: i === k - 1 && k < total, dup: p.dup });
+  });
+  drawPuzzle(L, f.bx, f.by, f.B, part, { badges });
+  const n = counts(part), dups = picks.slice(0, k).filter(p => p.dup).length;
+  f.h("The recipe");
+  f.p("A grid of " + N + " × " + N + " cells.", { gap: 2 });
+  f.p(plural(rec.cuts, "pick") + " of an edge to cut.", { gap: 2 });
+  f.p(plural(rec.knots, "pick") + " of an uncut edge for a knot.", { gap: 2 });
+  f.p(plural(rec.clues, "pick") + " of a cell for a number from 1 to 3.", { gap: 10 });
+  f.h(k < total ? "Pick " + k + " of " + total : "All " + plural(total, "pick"));
+  if (k < total) f.p(k ? sayPick(picks[k - 1], k - 1, N) : "Nothing is placed yet.", { gap: 10 });
+  else f.p("This is candidate 1. The badges show the order of its picks.", { color: pal.muted, gap: 10 });
+  f.h("What came out");
+  f.p(plural(n.cuts, "cut") + ", " + plural(n.knots, "knot") + " and " + plural(n.nums, "number") + " so far.", { gap: 4 });
+  f.p(dups ? plural(dups, "pick") + " landed where an earlier one did (grey badges), so the puzzle has fewer elements than the recipe says." : k === total && total ? "No two picks landed on the same place this time." : "Two picks can land on the same place.", { color: dups ? pal.current : pal.muted });
+  return { height: f.end(), total, k, legend: ["cut", "knot", "num", "badge", "dupbadge"],
+    label: "Candidate 1 of the recipe " + recipeText(rec) + ", after " + k + " of " + plural(total, "pick") + ": " + plural(n.cuts, "cut") + ", " + plural(n.knots, "knot") + " and " + plural(n.nums, "number") + " on the grid, " + plural(dups, "repeated pick") + ".",
+    short: dups ? plural(dups, "pick") + " repeated an earlier one, so the puzzle has fewer elements than the recipe says." : "Picks can repeat; this time none did.",
+    logTitle: "The picks, in order", log: picks.map((p, i) => ({ text: sayPick(p, i, N).replace(/^Pick \d+: /, ""), now: i === k - 1, bad: p.dup })) };
+}
+
+// ---- Step 3: the solver ----
+const WHY = { many: "a cell would get more sides than its number", knot: "a knot can no longer be reached", few: "a number can no longer be met", exit: "the line has shut itself off from the exit" };
+function sayEvent(e, N) {
+  const to = pointName(e.path[e.path.length - 1], N);
+  return e.kind === "sol" ? "Reaches the exit with every rule met: a solution." : e.kind === "step" ? "Extends the line to " + to + "." : "Tries " + to + " and backs up: " + WHY[e.why] + ".";
+}
+function paintSolver(L, R, P) {
+  const { pal } = L, K = R.kept(), Z = K.Z, N = Z.N, g = geo(N), T = R.trace(), ev = T.trace, total = ev.length, k = eventAt(P, total), end = k === total, e = k ? ev[k - 1] : null;
+  const f = frame(L, "The solver: a depth-first search over lines");
+  let heat = null;
+  if (L.inside) {
+    heat = new Float32Array(g.E); let max = 1;
+    for (let i = 0; i < k; i++) { const p = ev[i].path; if (p.length > 1) { const d = edgeBetween(g, p[p.length - 2], p[p.length - 1]); heat[d]++; max = Math.max(max, heat[d]); } }
+    for (let i = 0; i < g.E; i++) heat[i] /= max;
+  }
+  const whole = total < TRACE_MAX;
+  if (end) drawPuzzle(L, f.bx, f.by, f.B, Z, { line: T.first, lineColor: pal.sol, check: !!T.first, heat });
+  else drawPuzzle(L, f.bx, f.by, f.B, Z, { line: e ? e.path : [g.start], bad: e && e.kind === "dead", lineColor: e && e.kind === "sol" ? pal.sol : pal.path, check: true, heat, head: e && e.kind === "step" });
+  f.h("How it works");
+  f.p("Extend the line by one edge: up, right, down, then left. Back up when a rule is broken or the exit can't be reached.", { color: pal.muted, gap: 10 });
+  if (end) {
+    f.h("The verdict");
+    f.p(T.ok ? "It can be solved." : T.capped ? "Undecided: the search gave up." : "No solution.", { color: T.ok ? pal.ok : pal.warn, font: font(12.5, 600) });
+    f.p("The search tried " + plural(T.nodes, "point") + " and backed up " + plural(T.deads, "time") + (T.ok ? " before the first line that works. It stops there." : "."), { gap: 10 });
+    f.h("Walk through it");
+    f.p("Drag “Moment” to see " + (whole ? "each of the " + plural(total, "move") : "the first " + total + " moves") + ".", { color: pal.muted });
+  } else {
+    f.h("Move " + k + " of " + total + (whole ? "" : " shown"));
+    f.p(e ? sayEvent(e, N) : "The line is only the start.", { color: e && e.kind === "dead" ? pal.warn : e && e.kind === "sol" ? pal.ok : pal.ink, gap: 10 });
+    f.h("So far");
+    f.p(plural(e ? e.nodes : 1, "point") + " tried, " + plural(e ? e.deads : 0, "dead end") + ".");
+  }
+  if (L.inside) f.p("Purple: how often the search has gone over each edge.", { color: pal.heat });
+  if (K.fallback) f.p(fallbackNote, { color: pal.warn });
+  return { height: f.end(), total, k, legend: ["line", "deadend", "sol", "knot", "num"].concat(L.inside ? ["heat"] : []),
+    label: "The solver on the puzzle of step 1. " + (end ? (T.ok ? "It found a solution after trying " + plural(T.nodes, "point") + " and backing up " + plural(T.deads, "time") + "." : "It found no solution after " + plural(T.nodes, "point") + ".")
+      : "Move " + k + " of " + total + ": " + (e ? sayEvent(e, N) : "the line is only the start.") + " The line has " + plural(e ? e.path.length - 1 : 0, "edge") + "."),
+    short: end ? "The search tried " + plural(T.nodes, "point") + " and backed up " + plural(T.deads, "time") + " to find this line." : "Move " + k + " of " + total + ": " + (e ? (e.kind === "dead" ? "a dead end, " + WHY[e.why] + "." : e.kind === "sol" ? "a solution." : "the line grows.") : "the start."),
+    logTitle: "The search, move by move", log: ev.map((x, i) => ({ text: sayEvent(x, N), now: i === k - 1, bad: x.kind === "dead" })) };
+}
+
+// ---- Step 4: generate and test ----
+function tiles(f, n) {       // a grid of thumbnails in the board area
+  const cols = n <= 4 ? 2 : n <= 9 ? 3 : 4, cell = f.B / cols, m = Math.floor(cell - (cols === 2 ? 30 : 18));
+  return { cols, cell, m, at: i => [f.bx + (i % cols) * cell + (cell - m) / 2, f.by + Math.floor(i / cols) * cell + 2] };
+}
+function paintLoop(L, R) {
+  const { pal } = L, K = R.kept(), all = K.tries, shown = all.slice(-(K.fallback ? 15 : 16)), hidden = all.length - shown.length;
+  const f = frame(L, "Generate and test: make a candidate, check it, try again");
+  const items = shown.map(t => ({ ...t })); if (K.fallback) items.push({ k: -1, Z: K.Z, r: K.r, keep: true, fb: true });
+  const G = tiles(f, items.length);
+  items.forEach((t, i) => {
+    const [x, y] = G.at(i);
+    drawPuzzle(L, x, y, G.m, t.Z, { cross: !t.keep, frame: t.keep ? pal.ok : null, ghost: L.inside && t.keep ? t.r.first : null });
+    under(L, t.fb ? "fallback ✓" : (t.k + 1) + (t.keep ? " ✓ kept" : L.inside ? " ✗ " + big(t.r.nodes) + (t.r.capped ? "+" : "") : " ✗"), x + G.m / 2, y + G.m + 13, t.keep ? pal.ok : pal.muted, t.keep ? 700 : 400);
+  });
+  const gaveUp = all.filter(t => t.r.verdict === "cap").length;
+  f.h("The loop");
+  f.p("1. Make a candidate with the recipe.", { gap: 2 });
+  f.p("2. Ask the solver whether it has a solution.", { gap: 2 });
+  f.p("3. If not, throw it away and go back to 1.", { gap: 10 });
+  f.h("This seed");
+  if (K.fallback) f.p("None of the " + MAX_TRIES + " candidates can be solved. The page stops there and uses its fallback, a bare grid.", { color: pal.warn, gap: 10 });
+  else f.p(K.idx === 0 ? "The very first candidate can be solved, and is kept." : (K.idx === 1 ? "Candidate 1 has" : "Candidates 1 to " + K.idx + " have") + " no solution. Candidate " + (K.idx + 1) + " can be solved, and is kept.", { gap: 10 });
+  if (hidden) f.p("The first " + plural(hidden, "candidate") + " are not shown.", { color: pal.muted, gap: 10 });
+  if (gaveUp) f.p("On " + plural(gaveUp, "candidate") + " the solver gave up after " + big(NODE_CAP) + " points; they count as rejected.", { color: pal.muted, gap: 10 });
+  f.h("The cap");
+  f.p("At most " + MAX_TRIES + " tries, then a bare grid. The cap and the fallback are this page's own, so that no picture hangs.", { color: pal.muted });
+  if (L.inside) f.p("Under a rejected candidate: the points the solver tried before it was sure.", { color: pal.muted });
+  return { height: f.end(), total: 0, k: 0, legend: ["rejected", "keptframe", "cut", "knot", "num"].concat(L.inside ? ["sol"] : []),
+    label: "Generate and test with the recipe " + recipeText(R.rec) + ". " + (K.fallback ? "None of " + MAX_TRIES + " candidates can be solved; the fallback, a bare grid, is used." : plural(K.idx, "candidate") + " rejected, and candidate " + (K.idx + 1) + " kept."),
+    short: K.fallback ? "No candidate in " + MAX_TRIES + " can be solved, so the fallback is used." : K.idx ? plural(K.idx, "candidate") + " thrown away; the " + ordinal(K.idx + 1) + " can be solved and is kept." : "The first candidate can be solved, and is kept.",
+    logTitle: "The candidates tried", log: all.map(t => ({ text: t.keep ? "Can be solved ✓ (kept), " + plural(t.r.nodes, "point") + " tried" : (t.r.verdict === "cap" ? "Gave up after " : "No solution, proved after ") + plural(t.r.nodes, "point"), bad: !t.keep, now: t.keep })) };
+}
+
+// ---- Step 5: how rare are solvable puzzles ----
+const VARY = { clues: ["numbers", "number"], cuts: ["cuts", "cut"], knots: ["knots", "knot"] };
+function paintRare(L, R, P) {
+  const { ctx, pal } = L, D = R.rare(), rows = D.rows, cur = rows.find(r => r.v === P[D.vary]), [many, one] = VARY[D.vary];
+  const f = frame(L, "How many candidates can be solved, as the " + many + " grow");
+  const x0 = f.bx + 38, x1 = f.bx + f.B - 6, y0 = f.by + 26, y1 = f.by + f.B - 44, bw = (x1 - x0) / rows.length;
+  box(ctx, f.bx, f.by, f.B, f.B, 10); ctx.fillStyle = pal.card; ctx.fill(); ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.stroke();
+  ctx.font = font(10.5); ctx.textBaseline = "middle";
+  for (const v of [0, 25, 50, 75, 100]) {
+    const y = y1 - (y1 - y0) * v / 100;
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y + 0.5); ctx.lineTo(x1, y + 0.5); ctx.stroke();
+    ctx.fillStyle = pal.muted; ctx.textAlign = "right"; ctx.fillText(v + "%", x0 - 6, y);
+  }
+  rows.forEach((r, i) => {
+    const x = x0 + i * bw + bw * 0.14, w = bw * 0.72, hy = (y1 - y0) * r.yes / D.n, hc = (y1 - y0) * r.cap / D.n, now = r === cur;
+    ctx.fillStyle = pal.barOff; ctx.fillRect(x, y1 - hy - hc, w, hc);
+    ctx.fillStyle = now ? pal.current : pal.bar; ctx.fillRect(x, y1 - hy, w, hy);
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.font = font(10.5, now ? 700 : 400); ctx.fillStyle = now ? pal.current : pal.muted; ctx.fillText(String(r.v), x + w / 2, y1 + 15);
+    if (now || L.inside) { ctx.font = font(10, now ? 700 : 400); ctx.fillStyle = now ? pal.current : pal.muted; ctx.fillText(pct(r.yes, D.n), x + w / 2, y1 - hy - hc - 5); }
+  });
+  ctx.font = font(11); ctx.fillStyle = pal.muted; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.fillText("picks of a " + one + " in the recipe", (x0 + x1) / 2, y1 + 33);
+  ctx.textAlign = "left"; ctx.fillText("share of " + D.n + " candidates the solver accepts", f.bx + 10, f.by + 16);
+  const share = cur.yes / D.n, a = rows[0], z = rows[rows.length - 1], caps = rows.reduce((s, r) => s + r.cap, 0);
+  f.h("The measurement");
+  f.p(D.n + " candidates for each value, with the rest of the recipe as it is (" + recipeText(R.rec) + ").", { color: pal.muted, gap: 10 });
+  f.h("This recipe");
+  f.p("With " + plural(cur.v, one) + ", " + pct(cur.yes, D.n) + " of the candidates can be solved" + (cur.yes ? ": about " + (1 / share).toFixed(share > 0.5 ? 1 : 0) + " " + (Math.round(1 / share) === 1 && share <= 0.5 ? "try" : "tries") + " for every puzzle kept." : ". The loop would run into its cap."), { gap: 10 });
+  f.h("The ends");
+  f.p("With " + plural(a.v, one) + ": " + pct(a.yes, D.n) + ". With " + z.v + ": " + pct(z.yes, D.n) + ".", { gap: 10 });
+  f.p("Few elements make a dull puzzle and many make the loop slow, so the numbers of a recipe are set by trying.", { color: pal.muted });
+  if (caps) f.p("Grey: candidates the solver gave up on after " + big(RARE_CAP) + " points (" + caps + " in all).", { color: pal.muted });
+  return { height: f.end(), total: 0, k: 0, legend: ["bar", "barnow"].concat(caps ? ["baroff"] : []),
+    label: "A bar chart: the share of " + D.n + " random candidates that can be solved, for " + rows[0].v + " to " + z.v + " " + many + ". " + rows.map(r => r.v + ": " + pct(r.yes, D.n)).join(", ") + ". The recipe now has " + cur.v + ".",
+    short: "With " + plural(cur.v, one) + ", " + pct(cur.yes, D.n) + " of " + D.n + " random candidates can be solved.",
+    logTitle: "Solvable candidates out of " + D.n, log: rows.map(r => ({ text: plural(r.v, one) + ": " + r.yes + " (" + pct(r.yes, D.n) + ")" + (r.cap ? ", " + r.cap + " undecided" : ""), now: r === cur })) };
+}
+
+// ---- Step 6: a placement rule ----
+function paintRule(L, R, P) {
+  const { pal } = L, Q = R.placement(), g = R.g, Z = Q.Z, on = R.rec.rule;
+  const f = frame(L, "A placement rule: no knot beside the start or the exit");
+  const bad = range(g.E).filter(e => Z.knot[e] && g.touchy(e));
+  let arr = null;
+  if (bad.length) { const e = bad[0], s = g.ea[e] === g.start || g.eb[e] === g.start; arr = s ? [g.start, g.ea[e] === g.start ? g.eb[e] : g.ea[e]] : [g.ea[e] === g.exit ? g.eb[e] : g.ea[e], g.exit]; }
+  drawPuzzle(L, f.bx, f.by, f.B, Z, { forbid: Q.forbidden, marks: bad.map(e => ({ t: "edge", at: e })), arrow: arr, heat: L.inside ? Q.heat.map(v => Q.max ? v / Q.max : 0) : null,
+    ghost: L.inside && Q.r.ok ? Q.r.first : null });
+  f.h("The rule");
+  f.p("A knot may not sit on one of the four edges that touch the start or the exit (shaded). A pick that lands there is made again.", { gap: 10 });
+  f.h(on ? "With the rule" : "Without the rule");
+  if (!R.rec.knots) f.p("This recipe has no knots, so the rule changes nothing.", { color: pal.muted, gap: 10 });
+  else {
+    f.p(on ? "None of " + Q.n + " candidates has a knot there. Without the rule, " + Q.touch + " would (" + pct(Q.touch, Q.n) + ")." : Q.touch + " of " + Q.n + " candidates (" + pct(Q.touch, Q.n) + ") have a knot on a shaded edge.", { gap: 10 });
+    f.h("Candidate " + (Math.max(0, Q.ex) + 1));
+    if (Q.ex < 0) f.p("No candidate was hit, so this is simply the first one.", { color: pal.muted, gap: 10 });
+    else if (bad.length) f.p("The ringed knot sits beside the " + (arr[0] === g.start ? "start, so the first move is given away" : "exit, so the last move is given away") + " (the arrow): the line must take that edge.", { color: pal.current, gap: 10 });
+    else f.p("Without the rule this candidate had a knot beside the start or the exit. The pick was made again, and the later picks changed with it.", { gap: 10 });
+  }
+  f.p("The source has the same rule for dots the line must touch, to keep a later section from being too easy. The reason shown here is this page's own.", { color: pal.muted });
+  if (L.inside) f.p("Purple: where the knots of " + Q.n + " candidates landed.", { color: pal.heat });
+  return { height: f.end(), total: 0, k: 0, legend: ["forbid", "knot", "mark", "arrow"].concat(L.inside ? ["heat", "sol"] : []),
+    label: "Candidate " + (Math.max(0, Q.ex) + 1) + " with the placement rule " + (on ? "on" : "off") + ". The four edges that touch the start or the exit are shaded. " + (bad.length ? "A knot sits on one of them and gives a move away. " : "No knot sits on them. ")
+      + "Without the rule, " + Q.touch + " of " + Q.n + " candidates have a knot there.",
+    short: !R.rec.knots ? "The recipe has no knots, so the rule changes nothing." : on ? "With the rule, no knot gives away the first or the last move; without it, " + pct(Q.touch, Q.n) + " of candidates have one that does." : pct(Q.touch, Q.n) + " of candidates have a knot that gives away the first or the last move.",
+    logTitle: "Knots on the four shaded edges", log: [{ text: "Rule off: " + Q.touch + " of " + Q.n + " candidates (" + pct(Q.touch, Q.n) + ")" }, { text: "Rule on: 0 of " + Q.n }, { text: "Shaded edges: " + Q.forbidden.map(e => edgeName(e, g.N)).join(", ") }] };
+}
+
+// ---- Step 7: decoys ----
+// Boards side by side on a wide page, two to a row on a narrow one; text under them.
+function rowOfBoards(L, top, n) {
+  const { narrow, W } = L, pad = narrow ? 12 : 14, cols = narrow ? 2 : n, gap = narrow ? 12 : 18, S = Math.floor((W - 2 * pad - (cols - 1) * gap) / cols), rowH = S + 40;
+  return { S, at: i => [pad + (i % cols) * (S + gap), top + Math.floor(i / cols) * rowH], bottom: top + Math.ceil(n / cols) * rowH, pad };
+}
+function paintTrio(L, R, P) {
+  const { ctx, pal, narrow, W } = L, T = R.trio(), top = heading(L, "Three panels: one can be solved, two are decoys made by inverting the test");
+  const G = rowOfBoards(L, top, 3), names = ["A", "B", "C"];
+  T.panels.forEach((p, i) => {
+    const [x, y] = G.at(i), real = i === T.slot, miss = p.fallback;
+    drawPuzzle(L, x, y, G.S, p.Z, { ghost: L.inside && p.r.ok ? p.r.first : null, frame: L.inside ? (p.r.ok && real ? pal.ok : pal.warn) : null });
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.font = font(12.5, 700); ctx.fillStyle = pal.ink; ctx.fillText("Panel " + names[i], x + 2, y + G.S + 17);
+    ctx.font = font(11.5, 400); ctx.fillStyle = !L.inside ? pal.muted : p.r.ok && real ? pal.ok : pal.warn;
+    const kept = "try " + (p.idx + 1);
+    ctx.fillText(ellipsis(ctx, !L.inside ? "can it be solved?" : miss ? (real ? "fallback: a bare grid" : "no decoy found") : real ? "solvable ✓ · " + kept : "no solution ✗ · " + kept, G.S - 62), x + 62, y + G.S + 17);
+  });
+  const col = narrow ? column(L, G.pad, G.bottom + 6, W - 2 * G.pad) : column(L, 14, G.bottom + 4, W - 28);
+  const missing = T.panels.filter((p, i) => i !== T.slot && p.fallback).length;
+  col.p("The same loop made all three. For one panel it kept the first candidate that has a solution. For the other two the test is inverted: it kept the first candidate that has none.", { gap: 4 });
+  col.p(L.inside ? "Panel " + names[T.slot] + " is the real one; its solution is drawn. Which panel it is comes from the seed." : "Which one is real? Try them in your head, then show the inside.", { color: L.inside ? pal.ok : pal.muted, gap: 4 });
+  if (P.filter) { const n = T.panels.reduce((s, p, i) => s + (i === T.slot ? 0 : p.tries.filter(t => t.ob.length).length), 0); if (n) col.p(plural(n, "decoy was", "decoys were") + " rejected as too obvious (step 8).", { color: pal.muted, gap: 4 }); }
+  if (missing) col.p("For " + plural(missing, "panel") + " no decoy was found in " + MAX_TRIES + " tries: this recipe almost always gives a puzzle that can be solved.", { color: pal.warn });
+  return { height: narrow ? col.y() + 4 : WIDE_H, total: 0, k: 0, legend: ["cut", "knot", "num"].concat(L.inside ? ["keptframe", "decoyframe", "sol"] : []),
+    label: "Three panels made with the recipe " + recipeText(R.rec) + ". One can be solved and two are decoys with no solution." + (L.inside ? " The real one is panel " + names[T.slot] + "." : " The picture doesn't say which; show the inside to see."),
+    short: missing ? "This recipe gave no decoy in " + MAX_TRIES + " tries: nearly all its candidates can be solved." : L.inside ? "Panel " + names[T.slot] + " can be solved; the loop kept the other two because they can't." : "Which panel can be solved? Show the inside to check.",
+    logTitle: "How each panel was made", log: T.panels.map((p, i) => ({ text: "Panel " + names[i] + ": " + (L.inside ? (i === T.slot ? "kept the first candidate with a solution" : "test inverted, kept the first candidate with no solution") + ", after " + plural(p.tries.length, "try", "tries") : "show the inside to see"), now: L.inside && i === T.slot })) };
+}
+
+// ---- Step 8: obvious decoys ----
+const TELL = { off: "cut off", big: "number too big", small: "number too small", dead: "knot on a dead end" };
+function paintObvious(L, R, P) {
+  const { pal } = L, D = R.decoys(), f = frame(L, "Decoys that give themselves away at a glance");
+  // nine of them: up to four that fail a check, and the rest with no quick tell, in the order they were made
+  const tells = D.list.filter(d => d.ob.length).slice(0, 4), plain = D.list.filter(d => !d.ob.length).slice(0, 9 - tells.length);
+  const shown = tells.concat(plain, D.list.filter(d => d.ob.length).slice(4)).slice(0, 9).sort((a, b) => a.k - b.k);
+  const G = tiles(f, 9);
+  shown.forEach((d, i) => {
+    const [x, y] = G.at(i), ob = d.ob.length > 0;
+    drawPuzzle(L, x, y, G.m, d.Z, { marks: d.ob.slice(0, 3), cross: ob && P.filter, frame: !ob ? pal.ok : null });
+    under(L, ob ? TELL[d.ob[0].why] : P.filter ? "kept: no quick tell" : "no quick tell", x + G.m / 2, y + G.m + 13, ob ? pal.warn : pal.ok, ob ? 400 : 700);
+  });
+  if (!shown.length) f.p("No candidate without a solution in this sample.", { color: pal.muted });
+  const n = D.list.length;
+  f.h("The sample");
+  f.p("Of " + D.scanned + " candidates, " + n + " have no solution. " + D.nObv + " of those (" + pct(D.nObv, n) + ") fail a check that needs one look and no search:", { gap: 4 });
+  for (const w of ["off", "big", "small", "dead"]) f.p("• " + D.tally[w] + ": " + (w === "off" ? "the exit or a knot is " : w === "dead" ? "a " : "a ") + OBVIOUS[w], { gap: 1, color: D.tally[w] ? pal.ink : pal.muted });
+  f.gap(9);
+  f.h(P.filter ? "Filter on" : "Filter off");
+  f.p(P.filter ? "Those are thrown away as well. Only the " + (n - D.nObv) + " with no quick tell may be used as decoys." : "Any of the " + n + " may be used as a decoy, including the ones a player sees through at once.", { gap: 10 });
+  f.p("The source says the game rejects such patterns but doesn't list them. These four checks are this page's own.", { color: pal.muted });
+  return { height: f.end(), total: 0, k: 0, legend: ["mark", "rejected", "keptframe", "cut", "knot", "num"],
+    label: shown.length + " of the candidates with no solution. " + shown.filter(d => d.ob.length).length + " of them fail a cheap check and are ringed" + (P.filter ? " and crossed out" : "") + ". In the whole sample, " + D.nObv + " of " + n + " unsolvable candidates are obvious.",
+    short: D.nObv + " of " + n + " unsolvable candidates fail a cheap check" + (P.filter ? " and are rejected as decoys." : "; the filter is off, so they may still be used."),
+    logTitle: "Candidates with no solution", log: D.list.slice(0, 40).map(d => ({ text: "Candidate " + (d.k + 1) + ": " + (d.ob.length ? [...new Set(d.ob.map(o => OBVIOUS[o.why]))].join("; ") : "no quick tell"), bad: d.ob.length > 0 })) };
+}
+
+// ---- Step 9: nothing steers the difficulty ----
+function paintSpread(L, R, P) {
+  const { ctx, pal } = L, D = R.spread(), n = D.acc.length, f = frame(L, "Kept puzzles, sorted by how many solutions they have");
+  const ch = Math.round(f.B * 0.44), x0 = f.bx + 12, x1 = f.bx + f.B - 12, y0 = f.by + 36, y1 = f.by + ch - 24, bw = (x1 - x0) / BUCKETS.length, max = Math.max(1, ...D.hist);
+  box(ctx, f.bx, f.by, f.B, ch, 10); ctx.fillStyle = pal.card; ctx.fill(); ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.stroke();
+  ctx.font = font(11); ctx.fillStyle = pal.muted; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillText("puzzles, by number of solutions", f.bx + 10, f.by + 17);
+  D.hist.forEach((v, i) => {
+    const x = x0 + i * bw + bw * 0.12, w = bw * 0.76, h = (y1 - y0) * v / max;
+    ctx.fillStyle = i === 0 ? pal.current : i === BUCKETS.length - 1 ? pal.accent : pal.bar; ctx.fillRect(x, y1 - h, w, Math.max(h, v ? 1 : 0));
+    ctx.textAlign = "center"; ctx.font = font(10.5, 700); ctx.fillStyle = pal.ink; ctx.fillText(String(v), x + w / 2, y1 - h - 4);
+    ctx.font = font(10.5); ctx.fillStyle = pal.muted; ctx.fillText(BUCKETS[i][2], x + w / 2, y1 + 15);
+  });
+  const gap = 14, m = Math.min(Math.floor((f.B - gap) / 2), f.B - ch - 44), ty = f.by + ch + 12, tx = f.bx + (f.B - 2 * m - gap) / 2;
+  const tile = (a, x, color, name) => {
+    if (!a) return;
+    drawPuzzle(L, x, ty, m, a.Z, { frame: color, ghost: L.inside ? a.r.first : null });
+    under(L, name + ": " + (a.r.sols >= 999 || a.r.capped ? a.r.sols + "+ solutions" : plural(a.r.sols, "solution")), x + m / 2, ty + m + 13, color, 700);
+    under(L, "first found after " + big(a.r.firstNodes) + " points", x + m / 2, ty + m + 27, pal.muted);
+  };
+  tile(D.few, tx, pal.current, "Fewest"); tile(D.many, tx + m + gap, pal.accent, "Most");
+  const one = D.hist[0], lots = D.hist[4] + D.hist[5], early = D.acc.filter(a => a.r.capped).length;
+  f.h("The sample");
+  f.p(n + " puzzles the loop would keep, from " + D.scanned + " candidates of the recipe " + recipeText(R.rec) + ".", { color: pal.muted, gap: 10 });
+  if (n) {
+    f.h("What came out");
+    f.p(one + " of them (" + pct(one, n) + ")" + (one === 1 ? " has" : " have") + " exactly one solution. " + lots + " (" + pct(lots, n) + ")" + (lots === 1 ? " has" : " have") + " 30 or more: nearly any sensible line works.", { gap: 4 });
+    f.p("The solver tried between " + big(D.minN) + " and " + big(D.maxN) + " points before its first solution.", { gap: early ? 4 : 10 });
+    if (early) f.p("For " + plural(early, "puzzle") + " the count stopped after " + big(BULK_CAP) + " points: they have at least as many as shown.", { color: pal.muted, gap: 10 });
+    f.h("Why");
+    f.p("The loop asks one question: is there a solution? It never asks how many, or how hard they are to find. The player gets whatever comes first.");
+  } else f.p("No candidate could be solved, so there is nothing to chart.", { color: pal.warn });
+  f.p("Solutions and points tried are this page's own stand-ins for difficulty.", { color: pal.muted });
+  return { height: f.end(), total: 0, k: 0, legend: ["barone", "bar", "barmany"].concat(L.inside ? ["sol"] : []),
+    label: "A chart of " + n + " kept puzzles by their number of solutions: " + BUCKETS.map((b, i) => b[2] + ": " + D.hist[i]).join(", ") + ". Below it, the kept puzzle with the fewest solutions and the one with the most.",
+    short: n ? one + " of " + n + " kept puzzles" + (one === 1 ? " has" : " have") + " one solution and " + lots + (lots === 1 ? " has" : " have") + " 30 or more: the loop doesn't choose." : "No candidate could be solved.",
+    logTitle: "Kept puzzles by number of solutions", log: BUCKETS.map((b, i) => ({ text: b[2] + " solutions: " + plural(D.hist[i], "puzzle") })) };
+}
+
+// ---- Step 10: a timed set ----
+const PLAY = { key: "", solved: [], t0: 0, ms: 0, over: false };
+const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+function playState(R, P) {
+  const key = R.rk + "|" + P.attempt;
+  if (PLAY.key !== key) { PLAY.key = key; PLAY.solved = range(SET_SIZE).map(() => null); PLAY.t0 = 0; PLAY.ms = 0; PLAY.over = false; }
+  if (PLAY.t0 && !PLAY.ms && !PLAY.over && performance.now() - PLAY.t0 >= SET_SECONDS * 1000) PLAY.over = true;
+  return PLAY;
+}
+function paintSet(L, R, P) {
+  const { ctx, pal } = L, set = R.set(), G = playState(R, P), i = P.panel - 1, cur = set[i], Z = cur.Z, done = G.solved.filter(Boolean).length, all = done === SET_SIZE;
+  const f = frame(L, "A timed set: attempt " + P.attempt + ", puzzle " + P.panel + " of " + SET_SIZE);
+  const stored = G.solved[i], play = stored ? { path: stored } : replay(Z, P.line), J = judge(Z, play.path), drawn = play.path.length > 1;
+  drawPuzzle(L, f.bx, f.by, f.B, Z, { line: play.path, lineColor: stored ? pal.sol : null, check: drawn, hit: !stored && !G.over, head: drawn && !stored, ghost: L.inside && !stored ? cur.r.first : null });
+  f.h("Attempt " + P.attempt);
+  const y = f.y() - 6, gap = 6, m = Math.floor((f.pw - gap * (SET_SIZE - 1)) / SET_SIZE);
+  set.forEach((p, j) => {
+    const x = f.px + j * (m + gap), ok = !!G.solved[j];
+    drawPuzzle(L, x, y, m, p.Z, { frame: j === i ? pal.current : ok ? pal.ok : null, frameW: 2.5, line: G.solved[j], lineColor: pal.sol });
+    L.hits.push({ type: "panel", x, y, w: m, h: m + 16, i: j });
+    under(L, (j + 1) + (ok ? " ✓" : ""), x + m / 2, y + m + 13, j === i ? pal.current : ok ? pal.ok : pal.muted, j === i || ok ? 700 : 400);
+  });
+  f.gap(m + 26);
+  f.h("The clock");
+  const left = G.t0 ? Math.max(0, SET_SECONDS - (performance.now() - G.t0) / 1000) : SET_SECONDS;
+  if (all) f.p("All " + SET_SIZE + " solved in " + clock(G.ms / 1000) + " ✓", { color: pal.ok, font: font(12.5, 600), gap: 10 });
+  else if (G.over) f.p("Time is up, with " + done + " of " + SET_SIZE + " solved.", { color: pal.warn, font: font(12.5, 600), gap: 10 });
+  else if (G.t0) f.p(clock(Math.ceil(left)) + " left · " + done + " of " + SET_SIZE + " solved", { font: font(12.5, 600), gap: 10 });
+  else f.p(clock(SET_SECONDS) + " for the set. It starts with your first move.", { color: pal.muted, gap: 10 });
+  f.h(stored ? "Puzzle " + P.panel + ": solved" : "Puzzle " + P.panel);
+  if (!stored) f.p(drawn ? "Knots " + J.knotsDone + " of " + J.knots + ", numbers " + J.numsOk + " of " + J.nums + (J.atExit ? ". At the exit, but not solved." : ".") : "Draw the line: click, drag, or the arrow keys.", { color: pal.muted, gap: 10 });
+  else f.gap(4);
+  f.p((all || G.over ? "“Try again” starts attempt " + (P.attempt + 1) + ": five puzzles you have never seen." : "“Try again” gives five new puzzles. Remembering an answer is no use.") + " The same seed and attempt always give this set.", { color: all || G.over ? pal.current : pal.muted });
+  if (cur.fallback) f.p(fallbackNote, { color: pal.warn });
+  return { height: f.end(), total: 0, k: 0, legend: ["start", "exit", "cut", "knot", "num", "line"].concat(L.inside ? ["sol"] : []),
+    label: "Attempt " + P.attempt + " of a timed set of " + SET_SIZE + " puzzles made from the seed and the attempt number. Puzzle " + P.panel + " is in view" + (stored ? ", solved" : drawn ? ", with a line of " + plural(play.path.length - 1, "edge") + " ending at point " + pointName(play.path[play.path.length - 1], Z.N) : ", with no line yet") + ". " + done + " of " + SET_SIZE + " solved.",
+    short: "Attempt " + P.attempt + " has its own five puzzles; “Try again” makes five new ones.",
+    logTitle: "The set of attempt " + P.attempt, log: set.map((p, j) => ({ text: (p.fallback ? "Fallback, a bare grid" : "Kept the " + ordinal(p.idx + 1) + " candidate") + (G.solved[j] ? ": solved ✓" : ""), now: j === i })) };
+}
+
+const PAINT = [paintPuzzle, paintRecipe, paintSolver, paintLoop, paintRare, paintRule, paintTrio, paintObvious, paintSpread, paintSet];
+const WIDE_W = 700, WIDE_H = 440, NARROW_W = 372;
+function draw(canvas, P, o) {
+  const t0 = performance.now(), R = compute(P), pal = palette(), narrow = !!o.narrow, W = narrow ? NARROW_W : WIDE_W;
+  let L;
+  const paint = () => {
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    L = { ctx, pal, W, narrow, inside: o.inside, hits: [] };
+    return PAINT[P.step](L, R, P);
+  };
+  canvas.width = W; canvas.height = narrow ? 2400 : WIDE_H;
+  let V = paint();
+  if (narrow) { canvas.height = Math.ceil(V.height); V = paint(); }     // measured once, then drawn at its own height
+  return { R, V, hits: L.hits, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// The steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Puzzle", "One line from the start to the exit",
+   "Every puzzle on this page is of one kind, made up for the demo. Draw one line along the edges of the grid, from the start (the disc at the bottom left) to the exit (the ring at the top right), without visiting a point twice. The line can't use a cut edge, must pass through every knot, and must use exactly as many sides of a numbered cell as its number says. Click or drag from point to point, or focus the picture and use the arrow keys."],
+  ["Recipe", "A recipe is a fixed grid and a fixed number of random picks",
+   "In the game's timed section, as Boris the Brave describes its code, each kind of puzzle has a short recipe: a grid of a fixed size, and a fixed number of random picks for each element. The picks are made with duplicates: two can land on the same place, so a puzzle may have fewer elements than the recipe says. This page's recipe picks edges to cut, edges for knots and cells for numbers. Drag “Moment” to watch the picks."],
+  ["Solver", "A solver says whether a candidate has a solution",
+   "The recipe has no idea whether its puzzle can be solved, so something has to check. The source says only that the result is checked for a solution, not how. This page's solver is a depth-first search of its own: it extends the line one edge at a time, backs up as soon as the line breaks a rule or can no longer reach the exit, and stops at the first line that works. Drag “Moment” to watch it."],
+  ["Generate and test", "Make a candidate, test it, and try again until one can be solved",
+   "This is the whole method. Make a candidate with the recipe and test it with the solver; if it has no solution, throw it away and make another. The first candidate that can be solved is the puzzle the player gets. The source describes a loop that simply retries; this page stops after 40 tries and falls back on a bare grid, so that no picture can hang."],
+  ["How rare", "The more elements, the fewer candidates can be solved",
+   "Every extra element makes it less likely that a random candidate has a solution, so the loop needs more tries. The chart counts how many candidates the solver accepts as one number of the recipe grows; the measurement is this page's own. The numbers of a recipe are the only lever: the source mentions a comment in the game's code about one recipe that was too boring with only cuts and shapes, and too hard with three shapes."],
+  ["Placement rule", "A recipe can forbid places where an element would spoil the puzzle",
+   "Random picks can land where they do harm. In the source, the dots that the line must touch are never placed next to the start or the end, because that would make a later section too easy. Here the same kind of rule keeps knots off the edges that touch the start or the exit. The reason shown is this page's own: a knot there gives away the first or the last move."],
+  ["Decoys", "Invert the test, and the same loop makes puzzles with no solution",
+   "The loop can also make puzzles that can't be solved: invert the test at its end, and keep the first candidate that has no solution. The source describes a set of three panels of which two are always unsolvable, made this way, so the player has to find the one that works. Show the inside to see which panel is the real one."],
+  ["Obvious decoys", "Reject decoys that a player sees through at a glance",
+   "A decoy only works if the player has to think about it. For one of its sets, the source says, the game looks for patterns that are too obviously unsolvable and rejects them, even while it is generating unsolvable puzzles. It doesn't say which patterns. This page uses four cheap checks of its own: the exit or a knot cut off from the start, a number larger than the uncut sides of its cell, a number smaller than the knots around it, and a knot on a dead end."],
+  ["No steering", "Nothing steers the difficulty: some puzzles are trivial and some are hard",
+   "The loop's only test is whether a solution exists. The source says there is little attempt to make the puzzles easy or hard as long as they are solvable, and that a player may well get one that is too hard, or very quick. The chart sorts kept puzzles by their number of solutions, this page's own stand-in for difficulty: with many solutions nearly any line works, and with one the player has to find it."],
+  ["Timed set", "A new set on every attempt, so answers can't be memorised",
+   "The source gives the reason for generating at all: the section is timed, and random puzzles stop players from simply memorising the answers. Here each attempt is a set of five puzzles made from the seed and the attempt number, so “Try again” gives five new ones while the same address always gives the same set. Boris's verdict on the game's generated puzzles is that they are not as good as its hand-made ones, but that players rush too much to notice."],
+];
+const S = { PUZZLE: 0, RECIPE: 1, SOLVER: 2, LOOP: 3, RARE: 4, RULE: 5, TRIO: 6, OBVIOUS: 7, SPREAD: 8, SET: 9 };
+
+const DEFAULTS = { seed: "lattice", step: 1, size: 4, cuts: 6, knots: 2, clues: 4, rule: true, filter: true, vary: "clues", at: "end", attempt: 1, panel: 1, line: "", answer: true, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Side panel: the legend and the inside in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(style, text, mark) {
+  const li = el("li"), sw = el("i", mark || null);
+  sw.setAttribute("aria-hidden", "true");
+  Object.assign(sw.style, style);
+  li.append(sw, el("span", text));
+  return li;
+}
+const LEGEND = pal => ({
+  start: [{ background: pal.ink, borderRadius: "50%", width: "14px", height: "14px", margin: "0 2px" }, "The start"],
+  exit: [{ border: "3px solid " + pal.ink, borderRadius: "50%", width: "14px", height: "14px", margin: "0 2px" }, "The exit"],
+  cut: [{ color: pal.rail, letterSpacing: "3px" }, "A cut edge: two stubs", "╴╶"],
+  knot: [{ background: pal.knot, transform: "rotate(45deg) scale(.6)", borderRadius: "1px" }, "A knot: the line must pass through"],
+  num: [{ color: pal.num, fontSize: "13px" }, "Sides of this cell the line must use", "2"],
+  line: [{ background: pal.path, height: "6px", borderRadius: "3px" }, "The line"],
+  sol: [{ borderTop: "3px dotted " + pal.sol, height: "3px", borderRadius: "0" }, "A solution found by the solver"],
+  deadend: [{ borderTop: "4px dotted " + pal.warn, height: "4px", borderRadius: "0" }, "A move the solver takes back"],
+  heat: [{ background: pal.heat, height: "8px", opacity: ".6" }, "Inside view: how often an edge is used"],
+  badge: [{ background: pal.ink, color: pal.bg, borderRadius: "50%", fontSize: "9px" }, "The order of a pick", "3"],
+  dupbadge: [{ background: pal.muted, color: pal.bg, borderRadius: "50%", fontSize: "9px" }, "A pick that repeats an earlier one", "5"],
+  rejected: [{ color: pal.warn, fontSize: "15px" }, "Rejected", "✕"],
+  keptframe: [{ border: "2.5px solid " + pal.ok }, "Kept"],
+  decoyframe: [{ border: "2.5px solid " + pal.warn }, "A decoy: no solution"],
+  bar: [{ background: pal.bar }, "Candidates or puzzles counted"],
+  barnow: [{ background: pal.current }, "The recipe's current value"],
+  baroff: [{ background: pal.barOff }, "The solver gave up: undecided"],
+  barone: [{ background: pal.current }, "Exactly one solution"],
+  barmany: [{ background: pal.accent }, "A hundred solutions or more"],
+  forbid: [{ background: pal.warnSoft, height: "10px" }, "Edges the rule forbids for knots"],
+  mark: [{ border: "2.5px solid " + pal.warn, borderRadius: "50%" }, "What a check points at"],
+  arrow: [{ color: pal.current, fontSize: "15px" }, "A move that is given away", "→"],
+});
+function renderSide(V) {
+  const side = $("side"), pal = palette(), all = LEGEND(pal), keep = side.querySelector("ol.log"), scroll = keep ? keep.scrollTop : 0;
+  side.textContent = "";
+  side.append(el("h3", "Legend"));
+  const legend = el("ul", null, "legend");
+  for (const key of V.legend) legend.append(legendItem(all[key][0], all[key][1], all[key][2]));
+  side.append(legend, el("h3", V.logTitle));
+  const list = el("ol", null, "log");
+  let now = null;
+  for (const item of V.log) {
+    const li = el("li", item.text, (item.now ? "now " : "") + (item.bad ? "bad" : ""));
+    if (item.now) now = li;
+    list.append(li);
+  }
+  side.append(list);
+  if (now) list.scrollTop = Math.max(0, now.offsetTop - list.offsetTop - 60); else list.scrollTop = scroll;
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce puzzles)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(Math.round(n), lo, hi) : DEFAULTS[k]; };
+  const flag = k => q.has(k) ? q.get(k) !== "0" : DEFAULTS[k];
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(num("step", 1, STEPS.length) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.size = num("size", 3, 5);
+  state.cuts = num("cuts", 0, 20);
+  state.knots = num("knots", 0, 6);
+  state.clues = num("clues", 0, 10);
+  state.rule = flag("rule");
+  state.filter = flag("filter");
+  state.vary = ["clues", "cuts", "knots"].includes(q.get("vary")) ? q.get("vary") : DEFAULTS.vary;
+  const at = parseInt(q.get("at"), 10);
+  state.at = Number.isFinite(at) && at >= 0 ? at : "end";
+  state.attempt = num("attempt", 1, 999);
+  state.panel = num("panel", 1, SET_SIZE);
+  state.line = (q.get("line") || "").toUpperCase().replace(/[^URDL]/g, "").slice(0, 60);
+  state.answer = flag("answer");
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, size: state.size, cuts: state.cuts, knots: state.knots, clues: state.clues, rule: state.rule ? 1 : 0, filter: state.filter ? 1 : 0,
+    vary: state.vary, at: state.at, attempt: state.attempt, panel: state.panel, line: state.line, answer: state.answer ? 1 : 0, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => goStep(i));
+    box.appendChild(b);
+  });
+}
+function goStep(i) { if (i !== state.step) { state.at = "end"; state.line = ""; } state.step = i; update(); }
+const reset = () => { state.at = "end"; state.line = ""; };      // after a change that makes other puzzles
+
+// ---------------------------------------------------------------------------
+// The reader's line (steps 1 and 10). It is stored in the address as a text of moves.
+// ---------------------------------------------------------------------------
+const playing = () => state.step === S.PUZZLE || state.step === S.SET;
+function playPuzzle() {
+  const R = compute(state);
+  if (state.step === S.PUZZLE) return { Z: R.kept().Z, locked: false, R };
+  const G = playState(R, state);
+  return { Z: R.set()[state.panel - 1].Z, locked: G.over || !!G.solved[state.panel - 1], R, G };
+}
+function setLine(moves) {
+  const A = playPuzzle();
+  if (A.locked) return;
+  const play = replay(A.Z, moves);
+  if (play.moves === state.line) return;
+  state.line = play.moves;
+  if (A.G) {                                       // the timed set: start the clock, and move on when a puzzle is solved
+    const G = A.G;
+    if (!G.t0 && play.moves) G.t0 = performance.now();
+    if (judge(A.Z, play.path).solved) {
+      G.solved[state.panel - 1] = play.path;
+      state.line = "";
+      const next = range(SET_SIZE).map(i => (state.panel + i) % SET_SIZE).find(i => !G.solved[i]);
+      if (next == null) G.ms = performance.now() - G.t0; else state.panel = next + 1;
+    }
+  }
+  update();
+}
+function moveLine(dir) {                           // a key: extend the line, or step back along it
+  const A = playPuzzle();
+  if (A.locked) return;
+  const g = geo(A.Z.N), play = replay(A.Z, state.line), n = play.path.length, head = play.path[n - 1], m = g.adj[head].find(a => a[2] === dir);
+  if (!m) return;
+  if (n > 1 && m[0] === play.path[n - 2]) setLine(state.line.slice(0, -1)); else setLine(state.line + dir);
+}
+function pointAt(e) {                              // the grid point under the pointer, on a board the reader can draw on
+  const r = view.getBoundingClientRect(), k = view.width / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+  for (const h of HITS) {
+    if (h.type === "panel") { if (x >= h.x && y >= h.y && x < h.x + h.w && y < h.y + h.h) return { panel: h.i }; continue; }
+    if (x < h.x || y < h.y || x >= h.x + h.S || y >= h.y + h.S) continue;
+    const gx = (x - h.x - h.pad) / h.c, gy = (y - h.y - h.pad) / h.c, ix = Math.round(gx), iy = Math.round(gy);
+    if (ix < 0 || iy < 0 || ix > h.N || iy > h.N || Math.hypot(gx - ix, gy - iy) > 0.42) return { board: true };
+    return { board: true, p: iy * (h.N + 1) + ix };
+  }
+  return null;
+}
+function touchPoint(p, drag) {                     // a click or a drag over a point: go there if it is next to the line's end, or back to it
+  const A = playPuzzle();
+  if (A.locked) return;
+  const g = geo(A.Z.N), play = replay(A.Z, state.line), path = play.path, i = path.indexOf(p), head = path[path.length - 1];
+  if (i >= 0) { if (i < path.length - 1 && (!drag || i === path.length - 2)) setLine(state.line.slice(0, i)); return; }
+  const m = g.adj[head].find(a => a[0] === p);
+  if (m) setLine(state.line + m[2]);
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["answer", "clear"], ["at", "cuts"], ["at", "inside"], ["cuts", "clues"], ["vary", "size"], ["rule", "knots"], ["inside", "seed"], ["filter", "cuts"], ["cuts", "clues"], ["again", "panel"]];
+const CREDIT = ["Boris the Brave", "Procedural Puzzle Generation in The Witness"];
+const LAY = { order: [], placed: -1 };
+const ctlOf = id => $(id).closest("[data-ctl]");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout(V) {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + V.short);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the inside in words, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(ctlOf);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const fmtMs = ms => (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+let renderCount = 0, HITS = [];
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const s = state.step;
+  if (playing()) state.line = replay(playPuzzle().Z, state.line).moves; else state.line = "";
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { R, V, hits, ms } = draw(view, state, { narrow: state.narrow, inside: state.inside });
+  HITS = hits;
+  renderSide(V);
+  const [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", "Path puzzles by generate and test, step " + (s + 1) + ": " + title + ". Seed " + state.seed + ". " + V.label);
+  view.style.cursor = hits.length ? "pointer" : "";
+  // The picture takes the keyboard only where the reader can draw.
+  if (playing()) { view.tabIndex = 0; view.setAttribute("role", "application"); view.setAttribute("aria-roledescription", "puzzle"); }
+  else { view.removeAttribute("tabindex"); view.setAttribute("role", "img"); view.removeAttribute("aria-roledescription"); if (document.activeElement === view) view.blur(); }
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("at").max = Math.max(1, V.total); $("at").value = V.total ? V.k : 1; $("at").disabled = !V.total;
+  $("atOut").textContent = !V.total ? "not used in this step" : V.k === V.total ? "the end (" + V.total + ")" : V.k + " of " + V.total;
+  $("size").value = state.size; $("sizeOut").textContent = state.size + " × " + state.size + " cells";
+  for (const id of ["cuts", "knots", "clues"]) { $(id).value = state[id]; $(id + "Out").textContent = state[id]; }
+  $("vary").value = state.vary; $("vary").disabled = s !== S.RARE;
+  $("rule").checked = state.rule;
+  $("filter").checked = state.filter; $("filter").disabled = !(s === S.TRIO || s === S.OBVIOUS);
+  $("answer").checked = state.answer; $("answer").disabled = s !== S.PUZZLE;
+  $("undo").disabled = $("clear").disabled = !playing() || !state.line;
+  $("attempt").value = state.attempt; $("attempt").disabled = $("again").disabled = s !== S.SET;
+  $("panel").value = state.panel; $("panel").disabled = s !== S.SET; $("panelOut").textContent = s === S.SET ? state.panel + " of " + SET_SIZE : "not used in this step";
+  $("inside").checked = state.inside;
+  $("budget").textContent = "Recipe: " + recipeText(R.rec) + (state.rule ? ", no knot beside the start or the exit" : "");
+  $("summary").textContent = "worked out and drawn in " + fmtMs(ms);
+  syncLayout(V);
+  writeHash();
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount, height: Math.ceil(V.height) };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => goStep(Math.max(state.lo, state.step - 1)));
+  $("next").addEventListener("click", () => goStep(Math.min(state.hi, state.step + 1)));
+  $("reroll").addEventListener("click", () => {
+    const words = ["braid", "cable", "darn", "eyelet", "floss", "gusset", "hem", "inkle", "jute", "loom", "mesh", "needle", "plait", "quilt", "reel", "spool", "twine", "warp", "weft", "yarn"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    reset(); state.attempt = 1; state.panel = 1;
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; reset(); state.panel = 1; update(); });
+  $("at").addEventListener("input", e => { const v = parseInt(e.target.value, 10); state.at = v >= parseInt(e.target.max, 10) ? "end" : v; update(); });
+  for (const id of ["size", "cuts", "knots", "clues"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); reset(); state.panel = 1; update(); });
+  $("vary").addEventListener("change", e => { state.vary = e.target.value; update(); });
+  $("rule").addEventListener("change", e => { state.rule = e.target.checked; reset(); state.panel = 1; update(); });
+  $("filter").addEventListener("change", e => { state.filter = e.target.checked; update(); });
+  $("answer").addEventListener("change", e => { state.answer = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("undo").addEventListener("click", () => setLine(state.line.slice(0, -1)));
+  $("clear").addEventListener("click", () => setLine(""));
+  $("attempt").addEventListener("change", e => { state.attempt = clamp(parseInt(e.target.value, 10) || 1, 1, 999); state.panel = 1; state.line = ""; update(); });
+  $("again").addEventListener("click", () => { state.attempt = state.attempt >= 999 ? 1 : state.attempt + 1; state.panel = 1; state.line = ""; update(); });
+  $("panel").addEventListener("input", e => { state.panel = parseInt(e.target.value, 10); state.line = ""; update(); });
+  // Drawing: a click on a point, or a drag from point to point.
+  let dragging = false;
+  view.addEventListener("pointerdown", e => {
+    const h = pointAt(e);
+    if (!h) return;
+    if (h.panel != null) { if (h.panel + 1 !== state.panel) { state.panel = h.panel + 1; state.line = ""; update(); } return; }
+    dragging = e.pointerType === "mouse";
+    if (h.p != null) touchPoint(h.p, false);
+  });
+  view.addEventListener("pointermove", e => { if (!dragging || !(e.buttons & 1)) { dragging = false; return; } const h = pointAt(e); if (h && h.p != null) touchPoint(h.p, true); });
+  window.addEventListener("pointerup", () => { dragging = false; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this puzzle"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (playing()) {
+      // Where the reader can draw, W A S D always move the line. The arrow keys move it while the picture has the focus.
+      const k = e.key.toLowerCase(), focused = document.activeElement === view;
+      const m = { w: "U", a: "L", s: "D", d: "R" }[k] || (focused ? { arrowup: "U", arrowleft: "L", arrowdown: "D", arrowright: "R" }[k] : "");
+      if (m) { e.preventDefault(); moveLine(m); return; }
+      if (focused && k === "backspace") { e.preventDefault(); setLine(state.line.slice(0, -1)); return; }
+      if (focused && k === "delete") { e.preventDefault(); setLine(""); return; }
+      if (focused && k === "escape") { view.blur(); return; }
+    }
+    if (e.key === "ArrowRight") goStep(Math.min(state.hi, state.step + 1));
+    if (e.key === "ArrowLeft") goStep(Math.max(state.lo, state.step - 1));
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // The clock of the timed set: redraw once a second while it runs. Nothing runs before the first move.
+  setInterval(() => { if (state.step === S.SET && PLAY.t0 && !PLAY.ms && !PLAY.over) update(); }, 1000);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
