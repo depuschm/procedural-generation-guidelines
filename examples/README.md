@@ -56,6 +56,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Deep Rock Galactic](deep-rock-galactic/README.md) (cooperative first-person shooter): caves carved from hand-made room templates of spheres and planes, roughened by each biome's noise, in destructible terrain, with enemy pools chosen per mission and waves on timers.
 - [Left 4 Dead](left-4-dead/README.md) (cooperative first-person shooter): hand-made maps, and an AI Director that decides during play when and where the Infected attack and which items exist, pacing the game from an estimate of each Survivor's intensity.
 - [Risk of Rain 2](risk-of-rain-2/README.md) (third-person shooter, roguelike): hand-made stages with variants, and directors that earn credits from a difficulty that grows with time and spend them on chests, shrines, monsters, elites and the teleporter's boss.
+- [F.E.A.R.](fear/README.md) (first-person shooter): enemies that plan their moves during play, searching backwards with A* through actions with preconditions and effects that programmers wrote and designers assigned to each kind of character, with squad orders and dialogue written by hand on top.
 - [.kkrieger](kkrieger/README.md) (first-person shooter, demoscene): a game of 96 KB whose textures, meshes, animation and music are built at start-up from the artists' recipes of operators, with the tools released as open source.
 
 ### Racing

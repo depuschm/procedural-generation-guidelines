@@ -142,6 +142,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | Shooters | [Deep Rock Galactic](examples/deep-rock-galactic/README.md) | Caves carved from hand-made room templates and roughened by noise, with enemy pools and waves per mission |
 |  | [Left 4 Dead](examples/left-4-dead/README.md) | Hand-made maps and an AI Director that paces the Infected and places items during play from the Survivors' intensity |
 |  | [Risk of Rain 2](examples/risk-of-rain-2/README.md) | Directors that buy monsters, elites and chests from credit budgets that grow with time |
+|  | [F.E.A.R.](examples/fear/README.md) | Enemies that plan short sequences of actions during play with A*, from goals and actions that designers give each kind of character |
 |  | [.kkrieger](examples/kkrieger/README.md) | A game of 96 KB whose textures, meshes and music are recipes of operators, run when it starts |
 | Racing | [Forza: Drivatars](examples/forza/README.md) | AI drivers that learn how each player drives and race in other players' games, with griefing left out of the training |
 | Sandbox and survival | [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |

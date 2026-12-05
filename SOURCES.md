@@ -7,7 +7,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Start here (9–10)
 
-28 sources.
+29 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -30,6 +30,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 9 | [Maxim Gumin, WaveFunctionCollapse (GitHub)](https://github.com/mxgmn/WaveFunctionCollapse) | [examples/bad-north](examples/bad-north/README.md), [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 9 | [Mouret and Clune, Illuminating search spaces by mapping elites (MAP-Elites, arXiv 2015)](https://arxiv.org/abs/1504.04909) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 9 | [Müller, Wonka, Haegler, Ulmer and Van Gool, Procedural Modeling of Buildings (SIGGRAPH 2006)](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf) | [general/grammars](general/grammars.md), [specific/cities](specific/cities/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
+| 9 | [Orkin, Three States and a Plan: The A.I. of F.E.A.R. (GDC 2006 paper; University of Wisconsin course copy)](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf) | [examples/fear](examples/fear/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-05 |
 | 9 | [Patel, Polygonal Map Generation for Games](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 9 | [Paul Merrell, Model Synthesis (PhD thesis, 2009)](https://paulmerrell.org/wp-content/uploads/2021/06/thesis.pdf) | [general/constraint-solving](general/constraint-solving.md) | 2026-12-05 |
 | 9 | [PCG book, chapter 1: Introduction (taxonomy, desirable properties)](https://www.pcgbook.com/chapter01.pdf) | [examples/rogue](examples/rogue/README.md), [general/taxonomy](general/taxonomy.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
@@ -42,7 +43,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1502 sources.
+1510 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -131,6 +132,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Obsidian team, Obsidian source code at build 2025.12.26 (GitHub, GTD-Carthage/Obsidian-Content)](https://github.com/GTD-Carthage/Obsidian-Content/tree/Obsidian-v21-20251226) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 8 | [OpenTTD Team, OpenTTD source code at release 15.3 (GitHub)](https://github.com/OpenTTD/OpenTTD/tree/15.3) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 8 | [OpenXcom 4a4bae5, BattlescapeGenerator.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Battlescape/BattlescapeGenerator.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 8 | [Orkin, Agent Architecture Considerations for Real-Time Planning in Games (AIIDE 2005)](https://cdn.aaai.org/AIIDE/2005/AIIDE05-018.pdf) | [examples/fear](examples/fear/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-05 |
 | 8 | [Parish and Müller, Procedural Modeling of Cities (SIGGRAPH 2001)](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf) | [general/grammars](general/grammars.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 8 | [part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/) | [examples/ultima-online](examples/ultima-online/README.md), [general/simulation](general/simulation.md), [general/taxonomy](general/taxonomy.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 8 | [Paul Merrell, Comparing Model Synthesis and Wave Function Collapse (2021)](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf) | [general/constraint-solving](general/constraint-solving.md) | 2026-12-05 |
@@ -278,7 +280,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [David Brevik, 'Diablo': A Classic Game Postmortem (GDC 2016, video)](https://www.youtube.com/watch?v=VscdPA6sUkc) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 7 | [David Rosen, An Indie Approach to Procedural Animation (GDC 2014, video)](https://www.youtube.com/watch?v=LNidsMesxSE) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [David Rosen, Animation Bootcamp: An Indie Approach to Procedural Animation (GDC 2014)](https://www.gdcvault.com/play/1020583/Animation-Bootcamp-An-Indie-Approach) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
-| 7 | [de Plater, postmortem, 2015](https://www.gamedeveloper.com/audio/postmortem-monolith-productions-i-middle-earth-shadow-of-mordor-i-) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 7 | [de Plater, postmortem, 2015](https://www.gamedeveloper.com/audio/postmortem-monolith-productions-i-middle-earth-shadow-of-mordor-i-) | [examples/fear](examples/fear/README.md), [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 7 | [Debenham, Coming Soon to Shattered: Better Secrets! (2017)](https://shatteredpixel.com/blog/coming-soon-to-shattered-better-secrets.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 7 | [Debenham, Coming Soon to Shattered: Levelgen Refinements! (2020)](https://shatteredpixel.com/blog/coming-soon-to-shattered-levelgen-refinements.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 7 | [Debenham, What’s coming in Shattered Pixel Dungeon v0.6.0 pt.2 (2017)](https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060-2.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
@@ -458,6 +460,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [OpenTTD 15.3, src/tgp.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tgp.cpp) | [examples/openttd](examples/openttd/README.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [OpenTTD 15.3, src/town_cmd.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp) | [examples/openttd](examples/openttd/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
 | 7 | [OpenXcom 4a4bae5, MapScript.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/MapScript.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
+| 7 | [Orkin, Symbolic Representation of Game World State: Toward Real-Time Planning in Games (AAAI 2004 workshop)](https://cdn.aaai.org/Workshops/2004/WS-04-04/WS04-04-006.pdf) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 7 | [Oskar Stalberg, Wave Function Collapse in Bad North (EPC2018, video)](https://www.youtube.com/watch?v=0bcZb-SsnrA) | [examples/bad-north](examples/bad-north/README.md), [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-12-02 |
 | 7 | [Palubicki et al., Self-organizing tree models for image synthesis (SIGGRAPH 2009)](https://algorithmicbotany.org/papers/selforg.sig2009.small.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Park et al., Generative Agents: Interactive Simulacra of Human Behavior (UIST 2023)](https://arxiv.org/abs/2304.03442) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
@@ -779,6 +782,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Companions Update](https://www.nomanssky.com/companions-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/characters](specific/characters/README.md) | 2026-12-05 |
 | 6 | [Compton et al., Creating Spherical Worlds (slides)](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [Condor, original Diablo pitch document (1994, published by David Brevik 2016)](https://www.graybeardgames.com/download/diablo_pitch.pdf) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 6 | [Conway, Higley and Jacopin, Goal-Oriented Action Planning: Ten Years Old and No Fear! (GDC Vault, 2015)](https://gdcvault.com/play/1022019/Goal-Oriented-Action-Planning-Ten) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 6 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part II (authors' manuscript)](https://research.gold.ac.uk/id/eprint/18949/1/COM-Cook2016b.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [Couture, Rain World: Downpour](https://www.gamedeveloper.com/design/channeling-the-calm-and-the-co-op-in-rain-world-downpour) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [cppreference, std::philox_engine](https://en.cppreference.com/cpp/numeric/random/philox_engine) | [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -992,6 +996,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Interceptor Update](https://www.nomanssky.com/interceptor-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 6 | [Into the Breach Wiki, Missions](https://intothebreach.fandom.com/wiki/Missions) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 6 | [Item level](https://poedb.tw/us/Item_level) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
+| 6 | [Jacopin, Game AI Planning Analytics: The Case of Three First-Person Shooters (AIIDE 2014)](https://cdn.aaai.org/ojs/12728/12728-52-16245-1-2-20201228.pdf) | [examples/fear](examples/fear/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-05 |
 | 6 | [Jakobsson, devlog, 11 April 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/056#1112) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Jakobsson, devlog, 12 October 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/039#777) | [examples/rain-world](examples/rain-world/README.md), [general/simulation](general/simulation.md) | 2026-12-01 |
 | 6 | [Jakobsson, devlog, 20 March 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/080#1595) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
@@ -1214,6 +1219,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Noita Wiki, Parallel Worlds](https://noita.wiki.gg/wiki/Parallel_Worlds) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 6 | [Noita Wiki, Wand Generation](https://noita.wiki.gg/wiki/Wand_Generation) | [examples/noita](examples/noita/README.md), [specific/items](specific/items/README.md) | 2026-11-28 |
 | 6 | [NumPy, NEP 19, Random number generator policy](https://numpy.org/neps/nep-0019-rng-policy.html) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 6 | [Nutt, The Technology of F.E.A.R. 2: An Interview on Engine and AI Development (Game Developer, 2008)](https://www.gamedeveloper.com/design/the-technology-of-f-e-a-r-2-an-interview-on-engine-and-ai-development) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 6 | [O'Neil, A Real-Time Procedural Universe, Part Four: Dynamic Ground Textures and Objects (Game Developer)](https://www.gamedeveloper.com/business/a-real-time-procedural-universe-part-four-dynamic-ground-textures-and-objects) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 6 | [OBLIGE 0.94 planner as kept in Obsidian v20, scripts/094/planner.lua (GitHub)](https://github.com/obsidian-level-maker/Obsidian/blob/Obsidian-v20-20250522/scripts/094/planner.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 6 | [Obsidian v21 build 2025.12.26, games/doom/monsters.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/games/doom/monsters.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
@@ -1246,6 +1252,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [OpenXcom 4a4bae5, UFO rulesets, missionScripts.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/missionScripts.rul) | [examples/openxcom](examples/openxcom/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [OpenXcom 4a4bae5, UFO rulesets, terrains.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/terrains.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 6 | [Orbital Update](https://www.nomanssky.com/orbital-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
+| 6 | [Orkin, Applying Goal-Oriented Action Planning to Games (draft for AI Game Programming Wisdom 2, 2003; mirror of his MIT pages)](https://static.hlt.bme.hu/semantics/external/pages/C%C3%A9lvez%C3%A9relt_Tev%C3%A9kenys%C3%A9gtervez%C3%A9st%28GOAP%29/alumni.media.mit.edu/_jorkin/GOAP_draft_AIWisdom2_2003.pdf) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
+| 6 | [Orkin, Three States and a Plan: The AI of F.E.A.R. (GDC Vault, 2006)](https://gdcvault.com/play/1013282/Three-States-and-a-Plan) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 6 | [Osborn, Ryan and Mateas, Analyzing Expressionist Grammars by Reduction to Symbolic Visibly Pushdown Automata (AIIDE 2017 workshop)](https://cdn.aaai.org/ojs/13001/13001-52-16518-1-2-20201228.pdf) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 6 | [Oskar Stalberg, Planet (web demo)](https://oskarstalberg.com/game/planet/planet.html) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Oskar Stalberg, Wave (web demo)](https://oskarstalberg.com/game/wave/wave.html) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -1446,6 +1454,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [The Rise of POMG, Part 2: Multima](https://www.filfre.net/2024/02/the-rise-of-pomg-part-2-multima/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 6 | [Therrien, devlog, August 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/085#1685) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Thomas Harris, AOE2 Random Map Scripting Part 2 – Arabia (2021)](https://twharris.dev/2021/05/02/aoe2-random-map-scripting-part-2-arabia/) | [examples/age-of-empires](examples/age-of-empires/README.md), [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
+| 6 | [Thompson, Building the AI of F.E.A.R. with Goal Oriented Action Planning (Game Developer, 2020)](https://www.gamedeveloper.com/design/building-the-ai-of-f-e-a-r-with-goal-oriented-action-planning) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 6 | [Thompson, How Forza's Drivatar Actually Works (Game Developer, 2021)](https://www.gamedeveloper.com/design/how-forza-s-drivatar-actually-works) | [examples/forza](examples/forza/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
 | 6 | [tModLoader docs, ModSystem class reference](https://docs.tmodloader.net/docs/stable/class_mod_system.html) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [tModLoader wiki, Vanilla World Generation Steps](https://github.com/tModLoader/tModLoader/wiki/Vanilla-World-Generation-Steps) | [examples/terraria](examples/terraria/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
@@ -1551,7 +1560,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2044 sources.
+2053 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2016,6 +2025,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Golly Help, QuickLife (rule notation)](https://golly.sourceforge.io/Help/Algorithms/QuickLife.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Google Benchmark](https://github.com/google/benchmark) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Google, Project Genie: Experimenting with infinite, interactive worlds (January 2026)](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/project-genie/) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 5 | [GPGOAP, a general-purpose GOAP planner in C (Stolk)](https://github.com/stolk/GPGOAP) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 5 | [Grid Sage Games, REXPaint](https://www.gridsagegames.com/rexpaint/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 5 | [Grinding Gear Games, Path of Exile Item Filter Guide](https://www.pathofexile.com/item-filter/about) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [GVGAI framework (GitHub)](https://github.com/GAIGResearch/GVGAI) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
@@ -2365,6 +2375,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [OpenXcom Extended (MeridianOXC/OpenXcom, branch oxce-plus)](https://github.com/MeridianOXC/OpenXcom/tree/oxce-plus) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [OpenXcom, About](https://openxcom.org/about/) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [Operatives](https://watchdogs.fandom.com/wiki/Category:Operatives) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 5 | [Orkin, Goal-Oriented Action Planning (GOAP) page (mirror of his MIT pages)](https://static.hlt.bme.hu/semantics/external/pages/C%C3%A9lvez%C3%A9relt_Tev%C3%A9kenys%C3%A9gtervez%C3%A9st%28GOAP%29/alumni.media.mit.edu/_jorkin/goap.html) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 5 | [Oskar Stalberg, Townscaper web demo](https://oskarstalberg.com/Townscaper/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Oskar Stålberg, The graph generator for the Bad North campaign maps (X, 2018)](https://x.com/OskSta/status/1042732450730913793) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Outlaws Update](https://www.nomanssky.com/outlaws-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
@@ -2450,6 +2461,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [RealmEye wiki, The Realm](https://www.realmeye.com/wiki/the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [Red Blob Games, BFS for dungeon generation](https://www.redblobgames.com/x/2043-bfs-dungeons/) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [Red Hook, Town Events update, 2016](https://steamcommunity.com/games/262060/announcements/detail/833540384449479783) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [ReGoap, a generic C# GOAP library (Ferraro)](https://github.com/luxkun/ReGoap) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 5 | [Relationship](https://wildermyth.com/wiki/Relationship) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Release 28 changelog (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Release28) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [remdu, Add new map types (Unciv pull request #10695)](https://github.com/yairm210/Unciv/pull/10695) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
@@ -2520,6 +2532,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ryan Kuo, Interview: Gearbox Software explains their love of guns and Borderlands 2 (Kill Screen, 2012)](https://www.killscreen.com/interview-gearbox-software-explains-their-love-guns-and-borderlands-2/) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 5 | [Sahr, Discrete Global Grid Systems (PhD dissertation, University of Oregon, 2005)](https://www.cs.uoregon.edu/Reports/PHD-200508-Sahr.pdf) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 5 | [Sarah Lewin, Elite: Dangerous simulates Milky Way in stunning and accurate detail (Space.com, 2015)](https://www.space.com/31366-elite-dangerous-stellar-forge-interview.html) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
+| 5 | [Schaeffer, Bulitko and Buro, Bots Get Smart (IEEE Spectrum, 2008)](https://spectrum.ieee.org/bots-get-smart) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 5 | [SciPy, scipy.stats.chisquare](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html) | [specific/characters](specific/characters/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Screeps API docs, Room.Terrain](https://docs.screeps.com/api/#Room.Terrain) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 5 | [Screeps API docs, StructureInvaderCore](https://docs.screeps.com/api/#StructureInvaderCore) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
@@ -2793,6 +2806,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Dwarf Fortress](https://en.wikipedia.org/wiki/Dwarf_Fortress) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Elite (video game)](https://en.wikipedia.org/wiki/Elite_%28video_game%29) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Enter the Gungeon](https://en.wikipedia.org/wiki/Enter_the_Gungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, F.E.A.R.](https://en.wikipedia.org/wiki/F.E.A.R._%28video_game%29) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 5 | [Wikipedia, Factorio](https://en.wikipedia.org/wiki/Factorio) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Freeciv](https://en.wikipedia.org/wiki/Freeciv) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, FTL: Faster Than Light](https://en.wikipedia.org/wiki/FTL:_Faster_Than_Light) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
@@ -3018,6 +3032,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Elite Wiki, Geography](https://wiki.alioth.net/index.php/Geography) | [examples/elite](examples/elite/README.md), [general/sampling](general/sampling.md) | 2026-11-29 |
 | 4 | [Encounter Consistency](https://wildermyth.com/wiki/Encounter_Consistency) | [examples/wildermyth](examples/wildermyth/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 4 | [Enemy force](https://wildermyth.com/wiki/Enemy_force) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 4 | [Engadget, F.E.A.R. SDK and standalone server released (2005)](https://www.engadget.com/2005-11-23-f-e-a-r-sdk-and-standalone-server-released.html) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 4 | [Entities (te4.org wiki)](https://te4.org/wiki/Entities) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 4 | [Esri, Esri Acquires 3D Software Company Procedural (2011)](https://www.esri.com/news/releases/11-3qtr/esri-acquires-3d-software-company-procedural.html) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 4 | [Esri, seedian shape attribute (CityEngine)](https://doc.arcgis.com/en/cityengine/latest/cga/cga-seedian-attribute.htm) | [general/grammars](general/grammars.md) | 2026-11-28 |
@@ -3102,6 +3117,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hades Wiki, Patches](https://hades.fandom.com/wiki/Patches) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Saving your Progress](https://hades.fandom.com/wiki/Saving_your_Progress) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Thanatos](https://hades.fandom.com/wiki/Thanatos) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Hardwidge, How AI in Games Works, page 3 (bit-tech, 2009)](https://www.bit-tech.net/reviews/gaming/how-ai-in-games-works/3/) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 4 | [Hello Games, Holiday Expeditions 2026](https://www.nomanssky.com/news/holiday-expeditions-2026/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [her website](https://lizengland.com/blog/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Hero](https://wildermyth.com/wiki/Hero) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -3544,6 +3560,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Worldwalker, Tower Map and Keyboard Love](http://yonderinglands.blogspot.com/2015/03/tower-map-and-keyboard-love.html) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Worldwalker, Welcome to the Yondering Lands](https://wildermyth.itch.io/wildermyth/devlog/69777/welcome-to-the-yondering-lands) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Worthplaying, 'Dead Cells' Explains Its Procedural Generation (2017)](https://worthplaying.com/article/2017/3/29/news/103006-dead-cells-explains-its-procedural-generation-trailer/) | [examples/dead-cells](examples/dead-cells/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-11-29 |
+| 4 | [Worthplaying, F.E.A.R. v1.04 patch, SDK and server files available (2006)](https://worthplaying.com/article/2006/4/27/news/32867-fear-v104-patch-sdk-server-files-available-now/) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 4 | [WYXkk, balatro-bug-seed: effects.md](https://github.com/WYXkk/balatro-bug-seed/blob/main/effects.md) | [examples/balatro](examples/balatro/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 4 | [yurkth, Sprator (GitHub)](https://github.com/yurkth/sprator) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 4 | [Zach and Tarn Adams, Dwarf Fortress Design Inspirations (Roguelike Celebration 2016)](https://www.youtube.com/watch?v=ZMRsScwdPcE) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-29 |
@@ -3599,3 +3616,4 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Unciv, initial commit](https://github.com/yairm210/Unciv/commit/45b4131c0b7c9aa9c63cfca26ac744056aa70b71) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 3 | [Video Dev Diary: Random Level Generation](https://www.pathofexile.com/forum/view-thread/55129) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-02 |
 | 3 | [Wollay, Xbox controller menus (2026)](https://wollay.com/blog/xbox-controller-menus/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 3 | [Worthplaying, F.E.A.R. v1.02 SDK and server files available (2005)](https://worthplaying.com/article/2005/11/23/news/29233-fear-v102-sdk-win32linux-server-files-available-now) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
