@@ -152,6 +152,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [RimWorld](examples/rimworld/README.md) | AI storytellers that deal out events from the colony's state, and a generated planet of hexagonal tiles |
 |  | [Spore](examples/spore/README.md) | Creatures that walk with any body players build, planets and a galaxy, and procedural music |
 |  | [Elite](examples/elite/README.md) | Eight galaxies of 256 systems from three seed numbers, and galaxies chosen by eye |
+|  | [Elite Dangerous](examples/elite-dangerous/README.md) | A Milky Way of 400 billion systems generated from the top down, with real stars as fixed points, planets formed in a simulated disc, and planet terrain from noise |
 |  | [Factorio](examples/factorio/README.md) | An endless map from noise expressions that mods can replace, with ore, enemies and landforms that grow with the distance from the start |
 |  | [Townscaper](examples/townscaper/README.md) | Blocks on an irregular grid of quads, turned into houses by a constraint solver that picks hand-made pieces from the corners the player fills |
 |  | [OpenTTD](examples/openttd/README.md) | Heightmaps from value noise, rivers, and towns that grow along their own roads, from open-source code |

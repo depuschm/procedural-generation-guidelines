@@ -118,6 +118,7 @@ Noise doesn't have to be a height. In a flow field, a grid of angles laid over a
 | [Luanti](../examples/luanti/README.md) | Sums octaves of value noise, which its documentation called Perlin noise until version 5.12 | [Luanti 5.18.1, noise.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/noise.cpp), [Luanti, pull request #15858](https://github.com/luanti-org/luanti/pull/15858) |
 | [HyperRogue](../examples/hyperrogue/README.md) | Makes fractal landscapes on the hyperbolic plane from steps of +1 or −1 along straight lines, summed down the tree of cells | [HyperRogue: Programming](https://roguetemple.com/z/hyper/dev.php) |
 | [Unciv](../examples/unciv/README.md) | Makes all 13 map types from Perlin noise, plain or ridged, mixed with shape masks, and samples 3D noise on a cylinder so that maps that wrap have no seam | [Unciv 5.0.4, MapGenerationRandomness.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/MapGenerationRandomness.kt) |
+| [Elite Dangerous](../examples/elite-dangerous/README.md) | Horizons' planet terrain comes from noise graphs fed with each point's position, the planet's identifier and its data; for millimetre precision on whole planets, Frontier wrote 64-bit and dual-float noise libraries (Developer) | [Ross, Generating the Universe in Elite: Dangerous](https://80.lv/articles/generating-the-universe-in-elite-dangerous) |
 
 ## Tutorials and further reading
 

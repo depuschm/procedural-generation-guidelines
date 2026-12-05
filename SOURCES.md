@@ -41,7 +41,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1421 sources.
+1424 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -291,6 +291,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [FMOD Studio documentation 2.03, Authoring events](https://www.fmod.com/docs/2.03/studio/authoring-events.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Freeciv 3.2.7, server/generator/mapgen.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md), [general/agents](general/agents.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [Freeciv 3.2.7, server/generator/startpos.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/startpos.c) | [examples/freeciv](examples/freeciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 7 | [Frontier, Planetary Tech with Dr Kay Ross: Recap (Steam, 22 February 2021)](https://store.steampowered.com/news/app/359320/view/3049470618894624612) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-05 |
 | 7 | [FTL Wiki, Sectors](https://ftl.fandom.com/wiki/Sectors) | [examples/ftl](examples/ftl/README.md), [examples/spelunky](examples/spelunky/README.md), [general/sampling](general/sampling.md) | 2026-11-30 |
 | 7 | [Galin, Peytavie, Guérin and Beneš, Authoring Hierarchical Road Networks (Pacific Graphics 2011)](https://www.cs.purdue.edu/homes/bbenes/papers/Galin11CGF.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Gallotta et al., Large Language Models and Games: A Survey and Roadmap (2024)](https://arxiv.org/abs/2402.18659) | [general/machine-learning](general/machine-learning.md), [specific/characters](specific/characters/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-11-28 |
@@ -470,7 +471,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Rogue Legacy source code](https://github.com/flibitijibibo/RogueLegacy1) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 7 | [Rogue Legacy source code, LevelBuilder2.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/LevelBuilder2.cs) | [examples/delver](examples/delver/README.md), [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
 | 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [examples/keeperrl](examples/keeperrl/README.md), [examples/obsidian](examples/obsidian/README.md), [examples/screeps](examples/screeps/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
-| 7 | [Ross, Generating the Universe in Elite: Dangerous (80 Level, 2018)](https://80.lv/articles/generating-the-universe-in-elite-dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 7 | [Ross, Generating the Universe in Elite: Dangerous (80 Level, 2018)](https://80.lv/articles/generating-the-universe-in-elite-dangerous) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [examples/elite](examples/elite/README.md), [general/noise](general/noise.md), [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
 | 7 | [Rune Skovbo Johansen, Locomotion System and thesis Automated Semi-Procedural Animation for Character Locomotion (2009)](https://runevision.com/tech/locomotion/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Schuller, How did Rogue Generate its Random Dungeons? (How to Make an RPG)](https://howtomakeanrpg.com/r/a/rogue-dungeon-generation.html) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Scott Turner, Here Dragons Abound (blog)](https://heredragonsabound.blogspot.com/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -611,6 +612,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [An Interview with our Level Design Department (2016)](https://www.pathofexile.com/forum/view-thread/1654235) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
 | 6 | [Anders Hoff (inconvergent), Differential Line](https://inconvergent.net/generative/differential-line/) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
 | 6 | [Andrew Doull, Unangband Dungeon Generation - Part Two (Vanilla Angband) (Ascii Dreams, 2007)](https://roguelikedeveloper.blogspot.com/2007/11/unangband-dungeon-generation-part-two.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Andy Kelly, The mind-bending science behind the planets of Elite Dangerous (PC Gamer, 2018)](https://www.pcgamer.com/the-mind-bending-science-behind-the-planets-of-elite-dangerous/) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [general/simulation](general/simulation.md) | 2026-12-05 |
 | 6 | [Angband 4.2.6, changes.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/changes.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 6 | [Angband 4.2.6, lib/gamedata/constants.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/constants.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 6 | [Angband 4.2.6, lib/gamedata/pit.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/pit.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -865,6 +867,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Freeciv 3.2.7, server/generator/fracture_map.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/fracture_map.c) | [examples/freeciv](examples/freeciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [Freeciv 3.2.7, server/generator/height_map.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/height_map.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 6 | [Freeciv 3.2.7, server/settings.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/settings.c) | [examples/freeciv](examples/freeciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 6 | [Frontier, Elite Dangerous Player Journal manual, version 30 (2021)](https://hosting.zaonce.net/community/journal/v30/Journal_Manual_v30.pdf) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 6 | [FTL Wiki, Beacons](https://ftl.fandom.com/wiki/Beacons) | [examples/ftl](examples/ftl/README.md), [specific/quests](specific/quests/README.md) | 2026-11-30 |
 | 6 | [FTL Wiki, Game patches](https://ftl.fandom.com/wiki/Game_patches) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 6 | [FTL Wiki, Rebel Fleet](https://ftl.fandom.com/wiki/Rebel_Fleet) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
@@ -1469,7 +1472,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1974 sources.
+1985 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1524,6 +1527,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Andrew Apted, OBLIGE Glossary](https://oblige.sourceforge.net/doc_glossary.html) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Andrew Apted, OBLIGE Usage](https://oblige.sourceforge.net/doc_usage.html) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Andrew Doull, Unangband Dungeon Generation - Part One (History & Manifesto) (Ascii Dreams, 2007)](https://roguelikedeveloper.blogspot.com/2007/11/unangband-dungeon-generation-part-one.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Andy Kelly, David Braben on the ambitious future of Elite: Dangerous (PC Gamer, 2014)](https://www.pcgamer.com/david-braben-on-the-ambitious-future-of-elite-dangerous/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
+| 5 | [Andy Kelly, Planetary landings are coming to Elite: Dangerous this year (PC Gamer, 2015)](https://www.pcgamer.com/planetary-landings-are-coming-to-elite-dangerous-this-year/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [Angband 3.0.9, src/generate.c (GitHub)](https://github.com/angband/angband/blob/v3.0.9/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband 3.3.0, src/generate.c (GitHub)](https://github.com/angband/angband/blob/v3.3.0/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband 4.0.0, lib/gamedata/dungeon_profile.txt (GitHub)](https://github.com/angband/angband/blob/4.0.0/lib/gamedata/dungeon_profile.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -1656,6 +1661,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [celeron55, Minetest-c55 (Irrlicht forum, 2010)](https://irrlicht.sourceforge.io/forum/viewtopic.php?p=235937) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 5 | [Chad Cuddigan, Level Editor (Steam discussion, September 2013)](https://steamcommunity.com/app/249630/discussions/1/135514402721397662/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Changelogs (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Changelogs) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [Charlie Hall, Elite: Dangerous explores the limitless depths of space (Polygon, 2014)](https://www.polygon.com/2014/12/4/7333709/elite-dangerous-milky-way-stellar-forge-human-cruelty/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [ChipTone (SFB Games, itch.io)](https://sfbgames.itch.io/chiptone) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Chris Baker, Road to the Student IGF: Gabe Cuzzillo's Ape Out (Game Developer, 2016)](https://www.gamedeveloper.com/design/road-to-the-student-igf-gabe-cuzzillo-s-i-ape-out-i-) | [examples/ape-out](examples/ape-out/README.md) | 2026-12-05 |
 | 5 | [Chris Burke, Does Borderlands 3 have too many guns? (GamesRadar+, Official Xbox Magazine interview, 2019)](https://www.gamesradar.com/does-borderlands-3-have-too-many-guns-we-definitely-reached-a-threshold-where-it-doesnt-matter-how-big-the-number-is/) | [examples/borderlands](examples/borderlands/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
@@ -1869,7 +1875,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Freehold Games, The Palladium Reef feature arc is complete (patch notes, October 2021)](https://freeholdgames.itch.io/cavesofqud/devlog/307634/the-palladium-reef-feature-arc-is-complete-and-now-live-patch-notes-here) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Freehold Games, The Tomb of the Eaters is here (patch notes, July 2020)](https://freeholdgames.itch.io/cavesofqud/devlog/162886/the-tomb-of-the-eaters-is-here) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 5 | [Froholt, The story of Rogue (Spillhistorie.no, 2024, interview with Glenn Wichman)](https://spillhistorie.no/2024/07/14/the-story-of-rogue/) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
-| 5 | [Frontier Developments, Elite Dangerous (Elite Academy page)](https://www.elitedangerous.com/elite-academy) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 5 | [Frontier Developments, Elite Dangerous (Elite Academy page)](https://www.elitedangerous.com/elite-academy) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 5 | [Frontier, Elite Dangerous Update 14 and Beyond: Live and Legacy Modes (2022)](https://www.elitedangerous.com/news/elite-dangerous-update-14-and-beyond-live-and-legacy-modes) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [FTL Wiki, Blue Options](https://ftl.fandom.com/wiki/Blue_Options) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, Enemy Ships](https://ftl.fandom.com/wiki/Enemy_Ships) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, FTL: Advanced Edition](https://ftl.fandom.com/wiki/FTL:_Advanced_Edition) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
@@ -2023,6 +2030,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Lague, Hydraulic-Erosion: Erosion.cs (GitHub)](https://github.com/SebLague/Hydraulic-Erosion/blob/master/Assets/Scripts/Erosion.cs) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [Latitude, OpenAI and Filters (AI Dungeon help)](https://help.voyage.io/faq/openai-and-filters) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 5 | [Latitude, What is the Memory System? (AI Dungeon help)](https://help.voyage.io/faq/the-memory-system) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
+| 5 | [Lee Hutchinson, Elite: Dangerous 2.3 adds camera, multicrew and a certain 7 exoplanets (Ars Technica, 2017)](https://arstechnica.com/gaming/2017/02/elite-dangerous-2-3-expansion-adds-camera-multicrew-and-a-certain-7-exoplanets/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [LegendsViewer-Next](https://github.com/Kromtec/LegendsViewer-Next) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
 | 5 | [libnoise](https://libnoise.sourceforge.net/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [libnoise, Billow module reference](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Billow.html) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -2230,6 +2238,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Official Enter the Gungeon Wiki, Resourceful Rat's Lair](https://enterthegungeon.wiki.gg/wiki/Resourceful_Rat%27s_Lair) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 5 | [Official Enter the Gungeon Wiki, Save Button](https://enterthegungeon.wiki.gg/wiki/Save_Button) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Official Enter the Gungeon Wiki, The Gungeon](https://enterthegungeon.wiki.gg/wiki/The_Gungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
+| 5 | [Omri Petitte, Elite: Dangerous holds over 100 billion star systems (PC Gamer, 2013)](https://www.pcgamer.com/elite-dangerous-over-100-billion-star-systems/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [Ondřej Nepožitek, Edgar for Unity: (PRO) Dead Cells](https://ondrejnepozitek.github.io/Edgar-Unity/docs/examples/dead-cells/) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Ondřej Nepožitek, Edgar for Unity: (PRO) Enter the Gungeon](https://ondrejnepozitek.github.io/Edgar-Unity/docs/examples/enter-the-gungeon/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [Oolite (GitHub)](https://github.com/OoliteProject/oolite) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
@@ -2417,6 +2426,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Rust Wiki, Procedural Generation Customization](https://wiki.facepunch.com/rust/procedural_generation_customization) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Rust Wiki, Terrain](https://wiki.facepunch.com/rust/Terrain) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Ryan Kuo, Interview: Gearbox Software explains their love of guns and Borderlands 2 (Kill Screen, 2012)](https://www.killscreen.com/interview-gearbox-software-explains-their-love-guns-and-borderlands-2/) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
+| 5 | [Sarah Lewin, Elite: Dangerous simulates Milky Way in stunning and accurate detail (Space.com, 2015)](https://www.space.com/31366-elite-dangerous-stellar-forge-interview.html) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [SciPy, scipy.stats.chisquare](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html) | [specific/characters](specific/characters/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Screeps API docs, Room.Terrain](https://docs.screeps.com/api/#Room.Terrain) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 5 | [Screeps API docs, StructureInvaderCore](https://docs.screeps.com/api/#StructureInvaderCore) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
@@ -2498,6 +2508,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Steam, Rogue Legacy 2](https://store.steampowered.com/app/1253920/Rogue_Legacy_2/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Steam, Spelunky (store page)](https://store.steampowered.com/app/239350/Spelunky/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Steam, Townscaper](https://store.steampowered.com/app/1291340/Townscaper/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-02 |
+| 5 | [Steve Hogarty, Every star in the night sky exists in Elite: Dangerous (PCGamesN, 2014)](https://www.pcgamesn.com/elite-dangerous/every-single-star-in-our-night-sky-is-in-elite-dangerous-david-braben-on-re-creating-a-galaxy-all-over-again) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [Stone Soup 0.1.1, abyss.cc (Linley Henzell, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 5 | [Stone Soup 0.1.1, stuff.cc (GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/stuff.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 5 | [Stone Soup 0.34.1, dat/des/branches/abyss.des (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dat/des/branches/abyss.des) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
@@ -2878,6 +2889,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Dwarf Fortress Wiki, Legends](https://dwarffortresswiki.org/index.php/Legends) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
 | 4 | [Earendel, Alien Biomes (Factorio Mods)](https://mods.factorio.com/mod/alien-biomes) | [examples/factorio](examples/factorio/README.md) | 2026-12-02 |
 | 4 | [Earendel, Space Exploration (Factorio Mods)](https://mods.factorio.com/mod/space-exploration) | [examples/factorio](examples/factorio/README.md) | 2026-12-02 |
+| 4 | [EDAstro, Elite Dangerous distribution charts](https://edastro.com/mapcharts/distribution.html) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 4 | [Elite Wiki, Galactic Hyperdrive](https://wiki.alioth.net/index.php/Galactic_Hyperdrive) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Elite Wiki, Galaxy Seeds](https://wiki.alioth.net/index.php/Galaxy_Seeds) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Elite Wiki, Geography](https://wiki.alioth.net/index.php/Geography) | [examples/elite](examples/elite/README.md), [general/sampling](general/sampling.md) | 2026-11-29 |
@@ -2958,6 +2970,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Grid Sage Games development blog (home)](https://www.gridsagegames.com/blog/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Grinding Gear Games' post](https://www.pathofexile.com/forum/view-thread/2753965) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [Guinness World Records, First use of procedural generation in a videogame](https://www.guinnessworldrecords.com/world-records/first-use-of-procedural-generation-in-a-video-game/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 4 | [Guinness World Records, Most star systems in a space trading videogame](https://www.guinnessworldrecords.com/world-records/88877-most-star-systems-in-a-space-trading-videogame) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 4 | [Guzdial, Shah and Riedl, Towards Automated Let's Play Commentary (arXiv, 2018)](https://arxiv.org/abs/1809.09424) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Fishing](https://hades.fandom.com/wiki/Fishing) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Infernal Trove](https://hades.fandom.com/wiki/Infernal_Trove) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
@@ -3271,6 +3284,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Steam store, Deep Rock Galactic: Rogue Core](https://store.steampowered.com/app/2605790/Deep_Rock_Galactic_Rogue_Core/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Steam, 1.2.88](https://store.steampowered.com/news/app/590380/view/5035621474426108511) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Steam, Delver](https://store.steampowered.com/app/249630/Delver/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 4 | [Steam, Elite Dangerous: Odyssey](https://store.steampowered.com/app/1336350/Elite_Dangerous_Odyssey/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 4 | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Steam, Left 4 Dead](https://store.steampowered.com/app/500/Left_4_Dead/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 4 | [Steam, Mindustry (store page)](https://store.steampowered.com/app/1127400/Mindustry/) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -3348,7 +3362,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Deep Rock Galactic: Rogue Core](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Rogue_Core) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Deep Rock Galactic: Survivor](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Survivor) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Development of Spore](https://en.wikipedia.org/wiki/Development_of_Spore) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
-| 4 | [Wikipedia, Elite Dangerous](https://en.wikipedia.org/wiki/Elite_Dangerous) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Elite Dangerous](https://en.wikipedia.org/wiki/Elite_Dangerous) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, FreeCell](https://en.wikipedia.org/wiki/FreeCell) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Frontier: Elite II](https://en.wikipedia.org/wiki/Frontier:_Elite_II) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Frontier: First Encounters](https://en.wikipedia.org/wiki/Frontier:_First_Encounters) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
