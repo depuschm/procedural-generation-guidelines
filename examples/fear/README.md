@@ -47,6 +47,14 @@ F.E.A.R. on Windows (2005), as Orkin described it during development (2004), jus
 | 9 | A global coordinator regroups enemies into squads by distance from time to time, and each squad runs at most one squad behaviour. There are four simple ones: Get-to-Cover, Advance-Cover, Orderly-Advance and Search. They give orders, and each enemy weighs its goal to obey against its other goals. Squad behaviours don't use the planner but "something more ad-hoc", and there were no complex ones: a flank is "a side effect of moving to the only available valid cover" | Squad coordinator | Developer (2005, 2006) | [Orkin, 2006](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf), [Orkin, 2005](https://cdn.aaai.org/AIIDE/2005/AIIDE05-018.pdf) |
 | 10 | Enemies speak to tell the player that the coordination is intentional. The dialogue system is separate from the planner: lines were hooked into the code by hand, and what to say is decided "after the fact", once the squad behaviour has decided. Some lines have nothing behind them: the last survivor of a squad calls for reinforcements, but no mechanism brings any | Dialogue after the decision | Developer (2006) | [Orkin, 2006](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf) |
 
+The demo below runs the same kind of planner in a garden of its own, with its own facts, actions, costs and lines. Step through the backwards search, change the cost of one action to change the plan, hold a door shut to make the plan fail, and give one order to three keepers.
+
+<div class="demo" data-demo="goal-planner" data-step="3" data-steps="1-9" markdown>
+
+[Interactive demo: a plan from goals and actions, steps 1 to 9](../../demos/goal-planner.html#step=3&steps=1-9)
+
+</div>
+
 ### Who decides what
 
 | Part | Who decides it | Evidence | Source |

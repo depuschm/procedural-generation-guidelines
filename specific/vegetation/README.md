@@ -39,6 +39,14 @@ A vegetation generator answers two questions: what does one plant look like, and
 
 **Many plants.** The global-to-local way starts from a density map, a value per point of how much of a species should grow there, and turns it into positions. Lane and Prusinkiewicz cite earlier work that did this with error diffusion and a small random jitter ([Lane and Prusinkiewicz](https://algorithmicbotany.org/papers/eco.gi2002.pdf)). Horizon Zero Dawn builds a density map for each asset from maps of the world, such as painted forest areas, roads, water and rocks, multiplied together, and then compares each density with a pattern of thresholds laid out like a disc packing, scaled so that the points are one footprint apart: trees 6 m, undergrowth 1 m in the talk's example ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079)). Unreal Engine's PCG framework works in the same terms: points with a density from 0 to 1, a surface sampler with a number of points per square metre, filters, and mesh spawners that pick meshes by weight ([Epic, PCG overview](https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-overview-for-unreal-engine)). Placing points evenly is the subject of [sampling](../../general/sampling.md), which the [sampling demo](../../demos/sampling-and-voronoi.html#step=3&steps=1-3) illustrates.
 
+The demo below follows the global-to-local way at toy size, on an island and with plants of its own: masks and a logic network make one density map per plant, a footprint sets each plant's spacing, a pattern of thresholds turns density into points, and IDs keep an edit to the river local.
+
+<div class="demo" data-demo="density-dithering" data-step="8" data-steps="3-11" markdown>
+
+[Interactive demo: density maps turned into plants by ordered dithering, steps 3 to 11](../../demos/density-dithering.html#step=8&steps=3-11)
+
+</div>
+
 The local-to-global way simulates plants that grow, compete and die. In Deussen et al.'s ecosystem, the smaller of two overlapping plants is dominated and dies, which thins a dense random field into a natural distribution ([Deussen et al.](https://algorithmicbotany.org/papers/ecosys.sig98.pdf)). Competition alone spreads plants out too evenly, so Lane and Prusinkiewicz sow new plants near their parents, which makes species form clusters ([Lane and Prusinkiewicz](https://algorithmicbotany.org/papers/eco.gi2002.pdf)). Unreal Engine's experimental procedural foliage tool runs such a simulation for a set number of years, with a collision radius and a shade radius for each type, and a priority that decides which plant survives an overlap ([Epic, Procedural Foliage Tool](https://dev.epicgames.com/documentation/unreal-engine/procedural-foliage-tool-in-unreal-engine)).
 
 <div class="demo" data-demo="space-colonization" data-step="10" data-steps="7-10" markdown>

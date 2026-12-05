@@ -56,6 +56,14 @@ Factorio places its ore patches region by region with spot noise: candidate poin
 
 </div>
 
+Ordered dithering is another way to turn a density map into evenly spaced points. Horizon Zero Dawn compares each point of a small repeated pattern with the density at its position, so no point depends on another, which suits GPUs; its pattern is not a Bayer matrix, a grid that would show, but a set of explicit positions made as a disc packing with some randomness, each with its own threshold, scaled so that its spacing equals the plant's footprint ([van Muijden, speaker notes](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [van Muijden, slides](https://www.guerrilla-games.com/media/News/Files/GDC2017_VanMuijden_GPUBasedProceduralPlacementInHorizonZeroDawn.pdf)). The demo below compares the two patterns on an island of its own, then shows the rows that even spacing makes at high density and a noise offset that breaks them up.
+
+<div class="demo" data-demo="density-dithering" data-step="7" data-steps="6-9" markdown>
+
+[Interactive demo: ordered dithering with a Bayer matrix and with a pattern of thresholds, steps 6 to 9](../demos/density-dithering.html#step=7&steps=6-9)
+
+</div>
+
 How a position is measured matters as much as how it is drawn. Age of Empires II puts a starting resource on the free tile closest to the player beyond a minimum distance, but measures closeness in a circle and the minimum distance in a square, so for a time resources lined up on the four sides of the town centre; the fix scattered hidden placeholders on a random ring ([Harris, Part 2](https://twharris.dev/2021/05/02/aoe2-random-map-scripting-part-2-arabia/), [Zetnus](https://docs.google.com/document/d/1jnhZXoeL9mkRUJxcGlKnO98fIwFKStP_OBozpr0CHXo/edit)):
 
 <div class="demo" data-demo="aoe2-lands" data-step="10" data-steps="9-11" markdown>

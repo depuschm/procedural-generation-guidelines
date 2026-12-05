@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plants from density maps: ordered dithering with a footprint, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 480px; max-width: 720px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label, .controls .field { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .field .row { flex-wrap: nowrap; }
+  .field input[type="range"] { flex: 1 1 auto; min-width: 60px; }
+  .board .field { display: flex; flex-direction: row; align-items: center; gap: 10px; margin: 8px 2px 0; font-size: .88rem; color: var(--muted); }
+  .board .field .row { flex: 1 1 auto; min-width: 0; order: -1; }
+  .board .field output { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .board .lng { display: none; }
+  .board .sht { display: inline; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, and everything else behind "More". ---- */
+  .sht { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; background: var(--stage, var(--chip)); border-bottom: 1px solid var(--border); }
+  .embed .board { max-width: none; }
+  .embed canvas#view { width: min(100%, calc(450px * var(--ar, 1))); margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav .btn { border-radius: 8px; }
+  .cnav.fit1 .steps button[aria-pressed="false"] .nm, .cnav.fit2 .btn .nm, .cnav.fit3 .steps button .nm { display: none; }
+  .cnav.fit1 .steps button, .cnav.fit2 .btn { min-width: 34px; padding: 3px 8px; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label, .ckey .field { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; min-width: 0; font-size: .84rem; color: var(--muted); }
+  .ckey .field { flex: 1 1 300px; max-width: 430px; }
+  .ckey .field .row { flex: 1 1 auto; min-width: 0; order: -1; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .lng { display: none; }
+  .ckey .sht { display: inline; white-space: nowrap; }
+  .ckey output { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 2.3em; text-align: right; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .embed .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible, .embed select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore h4 { margin: 14px 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .embed .explain, .embed .side { border: 0; background: none; padding: 0; }
+  .embed .meta { margin: 10px 0 0; }
+  .embed .controls { margin: 0; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .embed .credit .nm { display: none; } }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .legend i { width: 14px; height: 14px; flex: none; border-radius: 3px; border: 1px solid var(--border); display: inline-block; }
+  .side li { margin: 2px 0 4px; }
+  .legend li { margin: 1px 0; }
+  .controls label > span:first-child { color: var(--muted); }
+  .ckey select { font: inherit; font-size: .84rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1 1 auto; max-width: 100%; }
+  .ckey .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; border-radius: 8px; white-space: nowrap; }
+  .controls .field .btn { border-radius: 8px; }
+  .cmore h4.first { margin-top: 0; }
+  .embed .side { margin-top: 12px; }
+  .embed .cnav.fit3, .embed .cnav.fit3 .steps { flex-wrap: wrap; }   /* ten steps don't fit one row on a phone */
+  .cnav.fit3 .steps { flex: 1 1 100%; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Plants from density maps: ordered dithering with a footprint, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    How do you fill an open world with trees, bushes and grass, and still let artists move a river without planting everything again? This page builds one answer a step at a time, on a toy island:
+    the logic never places a plant. For each kind of plant it computes a density map from maps of the world, and a separate step turns the density into points by ordered dithering,
+    with a pattern scaled to the plant's footprint. It follows Jaap van Muijden's talk on the placement system of Horizon Zero Dawn
+    (<a href="https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn">Guerrilla Games, GDC 2017</a>).
+    The island, its maps, the six plants, the formulas and the pattern are this demo's own toy choices, and nothing here comes from the game.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="720" height="420" role="img" aria-label="Plants placed from density maps"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls">
+    <label>Seed
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="assetLabel"><span>Plant</span>
+      <select id="asset" aria-label="Plant whose density map is shown"></select>
+    </label>
+    <label class="check" id="clearingLabel"><input type="checkbox" id="clearing"> <span>Painted clearing<span class="lng"> (a layer painted by hand, kept apart from the generated maps)</span></span></label>
+    <div class="field" id="fpLabel"><span><span class="lng">Footprint of a tree, in metres (the talk's value is 6)</span><span class="sht">Tree footprint</span> <output id="fpOut"></output></span>
+      <span class="row"><input type="range" id="fp" min="4" max="12" step="1" aria-label="Footprint of a tree, in metres"></span>
+    </div>
+    <div class="field" id="levelLabel"><span><span class="lng">Density tested against the pattern</span><span class="sht">Density</span> <output id="levelOut"></output></span>
+      <span class="row"><input type="range" id="level" min="0" max="100" step="1" aria-label="Density tested against the pattern, in percent"></span>
+    </div>
+    <label class="check" id="spreadLabel"><input type="checkbox" id="spread"> <span>Thresholds far apart<span class="lng"> (untick for thresholds in random order)</span></span></label>
+    <div class="field" id="offsetLabel"><span><span class="lng">Noise offset, in percent of the most the demo allows</span><span class="sht">Noise offset</span> <output id="offsetOut"></output></span>
+      <span class="row"><input type="range" id="offset" min="0" max="100" step="5" aria-label="Noise offset, in percent"></span>
+    </div>
+    <label class="check" id="fullLabel"><input type="checkbox" id="full"> <span>Full density<span class="lng"> on all the land, to show the rows</span></span></label>
+    <label class="check" id="stackLabel"><input type="checkbox" id="stack"> <span>Layered dithering<span class="lng"> (untick to dither every plant on its own)</span></span></label>
+    <label class="check" id="sortedLabel"><input type="checkbox" id="sorted"> <span>Most placed at the bottom<span class="lng"> of each stack (untick to turn the stacks over)</span></span></label>
+    <div class="field" id="riverLabel"><span><span class="lng">Move one bend of the river, in metres</span><span class="sht">Move the river</span> <output id="riverOut"></output></span>
+      <span class="row"><input type="range" id="river" min="-24" max="24" step="2" aria-label="Move one bend of the river, in metres"></span>
+    </div>
+    <label class="check" id="byidLabel"><input type="checkbox" id="byid"> <span>Random numbers from the ID<span class="lng"> (untick to take them from one stream, in the order of output)</span></span></label>
+    <div class="field" id="camLabel"><span><span class="lng">Walk the camera along the road</span><span class="sht">Walk</span> <output id="camOut"></output></span>
+      <span class="row"><input type="range" id="cam" min="0" max="100" step="1" aria-label="Position of the camera along the road, in percent"></span>
+    </div>
+    <div class="field" id="fxLabel"><span><span class="lng">Close-up: how far east (or click the map)</span><span class="sht">Close-up east</span> <output id="fxOut"></output></span>
+      <span class="row"><input type="range" id="fx" min="0" max="100" step="1" aria-label="Close-up: how far east, in percent of the map"></span>
+    </div>
+    <div class="field" id="fyLabel"><span><span class="lng">Close-up: how far south</span><span class="sht">Close-up south</span> <output id="fyOut"></output></span>
+      <span class="row"><input type="range" id="fy" min="0" max="100" step="1" aria-label="Close-up: how far south, in percent of the map"></span>
+    </div>
+    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span>Show the inside<span class="lng" id="insideLong"></span></span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What is from the talk, and what is not?</strong> The talk gives the method: world data as 2D maps, logic that turns them into one density map per asset, groups that pass a density down,
+    footprints of 6, 3 and 1, ordered dithering with a pattern of explicit positions and thresholds, a noise offset against rows, layered dithering, an ID from the pattern point and the tile,
+    and blocks of 128 × 128 m for trees and 32 × 32 m for grass with a density map of 64 × 64 pixels each. It gives no formulas and no pattern.
+    The island, every map, the six plants, the density formulas, how the pattern is built, how the noise offset moves points, and the order in which blocks fill and drop are made up for this page.
+    The footer lists each difference.
+  </div>
+
+  <h2 data-full-only>Same step, eight seeds</h2>
+  <p class="lede" data-full-only>The rules are the same in every picture. Only the seed differs. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only><a id="openFull" data-open-full target="_blank" rel="noopener" href="density-dithering.html">Open full demo</a></p>
+
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The method is from Jaap van Muijden's talk at GDC 2017,
+      <a href="https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn">GPU-Based Procedural Placement in Horizon Zero Dawn</a> (Guerrilla Games), read from
+      <a href="https://www.guerrilla-games.com/media/News/Files/GDC2017_VanMuijden_GPUBasedProceduralPlacementInHorizonZeroDawn.pdf">the slides (PDF)</a> and from
+      <a href="https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079">the speaker notes on Guerrilla's SlideShare upload</a>:
+      a world described by 2D maps, some baked, some painted, and some made from what is placed by hand, such as roads and objects; logic networks that turn those maps into one density map per asset;
+      groups whose density passes to their children, so that an inverted map of clearings thins the trees and the bushes at once; a footprint for each asset, 6 for the trees, 3 for a bush and 1 for the grasses in the talk's forest;
+      ordered dithering, in which every point of a small repeated pattern is compared with the density at its own position, with a pattern of explicit positions made as a disc packing with some randomness,
+      thresholds spread evenly between 0 and 1 with consecutive thresholds far apart, scaled so that its spacing equals the footprint and laid out in world space; rows that showed at high density and a noise offset against them;
+      layered dithering, which stacks the densities of layers with the same footprint so that each pattern point picks at most one, with the most often placed layer at the bottom;
+      a deterministic ID for each placement from its pattern point and its tile; and work done in blocks whose size follows the footprint, 128 × 128 m for trees and 32 × 32 m for grasses, each with a density map of 64 × 64 pixels.
+    </p>
+    <p>
+      Computing a density first and positions second is what Brendan Lane and Przemyslaw Prusinkiewicz call the global-to-local approach, in
+      <a href="https://algorithmicbotany.org/papers/eco.gi2002.pdf">Generating Spatial Distributions for Multilevel Models of Plant Communities</a> (Graphics Interface 2002).
+      The rules these steps illustrate are <code>VEG-7</code>, <code>VEG-8</code>, <code>VEG-9</code>, <code>VEG-10</code>, <code>VEG-12</code>, <code>SEED-3</code> and <code>SEED-5</code> in the guidelines.
+      Nothing is copied from the game: no asset, map, picture or layout. This is a new toy seen from above.
+    </p>
+    <p>
+      Where the demo departs from the sources. The only numbers from the talk are the footprints (6, 3 and 1), the block sizes (128 and 32 m) and the 64 × 64 pixels of a block's density map.
+      Everything else is the demo's own: the island of 384 × 384 m and its noise, the maps at 2 m per pixel, the river, the road, the rocks and the clearing, the six plants and their colours, and every density formula.
+      The Bayer step uses the standard 8 × 8 matrix on a grid one footprint wide, as the comparison the talk makes. The talk says that a tool made Guerrilla's pattern and doesn't show how; here 64 points are pushed apart on a tile that wraps around,
+      the tile is scaled so that the two closest points are one footprint apart, and each next threshold goes to the point farthest from all the points that already have one.
+      The talk says only that users set a noise offset; here a smooth noise moves each point by up to 0.6 footprints, so close neighbours move together.
+      The talk stacks more than 20 layers; here two trees share one stack and three ground plants another, and the bush is alone. The talk doesn't say how the shipped game keeps layers with different footprints apart, and the demo doesn't keep them apart either.
+      The talk's placement step gives each point a random tilt, rotation and elevation; here a hash of the seed, the footprint, the tile and the pattern point gives a rotation and a size.
+      The sources don't say in which order blocks fill and drop: here the camera walks the road, tree blocks within 80 m and grass blocks within 28 m are wanted, the nearest block of each kind is filled on each step, and a block is dropped once it is 20 m (trees) or 12 m (grass) beyond that distance.
+      The demo places on the processor, one point after another; the game runs every pattern point in its own thread on the graphics processor.
+    </p>
+    <p>
+      Everything is deterministic: the seed, the step and the settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos: <a href="sampling-and-voronoi.html">Points, cells and a map graph</a>, which compares random, jittered and Poisson-disc points,
+      <a href="terrain-pipeline.html">A world from one function</a>, for the noise under such maps, and <a href="space-colonization.html">Trees that grow into empty space</a>, for the trees themselves.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never from the clock or the browser.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function stream(seed, name) {
+  const rand = mulberry32(hashString(seed + "/" + name));
+  rand.int = n => Math.floor(rand() * n);
+  return rand;
+}
+// A stateless hash of two whole numbers and a salt, as a number from 0 to 1: the same inputs always give the same output.
+function hash2(x, y, s) {
+  let h = Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ s;
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const TAU = Math.PI * 2;
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+const fix = (x, n) => x.toFixed(n == null ? 1 : n);
+function vnoise(x, y, s) {             // value noise, 0 to 1
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  return lerp(lerp(hash2(ix, iy, s), hash2(ix + 1, iy, s), u), lerp(hash2(ix, iy + 1, s), hash2(ix + 1, iy + 1, s), u), v);
+}
+function fbm(x, y, s, oct) {           // a few octaves of value noise, 0 to 1
+  let sum = 0, amp = 1, tot = 0;
+  for (let i = 0; i < oct; i++) { sum += amp * vnoise(x, y, s + i * 101); tot += amp; amp *= 0.5; x = x * 2 + 17.3; y = y * 2 + 9.1; }
+  return sum / tot;
+}
+
+// ---------------------------------------------------------------------------
+// The world data: 2D maps of a toy island, 384 x 384 m at 2 m per pixel. All of it is this demo's own.
+// ---------------------------------------------------------------------------
+const SIZE = 384, CELL = 2, N = SIZE / CELL, SEA = 0.3;
+function catmull(p, sub) {             // a smooth line through the control points
+  const out = [];
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)];
+    for (let k = 0; k < sub; k++) {
+      const t = k / sub, t2 = t * t, t3 = t2 * t;
+      out.push([0.5 * (2 * b[0] + (c[0] - a[0]) * t + (2 * a[0] - 5 * b[0] + 4 * c[0] - d[0]) * t2 + (3 * b[0] - a[0] - 3 * c[0] + d[0]) * t3),
+                0.5 * (2 * b[1] + (c[1] - a[1]) * t + (2 * a[1] - 5 * b[1] + 4 * c[1] - d[1]) * t2 + (3 * b[1] - a[1] - 3 * c[1] + d[1]) * t3)]);
+    }
+  }
+  out.push(p[p.length - 1]);
+  return out;
+}
+function lineDist(x, y, line) {        // distance from a point to a line of segments
+  let best = 1e9;
+  for (let i = 0; i < line.length - 1; i++) {
+    const ax = line[i][0], ay = line[i][1], dx = line[i + 1][0] - ax, dy = line[i + 1][1] - ay;
+    const t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1), ex = x - ax - dx * t, ey = y - ay - dy * t, d = ex * ex + ey * ey;
+    if (d < best) best = d;
+  }
+  return Math.sqrt(best);
+}
+const RIVER_REACH = 36;                // metres: beyond this the river doesn't change the moisture, so an edit stays local
+const EDIT_AT = 5;                     // which control point of the river the reader moves
+function riverLine(seed, shift) {
+  const r = stream(seed, "river"), a = r() * TAU, dx = Math.cos(a), dy = Math.sin(a), cx = SIZE / 2 + (r() - 0.5) * 40, cy = SIZE / 2 + (r() - 0.5) * 40, pts = [];
+  for (let i = 0; i <= 12; i++) {
+    const m = (r() - 0.5) * 2 * (i ? 15 : 4) + (i === EDIT_AT ? shift : 0), t = i * 230 / 12;
+    pts.push([cx + dx * t - dy * m, cy + dy * t + dx * m]);
+  }
+  return { line: catmull(pts, 5), pts, dir: [dx, dy], perp: [-dy, dx], c: [cx, cy], angle: a };
+}
+function roadLine(seed, river) {
+  const r = stream(seed, "road"), a = river.angle + TAU / 4 + (r() - 0.5) * 0.7, dx = Math.cos(a), dy = Math.sin(a), k = 45 + r() * 25;
+  const cx = river.c[0] + river.dir[0] * k, cy = river.c[1] + river.dir[1] * k, pts = [];
+  for (let i = -8; i <= 8; i++) { const m = (r() - 0.5) * 2 * 13, t = i * 30; pts.push([cx + dx * t - dy * m, cy + dy * t + dx * m]); }
+  return catmull(pts, 5);
+}
+const elevation = (x, y, s) => { const rx = (x - SIZE / 2) / (SIZE / 2), ry = (y - SIZE / 2) / (SIZE / 2); return 0.55 * fbm(x / 105, y / 105, s, 5) + 0.6 * (1 - 1.35 * (rx * rx + ry * ry)); };
+const worlds = new Map();
+function getWorld(seed, shift) {
+  const key = seed + "|" + shift;
+  if (worlds.has(key)) return worlds.get(key);
+  const sH = hashString(seed + "/height"), sM = hashString(seed + "/moisture");
+  if (shift) {                         // only the river moved: the maps that don't read it are shared with the world before the edit
+    const B = getWorld(seed, 0), riv = riverLine(seed, shift), M = Object.assign({}, B.M), mk = () => new Float32Array(N * N);
+    M.river = mk(); M.moisture = mk(); M.water = mk(); M.mask = mk();
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const k = j * N + i, d = Math.min(lineDist((i + 0.5) * CELL, (j + 0.5) * CELL, riv.line), 60), near = 1 - sm(0, RIVER_REACH, d);
+      M.river[k] = d / 60; M.moisture[k] = clamp(M.wetNoise[k] + 0.45 * near * near, 0, 1);
+      M.water[k] = Math.max(1 - M.land[k], 1 - sm(2.5, 4.5, d)); M.mask[k] = (1 - M.water[k]) * (1 - M.road[k]) * (1 - M.rocks[k]);
+    }
+    const W = Object.assign({}, B, { shift, M, river: riv, dens: {}, img: new Map(), pts: new Map(), inv: null, blk: null, best: null });
+    worlds.set(key, W);
+    if (worlds.size > 12) for (const k of worlds.keys()) { if (!k.endsWith("|0")) { worlds.delete(k); break; } }
+    return W;
+  }
+  const base = riverLine(seed, 0), riv = base, road = roadLine(seed, base);
+  // Hand-placed rocks and the painted clearing don't depend on where the river is now: they are other people's work.
+  const rr = stream(seed, "rocks"), rocks = [];
+  for (let tries = 0; rocks.length < 8 && tries < 400; tries++) {
+    const x = 40 + rr() * (SIZE - 80), y = 40 + rr() * (SIZE - 80), rad = 4 + rr() * 5;
+    if (elevation(x, y, sH) < SEA + 0.08 || lineDist(x, y, base.line) < 16 || lineDist(x, y, road) < 12 || rocks.some(q => Math.hypot(q.x - x, q.y - y) < 30)) continue;
+    rocks.push({ x, y, r: rad });
+  }
+  const rc = stream(seed, "clearing");
+  let clr = null, bestScore = -1;
+  for (let i = 0; i < 60; i++) {
+    const x = 70 + rc() * (SIZE - 140), y = 70 + rc() * (SIZE - 140), e = elevation(x, y, sH);
+    if (e < SEA + 0.16) continue;
+    const score = Math.min(lineDist(x, y, base.line), 75) + Math.min(lineDist(x, y, road), 45) + Math.min(...rocks.map(q => Math.hypot(q.x - x, q.y - y)), 30) - Math.abs(e - 0.62) * 60;
+    if (score > bestScore) { bestScore = score; clr = { x, y }; }
+  }
+  if (!clr) clr = { x: SIZE / 2, y: SIZE / 2 };
+  const ph = [rc() * TAU, rc() * TAU, rc() * TAU];
+  clr.rad = a => 30 * (1 + 0.16 * Math.sin(2 * a + ph[0]) + 0.1 * Math.sin(3 * a + ph[1]) + 0.06 * Math.sin(5 * a + ph[2]));
+  clr.poly = Array.from({ length: 48 }, (_, i) => { const a = i / 48 * TAU, r = clr.rad(a); return [clr.x + Math.cos(a) * r, clr.y + Math.sin(a) * r]; });
+
+  const mk = () => new Float32Array(N * N);
+  const M = { height: mk(), slope: mk(), moisture: mk(), river: mk(), water: mk(), road: mk(), rocks: mk(), clearing: mk(), mask: mk(), land: mk(), shade: mk(), wetNoise: mk() };
+  const e = new Float32Array((N + 2) * (N + 2));
+  for (let j = -1; j <= N; j++) for (let i = -1; i <= N; i++) e[(j + 1) * (N + 2) + i + 1] = elevation((i + 0.5) * CELL, (j + 0.5) * CELL, sH);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = j * N + i, x = (i + 0.5) * CELL, y = (j + 0.5) * CELL, q = (j + 1) * (N + 2) + i + 1, h = e[q];
+    const gx = (e[q + 1] - e[q - 1]) / (2 * CELL), gy = (e[q + N + 2] - e[q - N - 2]) / (2 * CELL);
+    const land = sm(SEA - 0.006, SEA + 0.006, h), hl = clamp((h - SEA) / (0.88 - SEA), 0, 1);
+    const d = Math.min(lineDist(x, y, riv.line), 60), near = 1 - sm(0, RIVER_REACH, d);
+    M.height[k] = hl; M.land[k] = land;
+    M.slope[k] = clamp(Math.hypot(gx, gy) * 62, 0, 1);
+    M.river[k] = d / 60;
+    M.wetNoise[k] = 0.5 + (fbm(x / 60, y / 60, sM, 4) - 0.5) * 2.3 - 0.1 * hl;
+    M.moisture[k] = clamp(M.wetNoise[k] + 0.45 * near * near, 0, 1);
+    M.water[k] = Math.max(1 - land, 1 - sm(2.5, 4.5, d));
+    M.road[k] = land * (1 - sm(1.5, 3.5, lineDist(x, y, road)));
+    let rk = 0; for (const o of rocks) rk = Math.max(rk, 1 - sm(o.r - 1, o.r + 1, Math.hypot(x - o.x, y - o.y)));
+    M.rocks[k] = rk;
+    const ca = Math.atan2(y - clr.y, x - clr.x), cr = clr.rad(ca);
+    M.clearing[k] = 1 - sm(cr - 7, cr + 3, Math.hypot(x - clr.x, y - clr.y));
+    M.mask[k] = (1 - M.water[k]) * (1 - M.road[k]) * (1 - rk);
+    M.shade[k] = clamp(1 - (gx + gy) * 9, 0.82, 1.14);
+  }
+  const edit = base.pts[EDIT_AT];
+  const W = { seed, shift, M, river: riv, road, rocks, clr, edit: { x: edit[0], y: edit[1] }, perp: base.perp, dens: {}, img: new Map(), pts: new Map() };
+  // The camera's walk (step 12): the part of the road that lies on land.
+  W.walk = road.filter(p => p[0] > 4 && p[1] > 4 && p[0] < SIZE - 4 && p[1] < SIZE - 4 && elevation(p[0], p[1], sH) > SEA + 0.03);
+  if (W.walk.length < 2) W.walk = [[SIZE / 2 - 60, SIZE / 2], [SIZE / 2 + 60, SIZE / 2]];
+  worlds.set(key, W);
+  if (worlds.size > 12) worlds.delete(worlds.keys().next().value);
+  return W;
+}
+function sample(arr, x, y) {           // a map read between its pixels, as a texture is
+  const gx = clamp(x / CELL - 0.5, 0, N - 1.001), gy = clamp(y / CELL - 0.5, 0, N - 1.001), ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, k = iy * N + ix;
+  return (arr[k] * (1 - fx) + arr[k + 1] * fx) * (1 - fy) + (arr[k + N] * (1 - fx) + arr[k + N + 1] * fx) * fy;
+}
+
+// ---------------------------------------------------------------------------
+// The plants. Each has a footprint class, a group, and a small logic network: two terms read from the
+// world's maps, multiplied with each other, with a gain and with the maps of what may not be covered.
+// ---------------------------------------------------------------------------
+const ASSETS = [
+  { id: "pine", name: "Pine", cls: 0, group: "forest", gain: 0.95, terms: [["moisture", "dry", v => 1 - sm(0.35, 0.62, v)], ["slope", "not steep", v => 1 - sm(0.45, 0.85, v)]] },
+  { id: "alder", name: "Alder", cls: 0, group: "forest", gain: 0.85, terms: [["moisture", "wet", v => sm(0.38, 0.68, v)], ["slope", "gentle", v => 1 - sm(0.35, 0.75, v)]] },
+  { id: "gorse", name: "Gorse", cls: 1, group: "forest", gain: 0.5, terms: [["slope", "sloping", v => 0.1 + 0.9 * sm(0.2, 0.55, v)], ["moisture", "dry", v => 1 - sm(0.35, 0.7, v)]] },
+  { id: "grass", name: "Grass", cls: 2, group: "", gain: 0.7, terms: [["moisture", "not soaked", v => 1 - sm(0.5, 0.9, v)], ["slope", "gentle", v => 1 - 0.7 * sm(0.3, 0.8, v)]] },
+  { id: "heather", name: "Heather", cls: 2, group: "", gain: 0.7, terms: [["height", "high ground", v => sm(0.4, 0.75, v)], ["moisture", "dry", v => 1 - sm(0.3, 0.6, v)]] },
+  { id: "reed", name: "Reed", cls: 2, group: "", gain: 0.9, terms: [["river", "near the river", v => 1 - sm(0.04, 0.26, v)], ["slope", "flat", v => 1 - sm(0.25, 0.65, v)]] },
+];
+const A = Object.fromEntries(ASSETS.map((a, i) => [a.id, i]));
+const CLASSES = [{ name: "trees", one: "tree", fp: 6, block: 128 }, { name: "bushes", one: "bush", fp: 3, block: 0 }, { name: "ground plants", one: "ground plant", fp: 1, block: 32 }];
+const MAP_NAMES = { height: "height", slope: "slope", moisture: "moisture", river: "distance to the river", water: "water", road: "road", rocks: "rocks", clearing: "clearing" };
+const footprint = (cls, st) => (cls === 0 ? st.fp : CLASSES[cls].fp);
+function termMap(W, a, t) { const src = W.M[a.terms[t][0]], f = a.terms[t][2], out = new Float32Array(N * N); for (let k = 0; k < out.length; k++) out[k] = f(src[k]); return out; }
+// One density map per plant: its own logic, times the masks, times the density its group passes down.
+function density(W, id, clearing) {
+  const key = id + (clearing ? "+" : "-");
+  if (W.dens[key]) return W.dens[key];
+  const a = ASSETS[A[id]], s0 = W.M[a.terms[0][0]], s1 = W.M[a.terms[1][0]], f0 = a.terms[0][2], f1 = a.terms[1][2], out = new Float32Array(N * N);
+  let sum = 0;
+  for (let k = 0; k < out.length; k++) {
+    let d = a.gain * f0(s0[k]) * f1(s1[k]) * W.M.mask[k];
+    if (clearing && a.group === "forest") d *= 1 - W.M.clearing[k];
+    out[k] = d; sum += d;
+  }
+  out.mean = sum / out.length;
+  return (W.dens[key] = out);
+}
+
+// ---------------------------------------------------------------------------
+// The patterns. Bayer's matrix, and the demo's own pattern of 64 points on a tile that wraps around.
+// ---------------------------------------------------------------------------
+function bayer(n) { let m = [[0]]; for (let s = 1; s < n; s *= 2) { const b = []; for (let y = 0; y < s * 2; y++) { b.push([]); for (let x = 0; x < s * 2; x++) b[y].push(4 * m[y % s][x % s] + [[0, 2], [3, 1]][(y / s) | 0][(x / s) | 0]); } m = b; } return m; }
+const BAYER = bayer(8);
+const PN = 64, PSIDE = 8;
+const patterns = new Map();
+function getPattern(seed) {
+  if (patterns.has(seed)) return patterns.get(seed);
+  const r = stream(seed, "pattern"), x = [], y = [];
+  for (let i = 0; i < PN; i++) { x.push(r() * PSIDE); y.push(r() * PSIDE); }
+  const wrap = d => d - PSIDE * Math.round(d / PSIDE);
+  // Disc packing with some randomness: start anywhere, then push apart every pair that is closer than the target distance.
+  for (let it = 0; it < 220; it++) {
+    const target = 1.03, mx = new Float64Array(PN), my = new Float64Array(PN);
+    for (let i = 0; i < PN; i++) for (let j = i + 1; j < PN; j++) {
+      const dx = wrap(x[i] - x[j]), dy = wrap(y[i] - y[j]), d = Math.hypot(dx, dy) || 1e-6;
+      if (d < target) { const f = (target - d) / d * 0.3; mx[i] += dx * f; my[i] += dy * f; mx[j] -= dx * f; my[j] -= dy * f; }
+    }
+    for (let i = 0; i < PN; i++) { x[i] = (x[i] + mx[i] + PSIDE * 4) % PSIDE; y[i] = (y[i] + my[i] + PSIDE * 4) % PSIDE; }
+  }
+  let min = 1e9;
+  const dist = (i, j) => Math.hypot(wrap(x[i] - x[j]), wrap(y[i] - y[j]));
+  for (let i = 0; i < PN; i++) for (let j = i + 1; j < PN; j++) min = Math.min(min, dist(i, j));
+  // Thresholds: the next one always goes to the point farthest from all the points that already have one.
+  const rank = new Array(PN).fill(-1), far = new Array(PN).fill(1e9);
+  let cur = r.int(PN);
+  for (let k = 0; k < PN; k++) {
+    rank[cur] = k;
+    let best = -1, bd = -1;
+    for (let i = 0; i < PN; i++) { if (rank[i] >= 0) continue; far[i] = Math.min(far[i], dist(i, cur)); if (far[i] > bd) { bd = far[i]; best = i; } }
+    cur = best;
+  }
+  // For comparison: the same evenly spread thresholds, handed out in random order.
+  const order = Array.from({ length: PN }, (_, i) => i);
+  for (let i = PN - 1; i > 0; i--) { const j = r.int(i + 1); [order[i], order[j]] = [order[j], order[i]]; }
+  const P = { u: x.map(v => v / PSIDE), v: y.map(v => v / PSIDE), rank, shuffled: order, thr: rank.map(k => (k + 0.5) / PN), thrRandom: order.map(k => (k + 0.5) / PN), min, tile: PSIDE / min };
+  patterns.set(seed, P);
+  return P;
+}
+
+// Ordered dithering: every pattern point of every tile is compared with the density at its own position, on its own.
+// "layers" share one footprint. Stacked, each layer owns the range from the sum of the densities below it to that sum plus its own.
+const OFFSET_MAX = 0.6;                // the noise offset moves a point by up to this many footprints
+function scatter(W, P, F, layers, o) {
+  const T = P.tile * F, out = [], amp = o.offset * OFFSET_MAX * F, wl = 5 * F, s1 = hashString(W.seed + "/offset-x"), s2 = hashString(W.seed + "/offset-y");
+  const tx0 = Math.floor((o.x0 - amp) / T), tx1 = Math.floor((o.x1 + amp) / T), ty0 = Math.floor((o.y0 - amp) / T), ty1 = Math.floor((o.y1 + amp) / T);
+  let reads = 0, tested = 0;
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) for (let j = 0; j < PN; j++) {
+    let x = (tx + P.u[j]) * T, y = (ty + P.v[j]) * T;
+    if (amp) { const u = x / wl, v = y / wl; x += amp * clamp((fbm(u, v, s1, 2) * 2 - 1) * 1.7, -1, 1); y += amp * clamp((fbm(u, v, s2, 2) * 2 - 1) * 1.7, -1, 1); }
+    if (x < o.x0 || x >= o.x1 || y < o.y0 || y >= o.y1) continue;      // outside the area being filled
+    const t = P.thr[j]; let lo = 0, n = 0;
+    tested++;
+    for (let k = 0; k < layers.length; k++) {
+      const d = sample(layers[k].d, x, y); reads++;
+      if (o.stack) { lo += d; if (t < lo) { out.push({ x, y, a: layers[k].a, tx, ty, j, n: 0 }); break; } }
+      else if (t < d) out.push({ x, y, a: layers[k].a, tx, ty, j, n: n++ });
+    }
+  }
+  out.reads = reads; out.tested = tested;
+  return out;
+}
+const idKey = p => ((p.tx + 512) * 1024 + p.ty + 512) * 64 + p.j;
+// A placement's own random numbers come from its ID: the footprint class, the tile and the pattern point.
+function look(seedHash, cls, p) { const h = hash2(p.tx * 64 + p.j, p.ty * 3 + cls, seedHash), g = hash2(p.ty * 64 + p.j, p.tx * 3 + cls, seedHash ^ 0x9e3779b9); return { rot: h * TAU, size: 0.8 + 0.4 * g }; }
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["World data", "The world as a few 2D maps",
+   "The generator doesn't look at the world itself. It reads a few 2D maps of it: here the height of a toy island, its moisture and the distance to its river, at 2 m per pixel. Guerrilla calls such a collection the world data, and other systems of the game read the same maps. These three come from the demo's own noise. Tick the box to see the slope, a map worked out from the height."],
+  ["Masks", "Maps of what the generator doesn't place",
+   "A river, a road and a few rocks set by hand aren't the generator's work, so it needs maps of them: where there is water, where the road runs, where an object stands. In the talk such maps are the main way the procedural system sees what isn't procedural. A painted layer, here one clearing, is kept as its own map, so painting never changes a generated map. Tick \"Show the inside\" to see where anything may grow at all."],
+  ["Logic", "A logic network makes one density map",
+   "The logic for a plant never places it. It reads maps, does a little maths and writes one map: the density, from 0 (never) to 1 (as close together as the plant allows). For the pine that is dry ground times ground that isn't steep, times the inverted maps of water, road and rocks. In the game, artists click such networks together as they would a shader. Choose another plant to see its network."],
+  ["Groups", "A group passes its density down",
+   "Plants sit in groups. A density linked to a group multiplies every plant below it. Here the forest group holds the inverted clearing, so painting one clearing thins the pines, the alders and the gorse at once, while the ground plants outside the group grow on. Untick the clearing to see three density maps change together."],
+  ["Footprints", "Every plant has a footprint",
+   "A footprint is a plant's effective diameter: how close its neighbours may come. The talk's forest uses 6 for its trees, 3 for a bush and 1 for its grasses, and so does the demo, in metres. A density of 1 then means neighbours one footprint apart, so the footprint, not the density map, sets how many plants fit. Drag the slider to change the trees' footprint."],
+  ["Bayer", "Ordered dithering turns density into points",
+   "To turn a density map into points, compare it with a pattern of thresholds: a point appears where the density is above the threshold at that spot. Every test stands alone and looks at no neighbour, which suits a graphics processor. The usual pattern is a Bayer matrix on a grid, here with cells one footprint wide. It works, but the grid shows."],
+  ["Pattern", "A pattern of scattered points, each with a threshold",
+   "So the pattern becomes a list of positions, each with its own threshold. Here 64 points are pushed apart on a tile that wraps around: a disc packing with some randomness. The thresholds are spread evenly between 0 and 1, and each next one goes to the point farthest from those before it, so the points that pass are spread out at any density. Drag the density, then untick the box to hand the same thresholds out at random."],
+  ["Tiles", "Scale the pattern to the footprint and tile the world",
+   "The pattern is scaled so that its closest points are one footprint apart, and it repeats across the world: a tile about 50 m wide for trees, 25 m for bushes and 8 m for ground plants. Each plant's density map is then dithered with the tiles of its footprint. Where the density is 1, plants stand a footprint apart; where it is 0.5, half the points pass. Click the map to move the close-up."],
+  ["Rows", "Rows at high density, and a noise offset",
+   "At high density nearly every pattern point passes, so the pattern itself shows: neighbours line up in rows, and the tile repeats. Guerrilla's trees did this, and it took a long time before anyone noticed. The fix was an offset from noise that users set. Here a smooth noise moves each point by up to 0.6 footprints: drag the slider and watch the rows bend, and the closest neighbours come closer."],
+  ["Layers", "Layered dithering: one point, at most one plant",
+   "Two plants dithered with the same pattern land on the same points. Reading back what was placed would make every layer wait for another, so layers with the same footprint are dithered together. Their densities are stacked: each layer owns the range from the sum below it to its own top, and a point's threshold falls into one range at most. Untick the first box to see the overlaps. The second box orders each stack: with the most placed plant at the bottom, fewer density maps are read."],
+  ["IDs", "IDs make an edit local",
+   "Every placement has an ID: its tile and its pattern point. Its rotation and size come from a hash of that ID, not from a stream of random numbers. Now move one bend of the river. Only plants near the bend appear, vanish or change kind; all the others keep their place and their look. Untick the box to take the numbers from one stream in the order of output: one early change then gives a new look to every plant after it."],
+  ["Blocks", "Blocks around a moving camera",
+   "The game doesn't store placements. It fills blocks around the player as they move: blocks of 128 × 128 m for trees and 32 × 32 m for grass, each with its own density map of 64 × 64 pixels, so small plants get finer maps over a shorter distance. Every point depends only on the maps and its ID, so a block that is dropped and filled again comes back the same. Which block fills first is the demo's own choice."],
+];
+const SHORT = [
+  "Height, moisture and distance to the river: the generator reads maps like these, not the world itself.",
+  "Water, a road and hand-placed rocks get maps too; a painted clearing stays a layer of its own.",
+  "A plant's logic reads maps and writes one map: how densely the plant may grow at each spot.",
+  "The forest group holds the inverted clearing, so one painted shape thins trees and bushes together.",
+  "Trees 6 m, bushes 3 m, ground plants 1 m: a density of 1 means neighbours one footprint apart.",
+  "A point appears where the density beats the pattern's threshold; with a Bayer matrix the grid shows.",
+  "64 scattered points with thresholds spread from 0 to 1, each next one far from those before it.",
+  "The pattern, scaled to each footprint and repeated over the world, turns each density map into points.",
+  "At full density the pattern's rows show; a noise offset bends them.",
+  "Stacked densities give each pattern point one plant at most; unstacked, plants share points.",
+  "Looks come from a hash of tile and pattern point, so moving a bend changes only the plants near it.",
+  "Tree blocks of 128 m and grass blocks of 32 m fill around the camera, each from a 64 × 64 density map.",
+];
+const INSIDE = [" (the slope, a map worked out from the height)", " (the product of the masks: where anything may grow)", " (the density before the masks)", " (the density the group passes down)", " (the centres and the spacing)",
+  " (the density map under the points)", " (the distance from each point to the points with lower thresholds)", " (the density map and the trees' tiles)", " (the trees' tiles)", " (the trees' tiles)", " (the trees' tiles)", " (the pixels of every filled block's density map)"];
+const S = { DATA: 0, MASKS: 1, LOGIC: 2, GROUPS: 3, FOOT: 4, BAYER: 5, PATTERN: 6, TILES: 7, ROWS: 8, LAYERS: 9, IDS: 10, BLOCKS: 11 };
+const DEFAULTS = { seed: "heath", step: 8, asset: "pine", clearing: true, fp: 6, level: 35, spread: true, offset: 0, full: true, stack: true, sorted: true, river: 12, byid: true, cam: 40, fx: -1, fy: -1 };
+const state = Object.assign({}, DEFAULTS, { step: DEFAULTS.step - 1, inside: false, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" });   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Drawing, with plain canvas shapes.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f4f1ea", text: "#3d444d", muted: "#6b727c", line: "rgba(40,35,25,.28)", wash: "rgba(250,248,242,.86)", f0: "#f7f4ec", ink: "#39424f", sea: "#c5dbe8", landLo: "#f1ead6", landHi: "#cdbf9b",
+    river: "#3b82b8", road: "#8a6a43", rock: "#6f7680", paint: "#d6336c", wet: "#2b6cb0", hi: "#e8590c", warn: "#c92a2a", re: "#7048c8", dim: "rgba(60,66,77,.26)", accent: "#2b6cb0", cam: "#111418",
+    asset: ["#176b3a", "#c2410c", "#7b3fb5", "#6fa52e", "#c2408a", "#0c7f8f"] },
+  dark: { bg: "#1a1c22", text: "#c9ced6", muted: "#9aa1ac", line: "rgba(255,255,255,.24)", wash: "rgba(26,28,34,.84)", f0: "#20232a", ink: "#d5d9e0", sea: "#131c26", landLo: "#2b2f2d", landHi: "#4b4a3f",
+    river: "#4a9bd6", road: "#c9a26b", rock: "#9aa1ac", paint: "#ff7aa8", wet: "#74b0f4", hi: "#ffa94d", warn: "#ff6b6b", re: "#b197fc", dim: "rgba(213,217,224,.24)", accent: "#6fa8f0", cam: "#ffffff",
+    asset: ["#52d98c", "#ff9f43", "#c79bff", "#7c9f3f", "#e56aa8", "#45d0e0"] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const VW = 720, VH = 420, MX = 10, MY = 10, MS = 400, RX = 430, RW = 280, LENS = 48;
+const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+function label(ctx, text, x, y, colour, bold, align, size, maxW) {
+  let px = size || 12;
+  ctx.textAlign = align || "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = colour;
+  do { ctx.font = (bold ? "600 " : "") + px + "px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"; px -= 0.5; } while (maxW && px > 7.5 && ctx.measureText(text).width > maxW);
+  ctx.fillText(text, x, y);
+}
+function disc(ctx, x, y, r, fill, stroke, width) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+}
+function path(ctx, pts, close) { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); if (close) ctx.closePath(); }
+// A map as a picture: one colour for 0, another for 1.
+function fieldImage(W, key, arr, c0, c1) {
+  const id = key + c0 + c1;
+  if (W.img.has(id)) return W.img.get(id);
+  const cv = document.createElement("canvas"); cv.width = cv.height = N;
+  const g = cv.getContext("2d"), im = g.createImageData(N, N), a = rgb(c0), b = rgb(c1);
+  for (let k = 0; k < N * N; k++) { const t = clamp(arr[k], 0, 1); im.data[k * 4] = a[0] + (b[0] - a[0]) * t; im.data[k * 4 + 1] = a[1] + (b[1] - a[1]) * t; im.data[k * 4 + 2] = a[2] + (b[2] - a[2]) * t; im.data[k * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  W.img.set(id, cv);
+  return cv;
+}
+function terrainImage(W, pal, name) {
+  const id = "terrain" + name;
+  if (W.img.has(id)) return W.img.get(id);
+  const cv = document.createElement("canvas"); cv.width = cv.height = N;
+  const g = cv.getContext("2d"), im = g.createImageData(N, N), sea = rgb(pal.sea), lo = rgb(pal.landLo), hi = rgb(pal.landHi), M = W.M;
+  for (let k = 0; k < N * N; k++) {
+    const t = M.height[k], l = M.land[k], sh = M.shade[k];
+    for (let c = 0; c < 3; c++) im.data[k * 4 + c] = clamp(lerp(sea[c], (lo[c] + (hi[c] - lo[c]) * t) * sh, l), 0, 255);
+    im.data[k * 4 + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  W.img.set(id, cv);
+  return cv;
+}
+const inverted = (W, name) => (W.inv = W.inv || {})[name] || (W.inv[name] = W.M[name].map(v => 1 - v));
+// Draw inside a square window onto the world: fn draws in metres, px is the size of one pixel in metres.
+function windowed(ctx, x, y, size, wx, wy, span, fn) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
+  const s = size / span; ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-wx, -wy);
+  fn(1 / s); ctx.restore();
+}
+function drawImageWorld(ctx, img) { ctx.imageSmoothingEnabled = true; ctx.drawImage(img, 0, 0, SIZE, SIZE); }
+function drawFeatures(ctx, W, pal, px, o) {
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  if (o.river !== false) { path(ctx, W.river.line); ctx.strokeStyle = pal.river; ctx.lineWidth = Math.max(7, 2 * px); ctx.stroke(); }
+  if (o.road !== false) { path(ctx, W.walk); ctx.strokeStyle = pal.road; ctx.lineWidth = Math.max(4.5, 1.6 * px); ctx.stroke(); }
+  if (o.rocks !== false) for (const r of W.rocks) disc(ctx, r.x, r.y, Math.max(r.r, 2.5 * px), pal.rock, pal.bg, 0.8 * px);
+  if (o.clearing) { path(ctx, W.clr.poly, true); ctx.setLineDash([5 * px, 4 * px]); ctx.strokeStyle = pal.paint; ctx.lineWidth = 1.8 * px; ctx.stroke(); ctx.setLineDash([]); }
+}
+function frame(ctx, x, y, w, h, colour, width) { ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }
+
+function layersFor(W, st, cls) {
+  const s = st.step, many = s >= S.LAYERS, ids = cls === 0 ? (many ? ["pine", "alder"] : ["pine"]) : cls === 1 ? ["gorse"] : many ? ["grass", "heather", "reed"] : ["grass"];
+  const full = s === S.ROWS && st.full;
+  let L = ids.map(id => ({ a: A[id], d: full ? W.M.mask : density(W, id, st.clearing), mean: density(W, id, st.clearing).mean }));
+  L.sort((p, q) => q.mean - p.mean);                              // the most often placed at the bottom of the stack
+  if (s === S.LAYERS && !st.sorted) L.reverse();
+  return L;
+}
+function getPoints(W, st, cls) {
+  const s = st.step, F = footprint(cls, st), offset = s >= S.ROWS ? st.offset / 100 : 0, stack = s === S.LAYERS ? st.stack : true, many = s >= S.LAYERS;
+  const key = [cls, F, offset, stack, many, s === S.ROWS && st.full, s === S.LAYERS && !st.sorted, st.clearing].join();
+  if (W.pts.has(key)) return W.pts.get(key);
+  const L = layersFor(W, st, cls), pts = scatter(W, getPattern(W.seed), F, L, { x0: 0, y0: 0, x1: SIZE, y1: SIZE, offset, stack });
+  pts.layers = L;
+  W.pts.set(key, pts);
+  if (W.pts.size > 18) W.pts.delete(W.pts.keys().next().value);
+  return pts;
+}
+const DOT = [2.3, 1.5, 0.55];
+function drawDots(ctx, pts, cls, px, colourOf) {
+  let last = "";
+  for (const p of pts) {
+    const c = colourOf(p); if (!c) continue;
+    if (c !== last) { ctx.fillStyle = c; last = c; }
+    if (cls === 2) ctx.fillRect(p.x - 0.55 * px, p.y - 0.55 * px, 1.1 * px, 1.1 * px);
+    else { ctx.beginPath(); ctx.arc(p.x, p.y, DOT[cls] * px, 0, TAU); ctx.fill(); }
+  }
+}
+function tileGrid(ctx, T, px, colour, x0, y0, x1, y1) {
+  ctx.strokeStyle = colour; ctx.lineWidth = px; ctx.beginPath();
+  for (let x = Math.ceil(x0 / T) * T; x <= x1; x += T) { ctx.moveTo(x, y0); ctx.lineTo(x, y1); }
+  for (let y = Math.ceil(y0 / T) * T; y <= y1; y += T) { ctx.moveTo(x0, y); ctx.lineTo(x1, y); }
+  ctx.stroke();
+}
+function focusOf(W, st) {
+  if (st.fx >= 0 && st.fy >= 0) return { x: st.fx / 100 * SIZE, y: st.fy / 100 * SIZE };
+  if (st.step === S.IDS) { const k = st.river < 0 ? -30 : 30; return { x: W.edit.x + W.perp[0] * k, y: W.edit.y + W.perp[1] * k }; }   // beside the bend that moves
+  if (!W.best) {                         // a spot where several plants meet, so the close-up has something to show
+    const d = ["pine", "alder", "gorse", "grass"].map(id => density(W, id, true)); let top = -1;
+    for (let y = 48; y <= SIZE - 48; y += 12) for (let x = 48; x <= SIZE - 48; x += 12) {
+      const m = [0, 0, 0, 0]; let land = 0;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { d.forEach((a, q) => { m[q] += sample(a, x + i * 16, y + j * 16) / 9; }); land += sample(W.M.land, x + i * 20, y + j * 20) / 9; }
+      const score = Math.min(m[0], 0.45) + Math.min(m[1], 0.3) * 1.2 + Math.min(m[2], 0.2) * 1.5 + Math.min(m[3], 0.3) * 0.6 + land;
+      if (score > top) { top = score; W.best = { x, y }; }
+    }
+  }
+  return W.best;
+}
+// Where the camera is after "cam" steps along the road, and which blocks are filled by then. A step fills the nearest
+// wanted block of each kind; a block is dropped once it is well outside the wanted distance. All of this is the demo's own.
+const VIEW = [{ cls: 0, block: 128, want: 80, keep: 100 }, { cls: 2, block: 32, want: 28, keep: 40 }];
+function walkAt(W, t) {
+  const L = W.walk; let total = 0; const len = [];
+  for (let i = 0; i < L.length - 1; i++) { const d = Math.hypot(L[i + 1][0] - L[i][0], L[i + 1][1] - L[i][1]); len.push(d); total += d; }
+  let d = t * total;
+  for (let i = 0; i < len.length; i++) { if (d <= len[i] || i === len.length - 1) { const k = clamp(d / (len[i] || 1), 0, 1); return { x: lerp(L[i][0], L[i + 1][0], k), y: lerp(L[i][1], L[i + 1][1], k), total }; } d -= len[i]; }
+  return { x: L[0][0], y: L[0][1], total };
+}
+function simulate(W, cam) {
+  const sets = VIEW.map(() => new Map()); let pos = null, queues = [[], []], fresh = [null, null], dropped = [0, 0], filled = [0, 0];
+  for (let tick = 0; tick <= cam; tick++) {
+    pos = walkAt(W, tick / 100);
+    VIEW.forEach((v, n) => {
+      const set = sets[n], B = v.block, cells = SIZE / B, wanted = [];
+      const distTo = (bx, by) => Math.hypot(pos.x - clamp(pos.x, bx * B, bx * B + B), pos.y - clamp(pos.y, by * B, by * B + B));
+      for (const [k, b] of set) if (distTo(b.bx, b.by) > v.keep) { set.delete(k); if (tick === cam) dropped[n]++; }
+      for (let by = 0; by < cells; by++) for (let bx = 0; bx < cells; bx++) { const d = distTo(bx, by); if (d <= v.want && !set.has(bx + "," + by)) wanted.push({ bx, by, d }); }
+      wanted.sort((p, q) => p.d - q.d || p.by - q.by || p.bx - q.bx);
+      const take = tick === 0 ? wanted.length : 1;                // the first step fills everything in reach, as a loading screen would
+      for (const b of wanted.splice(0, take)) { set.set(b.bx + "," + b.by, { bx: b.bx, by: b.by, since: tick }); filled[n]++; if (tick === cam && tick > 0) fresh[n] = b; }
+      queues[n] = wanted;
+    });
+  }
+  return { pos, sets, queues, fresh, dropped, filled };
+}
+function blockPoints(W, st, v, b) {
+  const F = footprint(v.cls, st), key = ["blk", v.cls, b.bx, b.by, F, st.offset, st.clearing].join();
+  W.blk = W.blk || new Map();
+  if (W.blk.has(key)) return W.blk.get(key);
+  const pts = scatter(W, getPattern(W.seed), F, layersFor(W, st, v.cls), { x0: b.bx * v.block, y0: b.by * v.block, x1: (b.bx + 1) * v.block, y1: (b.by + 1) * v.block, offset: st.offset / 100, stack: true });
+  W.blk.set(key, pts);
+  if (W.blk.size > 500) W.blk.delete(W.blk.keys().next().value);
+  return pts;
+}
+function blockMap(W, st, v, b, pal) {    // a block's own density map: 64 x 64 pixels over the block
+  const id = v.cls === 0 ? "pine" : "grass", d = density(W, id, st.clearing), cv = document.createElement("canvas"); cv.width = cv.height = 64;
+  const g = cv.getContext("2d"), im = g.createImageData(64, 64), c0 = rgb(pal.f0), c1 = rgb(pal.asset[A[id]]), px = v.block / 64;
+  for (let j = 0; j < 64; j++) for (let i = 0; i < 64; i++) { const t = sample(d, (b.bx * 64 + i + 0.5) * px, (b.by * 64 + j + 0.5) * px), k = (j * 64 + i) * 4; for (let c = 0; c < 3; c++) im.data[k + c] = c0[c] + (c1[c] - c0[c]) * t; im.data[k + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  return cv;
+}
+// What an edit changed: the placements of the edited world against those of the world before it, matched by ID.
+function diffWorlds(W0, W1, st) {
+  const key = ["diff", W1.shift, st.fp, st.offset, st.clearing, st.byid].join();
+  if (W1.pts.has(key)) return W1.pts.get(key);
+  const sh = hashString(W1.seed + "/look"), out = { cls: [], same: 0, added: 0, removed: 0, kind: 0, relook: 0, total: 0, far: 0 };
+  for (let cls = 0; cls < 3; cls++) {
+    const a = getPoints(W0, st, cls), b = getPoints(W1, st, cls), old = new Map(), items = [];
+    const r0 = stream(W1.seed, "order/" + cls), r1 = stream(W1.seed, "order/" + cls);
+    for (const p of a) { p.look0 = st.byid ? look(sh, cls, p) : { rot: r0() * TAU, size: 0.8 + 0.4 * r0() }; old.set(idKey(p), p); }
+    for (const p of b) {
+      const k = idKey(p), q = old.get(k), lk = st.byid ? look(sh, cls, p) : { rot: r1() * TAU, size: 0.8 + 0.4 * r1() };
+      let what = "same";
+      if (!q) what = "added"; else { old.delete(k); if (q.a !== p.a) what = "kind"; else if (Math.abs(q.look0.rot - lk.rot) > 1e-9) what = "relook"; }
+      out[what]++; out.total++;
+      if (what === "added" || what === "kind") out.far = Math.max(out.far, Math.hypot(p.x - W1.edit.x, p.y - W1.edit.y));
+      items.push({ x: p.x, y: p.y, a: p.a, tx: p.tx, ty: p.ty, j: p.j, what, look: lk });
+    }
+    for (const q of old.values()) { out.removed++; out.far = Math.max(out.far, Math.hypot(q.x - W1.edit.x, q.y - W1.edit.y)); items.push({ x: q.x, y: q.y, a: q.a, tx: q.tx, ty: q.ty, j: q.j, what: "removed", look: q.look0 }); }
+    out.cls.push(items);
+  }
+  W1.pts.set(key, out);
+  return out;
+}
+
+function render(canvas, st, mini) {
+  const pal = PALETTES[st.themeName], k = mini ? 1 / 3 : 1, ctx = canvas.getContext("2d");
+  canvas.width = VW * k; canvas.height = VH * k;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, VW, VH);
+  const text = (...a) => { if (!mini) label(ctx, ...a); };
+  const tag = (t, x, y, colour, bold) => {                       // a small label on a wash, inside a picture
+    if (mini) return;
+    ctx.font = (bold ? "600 " : "") + "11px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+    const w = ctx.measureText(t).width + 8; ctx.fillStyle = pal.wash; ctx.fillRect(x, y, w, 16);
+    label(ctx, t, x + 4, y + 12, colour || pal.text, bold, "left", 11);
+  };
+  const out = { facts: [], legend: [], desc: "" };
+  const s = st.step, W = getWorld(st.seed, 0), P = getPattern(st.seed), M = W.M, TN = st.themeName;
+  const asset = ASSETS[A[st.asset]], acol = pal.asset[A[st.asset]];
+  const terrain = terrainImage(W, pal, TN);
+  const thumb = (img, x, y, size, t, hl) => { ctx.imageSmoothingEnabled = true; ctx.drawImage(img, x, y, size, size); frame(ctx, x, y, size, size, hl || pal.line, hl ? 2.5 : 1); if (t) tag(t, x + 3, y + 3); };
+  const field = (name, colour) => fieldImage(W, name, M[name], pal.f0, colour || pal.ink);
+  const dens = (id, clearing) => fieldImage(W, "d" + id + (clearing ? 1 : 0), density(W, id, clearing), pal.f0, pal.asset[A[id]]);
+  const bigMap = (img, feats, extra) => {
+    windowed(ctx, MX, MY, MS, 0, 0, SIZE, px => { drawImageWorld(ctx, img); if (feats) drawFeatures(ctx, W, pal, px, feats); if (extra) extra(px); });
+    frame(ctx, MX, MY, MS, MS, pal.line);
+  };
+  const lines = (list, y) => list.forEach((t, i) => text(t, RX, y + i * 17, i ? pal.muted : pal.text, !i, "left", 12, RW));
+  const pct = v => Math.round(v * 100) + "%";
+  const assetLegend = ids => ids.forEach(id => out.legend.push([pal.asset[A[id]], ASSETS[A[id]].name.toLowerCase() + ", " + footprint(ASSETS[A[id]].cls, st) + " m"]));
+  const worldLegend = () => out.legend.push([pal.river, "river"], [pal.road, "road"], [pal.rock, "rock"]);
+  // The close-up: a 48 m window at the right, with every plant drawn as its footprint.
+  const lens = (Wv, sets, o) => {
+    const f = focusOf(W, st), x0 = f.x - LENS / 2, y0 = f.y - LENS / 2;
+    windowed(ctx, RX, MY, RW, x0, y0, LENS, px => {
+      ctx.fillStyle = pal.sea; ctx.fillRect(x0, y0, LENS, LENS);
+      drawImageWorld(ctx, o.img || terrainImage(Wv, pal, TN));
+      drawFeatures(ctx, Wv, pal, px, { clearing: st.clearing });
+      if (st.inside && !o.ids) tileGrid(ctx, P.tile * footprint(0, st), 1.2 * px, pal.accent, x0, y0, x0 + LENS, y0 + LENS);
+      for (let cls = 2; cls >= 0; cls--) {
+        const F = footprint(cls, st);
+        for (const p of sets[cls] || []) {
+          if (p.x < x0 - F || p.x > x0 + LENS + F || p.y < y0 - F || p.y > y0 + LENS + F) continue;
+          const c = pal.asset[p.a], size = o.look ? p.look.size : 1, r = F / 2 * size * (p.n ? 0.62 : 1), gone = p.what === "removed", ring = p.what && p.what !== "same" ? (p.what === "relook" ? pal.re : gone ? pal.warn : pal.hi) : "";
+          if (cls === 2) { if (!gone) disc(ctx, p.x, p.y, r, ring || c); continue; }
+          if (!gone) { ctx.globalAlpha = 0.3; disc(ctx, p.x, p.y, r, c); ctx.globalAlpha = 1; }
+          ctx.globalAlpha = gone ? 0.45 : 1; disc(ctx, p.x, p.y, r, null, c, (cls ? 1.2 : 1.8) * px);
+          if (o.look) { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(p.look.rot) * r, p.y + Math.sin(p.look.rot) * r); ctx.stroke(); } else disc(ctx, p.x, p.y, 1.6 * px, c);
+          ctx.globalAlpha = 1;
+          if (ring) { if (gone) ctx.setLineDash([4 * px, 3 * px]); disc(ctx, p.x, p.y, r + 2 * px, null, ring, 2.5 * px); ctx.setLineDash([]); }
+          if (p.n) disc(ctx, p.x, p.y, F / 2 + 1.5 * px, null, pal.warn, 2 * px);
+        }
+      }
+      if (o.ids && !mini) {
+        const T = P.tile * footprint(0, st);
+        tileGrid(ctx, T, 1.2 * px, pal.accent, x0, y0, x0 + LENS, y0 + LENS);
+        for (let ty = Math.floor(y0 / T); ty * T < y0 + LENS; ty++) for (let tx = Math.floor(x0 / T); tx * T < x0 + LENS; tx++) {
+          const lx = Math.max(tx * T, x0), ly = Math.max(ty * T, y0 + 24 * px);
+          if (Math.min(tx * T + T, x0 + LENS) - lx > 64 * px && Math.min(ty * T + T, y0 + LENS) - ly > 24 * px) { ctx.save(); ctx.translate(lx, ly); ctx.scale(px, px); tag("tile " + tx + "," + ty, 4, 4, pal.accent, true); ctx.restore(); }
+        }
+        for (const p of sets[0]) { if (p.what === "removed" || p.x < x0 || p.x > x0 + LENS || p.y < y0 || p.y > y0 + LENS) continue; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(px, px); label(ctx, "#" + p.j, 0, 14, pal.text, true, "center", 10.5); ctx.restore(); }
+      }
+      if (o.cross) { ctx.strokeStyle = pal.cam; ctx.lineWidth = 1.5 * px; ctx.beginPath(); ctx.moveTo(f.x - 2, f.y); ctx.lineTo(f.x + 2, f.y); ctx.moveTo(f.x, f.y - 2); ctx.lineTo(f.x, f.y + 2); ctx.stroke(); }
+      ctx.strokeStyle = pal.text; ctx.lineWidth = 1.5 * px; ctx.beginPath(); ctx.moveTo(x0 + 3, y0 + LENS - 2.5); ctx.lineTo(x0 + 13, y0 + LENS - 2.5); ctx.stroke();
+    });
+    frame(ctx, RX, MY, RW, RW, pal.text, 1.5);
+    tag("Close-up, 48 m wide", RX + 4, MY + 4, pal.text, true);
+    tag("10 m", RX + 82, MY + RW - 22);
+    // the close-up's place on the map
+    const sc = MS / SIZE; frame(ctx, MX + x0 * sc, MY + y0 * sc, LENS * sc, LENS * sc, pal.cam, 1.5);
+    return f;
+  };
+  const muted = img => px => { drawImageWorld(ctx, img); };
+
+  if (s === S.DATA) {
+    if (st.inside) bigMap(field("slope")); else bigMap(terrain);
+    tag(st.inside ? "Slope, worked out from the height" : "Height", MX + 6, MY + 6, pal.text, true);
+    const z = 192, x = RX + (RW - z) / 2;
+    thumb(field("moisture", pal.wet), x, 10, z, "Moisture");
+    thumb(field("river"), x, 218, z, "Distance to the river (dark is far)");
+    let wet = 0, land = 0; for (let i = 0; i < N * N; i++) if (M.land[i] > 0.5) { land++; wet += M.moisture[i]; }
+    out.facts.push("The island is " + SIZE + " × " + SIZE + " m, and every map has " + N + " × " + N + " pixels of " + CELL + " m.",
+      Math.round(land / (N * N) * 100) + "% of the map is land, with a mean moisture of " + fix(wet / land, 2) + ".",
+      "The river only changes the moisture within " + RIVER_REACH + " m, which keeps a later edit local.",
+      "A wider map set would add erosion, flow and more, as the talk lists.");
+    out.desc = "three maps of a toy island: " + (st.inside ? "slope" : "height") + ", moisture and distance to the river";
+  }
+
+  else if (s === S.MASKS) {
+    if (st.inside) bigMap(field("mask", pal.asset[0]), null, px => { if (st.clearing) drawFeatures(ctx, W, pal, px, { river: false, road: false, rocks: false, clearing: true }); });
+    else bigMap(terrain, { clearing: st.clearing }, px => { if (st.clearing) { path(ctx, W.clr.poly, true); ctx.globalAlpha = 0.2; ctx.fillStyle = pal.paint; ctx.fill(); ctx.globalAlpha = 1; } });
+    tag(st.inside ? "(1 − water) × (1 − road) × (1 − rocks)" : "The island, with what is placed by hand", MX + 6, MY + 6, pal.text, true);
+    const z = 134, g = 12;
+    thumb(field("water", pal.river), RX, 10, z, "Water");
+    thumb(field("road", pal.road), RX + z + g, 10, z, "Road");
+    thumb(field("rocks", pal.rock), RX, 10 + z + g, z, "Objects");
+    if (st.clearing) thumb(field("clearing", pal.paint), RX + z + g, 10 + z + g, z, "Painted: clearing");
+    else { frame(ctx, RX + z + g, 10 + z + g, z, z, pal.line); tag("Painted layer: off", RX + z + g + 3, 10 + z + g + 3); }
+    lines(["Each kind of author has its own map", "Water: from the height and the river.", "Road: drawn by a road tool. Objects: from the", "rocks set by hand. Clearing: painted on top."], 318);
+    worldLegend(); out.legend.push([pal.paint, "painted clearing"]);
+    out.facts.push(plural(W.rocks.length, "rock") + " set by hand, one river, one road and " + (st.clearing ? "one painted clearing." : "no painted layer."),
+      "The generator can't see a rock or a road. It can only read their maps.",
+      "The clearing is a layer of its own: switching it off changes no other map.");
+    out.desc = "the island with its river, road and " + plural(W.rocks.length, "rock") + (st.clearing ? ", a painted clearing" : "") + ", and a map of each";
+  }
+
+  else if (s === S.LOGIC) {
+    const d = density(W, asset.id, st.clearing), t0 = termMap(W, asset, 0), t1 = termMap(W, asset, 1);
+    let img = dens(asset.id, st.clearing);
+    if (st.inside) { const raw = new Float32Array(N * N); for (let i = 0; i < raw.length; i++) raw[i] = asset.gain * t0[i] * t1[i]; img = fieldImage(W, "raw" + asset.id, raw, pal.f0, acol); }
+    bigMap(img, null, px => { if (st.clearing && asset.group) drawFeatures(ctx, W, pal, px, { river: false, road: false, rocks: false, clearing: true }); });
+    tag(asset.name + ": density" + (st.inside ? " before the masks" : ""), MX + 6, MY + 6, pal.text, true);
+    const z = 76, xa = RX + 40, xb = RX + 164, ar = (x, y0, y1) => { ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.moveTo(x - 4, y1 - 5); ctx.lineTo(x, y1); ctx.lineTo(x + 4, y1 - 5); ctx.stroke(); };
+    [[xa, 0, t0], [xb, 1, t1]].forEach(([x, i, tm]) => {
+      const src = asset.terms[i][0];
+      thumb(field(src, src === "moisture" ? pal.wet : pal.ink), x, 10, z, MAP_NAMES[src] === "distance to the river" ? "river dist." : MAP_NAMES[src]);
+      ar(x + z / 2, 88, 104);
+      thumb(fieldImage(W, "t" + asset.id + i, tm, pal.f0, acol), x, 106, z, asset.terms[i][1]);
+    });
+    text("×", RX + 140, 150, pal.text, true, "center", 18);
+    text("× " + fix(asset.gain, 2) + "  ×", RX + RW / 2, 204, pal.text, true, "center", 14);
+    const zm = 84, gm = 14;
+    [["water", pal.river], ["road", pal.road], ["rocks", pal.rock]].forEach(([n, c], i) => thumb(fieldImage(W, "inv" + n, inverted(W, n), pal.f0, pal.ink), RX + i * (zm + gm), 214, zm, "1 − " + n));
+    const grp = st.clearing && asset.group;
+    lines(["= the density map on the left", asset.terms[0][1] + " × " + asset.terms[1][1] + " × " + fix(asset.gain, 2) + " × the three masks" + (grp ? "," : "."), grp ? "× (1 − clearing) from the forest group." : "Only maps go in, and only a map comes out.", grp ? "Only maps go in, and only a map comes out." : ""].filter(Boolean), 322);
+    out.legend.push([acol, asset.name.toLowerCase() + ": density 1"], [pal.f0, "density 0"]);
+    out.facts.push(asset.name + " = " + asset.terms[0][1] + " (from " + MAP_NAMES[asset.terms[0][0]] + ") × " + asset.terms[1][1] + " (from " + MAP_NAMES[asset.terms[1][0]] + ") × " + fix(asset.gain, 2) + " × (1 − water) × (1 − road) × (1 − rocks).",
+      "Mean density over the map: " + fix(d.mean, 3) + ".",
+      "The logic places nothing. Turning the map into points is a separate step.",
+      "The masks are shared: another plant's network reuses the same three.");
+    out.desc = "the density map of the " + asset.name.toLowerCase() + ", with the maps it is computed from; mean density " + fix(d.mean, 3);
+  }
+
+  else if (s === S.GROUPS) {
+    bigMap(dens(asset.id, st.clearing), null, px => drawFeatures(ctx, W, pal, px, { river: false, road: false, rocks: false, clearing: st.clearing }));
+    tag(asset.name + ": density" + (asset.group ? " (in the forest group)" : " (in no group)"), MX + 6, MY + 6, pal.text, true);
+    const z = 84, g = 14, row = (ids, y) => ids.forEach((id, i) => thumb(dens(id, st.clearing), RX + i * (z + g), y, z, ASSETS[A[id]].name, id === asset.id ? pal.accent : null));
+    text("Forest group", RX, 26, pal.text, true, "left", 13);
+    text(st.clearing ? "density: 1 − clearing" : "density: 1 (no clearing painted)", RX, 44, pal.muted, false, "left", 12);
+    text("passes down to all three ↓", RX, 62, pal.muted, false, "left", 12);
+    if (st.clearing) thumb(fieldImage(W, "invclearing", inverted(W, "clearing"), pal.f0, pal.ink), RX + RW - 70, 8, 70, "");
+    else frame(ctx, RX + RW - 70, 8, 70, 70, pal.line);
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(RX + RW - 35, 78); ctx.lineTo(RX + i * (z + g) + z / 2, 92); } ctx.stroke();
+    row(["pine", "alder", "gorse"], 92);
+    text("Ground plants", RX, 208, pal.text, true, "left", 13);
+    text("in no group: the clearing doesn't reach them", RX, 226, pal.muted, false, "left", 12, RW);
+    row(["grass", "heather", "reed"], 236);
+    const loss = id => 1 - density(W, id, true).mean / (density(W, id, false).mean || 1);
+    lines(["One painted shape, three plants thinned", "It takes " + ["pine", "alder", "gorse"].map(id => fix(loss(id) * 100, 1) + "% of the " + id).join(", ") + ".", "Grass, heather and reed keep every pixel."], 346);
+    assetLegend(ASSETS.map(a => a.id)); out.legend.push([pal.paint, "painted clearing"]);
+    out.facts.push("Forest group: pine, alder and gorse. Its density is " + (st.clearing ? "the inverted clearing map." : "1 everywhere, because no clearing is painted."),
+      "A child's density is its own network's result times its group's.",
+      "The clearing removes " + ["pine", "alder", "gorse"].map(id => fix(loss(id) * 100, 1) + "% of the " + id).join(", ") + ".",
+      "In the game the graphs are then flattened into one layer per asset.");
+    out.desc = "density maps of six plants in two groups; the forest group's clearing is " + (st.clearing ? "on and thins pine, alder and gorse" : "off");
+  }
+
+  else if (s === S.FOOT) {
+    const z = 224, g = 14, span = 24;
+    [0, 1, 2].forEach(cls => {
+      const F = footprint(cls, st), x = MX + cls * (z + g), y = 56, id = ["pine", "gorse", "grass"][cls], c = pal.asset[A[id]]; let n = 0;
+      ctx.fillStyle = pal.f0; ctx.fillRect(x, y, z, z);
+      windowed(ctx, x, y, z, 0, 0, span, px => {
+        const rowH = F * Math.sqrt(3) / 2;
+        for (let j = 0; (j + 0.5) * rowH + F * 0.07 <= span; j++) for (let i = 0; i * F + F / 2 + (j % 2 ? F / 2 : 0) + F / 2 <= span + 1e-6; i++) {
+          const px0 = i * F + F / 2 + (j % 2 ? F / 2 : 0), py0 = j * rowH + F / 2; if (py0 + F / 2 > span + 1e-6) continue;
+          n++; ctx.globalAlpha = 0.3; disc(ctx, px0, py0, F / 2, c); ctx.globalAlpha = 1; disc(ctx, px0, py0, F / 2, null, c, (cls === 2 ? 0.8 : 1.6) * px);
+          if (st.inside || cls < 2) disc(ctx, px0, py0, (cls === 2 ? 1 : 1.8) * px, c);
+        }
+        if (st.inside && cls < 2) { ctx.strokeStyle = pal.text; ctx.lineWidth = 1.2 * px; ctx.beginPath(); ctx.moveTo(F / 2, F / 2); ctx.lineTo(F * 1.5, F / 2); ctx.stroke(); }
+      });
+      frame(ctx, x, y, z, z, pal.line);
+      text(CLASSES[cls].name.charAt(0).toUpperCase() + CLASSES[cls].name.slice(1) + ": footprint " + F + " m", x + z / 2, 44, pal.text, true, "center", 13, z);
+      const per = 100 / (F * F * Math.sqrt(3) / 2);
+      text(n + " fit in " + span + " × " + span + " m", x + z / 2, y + z + 22, pal.text, false, "center", 12.5, z);
+      text("at most " + fix(per, per < 10 ? 1 : 0) + " per 100 m²", x + z / 2, y + z + 40, pal.muted, false, "center", 12, z);
+    });
+    text("Density 1: neighbours stand one footprint apart, centre to centre. The squares are " + span + " m wide.", VW / 2, 362, pal.text, false, "center", 12.5, VW - 30);
+    text("The footprints of 6, 3 and 1 are the talk's; the plants and the even rows here are the demo's.", VW / 2, 382, pal.muted, false, "center", 12, VW - 30);
+    assetLegend(["pine", "gorse", "grass"]);
+    out.facts.push("Trees " + st.fp + " m, bushes 3 m, ground plants 1 m.", "Halving a footprint fits four times as many plants at density 1.",
+      "The next steps scale one pattern to each footprint, so the spacing follows without any test between neighbours.",
+      "An even minimum distance between trees also keeps the way clear for the player and for enemies, as the talk notes.");
+    out.desc = "three squares of 24 m filled at full density: trees with a footprint of " + st.fp + " m, bushes with 3 m and ground plants with 1 m";
+  }
+
+  else if (s === S.BAYER) {
+    const cls = asset.cls, F = footprint(cls, st), d = density(W, asset.id, st.clearing), pts = [];
+    for (let j = 0; j * F < SIZE; j++) for (let i = 0; i * F < SIZE; i++) { const x = (i + 0.5) * F, y = (j + 0.5) * F; if ((BAYER[j % 8][i % 8] + 0.5) / 64 < sample(d, x, y)) pts.push({ x, y, a: A[asset.id] }); }
+    bigMap(st.inside ? dens(asset.id, st.clearing) : terrain, st.inside ? null : { clearing: st.clearing }, px => drawDots(ctx, pts, cls, px, () => (st.inside ? pal.cam : acol)));
+    tag(asset.name + ", dithered with a Bayer matrix", MX + 6, MY + 6, pal.text, true);
+    const c = 33, x0 = RX + 8, y0 = 34;
+    text("Bayer 8 × 8: thresholds, in 64ths", RX + RW / 2, 24, pal.text, true, "center", 13, RW);
+    const f0 = rgb(pal.f0), c1 = rgb(acol);
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
+      const t = (BAYER[j][i] + 0.5) / 64; ctx.fillStyle = "rgb(" + f0.map((v, q) => Math.round(v + (c1[q] - v) * t)).join() + ")"; ctx.fillRect(x0 + i * c, y0 + j * c, c, c);
+      text(String(BAYER[j][i]), x0 + i * c + c / 2, y0 + j * c + c / 2 + 4, t > 0.55 ? pal.bg : pal.text, false, "center", 11);
+    }
+    frame(ctx, x0, y0, 8 * c, 8 * c, pal.line);
+    lines(["One cell is one footprint: " + F + " m", "A point appears where density > threshold.", plural(pts.length, "point") + " on a grid " + Math.ceil(SIZE / F) + " cells wide.", "Every test stands alone, but the grid shows."], 322);
+    out.legend.push([acol, asset.name.toLowerCase()]); worldLegend();
+    out.facts.push("The matrix repeats every 8 cells, " + 8 * F + " m.", plural(pts.length, "point") + " pass the test for the " + asset.name.toLowerCase() + ".",
+      "Each point needs only the density at its own cell and one number of the matrix: no neighbour is read.", "All points sit on the cell centres, so lines and crosses show at every density.");
+    out.desc = plural(pts.length, "point") + " for the " + asset.name.toLowerCase() + " from a Bayer matrix on a grid of " + F + " m cells; the grid shows";
+  }
+
+  else if (s === S.PATTERN) {
+    const lvl = st.level / 100, thr = st.spread ? P.thr : P.thrRandom, sc = MS / PSIDE, r = P.min / 2 * sc, c = pal.asset[0];
+    ctx.fillStyle = pal.f0; ctx.fillRect(MX, MY, MS, MS);
+    ctx.save(); ctx.beginPath(); ctx.rect(MX, MY, MS, MS); ctx.clip();
+    let lit = 0, nearest = 1e9;
+    const litPts = [];
+    for (let i = 0; i < PN; i++) if (thr[i] < lvl) litPts.push(i);
+    for (const i of litPts) for (const j of litPts) if (i < j) { const dx = Math.abs(P.u[i] - P.u[j]), dy = Math.abs(P.v[i] - P.v[j]); nearest = Math.min(nearest, Math.hypot(Math.min(dx, 1 - dx), Math.min(dy, 1 - dy)) * P.tile); }
+    for (let i = 0; i < PN; i++) {
+      const on = thr[i] < lvl; if (on) lit++;
+      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+        const x = MX + (P.u[i] + ox) * MS, y = MY + (P.v[i] + oy) * MS;
+        if (x < MX - r || x > MX + MS + r || y < MY - r || y > MY + MS + r) continue;
+        if (on) { ctx.globalAlpha = 0.85; disc(ctx, x, y, r, c); ctx.globalAlpha = 1; } else disc(ctx, x, y, r, null, pal.line, 1.2);
+        text(String(Math.round(thr[i] * PN + 0.5)), x, y + 4.5, on ? pal.bg : pal.muted, on, "center", 13);
+      }
+    }
+    if (st.inside) { ctx.strokeStyle = pal.hi; ctx.lineWidth = 1.5; for (const i of litPts) { let best = -1, bd = 1e9, bx = 0, by = 0; for (const j of litPts) { if (thr[j] >= thr[i]) continue; const dx = P.u[j] - P.u[i], dy = P.v[j] - P.v[i], wx = dx - Math.round(dx), wy = dy - Math.round(dy), dd = Math.hypot(wx, wy); if (dd < bd) { bd = dd; best = j; bx = wx; by = wy; } } if (best >= 0) { ctx.beginPath(); ctx.moveTo(MX + P.u[i] * MS, MY + P.v[i] * MS); ctx.lineTo(MX + (P.u[i] + bx) * MS, MY + (P.v[i] + by) * MS); ctx.stroke(); } } }
+    ctx.restore(); frame(ctx, MX, MY, MS, MS, pal.line);
+    tag("One tile of the pattern: 64 points, numbered by threshold", MX + 6, MY + 6, pal.text, true);
+    // the thresholds on a line from 0 to 1
+    text("Thresholds from 0 to 1, evenly spread", RX, 24, pal.text, true, "left", 13, RW);
+    ctx.fillStyle = pal.f0; ctx.fillRect(RX, 34, RW, 26); 
+    for (let q = 0; q < PN; q++) { const x = RX + (q + 0.5) / PN * RW; ctx.fillStyle = (q + 0.5) / PN < lvl ? c : pal.line; ctx.fillRect(x - 1, 38, 2, 18); }
+    frame(ctx, RX, 34, RW, 26, pal.line);
+    ctx.fillStyle = pal.hi; ctx.fillRect(RX + lvl * RW - 1.5, 30, 3, 34);
+    text("density " + pct(lvl) + ": " + lit + " of 64 points pass", RX, 80, pal.muted, false, "left", 12, RW);
+    // 3 x 3 tiles
+    const tz = 84, ty0 = 98;
+    ctx.fillStyle = pal.f0; ctx.fillRect(RX + 14, ty0, tz * 3, tz * 3);
+    ctx.fillStyle = c;
+    for (let oy = 0; oy < 3; oy++) for (let ox = 0; ox < 3; ox++) for (const i of litPts) { ctx.beginPath(); ctx.arc(RX + 14 + (ox + P.u[i]) * tz, ty0 + (oy + P.v[i]) * tz, 2.6, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.beginPath(); for (let q = 0; q <= 3; q++) { ctx.moveTo(RX + 14 + q * tz + 0.5, ty0); ctx.lineTo(RX + 14 + q * tz + 0.5, ty0 + tz * 3); ctx.moveTo(RX + 14, ty0 + q * tz + 0.5); ctx.lineTo(RX + 14 + tz * 3, ty0 + q * tz + 0.5); } ctx.stroke();
+    lines(["Nine tiles side by side: the edges match", lit > 1 ? "Closest pair that passes: " + fix(nearest, 2) + " footprints apart." : "Raise the density to compare distances.", st.spread ? "Each next threshold is far from all before it." : "Random order: some points that pass touch."], 368);
+    out.legend.push([c, "passes at this density"], [pal.f0, "threshold too high"]);
+    out.facts.push("The two closest points of the pattern are 1 footprint apart, which makes the tile " + fix(P.tile, 2) + " footprints wide.",
+      "Thresholds: 1/128, 3/128 … 127/128, one per point, so a density of d lets d × 64 points pass.",
+      "At " + pct(lvl) + ", " + lit + " points pass" + (lit > 1 ? ", and the closest two are " + fix(nearest, 2) + " footprints apart." : "."),
+      st.spread ? "Order: the first point is drawn from the seed; each next threshold goes to the point farthest from all the points that already have one." : "Order: the same thresholds, shuffled with the seed. Points that pass now clump at low densities.");
+    out.desc = "a tile of 64 scattered points numbered by threshold, " + (st.spread ? "far apart" : "in random order") + "; at a density of " + pct(lvl) + ", " + lit + " pass";
+  }
+
+  else if (s === S.TILES || s === S.ROWS || s === S.LAYERS) {
+    const sets = [0, 1, 2].map(cls => (s === S.ROWS && cls ? [] : getPoints(W, st, cls)));
+    const showD = s === S.TILES && st.inside;
+    bigMap(showD ? dens("pine", st.clearing) : terrain, showD ? null : { clearing: st.clearing }, px => {
+      if (st.inside) tileGrid(ctx, P.tile * st.fp, px, pal.accent, 0, 0, SIZE, SIZE);
+      for (let cls = 2; cls >= 0; cls--) drawDots(ctx, sets[cls], cls, px, p => (p.n ? pal.warn : pal.asset[p.a]));
+    });
+    const f = lens(W, sets, { cross: s === S.LAYERS });
+    const T = cls => P.tile * footprint(cls, st);
+    if (s === S.TILES) {
+      tag("Pine, gorse and grass, each dithered with its own tiles", MX + 6, MY + 6, pal.text, true);
+      lines(["One pattern at three sizes", "Tiles: " + fix(T(0), 0) + " m for trees, " + fix(T(1), 0) + " m for bushes, " + fix(T(2), 0) + " m for grass.", sets[0].length + " pines, " + sets[1].length + " gorse bushes, " + sets[2].length + " grass tufts.", "No plant was tested against another.", "Click the map to move the close-up."], 318);
+      assetLegend(["pine", "gorse", "grass"]); worldLegend();
+      out.facts.push("Tile width = " + fix(P.tile, 2) + " × footprint: " + [0, 1, 2].map(c => fix(T(c), 1) + " m").join(", ") + ".",
+        "Tiles are laid out in world space from the origin, so a point's place never depends on what is on screen.",
+        sets[0].tested + " pattern points were tested for trees, " + sets[1].tested + " for bushes and " + sets[2].tested + " for grass.",
+        "Layers with different footprints may still overlap: a bush can stand under a pine.");
+      out.desc = sets[0].length + " pines, " + sets[1].length + " gorse bushes and " + sets[2].length + " grass tufts placed by dithering each density map with a pattern scaled to its footprint";
+    } else if (s === S.ROWS) {
+      let near = 1e9; const pts = sets[0], cell = st.fp, grid = new Map();
+      for (const p of pts) { const k = Math.floor(p.x / cell) + "," + Math.floor(p.y / cell); (grid.get(k) || grid.set(k, []).get(k)).push(p); }
+      for (const p of pts) { const gx = Math.floor(p.x / cell), gy = Math.floor(p.y / cell); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) for (const q of grid.get((gx + dx) + "," + (gy + dy)) || []) if (q !== p) near = Math.min(near, Math.hypot(p.x - q.x, p.y - q.y)); }
+      tag(st.full ? "Pines at full density on all the land" : "Pines from their density map", MX + 6, MY + 6, pal.text, true);
+      lines([st.offset ? "Noise offset " + st.offset + "%: the rows bend" : "No offset: rows, and a tile that repeats", "A smooth noise moves each pine by up to " + fix(st.offset / 100 * OFFSET_MAX * st.fp, 1) + " m.", "Closest two pines: " + (pts.length > 1 ? fix(near, 1) : "–") + " m (footprint " + st.fp + " m).", st.offset ? "More offset hides the pattern but lets" : "Drag \"Noise offset\" to break the rows up.", st.offset ? "neighbours come closer than a footprint." : ""].filter(Boolean), 318);
+      assetLegend(["pine"]); worldLegend();
+      out.facts.push(pts.length + " pines" + (st.full ? " at density 1 wherever the masks allow." : " from the pine's density map."),
+        "The tile is " + fix(T(0), 1) + " m wide and repeats " + fix(SIZE / T(0), 1) + " times across the island.",
+        "Offset: each point moves by a smooth noise with a wavelength of five footprints, by at most " + fix(st.offset / 100 * OFFSET_MAX * st.fp, 1) + " m, before its density is read.",
+        "Closest two pines: " + (pts.length > 1 ? fix(near, 2) : "–") + " m.");
+      out.desc = pts.length + " pines " + (st.full ? "at full density" : "from the density map") + " with a noise offset of " + st.offset + "%; the closest two are " + (pts.length > 1 ? fix(near, 1) : "0") + " m apart";
+    } else {
+      const over = { 0: sets[0].filter(p => p.n).length, 2: sets[2].filter(p => p.n).length }, reads = (sets[0].reads + sets[2].reads) / (sets[0].tested + sets[2].tested);
+      tag(st.stack ? "Six plants, stacked by footprint" : "Six plants, each dithered alone", MX + 6, MY + 6, pal.text, true);
+      // the stacks at the cross in the close-up
+      [[0, "Trees"], [2, "Ground"]].forEach(([cls, name], row) => {
+        const y = 314 + row * 52, L = sets[cls].layers; let lo = 0;
+        text(name + " at the cross: the stack, bottom first", RX, y - 5, pal.text, true, "left", 12, RW);
+        ctx.fillStyle = pal.f0; ctx.fillRect(RX, y, RW, 16);
+        const parts = [];
+        for (const l of L) { const d = sample(l.d, f.x, f.y), a = Math.min(lo, 1), b = Math.min(lo + d, 1); ctx.fillStyle = pal.asset[l.a]; if (st.stack) ctx.fillRect(RX + a * RW, y, (b - a) * RW, 16); else { ctx.globalAlpha = 0.6; ctx.fillRect(RX, y + (16 / L.length) * parts.length, Math.min(d, 1) * RW, 16 / L.length); ctx.globalAlpha = 1; } parts.push(ASSETS[l.a].name.toLowerCase() + " " + fix(d, 2)); lo += d; }
+        frame(ctx, RX, y, RW, 16, pal.line);
+        text(parts.join(" · ") + (st.stack ? " · empty " + fix(Math.max(0, 1 - lo), 2) : ""), RX, y + 29, pal.muted, false, "left", 11.5, RW);
+      });
+      assetLegend(ASSETS.map(a => a.id)); if (!st.stack) out.legend.push([pal.warn, "two plants on one point"]);
+      out.facts.push(st.stack ? "Stacked: a point with threshold t takes the first layer whose top, the sum of the densities up to it, is above t." : "Unstacked: every layer tests the same points against its own density.",
+        "Points holding more than one plant: " + over[0] + " of trees, " + over[2] + " of ground plants.",
+        "Order, bottom first: " + sets[0].layers.map(l => ASSETS[l.a].name.toLowerCase()).join(", ") + "; " + sets[2].layers.map(l => ASSETS[l.a].name.toLowerCase()).join(", ") + ".",
+        "Density maps read per pattern point: " + fix(reads, 2) + (st.stack ? " (reading stops at the layer that places)." : " (all of them, always)."),
+        "Where a stack adds up to more than 1, the top layers lose their share.");
+      out.desc = "six plants placed with " + (st.stack ? "layered dithering: no point holds two plants" : "separate dithering: " + (over[0] + over[2]) + " points hold more than one plant") + "; " + fix(reads, 2) + " density maps read per point";
+    }
+  }
+
+  else if (s === S.IDS) {
+    const W1 = getWorld(st.seed, st.river), D = diffWorlds(W, W1, st), colour = p => (p.what === "same" ? pal.dim : p.what === "relook" ? pal.re : p.what === "removed" ? pal.warn : pal.hi);
+    const changed = D.added + D.removed + D.kind;
+    windowed(ctx, MX, MY, MS, 0, 0, SIZE, px => {
+      drawImageWorld(ctx, terrainImage(W1, pal, TN));
+      if (st.river) { path(ctx, W.river.line); ctx.setLineDash([4 * px, 4 * px]); ctx.strokeStyle = pal.river; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.5 * px; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+      drawFeatures(ctx, W1, pal, px, { clearing: st.clearing });
+      if (st.inside) tileGrid(ctx, P.tile * st.fp, px, pal.accent, 0, 0, SIZE, SIZE);
+      for (let cls = 2; cls >= 0; cls--) { drawDots(ctx, D.cls[cls], cls, px, p => (p.what === "same" ? pal.dim : null)); }
+      for (let cls = 2; cls >= 0; cls--) { drawDots(ctx, D.cls[cls], cls, px, p => (p.what === "relook" ? pal.re : null)); }
+      for (let cls = 2; cls >= 0; cls--) { drawDots(ctx, D.cls[cls], cls, cls === 2 ? px * 1.5 : px * 1.25, p => (p.what === "same" || p.what === "relook" ? null : colour(p))); }
+      if (changed) disc(ctx, W1.edit.x, W1.edit.y, D.far + 6, null, pal.cam, 1.5 * px);
+    });
+    frame(ctx, MX, MY, MS, MS, pal.line);
+    tag(st.river ? "One bend moved by " + Math.abs(st.river) + " m: what changed" : "The river as it was: nothing changed", MX + 6, MY + 6, pal.text, true);
+    lens(W1, D.cls, { look: true, ids: true });
+    lines([changed + " of " + D.total + " placements changed", changed ? "All of them within " + Math.ceil(D.far) + " m of the bend (the circle)." : "Drag \"Move the river\" to edit the map.",
+      st.byid ? "Look from the ID: every other plant is as it was." : D.relook + " others kept their place but got a new look.",
+      "A tree's ID: its tile and its # in the pattern."], 318);
+    out.legend.push([pal.hi, "new, or another kind"], [pal.warn, "gone (a dashed ring in the close-up)"], [pal.dim, "unchanged"]); if (!st.byid) out.legend.push([pal.re, "same place, new look"]);
+    out.facts.push("ID = footprint class, tile and pattern point. In the close-up a tree's line shows its rotation and its circle its size.",
+      "The edit: " + D.added + " new, " + D.removed + " gone, " + D.kind + " of another kind, " + D.same + " unchanged" + (D.relook ? ", " + D.relook + " with a new look." : "."),
+      changed ? "The farthest change is " + Math.ceil(D.far) + " m from the bend. The river changes the moisture within " + RIVER_REACH + " m." : "With the river back in place, every placement matches.",
+      st.byid ? "Rotation and size come from a hash of the seed and the ID, so no placement depends on another." : "Rotation and size come from one stream of numbers in the order of output: a plant added early shifts every number after it.");
+    out.desc = "one bend of the river moved by " + Math.abs(st.river) + " m: " + changed + " of " + D.total + " placements changed, all within " + Math.ceil(D.far) + " m" + (st.byid ? "" : ", and " + D.relook + " others got a new look");
+  }
+
+  else if (s === S.BLOCKS) {
+    const sim = simulate(W, st.cam), counts = [0, 0];
+    windowed(ctx, MX, MY, MS, 0, 0, SIZE, px => {
+      ctx.globalAlpha = 0.45; drawImageWorld(ctx, terrain); ctx.globalAlpha = 1;
+      VIEW.forEach((v, n) => {
+        for (const b of sim.sets[n].values()) {
+          ctx.save(); ctx.beginPath(); ctx.rect(b.bx * v.block, b.by * v.block, v.block, v.block); ctx.clip();
+          if (n === 0) { ctx.fillStyle = pal.bg; ctx.fillRect(b.bx * v.block, b.by * v.block, v.block, v.block); drawImageWorld(ctx, terrain); drawFeatures(ctx, W, pal, px, { clearing: st.clearing }); }
+          ctx.restore();
+        }
+      });
+      for (const n of [1, 0]) { const v = VIEW[n]; for (const b of sim.sets[n].values()) { const pts = blockPoints(W, st, v, b); counts[n] += pts.length; drawDots(ctx, pts, v.cls, px, p => pal.asset[p.a]); } }
+      VIEW.forEach((v, n) => {
+        const B = v.block; ctx.lineWidth = (n ? 1 : 2) * px;
+        for (const b of sim.sets[n].values()) {
+          ctx.strokeStyle = n ? pal.asset[A.grass] : pal.asset[A.pine]; ctx.strokeRect(b.bx * B, b.by * B, B, B);
+          if (st.inside) { ctx.globalAlpha = 0.25; ctx.lineWidth = 0.5 * px; ctx.beginPath(); for (let q = 1; q < 64; q += n ? 1 : 1) { ctx.moveTo(b.bx * B + q * B / 64, b.by * B); ctx.lineTo(b.bx * B + q * B / 64, b.by * B + B); ctx.moveTo(b.bx * B, b.by * B + q * B / 64); ctx.lineTo(b.bx * B + B, b.by * B + q * B / 64); } ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = (n ? 1 : 2) * px; }
+        }
+        ctx.setLineDash([4 * px, 3 * px]); ctx.strokeStyle = pal.hi; ctx.lineWidth = 1.5 * px;
+        for (const b of sim.queues[n]) ctx.strokeRect(b.bx * B + px, b.by * B + px, B - 2 * px, B - 2 * px);
+        ctx.setLineDash([]);
+        if (sim.fresh[n]) { ctx.strokeStyle = pal.hi; ctx.lineWidth = 2.5 * px; ctx.strokeRect(sim.fresh[n].bx * B, sim.fresh[n].by * B, B, B); }
+        ctx.setLineDash([4 * px, 3 * px]); disc(ctx, sim.pos.x, sim.pos.y, v.want, null, pal.cam, 1.6 * px); ctx.setLineDash([]);
+      });
+      path(ctx, W.walk); ctx.strokeStyle = pal.cam; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5 * px; ctx.stroke(); ctx.globalAlpha = 1;
+      disc(ctx, sim.pos.x, sim.pos.y, 4.5 * px, pal.cam, pal.bg, 1.5 * px);
+    });
+    frame(ctx, MX, MY, MS, MS, pal.line);
+    tag("Only the blocks near the camera hold plants", MX + 6, MY + 6, pal.text, true);
+    const z = 132, here = v => ({ bx: clamp(Math.floor(sim.pos.x / v.block), 0, SIZE / v.block - 1), by: clamp(Math.floor(sim.pos.y / v.block), 0, SIZE / v.block - 1) });
+    VIEW.forEach((v, n) => {
+      const x = RX + n * (z + 16), b = here(v);
+      text(n ? "Grass block, 32 m" : "Tree block, 128 m", x + z / 2, 24, pal.text, true, "center", 12.5, z);
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(blockMap(W, st, v, b, pal), x, 32, z, z); ctx.imageSmoothingEnabled = true;
+      frame(ctx, x, 32, z, z, n ? pal.asset[A.grass] : pal.asset[A.pine], 2);
+      text("64 × 64 px, " + (v.block / 64) + " m each", x + z / 2, 32 + z + 16, pal.muted, false, "center", 11.5, z);
+    });
+    text("The density maps of the two blocks under the camera", RX + RW / 2, 204, pal.muted, false, "center", 11.5, RW);
+    lines(["Step " + st.cam + " of 100 along the road", "Tree blocks: " + sim.sets[0].size + " of 9 filled" + (sim.queues[0].length ? ", " + sim.queues[0].length + " waiting." : "."),
+      "Grass blocks: " + sim.sets[1].size + " of 144 filled" + (sim.queues[1].length ? ", " + sim.queues[1].length + " waiting." : "."),
+      counts[0] + " trees and " + counts[1] + " ground plants held now.",
+      "Trees are wanted within " + VIEW[0].want + " m, grass within " + VIEW[1].want + " m.", "Dashed orange: waiting. Solid orange: just filled.", "Nothing but the maps is stored."], 236);
+    out.legend.push([pal.asset[A.pine], "tree block, filled"], [pal.asset[A.grass], "grass block, filled"], [pal.hi, "waiting or just filled"], [pal.cam, "camera and its two distances"]);
+    out.facts.push("Tree blocks: 128 × 128 m, " + sim.sets[0].size + " filled. Grass blocks: 32 × 32 m, " + sim.sets[1].size + " filled. Bushes are left out here: the talk gives no block size for them.",
+      "Each block has a density map of 64 × 64 pixels: 2 m per pixel for trees, 0.5 m for grass.",
+      "Since the start of the walk " + sim.filled[0] + " tree blocks and " + sim.filled[1] + " grass blocks were filled.",
+      "One block of each kind is filled per step, nearest first; a block is dropped " + (VIEW[0].keep - VIEW[0].want) + " m (trees) or " + (VIEW[1].keep - VIEW[1].want) + " m (grass) beyond the wanted distance. That order is the demo's own.",
+      "A block filled again gives the same plants: tiles are laid out in world space, and every look comes from the ID.");
+    out.desc = "the camera at step " + st.cam + " of its walk along the road: " + sim.sets[0].size + " tree blocks and " + sim.sets[1].size + " grass blocks filled, holding " + counts[0] + " trees and " + counts[1] + " ground plants";
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The side panel: the legend and the numbers behind the picture.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const HEADS = ["The maps", "Who makes which map", "The network", "The groups", "The footprints", "The Bayer matrix", "The pattern", "The tiles", "The rows", "The stacks", "The edit", "The blocks"];
+function renderSide(out) {
+  const box = $("side"), s = state.step;
+  box.textContent = "";
+  if (out.legend.length) {
+    box.append(el("h3", "Legend"));
+    const ul = el("ul", null, "legend");
+    for (const [colour, text] of out.legend) { const li = el("li"), sw = el("i"); sw.style.background = colour; li.append(sw, el("span", text)); ul.append(li); }
+    box.append(ul);
+  }
+  box.append(el("h3", HEADS[s]));
+  const ul = el("ul");
+  for (const f of out.facts) ul.append(el("li", f));
+  box.append(ul);
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1, see demos/README.md). Under the picture: one row of step buttons,
+// a one-sentence caption, and the one or two controls that matter at this step. Everything else moves
+// behind "More". The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const CL = { on: false, placed: "" };
+function applyCompact() {
+  if (!state.embed || CL.on) return;
+  CL.on = true;
+  const mk = (tag, cls, html) => { const e = el(tag, null, cls); if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // Step buttons: number and name in separate spans, so that a narrow row can show the numbers only.
+  [...$("steps").children].forEach((b, i) => {
+    b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="nm"> ' + STEPS[i][0] + "</span>";
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), cap = mk("p", "ccap"), key = mk("div", "ckey"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  cap.id = "ccap"; key.id = "ckey"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit");
+  const open = $("openFull"); credit.innerHTML = CREDIT; credit.append(" · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full step text and the numbers on the left; every setting on the right.
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), $("side"));
+  right.append(mk("h4", "first", "Settings"), controls);
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  Object.assign(CL, { nav, key, controls, order: [...controls.children] });
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitSteps);
+}
+// Show as much of the step row as fits: all names, then only the current step's name, then no "Previous" and "Next", then numbers only.
+function fitSteps() {
+  if (!CL.on) return;
+  CL.nav.classList.remove("fit1", "fit2", "fit3");
+  for (const c of ["fit1", "fit2", "fit3"]) { if (CL.nav.scrollWidth <= CL.nav.clientWidth) break; CL.nav.classList.add(c); }
+}
+function syncCompact() {
+  if (!CL.on) return;
+  const s = state.step, cap = $("ccap"), b = $("moreBtn");
+  cap.textContent = "";
+  cap.append(el("strong", (s + 1) + ". " + STEPS[s][1] + "."), " " + SHORT[s]);
+  $("more").hidden = !state.more;
+  b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the numbers behind the picture, the seed and the other settings";
+  view.style.setProperty("--ar", (view.width / view.height).toFixed(4));
+  document.querySelector(".stage").style.setProperty("--stage", palette().bg);
+  // Move controls only when the step's key controls change, never while one is being dragged.
+  const keys = KEYS[s], sig = keys.join();
+  if (sig !== CL.placed) {
+    CL.placed = sig;
+    for (const node of CL.order) CL.controls.append(node);
+    for (const id of keys) CL.key.append($(id));
+  }
+  fitSteps();
+}
+// The controls that matter most at each step, most important first.
+const KEYS = [["insideLabel"], ["clearingLabel", "insideLabel"], ["assetLabel", "insideLabel"], ["clearingLabel", "assetLabel"], ["fpLabel", "insideLabel"], ["assetLabel", "insideLabel"],
+  ["levelLabel", "spreadLabel"], ["fpLabel", "insideLabel"], ["offsetLabel", "fullLabel"], ["stackLabel", "sortedLabel"], ["riverLabel", "byidLabel"], ["camLabel", "insideLabel"]];
+// Which controls a step uses at all; the others are hidden.
+const USES = { assetLabel: [2, 3, 5], clearingLabel: [1, 2, 3, 5, 7, 8, 9, 10, 11], fpLabel: [4, 5, 7, 8, 9, 10, 11], levelLabel: [6], spreadLabel: [6], offsetLabel: [8, 9, 10, 11], fullLabel: [8],
+  stackLabel: [9], sortedLabel: [9], riverLabel: [10], byidLabel: [10], camLabel: [11], fxLabel: [7, 8, 9, 10], fyLabel: [7, 8, 9, 10] };
+const CREDIT = "<span class=\"nm\">After </span><a href=\"https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn\" target=\"_blank\" rel=\"noopener\">van Muijden<span class=\"nm\">, GPU-Based Procedural Placement in Horizon Zero Dawn</span></a>";
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and the settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+// The theme switch: "" is Auto, which follows the system and writes no theme to the address.
+function applyTheme() {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+}
+const NUMS = [["fp", 4, 12], ["level", 0, 100], ["offset", 0, 100], ["river", -24, 24], ["cam", 0, 100], ["fx", -1, 100], ["fy", -1, 100]];
+const BOOLS = ["clearing", "spread", "full", "stack", "sorted", "byid"];
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (key, def, lo, hi) => { const v = parseFloat(q.get(key)); return Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : def; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(num("step", DEFAULTS.step, 1, STEPS.length) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // "More" is open in the compact embedded layout
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  applyTheme();
+  state.asset = q.get("asset") in A ? q.get("asset") : DEFAULTS.asset;
+  for (const [key, lo, hi] of NUMS) state[key] = num(key, DEFAULTS[key], lo, hi);
+  state.offset = Math.round(state.offset / 5) * 5; state.river = Math.round(state.river / 2) * 2;
+  if (state.fx < 0 || state.fy < 0) state.fx = state.fy = -1;    // -1: the close-up sits beside the river's bend
+  for (const key of BOOLS) state[key] = q.has(key) ? q.get(key) !== "0" : DEFAULTS[key];
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, asset: state.asset });
+  for (const key of BOOLS) q.set(key, state[key] ? 1 : 0);
+  for (const [key] of NUMS) q.set(key, state[key]);
+  q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) { q.set("embed", 1); if (state.more) q.set("more", 1); }
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function setStep(i) {
+  i = clamp(i, state.lo, state.hi);
+  if (i !== state.step) state.step = i;
+  update();
+}
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => setStep(i));
+    box.appendChild(b);
+  });
+  ASSETS.forEach(a => { const o = el("option", a.name + " (" + CLASSES[a.cls].one + ", " + CLASSES[a.cls].fp + " m)"); o.value = a.id; $("asset").append(o); });
+}
+const snapshot = extra => Object.assign({}, state, { themeName: themeName() }, extra);
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {               // one seed per turn of the event loop, so the page stays responsive
+  const box = $("gallery"), snap = snapshot({ fx: -1, fy: -1 });
+  box.textContent = "";
+  const one = i => {
+    const seed = snap.seed + "-" + i, b = document.createElement("button"), cv = document.createElement("canvas"), label = document.createElement("span");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    render(cv, Object.assign({}, snap, { seed }), true);
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.fx = state.fy = -1; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+    if (i < 8) galleryTimer = setTimeout(() => one(i + 1), 0);
+  };
+  one(1);
+}
+const usesLens = s => s >= S.TILES && s <= S.IDS;
+function update() {
+  const s = state.step;
+  const t0 = performance.now();
+  const out = render(view, snapshot(), false);
+  const ms = performance.now() - t0;
+  const [, title, text] = STEPS[s];
+  renderSide(out);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed; $("asset").value = state.asset;
+  for (const key of BOOLS) $(key).checked = state[key];
+  $("inside").checked = state.inside;
+  const f = focusOf(getWorld(state.seed, 0), state), fx = Math.round(f.x / SIZE * 100), fy = Math.round(f.y / SIZE * 100);
+  for (const [key] of NUMS) $(key).value = key === "fx" ? fx : key === "fy" ? fy : state[key];
+  for (const id in USES) $(id).hidden = !USES[id].includes(s);
+  $("insideLong").textContent = INSIDE[s];
+  $("fpOut").textContent = state.fp + " m"; $("levelOut").textContent = state.level + "%"; $("offsetOut").textContent = state.offset + "%";
+  $("riverOut").textContent = (state.river > 0 ? "+" : state.river < 0 ? "−" : "") + Math.abs(state.river) + " m"; $("camOut").textContent = state.cam + " / 100";
+  $("fxOut").textContent = fx + "%"; $("fyOut").textContent = fy + "%";
+  $("budget").textContent = "Seed " + state.seed + (usesLens(s) ? " · close-up at " + Math.round(f.x) + ", " + Math.round(f.y) + " m" : "");
+  view.setAttribute("aria-label", "Step " + (s + 1) + ": " + title + ". Seed " + state.seed + ": " + out.desc + ".");
+  view.style.cursor = usesLens(s) ? "crosshair" : "";
+  $("summary").textContent = out.desc.charAt(0).toUpperCase() + out.desc.slice(1) + " · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncCompact();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => setStep(state.step - 1));
+  $("next").addEventListener("click", () => setStep(state.step + 1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["alder", "birch", "clover", "dune", "ember", "fern", "gorse", "heath", "iris", "juniper", "kelp", "lichen", "moss", "nettle", "reed", "sedge"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside the generator
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); state.fx = state.fy = -1;
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; state.fx = state.fy = -1; update(); });
+  $("asset").addEventListener("change", e => { state.asset = e.target.value; update(); });
+  for (const [key] of NUMS) $(key).addEventListener("input", e => {
+    const v = parseInt(e.target.value, 10);
+    if (key === "fx" || key === "fy") { const f = focusOf(getWorld(state.seed, 0), state); state.fx = Math.round(f.x / SIZE * 100); state.fy = Math.round(f.y / SIZE * 100); }
+    state[key] = v; update();
+  });
+  for (const key of BOOLS.concat("inside")) $(key).addEventListener("change", e => { state[key] = e.target.checked; update(); });
+  // Clicking the map moves the close-up (steps 8 to 11). The place is stored in the address like every other setting.
+  view.addEventListener("click", e => {
+    if (!usesLens(state.step)) return;
+    const r = view.getBoundingClientRect(), x = (e.clientX - r.left) * VW / r.width - MX, y = (e.clientY - r.top) * VH / r.height - MY;
+    if (x < 0 || y < 0 || x > MS || y > MS) return;
+    state.fx = clamp(Math.round(x / MS * 100), 0, 100); state.fy = clamp(Math.round(y / MS * 100), 0, 100); update();
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
+    state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; applyTheme(); update();
+  }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") setStep(state.step + 1);
+    if (e.key === "ArrowLeft") setStep(state.step - 1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyCompact();
+update();
+</script>
+</body>
+</html>
