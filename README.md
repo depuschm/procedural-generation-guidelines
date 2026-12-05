@@ -168,8 +168,11 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Mindustry](examples/mindustry/README.md) | Planets of hexagonal sectors from one noise field, each sector made playable by construction, from open-source code |
 |  | [0 A.D.](examples/0-ad/README.md) | Random maps as seeded scripts of placers, painters and constraints, with fair starts for every player, from open-source code |
 |  | [Age of Empires](examples/age-of-empires/README.md) | Random map scripts that grow every player's land to its share and place fair starts, from the series' published scripting guides |
+| Puzzle games | [Simon Tatham's Portable Puzzle Collection](examples/simon-tathams-puzzles/README.md) | 40 puzzles generated when a game starts, by reverse play or with a solver of human deductions, under a written policy of fairness |
+|  | [Mini Metro](examples/mini-metro/README.md) | Music without loops: each subway line plays a note and a rhythm from the city's series, on one clock with the game |
 | Action-adventure | [Middle-earth: Shadow of Mordor](examples/shadow-of-mordor/README.md) | The Nemesis system: generated orc captains that are promoted when they kill the player, come back with scars and remember the last meeting |
 |  | [Watch Dogs: Legion](examples/watch-dogs-legion/README.md) | A city of generated people, each a possible recruit, with profiles, schedules, relations and memories made on demand |
+| Platform and adventure games | [Gibbon: Beyond the Trees](examples/gibbon-beyond-the-trees/README.md) | Procedural animation of a swinging gibbon in levels of detail, with each flight between handholds chosen by scoring random arcs |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |
 | Interactive fiction | [Voyageur](examples/voyageur/README.md) | Planet descriptions from a grammar that keeps the text consistent with a model of the planet |
 | Tools and other media | [Obsidian](examples/obsidian/README.md) | A level generator for Doom: rooms grown by a shape grammar, quests cut into the finished rooms, and supplies set by simulated fights, from open-source code |

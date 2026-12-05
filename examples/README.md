@@ -98,10 +98,19 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [0 A.D.](0-ad/README.md) (real-time strategy): an open-source game of ancient warfare whose random maps are JavaScript scripts run in a sandbox with a seeded generator, built from placers, painters and constraints, biomes kept as data, and starts made fair by giving every player the same base.
 - [Age of Empires](age-of-empires/README.md) (real-time strategy): the series' random maps, from Age of Empires II's plain-text random map scripts, with lands grown from their origins to their share of the map and fair starts by construction, to the XS scripts of Age of Mythology and Age of Empires III and Age of Empires IV's balanced distribution of resources.
 
+### Puzzle games
+
+- [Simon Tatham's Portable Puzzle Collection](simon-tathams-puzzles/README.md) (puzzle, on its home page): 40 small puzzles, each generated when a game starts from a seed that players can share, by methods its author lists for developers: reverse play, a solver that tweaks a grid until it can finish, or clues removed while the solver still succeeds, under a written policy of fairness.
+- [Mini Metro](mini-metro/README.md) (puzzle, strategy): a subway game whose cities grow at random and whose music has no loops: each line plays a note and a rhythm from the city's own series, timed to one clock that also sets when passengers appear and board.
+
 ### Action-adventure
 
 - [Middle-earth: Shadow of Mordor](shadow-of-mordor/README.md) (action-adventure): the Nemesis system, an army of generated orc captains with names, traits, strengths and weaknesses, which promotes the orc who kills the player, brings captains back with scars, and lets each one remember the last meeting; and what Shadow of War added.
 - [Watch Dogs: Legion](watch-dogs-legion/README.md) (action-adventure): a London of generated people, each a possible recruit, with a profile filled in on demand, a job, a schedule, relations and memories that the game keeps consistent as the player meets, recruits or harms them.
+
+### Platform and adventure games
+
+- [Gibbon: Beyond the Trees](gibbon-beyond-the-trees/README.md) (adventure, platform): procedural animation of a swinging gibbon, which reaches with its arm at right angles to its velocity, built in levels of detail from the centre of mass to the bones, with each flight chosen by scoring random arcs.
 
 ### Immersive sims
 

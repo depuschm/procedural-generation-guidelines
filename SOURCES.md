@@ -41,7 +41,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1404 sources.
+1411 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -145,7 +145,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Sean Barrett, Herringbone Tiles (2011)](https://nothings.org/gamedev/herringbone/herringbone_tiles.html) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 8 | [Shaker, Liapis, Togelius, Lopes and Bidarra, Constructive generation methods for dungeons and levels (PCG book, chapter 3)](https://www.pcgbook.com/chapter03.pdf) | [examples/rogue](examples/rogue/README.md), [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Sharp, This Week In Veloren 43: River postmortem (2019)](https://veloren.net/blog/devblog-43/) | [examples/veloren](examples/veloren/README.md), [general/simulation](general/simulation.md) | 2026-12-02 |
-| 8 | [Simon Tatham, How to write a new puzzle: Puzzle generation (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 8 | [Simon Tatham, How to write a new puzzle: Puzzle generation (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 8 | [Smith and Mateas, Answer Set Programming for Procedural Content Generation: A Design Space Approach (2011)](https://adamsmith.as/papers/tciaig-asp4pcg.pdf) | [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
 | 8 | [Smith and Mateas, Variations Forever: Flexibly Generating Rulesets from a Sculptable Design Space of Mini-Games (2010)](https://expressiveintelligence.github.io/papers/ieeecig20_vf.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Smith, Interview: How Does Level Generation Work In Brogue? (Rock Paper Shotgun, 2015)](https://www.rockpapershotgun.com/how-do-roguelikes-generate-levels) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
@@ -264,13 +264,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Delver Engine source code, DungeonGenerator.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/DungeonGenerator.java) | [examples/delver](examples/delver/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 7 | [Delver Engine source code, RoomGenerator.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/RoomGenerator.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 7 | [Derek Yu, The Full Spelunky on Spelunky (Make Games, 2011)](https://makegames.tumblr.com/post/4061040007/the-full-spelunky-on-spelunky) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
-| 7 | [Designing Sound, The Programmed Music of Mini Metro: Interview with Rich Vreeland (2016)](https://designingsound.org/2016/02/18/the-programmed-music-of-mini-metro-interview-with-rich-vreeland-disasterpeace/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 7 | [Designing Sound, The Programmed Music of Mini Metro: Interview with Rich Vreeland (2016)](https://designingsound.org/2016/02/18/the-programmed-music-of-mini-metro-interview-with-rich-vreeland-disasterpeace/) | [examples/mini-metro](examples/mini-metro/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Deussen et al., Realistic modeling and rendering of plant ecosystems (SIGGRAPH 1998)](https://algorithmicbotany.org/papers/ecosys.sig98.pdf) | [general/simulation](general/simulation.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 7 | [Dias, Improv (PROCJAM tutorial)](https://www.procjam.com/tutorials/en/improv/) | [examples/voyageur](examples/voyageur/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 7 | [DrPetter, sfxr (2007)](https://www.drpetter.se/project_sfxr.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Dwarf Fortress Wiki, Advanced world generation](https://dwarffortresswiki.org/index.php/Advanced_world_generation) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [Dwarf Fortress Wiki, World generation](https://dwarffortresswiki.org/index.php/World_generation) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [Ed Gorinstein, thread on the level design of Hades (1 October 2020, Thread Reader App)](https://threadreaderapp.com/thread/1311777010239193088) | [examples/hades](examples/hades/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 7 | [Eddy Boxerman, Deep Dive: Physics-based animation in Gibbon: Beyond the Trees (Game Developer, 2022)](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees) | [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md), [general/search-based](general/search-based.md), [specific/animation](specific/animation/README.md) | 2026-12-05 |
 | 7 | [Emily Short, Beyond Branching: Quality-Based, Salience-Based, and Waypoint Narrative Structures (2016)](https://emshort.blog/2016/04/12/beyond-branching-quality-based-and-salience-based-narrative-structures/) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [Epic Games, Procedural Content Generation Overview (Unreal Engine 5.9)](https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-overview-for-unreal-engine) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
 | 7 | [Esri, Blocks (ArcGIS CityEngine documentation)](https://doc.arcgis.com/en/cityengine/latest/help/help-layers-block-parameters.htm) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
@@ -456,6 +457,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Red Blob Games, Probability and Games: Damage Rolls (2012)](https://www.redblobgames.com/articles/probability/damage-rolls.html) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [Red Blob Games, RotMG map seeds](https://www.redblobgames.com/blog/2025-11-07-rotmg-seeds/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 7 | [Red Blob Games, Voronoi maps tutorial](https://www.redblobgames.com/x/2022-voronoi-maps-tutorial/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/reading-list](general/reading-list.md), [general/sampling](general/sampling.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
+| 7 | [Rich Vreeland, Postmortem: Mini Metro (working draft, 2017)](https://disasterpeace.com/blog/mini-metro.postmortem) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
 | 7 | [Rick Lane, PC Gamer, The challenges of developing the colony sim (PC Gamer #305, 2017)](https://www.pcgamer.com/games/strategy/the-challenges-of-developing-the-colony-sim-from-dungeon-keeper-to-dwarf-fortress-and-beyond/) | [examples/left-4-dead](examples/left-4-dead/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 7 | [Riedl and Bulitko, Interactive Narrative: An Intelligent Systems Approach (AI Magazine 2013, copy on cs.uky.edu)](https://cs.uky.edu/~sgware/reading/papers/riedl2013interactive.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [RimWorld Wiki, Raid points](https://rimworldwiki.com/wiki/Raid_points) | [examples/rimworld](examples/rimworld/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
@@ -485,7 +487,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Sigman and Bourassa, 2015](https://www.gamedeveloper.com/design/game-design-deep-dive-i-darkest-dungeon-s-i-affliction-system) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 7 | [Silc Renew, Inverse Kinematics Returns to Godot 4.6 (Godot Engine, 2025)](https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Simon Clavet, Motion Matching and The Road to Next-Gen Animation (GDC 2016)](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
-| 7 | [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 7 | [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 7 | [Simon Tatham, How to write a new puzzle: Choosing a puzzle (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-editorial) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md) | 2026-12-05 |
+| 7 | [Simon Tatham, Writing a soluble-grid generator for Mines (2019)](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/mines-solver/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md) | 2026-12-05 |
 | 7 | [SimonCeder, Regions part 1 (Unciv pull request #5556)](https://github.com/yairm210/Unciv/pull/5556) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 7 | [Simple rules yield complex food webs](https://www.nature.com/articles/35004572) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-02 |
 | 7 | [Simulating Mechanics to Study Emergence in Games](https://cdn.aaai.org/ojs/12477/12477-52-16005-1-2-20201228.pdf) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -742,6 +746,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Dave Crooks, Q&A: The guns and dungeons of Enter the Gungeon (Game Developer, April 2016)](https://www.gamedeveloper.com/design/q-a-the-guns-and-dungeons-of-i-enter-the-gungeon-i-) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 6 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 1 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/05/10/anything-but-sports-the-making-of-ftl-chapter-1-of-4/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 6 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 4 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/08/10/anything-but-sports-the-making-of-ftl-chapter-4-of-4/) | [examples/ftl](examples/ftl/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
+| 6 | [David Rosen, The Procedural Animation of Gibbon: Beyond the Trees (Wolfire Games, video)](https://www.youtube.com/watch?v=KCKdGlpsdlo) | [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md) | 2026-12-05 |
 | 6 | [de Plater, PlayStation Blog, 2018](https://blog.playstation.com/archive/2018/07/17/the-5-big-changes-coming-to-ps4-action-rpg-middle-earth-shadow-of-war-with-todays-massive-update/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 6 | [Dead Cells patch notes, Update 10: Release (2018)](https://deadcells.com/patchnotes/10) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 6 | [Dead Cells patch notes, Update 11: Custom mode & Balancing (2018)](https://deadcells.com/patchnotes/11) | [examples/dead-cells](examples/dead-cells/README.md), [general/taxonomy](general/taxonomy.md), [specific/items](specific/items/README.md) | 2026-11-29 |
@@ -1228,6 +1233,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [redblobgames/mapgen4 (GitHub)](https://github.com/redblobgames/mapgen4) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [RePoE, mods.json](https://github.com/repoe-fork/repoe/blob/master/RePoE/docs/mods.md) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Rich Stanton, Vampire Survivors creator 'didn't have a vision' (PC Gamer, 30 March 2022)](https://www.pcgamer.com/vampire-survivors-creator-didnt-have-a-vision-when-he-started-making-the-game-that-allowed-him-to-quit-his-job/) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 6 | [Rich Vreeland, Talk: Serialism & Sonification in Mini Metro (GDC 2018)](https://disasterpeace.com/blog/mini-metro.serialism-talk.html) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
 | 6 | [RimWorld Wiki, Cassandra Classic](https://rimworldwiki.com/wiki/Cassandra_Classic) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [RimWorld Wiki, Raid points: Adaption factor](https://rimworldwiki.com/wiki/Raid_points#Adaption_factor) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [RimWorld Wiki, Raid points: Other factors](https://rimworldwiki.com/wiki/Raid_points#Other_factors) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -1281,9 +1287,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Short and Adams (eds.), Procedural Storytelling in Game Design (CRC Press)](https://www.routledge.com/Procedural-Storytelling-in-Game-Design/Short-Adams/p/book/9781138595309) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/reading-list](general/reading-list.md), [specific/characters](specific/characters/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
 | 6 | [Short and Adams, Practices in Procedural Generation (GDC 2016)](https://gdcvault.com/play/1023372/Practices-in-Procedural) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 6 | [Siliconera, 2020](https://www.siliconera.com/rogue-legacy-2-interview/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
-| 6 | [Simon Tatham's Portable Puzzle Collection, developer documentation (contents)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
-| 6 | [Simon Tatham, Portable Puzzle Collection manual: Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
-| 6 | [Simon Tatham, Portable Puzzle Collection manual: Specifying games with the game ID](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/common.html#common-id) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Simon Tatham's Portable Puzzle Collection, developer documentation (contents)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Simon Tatham, Portable Puzzle Collection manual: Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Simon Tatham, Portable Puzzle Collection manual: Specifying games with the game ID](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/common.html#common-id) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/randomness](general/randomness.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Simon Tatham, Writing a solver for Net (2019)](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/net-solver/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md) | 2026-12-05 |
 | 6 | [SimonCeder, Regions part 2 (Unciv pull request #5663)](https://github.com/yairm210/Unciv/pull/5663) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 6 | [Slay the Spire Wiki, Cards: Card Distribution](https://slaythespire.wiki.gg/wiki/Cards#Card_Distribution) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 6 | [Smith, Andersen, Mateas and Popovic, A Case Study of Expressively Constrainable Level Design Automation Tools for a Puzzle Game (FDG 2012)](https://adamsmith.as/papers/fdg2012generation.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -1452,7 +1459,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-1950 sources.
+1956 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1552,6 +1559,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Bell, Elite FAQ](http://www.iancgbell.clara.net/elite/faq.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Bell, Ian Bell's Elite pages](http://www.iancgbell.clara.net/elite/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [bfxr2, library README](https://github.com/increpare/bfxr2/blob/main/lib/README.md) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [Bhernardo Viana, Music of the Urban Commute: Designing Mini Metro's Soundtrack (Kill Screen, 2016)](https://www.killscreen.com/music-urban-commute-designing-mini-metros-soundtrack/) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
 | 5 | [BLCMods Wiki, Understanding BL3 Item Serial Numbers](https://github.com/BLCM/BLCMods/wiki/Understanding-BL3-Item-Serial-Numbers) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Blender Extensions, Sapling Tree Gen](https://extensions.blender.org/add-ons/sapling-tree-gen/) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [Blobfish, Brotato Demo Update 0.1.1 (Steam, 16 June 2022)](https://steamcommunity.com/games/1942280/announcements/detail/5974602444916618654) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
@@ -1895,6 +1903,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ghost Ship Games, Update 15: Mutation Warning! (Steam, 3 July 2018)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1700555018182968579) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 5 | [Ghost Ship Games, Update 25 - Status update + video! (Steam, 28 August 2019)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1609395807153124586) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [Ghost Ship Games, Update 32 - Hotfix 7 (Steam, 2 November 2020)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/2924485584698799546) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
+| 5 | [Gibbon: Beyond the Trees (Wikipedia)](https://en.wikipedia.org/wiki/Gibbon:_Beyond_the_Trees) | [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md) | 2026-12-05 |
+| 5 | [Gibbon: Beyond the Trees on Steam (Broken Rules)](https://store.steampowered.com/app/1837330/) | [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md) | 2026-12-05 |
 | 5 | [GOG Database, Release Notes for FTL: Advanced Edition](https://www.gogdb.org/product/1207659102/releasenotes) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [GOG Database, Release Notes for Into the Breach](https://www.gogdb.org/product/2004253604/releasenotes) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [GOG forum, Rogue Legacy v1.2.0a](https://www.gog.com/forum/rogue_legacy/rogue_legacy_has_been_updated_to_version_120a/page1) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-02 |
@@ -2114,6 +2124,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Minecraft Wiki, World seed: General](https://minecraft.wiki/w/World_seed#General) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
 | 5 | [Minecraft Wiki, World seed: Java Edition](https://minecraft.wiki/w/World_seed#Java_Edition) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
 | 5 | [Minecraft Wiki, World seed: World generation](https://minecraft.wiki/w/World_seed#World_generation) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
+| 5 | [Mini Metro (Wikipedia)](https://en.wikipedia.org/wiki/Mini_Metro_%28video_game%29) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
+| 5 | [Mini Metro on Steam (Dinosaur Polo Club)](https://store.steampowered.com/app/287980/) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
 | 5 | [misode, Density Function Generator (Minecraft)](https://misode.github.io/worldgen/density-function/) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-30 |
 | 5 | [Mojang, Speedrunning Minecraft!](https://www.minecraft.net/en-us/article/speedrunning-minecraft) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 5 | [Monthly Economic Report](https://www.eveonline.com/news/view/monthly-economic-report-october-2025) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -2430,7 +2442,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [SideFX, Houdini 22.0 documentation, Groups](https://www.sidefx.com/docs/houdini/model/groups.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [SideFX, Houdini Engine (product page)](https://www.sidefx.com/products/houdini-engine/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [Simon Tatham, Portable Puzzle Collection developer documentation: Interface to the back end](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/backend.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
-| 5 | [Simon Tatham, Portable Puzzle Collection manual: Mines](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/mines.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 5 | [Simon Tatham, Portable Puzzle Collection manual: Mines](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/mines.html) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [SimonCeder, Regions part 3 (Unciv pull request #5690)](https://github.com/yairm210/Unciv/pull/5690) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [Sirian, Sirian's Map Info Reference (CivFanatics, 2005)](https://forums.civfanatics.com/threads/sirians-map-info-reference.134226/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [Slay the Spire Wiki, Elites](https://slaythespire.wiki.gg/wiki/Elites) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -2890,6 +2902,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [GDC Vault, Designing Without a Pitch - FTL Postmortem (2013)](https://www.gdcvault.com/play/1018034/Designing-Without-a-Pitch-FTL) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [Gearbox, 1.5.1 Update (Steam, 30 November 2026)](https://steamcommunity.com/games/632360/announcements/detail/680768104678034191) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [Gearbox, Seekers of the Storm Dev Diary (Steam, 10 November 2023)](https://steamcommunity.com/games/632360/announcements/detail/3778017276247723534) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 4 | [Gematsu, Gibbon: Beyond the Trees now available for Switch, launches May 18 for PC (2022)](https://www.gematsu.com/2022/05/gibbon-beyond-the-trees-now-available-for-switch-launches-may-18-for-pc) | [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md) | 2026-12-05 |
 | 4 | [Generic Campaign](https://wildermyth.com/wiki/Generic_Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Ghost Ship Games, 2018 Roadmap Revealed (Steam, 29 August 2018)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1707314854877092386) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, DRG: Survivor, DarkSwarm, and SpellRogue announced from Ghost Ship Publishing (Steam, 3 March 2023)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3662027393121456129) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
