@@ -225,8 +225,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Bourke, Polygonising a scalar field (Marching Cubes)](https://paulbourke.net/geometry/polygonise/) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 7 | [Brian Bucklew, Math for Game Developers: Tile-Based Map Generation using Wave Function Collapse in 'Caves of Qud' (GDC 2019)](https://www.gdcvault.com/play/1026263/Math-for-Game-Developers-Tile) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Brian Walker, Procedural level design in Brogue and beyond (Roguelike Celebration, video)](https://www.youtube.com/watch?v=Uo9-IcHhq_w) | [examples/brogue](examples/brogue/README.md) | 2026-11-30 |
-| 7 | [Brogue CE 1.15.1, Architect.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Architect.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
-| 7 | [Brogue: Community Edition source code (GitHub)](https://github.com/tmewett/BrogueCE) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 7 | [Brogue CE 1.15.1, Architect.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Architect.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
+| 7 | [Brogue: Community Edition source code (GitHub)](https://github.com/BrogueCE/BrogueCE) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 7 | [Brotato Wiki, Shop (last edited May 2025)](https://brotato.wiki.spellsandguns.com/Shop) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 7 | [Brotato Wiki, Shop: Rarity of Shop Items and Luck](https://brotato.wiki.spellsandguns.com/Shop#Rarity_of_Shop_Items_and_Luck) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 7 | [Brzozowski, Upcoming features in KeeperRL 1.0 (August 2023)](https://keeperrl.com/upcoming-features-in-keeperrl-1-0/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
@@ -685,10 +685,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Braben, Classic Game Postmortem: Elite (GDC 2011, GDC Vault)](https://gdcvault.com/play/1014628/Classic-Game-Postmortem) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 6 | [Brian Bucklew, Dungeon Generation via Wave Function Collapse (Roguelike Celebration 2019, video)](https://www.youtube.com/watch?v=fnFj3dOKcIQ) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Brian Eno, Generative Music (talk, Imagination Conference, 1996; In Motion Magazine)](https://inmotionmagazine.com/eno1.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-03 |
-| 6 | [Brogue CE 1.15.1, GlobalsBrogue.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/variants/GlobalsBrogue.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 6 | [Brogue CE 1.15.1, Items.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Items.c) | [examples/brogue](examples/brogue/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
-| 6 | [Brogue CE 1.15.1, RogueMain.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/RogueMain.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 6 | [Brogue CE, CHANGELOG (1.15.1)](https://github.com/tmewett/BrogueCE/blob/v1.15.1/CHANGELOG.md) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-29 |
+| 6 | [Brogue CE 1.15.1, GlobalsBrogue.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/variants/GlobalsBrogue.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 6 | [Brogue CE 1.15.1, Items.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Items.c) | [examples/brogue](examples/brogue/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
+| 6 | [Brogue CE 1.15.1, RogueMain.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/RogueMain.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 6 | [Brogue CE, CHANGELOG (1.15.1)](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/CHANGELOG.md) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-29 |
 | 6 | [Brotato Wiki, Danger Levels (last edited September 2026)](https://brotato.wiki.spellsandguns.com/Danger_Levels) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [Brotato Wiki, Enemies (last edited November 2026)](https://brotato.wiki.spellsandguns.com/Enemies) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [Brotato Wiki, Items: Item Tags](https://brotato.wiki.spellsandguns.com/Items#Item_Tags) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
@@ -1616,12 +1616,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Boris the Brave, Infinite Random Rhombus Tilings](https://www.boristhebrave.com/2025/10/17/infinite-random-rhombus-tilings/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [Brian Walker, Brogue website (with 1.7.5 source download)](https://sites.google.com/site/broguegame/) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [Brick Block](https://oskarstalberg.com/game/house/index.html) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
-| 5 | [Brogue CE 1.15.1, Globals.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Globals.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 5 | [Brogue CE 1.15.1, Grid.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Grid.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-11-29 |
-| 5 | [Brogue CE 1.15.1, Monsters.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Monsters.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 5 | [Brogue CE 1.15.1, Recordings.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Recordings.c) | [examples/brogue](examples/brogue/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
-| 5 | [Brogue CE 1.15.1, SeedCatalog.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/SeedCatalog.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 5 | [Brogue CE, releases](https://github.com/tmewett/BrogueCE/releases) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Brogue CE 1.15.1, Globals.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Globals.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Brogue CE 1.15.1, Grid.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Grid.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-11-29 |
+| 5 | [Brogue CE 1.15.1, Monsters.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Monsters.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Brogue CE 1.15.1, Recordings.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Recordings.c) | [examples/brogue](examples/brogue/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
+| 5 | [Brogue CE 1.15.1, SeedCatalog.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/SeedCatalog.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Brogue CE, releases](https://github.com/BrogueCE/BrogueCE/releases) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [Brotato Wiki, Characters (last edited November 2026)](https://brotato.wiki.spellsandguns.com/Characters) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Curse (last edited October 2026)](https://brotato.wiki.spellsandguns.com/Curse) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Elite and Horde Waves (last edited March 2023)](https://brotato.wiki.spellsandguns.com/Elite_and_Horde_Waves) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
@@ -2849,12 +2849,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Borderlands Wiki (Fandom), Vault Hunter's Relic](https://borderlands.fandom.com/wiki/Vault_Hunter%27s_Relic) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Brendan Caldwell, Premature Evaluation: Delver (Rock Paper Shotgun, 21 November 2016)](https://www.rockpapershotgun.com/premature-evaluation-delver) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Brent Sodman, tweet about deterministic generation for daily runs (July 2017)](https://x.com/DodgeRollBrent/status/883421656496189441) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
-| 4 | [Brogue CE 1.15.1, GlobalsBulletBrogue.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/variants/GlobalsBulletBrogue.c) | [examples/brogue](examples/brogue/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
-| 4 | [Brogue CE 1.15.1, GlobalsRapidBrogue.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/variants/GlobalsRapidBrogue.c) | [examples/brogue](examples/brogue/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
-| 4 | [Brogue CE 1.15.1, IO.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/IO.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 4 | [Brogue CE 1.15.1, Math.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Math.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 4 | [Brogue CE 1.15.1, platform/main.c](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/platform/main.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 4 | [Brogue CE 1.15.1, Rogue.h](https://github.com/tmewett/BrogueCE/blob/v1.15.1/src/brogue/Rogue.h) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, GlobalsBulletBrogue.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/variants/GlobalsBulletBrogue.c) | [examples/brogue](examples/brogue/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, GlobalsRapidBrogue.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/variants/GlobalsRapidBrogue.c) | [examples/brogue](examples/brogue/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, IO.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/IO.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, Math.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Math.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, platform/main.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/platform/main.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Brogue CE 1.15.1, Rogue.h](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Rogue.h) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Brogue Wiki, Level Generation (2012)](https://brogue.fandom.com/wiki/Level_Generation) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Brogue Wiki, Seeding Games](https://brogue.fandom.com/wiki/Seeding_Games) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Brotato Wiki, Harvesting (last edited November 2024)](https://brotato.wiki.spellsandguns.com/Harvesting) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |

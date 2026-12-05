@@ -125,7 +125,7 @@ def fetch_now(url, attempts):
                 return response.status, response.geturl(), body, permanent_target(redirects.hops)
         except urllib.error.HTTPError as error:
             last = (error.code, error.geturl() or url, "", None)
-            if error.code not in (502, 503, 504):  # gateway errors are often temporary: retry them
+            if error.code not in (408, 502, 503, 504):  # timeouts and gateway errors are often temporary: retry them
                 return last
             time.sleep(5 * (attempt + 1))
         except Exception as error:  # timeouts, DNS, TLS
@@ -141,6 +141,8 @@ def classify(url):
         return "unreachable", body[:120]
     if status in (401, 403, 429):
         return "blocked", f"HTTP {status} (check by hand)"
+    if status == 408:  # the server timed out waiting for the request: a timeout, not a dead page
+        return "unreachable", "HTTP 408, the server timed out (check by hand)"
     if status >= 400:
         return "broken", f"HTTP {status}"
     original_host, original_path = normalise(url)
