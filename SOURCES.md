@@ -41,7 +41,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1412 sources.
+1413 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -606,6 +606,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Amit Patel, Mapgen4: river representation](https://simblob.blogspot.com/2018/10/mapgen4-river-representation.html) | [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
 | 6 | [Amit Patel, Polygonal Map Generation, HTML5 version](https://simblob.blogspot.com/2017/09/mapgen2-html5.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 6 | [An Interview with our Level Design Department (2016)](https://www.pathofexile.com/forum/view-thread/1654235) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
+| 6 | [Anders Hoff (inconvergent), Differential Line](https://inconvergent.net/generative/differential-line/) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
 | 6 | [Andrew Doull, Unangband Dungeon Generation - Part Two (Vanilla Angband) (Ascii Dreams, 2007)](https://roguelikedeveloper.blogspot.com/2007/11/unangband-dungeon-generation-part-two.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 6 | [Angband 4.2.6, changes.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/changes.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 6 | [Angband 4.2.6, lib/gamedata/constants.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/constants.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -1126,7 +1127,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Muratori, The Color of Noise (2014)](https://caseymuratori.com/blog_0010) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 6 | [Muratori, The Nebraska Problem (2014)](https://caseymuratori.com/blog_0011) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 6 | [Nelson and Mateas, Recombinable Game Mechanics for Automated Design Support (2008)](https://www.kmjn.org/publications/Mechanics_AIIDE08.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
-| 6 | [Nervous System, Floraform: an exploration of differential growth](https://n-e-r-v-o-u-s.com/blog/?p=6721) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-28 |
+| 6 | [Nervous System, Floraform: an exploration of differential growth](https://n-e-r-v-o-u-s.com/blog/?p=6721) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 6 | [NetHack 3.6.7, dat/dungeon.def (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-3.6.7_Released/dat/dungeon.def) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack 5.0.0, dat/hellfill.lua (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/dat/hellfill.lua) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack 5.0.0, dat/minefill.lua (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/dat/minefill.lua) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |

@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A line that grows until it ruffles: differential growth, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 666px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .controls .row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+  .ckey .row input[type="range"] { min-width: 60px; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  footer ul { margin: 0 0 8px; padding-left: 20px; }
+  footer li { margin: 0 0 4px; }
+  .controls label .row .btn, .ckey label .row .btn { flex: none; white-space: nowrap; }
+  #frameLabel .row { flex-wrap: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A line that grows until it ruffles: differential growth, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Give a line more length than it has room for, and it has to fold. Let it grow faster in some places than in others, and the folds gather there, as the ruffles of a lettuce leaf gather at its edge.
+    This page builds that up in two dimensions, one idea at a time, from two sources. Steps 1 to 4 and step 8 follow Anders Hoff,
+    <a href="https://inconvergent.net/generative/differential-line/">Differential Line</a>, a line of nodes that keep their distance while new nodes appear between them.
+    Steps 5 to 7 take the rules of a growing surface from Nervous System,
+    <a href="https://n-e-r-v-o-u-s.com/blog/?p=6721">Floraform – an exploration of differential growth</a>, and apply them to a line.
+    Click through the steps, press Play, and drag the sliders.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="680" height="420" role="img" aria-label="A closed line that grows and folds"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="frameLabel"><span><span class="lx">Frame (time, one round of moving and growing each)</span><span class="ls">Frame</span> <output id="frameOut"></output></span>
+      <span class="row"><button class="btn" id="play" type="button">▶ Play</button><input type="range" id="frame" min="0" max="600" step="1" aria-label="Frame"></span>
+    </label>
+    <label id="radiusLabel"><span class="lx">Avoidance distance (steps 2 to 8)</span><span class="ls">Avoid within</span> <output id="radiusOut"></output>
+      <input type="range" id="radius" min="0" max="30" step="2">
+    </label>
+    <label id="rateLabel"><span class="lx">New nodes per 100 gaps, each frame (steps 3, 4 and 8)</span><span class="ls">New nodes</span> <output id="rateOut"></output>
+      <input type="range" id="rate" min="0.2" max="3" step="0.2">
+    </label>
+    <label id="whereLabel"><span class="lx">Where new nodes go (steps 4 and 8)</span><span class="ls">New nodes</span>
+      <select id="where">
+        <option value="any">Anywhere</option>
+        <option value="bends">At sharp bends</option>
+      </select>
+    </label>
+    <label id="growthLabel"><span class="lx">Growth per frame, at its fastest (steps 5 to 7)</span><span class="ls">Growth</span> <output id="growthOut"></output>
+      <input type="range" id="growth" min="0.2" max="3" step="0.2">
+    </label>
+    <label id="zoneLabel"><span class="lx">Growing zone (steps 6 and 7)</span><span class="ls">Zone</span>
+      <select id="zone">
+        <option value="point">A point</option>
+        <option value="stretch">A stretch</option>
+        <option value="all">Everywhere (uniform)</option>
+      </select>
+    </label>
+    <label id="zonesLabel"><span class="lx">Number of growing zones (steps 6 and 7)</span><span class="ls">Zones</span> <output id="zonesOut"></output>
+      <input type="range" id="zones" min="1" max="4" step="1">
+    </label>
+    <label id="reachLabel"><span class="lx">Reach of a zone, along the line (steps 6 and 7)</span><span class="ls">Reach</span> <output id="reachOut"></output>
+      <input type="range" id="reach" min="20" max="200" step="10">
+    </label>
+    <label id="bendLabel"><span class="lx">Bending stiffness (step 7)</span><span class="ls">Stiffness</span> <output id="bendOut"></output>
+      <input type="range" id="bend" min="0" max="1" step="0.1">
+    </label>
+    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the pulls, the grid, the chance of a new node, the length each edge wants, the age of the trail)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why is frame N always the same picture?</strong> Nothing here reads a clock. Time is the frame number: in one frame, every node moves once and the line grows once, always in the same order.
+    The line is worked out again from frame 0 whenever a setting changes, the frames already worked out are kept while you play or drag, and the only randomness, in the starting shape, in where new nodes appear and in where the growing zones sit, comes from the seed.
+  </div>
+
+  <h2 data-full-only>Same step, frame and settings, eight seeds</h2>
+  <p class="lede" data-full-only>The rules are the same in every picture. The seed sets the small unevenness of the starting loop, the draws that place new nodes, and where the growing zones sit. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    <a href="https://inconvergent.net/generative/differential-line/" target="_blank" rel="noopener">Hoff</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="differential-growth.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. It follows two sources: Anders Hoff (inconvergent),
+      <a href="https://inconvergent.net/generative/differential-line/">Differential Line</a>, in <em>On Generative Algorithms</em> (2015–2016), for a line in two dimensions,
+      and Nervous System, <a href="https://n-e-r-v-o-u-s.com/blog/?p=6721">Floraform – an exploration of differential growth</a> (22 June 2015), for a growing surface in three.
+      Hoff's page names Floraform as the one such work he had seen before he started. Both are described in words, without formulas or numbers, and this page is a new implementation with its own pictures:
+      it copies no code, and it doesn't recreate Hoff's images or Nervous System's sculptures and jewellery.
+    </p>
+    <p>What each step takes, and from which source:</p>
+    <ul>
+      <li><strong>Step 1, Hoff.</strong> A set of connected nodes in some shape, a circle or a line. The nodes move relative to each other, “somewhat like pearls on a string”, and each wants to be close, but not too close, to its two neighbours.</li>
+      <li><strong>Step 2, Hoff.</strong> Each node also wants to be as far away as possible from all other nodes within a certain distance, and there is no actual collision detection. From Floraform: nearby bodies are found quickly with a simple structure of spatial bins, which is the grid here.</li>
+      <li><strong>Step 3, Hoff.</strong> New nodes are introduced at random between pairs of existing nodes, and in every iteration the nodes adjust their positions. How often nodes are introduced and the largest distance at which nodes avoid each other both change the behaviour.</li>
+      <li><strong>Step 4, Hoff.</strong> The choice he finds most interesting is where new nodes are inserted: uniformly, or with priority where the curve bends more sharply. He adds that the difference isn't easy to pinpoint in small animations and gets very noticeable on large simulations.</li>
+      <li><strong>Step 5, Floraform.</strong> On each time step forces are worked out, new positions are integrated, and growth rates expand each edge. Any edge that grows above a threshold length is subdivided. A surface that grows uniformly ends up wrinkled, and nothing more.</li>
+      <li><strong>Step 6, Floraform.</strong> Some areas grow more than others, and that makes the shape. The growth rate is controlled by the distance along the surface from the edge or from another growing zone, and edges are lengthened by a function of that distance. The growing zone can be a point, a line or the edge of the surface.</li>
+      <li><strong>Step 7, Floraform.</strong> Each edge is a spring that resists stretching, and a bend energy that depends on the angle between two faces resists bending. Nervous System take both from the paper “Discrete Shells” by Grinspun and others.</li>
+      <li><strong>Step 8, Hoff.</strong> Painting the position of the curve at each step in time gives a picture that looks and feels very different, in which the same characteristics are easy to recognise.</li>
+    </ul>
+    <p>What is this demo's own, and what is simplified:</p>
+    <ul>
+      <li><strong>A line, not a surface.</strong> Floraform is a mesh of triangles in three dimensions. Steps 5 to 7 apply its rules to a closed line in two, which is this page's reading and not something Nervous System describe. A line has no triangles, so Floraform's condition that an edge is split only if it is the longest edge of a triangle, and its flipping of edges, have nothing to act on: a split here puts one node in the middle of the edge, and each half wants half the length.</li>
+      <li><strong>The growing zones.</strong> Floraform's zones are a point that can split into several and so make branches, a line that lengthens, or the edge of the surface. Here a zone is one node, which never splits, or a stretch that starts three nodes long and lengthens as it grows. A closed line has no edge. The zones are spaced evenly around the loop, starting from a node picked by the seed.</li>
+      <li><strong>Distance along the line.</strong> Floraform needs the distance along a surface, the geodesic distance, and works it out with the heat method of Crane and others. On a line the distance from a zone is the sum of the gaps on the way, found by sweeping around the loop in both directions. Floraform says only that edges grow by “a function” of the distance; here the rate falls in a straight line from its full value in the zone to zero at the reach.</li>
+      <li><strong>The integrator.</strong> Floraform uses an overdamped implicit Euler solver. This page uses the simplest overdamped scheme, explicit Euler: in each frame, every pull is worked out from the positions of the frame before, every node then moves by the sum of its pulls, and no speed is carried over to the next frame. No node moves more than 2.5 pixels in a frame. The time step is fixed at one frame and the nodes are always visited in the same order.</li>
+      <li><strong>Keeping apart.</strong> Hoff's rule is used in every step from 2 on, including the Floraform steps: a push between any two nodes that aren't neighbours and are closer than the avoidance distance, growing in a straight line from zero at that distance. Floraform uses collision bodies shaped like ellipsoids around every vertex and a stiff spring-like force between bodies that overlap. As in Hoff's algorithm, nothing tests whether the line crosses itself, and with a small avoidance distance or fast growth it can.</li>
+      <li><strong>Hoff's rules as sums.</strong> His page gives no formulas. These are this page's: a gap pulls or pushes each of its ends by 0.3 of its error against a comfortable length of 6 pixels; the push between nodes is 0.12 of how far inside the avoidance distance they are; each gap has the chance on the slider, out of 100, of a new node in each frame; “At sharp bends” multiplies that chance by the gap's bend, the average of the angles by which the line turns at its two ends, divided by the average bend of all gaps; a new node goes in the middle of its gap.</li>
+      <li><strong>The bend energy.</strong> For every node, half the square of its distance from the midpoint of its two neighbours, which is zero on a straight line; each node moves down the slope of the sum, weighted by 0.3 times the stiffness. Floraform's energy is proportional to the angle between faces and has a curved rest shape; here the rest shape is straight.</li>
+      <li><strong>Guards.</strong> A gap shorter than 4.8 pixels gets no new node in steps 3, 4 and 8, and an edge squeezed below 0.8 of the length it wants doesn't grow in steps 5 to 7. Without them, the middle of the picture would fill with nodes faster than they can spread. A run has 600 frames at most (150 in step 1, 200 in step 2), and the line 2,500 nodes: a frame that would pass that limit adds nothing, and growth ends there.</li>
+      <li><strong>Every other number.</strong> An edge is split when the length it wants passes 8.4 pixels. The loops start as rings of 36 nodes (steps 3, 4 and 8) or 100 nodes (steps 5 to 7), with each node moved by up to 0.8 pixels. The loop with uneven gaps in step 1 and the pinched loop in step 2 are made for this page. The ranges of all sliders are the page's choice.</li>
+      <li><strong>Left out.</strong> From Hoff: starting from an open line, and the size of his large runs, one of which took about 40 hours. From Floraform: growth settings that change over time and space, forces with a direction such as gravity, contact with a body, the perforated patterns, and everything to do with printing.</li>
+      <li><strong>The look.</strong> The colours, the zoom that keeps the line in view, the green marks on new nodes, the trail's layers (one line of 7 % opacity per frame), “Play” and everything that “Show the inside” draws are this page's own aids.</li>
+    </ul>
+    <p>
+      Everything is deterministic: the seed, the step, the frame and the settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="space-colonization.html">Trees that grow into empty space</a>, another form that comes from growth competing for room, and
+      <a href="l-systems.html">Plants from rewriting rules</a>, where a plant's form is written down as rules.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: the seed text sets the unevenness of the starting loop, the draws that place new
+// nodes, and where the growing zones sit. Nothing here uses Math.random or a clock.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+const plural = (n, word) => fmt(n) + " " + word + (n === 1 ? "" : "s");
+const fix1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------------------
+// The simulation. A closed loop of nodes; node i is tied to node i + 1, and the last to the first.
+// One frame = one round of moving (every node, from the positions of the frame before) and one round of growing.
+// All the numbers below are this page's own.
+// ---------------------------------------------------------------------------
+const W = 680, H = 420;
+const L0 = 6;              // the comfortable distance between neighbours, in pixels
+const KS = 0.3;            // share of a gap's error that each end takes up per frame
+const KR = 0.12;           // strength of the push between nodes within the avoidance distance
+const KB = 0.3;            // the weight of the bend energy at bending stiffness 1
+const MAX_MOVE = 2.5;      // no node moves further than this in one frame
+const MIN_GAP = 0.8 * L0;  // steps 3, 4 and 8: a gap shorter than this gets no new node
+const SPLIT = 1.4 * L0;    // steps 5 to 7: an edge that wants to be longer than this is split
+const SQUEEZE = 0.8;       // steps 5 to 7: an edge squeezed below this share of the length it wants doesn't grow
+const MAX_NODES = 2500, MAX_FRAME = 600;
+const FMAX = [150, 200, MAX_FRAME, MAX_FRAME, MAX_FRAME, MAX_FRAME, MAX_FRAME, MAX_FRAME];
+const TELL = [0, 0, 300, 400, 150, 300, 300, 400];      // without a frame in the address, each step opens on a telling one
+const S_ = { PEARLS: 0, AVOID: 1, GROW: 2, WHERE: 3, SPLIT: 4, DIFF: 5, BEND: 6, TRAIL: 7 };
+
+// What the simulation of a step depends on. Two steps with the same answer share their frames.
+function simConfig(P) {
+  const s = P.step, c = { seed: P.seed, scene: s === S_.PEARLS ? "pearls" : s === S_.AVOID ? "pinch" : s >= S_.SPLIT && s <= S_.BEND ? "ring" : "small ring", radius: s === S_.PEARLS ? 0 : P.radius, grow: "none" };
+  if (s === S_.GROW || s === S_.WHERE || s === S_.TRAIL) { c.grow = "hoff"; c.rate = P.rate; c.where = s === S_.GROW ? "any" : P.where; }
+  if (s >= S_.SPLIT && s <= S_.BEND) {
+    c.grow = "flora"; c.growth = P.growth; c.zone = s === S_.SPLIT ? "all" : P.zone;
+    if (c.zone !== "all") { c.zones = P.zones; c.reach = P.reach; }
+    if (s === S_.BEND) c.bend = P.bend;
+  }
+  return c;
+}
+
+function startLoop(c, rand) {
+  const x = [], y = [], TAU = 2 * Math.PI;
+  if (c.scene === "pearls") {
+    // a wobbly ring with uneven gaps
+    const n = 56, r = n * L0 / TAU, w = [];
+    let sum = 0;
+    for (let i = 0; i < n; i++) { const v = 0.3 + 1.7 * rand() * rand(); w.push(v); sum += v; }
+    const p1 = rand() * TAU, p2 = rand() * TAU;
+    let a = rand() * TAU;
+    for (let i = 0; i < n; i++) {
+      const rr = r * (1 + 0.14 * Math.sin(2 * a + p1) + 0.08 * Math.sin(3 * a + p2));
+      x.push(rr * Math.cos(a)); y.push(rr * Math.sin(a));
+      a += w[i] / sum * TAU;
+    }
+  } else if (c.scene === "pinch") {
+    // two lobes joined by a narrow waist, with evenly spaced nodes
+    const n = 96, M = 1440, px = [], py = [], p1 = rand() * TAU, p2 = rand() * TAU, tilt = (rand() - 0.5) * 0.3;
+    for (let k = 0; k < M; k++) {
+      const a = k / M * TAU, s = Math.sin(a), rr = (1 - 0.955 * s * s) * (1 + 0.07 * Math.sin(3 * a + p1) + 0.05 * Math.sin(5 * a + p2));
+      px.push(rr * Math.cos(a + tilt)); py.push(rr * Math.sin(a + tilt));
+    }
+    let per = 0;
+    const cum = [0];
+    for (let k = 0; k < M; k++) { const j = (k + 1) % M; per += Math.hypot(px[j] - px[k], py[j] - py[k]); cum.push(per); }
+    const scale = n * L0 / per;
+    for (let i = 0, k = 0; i < n; i++) {
+      const target = i / n * per;
+      while (cum[k + 1] < target) k++;
+      const j = (k + 1) % M, t = (target - cum[k]) / (cum[k + 1] - cum[k]);
+      x.push((px[k] + (px[j] - px[k]) * t) * scale); y.push((py[k] + (py[j] - py[k]) * t) * scale);
+    }
+  } else {
+    // a ring, each node moved a little so that no two seeds start the same
+    const n = c.scene === "ring" ? 100 : 36, r = n * L0 / TAU, a0 = rand() * TAU;
+    for (let i = 0; i < n; i++) {
+      const a = a0 + i / n * TAU, rr = r + (rand() - 0.5) * 1.6;
+      x.push(rr * Math.cos(a)); y.push(rr * Math.sin(a));
+    }
+  }
+  return { x, y };
+}
+
+function makeSim(c) {
+  const rand = mulberry32(hashString(c.seed + "/" + c.scene));
+  const { x, y } = startLoop(c, rand), n = x.length;
+  const S = { c, x, y, rest: new Array(n).fill(L0), born: new Array(n).fill(0), src: new Array(n).fill(0), frames: [], f: 0, capped: -1, ms: 0,
+    rand: mulberry32(hashString(c.seed + "/growth")) };
+  if (c.grow === "flora" && c.zone !== "all") {
+    // the growing zones: evenly spaced around the loop, starting at a node picked by the seed
+    const first = Math.floor(mulberry32(hashString(c.seed + "/zones"))() * n), wide = c.zone === "stretch" ? 3 : 1;
+    for (let k = 0; k < c.zones; k++) for (let j = 0; j < wide; j++) S.src[(first + Math.round(k * n / c.zones) + j) % n] = 1;
+  }
+  snapshot(S, 0);
+  return S;
+}
+function snapshot(S, added) {
+  const n = S.x.length, flora = S.c.grow === "flora";
+  S.frames.push({ n, x: Float32Array.from(S.x), y: Float32Array.from(S.y), born: Uint16Array.from(S.born), added,
+    rest: flora ? Float32Array.from(S.rest) : null, src: flora ? Uint8Array.from(S.src) : null });
+}
+
+// The push between nodes within the avoidance distance R, found with a grid of cells R wide: only the
+// nine cells around a node can hold a node that close. A node's two neighbours on the line are left out.
+function repel(x, y, n, R, fx, fy) {
+  const cs = Math.max(R, 8), R2 = R * R;
+  let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+  for (let i = 0; i < n; i++) { if (x[i] < minx) minx = x[i]; if (x[i] > maxx) maxx = x[i]; if (y[i] < miny) miny = y[i]; if (y[i] > maxy) maxy = y[i]; }
+  const cols = Math.floor((maxx - minx) / cs) + 1, rows = Math.floor((maxy - miny) / cs) + 1;
+  const head = new Int32Array(cols * rows).fill(-1), next = new Int32Array(n), cx = new Int32Array(n), cy = new Int32Array(n);
+  for (let i = n - 1; i >= 0; i--) {
+    cx[i] = Math.floor((x[i] - minx) / cs); cy[i] = Math.floor((y[i] - miny) / cs);
+    const c = cx[i] + cy[i] * cols;
+    next[i] = head[c]; head[c] = i;
+  }
+  let pairs = 0;
+  for (let i = 0; i < n; i++) {
+    const prev = i === 0 ? n - 1 : i - 1, nxt = i + 1 === n ? 0 : i + 1;
+    const x0 = Math.max(0, cx[i] - 1), x1 = Math.min(cols - 1, cx[i] + 1), y0 = Math.max(0, cy[i] - 1), y1 = Math.min(rows - 1, cy[i] + 1);
+    for (let gy = y0; gy <= y1; gy++) for (let gx = x0; gx <= x1; gx++) {
+      for (let j = head[gx + gy * cols]; j >= 0; j = next[j]) {
+        if (j === i || j === prev || j === nxt) continue;
+        const dx = x[i] - x[j], dy = y[i] - y[j], d2 = dx * dx + dy * dy;
+        if (d2 >= R2 || d2 < 1e-12) continue;
+        const d = Math.sqrt(d2), s = KR * (R - d) / d;
+        fx[i] += s * dx; fy[i] += s * dy; pairs++;
+      }
+    }
+  }
+  return pairs;
+}
+// How sharply the line turns at each node, as an angle from 0 (straight) to π (folded back).
+function turns(x, y, n) {
+  const t = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const p = i === 0 ? n - 1 : i - 1, q = i + 1 === n ? 0 : i + 1;
+    const ax = x[i] - x[p], ay = y[i] - y[p], bx = x[q] - x[i], by = y[q] - y[i];
+    t[i] = Math.atan2(Math.abs(ax * by - ay * bx), ax * bx + ay * by);
+  }
+  return t;
+}
+// Steps 4 and 8: the chance of a new node in each gap, as a multiple of the average. "Anywhere" gives 1 everywhere.
+function gapWeights(x, y, n, where) {
+  const w = new Float64Array(n).fill(1);
+  if (where !== "bends") return w;
+  const t = turns(x, y, n);
+  let sum = 0;
+  for (let i = 0; i < n; i++) { w[i] = (t[i] + t[i + 1 === n ? 0 : i + 1]) / 2; sum += w[i]; }
+  const mean = sum / n;
+  for (let i = 0; i < n; i++) w[i] = mean > 1e-9 ? w[i] / mean : 1;
+  return w;
+}
+// Steps 6 and 7: the distance along the line from every node to the nearest node of a growing zone.
+// On a line this takes two sweeps each way around the loop.
+function lineDistance(x, y, n, src) {
+  const d = new Float64Array(n).fill(Infinity), len = new Float64Array(n);
+  for (let i = 0; i < n; i++) { const j = i + 1 === n ? 0 : i + 1; len[i] = Math.hypot(x[j] - x[i], y[j] - y[i]); if (src[i]) d[i] = 0; }
+  for (let k = 0; k < 2 * n; k++) { const i = k % n, j = i + 1 === n ? 0 : i + 1; if (d[i] + len[i] < d[j]) d[j] = d[i] + len[i]; }
+  for (let k = 2 * n - 1; k >= 0; k--) { const i = k % n, j = i + 1 === n ? 0 : i + 1; if (d[j] + len[i] < d[i]) d[i] = d[j] + len[i]; }
+  return d;
+}
+// The growth rate of an edge as a share of the fastest: 1 in the zone, falling to 0 at the reach.
+const falloff = u => u >= 1 ? 0 : 1 - u;
+function growthShares(x, y, n, src, zone, reach) {
+  const g = new Float64Array(n).fill(1);
+  if (zone === "all") return g;
+  const d = lineDistance(x, y, n, src);
+  for (let i = 0; i < n; i++) g[i] = falloff((d[i] + d[i + 1 === n ? 0 : i + 1]) / 2 / reach);
+  return g;
+}
+
+function advance(S) {
+  const c = S.c, x = S.x, y = S.y, rest = S.rest, n = x.length;
+  const fx = new Float64Array(n), fy = new Float64Array(n);
+  // 1. Each gap pulls or pushes its two ends towards the length it wants.
+  for (let i = 0; i < n; i++) {
+    const j = i + 1 === n ? 0 : i + 1, dx = x[j] - x[i], dy = y[j] - y[i], d = Math.sqrt(dx * dx + dy * dy);
+    if (d < 1e-9) continue;
+    const s = KS * (d - rest[i]) / d;
+    fx[i] += s * dx; fy[i] += s * dy; fx[j] -= s * dx; fy[j] -= s * dy;
+  }
+  // 2. Bending stiffness. The bend energy is, for every node, half the square of its distance from the midpoint
+  //    of its two neighbours: zero on a straight line. Each node moves down the slope of the sum.
+  if (c.bend > 0) {
+    const kb = KB * c.bend, lx = new Float64Array(n), ly = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const p = i === 0 ? n - 1 : i - 1, q = i + 1 === n ? 0 : i + 1;
+      lx[i] = (x[p] + x[q]) / 2 - x[i]; ly[i] = (y[p] + y[q]) / 2 - y[i];
+    }
+    for (let i = 0; i < n; i++) {
+      const p = i === 0 ? n - 1 : i - 1, q = i + 1 === n ? 0 : i + 1;
+      fx[i] += kb * (lx[i] - (lx[p] + lx[q]) / 2); fy[i] += kb * (ly[i] - (ly[p] + ly[q]) / 2);
+    }
+  }
+  // 3. Every node is pushed away from all other nodes within the avoidance distance.
+  if (c.radius > 0) repel(x, y, n, c.radius, fx, fy);
+  // 4. Move: the step is the sum of the pulls, with no speed carried over to the next frame.
+  for (let i = 0; i < n; i++) {
+    const m = Math.sqrt(fx[i] * fx[i] + fy[i] * fy[i]), k = m > MAX_MOVE ? MAX_MOVE / m : 1;
+    x[i] += fx[i] * k; y[i] += fy[i] * k;
+  }
+  S.f++;
+  // 5. Grow.
+  let added = 0;
+  if (c.grow !== "none") {
+    const split = new Uint8Array(n);
+    if (S.stopped) { /* the limit was reached: nothing grows any more */ }
+    else if (c.grow === "hoff") {
+      const w = gapWeights(x, y, n, c.where), p = c.rate / 100;
+      for (let i = 0; i < n; i++) {
+        const u = S.rand();                               // one draw per gap and frame, whatever happens
+        if (u >= p * w[i]) continue;
+        const j = i + 1 === n ? 0 : i + 1;
+        if (Math.hypot(x[j] - x[i], y[j] - y[i]) < MIN_GAP) continue;
+        split[i] = 1; added++;
+      }
+    } else {
+      const g = growthShares(x, y, n, S.src, c.zone, c.reach), rate = c.growth / 100;
+      for (let i = 0; i < n; i++) {
+        const j = i + 1 === n ? 0 : i + 1;
+        if (g[i] > 0 && Math.hypot(x[j] - x[i], y[j] - y[i]) >= SQUEEZE * rest[i]) rest[i] *= 1 + rate * g[i];
+        if (rest[i] > SPLIT) { split[i] = 1; added++; }
+      }
+    }
+    // The limit: a frame that would pass it adds nothing, and growth ends there.
+    if (n + added > MAX_NODES) { added = 0; S.capped = S.f; S.stopped = true; }
+    if (added) {
+      const nx = [], ny = [], nr = [], nb = [], ns = [], flora = c.grow === "flora";
+      for (let i = 0; i < n; i++) {
+        nx.push(x[i]); ny.push(y[i]); nb.push(S.born[i]); ns.push(S.src[i]);
+        if (!split[i]) { nr.push(rest[i]); continue; }
+        const j = i + 1 === n ? 0 : i + 1, half = flora ? rest[i] / 2 : L0;
+        nr.push(half);
+        nx.push((x[i] + x[j]) / 2); ny.push((y[i] + y[j]) / 2); nr.push(half); nb.push(S.f);
+        ns.push(S.src[i] && S.src[j] && c.zone === "stretch" ? 1 : 0);     // a stretch stays a stretch as it lengthens
+      }
+      S.x = nx; S.y = ny; S.rest = nr; S.born = nb; S.src = ns;
+    }
+  }
+  snapshot(S, added);
+}
+
+const cache = new Map();
+function getSim(P, keep) {
+  const c = simConfig(P), key = JSON.stringify(c);
+  let S = cache.get(key);
+  if (!S) {
+    S = makeSim(c);
+    if (keep) { if (cache.size >= 5) cache.delete(cache.keys().next().value); cache.set(key, S); }
+  }
+  // Steps 1 and 2 are short and don't grow: work them out in full, so that the picture can keep one scale.
+  const upTo = c.grow === "none" ? FMAX[P.step] : Math.min(P.frame, FMAX[P.step]);
+  if (S.frames.length <= upTo) {
+    const t0 = performance.now();                         // only to report the cost; no result depends on it
+    while (S.frames.length <= upTo) advance(S);
+    S.ms += performance.now() - t0;
+  }
+  return S;
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Pearls", "Pearls on a string",
+   "Anders Hoff describes the line as pearls on a string: a loop of nodes, each tied to its two neighbours. A node wants to be close to each neighbour, but not too close, so every gap is pulled or pushed towards one comfortable length. This loop starts with uneven gaps. Press Play, or drag “Frame”, and watch them even out. Where too many nodes sit together, the string has no room and crinkles. Nothing grows yet."],
+  ["Keep away", "Every node keeps away from all the others",
+   "Hoff's second rule: a node also wants to be as far as possible from every other node within a certain distance, its two neighbours aside. Nothing checks whether the line crosses itself; this push is all there is. The loop starts pinched in the middle, and the push opens the waist. Drag “Avoid within” to change the distance, and set it to 0 to see the loop without the rule."],
+  ["Grow", "New nodes appear at random between neighbours",
+   "Now the line grows, as in Hoff's algorithm: in every frame, each gap between two neighbours has a small chance of getting a new node in its middle. The new node is too close to its neighbours, so they push apart and the line gets longer. A longer line needs room, and the avoidance rule keeps it out of the room it already uses, so it folds. Hoff names how often nodes appear and the avoidance distance as two of the things that shape the result: try both."],
+  ["Where", "New nodes anywhere, or where the line bends",
+   "The third thing Hoff names, and the one he finds most interesting, is where the new nodes go: anywhere with the same chance, or more often where the curve bends sharply. Switch “New nodes” between the two. In this demo, with “At sharp bends”, a fold that has started gets more nodes and grows on, while straight stretches are left alone and stay straight for longer. Hoff notes that the difference is hard to pin down in small runs and very noticeable in large ones."],
+  ["Split", "Edges grow, and long edges are split",
+   "Floraform, by Nervous System, grows a surface in another way, shown here on a line. Every edge has a length it wants, and that length goes up a little in each frame. An edge that has grown above a threshold is split in two by a new node, so the detail stays even. Here every edge grows at the same rate, and the result is what Nervous System say of uniform growth: it only wrinkles."],
+  ["Differential", "Some places grow faster than others",
+   "This is differential growth. A growing zone is marked on the line, and each edge grows at a rate set by its distance from that zone, measured along the line: fastest in the zone, slower further off, and not at all beyond the reach. In Floraform the zone is a point, a line or the edge of the surface; here it is a point or a stretch of the line. Orange edges are growing and grey ones have stopped: folds form near a zone and are pushed outwards as new line is made behind them. Switch “Zone” to “Everywhere” to compare with uniform growth."],
+  ["Bend", "Stiffness against bending makes larger folds",
+   "Floraform's surface resists two things: stretching, with a spring along every edge, and bending, with an energy that rises with the angle between two faces that share an edge. On a line, the angle is the one between two edges that share a node. Drag “Stiffness”: here, with more of it, sharp corners are smoothed away, and the same growth makes fewer, larger folds."],
+  ["Trail", "Paint every position the line has had",
+   "Hoff describes one more way to draw the system: paint the position of the curve at every step in time, not only the last. The picture is very different, a shaded texture in place of an outline, but the same folds can be recognised in it. The line here grows as in steps 3 and 4. Drag “Frame” to add layers, and tick “Show the inside” to colour them by age."],
+];
+const SHORT = [
+  "Each gap is pulled towards one comfortable length.",
+  "Nodes push away all others within a distance; nothing else stops crossings.",
+  "Each gap may get a new node, and a longer line has to fold.",
+  "Insert anywhere, or more often where the line bends.",
+  "Every edge grows; one over a threshold is split. Uniform growth only wrinkles.",
+  "Edges near a growing zone grow fastest, so folds gather there.",
+  "Resisting bends gives fewer, larger folds.",
+  "Every earlier position of the line stays painted.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["frame", "inside"], ["frame", "radius"], ["frame", "rate"], ["frame", "where"], ["frame", "growth"], ["frame", "zone"], ["frame", "bend"], ["frame", "inside"]];
+const CREDIT = '<a href="https://inconvergent.net/generative/differential-line/" target="_blank" rel="noopener">Hoff<span class="nm">, Differential Line</span></a> and <a href="https://n-e-r-v-o-u-s.com/blog/?p=6721" target="_blank" rel="noopener">Nervous System<span class="nm">, Floraform</span></a>';
+
+const DEFAULTS = { seed: "ruffle", step: 6, radius: 14, rate: 1, where: "bends", growth: 1.6, zone: "point", zones: 3, reach: 100, bend: 0.6, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, frame: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", playing: false };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f5f4ef", line: "#2c3a66", node: "#2c3a66", nodeIn: "#fffefa", fresh: "#2b8a3e", long: "#c2410c", short: "#1971c2",
+    reach: "rgba(25,113,194,.12)", reachLine: "rgba(25,113,194,.75)", link: "rgba(25,113,194,.65)", grid: "rgba(31,35,40,.09)", pull: "#c2410c",
+    zone: "#b42318", trail: "rgba(44,58,102,.07)", ink: "#1f2328", cold: [150, 158, 176], hot: [224, 88, 12], old: [43, 108, 176], young: [217, 119, 6],
+  },
+  dark: {
+    bg: "#181a20", line: "#c9d2f2", node: "#c9d2f2", nodeIn: "#181a20", fresh: "#69db7c", long: "#ff922b", short: "#4dabf7",
+    reach: "rgba(77,171,247,.13)", reachLine: "rgba(77,171,247,.8)", link: "rgba(77,171,247,.7)", grid: "rgba(230,232,235,.1)", pull: "#ff922b",
+    zone: "#ff8787", trail: "rgba(201,210,242,.07)", ink: "#e6e8eb", cold: [92, 100, 120], hot: [255, 160, 60], old: [77, 150, 230], young: [255, 190, 80],
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const mix = (a, b, t, alpha) => "rgba(" + [0, 1, 2].map(k => Math.round(a[k] + (b[k] - a[k]) * clamp(t, 0, 1))).join(",") + "," + (alpha == null ? 1 : alpha) + ")";
+
+// The view: the line's bounding box, centred, and never enlarged more than "most" times.
+function fitView(box, most) {
+  const m = 24, k = Math.min(most, (W - 2 * m) / Math.max(1, box[2] - box[0]), (H - 2 * m) / Math.max(1, box[3] - box[1]));
+  return { k, ox: W / 2 - k * (box[0] + box[2]) / 2, oy: H / 2 - k * (box[1] + box[3]) / 2 };
+}
+function boxOf(F, box) {
+  box = box || [Infinity, Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < F.n; i++) { if (F.x[i] < box[0]) box[0] = F.x[i]; if (F.x[i] > box[2]) box[2] = F.x[i]; if (F.y[i] < box[1]) box[1] = F.y[i]; if (F.y[i] > box[3]) box[3] = F.y[i]; }
+  return box;
+}
+function loopPath(ctx, F, V) {
+  ctx.beginPath();
+  ctx.moveTo(V.ox + V.k * F.x[0], V.oy + V.k * F.y[0]);
+  for (let i = 1; i < F.n; i++) ctx.lineTo(V.ox + V.k * F.x[i], V.oy + V.k * F.y[i]);
+  ctx.closePath();
+}
+// Edges in a few shades: val gives every edge a number from 0 to 1, colour turns that into a colour.
+function shadedEdges(ctx, F, V, val, colour, lw) {
+  const B = 8;
+  ctx.lineWidth = lw; ctx.lineCap = "round";
+  for (let b = 0; b < B; b++) {
+    ctx.strokeStyle = colour(b / (B - 1)); ctx.beginPath();
+    let any = false;
+    for (let i = 0; i < F.n; i++) {
+      if (Math.min(B - 1, Math.floor(clamp(val[i], 0, 1) * B)) !== b) continue;
+      const j = i + 1 === F.n ? 0 : i + 1;
+      ctx.moveTo(V.ox + V.k * F.x[i], V.oy + V.k * F.y[i]); ctx.lineTo(V.ox + V.k * F.x[j], V.oy + V.k * F.y[j]); any = true;
+    }
+    if (any) ctx.stroke();
+  }
+}
+function dotsAt(ctx, F, V, list, r, colour) {
+  ctx.fillStyle = colour; ctx.beginPath();
+  for (const i of list) { const px = V.ox + V.k * F.x[i], py = V.oy + V.k * F.y[i]; ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, 6.2832); }
+  ctx.fill();
+}
+function pearls(ctx, F, V, pal, r) {
+  ctx.fillStyle = pal.nodeIn; ctx.strokeStyle = pal.node; ctx.lineWidth = Math.max(1, r * 0.45); ctx.beginPath();
+  for (let i = 0; i < F.n; i++) { const px = V.ox + V.k * F.x[i], py = V.oy + V.k * F.y[i]; ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, 6.2832); }
+  ctx.fill(); ctx.stroke();
+}
+function arrow(ctx, x0, y0, x1, y1, colour, lw, head) {
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  ctx.strokeStyle = colour; ctx.fillStyle = colour; ctx.lineWidth = lw; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - head * Math.cos(a - 0.45), y1 - head * Math.sin(a - 0.45)); ctx.lineTo(x1 - head * Math.cos(a + 0.45), y1 - head * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+}
+function lengthOf(F) {
+  let L = 0;
+  for (let i = 0; i < F.n; i++) { const j = i + 1 === F.n ? 0 : i + 1; L += Math.hypot(F.x[j] - F.x[i], F.y[j] - F.y[i]); }
+  return L;
+}
+
+function draw(canvas, P, thumb) {
+  const pal = palette(), s = P.step, S = getSim(P, !thumb), t0 = performance.now();
+  const f = Math.min(P.frame, FMAX[s]), F = S.frames[f], n = F.n, c = S.c;
+  canvas.width = thumb ? W / 2 : W; canvas.height = thumb ? H / 2 : H;
+  const ctx = canvas.getContext("2d");
+  if (thumb) ctx.scale(0.5, 0.5);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  let box;
+  if (c.grow === "none") { if (!S.box) { S.box = boxOf(S.frames[0]); for (const G of S.frames) boxOf(G, S.box); } box = S.box; }
+  else box = boxOf(F);
+  const V = fitView(box, c.grow === "none" ? 3 : 2.2);
+  const info = { S, F, f, n, V, len: lengthOf(F), added: F.added, simMs: S.ms };
+  const all = Array.from({ length: n }, (_, i) => i);
+  const showNodes = V.k * L0 >= 7 && !thumb;
+  const lw = thumb ? 2.6 : 1.7;
+  const fresh = () => { const list = all.filter(i => F.born[i] > 0 && f - F.born[i] < 10); if (list.length && V.k * L0 >= 2.2) dotsAt(ctx, F, V, list, clamp(V.k * 1.5, 2, 3.4), pal.fresh); info.fresh = list.length; };
+
+  if (s === S_.PEARLS) {
+    // gaps that are too long or too short, in two colours
+    const val = new Float64Array(n);
+    let off = 0;
+    for (let i = 0; i < n; i++) { const j = i + 1 === n ? 0 : i + 1, d = Math.hypot(F.x[j] - F.x[i], F.y[j] - F.y[i]); val[i] = d / L0; if (Math.abs(d - L0) > 0.1 * L0) off++; }
+    info.off = off;
+    ctx.lineWidth = 2.4;
+    for (const [test, colour] of [[v => Math.abs(v - 1) <= 0.1, pal.line], [v => v > 1.1, pal.long], [v => v < 0.9, pal.short]]) {
+      ctx.strokeStyle = colour; ctx.beginPath();
+      for (let i = 0; i < n; i++) if (test(val[i])) { const j = i + 1 === n ? 0 : i + 1; ctx.moveTo(V.ox + V.k * F.x[i], V.oy + V.k * F.y[i]); ctx.lineTo(V.ox + V.k * F.x[j], V.oy + V.k * F.y[j]); }
+      ctx.stroke();
+    }
+    if (P.inside && !thumb) {
+      // the step each node is about to take, drawn twelve times its size
+      for (let i = 0; i < n; i++) {
+        const p = i === 0 ? n - 1 : i - 1, q = i + 1 === n ? 0 : i + 1;
+        let mx = 0, my = 0;
+        for (const a of [p, q]) { const dx = F.x[a] - F.x[i], dy = F.y[a] - F.y[i], d = Math.hypot(dx, dy); if (d > 1e-9) { const k = KS * (d - L0) / d; mx += k * dx; my += k * dy; } }
+        const m = Math.hypot(mx, my);
+        if (m * V.k * 12 > 2) { const px = V.ox + V.k * F.x[i], py = V.oy + V.k * F.y[i]; arrow(ctx, px, py, px + mx * V.k * 12, py + my * V.k * 12, pal.pull, 1.6, 5); }
+      }
+    }
+    pearls(ctx, F, V, pal, 3.6);
+  } else if (s === S_.AVOID) {
+    const R = c.radius;
+    // every pair of nodes within the avoidance distance (neighbours left out), and the node with the most of them
+    const count = new Int32Array(n), links = [];
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      if (R > 0 && Math.hypot(F.x[i] - F.x[j], F.y[i] - F.y[j]) < R) { count[i]++; count[j]++; links.push(i, j); }
+    }
+    let focus = 0;
+    for (let i = 1; i < n; i++) if (count[i] > count[focus]) focus = i;
+    info.pairs = links.length / 2; info.focus = focus; info.inReach = count[focus];
+    if (P.inside && R > 0 && !thumb) {
+      const cs = Math.max(R, 8) * V.k, gx0 = V.ox + V.k * box[0], gy0 = V.oy + V.k * box[1];
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+      for (let gx = gx0 - Math.ceil(gx0 / cs) * cs; gx < W; gx += cs) { ctx.moveTo(gx, 0); ctx.lineTo(gx, H); }
+      for (let gy = gy0 - Math.ceil(gy0 / cs) * cs; gy < H; gy += cs) { ctx.moveTo(0, gy); ctx.lineTo(W, gy); }
+      ctx.stroke();
+      ctx.strokeStyle = pal.link; ctx.lineWidth = 1; ctx.beginPath();
+      for (let k = 0; k < links.length; k += 2) { const i = links[k], j = links[k + 1]; if (i === focus || j === focus) continue; ctx.moveTo(V.ox + V.k * F.x[i], V.oy + V.k * F.y[i]); ctx.lineTo(V.ox + V.k * F.x[j], V.oy + V.k * F.y[j]); }
+      ctx.stroke();
+    }
+    if (R > 0) {
+      const px = V.ox + V.k * F.x[focus], py = V.oy + V.k * F.y[focus];
+      ctx.fillStyle = pal.reach; ctx.strokeStyle = pal.reachLine; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.arc(px, py, R * V.k, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 2.2; loopPath(ctx, F, V); ctx.stroke();
+    if (R > 0) {
+      ctx.strokeStyle = pal.short; ctx.lineWidth = 2; ctx.beginPath();
+      for (let k = 0; k < links.length; k += 2) { const i = links[k], j = links[k + 1]; if (i !== focus && j !== focus) continue; ctx.moveTo(V.ox + V.k * F.x[i], V.oy + V.k * F.y[i]); ctx.lineTo(V.ox + V.k * F.x[j], V.oy + V.k * F.y[j]); }
+      ctx.stroke();
+    }
+    pearls(ctx, F, V, pal, thumb ? 2.4 : 3);
+    if (R > 0) dotsAt(ctx, F, V, [focus], 4.4, pal.short);
+  } else if (s === S_.GROW || s === S_.WHERE) {
+    const w = gapWeights(F.x, F.y, n, c.where);
+    let top = 0;
+    for (let i = 0; i < n; i++) if (w[i] > top) top = w[i];
+    info.top = top;
+    if (P.inside && s === S_.WHERE) shadedEdges(ctx, F, V, Array.from(w, v => v / 3), t => mix(pal.cold, pal.hot, t), lw + 0.6);
+    else if (P.inside) shadedEdges(ctx, F, V, Array.from({ length: n }, (_, i) => Math.max(F.born[i], F.born[i + 1 === n ? 0 : i + 1]) / Math.max(1, f)), t => mix(pal.old, pal.young, t), lw + 0.6);
+    else { ctx.strokeStyle = pal.line; ctx.lineWidth = lw; loopPath(ctx, F, V); ctx.stroke(); }
+    if (showNodes && !P.inside) dotsAt(ctx, F, V, all, clamp(V.k * 1.1, 1.6, 2.6), pal.node);
+    fresh();
+  } else if (s === S_.SPLIT || s === S_.DIFF || s === S_.BEND) {
+    const g = growthShares(F.x, F.y, n, F.src, c.zone, c.reach);
+    let growing = 0, squeezed = 0;
+    for (let i = 0; i < n; i++) { const j = i + 1 === n ? 0 : i + 1; if (g[i] > 0) growing++; if (Math.hypot(F.x[j] - F.x[i], F.y[j] - F.y[i]) < SQUEEZE * F.rest[i]) squeezed++; }
+    info.growing = growing; info.squeezed = squeezed;
+    if (P.inside) shadedEdges(ctx, F, V, Array.from(F.rest, v => (v / SPLIT - 0.5) * 2), t => mix(pal.old, pal.young, t), lw + 0.6);
+    else if (c.zone === "all") { ctx.strokeStyle = s === S_.SPLIT ? pal.line : mix(pal.cold, pal.hot, 1); ctx.lineWidth = lw; loopPath(ctx, F, V); ctx.stroke(); }
+    else shadedEdges(ctx, F, V, g, t => mix(pal.cold, pal.hot, t), lw + 0.3);
+    if (showNodes && s === S_.SPLIT && !P.inside) dotsAt(ctx, F, V, all, clamp(V.k * 1.1, 1.6, 2.6), pal.node);
+    if (s === S_.SPLIT || P.inside) fresh();
+    if (c.zone !== "all") {
+      const src = all.filter(i => F.src[i]);
+      info.src = src.length;
+      if (c.zone === "point") {
+        ctx.strokeStyle = pal.zone; ctx.lineWidth = thumb ? 3 : 2; ctx.beginPath();
+        for (const i of src) { const px = V.ox + V.k * F.x[i], py = V.oy + V.k * F.y[i]; ctx.moveTo(px + 6, py); ctx.arc(px, py, 6, 0, 6.2832); }
+        ctx.stroke();
+        dotsAt(ctx, F, V, src, 2.6, pal.zone);
+      } else {
+        ctx.strokeStyle = pal.zone; ctx.lineWidth = lw + 1.6; ctx.beginPath();
+        for (const i of src) { const j = i + 1 === n ? 0 : i + 1; if (!F.src[j]) continue; ctx.moveTo(V.ox + V.k * F.x[i], V.oy + V.k * F.y[i]); ctx.lineTo(V.ox + V.k * F.x[j], V.oy + V.k * F.y[j]); }
+        ctx.stroke();
+      }
+    }
+  } else {
+    // the trail: every frame so far, one thin layer each
+    ctx.lineWidth = 1;
+    for (let k = 0; k <= f; k++) {
+      ctx.strokeStyle = P.inside ? mix(pal.old, pal.young, k / Math.max(1, f), 0.09) : pal.trail;
+      loopPath(ctx, S.frames[k], V); ctx.stroke();
+    }
+    ctx.strokeStyle = pal.line; ctx.lineWidth = thumb ? 1.6 : 1; loopPath(ctx, F, V); ctx.stroke();
+  }
+  info.ms = performance.now() - t0;
+  return info;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: the legend and the numbers behind the picture
+// ---------------------------------------------------------------------------
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(kind, label, colour, colour2) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 44, 44);
+  ctx.lineCap = "round";
+  if (kind === "dot") { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(22, 22, 7, 0, 7); ctx.fill(); }
+  else if (kind === "pearl") { ctx.fillStyle = pal.nodeIn; ctx.strokeStyle = colour; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(22, 22, 8, 0, 7); ctx.fill(); ctx.stroke(); }
+  else if (kind === "line") { ctx.strokeStyle = colour; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(5, 30); ctx.bezierCurveTo(16, 2, 28, 42, 39, 14); ctx.stroke(); }
+  else if (kind === "arrow") { arrow(ctx, 6, 34, 36, 12, colour, 4, 13); }
+  else if (kind === "circle") { ctx.fillStyle = colour2; ctx.strokeStyle = colour; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.arc(22, 22, 16, 0, 7); ctx.fill(); ctx.stroke(); }
+  else if (kind === "target") { ctx.strokeStyle = colour; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(22, 22, 13, 0, 7); ctx.stroke(); ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(22, 22, 5, 0, 7); ctx.fill(); }
+  else if (kind === "grid") { ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.beginPath(); for (const v of [8, 22, 36]) { ctx.moveTo(v, 0); ctx.lineTo(v, 44); ctx.moveTo(0, v); ctx.lineTo(44, v); } ctx.stroke(); }
+  else if (kind === "ramp") { for (let i = 0; i < 44; i++) { ctx.fillStyle = mix(colour, colour2, i / 43); ctx.fillRect(i, 14, 1, 16); } }
+  else if (kind === "layers") { ctx.strokeStyle = colour; ctx.lineWidth = 2; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(4, 10 + k * 5); ctx.bezierCurveTo(16, k * 5 - 4, 28, 26 + k * 5, 40, 10 + k * 5); ctx.stroke(); } }
+  li.append(cv, el("span", label));
+  return li;
+}
+const pxText = v => (Math.round(v * 10) / 10) + " px";
+function renderSide(info) {
+  const box = $("side"), s = state.step, inside = state.inside, pal = palette(), S = info.S, c = S.c, F = info.F;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  if (s === S_.PEARLS) {
+    lg.append(legendItem("pearl", "Node", pal.node), legendItem("line", "Gap about right", pal.line), legendItem("line", "Gap too long", pal.long), legendItem("line", "Gap too short", pal.short));
+    if (inside) lg.append(legendItem("arrow", "Next move, × 12", pal.pull));
+  } else if (s === S_.AVOID) {
+    lg.append(legendItem("pearl", "Node", pal.node), legendItem("circle", "Avoidance distance", pal.reachLine, pal.reach), legendItem("line", "Pushes this node", pal.short));
+    if (inside) lg.append(legendItem("grid", "Grid of cells", pal.ink), legendItem("line", "Other pairs that push", pal.link));
+  } else if (s === S_.GROW || s === S_.WHERE) {
+    if (inside && s === S_.WHERE) lg.append(legendItem("ramp", "Chance: low to high", pal.cold, pal.hot));
+    else if (inside) lg.append(legendItem("ramp", "Old to young", pal.old, pal.young));
+    else lg.append(legendItem("line", "The line", pal.line));
+    lg.append(legendItem("dot", "New in the last 10 frames", pal.fresh));
+  } else if (s === S_.TRAIL) {
+    lg.append(legendItem("line", "The line now", pal.line));
+    if (inside) lg.append(legendItem("ramp", "Trail: old to young", pal.old, pal.young)); else lg.append(legendItem("layers", "Earlier positions", pal.line));
+  } else {
+    if (inside) lg.append(legendItem("ramp", "Wanted length: just split to about to split", pal.old, pal.young), legendItem("dot", "New in the last 10 frames", pal.fresh));
+    else if (c.zone === "all") lg.append(legendItem("line", s === S_.SPLIT ? "The line" : "Grows at the full rate", s === S_.SPLIT ? pal.line : mix(pal.cold, pal.hot, 1)));
+    else lg.append(legendItem("ramp", "Growth: none to fastest", pal.cold, pal.hot));
+    if (s === S_.SPLIT && !inside) lg.append(legendItem("dot", "New in the last 10 frames", pal.fresh));
+    if (c.zone === "point") lg.append(legendItem("target", "Growing zone", pal.zone));
+    if (c.zone === "stretch") lg.append(legendItem("line", "Growing zone", pal.zone));
+  }
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  const p = t => box.append(el("p", t, "num"));
+  const cap = S.capped >= 0 && S.capped <= info.f ? " The limit of " + fmt(MAX_NODES) + " nodes was reached at frame " + S.capped + ", and growth stopped there." : "";
+  p("Frame " + info.f + ": " + plural(info.n, "node") + ", " + fmt(Math.round(info.len)) + " px of line, " + pxText(info.len / info.n) + " a gap on average.");
+  if (s === S_.PEARLS) {
+    p("Comfortable gap: " + L0 + " px. " + plural(info.off, "gap") + " of " + info.n + (info.off === 1 ? " is" : " are") + " more than a tenth off.");
+    p("Each end of a gap takes up " + KS + " of the gap's error per frame. Nothing pushes nodes apart that aren't neighbours, so the loop keeps the shape it has.");
+  } else if (s === S_.AVOID) {
+    if (!c.radius) p("The avoidance distance is 0: the rule is off, and nothing opens the waist.");
+    else {
+      p(plural(info.pairs, "pair") + " of nodes, neighbours left out, are within " + c.radius + " px of each other. The marked node has " + info.inReach + " of them.");
+      p("Grid: cells " + Math.max(c.radius, 8) + " px wide. A node is only compared with the nodes in its own cell and the eight around it.");
+    }
+  } else if (s === S_.GROW || s === S_.WHERE || s === S_.TRAIL) {
+    p(plural(info.added, "node") + " added in this frame. Each gap has " + fix1(c.rate) + " chances in 100 per frame" + (c.where === "bends" ? ", times its bend compared with the average bend" : "") + ", and none if it is shorter than " + pxText(MIN_GAP) + "." + cap);
+    if (s === S_.WHERE && c.where === "bends") p("The sharpest gap has " + fix1(info.top) + " times the average chance.");
+    if (s === S_.TRAIL) p(plural(info.f + 1, "position") + " painted, one for every frame from 0 to " + info.f + ".");
+  } else {
+    p(plural(info.added, "edge") + " split in this frame. An edge is split when the length it wants passes " + pxText(SPLIT) + "; the two halves want half each.");
+    if (c.zone === "all") p("Every edge grows by " + fix1(c.growth) + " % per frame. " + plural(info.squeezed, "edge") + " squeezed below " + SQUEEZE + " of the wanted length and waiting." + cap);
+    else p(plural(info.growing, "edge") + " of " + fmt(info.n) + " within " + c.reach + " px of " + (c.zones === 1 ? "the zone" : "a zone") + ", along the line, and growing: " + fix1(c.growth) + " % per frame in the zone, less further off. " + plural(info.squeezed, "edge") + " squeezed and waiting." + cap);
+    if (s === S_.BEND) p("Bending stiffness " + fix1(c.bend) + (c.bend ? ": the bend energy counts " + (Math.round(KB * c.bend * 100) / 100) + " times, against " + KS + " for a gap." : ": off, as in step 6."));
+  }
+  p("Avoidance distance " + (s === S_.PEARLS ? "not used yet" : c.radius + " px") + ". Worked out in " + fix1(S.ms) + " ms up to frame " + (S.frames.length - 1) + ".");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed, the frame and the settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const WHERE = ["any", "bends"], ZONES = ["point", "stretch", "all"];
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi, d) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : d === undefined ? DEFAULTS[k] : d; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.frame = Math.round(num("frame", 0, FMAX[state.step], TELL[state.step]));   // without a frame, each step opens on a telling one
+  state.radius = Math.round(num("radius", 0, 30) / 2) * 2;
+  state.rate = Math.round(num("rate", 0.2, 3) * 5) / 5;
+  state.where = WHERE.includes(q.get("where")) ? q.get("where") : DEFAULTS.where;
+  state.growth = Math.round(num("growth", 0.2, 3) * 5) / 5;
+  state.zone = ZONES.includes(q.get("zone")) ? q.get("zone") : DEFAULTS.zone;
+  state.zones = Math.round(num("zones", 1, 4));
+  state.reach = Math.round(num("reach", 20, 200) / 10) * 10;
+  state.bend = Math.round(num("bend", 0, 1) * 10) / 10;
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, frame: state.frame, radius: state.radius, rate: state.rate, where: state.where,
+    growth: state.growth, zone: state.zone, zones: state.zones, reach: state.reach, bend: state.bend, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", location.pathname + location.search + "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function setStep(i) {                                     // every step has its own run, so the frame starts again at a telling one
+  i = clamp(i, state.lo, state.hi);
+  if (i !== state.step) { state.step = i; state.playing = false; state.frame = TELL[i]; }
+  update();
+}
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => setStep(i));
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), open = $("openFull");
+  credit.innerHTML = CREDIT;
+  credit.append(" · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap"), text = (state.step + 1) + ". " + STEPS[state.step][1] + ".";
+  if (cap.dataset.step !== String(state.step)) {           // not rewritten on every frame, so a screen reader hears it once
+    cap.dataset.step = state.step; cap.textContent = "";
+    cap.append(el("strong", text), " " + SHORT[state.step]);
+  }
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the numbers, the seed and every setting";
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+  fitNav();
+}
+
+// The gallery: the same step, frame and settings for eight other seeds, one picture per tick so the page stays responsive.
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const key = JSON.stringify(simConfig(state)) + "|" + state.step + "|" + state.frame + "|" + state.inside + "|" + themeName();
+  if (key === galleryKey) return;
+  galleryKey = key;
+  const box = $("gallery");
+  if (!box) return;
+  box.textContent = "";
+  let i = 1;
+  const one = () => {
+    if (key !== galleryKey || i > 8) return;
+    const seed = state.seed + "-" + i++;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed }, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.playing = false; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+    galleryTimer = setTimeout(one, 20);
+  };
+  one();
+}
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const s = state.step, max = FMAX[s], [, title, text] = STEPS[s];
+  state.frame = clamp(state.frame, 0, max);
+  if (state.frame >= max) state.playing = false;
+  const info = draw(view, state, false), c = info.S.c;
+  renderSide(info);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const what = s === S_.PEARLS ? "A loop of " + info.n + " nodes like pearls on a string, with " + plural(info.off, "gap") + " still too long or too short"
+    : s === S_.AVOID ? "A loop of " + info.n + " nodes pinched into two lobes, with a circle of the avoidance distance, " + c.radius + " pixels, around one node"
+    : s === S_.TRAIL ? "Every position that a growing, folding line has had, painted in thin layers, with the line of " + plural(info.n, "node") + " on top"
+    : s === S_.GROW || s === S_.WHERE ? "A closed line of " + plural(info.n, "node") + " that has grown and folded, with new nodes placed " + (c.where === "bends" ? "more often at sharp bends" : "anywhere")
+    : "A closed line of " + plural(info.n, "node") + " whose edges grow and split, " + (c.zone === "all" ? "everywhere at the same rate" : "fastest near " + plural(c.zones, "growing zone") + " that " + (c.zones === 1 ? "is" : "are") + " a " + c.zone) + (s === S_.BEND ? ", with bending stiffness " + fix1(c.bend) : "");
+  view.setAttribute("aria-label", "Step " + (s + 1) + ": " + title + ". Seed " + state.seed + ", frame " + state.frame + " of " + max + ": " + what + (state.inside ? ", with the inside shown" : "") + ".");
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => a <= state.hi && b >= state.lo, hoff = s === S_.GROW || s === S_.WHERE || s === S_.TRAIL, flora = s >= S_.SPLIT && s <= S_.BEND;
+  $("radiusLabel").hidden = state.embed && !any(S_.AVOID, S_.TRAIL);
+  $("rateLabel").hidden = state.embed && !(any(S_.GROW, S_.WHERE) || any(S_.TRAIL, S_.TRAIL));
+  $("whereLabel").hidden = state.embed && !(any(S_.WHERE, S_.WHERE) || any(S_.TRAIL, S_.TRAIL));
+  $("growthLabel").hidden = state.embed && !any(S_.SPLIT, S_.BEND);
+  for (const id of ["zoneLabel", "zonesLabel", "reachLabel"]) $(id).hidden = state.embed && !any(S_.DIFF, S_.BEND);
+  $("bendLabel").hidden = state.embed && !any(S_.BEND, S_.BEND);
+  $("seed").value = state.seed;
+  $("frame").max = max; $("frame").value = state.frame; $("frameOut").textContent = state.frame + " / " + max;
+  $("play").textContent = state.playing ? "❚❚ Pause" : state.frame >= max ? "↺ Replay" : "▶ Play";
+  $("radius").value = state.radius; $("radiusOut").textContent = state.radius ? state.radius + " px" : "off"; $("radius").disabled = s === S_.PEARLS;
+  $("rate").value = state.rate; $("rateOut").textContent = fix1(state.rate); $("rate").disabled = !hoff;
+  $("where").value = state.where; $("where").disabled = !(s === S_.WHERE || s === S_.TRAIL);
+  $("growth").value = state.growth; $("growthOut").textContent = fix1(state.growth) + " %"; $("growth").disabled = !flora;
+  $("zone").value = state.zone; $("zone").disabled = !(s === S_.DIFF || s === S_.BEND);
+  const zoned = (s === S_.DIFF || s === S_.BEND) && state.zone !== "all";
+  $("zones").value = state.zones; $("zonesOut").textContent = state.zones; $("zones").disabled = !zoned;
+  $("reach").value = state.reach; $("reachOut").textContent = state.reach + " px"; $("reach").disabled = !zoned;
+  $("bend").value = state.bend; $("bendOut").textContent = fix1(state.bend); $("bend").disabled = s !== S_.BEND;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "Frame " + state.frame + " of " + max + " · " + plural(info.n, "node") + " · " + fmt(Math.round(info.len)) + " px of line";
+  $("summary").textContent = "worked out in " + fix1(info.S.ms) + " ms · drawn in " + (info.ms < 10 ? info.ms.toFixed(1) : Math.round(info.ms)) + " ms";
+  syncLayout();
+  if (!state.playing) writeHash();                        // while it plays, the address keeps the frame it started from
+  clearTimeout(galleryTimer);
+  if (!state.embed && !state.playing) galleryTimer = setTimeout(drawGallery, 250);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount, frame: state.frame, playing: state.playing };
+}
+
+// Play: one frame per tick of the screen. The frame number, not the clock, decides the picture.
+function tickPlay() {
+  if (!state.playing) return;
+  state.frame++; update();
+  if (state.playing) requestAnimationFrame(tickPlay); else update();
+}
+function togglePlay() {
+  state.playing = !state.playing;
+  if (state.playing && state.frame >= FMAX[state.step]) state.frame = 0;
+  update();
+  if (state.playing) requestAnimationFrame(tickPlay);
+}
+const stopPlay = () => { state.playing = false; };
+
+function bind() {
+  $("prev").addEventListener("click", () => setStep(state.step - 1));
+  $("next").addEventListener("click", () => setStep(state.step + 1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["crease", "curl", "eddy", "fold", "frill", "kelp", "loop", "meander", "pleat", "ripple", "ruffle", "swirl", "tuck", "wave", "wrinkle"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside the simulation
+    stopPlay(); state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); update();
+  });
+  $("seed").addEventListener("change", e => { stopPlay(); state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("frame").addEventListener("input", e => { stopPlay(); state.frame = parseInt(e.target.value, 10); update(); });
+  $("play").addEventListener("click", e => { e.preventDefault(); togglePlay(); });
+  for (const id of ["radius", "zones", "reach"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id of ["rate", "growth"]) $(id).addEventListener("input", e => { state[id] = Math.round(parseFloat(e.target.value) * 5) / 5; update(); });
+  $("bend").addEventListener("input", e => { state.bend = Math.round(parseFloat(e.target.value) * 10) / 10; update(); });
+  $("where").addEventListener("change", e => { state.where = WHERE.includes(e.target.value) ? e.target.value : DEFAULTS.where; update(); });
+  $("zone").addEventListener("change", e => { state.zone = ZONES.includes(e.target.value) ? e.target.value : DEFAULTS.zone; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") setStep(state.step + 1);
+    if (e.key === "ArrowLeft") setStep(state.step - 1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; stopPlay(); readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

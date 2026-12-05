@@ -48,6 +48,12 @@ Veloren runs the same equation over its whole map before play, and solves it fro
 
 **Growth and ecology.** In space colonization, branches grow toward free space and compete for it, so a tree's shape follows from the envelope of its crown and the density of attraction points ([Runions et al.](https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf)). Nervous System's Floraform grows a triangle mesh whose edges lengthen fastest near its rim. Springs and bending forces hold the mesh together, collisions push it apart, and long edges are split, so the surface ruffles like a leaf or a coral ([Nervous System, Floraform](https://n-e-r-v-o-u-s.com/blog/?p=6721)). Deussen et al. place the plants of a whole landscape with an ecosystem simulation: each plant is a circle, and where two circles overlap the smaller plant dies, which thins a dense random field into a natural distribution ([Deussen et al.](https://algorithmicbotany.org/papers/ecosys.sig98.pdf)).
 
+<div class="demo" data-demo="differential-growth" data-step="6" data-steps="3-7" markdown>
+
+[Interactive demo: a line that grows until it ruffles, steps 3 to 7](../demos/differential-growth.html#step=6&steps=3-7)
+
+</div>
+
 **History.** Dwarf Fortress simulates history as what Adams calls a giant zero-player strategy game, with loose turns, weak AI and thousands of agents, and the history is the log of that game. Finding its interesting moments takes post-processing, and if the dynamics are too thin the history is dull ([Adams, Q&A (2019)](https://www.gamedeveloper.com/design/q-a-dissecting-the-development-of-i-dwarf-fortress-i-with-creator-tarn-adams)). Caves of Qud generates the histories of five rulers per world the other way round, events first and causes afterwards. Its authors point out that Dwarf Fortress has to simulate, because players can stop its history at any moment and start playing in that present, while Qud's players only ever meet history as accounts, in texts and on artifacts ([Grinblat and Bucklew](https://pcgworkshop.com/archive/grinblat2017subverting.pdf)).
 
 <div class="demo" data-demo="df-history" data-step="8" data-steps="3-10" markdown>
