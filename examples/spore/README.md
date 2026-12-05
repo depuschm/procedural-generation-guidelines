@@ -67,6 +67,14 @@ The demo below follows steps 1 to 7 with brushes, effects and scripts of its own
 
 </div>
 
+A second demo shows the idea behind steps 13 to 15 on animals that a generator builds from skeleton templates, not that a player builds in an editor: every bone tagged with what it does, queries that ask for parts by what they do, such as all the feet, in place of bone names, another version of a motion for a body without feet, and one walk cycle fitted to every body, with legs grouped by length. Its tags, queries and walk formulas are its own and far simpler than Spore's ([Hecker et al., 2008](https://doi.org/10.1145/1360612.1360626)).
+
+<div class="demo" data-demo="creature-blueprints" data-step="4" data-steps="4-5" markdown>
+
+[Interactive demo: tags and one walk for every body, steps 4 and 5](../../demos/creature-blueprints.html#step=4&steps=4-5)
+
+</div>
+
 ### Sharing players' creations
 
 | Question | Answer | Evidence | Source |

@@ -39,6 +39,14 @@ Walking needs more than IK. A stepping system decides when each foot lifts and w
 
 </div>
 
+A generator's animals need the same: no animator will ever see most of them. No Man's Sky's art director said in 2014 that the team made "a template animation and if it's a large creature it gets a lumber" ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features)), and a report of his 2015 talk says that similar animals share a rig, as the shark's serves dolphins and whales ([GamesBeat, GDC 2015 report](https://gamesbeat.com/unraveling-the-mysteries-of-no-mans-skys-18-quintillion-planets/)). The demo below fits one walk cycle, which names no bone, to animals built from templates, with legs grouped by length as Spore groups them ([`ANIM-8`](#ANIM-8), [`ANIM-11`](#ANIM-11)).
+
+<div class="demo" data-demo="creature-blueprints" data-step="5" data-steps="5-6" markdown>
+
+[Interactive demo: one walk fitted to every body, and shared rigs, steps 5 and 6](../../demos/creature-blueprints.html#step=5&steps=5-6)
+
+</div>
+
 Swinging is a ballistic problem as much as a pose problem. Gibbon: Beyond the Trees models its gibbon as a hand and a centre of mass that swings around each handhold, lets go and flies under gravity, and it reaches for the next handhold with the arm at right angles to the velocity, so that the swing starts without a jerk and loses no energy ([Boxerman, 2022](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees)).
 
 <div class="demo" data-demo="swing-planner" data-step="3" data-steps="1-4" markdown>

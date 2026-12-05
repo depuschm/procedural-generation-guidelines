@@ -32,6 +32,14 @@ A program can build a 3D model in three main ways. It can run modelling operatio
 
 **Models from parts.** Parts need rules for where they attach and which of them go together. Kalogerakis et al. mark slots on each part and learn from examples which parts combine ([Kalogerakis et al.](https://kalo-ai.github.io/papers/ShapeSynthesis/ShapeSynthesis.pdf)), and Borderlands 3's parts list the parts they need and those they exclude ([BLCMods, Borderlands 3 parts](https://github.com/BLCM/BLCMods/wiki/Borderlands-3-Item-and-Weapon-Parts)); the [gun demo](../../demos/borderlands-guns.html) shows weighted parts for each slot. A creature also needs a skeleton. Spore wraps a metaball skin around a spine that the player shapes, and tags each bone with what it can do, so that animations can find hands and mouths on any body ([Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf), [Hecker et al.](https://www.cse.chalmers.se/edu/year/2011/course/TDA361/Advanced%20Computer%20Graphics/027-hecker%20copy.pdf)). The [walking demo](../../demos/procedural-walk.html) ends with a creature built from a seed.
 
+A generator can make the skeleton too. No Man's Sky's animals start from "blueprints", templates based on the few kinds of skeleton that real animals share, with the length of limbs and the number of vertebrae left to vary, and parts, colours and markings that vary on each blueprint ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features), [`MESH-15`](#MESH-15)). The demo below builds animals that way from five templates of its own: proportions drawn within limits, a skin and parts hung on the bones, and a tag on every bone saying what it does, as Spore's bodies have ([Hecker et al., 2008](https://doi.org/10.1145/1360612.1360626)).
+
+<div class="demo" data-demo="creature-blueprints" data-step="3" data-steps="1-4" markdown>
+
+[Interactive demo: animals from skeleton templates, steps 1 to 4](../../demos/creature-blueprints.html#step=3&steps=1-4)
+
+</div>
+
 **Finishing.** Nobody cleans up a generated model by hand, so the program must also make it cheap to draw. Spore bakes each creation into one mesh, one texture page and one material, with levels of detail ([Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf)), and simplifiers remove triangles in the order of least error ([Garland and Heckbert](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf), [meshoptimizer](https://github.com/zeux/meshoptimizer)). When this runs on the player's machine it costs loading time: .kkrieger, which computes everything when it starts, gave up mesh optimisation for that reason ([Wen, 2005](https://www.gamedeveloper.com/design/interview-frugal-fragging-with-i-kkrieger-i-)).
 
 ## Techniques
