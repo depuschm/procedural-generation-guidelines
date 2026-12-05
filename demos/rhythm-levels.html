@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Levels from a rhythm: a platformer level built from the player's actions, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .controls .row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+  .ckey .row input[type="range"] { min-width: 60px; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  .legend .sw { width: 22px; height: 14px; flex: none; border-radius: 3px; border: 1px solid var(--border); display: inline-block; }
+  .controls label.check, .controls .ctl { align-self: center; }
+  .board { flex: 2.4 1 520px; }            /* the picture holds small text, so it gets most of a wide page */
+  .side table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
+  .side th, .side td { text-align: right; padding: 1px 4px; border-bottom: 1px solid var(--border); font-weight: 400; }
+  .side th:first-child, .side td:first-child { text-align: left; }
+  .side thead th { color: var(--muted); font-size: .78rem; }
+  .side .mono { font-size: .8rem; overflow-wrap: anywhere; }
+  .ckey .ctl { flex: 0 1 auto; }
+  .cmore { grid-template-columns: minmax(0, 1fr); }   /* many settings: they get the full width, the legend comes below */
+  .pts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .pts input { min-width: 0; width: 100%; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Levels from a rhythm: a platformer level built from the player's actions, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Launchpad, a level generator by Gillian Smith, Mike Treanor, Jim Whitehead and Michael Mateas
+    (<a href="https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf">Rhythm-Based Level Generation for 2D Platformers</a>, 2009),
+    decides what the player's hands will do before it places a single platform: first a rhythm of moves and jumps, then geometry that fits it, then critics that pick the best of 1,000 candidates, then coins.
+    This page rebuilds that pipeline step by step with an avatar, physics and pictures of its own. Click through the steps, change the rhythm, the line and the mix of pieces, and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="400" role="img" aria-label="A platformer level generated from a rhythm of player actions"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this level</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed <output id="seedOut"></output></span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="lenLabel"><span class="lx">Length of a rhythm</span><span class="ls">Length</span>
+      <select id="len"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option></select>
+    </label>
+    <label id="densLabel"><span class="lx">Density: how many actions a rhythm holds</span><span class="ls">Density</span>
+      <select id="dens"><option value="low">Low: a beat every 2.4 s</option><option value="medium">Medium: every 1.5 s</option><option value="high">High: every second</option></select>
+    </label>
+    <label id="beatLabel"><span class="lx">Beat type</span><span class="ls">Beats</span>
+      <select id="beat"><option value="regular">Regular</option><option value="swing">Swing</option><option value="random">Random</option></select>
+    </label>
+    <label id="pressLabel"><span class="lx">Jump types allowed (how long the button is held)</span><span class="ls">Jumps</span>
+      <select id="press"><option value="1">Short only</option><option value="2">Short and medium</option><option value="3">Short, medium and long</option></select>
+    </label>
+    <label id="waitLabel"><span class="lx">Share of beats that are waits</span><span class="ls">Waits</span> <output id="waitOut"></output>
+      <input type="range" id="wait" min="0" max="50" step="5">
+    </label>
+    <label id="pickLabel"><span class="lx">Jump to look at (step 3)</span><span class="ls">Jump</span> <output id="pickOut"></output>
+      <input type="range" id="pick" min="1" max="20" step="1">
+    </label>
+    <label id="styleLabel"><span class="lx">Mix of components (from step 5; the style critic's target)</span><span class="ls">Mix</span>
+      <select id="style"></select>
+    </label>
+    <label id="f0Label"><span class="lx">Flat gaps</span><span class="ls">Gaps</span> <output id="f0Out"></output><input type="range" id="f0" min="0" max="6" step="1"></label>
+    <label id="f1Label"><span class="lx">Jumps up</span><span class="ls">Up</span> <output id="f1Out"></output><input type="range" id="f1" min="0" max="6" step="1"></label>
+    <label id="f2Label"><span class="lx">Jumps down</span><span class="ls">Down</span> <output id="f2Out"></output><input type="range" id="f2" min="0" max="6" step="1"></label>
+    <label id="f3Label"><span class="lx">Springs</span><span class="ls">Springs</span> <output id="f3Out"></output><input type="range" id="f3" min="0" max="6" step="1"></label>
+    <label id="f4Label"><span class="lx">Falls</span><span class="ls">Falls</span> <output id="f4Out"></output><input type="range" id="f4" min="0" max="6" step="1"></label>
+    <label id="f5Label"><span class="lx">Enemies to avoid</span><span class="ls">Enemies</span> <output id="f5Out"></output><input type="range" id="f5" min="0" max="6" step="1"></label>
+    <label id="boostLabel" class="check"><input type="checkbox" id="boost"> <span class="lx">A chosen component becomes more likely again in its group (the tweak of step 13)</span><span class="ls">Repeat chosen components</span></label>
+    <label id="repLabel"><span class="lx">Chance that a rhythm group is repeated at once (from step 7)</span><span class="ls">Repeat a group</span> <output id="repOut"></output>
+      <input type="range" id="rep" min="0" max="100" step="10">
+    </label>
+    <label id="lineLabel"><span class="lx">Control line (steps 9 and 11 to 13)</span><span class="ls">Line</span>
+      <select id="line"></select>
+    </label>
+    <div class="ctl" id="ptsCtl" role="group" aria-label="Heights of the control line's points 2 to 5, in tiles above its start">
+      <span style="font-size:.88rem;color:var(--muted)">Line points 2 to 5, in tiles <output id="ptsOut"></output></span>
+      <span class="pts">
+        <input type="range" id="p0" min="-12" max="12" step="1" aria-label="Height of line point 2">
+        <input type="range" id="p1" min="-12" max="12" step="1" aria-label="Height of line point 3">
+        <input type="range" id="p2" min="-12" max="12" step="1" aria-label="Height of line point 4">
+        <input type="range" id="p3" min="-12" max="12" step="1" aria-label="Height of line point 5">
+      </span>
+    </div>
+    <label id="wLabel"><span class="lx">Weight of the line critic against the style critic (from step 11)</span><span class="ls">Line weight</span> <output id="wOut"></output>
+      <input type="range" id="w" min="0" max="100" step="5">
+    </label>
+    <div class="ctl" id="conflictCtl"><button class="btn" id="conflict" type="button">Show a conflict: many springs, falling line</button></div>
+    <label id="c1Label" class="check"><input type="checkbox" id="c1"> <span class="lx">Coin rule 1: a group of coins on a long platform</span><span class="ls">Rule 1: long platforms</span></label>
+    <label id="c2Label" class="check"><input type="checkbox" id="c2"> <span class="lx">Coin rule 2: a coin at the peak of a jump over a gap</span><span class="ls">Rule 2: over gaps</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the verbs, the states, the rule and numbers of every piece, the jump arcs, the ranking of the candidates)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why generate and test?</strong> The grammar guarantees what is local: every jump can be made, and every piece follows the rhythm. It cannot see the whole level, so it cannot promise that the level follows the designer's line or holds the right mix of pieces.
+    Launchpad therefore over-generates and lets two critics choose. The dissertation adds that a pool of ranked candidates is also handy for a designer to browse, and that with more detailed wishes a search would become the better tool.
+  </div>
+
+  <h2 data-full-only>Same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>The level that the two critics choose for each seed, with the settings above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf" target="_blank" rel="noopener">Smith, Treanor, Whitehead and Mateas, Rhythm-Based Level Generation for 2D Platformers</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="rhythm-levels.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: Gillian Smith, Mike Treanor, Jim Whitehead and Michael Mateas,
+      <a href="https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf">Rhythm-Based Level Generation for 2D Platformers</a> (FDG 2009), the paper that describes Launchpad;
+      chapter 4 of Gillian Smith's dissertation, <a href="https://escholarship.org/content/qt0fn558gq/qt0fn558gq.pdf">Expressive Design Tools: Procedural Content Generation for Game Designers</a> (UC Santa Cruz, 2012);
+      and, for step 13, Gillian Smith and Jim Whitehead, <a href="https://www.pcgworkshop.com/archive/smith2010analyzing.pdf">Analyzing the Expressive Range of a Level Generator</a> (PCG Workshop 2010).
+      From these sources: rhythms of the verbs “move” and “jump” with start and end times; lengths of 5, 10, 15 and 20 seconds; low, medium and high density; regular, swing and random beats; beats that are jumps or waits;
+      short, medium and long button presses; air times that are taken out of the movement states, and jumps that must end before the next one begins; the moving, jumping and waiting states as the non-terminals of the geometry grammar, and its rules,
+      with wait, move as a stomper and wait, move, wait as a moving platform; the physics model as the constraint that keeps every piece playable; rhythm groups joined by rest platforms, and the chance of repeating a group at once;
+      100 rhythms and 1,000 candidate levels (the dissertation's numbers); the line critic and the chi-square style critic; the weighted choice between them; platforms tied to a common ground; the two coin rules;
+      and linearity, leniency and the tweak that biased them. Nothing is copied from the papers: the code is a new implementation, and the avatar, the pieces and the pictures are this page's own.
+    </p>
+    <p>
+      Where the sources differ: the 2009 paper picks the level with the lowest weighted <em>average</em> of the two critics and the dissertation the lowest weighted <em>sum</em>; this page follows the dissertation, with weights that add up to 1, which makes the two the same.
+      The 2009 paper asks for the smallest overall distance to the line and the dissertation for the smallest average distance; this page uses the average over all platform end points, as the dissertation does.
+      The 2009 paper gives the candidates as 1,000; only the dissertation adds the 100 rhythms.
+    </p>
+    <p>
+      What is simplified or this page's own:
+      every number of the physics (speed, gravity, jump velocity, the three button presses, the spring), which Launchpad leaves to the designer; the avatar counts as a point with half a tile of margin at each edge.
+      The spacing of the beats for each density (2.4, 1.5 and 1 second), the 2 to 1 split of a swing beat, the quarter-second grid and the 0.75 seconds between random beats, and waits of half a second are choices of this page, where the papers give no numbers.
+      One length, density and beat type hold for all 100 rhythms, where Launchpad draws them from probabilities.
+      The grammar here has flat platforms only (Launchpad also has four slopes), one kind of enemy, to jump over (Launchpad also has enemies to land on), and six kinds of jump component in up to 22 variants, where the paper counts 14 kinds of geometry for jumps.
+      A fall is a jump off a ledge that lands 4 to 6 tiles lower. Platforms are not snapped to a tile size. A level stops at the first piece that passes 150 tiles, the length of the control line, which always has five points.
+      The style critic counts the six kinds of jump component, and expects at least half a component of each. Each critic's score is divided by its median over the candidates before the two are added, so that an even weight means what it says; the papers add the raw values.
+      The boost for a chosen component is 1.5 times, where the paper says “slightly increased”. Rule 1 always places 4 coins on a run of 6 tiles or more and rule 2 always places its coin, where Launchpad has a probability and a count for each.
+      Linearity is divided by 8 tiles to bring it to the range from 0 to 1; the paper does not give its normalisation. Step 13 measures the 1,000 candidates, where the paper measured 10,000 levels.
+      Launchpad's tile maps and the tiers of difficulty that the game Endless Web later added to it are not shown.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact level.
+      See also <a href="ngram-levels.html">Levels from n-grams</a>, which learns side-view levels from examples instead, and <a href="map-elites.html">Levels by search</a>, another way to choose among many candidates.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every rhythm and every candidate level has its own stream, made from the seed text,
+// a tag and a number. Nothing here uses Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rngOf = (seed, tag, i) => mulberry32(hashString(seed + "|" + tag + "|" + i));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+const plural = (n, word) => fmt(n) + " " + word + (n === 1 ? "" : "s");
+const fix1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const fix2 = x => (Math.round(x * 100) / 100).toFixed(2);
+const sum = a => a.reduce((x, y) => x + y, 0);
+
+// ---------------------------------------------------------------------------
+// The avatar's physics. Launchpad leaves these numbers to the designer; the ones here are this page's own.
+// Lengths are in tiles, times in seconds. While the jump button is held the avatar keeps its jump velocity
+// (the papers' "variable jump height"); after that it is a plain ballistic arc.
+// ---------------------------------------------------------------------------
+const PHY = { speed: 5, g: 40, v0: 8, spring: 18, margin: 0.5 };
+const PRESS = [["short", 0.1], ["medium", 0.2], ["long", 0.3]];     // name, seconds the button is held
+const HOLD = PRESS.map(p => p[1]);
+const jumpY = (hold, t) => t <= hold ? PHY.v0 * t : PHY.v0 * hold + PHY.v0 * (t - hold) - PHY.g / 2 * (t - hold) * (t - hold);
+const apexOf = hold => PHY.v0 * hold + PHY.v0 * PHY.v0 / (2 * PHY.g);
+const tApex = hold => hold + PHY.v0 / PHY.g;
+// Time in the air for a jump that lands dy tiles higher (or lower); null when the avatar can't get that high.
+function airTime(hold, dy) {
+  const A = apexOf(hold);
+  return dy > A - 0.3 ? null : tApex(hold) + Math.sqrt(2 * (A - dy) / PHY.g);
+}
+const SPRING_APEX = PHY.spring * PHY.spring / (2 * PHY.g);
+const springY = t => PHY.spring * t - PHY.g / 2 * t * t;
+const springTime = dy => PHY.spring / PHY.g + Math.sqrt(2 * (SPRING_APEX - dy) / PHY.g);
+
+// The kinds of jump component, and every variant of each for the three button presses, with its air time.
+const CATS = [
+  { key: "gap", name: "flat gap", long: "flat gap", short: "gap" },
+  { key: "up", name: "jump up", long: "jump up, 1 or 2 tiles", short: "up" },
+  { key: "down", name: "jump down", long: "jump down, 1 to 3 tiles", short: "down" },
+  { key: "spring", name: "spring", long: "spring, 2 or 3 tiles up", short: "spring" },
+  { key: "fall", name: "fall", long: "fall, 4 to 6 tiles", short: "fall" },
+  { key: "enemy", name: "enemy to avoid", long: "enemy to jump over", short: "enemy" },
+];
+const VAR = HOLD.map(hold => {
+  const T0 = airTime(hold, 0), out = CATS.map(() => []), g = b => b ? "gap " : "no_gap ";
+  out[0].push({ c: 0, dy: 0, gap: true, T: T0, rule: "flat_gap" });
+  for (const dy of [1, 2]) for (const gap of [true, false]) { const T = airTime(hold, dy); if (T != null) out[1].push({ c: 1, dy, gap, T, rule: g(gap) + "jump_up" }); }
+  [["short", 1], ["medium", 2], ["long", 3]].forEach(([nm, k]) => { for (const gap of [true, false]) out[2].push({ c: 2, dy: -k, gap, T: airTime(hold, -k), rule: g(gap) + "jump_down_" + nm }); });
+  for (const dy of [2, 3]) for (const gap of [true, false]) out[3].push({ c: 3, dy, gap, T: T0 + springTime(dy), rule: g(gap) + "spring" });
+  for (const dy of [-4, -5, -6]) for (const gap of [true, false]) out[4].push({ c: 4, dy, gap, T: airTime(hold, dy), rule: g(gap) + "fall" });
+  out[5].push({ c: 5, dy: 0, gap: false, T: T0, rule: "enemy_avoid" });
+  return out;
+});
+const MIN_AIR = VAR.map(v => Math.min(...v.flat().map(o => o.T)));   // the shortest jump of each press
+
+// ---------------------------------------------------------------------------
+// Rhythms: beats, each a jump or a wait, and the verbs "move" and "jump" with start and end times.
+// ---------------------------------------------------------------------------
+const LENGTHS = [5, 10, 15, 20], DENS = ["low", "medium", "high"], BEATS = ["regular", "swing", "random"];
+const SPACING = { low: 2.4, medium: 1.5, high: 1 };   // seconds between beats
+const WAIT_LEN = 0.5, TAIL = 0.9, RANDOM_GRID = 0.25, RANDOM_SEP = 0.75;
+const r2 = x => Math.round(x * 100) / 100;
+
+function beatTimes(rng, len, dens, beat) {
+  const s = SPACING[dens], n = Math.max(1, Math.floor((len - TAIL) / s + 1e-9)), ts = [];
+  if (beat === "regular") for (let i = 1; i <= n; i++) ts.push(r2(i * s));
+  else if (beat === "swing") { let t = s; for (let i = 0; i < n; i++) { ts.push(r2(t)); t += i % 2 === 0 ? s * 2 / 3 : s * 4 / 3; } }
+  else {
+    const slots = Math.floor((len - TAIL) / RANDOM_GRID) - 1;       // grid points from 0.5 s on
+    for (let tries = 0; ts.length < n && tries < 400; tries++) {
+      const t = (2 + Math.floor(rng() * slots)) * RANDOM_GRID;
+      if (ts.every(u => Math.abs(u - t) >= RANDOM_SEP - 1e-9)) ts.push(t);
+    }
+    ts.sort((a, b) => a - b);
+  }
+  return ts;
+}
+// P: len, dens, beat, press (1 to 3 button presses allowed), wait (percent of beats that are waits)
+function makeRhythm(rng, P, beatType) {
+  const type = beatType || P.beat, ts = beatTimes(rng, P.len, P.dens, type), beats = [];
+  ts.forEach((t, i) => {
+    const budget = r2((i + 1 < ts.length ? ts[i + 1] : P.len) - t), a = rng(), b = rng();   // two draws per beat, whatever it becomes
+    if (a < P.wait / 100) beats.push({ t, kind: "wait", w: Math.min(WAIT_LEN, r2(budget - 0.25)), budget });
+    else {
+      // the physics model tells the rhythm generator which presses can finish before the next beat
+      const ok = []; for (let p = 0; p < P.press; p++) if (MIN_AIR[p] <= budget) ok.push(p);
+      const p = ok.length ? ok[Math.floor(b * ok.length)] : 0;
+      beats.push({ t, kind: "jump", p, hold: HOLD[p], budget });
+    }
+  });
+  const moves = []; let start = 0;
+  for (const b of beats) if (b.kind === "wait") { moves.push({ a: start, b: b.t }); start = r2(b.t + b.w); }
+  moves.push({ a: start, b: P.len });
+  const verbs = moves.map(m => ({ verb: "move", a: m.a, b: m.b })).concat(beats.filter(b => b.kind === "jump").map(b => ({ verb: "jump", a: b.t, b: r2(b.t + b.hold) })));
+  verbs.sort((x, y) => x.a - y.a || (x.verb === "move" ? -1 : 1));
+  // the movement states and the jump queue, before any jump has taken its air time
+  const mstates = []; let t = 0;
+  for (const b of beats) if (b.kind === "wait") { mstates.push({ s: "moving", d: r2(b.t - t) }, { s: "waiting", d: b.w }); t = r2(b.t + b.w); }
+  mstates.push({ s: "moving", d: r2(P.len - t) });
+  return { len: P.len, type, beats, moves, verbs, mstates, jumps: beats.filter(b => b.kind === "jump") };
+}
+
+// ---------------------------------------------------------------------------
+// Geometry: the grammar rewrites the states of a rhythm as pieces, sized by the physics.
+//   Moving                 -> flat_platform
+//   Jumping                -> flat_gap | (gap | no_gap) (jump_up | jump_down_* | spring | fall) | enemy_avoid
+//   Waiting Moving         -> stomper
+//   Waiting Moving Waiting -> moving_platform_horiz | moving_platform_vert_up | moving_platform_vert_down
+// A group starts at (0, 0); x runs right and y up, in tiles.
+// ---------------------------------------------------------------------------
+const BOOST = 1.5;
+function chooseJump(rng, p, budget, w) {
+  const opts = VAR[p].map(list => list.filter(v => v.T <= budget + 1e-9));
+  let ws = opts.map((o, c) => o.length ? w[c] : 0), forced = false;
+  if (sum(ws) <= 0) { ws = opts.map(o => o.length ? 1 : 0); forced = true; }   // nothing wanted fits: playable comes first
+  const a = rng(), b = rng(); let r = a * sum(ws), c = 0;
+  while (c < ws.length - 1 && (r -= ws[c]) >= 0) c++;
+  while (!ws[c]) c = (c + 1) % ws.length;
+  return { ...opts[c][Math.floor(b * opts[c].length)], forced };
+}
+function realise(R, rng, P) {
+  const v = PHY.speed, m = PHY.margin, w = sum(P.freq) > 0 ? P.freq.slice() : P.freq.map(() => 1);
+  const plats = [{ x0: 0, x1: 0, y: 0 }], pieces = [], states = [], air = R.beats.map(() => 0);
+  let t = 0, x = 0, y = 0;
+  const cur = () => plats[plats.length - 1];
+  const push = pc => { pc.np = plats.length; pieces.push(pc); };
+  const run = d => {
+    if (d <= 1e-9) return;
+    cur().x1 = x + v * d; states.push({ s: "moving", d });
+    push({ kind: "run", rule: "flat_platform", x0: x, x1: x + v * d, y0: y, y1: y, t0: t });
+    x += v * d; t += d;
+  };
+  for (let i = 0; i < R.beats.length; i++) {
+    const b = R.beats[i], nb = R.beats[i + 1];
+    run(b.t - t); t = b.t;
+    if (b.kind === "jump") {
+      const vr = chooseJump(rng, b.p, b.budget, w), T0 = airTime(b.hold, 0), xl = x + v * vr.T;
+      if (P.boost) w[vr.c] *= BOOST;
+      if (vr.c === 5) cur().x1 = xl;                                             // an enemy stands on the platform
+      else if (vr.c === 3) {                                                     // a hop onto a spring, which throws the avatar up
+        const xs = x + v * T0;
+        if (vr.gap) { cur().x1 = x + m; plats.push({ x0: xs - 0.75, x1: xs + 0.75, y }); } else cur().x1 = xl - m;
+        plats.push({ x0: xl - m, x1: xl, y: y + vr.dy });
+      }
+      else if (vr.gap) { cur().x1 = x + m; plats.push({ x0: xl - m, x1: xl, y: y + vr.dy }); }
+      else if (vr.dy > 0) { cur().x1 = xl - m; plats.push({ x0: xl - m, x1: xl, y: y + vr.dy }); }   // a step up: a wall just before the landing
+      else { const xe = x + v * T0 - m; cur().x1 = xe; plats.push({ x0: xe, x1: xl, y: y + vr.dy }); }   // a ledge: it ends before the arc comes down past it
+      states.push({ s: "jumping", d: vr.T }); air[i] = vr.T;
+      push({ kind: "jump", c: vr.c, rule: vr.rule, gap: vr.gap, dy: vr.dy, p: b.p, T: vr.T, forced: vr.forced, x0: x, x1: xl, y0: y, y1: y + vr.dy, t0: t });
+      x = xl; y += vr.dy; t += vr.T;
+    } else if (nb && nb.kind === "wait") {                                       // wait, move, wait: a moving platform carries the avatar
+      const d = r2(nb.t - (b.t + b.w)), span = v * d, a1 = rng(), a2 = rng(), vert = span < 3 || a1 < 0.5;
+      const dy = vert ? [-3, -2, 2, 3][Math.floor(a2 * 4)] : 0, x1 = x + (vert ? 2 : span);
+      plats.push({ x0: x1, x1, y: y + dy });
+      states.push({ s: "waiting", d: b.w }, { s: "moving", d }, { s: "waiting", d: nb.w });
+      push({ kind: "mplat", rule: vert ? "moving_platform_vert_" + (dy > 0 ? "up" : "down") : "moving_platform_horiz", vert, x0: x, x1, y0: y, y1: y + dy, t0: t });
+      x = x1; y += dy; t = r2(nb.t + nb.w); i++;
+    } else {                                                                     // wait, move: something to wait for, a stomper
+      const d = r2((nb ? nb.t : R.len) - (b.t + b.w));
+      states.push({ s: "waiting", d: b.w }, { s: "moving", d });
+      cur().x1 = x + v * d;
+      push({ kind: "stomper", rule: "stomper", x0: x, x1: x + v * d, y0: y, y1: y, t0: t });
+      x += v * d; t = r2(b.t + b.w + d);
+    }
+  }
+  run(R.len - t);
+  return { R, plats, pieces, states, air };
+}
+// The points of a jump's arc, and its highest point.
+function arcOf(pc, n) {
+  const v = PHY.speed, hold = HOLD[pc.p], pts = [];
+  if (pc.c === 3) {
+    const T0 = airTime(hold, 0), n1 = Math.ceil(n / 2);
+    for (let i = 0; i <= n1; i++) { const t = T0 * i / n1; pts.push([pc.x0 + v * t, pc.y0 + jumpY(hold, t)]); }
+    for (let i = 1; i <= n; i++) { const t = (pc.T - T0) * i / n; pts.push([pc.x0 + v * (T0 + t), pc.y0 + springY(t)]); }
+  } else for (let i = 0; i <= n; i++) { const t = pc.T * i / n; pts.push([pc.x0 + v * t, pc.y0 + jumpY(hold, t)]); }
+  return pts;
+}
+function peakOf(pc) {
+  const hold = HOLD[pc.p];
+  if (pc.c === 3) return [pc.x0 + PHY.speed * (airTime(hold, 0) + PHY.spring / PHY.g), pc.y0 + SPRING_APEX];
+  return [pc.x0 + PHY.speed * tApex(hold), pc.y0 + apexOf(hold)];
+}
+
+// ---------------------------------------------------------------------------
+// Levels: rhythm groups joined by rest platforms, until the level is as long as the control line.
+// ---------------------------------------------------------------------------
+const TARGET = 150, REST = 4, N_RHYTHMS = 100, N_CAND = 1000;
+function finish(L) {
+  L.counts = CATS.map(() => 0); L.minY = Infinity; L.maxY = -Infinity;
+  for (const pc of L.pieces) if (pc.kind === "jump") L.counts[pc.c]++;
+  L.N = sum(L.counts);
+  for (const p of L.plats) { L.minY = Math.min(L.minY, p.y); L.maxY = Math.max(L.maxY, p.y); }
+  L.maxY += 4.6;                                   // room for the highest arc
+  return L;
+}
+function buildLevel(rhythms, rng, P) {
+  const L = { plats: [], pieces: [], groups: [] };
+  let x = 0, y = 0, done = false;
+  const rest = () => { L.plats.push({ x0: x, x1: x + REST, y, rest: true }); L.pieces.push({ kind: "rest", rule: "rest", x0: x, x1: x + REST, y0: y, y1: y }); x += REST; };
+  const add = (G, r, rep) => {
+    const ox = x, oy = y; let np = 0, end = 0;
+    for (const pc of G.pieces) {
+      L.pieces.push({ ...pc, x0: pc.x0 + ox, x1: pc.x1 + ox, y0: pc.y0 + oy, y1: pc.y1 + oy });
+      np = pc.np; end = pc.x1; x = pc.x1 + ox; y = pc.y1 + oy;
+      if (x >= TARGET) { done = true; break; }      // the level is as long as the line: stop after this piece
+    }
+    for (let i = 0; i < np; i++) { const p = G.plats[i]; L.plats.push({ x0: p.x0 + ox, x1: (i === np - 1 ? end : p.x1) + ox, y: p.y + oy }); }
+    L.groups.push({ x0: ox, x1: x, r, rep });
+  };
+  rest();
+  while (!done) {
+    const r = Math.floor(rng() * rhythms.length), G = realise(rhythms[r], rng, P), again = rng() < P.rep / 100;
+    add(G, r, false);
+    if (again && !done) add(G, r, true);            // the same group again, before the rest
+    rest();
+  }
+  L.len = x;
+  return finish(L);
+}
+// One rhythm group as a small level, with the joiner platform that would lead to the next group.
+function groupLevel(G) {
+  const last = G.pieces[G.pieces.length - 1], x = last.x1, y = last.y1;
+  return finish({ plats: G.plats.map(p => ({ ...p })).concat([{ x0: x, x1: x + REST, y, rest: true }]), pieces: G.pieces.concat([{ kind: "rest", rule: "rest", x0: x, x1: x + REST, y0: y, y1: y }]), groups: [], len: x + REST });
+}
+
+// ---------------------------------------------------------------------------
+// Critics, coins and the two measures of expressive range.
+// ---------------------------------------------------------------------------
+const SEG = TARGET / 4;
+const lineY = pts => [0].concat(pts);              // the level starts where the line starts
+function nearest(px, py, Y) {
+  let best = Infinity, bx = 0, by = 0;
+  for (let i = 0; i < 4; i++) {
+    const ax = i * SEG, ay = Y[i], dy = Y[i + 1] - ay, u = clamp(((px - ax) * SEG + (py - ay) * dy) / (SEG * SEG + dy * dy), 0, 1);
+    const qx = ax + u * SEG, qy = ay + u * dy, d = Math.hypot(px - qx, py - qy);
+    if (d < best) { best = d; bx = qx; by = qy; }
+  }
+  return [best, bx, by];
+}
+// Line critic: the average distance from the end points of the platforms to the control line.
+function lineScore(L, Y) {
+  let s = 0;
+  for (const p of L.plats) s += nearest(p.x0, p.y, Y)[0] + nearest(p.x1, p.y, Y)[0];
+  return s / (2 * L.plats.length);
+}
+// Style critic: the chi-square statistic of the counted jump components against the wanted mix.
+const expected = (L, freq) => { const tot = sum(freq) || CATS.length; return freq.map(f => L.N * (sum(freq) ? f : 1) / tot); };
+function chi2(L, freq) {
+  return sum(expected(L, freq).map((e, c) => { const E = Math.max(e, 0.5); return (L.counts[c] - E) * (L.counts[c] - E) / E; }));
+}
+const COIN_MIN = 6, COIN_N = 4;
+function coinsOf(L, rule1, rule2) {
+  const out = [];
+  for (const pc of L.pieces) {
+    if (rule1 && pc.kind === "run" && pc.x1 - pc.x0 >= COIN_MIN - 1e-9) for (let k = 0; k < COIN_N; k++) out.push({ x: (pc.x0 + pc.x1) / 2 + (k - (COIN_N - 1) / 2) * 1.2, y: pc.y0 + 1.4, rule: 1 });
+    if (rule2 && pc.kind === "jump" && pc.gap) { const pk = peakOf(pc); out.push({ x: pk[0], y: pk[1] + 0.5, rule: 2 }); }
+  }
+  return out;
+}
+// Linearity after Smith and Whitehead: a least-squares line through the platform centres, and the mean distance
+// of the centres from it; 0 is a straight level. The division by 8 tiles is this page's own normalisation.
+const LIN_NORM = 8;
+function linearity(L) {
+  const n = L.plats.length; let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (const p of L.plats) { const cx = (p.x0 + p.x1) / 2; sx += cx; sy += p.y; sxx += cx * cx; sxy += cx * p.y; }
+  const den = n * sxx - sx * sx, b = den ? (n * sxy - sx * sy) / den : 0, a = (sy - b * sx) / n;
+  let s = 0; for (const p of L.plats) s += Math.abs(p.y - (a + b * (p.x0 + p.x1) / 2));
+  return { v: clamp(s / n / LIN_NORM, 0, 1), a, b };
+}
+// Leniency after Smith and Whitehead: +1 for gaps, enemies and falls, +0.5 for springs and stompers,
+// -0.5 for moving platforms, -1 for jumps with no gap; averaged over the components. Higher is harsher.
+function leniency(L) {
+  let s = 0, n = 0;
+  for (const pc of L.pieces) {
+    if (pc.kind === "jump") { s += pc.gap || pc.c === 5 || pc.c === 4 ? 1 : pc.c === 3 ? 0.5 : -1; n++; }
+    else if (pc.kind === "stomper") { s += 0.5; n++; }
+    else if (pc.kind === "mplat") { s -= 0.5; n++; }
+  }
+  return n ? s / n : 0;
+}
+
+// The 100 rhythms and 1,000 candidate levels of a seed and its settings, kept until the settings change.
+const candCache = new Map();
+const genKey = P => [P.seed, P.len, P.dens, P.beat, P.press, P.wait, P.rep, P.freq.join("."), P.boost ? 1 : 0].join("|");
+function candidates(P) {
+  const key = genKey(P); let C = candCache.get(key);
+  if (C) return C;
+  const t0 = performance.now();
+  const rhythms = Array.from({ length: N_RHYTHMS }, (_, i) => makeRhythm(rngOf(P.seed, "rhythm", i), P));
+  const levels = Array.from({ length: N_CAND }, (_, j) => buildLevel(rhythms, rngOf(P.seed, "level", j), P));
+  C = { rhythms, levels, lin: levels.map(L => linearity(L).v), len: levels.map(leniency), ms: performance.now() - t0 };
+  if (candCache.size >= 14) candCache.delete(candCache.keys().next().value);
+  candCache.set(key, C);
+  return C;
+}
+function judge(C, P) {
+  const Y = lineY(P.pts), line = C.levels.map(L => lineScore(L, Y)), chi = C.levels.map(L => chi2(L, P.freq));
+  const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1] || 1;
+  const ml = med(line), mc = med(chi), w = P.w / 100;
+  const both = line.map((d, i) => w * d / ml + (1 - w) * chi[i] / mc);
+  const order = a => a.map((_, i) => i).sort((i, j) => a[i] - a[j] || i - j);
+  return { Y, line, chi, both, ml, mc, byLine: order(line), byChi: order(chi), byBoth: order(both) };
+}
+
+// ---------------------------------------------------------------------------
+// The steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Rhythm", "Start with a rhythm of player actions",
+   "Launchpad does not start with platforms. It first writes down what the player's hands will do: a list of the verbs “move” and “jump”, each with a start and an end time. The length of a jump is how long the button is held. A rhythm is 5, 10, 15 or 20 seconds long, and its density, low, medium or high, sets how many actions it holds. A stretch with no “move” is a wait."],
+  ["Beats", "Place the beats: regular, swing or random",
+   "The beat type sets when the actions start. Regular beats are evenly spaced, swing beats come after a short gap and then a long one, as in swung music, and random beats fall anywhere. The three rows use the same seed, length and density. In this demo random beats sit on a quarter-second grid, at least 0.75 seconds apart, so that a short jump always fits; the papers don't give such details."],
+  ["Air time", "Jumps take time out of the movement",
+   "The length of a jump verb is only the time the button is held. How long the avatar stays in the air depends on the geometry chosen for the jump: a hop up a step is quick, a jump onto a spring takes much longer. That air time is taken out of the list of movement states. A jump must also end before the next action starts, which rules some kinds of jump out. The bars show every kind for one jump."],
+  ["States", "Turn the rhythm into a list of player states",
+   "With the air times taken out, the rhythm is a list of states: moving, jumping and waiting, each with a length. These states are the non-terminals of Launchpad's geometry grammar, the symbols that its rules replace with geometry. The rhythm stays in charge from here on: whatever geometry is chosen, the player presses the same buttons at the same times."],
+  ["Grammar", "Rewrite each state as geometry",
+   "A grammar rule replaces every state. Moving becomes a flat platform. Jumping becomes a flat gap, a jump up or down with or without a gap, a spring, a fall, or an enemy to jump over. Waiting means nothing on its own, so its rule looks ahead: wait, move becomes a stomper to wait for, and wait, move, wait becomes a moving platform. The rule used is written under each piece. The same rhythm can turn into many different pieces of level."],
+  ["Physics", "Size every piece from the avatar's physics",
+   "Every gap and step is sized by a model of the avatar: its speed, how high it jumps for a short, medium or long press, the air time of each jump, and the speed that a spring gives. The dashed curves are the jumps the pieces were built for, so every piece can be played, and so can the whole level. The numbers in the table are this demo's own; Launchpad lets a designer set them."],
+  ["Groups", "Join rhythm groups with rests",
+   "The geometry of one rhythm is a rhythm group. A level is several groups side by side, joined by small rest platforms where the player can pause before the next challenge. A group can be repeated at once, before the rest, with a probability the designer sets: that adds challenge and makes the level look more consistent. The level ends when it is as long as the designer's control line, here 150 tiles."],
+  ["Candidates", "Make 1,000 candidate levels",
+   "A grammar only knows local rules, so many of its levels are not what the designer wants: they wander off, or hold too many pieces of one kind. Launchpad does not try to steer the grammar. It makes 100 rhythms, builds 1,000 candidate levels out of rhythm groups made from rhythms picked at random, and tests them afterwards. These are the first candidates of this seed."],
+  ["Line critic", "Critic 1: stay close to a line the designer draws",
+   "The designer draws a path for the level as a few line segments. The line critic measures the distance from the end points of every platform to that path, and the level with the smallest distance is best. The 2009 paper speaks of the overall distance and the dissertation of the average; this demo uses the average. Choose a line, or move its points."],
+  ["Style critic", "Critic 2: match the mix of components",
+   "The designer also sets how often each kind of jump component should appear. The grammar uses these frequencies as weights, but a level holds few components, so its mix can be far off, just as ten coin flips seldom give five heads. The style critic counts the components of each level and compares them with the wanted mix by a chi-square goodness-of-fit test. The smallest statistic is best."],
+  ["Choice", "Choose the level with the best combined score",
+   "The critics often disagree: a level full of springs climbs, so it cannot follow a line that only falls. Launchpad adds up the two scores, each times a weight that says how much the designer cares about it, and takes the level with the lowest sum. The dissertation calls this a weighted sum and the 2009 paper a weighted average; with weights that add up to 1, as here, they are the same. This demo first divides each score by its median, to put the two on one scale."],
+  ["Coins", "Decorate the chosen level with coins",
+   "Coins come last, as decoration, by two rules. Rule 1 puts a group of coins on a long platform where the player only moves. Rule 2 puts one coin at the peak of every jump over a gap: it rewards the risk and shows how high to jump. The dissertation notes that a game in which collecting is the main goal would do better to place coins while it builds the geometry, so that the generator can react to them."],
+  ["Range", "Look at everything the generator can make",
+   "Smith and Whitehead measured 10,000 Launchpad levels in two ways and plotted them. Linearity fits a straight line through the platform centres and takes the average distance from it, so 0 is a straight level. Leniency averages a score per component, from −1 for a jump with no gap to +1 for a gap, an enemy or a fall, so a higher number is a harsher level. Their plot exposed a bias towards straight levels, caused by a small tweak: a chosen component became a little more likely to be chosen again. Other papers define linearity differently: Horn et al. use the R² of the fitted line, where a high value is a straight level. Say which definition you use."],
+];
+const S_ = { RHYTHM: 0, BEATS: 1, AIR: 2, STATES: 3, GRAMMAR: 4, PHYSICS: 5, GROUPS: 6, CANDS: 7, LINE: 8, STYLE: 9, CHOICE: 10, COINS: 11, RANGE: 12 };
+
+const LINES = [["flat", "Flat", [0, 0, 0, 0]], ["rising", "Rising", [3, 6, 9, 12]], ["falling", "Falling", [-3, -6, -9, -12]], ["valley", "Valley", [-5, -8, -5, 0]], ["hill", "Hill", [5, 8, 5, 0]]];
+const MIXES = [["even", "Even", [3, 3, 3, 3, 3, 3]], ["springs", "Many springs", [1, 1, 1, 6, 0, 1]], ["danger", "Gaps and enemies", [6, 1, 1, 0, 1, 5]], ["stairs", "Steps up and down", [1, 5, 5, 0, 0, 1]]];
+const presetOf = (list, v) => { const m = list.find(e => e[2].join() === v.join()); return m ? m[0] : "custom"; };
+
+const DEFAULTS = { seed: "tempo", step: 5, len: 10, dens: "medium", beat: "regular", press: 3, wait: 25, pick: 1, freq: [3, 3, 3, 3, 3, 3], boost: true, rep: 20, pts: [-5, -8, -5, 0], w: 50, c1: true, c2: true, inside: false };
+const state = { ...DEFAULTS, freq: DEFAULTS.freq.slice(), pts: DEFAULTS.pts.slice(), step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+// Everything a step's picture and side panel need, worked out once per render.
+function compute(P) {
+  const s = P.step, D = {};
+  D.R = makeRhythm(rngOf(P.seed, "rhythm", 0), P);                 // the first of the 100 rhythms
+  if (s === S_.BEATS) D.three = BEATS.map(b => makeRhythm(rngOf(P.seed, "rhythm", 0), P, b));
+  D.G = realise(D.R, rngOf(P.seed, "group", 0), P);
+  D.GL = groupLevel(D.G);
+  const jumps = D.R.beats.map((b, i) => i).filter(i => D.R.beats[i].kind === "jump");
+  D.jumps = jumps; D.pick = jumps.length ? jumps[clamp(P.pick, 1, jumps.length) - 1] : -1;
+  if (s >= S_.GROUPS) {
+    const C = D.C = candidates(P), J = D.J = judge(C, P);
+    D.order = s === S_.LINE ? J.byLine : s === S_.STYLE ? J.byChi : J.byBoth;
+    D.win = s <= S_.CANDS ? 0 : D.order[0];
+    D.L = C.levels[D.win];
+    if (s === S_.RANGE) { const C2 = candidates({ ...P, boost: !P.boost }), avg = a => sum(a) / a.length; D.mean = { lin: avg(C.lin), len: avg(C.len), lin2: avg(C2.lin), len2: avg(C2.len) }; }
+  }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", edge: "#b9b3a4", line: "#dcd6c8", soft: "#ece8de", sky: "#e6ecf1",
+    accent: "#2b6cb0", dart: "#c2255c", top: "#2a9d8f", body: "#9fb0bf", rest: "#c0841a", restBody: "#dcc59a",
+    spring: "#2f9e44", enemy: "#e03131", stomper: "#7048e8", mplat: "#1c7ed6", coin: "#f2b705", coinEdge: "#a87900", avatar: "#e8590c",
+    press: ["#74a9e0", "#2b6cb0", "#173f6b"], air: "rgba(43,108,176,.2)", wait: "#b9b3a4", cats: ["#2b6cb0", "#2a9d8f", "#c0841a", "#2f9e44", "#7048e8", "#e03131"],
+  },
+  dark: {
+    bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", edge: "#4a505c", line: "#31353f", soft: "#272b34", sky: "#262b35",
+    accent: "#6fa8f0", dart: "#ff6b9d", top: "#5fd3c2", body: "#4b5868", rest: "#e0a53a", restBody: "#6b5a36",
+    spring: "#51cf66", enemy: "#ff6b6b", stomper: "#b197fc", mplat: "#4dabf7", coin: "#ffd43b", coinEdge: "#8a6d00", avatar: "#ff922b",
+    press: ["#a5c8f5", "#6fa8f0", "#3f7fd0"], air: "rgba(111,168,240,.22)", wait: "#5a6170", cats: ["#6fa8f0", "#5fd3c2", "#e0a53a", "#51cf66", "#b197fc", "#ff6b6b"],
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function fit(ctx, s, maxW) {            // shorten a text to a width, with the font that is set
+  if (ctx.measureText(s).width <= maxW) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+  return s + "…";
+}
+function wrap(ctx, s, maxW) {
+  const lines = [""];
+  for (const word of s.split(" ")) {
+    const cur = lines[lines.length - 1], next = cur ? cur + " " + word : word;
+    if (cur && ctx.measureText(next).width > maxW) lines.push(word); else lines[lines.length - 1] = next;
+  }
+  return lines;
+}
+// A paragraph of small text; returns the y below it.
+function para(ctx, pal, s, x, y, w, o) {
+  o = o || {};
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  const lh = Math.round((o.size || 12) * 1.4);
+  for (const line of wrap(ctx, s, w)) { T(ctx, line, x, y + lh / 2, { size: o.size || 12, bold: o.bold, mono: o.mono, color: o.color || pal.muted }); y += lh; }
+  return y;
+}
+// The bold heading of a picture, wrapped on a narrow one; returns the y below it.
+const head = (ctx, pal, s, W) => para(ctx, pal, s, 14, 9, W - 28, { size: 13, bold: true, color: pal.ink }) + 6;
+function dashed(ctx, color, x0, y0, x1, y1, dash, width) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || [3, 3]);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore();
+}
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+// A rhythm as a timeline: thick bars where the player moves, a dashed line where the player waits,
+// and a block for every press of the jump button. o: label, bold, air (air time per beat), pick, times
+function timeline(ctx, pal, R, x, y, w, o) {
+  o = o || {};
+  if (o.label) { T(ctx, fit(ctx, o.label, w), x, y + 7, { size: 11, bold: o.bold, color: o.bold ? pal.ink : pal.muted }); y += 16; }
+  if (o.times) y += 12;
+  const X = t => x + t / R.len * w, mid = y + 26;
+  ctx.fillStyle = pal.soft; ctx.fillRect(x, mid - 22, w, 30);
+  for (const m of R.moves) { ctx.fillStyle = pal.top; ctx.fillRect(X(m.a), mid - 3, Math.max(1, X(m.b) - X(m.a)), 6); }
+  R.beats.forEach((b, i) => {
+    const bx = X(b.t);
+    if (b.kind === "wait") { dashed(ctx, pal.muted, bx, mid, X(b.t + b.w), mid, [3, 3], 2); return; }
+    if (o.air && o.air[i]) { ctx.fillStyle = pal.air; ctx.fillRect(bx, mid - 20, X(b.t + o.air[i]) - bx, 26); }
+    ctx.fillStyle = pal.press[b.p]; ctx.fillRect(bx, mid - 20, Math.max(3, X(b.t + b.hold) - bx), 17);
+    if (o.pick === i) { ctx.strokeStyle = pal.dart; ctx.lineWidth = 2; ctx.strokeRect(bx - 3, mid - 23, Math.max(9, X(b.t + (o.air ? o.air[i] : b.hold)) - bx + 6), 32); }
+  });
+  if (o.times) { let last = -99; R.beats.forEach(b => { const bx = X(b.t); if (bx - last < 30) return; last = bx; T(ctx, fix2(b.t), bx, mid - 30, { size: 10, mono: true, color: pal.muted }); }); }
+  const every = R.len / w * 34 > 2 ? 5 : R.len / w * 34 > 1 ? 2 : 1;
+  for (let s = 0; s <= R.len; s++) {
+    ctx.fillStyle = pal.edge; ctx.fillRect(Math.round(X(s)) - (s === R.len ? 1 : 0), mid + 9, 1, s % every === 0 ? 6 : 3);
+    if (s % every === 0) T(ctx, s + (s === 0 ? " s" : ""), X(s) + (s === 0 ? 0 : s === R.len ? 0 : 0), mid + 23, { size: 10, align: s === 0 ? "left" : s === R.len ? "right" : "center", color: pal.muted });
+  }
+  return mid + 32;
+}
+// A small key under a timeline.
+function timelineKey(ctx, pal, x, y, W, air) {
+  const items = [["move", c => { ctx.fillStyle = pal.top; ctx.fillRect(c, y + 4, 18, 6); }], ["wait", c => dashed(ctx, pal.muted, c, y + 7, c + 18, y + 7, [3, 3], 2)],
+    ["jump: short, medium, long press", c => { [0, 1, 2].forEach(p => { ctx.fillStyle = pal.press[p]; ctx.fillRect(c + p * 7, y, 5, 14); }); }]];
+  if (air) items.push(["in the air", c => { ctx.fillStyle = pal.air; ctx.fillRect(c, y, 18, 14); ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(c + .5, y + .5, 17, 13); }]);
+  let cx = x;
+  for (const [label, drawIt] of items) {
+    setFont(ctx, 11, false, false);
+    const tw = ctx.measureText(label).width;
+    if (cx + 26 + tw > W - 14 && cx > x) { cx = x; y += 20; }
+    drawIt(cx); T(ctx, label, cx + 26, y + 7, { size: 11, color: pal.muted }); cx += 26 + tw + 18;
+  }
+  return y + 22;
+}
+// The states of a rhythm after the jumps have taken their air time, as a strip. Returns the y below it.
+const STATE_LETTER = { moving: "M", jumping: "J", waiting: "W" };
+function stateStrip(ctx, pal, states, x, y, w) {
+  const total = sum(states.map(s => s.d)); let t = 0;
+  for (const s of states) {
+    const a = Math.round(x + t / total * w), b = Math.round(x + (t + s.d) / total * w);
+    ctx.fillStyle = s.s === "moving" ? pal.top : s.s === "jumping" ? pal.accent : pal.wait; ctx.fillRect(a, y, Math.max(1, b - a - 1), 18);
+    if (b - a >= 13) T(ctx, STATE_LETTER[s.s], (a + b) / 2, y + 9.5, { size: 10, bold: true, align: "center", color: pal.bg });
+    t += s.d;
+  }
+  return y + 24;
+}
+const stateText = states => states.map(s => s.s + " " + fix2(s.d)).join(" · ");
+
+// A level, or one rhythm group, drawn in a box. Platforms stand on a common ground. Returns the mapping.
+// o: xa, xb (the part shown), line (heights of the control line), ticks, handles, arcs, coins, groups, labels, avatar, max, lo, hi
+let LINEMAP = null;
+function drawLevel(ctx, pal, L, bx, by, bw, bh, o) {
+  o = o || {};
+  const xa = o.xa || 0, xb = o.xb != null ? o.xb : L.len;
+  let lo = o.lo != null ? o.lo : L.minY, hi = o.hi != null ? o.hi : L.maxY;
+  if (o.line) { lo = Math.min(lo, ...o.line); hi = Math.max(hi, Math.max(...o.line) + 1); }
+  const ground = lo - 2, sc = Math.min(bw / (xb - xa), (bh - (o.groups ? 16 : 2)) / (hi - ground), o.max || 20);
+  const X = x => bx + (x - xa) * sc, Y = y => by + bh - (y - ground) * sc, px = Math.round;
+  ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+  ctx.fillStyle = pal.sky; ctx.fillRect(bx, by, bw, bh);
+  for (const p of L.plats) {
+    if (p.x1 < xa || p.x0 > xb) continue;
+    const a = px(X(p.x0)), b = Math.max(a + 1, px(X(p.x1))), t = px(Y(p.y));
+    ctx.fillStyle = p.rest ? pal.restBody : pal.body; ctx.fillRect(a, t, b - a, by + bh - t);
+    ctx.fillStyle = p.rest ? pal.rest : pal.top; ctx.fillRect(a, t, b - a, Math.max(2, Math.round(sc * 0.3)));
+  }
+  const u = Math.max(3, sc);                       // the size of a one-tile object on screen
+  for (const pc of L.pieces) {
+    if (pc.x1 < xa || pc.x0 > xb) continue;
+    if (pc.kind === "jump" && pc.c === 5) {        // an enemy to jump over: a diamond
+      const cx = X((pc.x0 + pc.x1) / 2), cy = Y(pc.y0) - u / 2, r = u / 2;
+      ctx.fillStyle = pal.enemy; ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy); ctx.fill();
+    } else if (pc.kind === "jump" && pc.c === 3) { // a spring: a pad on a short stem
+      const cx = X(pc.x0 + PHY.speed * airTime(HOLD[pc.p], 0)), cy = Y(pc.y0), h = Math.max(2, u * 0.45);
+      ctx.fillStyle = pal.spring; ctx.fillRect(px(cx - u * 0.5), px(cy - h), Math.max(3, px(u)), Math.max(1, px(h * 0.4))); ctx.fillRect(px(cx - u * 0.15), px(cy - h), Math.max(1, px(u * 0.3)), px(h));
+    } else if (pc.kind === "stomper") {            // a block that goes up and down on a line
+      const cx = X(pc.x0 + Math.min(1.5, (pc.x1 - pc.x0) / 2)), cy = Y(pc.y0);
+      dashed(ctx, pal.stomper, cx, cy - u * 4.2, cx, cy - u * 0.2, [2, 2], 1);
+      ctx.fillStyle = pal.stomper; ctx.fillRect(px(cx - u * 0.6), px(cy - u * 3.4), Math.max(3, px(u * 1.2)), Math.max(3, px(u * 1.2)));
+    } else if (pc.kind === "mplat") {              // a platform that travels along a line
+      ctx.fillStyle = pal.mplat;
+      if (pc.vert) { const cx = X(pc.x0 + 1); dashed(ctx, pal.mplat, cx, Y(pc.y0) + 1, cx, Y(pc.y1) + 1, [2, 2], 1); ctx.fillRect(px(cx - u * 0.75), px(Y(pc.y0 + (pc.y1 - pc.y0) * 0.35)), Math.max(4, px(u * 1.5)), Math.max(2, px(u * 0.35))); }
+      else { const a = X(pc.x0 + 0.1), b = X(pc.x1 - 0.1), cy = Y(pc.y0); dashed(ctx, pal.mplat, a, cy + 1, b, cy + 1, [2, 2], 1); ctx.fillRect(px(a + (b - a) * 0.35 - u * 0.75), px(cy), Math.max(4, px(u * 1.5)), Math.max(2, px(u * 0.35))); }
+    }
+    if (o.arcs && pc.kind === "jump") {
+      ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = sc >= 8 ? 1.5 : 1; ctx.setLineDash(sc >= 8 ? [4, 3] : [2, 2]); ctx.beginPath();
+      arcOf(pc, sc >= 8 ? 14 : 7).forEach(([ax, ay], i) => { if (i) ctx.lineTo(X(ax), Y(ay)); else ctx.moveTo(X(ax), Y(ay)); });
+      ctx.stroke(); ctx.restore();
+    }
+  }
+  if (o.coins) for (const c of o.coins) {
+    const r = Math.max(1.5, sc * 0.28);
+    ctx.fillStyle = pal.coin; ctx.beginPath(); ctx.arc(X(c.x), Y(c.y), r, 0, 7); ctx.fill();
+    if (r >= 3) { ctx.strokeStyle = pal.coinEdge; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  if (o.avatar) {                                  // the avatar: a rounded block, one tile wide
+    const a = X(xa + 0.7), t = Y(L.plats[0].y) - u;
+    ctx.fillStyle = pal.avatar; rrect(ctx, a, t, u, u, Math.min(4, u * 0.3)); ctx.fill();
+    if (u >= 10) { ctx.fillStyle = pal.bg; ctx.fillRect(a + u * 0.58, t + u * 0.28, Math.max(2, u * 0.16), Math.max(2, u * 0.22)); }
+  }
+  if (o.line) {
+    if (o.ticks) { ctx.strokeStyle = pal.dart; ctx.globalAlpha = 0.55; ctx.lineWidth = 1; ctx.beginPath(); for (const p of L.plats) for (const ex of [p.x0, p.x1]) { const n = nearest(ex, p.y, o.line); ctx.moveTo(X(ex), Y(p.y)); ctx.lineTo(X(n[1]), Y(n[2])); } ctx.stroke(); ctx.globalAlpha = 1; }
+    ctx.strokeStyle = pal.dart; ctx.lineWidth = 2; ctx.beginPath(); o.line.forEach((ly, i) => { if (i) ctx.lineTo(X(i * SEG), Y(ly)); else ctx.moveTo(X(0), Y(ly)); }); ctx.stroke();
+    if (o.handles) {
+      o.line.forEach((ly, i) => { ctx.fillStyle = i ? pal.card : pal.dart; ctx.strokeStyle = pal.dart; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(i * SEG), Y(ly), 5, 0, 7); ctx.fill(); ctx.stroke(); });
+      LINEMAP = { h: o.line.slice(1).map((ly, i) => ({ i, x: X((i + 1) * SEG), y: Y(ly) })), inv: cy => ground + (by + bh - cy) / sc };
+    }
+  }
+  if (o.groups) for (const g of L.groups) {
+    const a = Math.max(bx, X(g.x0)) + 1, b = Math.min(bx + bw, X(g.x1)) - 1;
+    if (b - a < 4) continue;
+    ctx.fillStyle = g.rep ? pal.dart : pal.muted; ctx.fillRect(a, by + 12, b - a, 1); ctx.fillRect(a, by + 9, 1, 7); ctx.fillRect(b - 1, by + 9, 1, 7);
+    setFont(ctx, 10, g.rep, false);
+    const label = g.rep ? "again" : "rhythm " + (g.r + 1), tw = ctx.measureText(label).width;
+    if (tw < b - a - 4) T(ctx, label, (a + b) / 2, by + 6, { size: 10, bold: g.rep, align: "center", color: g.rep ? pal.dart : pal.muted });
+  }
+  ctx.restore();
+  return { X, Y, sc, ground };
+}
+// The height a level needs at the scale its width allows, so that a narrow picture has no empty sky above it.
+function snug(L, w, h, o, span) {
+  o = o || {};
+  const lo = o.line ? Math.min(L.minY, ...o.line) : L.minY, hi = o.line ? Math.max(L.maxY, Math.max(...o.line) + 1) : L.maxY;
+  return Math.min(h, Math.ceil((hi - lo + 2) * Math.min(w / (span || L.len), o.max || 20)) + (o.groups ? 16 : 2));
+}
+// A level in one row, or in two rows on a narrow picture. Returns the y below it.
+function levelRows(ctx, pal, L, x, y, w, h, o, narrow) {
+  if (!narrow) { drawLevel(ctx, pal, L, x, y, w, h, o); return y + h; }
+  h = snug(L, w, h, o, L.len / 2);
+  const half = L.len / 2, o2 = { ...o, handles: false }, lo = o && o.line ? Math.min(L.minY, ...o.line) : L.minY, hi = o && o.line ? Math.max(L.maxY, Math.max(...o.line) + 1) : L.maxY;
+  drawLevel(ctx, pal, L, x, y, w, h, { ...o2, xa: 0, xb: half, lo, hi });
+  drawLevel(ctx, pal, L, x, y + h + 4, w, h, { ...o2, xa: half, xb: L.len, lo, hi, avatar: false });
+  return y + 2 * h + 4;
+}
+const label = (ctx, pal, s, x, y, w, o) => para(ctx, pal, s, x, y, w, { size: 11, ...(o || {}) }) + 2;
+
+function paintRhythm(ctx, D, P, W, H, pal, narrow) {
+  const R = D.R, nj = R.jumps.length, nw = R.beats.length - nj;
+  let y = head(ctx, pal, "A rhythm of " + P.len + " seconds, " + P.dens + " density: " + plural(R.beats.length, "beat") + ", " + plural(nj, "jump") + " and " + plural(nw, "wait"), W);
+  y = timeline(ctx, pal, R, 14, y + 2, W - 28, { times: true }) + 6;
+  y = timelineKey(ctx, pal, 14, y, W, false) + 8;
+  y = label(ctx, pal, "The same rhythm as Launchpad writes it: verb, start and end, in seconds", 14, y, W - 28, { color: pal.ink, bold: true }) + 2;
+  const colW = 142, cols = Math.max(1, Math.floor((W - 28) / colW)), rows = Math.max(narrow ? 10 : 6, Math.ceil(R.verbs.length / cols)), maxRows = narrow ? 14 : Math.floor((H - y - 8) / 17);
+  const per = Math.min(rows, maxRows), shown = Math.min(R.verbs.length, per * cols - (R.verbs.length > per * cols ? 1 : 0));
+  for (let i = 0; i < shown; i++) {
+    const v = R.verbs[i], cx = 14 + Math.floor(i / per) * colW, cy = y + (i % per) * 17 + 8;
+    ctx.fillStyle = v.verb === "move" ? pal.top : pal.accent; ctx.fillRect(cx, cy - 5, 4, 10);
+    T(ctx, v.verb + " " + fix2(v.a).padStart(5) + " " + fix2(v.b).padStart(5), cx + 9, cy, { size: 12, mono: true, color: pal.ink });
+  }
+  if (shown < R.verbs.length) T(ctx, "… and " + (R.verbs.length - shown) + " more", 14 + Math.floor(shown / per) * colW + 9, y + (shown % per) * 17 + 8, { size: 12, color: pal.muted });
+  return y + Math.min(per, R.verbs.length) * 17 + 10;
+}
+function paintBeats(ctx, D, P, W, H, pal, narrow) {
+  const s = SPACING[P.dens];
+  let y = head(ctx, pal, "Three beat types for the same seed, " + P.len + " seconds, " + P.dens + " density", W) + 2;
+  const notes = ["Regular: a beat every " + s + " s", "Swing: a short gap, then a long one (" + fix2(s * 2 / 3) + " s, " + fix2(s * 4 / 3) + " s)", "Random: anywhere, at least " + RANDOM_SEP + " s apart"];
+  D.three.forEach((R, i) => {
+    const on = BEATS[i] === P.beat;
+    if (on) { ctx.fillStyle = pal.card; ctx.fillRect(6, y - 4, W - 12, 92); ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.strokeRect(6.5, y - 3.5, W - 13, 91); }
+    y = timeline(ctx, pal, R, 14, y, W - 28, { label: notes[i] + (on ? (narrow ? " · in use" : " · the beat type in use") : ""), bold: on, times: true }) + 14;
+  });
+  return timelineKey(ctx, pal, 14, y, W, false);
+}
+function paintAir(ctx, D, P, W, H, pal, narrow) {
+  const R = D.R, i = D.pick;
+  let y = head(ctx, pal, "Every jump takes its time in the air out of the movement", W);
+  y = timeline(ctx, pal, R, 14, y + 2, W - 28, { air: D.G.air, pick: i, times: true }) + 4;
+  y = timelineKey(ctx, pal, 14, y, W, true) + 6;
+  if (i < 0) return label(ctx, pal, "This rhythm has no jumps: every beat is a wait.", 14, y, W - 28);
+  const b = R.beats[i], k = D.jumps.indexOf(i), pc = D.G.pieces.find(p => p.kind === "jump" && Math.abs(p.t0 - b.t) < 1e-6);
+  y = label(ctx, pal, "Jump " + (k + 1) + " of " + D.jumps.length + ": a " + PRESS[b.p][0] + " press at " + fix2(b.t) + " s. The next action starts " + fix2(b.budget) + " s later, so the jump must land by then.", 14, y, W - 28, { color: pal.ink }) + 4;
+  const lw = narrow ? 104 : 190, rw = narrow ? 76 : 150, bx = 14 + lw, bw = W - 28 - lw - rw, tmax = Math.max(1.8, b.budget + 0.2), X = t => bx + Math.min(1, t / tmax) * bw, top = y;
+  CATS.forEach((c, ci) => {
+    const list = VAR[b.p][ci], a = Math.min(...list.map(v => v.T)), z = Math.max(...list.map(v => v.T)), fits = list.filter(v => v.T <= b.budget + 1e-9).length, chosen = pc && pc.c === ci, cy = y + 11;
+    T(ctx, narrow ? c.name : c.long, 14, cy, { size: 11, bold: chosen, color: chosen ? pal.ink : pal.muted });
+    ctx.fillStyle = pal.soft; ctx.fillRect(bx, y + 3, bw, 16);
+    ctx.globalAlpha = fits ? 1 : 0.35; ctx.fillStyle = pal.cats[ci]; ctx.fillRect(bx, y + 5, X(a) - bx, 12); ctx.globalAlpha *= 0.5; ctx.fillRect(X(a), y + 5, Math.max(0, X(z) - X(a)), 12); ctx.globalAlpha = 1;
+    const note = (a === z ? fix2(a) : fix2(a) + "–" + fix2(z)) + " s" + (narrow ? "" : fits === list.length ? " · fits" : fits ? " · some fit" : " · too long");
+    T(ctx, note + (chosen && !narrow ? " · chosen" : ""), W - 14, cy, { size: 11, bold: chosen, align: "right", color: fits ? (chosen ? pal.ink : pal.muted) : pal.enemy });
+    if (chosen) { ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.moveTo(bx - 8, cy - 4); ctx.lineTo(bx - 2, cy); ctx.lineTo(bx - 8, cy + 4); ctx.fill(); }
+    y += 22;
+  });
+  dashed(ctx, pal.dart, X(b.budget), top - 2, X(b.budget), y, [4, 3], 1.5);
+  T(ctx, "next action", X(b.budget), y + 8, { size: 10, align: "center", color: pal.dart });
+  return y + 18;
+}
+function paintStates(ctx, D, P, W, H, pal, narrow) {
+  const R = D.R;
+  let y = head(ctx, pal, "The rhythm as a list of states: moving, jumping, waiting", W);
+  y = timeline(ctx, pal, R, 14, y + 2, W - 28, { air: D.G.air }) + 6;
+  y = label(ctx, pal, "From the verbs: movement states and a queue of jumps", 14, y, W - 28, { color: pal.ink, bold: true });
+  y = para(ctx, pal, R.mstates.map(s => "[" + fix2(s.d) + " " + s.s + "]").join(" "), 14, y, W - 28, { size: 11, mono: true }) + 2;
+  y = para(ctx, pal, R.jumps.length ? R.jumps.map(b => "[" + fix2(b.t) + " " + PRESS[b.p][0] + "]").join(" ") : "(no jumps)", 14, y, W - 28, { size: 11, mono: true }) + 10;
+  y = label(ctx, pal, "After every jump has taken its air time: the non-terminals of the geometry grammar", 14, y, W - 28, { color: pal.ink, bold: true }) + 2;
+  y = stateStrip(ctx, pal, D.G.states, 14, y, W - 28) + 2;
+  ctx.save(); if (!narrow) { ctx.beginPath(); ctx.rect(0, y, W, H - y - 4); ctx.clip(); }
+  y = para(ctx, pal, stateText(D.G.states), 14, y, W - 28, { size: 11, mono: true, color: pal.ink });
+  ctx.restore();
+  return y + 8;
+}
+// One rhythm group with its state strip; step 5 writes the rule under each piece, step 6 draws the jump arcs.
+function paintGroup(ctx, D, P, W, H, pal, narrow) {
+  const G = D.G, L = D.GL, phys = P.step === S_.PHYSICS, x = 14, w = W - 28;
+  let y = head(ctx, pal, phys ? "The jumps each piece was built for, and the avatar's numbers" : "One rhythm, rewritten as geometry by the grammar", W);
+  const sy = y; y = stateStrip(ctx, pal, G.states, x, y, w) + 12;
+  const bh = narrow ? snug(L, w, 150) : phys ? 172 : 178, M = drawLevel(ctx, pal, L, x, y, w, bh, { arcs: phys || P.inside, avatar: true });
+  // dotted lines from every jump and wait in the strip to the place where it happens
+  const total = sum(G.states.map(s => s.d));
+  const starts = L.pieces.filter(p => p.kind !== "run" && p.kind !== "rest");
+  ctx.save(); ctx.globalAlpha = 0.6;
+  starts.forEach(pc => { const tx = x + (pc.t0 / total) * w, gx = Math.min(x + w, M.X(pc.x0)); dashed(ctx, pal.muted, tx, sy + 19, gx, y + 1, [2, 3], 1); dashed(ctx, pal.muted, gx, y + 1, gx, M.Y(pc.y0) - 2, [2, 3], 1); });
+  ctx.restore();
+  y += bh;
+  if (phys) {
+    y += 10;
+    const cols = narrow ? [0, 0.3, 0.52, 0.76, 1] : [0, 0.22, 0.44, 0.66, 1], hd = narrow ? ["Jump", "Held", "Peak", "Air", "Reach"] : ["Button press", "Held for", "Peak height", "Air time, flat", "Distance, flat"];
+    const cx = k => k === 0 ? x : x + cols[k] * w;
+    hd.forEach((h, k) => T(ctx, h, cx(k), y + 8, { size: 11, bold: true, align: k ? "right" : "left", color: pal.ink }));
+    y += 18; ctx.fillStyle = pal.edge; ctx.fillRect(x, y - 1, w, 1);
+    PRESS.forEach(([nm, hold], p) => {
+      const T0 = airTime(hold, 0), row = [nm, fix2(hold) + " s", fix2(apexOf(hold)) + " tiles", fix2(T0) + " s", fix2(T0 * PHY.speed) + " tiles"];
+      ctx.fillStyle = pal.press[p]; ctx.fillRect(x, y + 4, 5, 12);
+      row.forEach((s, k) => T(ctx, narrow ? s.replace(" tiles", "") : s, k ? cx(k) : x + 10, y + 10, { size: 11, mono: k > 0, align: k ? "right" : "left", color: P.press > p ? pal.ink : pal.muted }));
+      y += 19;
+    });
+    y = para(ctx, pal, "Speed " + PHY.speed + " tiles a second · gravity " + PHY.g + " tiles/s² · jump velocity " + PHY.v0 + " tiles/s, kept while the button is held · a spring gives " + PHY.spring + " tiles/s, a peak of " + fix2(SPRING_APEX) + " tiles · half a tile of margin at every edge" + (narrow ? " · heights and distances in tiles" : ""), x, y + 4, w, { size: 11 });
+    return y + 8;
+  }
+  // the rule under each piece, slanted so that neighbours don't collide
+  const steep = M.sc < 5, ang = steep ? Math.PI / 2 : Math.PI / 3, band = narrow ? 118 : 112; let last = -99;
+  const pieces = L.pieces.filter(p => p.kind !== "rest");
+  const anchors = pieces.map(pc => M.X(pc.kind === "run" ? (pc.x0 + pc.x1) / 2 : pc.x0 + Math.min(1.5, (pc.x1 - pc.x0) / 2)));
+  pieces.forEach((pc, i) => {
+    const ax = anchors[i];
+    if (pc.kind === "run" && (ax - last < 13 || (i + 1 < pieces.length && anchors[i + 1] - ax < 13) || (pc.x1 - pc.x0) * M.sc < 16)) return;
+    if (ax - last < 11) return;
+    last = ax;
+    const color = pc.kind === "run" ? pal.muted : pc.kind === "jump" ? pal.cats[pc.c] : pc.kind === "stomper" ? pal.stomper : pal.mplat;
+    ctx.fillStyle = color; ctx.fillRect(Math.round(ax), y, 1, 5);
+    ctx.save(); ctx.translate(ax + 3, y + 8); ctx.rotate(-ang);
+    setFont(ctx, 10, pc.kind !== "run", false);
+    const maxLen = (band - 10) / Math.sin(ang), room = steep ? maxLen : Math.min(maxLen, (ax - 4) / Math.cos(ang));
+    ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillStyle = color; ctx.fillText(fit(ctx, pc.rule.replace(/^gap /, "gap + ").replace(/^no_gap /, ""), room), 0, 0);
+    ctx.restore();
+  });
+  y += band;
+  return para(ctx, pal, "Each label is the grammar rule that made the piece. The amber platform at the end is the rest that joins this group to the next.", x, y, w, { size: 11 }) + 6;
+}
+function paintGroups(ctx, D, P, W, H, pal, narrow) {
+  const L = D.L, reps = L.groups.filter(g => g.rep).length;
+  let y = head(ctx, pal, "A level: " + plural(L.groups.length, "rhythm group") + (reps ? ", " + reps + " of them repeated," : "") + " joined by " + plural(L.plats.filter(p => p.rest).length, "rest platform"), W) + 2;
+  y = levelRows(ctx, pal, L, 14, y, W - 28, narrow ? 120 : 200, { groups: true, arcs: P.inside, avatar: true }, narrow) + 10;
+  y = para(ctx, pal, "The brackets mark the rhythm groups, each made from one of the 100 rhythms, and “again” marks a group that is repeated at once. The amber platforms are rests, " + REST + " tiles wide: the level starts on one, and one follows every group or repeated pair.", 14, y, W - 28, { size: 11 }) + 4;
+  y = para(ctx, pal, "The level is " + fix1(L.len) + " tiles long, with " + plural(L.plats.length, "platform") + " and " + plural(L.N, "jump") + ". It stops at the first piece that passes " + TARGET + " tiles, so the last group can be cut short.", 14, y, W - 28, { size: 11 });
+  return y + 8;
+}
+function paintCands(ctx, D, P, W, H, pal, narrow) {
+  let y = head(ctx, pal, "The first " + (narrow ? 12 : 20) + " of " + fmt(N_CAND) + " candidate levels, built from " + N_RHYTHMS + " rhythms", W) + 2;
+  const cols = narrow ? 2 : 5, rows = narrow ? 6 : 4, gap = 8, cw = (W - 28 - (cols - 1) * gap) / cols, ch = narrow ? 70 : Math.floor((H - y - 10 - (rows - 1) * gap) / rows);
+  for (let i = 0; i < cols * rows; i++) {
+    const cx = 14 + (i % cols) * (cw + gap), cy = y + Math.floor(i / cols) * (ch + gap);
+    drawLevel(ctx, pal, D.C.levels[i], cx, cy, cw, ch, { max: 6 });
+    T(ctx, String(i + 1), cx + 4, cy + 8, { size: 10, color: pal.muted });
+  }
+  return y + rows * (ch + gap);
+}
+const candName = i => "candidate " + fmt(i + 1);
+function paintLine(ctx, D, P, W, H, pal, narrow) {
+  const J = D.J, C = D.C, o = D.order, best = o[0], mid = o[o.length >> 1], worst = o[o.length - 1], x = 14, w = W - 28;
+  let y = head(ctx, pal, "Line critic: the level closest to the designer's line, out of " + fmt(N_CAND), W);
+  y = label(ctx, pal, "Best: " + candName(best) + " · average distance " + fix2(J.line[best]) + " tiles from " + plural(2 * C.levels[best].plats.length, "end point"), x, y, w, { color: pal.ink });
+  y = levelRows(ctx, pal, C.levels[best], x, y, w, narrow ? 110 : 150, { line: J.Y, ticks: true, handles: true, arcs: P.inside, groups: P.inside }, narrow) + 8;
+  const hw = narrow ? w : (w - 12) / 2, hh = narrow ? 90 : H - y - 26;
+  [["Median", mid], ["Worst", worst]].forEach(([nm, i], k) => {
+    const cx = narrow ? x : x + k * (hw + 12);
+    const y2 = label(ctx, pal, nm + ": " + candName(i) + " · " + fix2(J.line[i]) + " tiles", cx, y, hw);
+    drawLevel(ctx, pal, C.levels[i], cx, y2, hw, hh, { line: J.Y, ticks: true });
+    if (narrow) y = y2 + hh + 8;
+  });
+  return narrow ? y : y + 18 + hh + 8;
+}
+// Bars of the wanted mix (outlines) against a level's counts (filled).
+function mixBars(ctx, pal, L, freq, x, y, w, h) {
+  const E = expected(L, freq), top = Math.max(1, ...E, ...L.counts), bw = w / CATS.length, base = y + h - 14;
+  CATS.forEach((c, i) => {
+    const cx = x + i * bw + 3, ww = bw - 6, eh = E[i] / top * (h - 20), oh = L.counts[i] / top * (h - 20);
+    ctx.fillStyle = pal.cats[i]; ctx.fillRect(cx + ww * 0.2, base - oh, ww * 0.6, oh);
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.strokeRect(Math.round(cx) + .5, Math.round(base - eh) + .5, Math.round(ww) - 1, Math.max(1, Math.round(eh)));
+    T(ctx, c.short, cx + ww / 2, base + 8, { size: 9.5, align: "center", color: pal.muted });
+  });
+  ctx.fillStyle = pal.edge; ctx.fillRect(x, base, w, 1);
+}
+function paintStyle(ctx, D, P, W, H, pal, narrow) {
+  const J = D.J, C = D.C, o = D.order, x = 14, w = W - 28, rows = [["Best", o[0]], ["Median", o[o.length >> 1]], ["Worst", o[o.length - 1]]];
+  let y = head(ctx, pal, "Style critic: the level whose components best match the wanted mix", W);
+  y = label(ctx, pal, "Outlines: the count the mix asks for. Filled bars: the count in the level.", x, y, w);
+  const lw = narrow ? w : Math.round(w * 0.6), rh = narrow ? 80 : Math.floor((H - y - 8) / 3) - 18;
+  for (const [nm, i] of rows) {
+    const L = C.levels[i];
+    y = label(ctx, pal, nm + ": " + candName(i) + " · χ² = " + fix2(J.chi[i]) + " over " + plural(L.N, "jump"), x, y, w, { color: nm === "Best" ? pal.ink : pal.muted });
+    drawLevel(ctx, pal, L, x, y, lw, rh, { arcs: P.inside });
+    if (narrow) { mixBars(ctx, pal, L, P.freq, x, y + rh + 4, w, 70); y += rh + 80; } else { mixBars(ctx, pal, L, P.freq, x + lw + 14, y, w - lw - 14, rh); y += rh + 4; }
+  }
+  return y + 4;
+}
+// A scatter plot of all candidates. marks: [index, colour, label]
+function scatter(ctx, pal, xs, ys, x, y, w, h, o) {
+  const x0 = o.x0 != null ? o.x0 : 0, x1 = o.x1, y0 = o.y0 != null ? o.y0 : 0, y1 = o.y1, px = x + 34, pw = w - 40, py = y + 6, ph = h - 40;
+  const X = v => px + clamp((v - x0) / (x1 - x0), 0, 1) * pw, Y = v => py + ph - clamp((v - y0) / (y1 - y0), 0, 1) * ph;
+  ctx.fillStyle = pal.card; ctx.fillRect(px, py, pw, ph); ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(px + .5, py + .5, pw - 1, ph - 1);
+  ctx.fillStyle = pal.muted; ctx.globalAlpha = 0.4;
+  for (let i = 0; i < xs.length; i++) ctx.fillRect(Math.round(X(xs[i])) - 1, Math.round(Y(ys[i])) - 1, 3, 3);
+  ctx.globalAlpha = 1;
+  for (const [i, color] of o.marks) { ctx.fillStyle = color; ctx.strokeStyle = pal.card; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(xs[i]), Y(ys[i]), 5, 0, 7); ctx.fill(); ctx.stroke(); }
+  for (const v of [x0, x1]) T(ctx, o.fx(v), X(v), py + ph + 9, { size: 10, align: v === x0 ? "left" : "right", color: pal.muted });
+  for (const v of [y0, y1]) T(ctx, o.fy(v), px - 4, Y(v) + (v === y0 ? -4 : 5), { size: 10, align: "right", color: pal.muted });
+  T(ctx, o.xl, px + pw / 2, py + ph + 10, { size: 11, align: "center", color: pal.ink });
+  ctx.save(); ctx.translate(x + 9, py + ph / 2); ctx.rotate(-Math.PI / 2); T(ctx, o.yl, 0, 0, { size: 11, align: "center", color: pal.ink }); ctx.restore();
+  let ly = py + ph + 26, lx = x;
+  for (const [, color, name] of o.marks) {
+    setFont(ctx, 11, false, false); const tw = ctx.measureText(name).width;
+    if (lx + tw + 16 > x + w && lx > x) { lx = x; ly += 15; }
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(lx + 5, ly, 4.5, 0, 7); ctx.fill(); T(ctx, name, lx + 13, ly, { size: 11, color: pal.muted }); lx += tw + 28;
+  }
+  return ly + 10;
+}
+const pctl = (a, q) => a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))];
+function paintChoice(ctx, D, P, W, H, pal, narrow) {
+  const J = D.J, C = D.C, o = D.order, win = o[0], bl = J.byLine[0], bc = J.byChi[0], x = 14, w = W - 28;
+  const rank = i => o.indexOf(i) + 1;
+  let y = head(ctx, pal, "The winner: the lowest weighted sum, " + P.w + "% line and " + (100 - P.w) + "% style", W);
+  const desc = i => candName(i) + " · line " + fix2(J.line[i]) + " · χ² " + fix2(J.chi[i]) + " · sum " + fix2(J.both[i]);
+  y = label(ctx, pal, "1. " + desc(win), x, y, w, { color: pal.ink, bold: true });
+  y = levelRows(ctx, pal, C.levels[win], x, y, w, narrow ? 100 : 128, { line: J.Y, handles: true, arcs: P.inside, groups: P.inside }, narrow) + 8;
+  const lw = narrow ? w : Math.round(w * 0.56), top = y, rh = narrow ? 70 : Math.floor((H - y - 8) / 2) - 20;
+  for (const k of [1, 2]) { y = label(ctx, pal, (k + 1) + ". " + desc(o[k]), x, y, lw); drawLevel(ctx, pal, C.levels[o[k]], x, y, lw, rh, { line: J.Y }); y += rh + 4; }
+  const marks = [[bl, pal.dart, "best line (rank " + rank(bl) + ")"], [bc, pal.stomper, "best style (rank " + rank(bc) + ")"], [win, pal.accent, "winner"]];
+  const so = { x1: pctl(J.line, 0.97), y1: pctl(J.chi, 0.97), xl: "distance to the line", yl: "χ² of the mix", fx: fix1, fy: fix1, marks };
+  if (narrow) return scatter(ctx, pal, J.line, J.chi, x, y + 6, w, 230, so) + 4;
+  scatter(ctx, pal, J.line, J.chi, x + lw + 12, top, w - lw - 12, H - top - 4 - (so.marks.length > 2 ? 14 : 0), so);
+  return y + 4;
+}
+function paintCoins(ctx, D, P, W, H, pal, narrow) {
+  const L = D.L, coins = coinsOf(L, P.c1, P.c2), n1 = coins.filter(c => c.rule === 1).length, n2 = coins.length - n1, x = 14, w = W - 28;
+  let y = head(ctx, pal, "The chosen level with " + plural(coins.length, "coin") + ": " + n1 + " on long platforms, " + n2 + " over gaps", W) + 2;
+  // the zoom shows the stretch of 45 tiles (30 on a narrow picture) that holds the most coins
+  const span = narrow ? 30 : 45; let za = 0, bestN = -1;
+  for (let a = 0; a + span <= L.len + 5; a += 5) { const n = coins.filter(c => c.x >= a && c.x <= a + span).length; if (n > bestN) { bestN = n; za = a; } }
+  const hh = narrow ? 90 : 110, M = !narrow && drawLevel(ctx, pal, L, x, y, w, hh, { coins, avatar: true });
+  if (narrow) y = levelRows(ctx, pal, L, x, y, w, hh, { coins, avatar: true }, true); else { ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.strokeRect(Math.round(M.X(za)) + .5, y + 1.5, Math.round(span * M.sc) - 1, hh - 3); y += hh; }
+  y = label(ctx, pal, narrow ? "Close up, tiles " + za + " to " + (za + span) + ", with the jumps the coins belong to:" : "Close up of the outlined part, tiles " + za + " to " + (za + span) + ", with the jumps the coins belong to:", x, y + 8, w);
+  const zh = narrow ? 170 : H - y - 26;
+  drawLevel(ctx, pal, L, x, y, w, zh, { xa: za, xb: za + span, coins, arcs: true });
+  y += zh + 4;
+  return para(ctx, pal, "Rule 1: " + COIN_N + " coins on a stretch of " + COIN_MIN + " tiles or more where the player only moves. Rule 2: one coin at the peak of a jump over a gap.", x, y, w, { size: 11 }) + 6;
+}
+function paintRange(ctx, D, P, W, H, pal, narrow) {
+  const C = D.C, win = D.win, x = 14, w = W - 28, m = D.mean, fit_ = linearity(D.L);
+  let y = head(ctx, pal, "Expressive range: linearity and leniency of the " + fmt(N_CAND) + " candidates", W) + 2;
+  const sw = narrow ? w : Math.round(w * 0.52), so = { x1: 0.8, y0: -1, y1: 1, xl: "linearity (0 is straight)", yl: "leniency (higher is harsher)", fx: fix1, fy: v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), marks: [[win, pal.accent, "the chosen level"]] };
+  const top = y, bottom = scatter(ctx, pal, C.lin, C.len, x, y, sw, narrow ? 260 : H - y - 4, so);
+  const rx = narrow ? x : x + sw + 16, rw = narrow ? w : w - sw - 16; y = narrow ? bottom + 6 : top;
+  y = label(ctx, pal, "The chosen level, " + candName(win) + ", with its fitted line: linearity " + fix2(C.lin[win]) + ", leniency " + fix2(C.len[win]).replace("-", "−"), rx, y, rw, { color: pal.ink });
+  const L = D.L, M = drawLevel(ctx, pal, L, rx, y, rw, narrow ? 110 : 120, {});
+  ctx.save(); ctx.beginPath(); ctx.rect(rx, y, rw, narrow ? 110 : 120); ctx.clip(); dashed(ctx, pal.accent, M.X(0), M.Y(fit_.a), M.X(L.len), M.Y(fit_.a + fit_.b * L.len), [5, 3], 1.5); ctx.restore();
+  y += (narrow ? 110 : 120) + 10;
+  const row = (nm, a, b, bold) => { T(ctx, nm, rx, y + 8, { size: 11, bold, color: bold ? pal.ink : pal.muted }); T(ctx, a, rx + rw - 76, y + 8, { size: 11, bold, mono: !bold, align: "right", color: pal.ink }); T(ctx, b, rx + rw, y + 8, { size: 11, bold, mono: !bold, align: "right", color: pal.ink }); y += 18; };
+  const sg = v => fix2(v).replace("-", "−");
+  row("Average of " + fmt(N_CAND), "linearity", "leniency", true);
+  row(P.boost ? "With the tweak (now)" : "Without the tweak (now)", sg(m.lin), sg(m.len));
+  row(P.boost ? "Without the tweak" : "With the tweak", sg(m.lin2), sg(m.len2));
+  y = para(ctx, pal, "The tweak makes a chosen component " + BOOST + " times as likely for the rest of its rhythm group. Switch it off and on, and watch the cloud and the averages. This page's small grammar need not show the bias that the paper found.", rx, y + 4, rw, { size: 11 });
+  return Math.max(y, narrow ? 0 : bottom) + 6;
+}
+
+const PAINT = [paintRhythm, paintBeats, paintAir, paintStates, paintGroup, paintGroup, paintGroups, paintCands, paintLine, paintStyle, paintChoice, paintCoins, paintRange];
+const WIDE_H = 400;
+function draw(canvas, P, o) {
+  const t0 = performance.now(), D = compute(P), t1 = performance.now(), pal = palette(), narrow = !!o.narrow, W = narrow ? 372 : 700;
+  const paint = (ctx, H) => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    LINEMAP = null;
+    return PAINT[P.step](ctx, D, P, W, H, pal, narrow);
+  };
+  canvas.width = W; canvas.height = narrow ? 1600 : WIDE_H;
+  const height = paint(canvas.getContext("2d"), WIDE_H);
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 200, 1600)); paint(canvas.getContext("2d"), WIDE_H); }   // measured once, then drawn at its own height
+  return { D, ms: t1 - t0, drawMs: performance.now() - t1, height };
+}
+// Gallery: the level that the critics choose for a seed.
+function drawMini(canvas, P) {
+  const pal = palette(), C = candidates(P), J = judge(C, P);
+  canvas.width = 300; canvas.height = 110;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.card; ctx.fillRect(0, 0, 300, 110);
+  drawLevel(ctx, pal, C.levels[J.byBoth[0]], 4, 4, 292, 102, { line: J.Y, coins: coinsOf(C.levels[J.byBoth[0]], P.c1, P.c2) });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(fill, text, o) {
+  o = o || {};
+  const li = el("li"), sw = el("span", "", "sw");
+  sw.style.background = fill;
+  if (o.border) sw.style.border = "2px " + (o.dash ? "dashed " : "solid ") + o.border;
+  sw.setAttribute("aria-hidden", "true");
+  li.append(sw, el("span", text));
+  return li;
+}
+function table(headRow, rows) {
+  const t = el("table"), th = el("thead"), tb = el("tbody"), hr = el("tr");
+  headRow.forEach(h => hr.append(el("th", h))); th.append(hr);
+  rows.forEach(r => { const tr = el("tr"); r.forEach(c => tr.append(el("td", c))); tb.append(tr); });
+  t.append(th, tb);
+  return t;
+}
+function renderSide(D) {
+  const box = $("side"), s = state.step, pal = palette(), P = state, R = D.R;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  if (s <= S_.STATES) {
+    lg.append(legendItem(pal.top, "moving"), legendItem("transparent", "waiting", { border: pal.muted, dash: true }));
+    PRESS.forEach(([nm], p) => lg.append(legendItem(pal.press[p], nm + " press")));
+    if (s >= S_.AIR) lg.append(legendItem(pal.air, "in the air"));
+    if (s === S_.STATES) lg.append(legendItem(pal.accent, "jumping (J)"), legendItem(pal.wait, "waiting (W)"));
+  } else {
+    lg.append(legendItem(pal.top, "platform"), legendItem(pal.rest, "rest platform"), legendItem(pal.spring, "spring"), legendItem(pal.enemy, "enemy to avoid"),
+      legendItem(pal.stomper, "stomper"), legendItem(pal.mplat, "moving platform"));
+    if (s === S_.GRAMMAR || s === S_.PHYSICS || s === S_.COINS || P.inside) lg.append(legendItem("transparent", "jump arc", { border: pal.accent, dash: true }));
+    if (s <= S_.PHYSICS || s === S_.COINS) lg.append(legendItem(pal.avatar, "the avatar"));
+    if (s === S_.LINE || s === S_.CHOICE) lg.append(legendItem(pal.dart, "control line"));
+    if (s === S_.COINS) lg.append(legendItem(pal.coin, "coin"));
+  }
+  box.append(lg);
+  const line = text => box.append(el("p", text));
+  const list = (items, mono) => { const ul = el("ul", null, mono ? "mono" : ""); items.forEach(t => ul.append(el("li", t))); box.append(ul); };
+  box.append(el("h3", "This step"));
+  if (s <= S_.BEATS) {
+    line(plural(R.beats.length, "beat") + " in " + P.len + " s: " + plural(R.jumps.length, "jump") + ", " + plural(R.beats.length - R.jumps.length, "wait") + ". " + P.wait + "% of beats become waits, " + WAIT_LEN + " s long.");
+    if (P.inside) { box.append(el("h3", "Inside: the verbs")); list(R.verbs.map(v => v.verb + " " + fix2(v.a) + " " + fix2(v.b)), true); }
+  } else if (s <= S_.STATES) {
+    line("Air times of this rhythm's jumps: " + (D.G.air.filter(a => a).map(fix2).join(", ") || "none") + " s.");
+    if (P.inside) {
+      box.append(el("h3", "Inside: before the jumps")); list([R.mstates.map(m => "[" + fix2(m.d) + " " + m.s + "]").join(" "), "jumps: " + R.jumps.map(b => "[" + fix2(b.t) + " " + PRESS[b.p][0] + "]").join(" ")], true);
+      box.append(el("h3", "Inside: after")); list([stateText(D.G.states)], true);
+    }
+  } else if (s <= S_.PHYSICS) {
+    const pcs = D.G.pieces;
+    line(plural(pcs.length, "piece") + " from " + plural(D.G.states.length, "state") + ". The group is " + fix1(D.GL.len - REST) + " tiles long and ends " + (D.GL.plats[D.GL.plats.length - 1].y) + " tiles from its starting height.");
+    if (s === S_.PHYSICS) {
+      box.append(el("h3", "The avatar's physics"));
+      box.append(table(["Press", "Held", "Peak", "Air, flat", "Reach"], PRESS.map(([nm, hold]) => [nm, fix2(hold) + " s", fix2(apexOf(hold)), fix2(airTime(hold, 0)) + " s", fix2(airTime(hold, 0) * PHY.speed)])));
+      line("Speed " + PHY.speed + " tiles/s, gravity " + PHY.g + " tiles/s², jump velocity " + PHY.v0 + " tiles/s while held, spring " + PHY.spring + " tiles/s (peak " + fix2(SPRING_APEX) + " tiles). Peak and reach in tiles.");
+    }
+    if (P.inside) {
+      box.append(el("h3", "Inside: state, rule, numbers"));
+      list(pcs.map(pc => pc.kind === "run" ? "Moving → flat_platform, " + fix1(pc.x1 - pc.x0) + " tiles"
+        : pc.kind === "jump" ? "Jumping → " + pc.rule + ": " + PRESS[pc.p][0] + " press, " + fix2(pc.T) + " s in the air, lands " + fix1(pc.x1 - pc.x0) + " tiles on" + (pc.dy ? ", " + Math.abs(pc.dy) + (pc.dy > 0 ? " up" : " down") : "")
+        : pc.kind === "stomper" ? "Waiting Moving → stomper" : "Waiting Moving Waiting → " + pc.rule));
+    }
+  } else {
+    const C = D.C, J = D.J, L = D.L;
+    if (s === S_.GROUPS) line("Groups: " + L.groups.map(g => g.rep ? "again" : "rhythm " + (g.r + 1)).join(", ") + ".");
+    else if (s === S_.CANDS) line(fmt(N_CAND) + " levels, " + fmt(sum(C.levels.map(l => l.plats.length))) + " platforms and " + fmt(sum(C.levels.map(l => l.N))) + " jumps in all.");
+    else line("Median of " + fmt(N_CAND) + ": " + fix2(J.ml) + " tiles from the line, χ² " + fix2(J.mc) + ". Chosen: " + candName(D.win) + ".");
+    if (s === S_.STYLE || s === S_.CHOICE) {
+      const E = expected(L, P.freq);
+      box.append(table(["Component", "Wanted", "Found"], CATS.map((c, i) => [c.name, fix1(E[i]), String(L.counts[i])])));
+    }
+    if (s >= S_.LINE && (P.inside || s === S_.CHOICE)) {
+      box.append(el("h3", s === S_.CHOICE ? "The ranking" : "Inside: the ranking"));
+      box.append(table(["Rank", "No.", "Line", "χ²", "Sum"], D.order.slice(0, 8).map((i, k) => [String(k + 1), fmt(i + 1), fix2(J.line[i]), fix2(J.chi[i]), fix2(J.both[i])])));
+    }
+    if (s === S_.RANGE) line("Linearity " + fix2(C.lin[D.win]) + " and leniency " + fix2(C.len[D.win]) + " for the chosen level; averages " + fix2(D.mean.lin) + " and " + fix2(D.mean.len) + ".");
+    if (P.inside && s <= S_.CANDS) { box.append(el("h3", "Inside: rhythm 1 of 100")); list(C.rhythms[0].verbs.map(v => v.verb + " " + fix2(v.a) + " " + fix2(v.b)), true); }
+  }
+  if (!P.inside) { const hint = el("p", "Tick “Show the inside” for the lists and numbers behind this step."); hint.style.color = "var(--muted)"; box.append(hint); }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce levels)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const bool = k => q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  const nums = (k, n, lo, hi) => { const a = (q.get(k) || "").split("_").map(v => parseInt(v, 10)); return a.length === n && a.every(Number.isFinite) ? a.map(v => clamp(v, lo, hi)) : DEFAULTS[k].slice(); };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.len = LENGTHS.includes(+q.get("len")) ? +q.get("len") : DEFAULTS.len;
+  state.dens = DENS.includes(q.get("dens")) ? q.get("dens") : DEFAULTS.dens;
+  state.beat = BEATS.includes(q.get("beat")) ? q.get("beat") : DEFAULTS.beat;
+  state.press = Math.round(num("press", 1, 3));
+  state.wait = Math.round(num("wait", 0, 50) / 5) * 5;
+  state.pick = Math.round(num("pick", 1, 20));
+  state.freq = nums("freq", CATS.length, 0, 6);
+  state.boost = bool("boost");
+  state.rep = Math.round(num("rep", 0, 100) / 10) * 10;
+  state.pts = nums("pts", 4, -12, 12);
+  state.w = Math.round(num("w", 0, 100) / 5) * 5;
+  state.c1 = bool("c1"); state.c2 = bool("c2");
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, len: state.len, dens: state.dens, beat: state.beat, press: state.press, wait: state.wait, pick: state.pick,
+    freq: state.freq.join("_"), boost: state.boost ? 1 : 0, rep: state.rep, pts: state.pts.join("_"), w: state.w, c1: state.c1 ? 1 : 0, c2: state.c2 ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", location.pathname + location.search + "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+  const fill = (id, list) => { for (const [key, name] of list.concat([["custom", "Custom"]])) { const o = el("option", name); o.value = key; $(id).append(o); } };
+  fill("line", LINES); fill("style", MIXES);
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The generator first writes down when the player moves and jumps.",
+  "The same beats, evenly spaced, swung or at random.",
+  "A jump must land before the next action, which rules some kinds out.",
+  "Moving, jumping and waiting are the symbols the grammar rewrites.",
+  "A rule turns each state into a piece of level.",
+  "The avatar's jump arcs size every gap and step, so each can be played.",
+  "Groups are joined by rests, and sometimes repeated at once.",
+  "The grammar over-generates, so 1,000 levels are made and tested.",
+  "The best level stays closest to the line the designer draws.",
+  "The best level holds the mix of components the designer asked for.",
+  "A weight settles what happens when the two critics disagree.",
+  "Coins fill long runs and mark the peak of jumps over gaps.",
+  "Two measures of every candidate show what the generator tends to make.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["len", "dens"], ["beat", "dens"], ["pick", "press"], ["beat", "wait"], ["style", "inside"], ["press", "inside"], ["rep", "len"], ["len", "dens"], ["line", "inside"], ["style", "inside"], ["w", "conflict"], ["c1", "c2"], ["boost", "style"]];
+const CREDIT = ["Smith et al.", "Rhythm-Based Level Generation for 2D Platformers"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  $("conflict").textContent = "Show a conflict";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  if (!nav) return;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const c = $("ccap");
+  c.textContent = "";
+  c.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label, .ctl"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const key = [genKey(state), state.pts.join("."), state.w, state.c1, state.c2, themeName()].join("|");
+  if (key === galleryKey) return;             // the gallery shows chosen levels, so the step doesn't change it
+  galleryKey = key;
+  const box = $("gallery");
+  box.textContent = "";
+  let i = 1;
+  const one = () => {                         // one seed at a time, so the page never waits for all twelve
+    if (key !== galleryKey || i > 12) return;
+    const seed = state.seed + "-" + i++;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, { ...state, seed });
+    const lb = document.createElement("span");
+    lb.textContent = seed;
+    b.append(cv, lb);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+    galleryTimer = setTimeout(one, 30);
+  };
+  one();
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms, drawMs } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title, text] = STEPS[s], R = D.R, P = state;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const rh = "a rhythm of " + P.len + " seconds with " + P.dens + " density and " + P.beat + " beats";
+  let what;
+  if (s === S_.RHYTHM) what = "A timeline of " + rh + ": " + plural(R.jumps.length, "jump") + " and " + plural(R.beats.length - R.jumps.length, "wait") + ", and the list of its move and jump verbs with start and end times";
+  else if (s === S_.BEATS) what = "Three timelines for the same seed with regular, swing and random beats, " + D.three.map(r => r.beats.length).join(", ") + " beats; the " + P.beat + " one is in use";
+  else if (s === S_.AIR) what = "The timeline of " + rh + " with the air time of every jump shaded, and bars of the air time of each kind of jump for one jump against the time until the next action";
+  else if (s === S_.STATES) what = "The timeline of " + rh + ", its movement states and jump queue, and the list of " + D.G.states.length + " states after the jumps took their air time: " + stateText(D.G.states);
+  else if (s === S_.GRAMMAR) what = "One rhythm group drawn from the side, " + fix1(D.GL.len - REST) + " tiles long, with the grammar rule under each piece: " + D.G.pieces.filter(p => p.kind !== "run").map(p => p.rule).join(", ");
+  else if (s === S_.PHYSICS) what = "The same rhythm group with the arc of every jump as a dashed curve, and a table of the avatar's short, medium and long jumps: peaks of " + HOLD.map(h => fix2(apexOf(h))).join(", ") + " tiles and air times of " + HOLD.map(h => fix2(airTime(h, 0))).join(", ") + " seconds";
+  else if (s === S_.GROUPS) what = "A level of " + fix1(D.L.len) + " tiles made of " + plural(D.L.groups.length, "rhythm group") + ", " + D.L.groups.filter(g => g.rep).length + " of them repeats, joined by rest platforms";
+  else if (s === S_.CANDS) what = "A gallery of the first of " + fmt(N_CAND) + " candidate levels built from " + N_RHYTHMS + " rhythms";
+  else if (s === S_.LINE) what = "The candidate closest to the " + presetOf(LINES, P.pts) + " control line, " + candName(D.win) + " at an average of " + fix2(D.J.line[D.win]) + " tiles, with the median and the worst candidate";
+  else if (s === S_.STYLE) what = "The candidates with the best, median and worst chi-square fit to the wanted mix of components, with bars of wanted and found counts; the best is " + candName(D.win) + " with a statistic of " + fix2(D.J.chi[D.win]);
+  else if (s === S_.CHOICE) what = "The winner by the weighted sum of both critics, " + candName(D.win) + ", with a weight of " + P.w + "% on the line, the two runners-up, and a scatter plot of all candidates by both scores; the best by line alone is " + candName(D.J.byLine[0]) + " and by style alone " + candName(D.J.byChi[0]);
+  else if (s === S_.COINS) what = "The chosen level, " + candName(D.win) + ", with " + plural(coinsOf(D.L, P.c1, P.c2).length, "coin") + ", and a close-up of the part with the most coins";
+  else what = "A scatter plot of linearity and leniency for " + fmt(N_CAND) + " candidates, averaging " + fix2(D.mean.lin) + " and " + fix2(D.mean.len) + ", with the chosen level marked at " + fix2(D.C.lin[D.win]) + " and " + fix2(D.C.len[D.win]);
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed; $("seedOut").textContent = "· hashes to " + fmt(hashString(state.seed));
+  $("len").value = state.len; $("dens").value = state.dens; $("beat").value = state.beat; $("press").value = state.press;
+  $("wait").value = state.wait; $("waitOut").textContent = state.wait + "%";
+  const nj = Math.max(1, D.jumps.length), pk = clamp(state.pick, 1, nj);
+  $("pick").max = nj; $("pick").value = pk; $("pickOut").textContent = pk + " of " + nj; $("pick").disabled = s !== S_.AIR;
+  $("style").value = presetOf(MIXES, state.freq); $("style").disabled = s < S_.GRAMMAR - 2;
+  state.freq.forEach((f, i) => { $("f" + i).value = f; $("f" + i + "Out").textContent = f; });
+  $("boost").checked = state.boost;
+  $("rep").value = state.rep; $("repOut").textContent = state.rep + "%"; $("rep").disabled = s < S_.GROUPS;
+  const lineOff = s < S_.LINE || s === S_.STYLE;
+  $("line").value = presetOf(LINES, state.pts); $("line").disabled = lineOff;
+  state.pts.forEach((v, i) => { $("p" + i).value = v; $("p" + i).disabled = lineOff; });
+  $("ptsOut").textContent = "· 0, " + state.pts.join(", ").replace(/-/g, "−");
+  $("w").value = state.w; $("wOut").textContent = state.w + "% line"; $("w").disabled = s < S_.CHOICE;
+  $("conflict").disabled = s < S_.LINE;
+  $("c1").checked = state.c1; $("c2").checked = state.c2; $("c1").disabled = $("c2").disabled = s !== S_.COINS;
+  $("inside").checked = state.inside;
+  const any = (a, b) => a <= state.hi && b >= state.lo;
+  $("pickLabel").hidden = state.embed && !any(S_.AIR, S_.AIR);
+  $("repLabel").hidden = state.embed && !any(S_.GROUPS, S_.RANGE);
+  for (const id of ["lineLabel", "ptsCtl", "wLabel", "conflictCtl"]) $(id).hidden = state.embed && !any(S_.LINE, S_.RANGE);
+  $("c1Label").hidden = $("c2Label").hidden = state.embed && !any(S_.COINS, S_.COINS);
+  $("budget").textContent = P.len + " s · " + P.dens + " density · " + P.beat + " beats" + (s >= S_.GROUPS ? " · " + fmt(N_RHYTHMS) + " rhythms · " + fmt(N_CAND) + " candidates" : "");
+  const t = x => x < 10 ? x.toFixed(1) : String(Math.round(x));
+  $("summary").textContent = (s >= S_.GROUPS ? "generated and judged in " + t(ms) + " ms · " : "") + "drawn in " + t(drawMs + (s >= S_.GROUPS ? 0 : ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 200);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["beat", "bound", "drum", "hop", "ledge", "pulse", "skip", "spring", "step", "stride", "swing", "tempo"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("len").addEventListener("change", e => { state.len = LENGTHS.includes(+e.target.value) ? +e.target.value : DEFAULTS.len; update(); });
+  $("dens").addEventListener("change", e => { state.dens = DENS.includes(e.target.value) ? e.target.value : DEFAULTS.dens; update(); });
+  $("beat").addEventListener("change", e => { state.beat = BEATS.includes(e.target.value) ? e.target.value : DEFAULTS.beat; update(); });
+  $("press").addEventListener("change", e => { state.press = clamp(parseInt(e.target.value, 10) || 3, 1, 3); update(); });
+  for (const id of ["wait", "pick", "rep", "w"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  CATS.forEach((c, i) => $("f" + i).addEventListener("input", e => { state.freq[i] = parseInt(e.target.value, 10); update(); }));
+  state.pts.forEach((v, i) => $("p" + i).addEventListener("input", e => { state.pts[i] = parseInt(e.target.value, 10); update(); }));
+  $("style").addEventListener("change", e => { const m = MIXES.find(x => x[0] === e.target.value); if (m) state.freq = m[2].slice(); update(); });
+  $("line").addEventListener("change", e => { const m = LINES.find(x => x[0] === e.target.value); if (m) state.pts = m[2].slice(); update(); });
+  $("conflict").addEventListener("click", () => { state.freq = MIXES[1][2].slice(); state.pts = LINES[2][2].slice(); update(); });
+  for (const id of ["boost", "c1", "c2", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this level"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  // The points of the control line can be dragged with a mouse or a pen (steps 9 and 11); the sliders do the same for touch and keyboard.
+  let drag = -1;
+  const at = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * view.width / r.width, (e.clientY - r.top) * view.height / r.height]; };
+  const near = e => { if (!LINEMAP || e.pointerType === "touch") return -1; const [cx, cy] = at(e); let best = -1, bd = 14; for (const h of LINEMAP.h) { const d = Math.hypot(cx - h.x, cy - h.y); if (d < bd) { bd = d; best = h.i; } } return best; };
+  view.addEventListener("pointerdown", e => { const i = near(e); if (i < 0) return; drag = i; view.setPointerCapture(e.pointerId); e.preventDefault(); });
+  view.addEventListener("pointermove", e => {
+    if (drag < 0) { view.style.cursor = near(e) >= 0 ? "ns-resize" : ""; return; }
+    if (!LINEMAP) return;
+    const v = clamp(Math.round(LINEMAP.inv(at(e)[1])), -12, 12);
+    if (v !== state.pts[drag]) { state.pts[drag] = v; update(); }
+  });
+  for (const type of ["pointerup", "pointercancel"]) view.addEventListener(type, () => { drag = -1; });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
