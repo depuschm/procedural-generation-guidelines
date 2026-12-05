@@ -62,7 +62,7 @@ What other generators can learn from this one. Lessons that no rule covers yet n
 | A solver limited to a level gives "at most" that difficulty; reject the puzzles that come out easier | [`PUZZ-11`](../../specific/puzzles/README.md#PUZZ-11) | [Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation) |
 | Let players share a puzzle by its description as well as its seed, because a new version of the generator may turn the same seed into another puzzle | [`PUZZ-15`](../../specific/puzzles/README.md#PUZZ-15) and [`SEED-8`](../../general/randomness.md#SEED-8) | [Tatham, Common features](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/common.html#common-id) |
 | Accept any text as a seed, so that players can race on a word they just made up | [`SEED-12`](../../general/randomness.md#SEED-12) | [Tatham, Common features](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/common.html#common-id) |
-| Don't make a puzzle soluble with a cautious rule that forbids some layouts: it rules out many good ones, cuts variety, and gives players who know the rule a hidden clue | [Puzzles](../../specific/puzzles/README.md): no rule yet | [Tatham, Mines](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/mines-solver/) |
+| Don't make a puzzle soluble with a cautious rule that forbids some layouts: it rules out many good ones, cuts variety, and gives players who know the rule a hidden clue | [`TAX-17`](../../general/taxonomy.md#TAX-17) | [Tatham, Mines](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/mines-solver/) |
 
 ## Tutorials and further reading
 
