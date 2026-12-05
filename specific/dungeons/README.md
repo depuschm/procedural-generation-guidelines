@@ -1,7 +1,7 @@
 <!-- rule-prefix: DUNG -->
 # Dungeons and levels
 
-Scope: dungeons and levels made of rooms, such as roguelike floors, Zelda-like dungeons and room-based platformer levels. They belong to the game space layer of the [Hendrikx pyramid](../../general/taxonomy.md). Open caves carved by noise or cellular automata are covered in [caves](../caves/README.md), and seeds in [randomness](../../general/randomness.md).
+Scope: dungeons and levels made of rooms, such as roguelike floors, Zelda-like dungeons and room-based platformer levels. They belong to the game space layer of the [Hendrikx pyramid](../../general/taxonomy.md). Open caves carved by noise or cellular automata are covered in [caves](../caves/README.md), side-view levels built from rhythm, patterns and slices in [platformer levels](../platformer-levels/README.md), and seeds in [randomness](../../general/randomness.md).
 
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 

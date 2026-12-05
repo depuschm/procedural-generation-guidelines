@@ -91,6 +91,7 @@ NAV_ICONS = {
     "dialogue-and-text": "lucide/message-square-text",
     "sound-and-music": "lucide/music",
     "puzzles": "lucide/puzzle",
+    "platformer-levels": "lucide/rabbit",
     "game-design": "lucide/dices",
     "ecosystems-and-economies": "lucide/coins",
     "derived-content": "lucide/history",

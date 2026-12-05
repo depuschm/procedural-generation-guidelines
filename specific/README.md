@@ -28,6 +28,7 @@ One folder per kind of content, grouped by the layers of the [Hendrikx pyramid](
 ### Game scenarios
 
 - [Quests, stories and histories](quests/README.md): quests from structures and templates, simulated histories and story sifting, directors and drama managers, and keeping generated stories coherent.
+- [Platformer levels](platformer-levels/README.md): side-view levels from the rhythm of the player's actions, patterns and slices of existing levels, with critics, simulated players and measures of linearity and leniency.
 - [Puzzles](puzzles/README.md): puzzles with a guaranteed, often unique solution and the intended difficulty: solvers, reverse play, answer set programming and measuring difficulty.
 
 ### Game design
