@@ -87,14 +87,25 @@ Generative artists use many of the same tools as games, often with more care for
 
 ## Demo ideas
 
-Generators that would make good future demos for this repository, each with the source a demo would follow.
+Generators that would make good demos for this repository, each with the source a demo would follow. When an idea has been built, it moves to the second list with a link to its demo.
 
-- `9` [WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse) (Maxim Gumin): a tiled Wave Function Collapse, step by step, showing each cell's remaining options shrink as choices propagate, and what happens at a contradiction.
-- `7` [Maze Generation: Algorithm Recap](https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap) (Jamis Buck): the same grid carved by several maze algorithms with one seed, to compare their textures.
-- `7` [Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) (Tyler Hobbs): a grid of angles from noise, then curves that follow it, then the variations that make them look good.
-- `7` [Spelunky Generator Lessons](https://tinysubversions.com/spelunkyGen/) (Darius Kazemi): the guaranteed path through a 4 × 4 grid of rooms, then the room templates that fill it, for the Spelunky example page.
-- `6` [Tracery](https://tracery.io/) (Kate Compton): a grammar that expands one rule at a time, showing the tree of choices behind each generated sentence.
-- `6` [Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/) (Nick McDonald): droplets running down a noise heightmap, picking up and dropping sediment, until valleys appear.
-- `6` [Mapgen4: rainfall](https://simblob.blogspot.com/2018/09/mapgen4-rainfall.html) (Amit Patel): wind carrying moisture across a map, rain falling where the air passes over mountains, and rivers following the result.
-- `6` [Townscaper Grid](https://boristhebrave.com/docs/sylves/1/articles/tutorials/townscaper.html) (Boris the Brave): Townscaper's irregular grid: a hexagon of triangles, random pairs merged, everything split into quads, then relaxed.
-- `6` [Floraform: an exploration of differential growth](https://n-e-r-v-o-u-s.com/blog/?p=6721) (Nervous System): differential growth in 2D, a line that grows faster in some places than others and buckles into ruffles, as Floraform's surfaces do in 3D.
+### Not built yet
+
+- `8` [Comparing Model Synthesis and Wave Function Collapse](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf) (Paul Merrell, 2021): one set of tiles generated in Wave Function Collapse's order, lowest entropy first, and in model synthesis's order, then generated again in smaller blocks, the part of model synthesis that Wave Function Collapse leaves out, to show why some large outputs fail one way and not the other.
+- `8` [Procedural Modeling of Cities](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf) (Parish and Müller, SIGGRAPH 2001): highways and streets grown by an L-system whose global goals follow input maps such as population density and whose local constraints adjust each new road to fit the land, or delete it, before the land is divided into lots.
+- `8` [Artificial Evolution for Computer Graphics](https://www.karlsims.com/papers/SimsSiggraph91.pdf) (Karl Sims, SIGGRAPH 1991): images made by mutating symbolic expressions, where the user picks the preferred samples from each group to breed the next one, and mating combines two parents.
+- `8` [Formation of Planetary Systems by Aggregation: A Computer Simulation](https://www.rand.org/pubs/papers/P4226.html) (Stephen H. Dole, RAND, 1969): planets grown from nuclei on random orbits in the dust and gas around a new star, where each series of random numbers gives a different system whose orbital spacings still show a regular pattern.
+- `8` [ASP with applications to mazes and levels](https://www.pcgbook.com/chapter08.pdf) (Mark J. Nelson and Adam M. Smith, PCG book, chapter 8): a dungeon described as choices and constraints in an answer set program, with the solver's answers shown as each constraint is added.
+- `7` [Fast and Gorgeous Erosion Filter](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html) (Rune Skovbo Johansen, 2026): a special kind of noise that adds branching gullies and ridges on top of any height function without simulating erosion, so that every point can be evaluated on its own.
+
+### Built
+
+- `9` [WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse) (Maxim Gumin): a tiled Wave Function Collapse, step by step, showing each cell's remaining options shrink as choices propagate, and what happens at a contradiction. Built as [Wave Function Collapse, step by step](../demos/wave-function-collapse.html).
+- `7` [Maze Generation: Algorithm Recap](https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap) (Jamis Buck): the same grid carved by several maze algorithms with one seed, to compare their textures. Built as [Mazes from random walks](../demos/mazes.html).
+- `7` [Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) (Tyler Hobbs): a grid of angles from noise, then curves that follow it, then the variations that make them look good. Built as [Flow fields](../demos/flow-fields.html).
+- `7` [Spelunky Generator Lessons](https://tinysubversions.com/spelunkyGen/) (Darius Kazemi): the guaranteed path through a 4 × 4 grid of rooms, then the room templates that fill it, for the Spelunky example page. Built as [A level from a path and room templates](../demos/spelunky-rooms.html).
+- `6` [Tracery](https://tracery.io/) (Kate Compton): a grammar that expands one rule at a time, showing the tree of choices behind each generated sentence. Built as [Sentences from a grammar](../demos/text-grammars.html).
+- `6` [Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/) (Nick McDonald): droplets running down a noise heightmap, picking up and dropping sediment, until valleys appear. Built as [Raindrops that move the ground](../demos/hydraulic-erosion.html).
+- `6` [Mapgen4: rainfall](https://simblob.blogspot.com/2018/09/mapgen4-rainfall.html) (Amit Patel): wind carrying moisture across a map, rain falling where the air passes over mountains, and rivers following the result. Built as [Rain and rivers from one wind](../demos/rainfall-and-rivers.html).
+- `6` [Townscaper Grid](https://boristhebrave.com/docs/sylves/1/articles/tutorials/townscaper.html) (Boris the Brave): Townscaper's irregular grid: a hexagon of triangles, random pairs merged, everything split into quads, then relaxed. Built as [An organic grid of quads](../demos/townscaper-grid.html).
+- `6` [Floraform: an exploration of differential growth](https://n-e-r-v-o-u-s.com/blog/?p=6721) (Nervous System): differential growth in 2D, a line that grows faster in some places than others and buckles into ruffles, as Floraform's surfaces do in 3D. Built as [A line that grows until it ruffles](../demos/differential-growth.html).
