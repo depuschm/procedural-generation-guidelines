@@ -116,6 +116,7 @@ Motion matching sits at the other end. It doesn't make poses: it keeps searching
 | Overgrowth | Interactive animation from very few key frames, with simple procedural techniques (Developer, GDC 2014, during development) | [Rosen, GDC 2014](https://www.gdcvault.com/play/1020583/Animation-Bootcamp-An-Indie-Approach) |
 | Grow Home and Grow Up | The robot BUD is a box over legs, held together by springs; it plans where its leading foot lands and keeps its body over its feet, with "little nudges" such as always landing safe jumps on its feet (Developer interview, 2016) | [Rock Paper Shotgun, How Grow Home uses maths](https://www.rockpapershotgun.com/how-grow-home-uses-maths-to-generate-a-personality) |
 | Half-Life: Alyx | The thesis author reports that the game's locomotion retargeting system was based in large part on his semi-procedural locomotion thesis (the thesis author's page, citing the developer) | [Johansen, Locomotion System](https://runevision.com/tech/locomotion/) |
+| [No Man's Sky](../../examples/no-mans-sky/README.md) | Animators make one template animation, which is fitted to each generated body, so that "if it's a large creature it gets a lumber"; similar animals share a rig (Developer: interview, 2014; Analysis: report of a 2015 talk) | [Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features), [GamesBeat, GDC 2015 report](https://gamesbeat.com/unraveling-the-mysteries-of-no-mans-skys-18-quintillion-planets/) |
 
 ## Tutorials and further reading
 

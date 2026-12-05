@@ -138,6 +138,7 @@ The demo below fills the addresses of a hand-drawn floor plan with rooms in the 
 | [Veloren](../../examples/veloren/README.md) | Places towns by a score of the land around them, joins them by roads found with A*, and grows each town's plots beside its roads | [civ/mod.rs](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/world/src/civ/mod.rs) |
 | [Cataclysm: Dark Days Ahead](../../examples/cataclysm-dda/README.md) | Grows each city's streets from a central crossroads, picks shops, parks and houses by their distance from the centre, and joins towns by a spanning tree of roads laid by a path search with terrain costs | [overmap.cpp](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap.cpp) |
 | [OpenXcom](../../examples/openxcom/README.md) | A city map gets a road from north to south half the time, from east to west a quarter of the time, and both otherwise, before its blocks are filled in | [OpenXcom, mapScripts.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/mapScripts.rul) |
+| [No Man's Sky](../../examples/no-mans-sky/README.md) | Since Frontiers (3.6, 2021), generates settlements with their own buildings, neighbourhood layouts, colour schemes and decoration, building each house only from the parts that players build bases with (Developer) | [Hello Games, Frontiers](https://www.nomanssky.com/frontiers-update/) |
 
 ## Tutorials and further reading
 
