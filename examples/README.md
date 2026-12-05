@@ -121,6 +121,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 ### Action games
 
 - [Ape Out](ape-out/README.md) (top-down action): a gorilla escapes through generated levels while a simulated jazz drummer improvises: rules pick the next pattern by intensity, density and similarity from a pool that a neural network generated before release, and every kill crashes a cymbal chosen by where it happened on screen.
+- [Overgrowth](overgrowth/README.md) (action): characters animated from a few hand-keyed poses: code blends them with cubic interpolation, plays walk and run cycles at the speed the character moves, corrects every pose with tilt, balance, foot IK and springy ears and tails, and turns hits and falls into active ragdolls whose joint strength the key frames weight bone by bone, from open-source code.
 
 ### Platform and adventure games
 

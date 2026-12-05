@@ -43,7 +43,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1517 sources.
+1528 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -134,6 +134,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [OpenTTD Team, OpenTTD source code at release 15.3 (GitHub)](https://github.com/OpenTTD/OpenTTD/tree/15.3) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 8 | [OpenXcom 4a4bae5, BattlescapeGenerator.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Battlescape/BattlescapeGenerator.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 8 | [Orkin, Agent Architecture Considerations for Real-Time Planning in Games (AIIDE 2005)](https://cdn.aaai.org/AIIDE/2005/AIIDE05-018.pdf) | [examples/fear](examples/fear/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-05 |
+| 8 | [Overgrowth source code at commit 245fe48, aschar.as](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Data/Scripts/aschar.as) | [examples/overgrowth](examples/overgrowth/README.md), [specific/animation](specific/animation/README.md) | 2026-12-05 |
 | 8 | [Parish and Müller, Procedural Modeling of Cities (SIGGRAPH 2001)](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf) | [general/grammars](general/grammars.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 8 | [part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/) | [examples/ultima-online](examples/ultima-online/README.md), [general/simulation](general/simulation.md), [general/taxonomy](general/taxonomy.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 8 | [Paul Merrell, Comparing Model Synthesis and Wave Function Collapse (2021)](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf) | [general/constraint-solving](general/constraint-solving.md) | 2026-12-05 |
@@ -280,8 +281,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Daniel Holden, Spring-It-On: The Game Developer's Spring-Roll-Call (2021)](https://theorangeduck.com/page/spring-roll-call) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Darius Kazemi, Spelunky Generator Lessons, part 1](https://tinysubversions.com/spelunkyGen/) | [examples/delver](examples/delver/README.md), [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [David Brevik, 'Diablo': A Classic Game Postmortem (GDC 2016, video)](https://www.youtube.com/watch?v=VscdPA6sUkc) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
-| 7 | [David Rosen, An Indie Approach to Procedural Animation (GDC 2014, video)](https://www.youtube.com/watch?v=LNidsMesxSE) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
-| 7 | [David Rosen, Animation Bootcamp: An Indie Approach to Procedural Animation (GDC 2014)](https://www.gdcvault.com/play/1020583/Animation-Bootcamp-An-Indie-Approach) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 7 | [David Rosen, An Indie Approach to Procedural Animation (GDC 2014, video)](https://www.youtube.com/watch?v=LNidsMesxSE) | [examples/overgrowth](examples/overgrowth/README.md), [specific/animation](specific/animation/README.md) | 2026-11-30 |
+| 7 | [David Rosen, Animation Bootcamp: An Indie Approach to Procedural Animation (GDC 2014)](https://www.gdcvault.com/play/1020583/Animation-Bootcamp-An-Indie-Approach) | [examples/overgrowth](examples/overgrowth/README.md), [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [de Plater, postmortem, 2015](https://www.gamedeveloper.com/audio/postmortem-monolith-productions-i-middle-earth-shadow-of-mordor-i-) | [examples/fear](examples/fear/README.md), [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 7 | [Debenham, Coming Soon to Shattered: Better Secrets! (2017)](https://shatteredpixel.com/blog/coming-soon-to-shattered-better-secrets.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 7 | [Debenham, Coming Soon to Shattered: Levelgen Refinements! (2020)](https://shatteredpixel.com/blog/coming-soon-to-shattered-levelgen-refinements.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
@@ -464,6 +465,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [OpenXcom 4a4bae5, MapScript.cpp (source code)](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/src/Mod/MapScript.cpp) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 7 | [Orkin, Symbolic Representation of Game World State: Toward Real-Time Planning in Games (AAAI 2004 workshop)](https://cdn.aaai.org/Workshops/2004/WS-04-04/WS04-04-006.pdf) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 7 | [Oskar Stalberg, Wave Function Collapse in Bad North (EPC2018, video)](https://www.youtube.com/watch?v=0bcZb-SsnrA) | [examples/bad-north](examples/bad-north/README.md), [examples/townscaper](examples/townscaper/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md) | 2026-12-02 |
+| 7 | [Overgrowth source code at commit 245fe48, animation.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Asset/Asset/animation.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 7 | [Overgrowth source code at commit 245fe48, movementobject.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Objects/movementobject.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 7 | [Overgrowth source code at commit 245fe48, riggedobject.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Objects/riggedobject.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 7 | [Overgrowth source code at commit 245fe48, syncedanimation.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Asset/Asset/syncedanimation.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 7 | [Palubicki et al., Self-organizing tree models for image synthesis (SIGGRAPH 2009)](https://algorithmicbotany.org/papers/selforg.sig2009.small.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Park et al., Generative Agents: Interactive Simulacra of Human Behavior (UIST 2023)](https://arxiv.org/abs/2304.03442) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 7 | [part 3](https://www.raphkoster.com/2006/06/05/uos-resource-system-part-3/) | [examples/ultima-online](examples/ultima-online/README.md), [general/grammars](general/grammars.md), [general/simulation](general/simulation.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -504,6 +509,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Rogue Legacy source code](https://github.com/flibitijibibo/RogueLegacy1) | [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-01 |
 | 7 | [Rogue Legacy source code, LevelBuilder2.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/LevelBuilder2.cs) | [examples/delver](examples/delver/README.md), [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
 | 7 | [RogueBasin, Cellular Automata Method for Generating Random Cave-Like Levels](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels) | [examples/keeperrl](examples/keeperrl/README.md), [examples/obsidian](examples/obsidian/README.md), [examples/screeps](examples/screeps/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 7 | [Rosen, Angular and linear keyframe blending (Wolfire blog, 2010)](https://www.wolfire.com/blog/2010/04/Angular-and-linear-keyframe-blending/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 7 | [Ross, Generating the Universe in Elite: Dangerous (80 Level, 2018)](https://80.lv/articles/generating-the-universe-in-elite-dangerous) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [examples/elite](examples/elite/README.md), [general/noise](general/noise.md), [general/simulation](general/simulation.md), [specific/space](specific/space/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
 | 7 | [Rune Skovbo Johansen, Locomotion System and thesis Automated Semi-Procedural Animation for Character Locomotion (2009)](https://runevision.com/tech/locomotion/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Schuller, How did Rogue Generate its Random Dungeons? (How to Make an RPG)](https://howtomakeanrpg.com/r/a/rogue-dungeon-generation.html) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -1195,6 +1201,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [misode, mcmeta (vanilla Minecraft data per version)](https://github.com/misode/mcmeta) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 6 | [Mojang, Minecraft Snapshot 20w28a](https://www.minecraft.net/en-us/article/minecraft-snapshot-20w28a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 6 | [Molyneux, Postmortem: Lionhead Studios' Black & White (Game Developer)](https://www.gamedeveloper.com/design/postmortem-lionhead-studios-i-black-white-i-) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
+| 6 | [Morris, Overgrowth Open Source Announcement (Wolfire blog, 2022)](https://www.wolfire.com/blog/2022/04/Overgrowth-Open-Source-Announcement/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 6 | [Moxon, elite-source-code-bbc-micro-cassette (GitHub)](https://github.com/markmoxon/elite-source-code-bbc-micro-cassette) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 6 | [Moxon, Extended system descriptions (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/extended_system_descriptions.html) | [examples/elite](examples/elite/README.md), [general/grammars](general/grammars.md) | 2026-11-29 |
 | 6 | [Moxon, Ghy routine (BBC Micro cassette Elite, annotated source)](https://elite.bbcelite.com/cassette/main/subroutine/ghy.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
@@ -1267,6 +1274,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Oskar Stålberg, Organic Towns from Square Tiles (IndieCade Europe 2019, video)](https://www.youtube.com/watch?v=1hqt8JkYRdI) | [examples/townscaper](examples/townscaper/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
 | 6 | [Oskar Stålberg, post on X about Bad North's merged island mesh (13 November 2018)](https://x.com/OskSta/status/1062374549407350790) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 6 | [Oskar Stålberg, post on X about Bad North's navigability check (9 October 2017)](https://x.com/OskSta/status/917405214638006273) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 6 | [Overgrowth source code at commit 245fe48, animationclient.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Graphics/animationclient.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 6 | [Overgrowth source code at commit 245fe48, export_anm.py](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Data/BlenderScript/addons/io_anm/export_anm.py) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 6 | [part 2](https://wildermyth.itch.io/wildermyth/devlog/97578/how-to-write-your-own-villain-for-wildermyth-part-2) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 6 | [Patch notes, 0.3.0](https://www.cellardoorgames.com/roguelegacy2-patch/v030) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [Patch notes, 0.4.0](https://www.cellardoorgames.com/roguelegacy2-patch/v040) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -1347,6 +1356,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [RogueBasin, Articles](https://www.roguebasin.com/index.php/Articles) | [general/reading-list](general/reading-list.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 6 | [RogueBasin, Basic BSP Dungeon generation](https://www.roguebasin.com/index.php/Basic_BSP_Dungeon_generation) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 6 | [Roguelike Celebration](https://www.roguelike.club/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 6 | [Rosen, Frozen ragdolls (Wolfire blog, 2011)](https://www.wolfire.com/blog/2011/01/Frozen-ragdolls/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 6 | [Rosen, Why we are not using Euphoria (Wolfire blog, 2009)](https://www.wolfire.com/blog/2009/11/why-we-are-not-using-euphoria/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 6 | [Ru5ty0ne, sts_map_oracle (copy of Slay the Spire's map generator, Rust)](https://github.com/Ru5ty0ne/sts_map_oracle) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 6 | [Ryan, Summerville, Mateas and Wardrip-Fruin, Toward Characters Who Observe, Tell, Misremember, and Lie (EXAG 2015)](https://cdn.aaai.org/ojs/12825/12825-52-16341-1-2-20201228.pdf) | [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Sagristà, What's new in Gaia Sky 3.1 (2021)](https://tonisagrista.com/blog/2021/whats-new-gaiasky-31x/) | [specific/space](specific/space/README.md) | 2026-12-05 |
@@ -1567,7 +1578,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2057 sources.
+2114 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2033,6 +2044,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Google Benchmark](https://github.com/google/benchmark) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Google, Project Genie: Experimenting with infinite, interactive worlds (January 2026)](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/project-genie/) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [GPGOAP, a general-purpose GOAP planner in C (Stolk)](https://github.com/stolk/GPGOAP) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
+| 5 | [Graham, Initial Movement Features (Wolfire blog, 2010)](https://www.wolfire.com/blog/2010/04/Initial-Movement-Features/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Grid Sage Games, REXPaint](https://www.gridsagegames.com/rexpaint/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 5 | [Grinding Gear Games, Path of Exile Item Filter Guide](https://www.pathofexile.com/item-filter/about) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [GVGAI framework (GitHub)](https://github.com/GAIGResearch/GVGAI) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
@@ -2110,6 +2122,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [jsfxr, sfxr.js source](https://github.com/chr15m/jsfxr/blob/master/sfxr.js) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [JTippetts, accidental-noise-library (GitHub)](https://github.com/JTippetts/accidental-noise-library) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Kate Compton, tracery.js (getRandomIndex uses Math.random)](https://github.com/galaxykate/tracery/blob/master/tracery.js) | [general/grammars](general/grammars.md) | 2026-11-28 |
+| 5 | [Kaufmann, Procedural Animation: Locomotion (Part 1) (Little Polygon, 2023)](https://blog.littlepolygon.com/posts/loco1/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [kchapelier/poisson-disk-sampling (GitHub)](https://github.com/kchapelier/poisson-disk-sampling) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [KeeperRL 1.0 hotfix 19, content_factory.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/content_factory.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [KeeperRL 1.0 hotfix 19, data_free/game_config/campaign_info.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/campaign_info.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
@@ -2262,6 +2275,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mossmouth, Spelunky User License v1.1b](https://www.spelunkyworld.com/files/COPYING.txt) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Moth-Tolias, OpenTTD PR #13515 (organic tree placement)](https://github.com/OpenTTD/OpenTTD/pull/13515) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [Motion Twin, Let's talk about procedural generation, VLOG 2 (2017, video)](https://www.youtube.com/watch?v=tyMrRW-Li_I) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-12-01 |
+| 5 | [Mower, First, Do No Harm to the Gameplay (techarthub, 2026)](https://techarthub.com/first-do-no-harm-to-the-gameplay/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Moxon, Generating random numbers (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_random_numbers.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Moxon, The Elite source code family tree (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/the_elite_source_code_family_tree.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Mythic_Freak, AoM Code Reference: Area](https://mythicfreak.github.io/aomcodereference/aom/scripting/xs/rm/Area.html) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-03 |
@@ -2387,6 +2401,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Oskar Stalberg, Townscaper web demo](https://oskarstalberg.com/Townscaper/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [Oskar Stålberg, The graph generator for the Bad North campaign maps (X, 2018)](https://x.com/OskSta/status/1042732450730913793) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Outlaws Update](https://www.nomanssky.com/outlaws-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
+| 5 | [Overgrowth source code at commit 245fe48, animation.h](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Asset/Asset/animation.h) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Overgrowth source code at commit 245fe48, bulletworld.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Physics/bulletworld.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Overgrowth source code at commit 245fe48, README](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/README.md) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Overgrowth source code at commit 245fe48, skeleton.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Graphics/skeleton.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Park et al., generative_agents (GitHub)](https://github.com/joonspk-research/generative_agents) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 5 | [Patch notes](https://wildermyth.com/wiki/Patch_notes) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Patch notes, 0.1.1](https://www.cellardoorgames.com/roguelegacy2-patch/v011) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -2528,6 +2546,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [RogueBasin, Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation) | [general/agents](general/agents.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 5 | [Rogueliker, Balatro interview with LocalThunk (2024)](https://rogueliker.com/balatro-interview/) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Romelium, Seamless world wrap generation (Unciv pull request #14878)](https://github.com/yairm210/Unciv/pull/14878) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Rosen, Blender as an animation editor (Wolfire blog, 2010)](https://www.wolfire.com/blog/2010/07/Blender-as-an-animation-editor/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Rosen, First fighting test (Wolfire blog, 2010)](https://www.wolfire.com/blog/2010/10/First-fighting-test/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Rosen, GDC 2014 Procedural Animation Video (Wolfire blog, 2014)](https://www.wolfire.com/blog/2014/05/GDC-2014-Procedural-Animation-Video/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Rosen, Initial motion capture tests (Wolfire blog, 2010)](https://www.wolfire.com/blog/2010/07/Initial-motion-capture-tests/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Rosen, Physics-based animation (Wolfire blog, 2005)](https://www.wolfire.com/blog/2005/08/physics-based-animation/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Rosen, Procedural animation redux (Wolfire blog, 2008)](https://www.wolfire.com/blog/2008/11/procedural-animation-redux/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Rosen, Ragdoll physics, part one (Wolfire blog, 2009)](https://www.wolfire.com/blog/2009/05/ragdoll-physics-part-one/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Rosen, Rigging and animation (Wolfire blog, 2006)](https://www.wolfire.com/blog/2006/06/rigging-and-animation/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Rosetta Code, Perlin noise](https://rosettacode.org/wiki/Perlin_noise) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [rot.js manual, Cellular automata generator](https://ondras.github.io/rot.js/manual/#map/cellular) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [rot.js manual, Dungeon generators (Digger)](https://ondras.github.io/rot.js/manual/#map/dungeon) | [general/agents](general/agents.md) | 2026-11-28 |
@@ -2833,6 +2859,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, No Man's Sky](https://en.wikipedia.org/wiki/No_Man%27s_Sky) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Noita (video game)](https://en.wikipedia.org/wiki/Noita_%28video_game%29) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, OpenTTD](https://en.wikipedia.org/wiki/OpenTTD) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, Overgrowth](https://en.wikipedia.org/wiki/Overgrowth_%28video_game%29) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Wikipedia, Path of Exile 2](https://en.wikipedia.org/wiki/Path_of_Exile_2) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Rain World](https://en.wikipedia.org/wiki/Rain_World) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Wikipedia, Realm of the Mad God](https://en.wikipedia.org/wiki/Realm_of_the_Mad_God) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
@@ -2872,6 +2899,42 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wilson, The Design of Unique Items (2012)](https://www.pathofexile.com/forum/view-thread/55170) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wilson, What's in Patch 0.9.3? (2011)](https://www.pathofexile.com/forum/view-thread/55152) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wilson, Why we hate being called an MMORPG (2010)](https://www.pathofexile.com/forum/view-thread/55086) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
+| 5 | [Wolfire, Overgrowth 1.0 (Wolfire blog, 2017)](https://www.wolfire.com/blog/2017/10/Overgrowth-1-0/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth 1.2: Combat improvements (Wolfire blog, 2018)](https://www.wolfire.com/blog/2018/03/Overgrowth-1-2---Combat-improvements/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a114 changelog (2011)](https://www.wolfire.com/blog/2011/01/Overgrowth-a114-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a126 changelog (2011)](https://www.wolfire.com/blog/2011/04/Overgrowth-a126-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a134 changelog (2011)](https://www.wolfire.com/blog/2011/06/Overgrowth-a134-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a142 changelog (2011)](https://www.wolfire.com/blog/2011/08/Overgrowth-a142-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a149 changelog (2011)](https://www.wolfire.com/blog/2011/09/Overgrowth-a149-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a150 changelog (2011)](https://www.wolfire.com/blog/2011/09/Overgrowth-a150-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a161 changelog (2011)](https://www.wolfire.com/blog/2011/12/Overgrowth-a161-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a175 changelog (2012)](https://www.wolfire.com/blog/2012/04/Overgrowth-a175-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a177 changelog (2012)](https://www.wolfire.com/blog/2012/04/Overgrowth-a177-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a203 changelog (2013)](https://www.wolfire.com/blog/2013/11/Overgrowth-a203-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a205 changelog (2014)](https://www.wolfire.com/blog/2014/01/Overgrowth-a205-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a208 changelog (2014)](https://www.wolfire.com/blog/2014/11/Overgrowth-a208-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth a208.1 changelog (2015)](https://www.wolfire.com/blog/2015/01/Overgrowth-a208-1-advance-testing/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 10 changelog (2009)](https://www.wolfire.com/blog/2009/01/overgrowth-alpha-10/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 100 changelog (2010)](https://www.wolfire.com/blog/2010/10/Overgrowth-Alpha-100/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 49 changelog (2009)](https://www.wolfire.com/blog/2009/10/overgrowth-alpha-49/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 63 changelog (2010)](https://www.wolfire.com/blog/2010/01/Overgrowth-Alpha-63/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 64 changelog (2010)](https://www.wolfire.com/blog/2010/02/Overgrowth-Alpha-64/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 67 changelog (2010)](https://www.wolfire.com/blog/2010/02/Overgrowth-Alpha-67/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 69 changelog (2010)](https://www.wolfire.com/blog/2010/03/Overgrowth-Alpha-69/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 71 changelog (2010)](https://www.wolfire.com/blog/2010/03/Overgrowth-Alpha-71/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 73 changelog (2010)](https://www.wolfire.com/blog/2010/04/Overgrowth-Alpha-73/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 74 changelog (2010)](https://www.wolfire.com/blog/2010/04/Overgrowth-Alpha-74/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 76 changelog (2010)](https://www.wolfire.com/blog/2010/04/Overgrowth-Alpha-76/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 79 changelog (2010)](https://www.wolfire.com/blog/2010/05/Overgrowth-Alpha-79/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 84 changelog (2010)](https://www.wolfire.com/blog/2010/06/Overgrowth-Alpha-84/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 85 changelog (2010)](https://www.wolfire.com/blog/2010/06/Overgrowth-Alpha-85/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 86 changelog (2010)](https://www.wolfire.com/blog/2010/07/Overgrowth-Alpha-86/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 97 changelog (2010)](https://www.wolfire.com/blog/2010/09/Overgrowth-Alpha-97/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha 99 changelog (2010)](https://www.wolfire.com/blog/2010/10/Overgrowth-Alpha-99/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha Video 3 (2010)](https://www.wolfire.com/blog/2010/11/Overgrowth-Alpha-Video-3/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Alpha Video 4 (2010)](https://www.wolfire.com/blog/2010/11/Overgrowth-Alpha-Video-4/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Beta 3 video changelog (2017)](https://www.wolfire.com/blog/2017/04/Overgrowth-Beta-3-video-changelog/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Wolfire, Overgrowth Weekly Alpha Video (2010)](https://www.wolfire.com/blog/2010/11/Overgrowth-Weekly-Alpha-Video/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Wollay, About Cube World (2013; copy on the Cube World Central fan site)](https://sites.google.com/site/cubeworldcentral/about) | [examples/cube-world](examples/cube-world/README.md), [examples/veloren](examples/veloren/README.md) | 2026-11-28 |
 | 5 | [Wollay, New blog and new project: Cube World Omega (2023)](https://wollay.com/blog/new-blog-and-new-project-cube-world-omega/) | [examples/cube-world](examples/cube-world/README.md), [specific/characters](specific/characters/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 5 | [Wollay, New Cube World Screenshots (2013; copy of a deleted blog post on devtrackers.gg)](https://devtrackers.gg/cube-world/p/0e67ecc1-new-cube-world-screenshots) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -3076,6 +3139,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Game Developer, Delver devs release their tech publicly under open source license (16 November 2018)](https://www.gamedeveloper.com/design/-i-delver-i-devs-release-their-tech-publicly-under-open-source-license) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Game Developer, Developing a live game that never truly left Early Access with Deep Rock Galactic (report of a GDC 2023 talk by Mikhail Akopyan, 21 March 2023)](https://www.gamedeveloper.com/marketing/developing-a-live-game-that-never-truly-left-early-access-with-deep-rock-galactic) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Game Developer, Video: A postmortem look at the making of Spelunky HD (2017)](https://www.gamedeveloper.com/design/video-a-postmortem-look-at-the-making-of-i-spelunky-i-hd) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 4 | [Game Developer, Video: An indie approach to procedural animation (2014)](https://www.gamedeveloper.com/design/video-an-indie-approach-to-procedural-animation) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 4 | [Game Informer, 2024](https://gameinformer.com/news/2024/04/05/footage-of-monoliths-canceled-nolan-batman-game-that-became-shadow-of-mordor) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [GameOverScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/GameOverScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [gameplay.tips, Balatro – RNG Mechanics Guide (2024)](https://gameplay.tips/guides/balatro-rng-mechanics-guide.html) | [examples/balatro](examples/balatro/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
@@ -3303,6 +3367,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [OpenXcom 4a4bae5, UFO rulesets, ufos.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/ufos.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [OpenXcom 4a4bae5, UFO rulesets, ufoTrajectories.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/ufoTrajectories.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [Orteil, Nested](https://orteil.dashnet.org/nested) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 4 | [Overgrowth source code at commit 245fe48, engine.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Main/engine.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 4 | [Overgrowth source code at commit 245fe48, io_anm add-on manifest (__init__.py)](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Data/BlenderScript/addons/io_anm/__init__.py) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 4 | [Overgrowth source code at commit 245fe48, settings_screen.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/GUI/dimgui/settings_screen.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 4 | [Overland map](https://wildermyth.com/wiki/Overland_map) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Patch notes, February 2015](https://steamcommunity.com/games/262060/announcements/detail/177102103675810437) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [Patch notes, March 2016](https://steamcommunity.com/games/262060/announcements/detail/863934655014445309) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
@@ -3599,6 +3666,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [John Walker, Impressions: Delver Alpha (Rock Paper Shotgun, 10 September 2013)](https://www.rockpapershotgun.com/impressions-delver-alpha) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 3 | [Luanti Documentation, Calinou's Law](https://docs.luanti.org/for-creators/mapgen/calinous-law/) | [examples/luanti](examples/luanti/README.md) | 2026-12-04 |
 | 3 | [Mindustry v160.8, core/src/mindustry/maps/planet/TantrosPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/TantrosPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 3 | [Overgrowth website (Wolfire Games)](https://overgrowth.wolfire.com/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 3 | [Random Biome Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Biome_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 3 | [Random Map Scripting Functions (0 A.D. wiki, 2004-2005 design)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Map_Scripting_Functions) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 3 | [RogueBasin, Brogue CE](https://www.roguebasin.com/index.php/Brogue_Community_Edition) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |

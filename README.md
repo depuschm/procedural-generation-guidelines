@@ -183,6 +183,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Lenna's Inception](examples/lennas-inception/README.md) | Zelda-like dungeons from Metazelda, an open-source generator of lock-and-key puzzles that are solvable by construction, paced by a difficulty for every room |
 |  | [Watch Dogs: Legion](examples/watch-dogs-legion/README.md) | A city of generated people, each a possible recruit, with profiles, schedules, relations and memories made on demand |
 | Action games | [Ape Out](examples/ape-out/README.md) | A simulated jazz drummer that picks patterns by intensity and similarity from a pool a neural network generated |
+|  | [Overgrowth](examples/overgrowth/README.md) | Characters animated from a few key poses, blended, fitted to speed, corrected by IK and balance, and active ragdolls weighted bone by bone, from open-source code |
 | Platform and adventure games | [Gibbon: Beyond the Trees](examples/gibbon-beyond-the-trees/README.md) | Procedural animation of a swinging gibbon in levels of detail, with each flight between handholds chosen by scoring random arcs |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |
 | Interactive fiction | [Voyageur](examples/voyageur/README.md) | Planet descriptions from a grammar that keeps the text consistent with a model of the planet |
