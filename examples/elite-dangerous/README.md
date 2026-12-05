@@ -40,6 +40,14 @@ The galaxy as Ross and Braben describe it, then the terrain of landable planets.
 | 9 | Hand-made changes. Frontier has tools to override Stellar Forge: to add a newly found exoplanet, it fixes that body in its system and runs Stellar Forge again to work out the rest. In 2017 it turned a generated brown dwarf system, Core Sys Sector XU-P a5-0, which already had seven bodies, into TRAPPIST-1; the player who discovered it kept the "Discovered by" tag. Artists can also add hand-made topography at sites that play or story need | [Taxonomy: mixed-initiative](../../general/taxonomy.md) | Developer (interview) | [Polygon, 2014](https://www.polygon.com/2014/12/4/7333709/elite-dangerous-milky-way-stellar-forge-human-cruelty/), [Ars Technica, 2017](https://arstechnica.com/gaming/2017/02/elite-dangerous-2-3-expansion-adds-camera-multicrew-and-a-certain-7-exoplanets/), [PC Gamer, 2018](https://www.pcgamer.com/the-mind-bending-science-behind-the-planets-of-elite-dangerous/) |
 | 10 | Discovery. Because the galaxy is the same for everyone, a discovery belongs to the first player who returns and sells the data; the journal logs the sale with a bonus for first discoveries, and marks each scanned body as already discovered or mapped | [Game design](../../specific/game-design/README.md) | Developer (interview), Official data | [PCGamesN, 2014](https://www.pcgamesn.com/elite-dangerous/every-single-star-in-our-night-sky-is-in-elite-dangerous-david-braben-on-re-creating-a-galaxy-all-over-again), [Frontier, Player Journal manual](https://hosting.zaonce.net/community/journal/v30/Journal_Manual_v30.pdf) |
 
+The demo below follows the same order on a flat toy galaxy of its own, about 6,000 systems with invented catalogue stars. Its identifier packs fewer fields into the 64 bits, and its disc, planets, classes and ground are toy rules, not Stellar Forge's physics. It adds one step to the page's: the stars of each sector come only from the seed and the sector's identifier, so any sector can be made on demand and in any order.
+
+<div class="demo" data-demo="top-down-galaxy" data-step="2" data-steps="1-9" markdown>
+
+[Interactive demo: a galaxy from the top down, steps 1 to 9](../../demos/top-down-galaxy.html#step=2&steps=1-9)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |
