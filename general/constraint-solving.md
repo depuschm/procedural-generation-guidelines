@@ -31,11 +31,27 @@ A constraint-based generator states what valid output looks like instead of how 
 
 Paul Merrell's model synthesis (2007) did this mainly for 3D models, with adjacencies learned from an example model and cells filled in scan order ([Merrell, Model Synthesis](https://paulmerrell.org/model-synthesis/), [Merrell, Comparing Model Synthesis and WFC](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf)). Maxim Gumin's WFC (2016) focused on 2D images and pixel art, and added two ideas. The overlapping model requires every N×N window of the output to appear somewhere in a sample image. The lowest-entropy heuristic picks next the cell with the fewest likely options. WFC's simple tiled model keeps only the adjacency rules, given as a list of tiles and the pairs of tiles that may touch ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)).
 
+The order matters most on large outputs. For small ones it has little effect, but for some large textures picking the lowest-entropy cell greatly increases the failure rate, which Merrell gives as the main reason WFC failed far more often than model synthesis in his tests ([Merrell, Comparing Model Synthesis and WFC](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf)). The demo runs both orders on one tile set with the same seed.
+
+<div class="demo" data-demo="model-synthesis" data-step="5" data-steps="2-5" markdown>
+
+[Interactive demo: model synthesis and Wave Function Collapse, steps 2 to 5](../demos/model-synthesis.html#step=5&steps=2-5)
+
+</div>
+
 When propagation leaves a cell with no possible tile, the solver has reached a contradiction. Deciding whether a sample allows any output at all is NP-hard, so no fast method avoids contradictions in every case, although with a reasonable tileset they are rare. The reference WFC gives up and starts again, general constraint solvers backtrack to an earlier choice, and model synthesis solves a large area as many small, overlapping blocks ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse), [Boris the Brave, Model Synthesis and Modifying in Blocks](https://www.boristhebrave.com/2021/10/26/model-synthesis-and-modifying-in-blocks/)).
 
 <div class="demo" data-demo="wave-function-collapse" data-step="7" data-steps="7-8" markdown>
 
 [Interactive demo: contradictions and weights, steps 7 and 8](../demos/wave-function-collapse.html#step=7&steps=7-8)
+
+</div>
+
+Modifying in blocks starts from an output known to be valid, such as grass everywhere, and refills one overlapping block at a time, so a contradiction costs only that block, and a block that keeps failing can fall back to what was there ([Boris the Brave, Model Synthesis and Modifying in Blocks](https://www.boristhebrave.com/2021/10/26/model-synthesis-and-modifying-in-blocks/)).
+
+<div class="demo" data-demo="model-synthesis" data-step="6" data-steps="6-7" markdown>
+
+[Interactive demo: modifying in blocks, steps 6 and 7](../demos/model-synthesis.html#step=6&steps=6-7)
 
 </div>
 
