@@ -45,7 +45,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1604 sources.
+1607 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -926,7 +926,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Epic Games, Geometry Scripting Users Guide (Unreal Engine 5.9)](https://dev.epicgames.com/documentation/unreal-engine/geometry-scripting-users-guide-in-unreal-engine) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 6 | [Epic Games, Large World Coordinates in Unreal Engine 5](https://dev.epicgames.com/documentation/unreal-engine/large-world-coordinates-in-unreal-engine-5) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 6 | [Epic Games, Mutable Skeletal Mesh Generation (Unreal Engine 5.9)](https://dev.epicgames.com/documentation/unreal-engine/mutable-skeletal-mesh-generation-in-unreal-engine) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
+| 6 | [Epic Games, Procedural Content Generation Overview for UEFN](https://dev.epicgames.com/documentation/fortnite/procedural-content-generation-overview-for-uefn) | [general/grammars](general/grammars.md) | 2026-12-06 |
 | 6 | [Epic Games, Procedural Foliage Tool in Unreal Engine (5.9)](https://dev.epicgames.com/documentation/unreal-engine/procedural-foliage-tool-in-unreal-engine) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
+| 6 | [Epic Games, Using Shape Grammar with PCG in Fortnite (UEFN)](https://dev.epicgames.com/documentation/fortnite/using-shape-grammar-with-pcg-in-fortnite) | [general/grammars](general/grammars.md) | 2026-12-06 |
+| 6 | [Epic Games, Using Shape Grammar with PCG in Unreal Engine (UE 5.9)](https://dev.epicgames.com/documentation/unreal-engine/using-shape-grammar-with-pcg-in-unreal-engine) | [general/grammars](general/grammars.md) | 2026-12-06 |
 | 6 | [Eric Wohllaib, Procedural Grass in 'Ghost of Tsushima' (GDC 2021, video)](https://www.youtube.com/watch?v=Ibe1JBF5i5Y) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-30 |
 | 6 | [Erich Schaefer, Postmortem: Blizzard's Diablo II (Game Developer Magazine, October 2000)](https://www.gamedeveloper.com/design/postmortem-blizzard-s-i-diablo-ii-i-) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [ESA, Hipparcos (mission page)](https://www.cosmos.esa.int/web/hipparcos) | [specific/space](specific/space/README.md) | 2026-12-05 |
