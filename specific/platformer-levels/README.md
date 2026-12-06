@@ -85,6 +85,7 @@ Only rules the adopted references don't already cover, or choices between option
 | [Spelunky](../../examples/spelunky/README.md) | A solution path through a 4 × 4 grid of rooms, filled with hand-made room templates that have random chunks | [Yu, The Full Spelunky on Spelunky](https://makegames.tumblr.com/post/4061040007/the-full-spelunky-on-spelunky) |
 | [Dead Cells](../../examples/dead-cells/README.md) | A hand-made graph of rooms for each biome, filled with hand-made rooms whose exits match | [Bénard, Building the Level Design of a procedurally generated Metroidvania](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) |
 | [Rogue Legacy](../../examples/rogue-legacy/README.md) | A castle grown door by door from hand-made rooms, zone by zone | [Rogue Legacy source code](https://github.com/flibitijibibo/RogueLegacy1) |
+| [ANGELINA](../../examples/angelina/README.md), version 2 (2012) | Metroidvania levels of hand-made tiles, evolved together with powerups and kinds of enemy, and scored by how the area the player can reach grows as powerups are collected (Developer) | [Cook et al., 2012](https://www.possibilityspace.org/papers/evogames.pdf) |
 | [Noita](../../examples/noita/README.md) | A hand-made map of biomes filled with herringbone Wang tiles, then simulated pixel by pixel | [Noita: a Game Based on Falling Sand Simulation](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation) |
 
 ## Tutorials and further reading

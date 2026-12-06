@@ -139,6 +139,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 
 ### Tools and other media
 
+- [ANGELINA](angelina/README.md) (automated game designer, research, 2011 to 2018): small whole games from cooperative coevolution of rules, map and layout judged in simulated play-outs; later versions made Metroidvania games, newsgames themed on The Guardian, and 3D Unity games from a word, with web media and a commentary.
 - [Game-O-Matic](game-o-matic/README.md) (newsgame authoring tool, 2012 to 2013): small arcade games from a map of nouns joined by verbs, with a micro-rhetoric for each verb, win, lose and structure recipes chosen by scored preconditions, and patches that repair the combination.
 - [Obsidian](obsidian/README.md) (level generator for Doom and Heretic): the open-source continuation of the OBLIGE Level Maker, which grows every room with a shape grammar, cuts the finished rooms into quests with keys and switches, and sets monsters, health and ammo from a simulation of the fights.
 - [SpaceEngine](spaceengine/README.md) (universe simulator): real catalogues of stars, planets and galaxies with everything between them generated: stars in a tree ordered by brightness, made on demand with a seed and a name from their address, and a whole generated universe replaced in 0.991, with the old version kept.

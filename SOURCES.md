@@ -43,7 +43,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1538 sources.
+1544 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -72,7 +72,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Chen, Esch, Wonka, Müller and Zhang, Interactive Procedural Street Modeling (SIGGRAPH 2008)](https://web.engr.oregonstate.edu/~zhange/images/street_sig08.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 8 | [Cohen, Shade, Hiller and Deussen, Wang Tiles for Image and Texture Generation (SIGGRAPH 2003)](https://graphics.uni-konstanz.de/publikationen/Cohen2003WangTilesImage/index.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 8 | [Compton, Practical Procedural Generation for Everyone (GDC 2017)](https://www.youtube.com/watch?v=WumyfLEa6bU) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
-| 8 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part I (authors' manuscript)](https://research.gold.ac.uk/id/eprint/17349/1/COM-Cook2016a.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 8 | [Cook and Colton, Ludus Ex Machina (ICCC 2014, author's copy)](https://www.possibilityspace.org/papers/iccc14.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 8 | [Cook and Colton, Multi-Faceted Evolution Of Simple Arcade Games (CIG 2011, author's copy)](https://www.possibilityspace.org/papers/cig11.pdf) | [examples/angelina](examples/angelina/README.md), [general/search-based](general/search-based.md) | 2026-12-06 |
+| 8 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part I (authors' manuscript)](https://research.gold.ac.uk/id/eprint/17349/1/COM-Cook2016a.pdf) | [examples/angelina](examples/angelina/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Debenham, What’s coming in Shattered Pixel Dungeon v0.6.0 pt.1 (2017)](https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 8 | [Dole, Formation of Planetary Systems by Aggregation: A Computer Simulation (RAND P-4226, 1969)](https://www.rand.org/pubs/papers/P4226.html) | [general/showcase](general/showcase.md), [specific/space](specific/space/README.md) | 2026-12-05 |
 | 8 | [Doran and Parberry, A Prototype Quest Generator Based on a Structural Analysis of Quests from Four MMORPGs (PCG 2011)](https://ianparberry.com/pubs/pcg2011.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
@@ -141,7 +143,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [PCG book, chapter 12: Evaluating content generators](https://www.pcgbook.com/chapter12.pdf) | [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [PCG book, chapter 2: The search-based approach](https://www.pcgbook.com/chapter02.pdf) | [general/machine-learning](general/machine-learning.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [PCG book, chapter 5: Grammars and L-systems](https://www.pcgbook.com/chapter05.pdf) | [general/grammars](general/grammars.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
-| 8 | [PCG book, chapter 6: Rules and mechanics (Nelson, Togelius, Browne and Cook)](https://www.pcgbook.com/chapter06.pdf) | [examples/yavalath](examples/yavalath/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 8 | [PCG book, chapter 6: Rules and mechanics (Nelson, Togelius, Browne and Cook)](https://www.pcgbook.com/chapter06.pdf) | [examples/angelina](examples/angelina/README.md), [examples/yavalath](examples/yavalath/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [PCG book, chapter 8: ASP with applications to mazes and levels](https://www.pcgbook.com/chapter08.pdf) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 1: Graphical modeling using L-systems](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 2: Modeling of trees](https://algorithmicbotany.org/papers/abop/abop-ch2.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
@@ -273,6 +275,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [ColePowered Games, Shadows of Doubt Mod Documentation: Colour Schemes](https://shadowsofdoubt.notion.site/Colour-Schemes-2a414499770a80b3a055f0b7374e42ff) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 7 | [Compton and Mateas, Procedural Level Design for Platform Games (AIIDE 2006)](https://cdn.aaai.org/AIIDE/2006/AIIDE06-022.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 7 | [Compton, Grieve, Goldman, Quigley, Stratton, Todd and Willmott, Creating Spherical Worlds (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds.pdf) | [examples/spore](examples/spore/README.md), [general/agents](general/agents.md), [specific/space](specific/space/README.md), [specific/terrain](specific/terrain/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 7 | [Cook, Colton and Gow, Initial Results From Co-operative Co-evolution for Automated Platformer Design (EvoGames 2012)](https://www.possibilityspace.org/papers/evogames.pdf) | [examples/angelina](examples/angelina/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-06 |
+| 7 | [Cook, Colton and Pease, Aesthetic Considerations for Automated Platformer Design (AIIDE 2012)](https://cdn.aaai.org/ojs/12524/12524-52-16046-1-2-20201228.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 7 | [Cook, Colton, Raad and Gow, Mechanic Miner (EvoGames 2013, author's copy)](https://www.possibilityspace.org/papers/evo13.pdf) | [examples/angelina](examples/angelina/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-06 |
 | 7 | [Cordonnier et al., Large Scale Terrain Generation from Tectonic Uplift and Fluvial Erosion (Eurographics 2016)](https://www.cs.purdue.edu/homes/bbenes/papers/Cordonier16CGF.pdf) | [examples/veloren](examples/veloren/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [cppreference, Pseudo-random number generation](https://en.cppreference.com/cpp/numeric/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Craddock, Procedural Dungeons of Doom: The Making of Rogue, chapter 2 (Episodic Content, 2016)](https://episodiccontentmag.com/2016/06/10/rogue_chapter2/) | [examples/rogue](examples/rogue/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
@@ -798,7 +803,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Compton et al., Creating Spherical Worlds (slides)](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [Condor, original Diablo pitch document (1994, published by David Brevik 2016)](https://www.graybeardgames.com/download/diablo_pitch.pdf) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [Conway, Higley and Jacopin, Goal-Oriented Action Planning: Ten Years Old and No Fear! (GDC Vault, 2015)](https://gdcvault.com/play/1022019/Goal-Oriented-Action-Planning-Ten) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
-| 6 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part II (authors' manuscript)](https://research.gold.ac.uk/id/eprint/18949/1/COM-Cook2016b.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 6 | [Cook, Colton and Gow, Automating Game Design In Three Dimensions (AISB 2014)](https://research.gold.ac.uk/id/eprint/17354/1/COM-Cook2014.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 6 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part II (authors' manuscript)](https://research.gold.ac.uk/id/eprint/18949/1/COM-Cook2016b.pdf) | [examples/angelina](examples/angelina/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [Couture, Rain World: Downpour](https://www.gamedeveloper.com/design/channeling-the-calm-and-the-co-op-in-rain-world-downpour) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [cppreference, std::philox_engine](https://en.cppreference.com/cpp/numeric/random/philox_engine) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 6 | [Craddock, Procedural Dungeons of Doom: The Making of Rogue, chapter 3 (Episodic Content, 2016)](https://episodiccontentmag.com/2016/06/17/rogue_chapter3/) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
@@ -1588,7 +1594,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2139 sources.
+2149 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1813,7 +1819,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ColePowered Games, Shadows of Doubt Steam Workshop, update 41.04 (Steam, 2026)](https://store.steampowered.com/news/app/986130/view/1821288646586144) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [ColePowered Games, Shadows of Doubt V 35.04 Patch Notes - Cheats and Liars Update (Steam, 2023)](https://store.steampowered.com/news/app/986130/view/5219165352637682626) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [ColePowered Games, Shadows of Doubt V 38.06 Patch Notes (Steam, 2024)](https://store.steampowered.com/news/app/986130/view/5963413728352914080) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
-| 5 | [Cook, A Vision for Continuous Automated Game Design (2017)](https://cdn.aaai.org/ojs/12967/12967-52-16484-1-2-20201228.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 5 | [Cook and Smith, Formalizing Non-Formalism (FDG 2015)](https://www.possibilityspace.org/papers/fdg15.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 5 | [Cook, A Vision for Continuous Automated Game Design (2017)](https://cdn.aaai.org/ojs/12967/12967-52-16484-1-2-20201228.pdf) | [examples/angelina](examples/angelina/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 5 | [Cook, Colton and Gow, Nobody's A Critic (ICCC 2013)](https://www.possibilityspace.org/papers/iccc13.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 5 | [Cook, PhD thesis record (Imperial College London)](https://spiral.imperial.ac.uk/entities/publication/b8966754-d627-4f98-a3ec-8f8b6f85eb84) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 5 | [Cook, Puck: A Slow and Personal Automated Game Designer (AIIDE 2022, abstract page)](https://ojs.aaai.org/index.php/AIIDE/article/view/21968) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Couture, Road to the IGF](https://www.gamedeveloper.com/business/road-to-the-igf-videocult-s-i-rain-world-i-) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Craft of Exile, Basics](https://www.craftofexile.com/basics) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -3163,6 +3172,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Game Developer, 2018 (Francis)](https://www.gamedeveloper.com/design/-i-into-the-breach-s-i-designers-explain-how-to-follow-up-from-a-hit-game) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Game Developer, 2019](https://www.gamedeveloper.com/design/behind-the-mashed-up-roguelike-charm-of-i-twinfold-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Game Developer, 7 design lessons from the history of Diablo (Holly Green, 2023)](https://www.gamedeveloper.com/design/7-design-lessons-from-the-history-of-diablo) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 4 | [Game Developer, ANGELINA: The Computer Program that Designs Games (2013)](https://www.gamedeveloper.com/design/angelina-the-computer-program-that-designs-games) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 4 | [Game Developer, Building Enter the Gungeon's dungeon-climbing spin-off Exit the Gungeon (2020)](https://www.gamedeveloper.com/design/building-i-enter-the-gungeon-i-s-dungeon-climbing-spin-off-i-exit-the-gungeon-i-) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 4 | [Game Developer, Delver devs release their tech publicly under open source license (16 November 2018)](https://www.gamedeveloper.com/design/-i-delver-i-devs-release-their-tech-publicly-under-open-source-license) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Game Developer, Developing a live game that never truly left Early Access with Deep Rock Galactic (report of a GDC 2023 talk by Mikhail Akopyan, 21 March 2023)](https://www.gamedeveloper.com/marketing/developing-a-live-game-that-never-truly-left-early-access-with-deep-rock-galactic) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
@@ -3172,7 +3182,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [GameOverScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/GameOverScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [gameplay.tips, Balatro – RNG Mechanics Guide (2024)](https://gameplay.tips/guides/balatro-rng-mechanics-guide.html) | [examples/balatro](examples/balatro/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 4 | [Gameranx, Enter the Gungeon Interview With Dodge Roll's Dave Crooks (April 2016)](https://gameranx.com/features/id/48447/article/enter-the-gungeon-interview-with-dodge-rolls-dave-crooks-the-past-present-and-future/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
-| 4 | [Games by ANGELINA on itch.io](https://gamesbyangelina.itch.io/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [Games by ANGELINA on itch.io](https://gamesbyangelina.itch.io/) | [examples/angelina](examples/angelina/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [Games by ANGELINA: After Squad](https://gamesbyangelina.itch.io/after-squad) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 4 | [Games by ANGELINA: Hot NATO](https://gamesbyangelina.itch.io/hot-nato) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 4 | [Games by ANGELINA: Revenge](https://gamesbyangelina.itch.io/revenge) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 4 | [Games by ANGELINA: The ANGELINA Game Player](https://gamesbyangelina.itch.io/player) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 4 | [Games by ANGELINA: To That Sect](https://gamesbyangelina.itch.io/to-that-sect) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 4 | [Games by ANGELINA: Wheel And Steal](https://gamesbyangelina.itch.io/wheel-and-steal) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 4 | [GamesRadar+, Borderlands 4 dev says the way we've done guns before is great (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-dev-says-the-way-weve-done-guns-before-is-great-but-gearbox-is-still-overhauling-its-weapons-to-offer-even-more-opportunity-for-surprise/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [GamesRadar+, Borderlands 4 laughs in the face of Borderlands 3's 1 billion guns (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-laughs-in-the-face-of-borderlands-3s-1-billion-guns-as-gearbox-says-theres-30-billion-this-time-which-the-devs-kept-track-of-using-a-matrix-style-wall-of-weapons/) | [examples/borderlands](examples/borderlands/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
 | 4 | [GamesRadar+, Tiny Tina's Wonderlands uses the same weapon tech that put a billion guns in Borderlands 3 (2021)](https://www.gamesradar.com/tiny-tinas-wonderlands-uses-the-same-weapon-tech-that-put-a-billion-guns-in-borderlands-3/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
