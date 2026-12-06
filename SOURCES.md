@@ -7,7 +7,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Start here (9–10)
 
-29 sources.
+30 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -40,10 +40,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 9 | [Smith, Treanor, Whitehead and Mateas, Rhythm-Based Level Generation for 2D Platformers (FDG 2009)](https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf) | [general/search-based](general/search-based.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 9 | [Stanley, Bryant and Miikkulainen, Real-Time Neuroevolution in the NERO Video Game (IEEE TEC, 2005)](https://nn.cs.utexas.edu/downloads/papers/stanley.ieeetec05.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
 | 9 | [Togelius et al., Search-based Procedural Content Generation: A Taxonomy and Survey](https://julian.togelius.com/Togelius2011Searchbased.pdf) | [general/reading-list](general/reading-list.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md), [specific/items](specific/items/README.md) | 2026-11-28 |
+| 9 | [Wurman et al., Outracing champion Gran Turismo drivers with deep reinforcement learning (Nature, 2022; open copy)](https://www.cs.utexas.edu/~pstone/Papers/bib2html-links/nature22.pdf) | [examples/gt-sophy](examples/gt-sophy/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-06 |
 
 ## Recommended (6–8)
 
-1544 sources.
+1553 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -190,7 +191,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Wei, Lefebvre, Kwatra and Turk, State of the Art in Example-based Texture Synthesis (Eurographics 2009 STAR)](https://diglib.eg.org/items/95f4e964-c6cb-4fd0-9b72-ca150a0b249c) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 8 | [Willmott, Content Creation in Spore (Stanford CS448, 2007)](https://www.andrewwillmott.com/talks/content-creation-in-spore) | [examples/spore](examples/spore/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
 | 8 | [Wube, Noise expressions (Auxiliary Docs, 2.1)](https://lua-api.factorio.com/latest/auxiliary/noise-expressions.html) | [examples/factorio](examples/factorio/README.md), [general/density-functions](general/density-functions.md), [general/randomness](general/randomness.md) | 2026-12-01 |
-| 8 | [Yannakakis and Togelius, Artificial Intelligence and Games (2nd edition)](https://gameaibook.org/) | [examples/forza](examples/forza/README.md), [general/reading-list](general/reading-list.md), [specific/behaviour](specific/behaviour/README.md) | 2026-11-28 |
+| 8 | [Yannakakis and Togelius, Artificial Intelligence and Games (2nd edition)](https://gameaibook.org/) | [examples/forza](examples/forza/README.md), [examples/gt-sophy](examples/gt-sophy/README.md), [general/reading-list](general/reading-list.md), [specific/behaviour](specific/behaviour/README.md) | 2026-11-28 |
 | 8 | [Yin, Loken and van de Panne, SIMBICON: Simple Biped Locomotion Control (SIGGRAPH 2007)](https://www.cs.ubc.ca/~van/papers/Simbicon.htm) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 8 | [Zeno Rogue, HyperRogue: Programming (official site)](https://roguetemple.com/z/hyper/dev.php) | [examples/hyperrogue](examples/hyperrogue/README.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 7 | [.NET API reference, Random class](https://learn.microsoft.com/en-us/dotnet/api/system.random) | [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -525,6 +526,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Sean Barrett, Herringbone Wang Tiles (collection page)](https://nothings.org/gamedev/herringbone/) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Sebastian Lague, Coding Adventure: Hydraulic Erosion (video)](https://www.youtube.com/watch?v=eaXk97ujbPQ) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-29 |
 | 7 | [Sebastian Lague, Coding Adventures (YouTube playlist)](https://www.youtube.com/playlist?list=PLFt_AvWsXl0ehjAfLFsp1PGaatzAwo0uK) | [general/showcase](general/showcase.md) | 2026-11-29 |
+| 7 | [Seno, Fuchs and Subramanian, Training the World's Fastest Gran Turismo Racer (Sony AI, 2022)](https://ai.sony/archive/training-the-worlds-fastest-gran-turismo-racer) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 7 | [Sharp and zesterer, This Week In Veloren 30 (2019)](https://veloren.net/blog/devblog-30/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 7 | [Shattered Pixel Dungeon 4.0.3, LoopBuilder.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/LoopBuilder.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 7 | [Shattered Pixel Dungeon 4.0.3, RegularBuilder.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/RegularBuilder.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
@@ -547,7 +549,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Smith, Butler and Popovic, Quantifying over Play: Constraining Undesirable Solutions in Puzzle Design (FDG 2013)](https://adamsmith.as/papers/fdg2013_shortcuts.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [Snodgrass and Ontañón, Controllable Procedural Content Generation via Constrained Multi-Dimensional Markov Chain Sampling (IJCAI 2016)](https://www.ijcai.org/proceedings/2016/0116.pdf) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Software Engineering Daily, Caves of Qud with Brian Bucklew (podcast transcript, February 2025)](https://softwareengineeringdaily.com/wp-content/uploads/2025/01/SED1801-Caves-of-Qud.txt) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/sampling](general/sampling.md) | 2026-11-29 |
-| 7 | [Sony AI, Don't Cross That Line: How Our AI Agent Learned Sportsmanship (2022)](https://ai.sony/archive/dont-cross-that-line-how-our-ai-agent-learned-sportsmanship) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
+| 7 | [Sony AI, Don't Cross That Line: How Our AI Agent Learned Sportsmanship (2022)](https://ai.sony/archive/dont-cross-that-line-how-our-ai-agent-learned-sportsmanship) | [examples/gt-sophy](examples/gt-sophy/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
+| 7 | [Sony AI, From Hypothesis to Reality: The GT Sophy Team Explains the Evolution (2024)](https://ai.sony/archive/from-hypothesis-to-reality-the-gt-sophy-team-explains-the-evolution-of-the-breakthrough-ai-agent) | [examples/gt-sophy](examples/gt-sophy/README.md), [general/machine-learning](general/machine-learning.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
 | 7 | [SpaceEngine manual, Creating a DSO](https://spaceengine.org/manual/making-addons/creating-a-dso/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
 | 7 | [SpaceEngine manual, Creating a star](https://spaceengine.org/manual/making-addons/creating-a-star/) | [examples/spaceengine](examples/spaceengine/README.md), [specific/space](specific/space/README.md) | 2026-12-05 |
 | 7 | [SpaceEngine, 0.991: The Universe Generation Update is coming soon (8 September 2025)](https://spaceengine.org/news/blog250908/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
@@ -625,6 +628,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Veloren 0.18.0, world/src/site/mod.rs (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/world/src/site/mod.rs) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 7 | [Veloren Book, Generating or loading a custom world](https://book.veloren.net/players/world-generation.html) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 7 | [Volz et al., Evolving Mario Levels in the Latent Space of a Deep Convolutional GAN (GECCO 2018)](https://arxiv.org/abs/1805.00728) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 7 | [Walsh, MacGlashan and Subramanian, The Race to Turn a World-class AI into a World Champion (Sony AI, 2022)](https://ai.sony/archive/the-race-to-turn-a-world-class-ai-into-a-world-champion) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
+| 7 | [Walsh, Sherstan and Kompella, How to Train Your Race Car (Sony AI, 2022)](https://ai.sony/archive/how-to-train-your-race-car) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 7 | [Weir, The Sound of No Man's Sky (GDC 2017)](https://gdcvault.com/play/1024067/The-Sound-of-No-Man) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-03 |
 | 7 | [Werkkzeug3 kkrieger branch (original tag), genbitmap.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/genbitmap.cpp) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 7 | [Werkkzeug3 kkrieger branch (original tag), genmesh.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/genmesh.cpp) | [examples/kkrieger](examples/kkrieger/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
@@ -641,6 +646,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Wube, factorio-data, base/prototypes/noise-expressions.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/base/prototypes/noise-expressions.lua) | [examples/factorio](examples/factorio/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 7 | [Wube, factorio-data, core/prototypes/noise-functions.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/core/prototypes/noise-functions.lua) | [examples/factorio](examples/factorio/README.md), [general/sampling](general/sampling.md) | 2026-12-01 |
 | 7 | [Wube, factorio-data, core/prototypes/noise-programs.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/core/prototypes/noise-programs.lua) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
+| 7 | [Wurman et al., Outracing champion Gran Turismo drivers (Nature, 2022)](https://www.nature.com/articles/s41586-021-04357-7) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 7 | [Yarn Spinner 3.1 documentation, Line groups](https://docs.yarnspinner.dev/3.1/write-yarn-scripts/scripting-fundamentals/line-groups) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 7 | [Yarn Spinner 3.1 documentation, Saliency](https://docs.yarnspinner.dev/3.1/write-yarn-scripts/advanced-scripting/saliency) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 7 | [zesterer, This Week In Veloren 61: World Simulation Process (2020)](https://veloren.net/blog/devblog-61/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
@@ -947,6 +953,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [FTL Wiki, Game patches](https://ftl.fandom.com/wiki/Game_patches) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 6 | [FTL Wiki, Rebel Fleet](https://ftl.fandom.com/wiki/Rebel_Fleet) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 6 | [FTL Wiki, Stores and resources](https://ftl.fandom.com/wiki/Stores_and_resources) | [examples/ftl](examples/ftl/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-30 |
+| 6 | [Fuchs et al., Super-Human Performance in Gran Turismo Sport Using Deep Reinforcement Learning (arXiv, 2020)](https://arxiv.org/abs/2008.07971) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 6 | [Gael de Sailly, Valleys Mapgen (Luanti Forums, 2015)](https://forum.luanti.org/viewtopic.php?f=9&t=11430) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 6 | [Game Developer, 2018 (Wiltshire)](https://www.gamedeveloper.com/design/reimagining-failure-in-strategy-game-design-in-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 6 | [Game Developer, 2023](https://www.gamedeveloper.com/design/15-years-later-chet-faliszek-dishes-on-the-making-of-left-4-dead) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
@@ -1305,7 +1312,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Plotkin, Text in spaaaace: FTL, Out There, Voyageur (2017)](https://blog.zarfhome.com/2017/02/text-in-spaaaace-ftl-out-there-voyageur) | [examples/voyageur](examples/voyageur/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 6 | [PoEDB community wiki, Modifiers](https://poedb.tw/us/Modifiers) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Polygon, Dwarf Fortress will crush your CPU because creating history is hard (2014)](https://www.polygon.com/2014/7/23/5926447/dwarf-fortress-will-crush-your-cpu-because-creating-history-is-hard/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/showcase](general/showcase.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-28 |
-| 6 | [Polyphony Digital and Sony AI, Gran Turismo Sophy: technology](https://www.gran-turismo.com/us/gran-turismo-sophy/technology/) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
+| 6 | [Polyphony Digital and Sony AI, Gran Turismo Sophy: technology](https://www.gran-turismo.com/us/gran-turismo-sophy/technology/) | [examples/gt-sophy](examples/gt-sophy/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
+| 6 | [Polyphony Digital, 'Gran Turismo Sophy 2.0' Now Available in Gran Turismo 7 (2023)](https://www.gran-turismo.com/gb/news/00_4176595.html) | [examples/gt-sophy](examples/gt-sophy/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
 | 6 | [poncle, Patch 0.2.7 (Steam, 10 January 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3140697776604238526) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 6 | [poncle, Patch 0.5.0 (Steam, 12 April 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3220644827975316292) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 6 | [poncle, Patch 1.1.0 (Steam, 24 November 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3497637038419981756) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
@@ -1413,7 +1421,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Smith, Andersen, Mateas and Popovic, A Case Study of Expressively Constrainable Level Design Automation Tools for a Puzzle Game (FDG 2012)](https://adamsmith.as/papers/fdg2012generation.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Smith, Cha and Whitehead, A Framework for Analysis of 2D Platformer Levels (Sandbox 2008)](https://expressiveintelligence.github.io/papers/smith-sandbox-08.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 6 | [Smith, Othenin-Girard, Whitehead and Wardrip-Fruin, PCG-Based Game Design: Creating Endless Web (FDG 2012)](https://expressiveintelligence.github.io/papers/smith-fdg12.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
-| 6 | [Sony AI, Gran Turismo Sophy, Five Years On (2026)](https://ai.sony/archive/gran-turismo-sophy-five-years-on-from-nature-cover-to-open-frontier) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
+| 6 | [Sony AI, Gran Turismo Sophy, Five Years On (2026)](https://ai.sony/archive/gran-turismo-sophy-five-years-on-from-nature-cover-to-open-frontier) | [examples/gt-sophy](examples/gt-sophy/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
 | 6 | [SpaceEngine 0.990 release (11 June 2019)](https://spaceengine.org/news/blog190611/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
 | 6 | [SpaceEngine manual, Creating a planet](https://spaceengine.org/manual/making-addons/creating-a-planet) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
 | 6 | [SpaceEngine, Current work and new nebulae (29 July 2017)](https://spaceengine.org/news/blog170729/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
@@ -1425,6 +1433,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [SpeedTree Modeler documentation, Generators](https://docs.speedtree.com/doku.php?id=generators) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 6 | [SpeedTree Modeler documentation, Real-time modeling tips](https://docs.speedtree.com/doku.php?id=real-time_modeling_tips) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 6 | [spelunky.fyi, Overlunky documentation (Spelunky 2 scripting API)](https://spelunky-fyi.github.io/overlunky/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
+| 6 | [Spranger, From Research to Deployment in One Year (Sony AI, 2023)](https://ai.sony/archive/from-research-to-deployment-in-one-year-gt-sophy-is-now-available-to-all-gt7-players) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 6 | [Starbounder, Biome](https://starbounder.org/Biome) | [examples/starbound](examples/starbound/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-29 |
 | 6 | [Starbounder, Layer](https://starbounder.org/Layer) | [examples/starbound](examples/starbound/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
 | 6 | [Starbounder, Planets](https://starbounder.org/Planets) | [examples/starbound](examples/starbound/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
@@ -1585,6 +1594,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Wube, factorio-data (GitHub repository)](https://github.com/wube/factorio-data) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Wube, factorio-data, changelog](https://raw.githubusercontent.com/wube/factorio-data/master/changelog.txt) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Wube, factorio-data, core/lualib/resource-autoplace.lua (2.1.26)](https://github.com/wube/factorio-data/blob/master/core/lualib/resource-autoplace.lua) | [examples/factorio](examples/factorio/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
+| 6 | [Wurman, Peeking Under the Hood of GT Sophy (Sony AI, 2022)](https://ai.sony/archive/peeking-under-the-hood-of-gt-sophy) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 6 | [Xbox Wire, Forza Horizon 2: What's a Drivatar, and Why Should I Care? (2014)](https://news.xbox.com/en-us/2014/09/30/games-forza-horizon-2-drivatars/) | [examples/forza](examples/forza/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Zeno Rogue, Eye of Hydra: hyperbolic geometry in HyperRogue (2012, updated)](https://zenorogue.blogspot.com/2012/03/hyperbolic-geometry-in-hyperbolic-rogue.html) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 6 | [zesterer, This Week In Veloren 109: Site Overhaul (2021)](https://veloren.net/blog/devblog-109/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
@@ -1594,7 +1604,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2149 sources.
+2163 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2174,6 +2184,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Lague, Hydraulic-Erosion: Erosion.cs (GitHub)](https://github.com/SebLague/Hydraulic-Erosion/blob/master/Assets/Scripts/Erosion.cs) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [Latitude, OpenAI and Filters (AI Dungeon help)](https://help.voyage.io/faq/openai-and-filters) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 5 | [Latitude, What is the Memory System? (AI Dungeon help)](https://help.voyage.io/faq/the-memory-system) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
+| 5 | [Lee et al., A Vision-based Reinforcement Learning Agent for Competitive Racing in Gran Turismo 7 (arXiv, 2025)](https://arxiv.org/abs/2504.09021) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [Lee Hutchinson, Elite: Dangerous 2.3 adds camera, multicrew and a certain 7 exoplanets (Ars Technica, 2017)](https://arstechnica.com/gaming/2017/02/elite-dangerous-2-3-expansion-adds-camera-multicrew-and-a-certain-7-exoplanets/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [LegendsViewer-Next](https://github.com/Kromtec/LegendsViewer-Next) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
 | 5 | [libnoise](https://libnoise.sourceforge.net/) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -2476,6 +2487,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PoEDB, Body Armours (strength)](https://poedb.tw/us/Body_Armours_str) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Polygon Mesh Processing Library (home page)](https://www.pmp-library.org/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [Polygon, It's impossible to visit every planet in No Man's Sky (2014)](https://www.polygon.com/2014/8/19/6045933/its-impossible-to-visit-every-planet-in-no-mans-sky/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 5 | [Polyphony Digital, Gran Turismo 7 Update 1.49 (2024)](https://www.gran-turismo.com/gb/gt7/news/00_3114934.html) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
+| 5 | [Polyphony Digital, Gran Turismo 7 Update 1.65 (2025)](https://www.gran-turismo.com/gb/gt7/news/00_8101458.html) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
+| 5 | [Polyphony Digital, Gran Turismo Sophy 'Race Together' mode (2023)](https://www.gran-turismo.com/gb/gt7/news/00_5962264.html) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
+| 5 | [Polyphony Digital, Gran Turismo Sophy 2.1 Arrives (2025)](https://www.gran-turismo.com/gb/news/00_4957003.html) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [poncle, Content Patch 1.9.0: Space 54 (Steam, 29 February 2024)](https://steamcommunity.com/games/1794680/announcements/detail/3944657442718143363) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [poncle, DLC & Patch 1.2.0 (Steam, 15 December 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3637250052887867400) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [poncle, Official Vampire Survivors Wiki now live (Steam, 13 March 2025)](https://steamcommunity.com/games/1794680/announcements/detail/529839807839340230) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
@@ -2487,6 +2502,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [poncle, v1.6.0 patch notes (Steam, 17 August 2023)](https://steamcommunity.com/games/1794680/announcements/detail/3678929839479077755) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Porting from Alpha 27 to Release 28 (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/PortA27ToR28) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [pouët.net, .kkrieger [beta] by .theprodukkt](https://www.pouet.net/prod.php?which=12036) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
+| 5 | [PR Newswire, Sony AI announces first global release of GT Sophy for GT7 (2023)](https://www.prnewswire.com/news-releases/sony-ai-in-partnership-with-polyphony-digital-announces-first-global-release-of-gran-turismo-sophy-for-gran-turismo-7-301749543.html) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [Priority Interrupt, Delver v1.05 - Maintenance Update (itch.io, 18 September 2020)](https://priorityinterrupt.itch.io/delver/devlog/179761/delver-v105-maintenance-update) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Priority Interrupt, Update #10 - Something odd is happening... (Steam, 20 June 2015)](https://steamcommunity.com/games/249630/announcements/detail/224400198425354332) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Priority Interrupt, Update #11 - Sewer revamp! (Steam, 20 September 2015)](https://steamcommunity.com/games/249630/announcements/detail/100559632788149769) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
@@ -2655,6 +2671,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Slay the Spire Wiki, Relics](https://slaythespire.wiki.gg/wiki/Relics) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [smog_alado, 2019](https://www.reddit.com/r/IntoTheBreach/comments/d38p5f/discussion_vekspawning_logic_and_differences/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [smog_alado, 2019](https://www.reddit.com/r/IntoTheBreach/comments/d88qsn/discussion_formulas_for_how_many_vek_emerge_from/) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 5 | [Song et al., Autonomous Overtaking in Gran Turismo Sport Using Curriculum Reinforcement Learning (arXiv, 2021)](https://arxiv.org/abs/2103.14666) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
+| 5 | [Sony AI, Event Tables for Efficient Experience Replay (2023)](https://ai.sony/archive/event-tables-for-efficient-experience-replay) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
+| 5 | [Sony AI, Sony AI Announces Full Global Release of GT Sophy 2.0 (2023)](https://ai.sony/archive/sonyai022) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
+| 5 | [Sony AI, Sony AI Expands Capabilities of GT Sophy (2.1, 2025)](https://ai.sony/archive/sony-ai-expands-capabilities-of-breakthrough-ai-agent-gran-turismo-sophy-offering-players-a-more-flexible-and-personalized-experience) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [SpaceEngine (official site)](https://spaceengine.org/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [SpaceEngine manual, FAQ](https://spaceengine.org/manual/faq/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
 | 5 | [SpaceEngine, Multiple stars (2 May 2011)](https://spaceengine.org/news/blog110502/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
@@ -3434,6 +3454,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, Wonder Woman](https://www.pcgamer.com/wonder-woman-game-trailer-nemesis-system/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [PCG Workshop, call for papers (held with FDG)](https://www.pcgworkshop.com/cfp.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 4 | [PCGamesN, Civ 6 game speed, map types and difficulty settings explained (2020)](https://www.pcgamesn.com/civilization-vi/civ-6-difficulties-speeds-map-types-options) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 4 | [Peter Stone, publications: Outracing Champion Gran Turismo Drivers](https://www.cs.utexas.edu/~pstone/Papers/bib2html/b2hd-nature22.html) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 4 | [Phosit, PR #8104 Make rmgen2 modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8104) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Pixel Dungeon, Patch.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Patch.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Pixel Dungeon, Room.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Room.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
@@ -3444,6 +3465,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PoE2DB, Greater Exalted Orb](https://poe2db.tw/us/Greater_Exalted_Orb) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [PoE2DB, Perfect Exalted Orb](https://poe2db.tw/us/Perfect_Exalted_Orb) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [PoEDB community wiki, Maps](https://poedb.tw/us/Maps) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
+| 4 | [Polyphony Digital, Gran Turismo 7 'Spec II' (Update 1.40) announcement (2023)](https://www.gran-turismo.com/gb/news/00_5768503.html) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
+| 4 | [Polyphony Digital, Gran Turismo Sophy](https://www.gran-turismo.com/us/gran-turismo-sophy/) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 4 | [poncle, Patch 0.2.6b (Steam, 7 January 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3140697776596440305) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [poncle, What a horrible night to have a Patch 0.2.13 (Steam, 19 February 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3131694291128838803) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Porting from Alpha 26 to Alpha 27 (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/PortA26ToA27) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
@@ -3627,6 +3650,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [VGC, 2025](https://www.videogameschronicle.com/news/popular-nemesis-system-wasnt-coming-together-cancelled-wonder-woman-game/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [Vice, 2017](https://www.vice.com/en/article/why-it-took-subset-games-so-long-to-make-a-game-after-ftl/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Video: Three unorthodox uses for video game AI (Game Developer, 2012)](https://www.gamedeveloper.com/programming/video-three-unorthodox-uses-for-video-game-ai) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
+| 4 | [Wang et al., Residual-MPPI: Online Policy Customization for Continuous Control (arXiv, 2024)](https://arxiv.org/abs/2407.00898) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 4 | [Watch the man who creates No Man’s Sky’s creature sounds at work](https://www.killscreen.com/watch-creates-no-mans-sky-creature-sounds/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 4 | [Wes Fenlon, So, so many Vampire Survivors clones came out this year (PC Gamer, 29 December 2022)](https://www.pcgamer.com/so-so-many-vampire-survivors-clones-came-out-this-year/) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Wes Fenlon, Unexplored weaves personal roguelike stories with clever random generation (PC Gamer, 2017)](https://www.pcgamer.com/unexplored-weaves-personal-roguelike-stories-with-clever-random-generation/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |

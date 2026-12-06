@@ -64,6 +64,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 ### Racing
 
 - [Forza: Drivatars](forza/README.md) (racing): AI drivers that learn how each player drives and race in other players' games, from a patent of 2003 to models trained in the cloud since Forza Motorsport 5, with griefing left out of the training and a layer of designer control between the model and the car.
+- [Gran Turismo: GT Sophy](gt-sophy/README.md) (racing): an opponent trained by deep reinforcement learning on PlayStation 4s, with a reward rebuilt until it raced fairly, chosen by tests and test drivers, and shipped in Gran Turismo 7 from a one-month event in 2023 to permanent versions on hundreds of cars.
 
 ### Sandbox and survival
 

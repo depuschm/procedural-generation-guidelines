@@ -147,6 +147,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Battlefield: Bad Company and Battlefield 3](examples/battlefield/README.md) | Hand-made terrain textured during play from computed, painted and crater masks, with undergrowth scattered from the same masks |
 |  | [.kkrieger](examples/kkrieger/README.md) | A game of 96 KB whose textures, meshes and music are recipes of operators, run when it starts |
 | Racing | [Forza: Drivatars](examples/forza/README.md) | AI drivers that learn how each player drives and race in other players' games, with griefing left out of the training |
+|  | [Gran Turismo: GT Sophy](examples/gt-sophy/README.md) | An opponent trained by deep reinforcement learning, with a reward rebuilt until it raced fairly, shipped in Gran Turismo 7 |
 | Sandbox and survival | [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |
 |  | [Luanti](examples/luanti/README.md) | Eight open-source map generators sharing one pipeline of chunks, biomes, caves, ores and decorations |
 |  | [Terraria](examples/terraria/README.md) | A finite side-view world built by a long, ordered list of generation passes |
