@@ -121,6 +121,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Middle-earth: Shadow of Mordor](shadow-of-mordor/README.md) (action-adventure): the Nemesis system, an army of generated orc captains with names, traits, strengths and weaknesses, which promotes the orc who kills the player, brings captains back with scars, and lets each one remember the last meeting; and what Shadow of War added.
 - [Watch Dogs: Legion](watch-dogs-legion/README.md) (action-adventure): a London of generated people, each a possible recruit, with a profile filled in on demand, a job, a schedule, relations and memories that the game keeps consistent as the player meets, recruits or harms them.
 - [Lenna's Inception](lennas-inception/README.md) (action-adventure): an overworld and Zelda-like dungeons generated from word seeds; the dungeons come from Metazelda, Tom Coxon's open-source library, which locks rooms in key order so every puzzle can be solved, adds loops that keep the puzzle, and gives each room an intensity for the game to spend on enemies.
+- [The Last of Us Part II](the-last-of-us-part-ii/README.md) (action-adventure): characters, dogs and horses moved by motion matching: a spring model plans the path, a search picks the recorded frame that best fits pose and path, weights, biases and layers steer it, and a procedural pass of steering, time scaling, clamping and foot IK cleans up; with what it cost in data, memory and stage time.
 
 ### Action games
 

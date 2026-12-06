@@ -186,6 +186,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | Action-adventure | [Middle-earth: Shadow of Mordor](examples/shadow-of-mordor/README.md) | The Nemesis system: generated orc captains that are promoted when they kill the player, come back with scars and remember the last meeting |
 |  | [Lenna's Inception](examples/lennas-inception/README.md) | Zelda-like dungeons from Metazelda, an open-source generator of lock-and-key puzzles that are solvable by construction, paced by a difficulty for every room |
 |  | [Watch Dogs: Legion](examples/watch-dogs-legion/README.md) | A city of generated people, each a possible recruit, with profiles, schedules, relations and memories made on demand |
+|  | [The Last of Us Part II](examples/the-last-of-us-part-ii/README.md) | Motion matching: each frame a search picks the recorded frame that fits the pose and a path planned with springs, then code corrects it; the data-driven contrast to procedural animation |
 | Action games | [Ape Out](examples/ape-out/README.md) | A simulated jazz drummer that picks patterns by intensity and similarity from a pool a neural network generated |
 |  | [Ballblazer](examples/ballblazer/README.md) | Theme music improvised while the game plays by riffology, which strings together riffs that musicians wrote |
 |  | [Overgrowth](examples/overgrowth/README.md) | Characters animated from a few key poses, blended, fitted to speed, corrected by IK and balance, and active ragdolls weighted bone by bone, from open-source code |

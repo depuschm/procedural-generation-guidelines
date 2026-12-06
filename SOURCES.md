@@ -44,7 +44,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1562 sources.
+1569 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -123,6 +123,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [McKendrick, Continuous World Generation in No Man's Sky (GDC 2017)](https://gdcvault.com/play/1024265/Continuous-World-Generation-in-No) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 8 | [Melissa O'Neill, PCG, A Family of Better Random Number Generators](https://www.pcg-random.org/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Michael Booth, The AI Systems of Left 4 Dead (Valve, 2009, slides)](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md), [examples/rimworld](examples/rimworld/README.md), [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [general/randomness](general/randomness.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
+| 8 | [Michal Mach and Maksym Zhuravlov, Motion Matching in The Last of Us Part II (GDC 2021, slides and notes)](https://s3.amazonaws.com/nd.images/research/tlou2/motion_matching_in_tlou2_nd_final.pptx) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-12-06 |
 | 8 | [Mikola Lysenko, Meshing in a Minecraft Game (0 FPS, 2012)](https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 8 | [Mindustry v160.8, core/src/mindustry/maps (source folder, GitHub)](https://github.com/Anuken/Mindustry/tree/v160.8/core/src/mindustry/maps) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 8 | [Mindustry v160.8, core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -288,7 +289,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Dahlskog and Togelius, A Multi-level Level Generator (CIG 2014)](https://julian.togelius.com/Dahlskog2014Multi.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 7 | [Dahlskog, Togelius and Nelson, Linear levels through n-grams (MindTrek 2014)](https://www.kmjn.org/publications/NgramLevels_MT14.pdf) | [general/machine-learning](general/machine-learning.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 7 | [Daniel Holden, Learned Motion Matching (2020)](https://theorangeduck.com/page/learned-motion-matching) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
-| 7 | [Daniel Holden, Spring-It-On: The Game Developer's Spring-Roll-Call (2021)](https://theorangeduck.com/page/spring-roll-call) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
+| 7 | [Daniel Holden, Spring-It-On: The Game Developer's Spring-Roll-Call (2021)](https://theorangeduck.com/page/spring-roll-call) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Darius Kazemi, Spelunky Generator Lessons, part 1](https://tinysubversions.com/spelunkyGen/) | [examples/delver](examples/delver/README.md), [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 7 | [David Brevik, 'Diablo': A Classic Game Postmortem (GDC 2016, video)](https://www.youtube.com/watch?v=VscdPA6sUkc) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 7 | [David Rosen, An Indie Approach to Procedural Animation (GDC 2014, video)](https://www.youtube.com/watch?v=LNidsMesxSE) | [examples/overgrowth](examples/overgrowth/README.md), [specific/animation](specific/animation/README.md) | 2026-11-30 |
@@ -544,7 +545,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Short and Adams (eds.), Procedural Generation in Game Design (CRC Press)](https://www.routledge.com/Procedural-Generation-in-Game-Design/Short-Adams/p/book/9781498799195) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 7 | [Sigman and Bourassa, 2015](https://www.gamedeveloper.com/design/game-design-deep-dive-i-darkest-dungeon-s-i-affliction-system) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 7 | [Silc Renew, Inverse Kinematics Returns to Godot 4.6 (Godot Engine, 2025)](https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
-| 7 | [Simon Clavet, Motion Matching and The Road to Next-Gen Animation (GDC 2016)](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
+| 7 | [Simon Clavet, Motion Matching and The Road to Next-Gen Animation (GDC 2016)](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [Simon Tatham, How to write a new puzzle: Choosing a puzzle (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-editorial) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md) | 2026-12-05 |
 | 7 | [Simon Tatham, Writing a soluble-grid generator for Mines (2019)](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/mines-solver/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-05 |
@@ -610,6 +611,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Tyler Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) | [general/noise](general/noise.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Tynan Sylvester, RimWorld: Contrarian, Ridiculous, and Impossible Game Design Methods (GDC 2017, video)](https://www.youtube.com/watch?v=VdqhHKjepiE) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
 | 7 | [Tynan Sylvester, The Simulation Dream (2013)](https://tynansylvester.com/2013/06/the-simulation-dream/) | [examples/rimworld](examples/rimworld/README.md), [specific/characters](specific/characters/README.md) | 2026-11-30 |
+| 7 | [Ubisoft La Forge, Introducing Learned Motion Matching (2020)](https://www.ubisoft.com/en-us/studio/laforge/news/6xXL85Q3bF2vEj76xmnmIu/introducing-learned-motion-matching) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 7 | [UFOpaedia, Ruleset Reference Nightly (OpenXcom): Map Scripts](https://www.ufopaedia.org/index.php/Ruleset_Reference_Nightly_%28OpenXcom%29#Map_Scripts) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 7 | [Umoria 5.7.15, src/dungeon_generate.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/dungeon_generate.cpp) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-29 |
 | 7 | [Unciv 5.0.4, MapGenerator.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/MapGenerator.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
@@ -720,6 +722,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Bayer, Broguelike Dungeon Creation, Part 1 (2020)](https://anderoonies.github.io/2020/03/17/brogue-generation.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 6 | [Beacon Update](https://www.nomanssky.com/beacon-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 6 | [Bell, BBC Elite (original BBC Micro sources)](http://www.iancgbell.clara.net/elite/bbc/index.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 6 | [Benjamin Jillich, Motion Matching in O3DE, a Data-Driven Animation Technique (2022)](https://docs.o3de.org/blog/posts/blog-motionmatching/) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 6 | [bfxr2 (GitHub)](https://github.com/increpare/bfxr2) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Biofeedback in Gameplay](https://steamcdn-a.akamaihd.net/apps/valve/2011/ValveBiofeedback-Ambinder.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md), [specific/quests](specific/quests/README.md) | 2026-12-04 |
 | 6 | [BLCMods Wiki, Understanding Borderlands Weight and Probability Values](https://github.com/BLCM/BLCMods/wiki/Understanding-Borderlands-Weight-and-Probability-Values) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
@@ -827,6 +830,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [D3, d3-delaunay: Voronoi diagrams](https://d3js.org/d3-delaunay/voronoi) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Dahlskog and Togelius, Patterns and Procedural Content Generation: Revisiting Mario in World 1 Level 1 (DPG 2012)](https://julian.togelius.com/Dahlskog2012Patterns.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 6 | [Dan_GGG, Procedural Level Generation Bug (2017)](https://www.pathofexile.com/forum/view-thread/1998012) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
+| 6 | [Daniel Holden, Motion-Matching, database.h](https://raw.githubusercontent.com/orangeduck/Motion-Matching/57b7250e0d34a4e456a34d47e24c2f05fdcc711e/database.h) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
+| 6 | [Daniel Holden, Motion-Matching, README](https://raw.githubusercontent.com/orangeduck/Motion-Matching/57b7250e0d34a4e456a34d47e24c2f05fdcc711e/README.md) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 6 | [Darius Kazemi, Spelunky Generator Lessons, part 2](https://tinysubversions.com/spelunkyGen2/) | [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 6 | [Darius Kazemi, Spelunky's Procedural Space (2009)](https://tinysubversions.com/2009/09/spelunkys-procedural-space/index.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Darkest Dungeon Radiant Public Beta](https://steamcommunity.com/games/262060/announcements/detail/514936412775434339) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
@@ -978,6 +983,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [GDC Vault, 'Slay the Spire': Metrics Driven Design and Balance (session page, GDC 2019)](https://gdcvault.com/play/1025731/-Slay-the-Spire-Metrics) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-12-01 |
 | 6 | [GDC Vault, Exploring the Tech and Design of 'Noita' (session page)](https://gdcvault.com/play/1025695/Exploring-the-Tech-and-Design) | [examples/noita](examples/noita/README.md), [general/cellular-automata](general/cellular-automata.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [GDC Vault, Math for Game Developers: End-to-End Procedural Generation in 'Caves of Qud' (session page, GDC 2019)](https://gdcvault.com/play/1026313/Math-for-Game-Developers-End) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
+| 6 | [GDC Vault, Motion Matching in 'The Last of Us Part II' (GDC 2021)](https://gdcvault.com/play/1027118/Motion-Matching-in-The-Last) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 6 | [GDC Vault, Procedurally Generating History in 'Caves of Qud' (session page, GDC 2018)](https://gdcvault.com/play/1025379/Procedurally-Generating-History-in-Caves) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Gebru et al., Datasheets for Datasets (2018, revised 2021)](https://arxiv.org/abs/1803.09010) | [general/machine-learning](general/machine-learning.md) | 2026-12-01 |
 | 6 | [Getting Players Emotionally Invested in Procedural Characters in 'Wildermyth'](https://gdcvault.com/play/1027614/Independent-Games-Summit-Session-Getting) | [examples/wildermyth](examples/wildermyth/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
@@ -1233,6 +1239,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Moxon, Market item prices and availability (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/market_item_prices_and_availability.html) | [examples/elite](examples/elite/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-29 |
 | 6 | [Muratori, The Color of Noise (2014)](https://caseymuratori.com/blog_0010) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 6 | [Muratori, The Nebraska Problem (2014)](https://caseymuratori.com/blog_0011) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
+| 6 | [Naughty Dog, Naughty Dog at GDC 2021 (2021)](https://www.naughtydog.com/blog/naughty_dog_at_gdc_2021) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 6 | [Nelson and Mateas, Recombinable Game Mechanics for Automated Design Support (2008)](https://www.kmjn.org/publications/Mechanics_AIIDE08.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [Nervous System, Floraform: an exploration of differential growth](https://n-e-r-v-o-u-s.com/blog/?p=6721) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 6 | [NetHack 3.6.7, dat/dungeon.def (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-3.6.7_Released/dat/dungeon.def) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
@@ -1613,7 +1620,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2179 sources.
+2182 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2955,6 +2962,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Tales of Maj'Eyal](https://en.wikipedia.org/wiki/Tales_of_Maj%27Eyal) | [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, The Binding of Isaac (video game)](https://en.wikipedia.org/wiki/The_Binding_of_Isaac_%28video_game%29) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, The Binding of Isaac: Rebirth](https://en.wikipedia.org/wiki/The_Binding_of_Isaac:_Rebirth) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
+| 5 | [Wikipedia, The Last of Us Part II](https://en.wikipedia.org/wiki/The_Last_of_Us_Part_II) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 5 | [Wikipedia, The Witness (2016 video game)](https://en.wikipedia.org/wiki/The_Witness_%282016_video_game%29) | [examples/the-witness](examples/the-witness/README.md) | 2026-12-05 |
 | 5 | [Wikipedia, Transport Tycoon](https://en.wikipedia.org/wiki/Transport_Tycoon) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, UFO: Enemy Unknown](https://en.wikipedia.org/wiki/UFO:_Enemy_Unknown) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
@@ -3229,6 +3237,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [GamesRadar+, Borderlands 4 laughs in the face of Borderlands 3's 1 billion guns (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-laughs-in-the-face-of-borderlands-3s-1-billion-guns-as-gearbox-says-theres-30-billion-this-time-which-the-devs-kept-track-of-using-a-matrix-style-wall-of-weapons/) | [examples/borderlands](examples/borderlands/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
 | 4 | [GamesRadar+, Tiny Tina's Wonderlands uses the same weapon tech that put a billion guns in Borderlands 3 (2021)](https://www.gamesradar.com/tiny-tinas-wonderlands-uses-the-same-weapon-tech-that-put-a-billion-guns-in-borderlands-3/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [GamingBolt, 2024](https://gamingbolt.com/path-of-exile-2s-new-endgame-detailed-waystones-towers-corruption-and-more-revealed) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
+| 4 | [GamingBolt, The Last of Us Part 2's new motion mapping technique (October 2019)](https://gamingbolt.com/the-last-of-us-part-2s-new-motion-mapping-technique-provides-incredible-next-gen-leap-in-animations) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 4 | [GamingBolt, Vermintide 2 interview (2017)](https://gamingbolt.com/warhammer-vermintide-2-interview-rat-kings-crew) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 4 | [GamingOnLinux, Lenna's Inception arrives January 17 (2020)](https://www.gamingonlinux.com/2020/01/lennas-inception-the-zelda-inspired-adventure-with-a-glitched-world-arrives-january-17/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [GDC Vault, Designing Without a Pitch - FTL Postmortem (2013)](https://www.gdcvault.com/play/1018034/Designing-Without-a-Pitch-FTL) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
@@ -3508,6 +3517,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Priority Interrupt, Update #8 is OUT (Steam, 20 March 2015)](https://steamcommunity.com/games/249630/announcements/detail/225517692772920011) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Priority Interrupt, Update 1.03 (Steam, 9 March 2018)](https://steamcommunity.com/games/249630/announcements/detail/1669019670867262881) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Puck on itch.io](https://gamesbypuck.itch.io/puck) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [Push Square, The Last of Us 2's motion matching system (September 2019)](https://www.pushsquare.com/news/2019/09/the_last_of_us_2s_motion_matching_system_sounds_like_the_future_of_animation_in_games) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 4 | [Raw Fury, Patch notes v. 1.2.0](https://steamcommunity.com/games/1291340/announcements/detail/3681176566165200444) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Raw Fury, Patch notes v.1.20](https://steamcommunity.com/games/1291340/announcements/detail/3668793570632610486) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [real_tabasco_sauce, circle placement not sorted (2024)](https://gitea.wildfiregames.com/0ad/0ad/commit/95e7653d3ac06fca7df16f98da759ff198195e82) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
