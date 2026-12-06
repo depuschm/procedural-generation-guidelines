@@ -77,6 +77,14 @@ The textbook lists five properties that a generator may need, in different amoun
 | Perceptual uniqueness, not mathematical uniqueness | Will players see the difference? 10,000 bowls of oatmeal can all be mathematically unique and still look like a lot of oatmeal. Perceptual differentiation (this one isn't identical to the last) is the easier bar, perceptual uniqueness (each one is memorable) the harder one | [Compton, So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator) |
 | Expressive range | Which kinds of content does the generator make, how often, and which can't it make? Many samples, scored on a few metrics and plotted, show biases and holes | [Smith and Whitehead, 2010](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260) |
 
+Cook, Gow and Colton's tool Danesh measures a generator in this way: it plots 2,000 outputs at the current settings on two metrics, runs the generator many more times with random settings to show what else it can make, and searches the settings for ones whose outputs score close to a target ([Cook, Gow and Colton, Danesh](https://research.gold.ac.uk/id/eprint/18951/1/Cook_PCG2016.pdf)). The demo does the same for a small cave generator of its own ([`TAX-7`](#TAX-7), [`TAX-12`](#TAX-12)):
+
+<div class="demo" data-demo="expressive-range" data-step="3" data-steps="1-12" markdown>
+
+[Interactive demo: the range of a generator, and the knobs that move it, steps 1 to 12](../demos/expressive-range.html#step=3&steps=1-12)
+
+</div>
+
 ## Techniques
 
 Compton's essay groups methods by how they work: distribution, parametric methods, tile-based methods, grammars, constraint solvers, and agents and simulations ([So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator)). In her GDC 2017 talk she also sorts them into additive methods, which build up content, and subtractive methods, which filter, rank or search it, such as generate-and-test ([Practical Procedural Generation for Everyone](https://www.youtube.com/watch?v=WumyfLEa6bU)). The families below follow the textbook's chapters. The linked ones have their own page, with a demo where one helps.

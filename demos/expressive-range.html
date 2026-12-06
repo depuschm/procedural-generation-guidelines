@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The range of a generator, and the knobs that move it</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 22px; height: 22px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row input[type="range"] { flex: 1 1 auto; min-width: 70px; }
+  .controls div.row { align-self: end; }
+  code { font-size: .92em; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .controls select, .ckey select { font: inherit; font-size: .88rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { font-size: .84rem; padding: 3px 6px; flex: 1 1 auto; }
+  .ckey label output { min-width: 3.4em; }
+  .embed.narrow canvas#view { max-height: none; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .legend i.out { background: none !important; border: 2px solid; border-radius: 2px; }
+  .note table { border-collapse: collapse; margin: 8px 0 2px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .note th, .note td { text-align: left; padding: 2px 14px 2px 0; vertical-align: top; }
+  .note th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  .controls .ctl { align-self: end; }
+  .ckey .ctl { flex: 0 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .note a { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The range of a generator, and the knobs that move it</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    One cave tells you little about a cave generator, and dragging a slider tells you little about the slider. This page measures a small cave generator the way the tool Danesh does,
+    following Michael Cook, Jeremy Gow and Simon Colton's paper
+    <a href="https://research.gold.ac.uk/id/eprint/18951/1/Cook_PCG2016.pdf">Danesh: Helping Bridge The Gap Between Procedural Generators And Their Output</a> (2016):
+    two scores for every map, thousands of maps at one setting, thousands more at random settings, and four searches for the settings whose maps land on a target.
+    The cave generator and its four knobs are this page's own. Click through the steps, drag the knobs, move the target, and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="The expressive range of a small cave generator"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label><span class="lx">Initial fill: the chance that a tile starts solid (steps 1 to 6)</span><span class="ls">Fill</span> <output id="fillOut"></output>
+      <input type="range" id="fill" min="10" max="70" step="1">
+    </label>
+    <label><span class="lx">Iterations of the rule (steps 1 to 6)</span><span class="ls">Iterations</span> <output id="itersOut"></output>
+      <input type="range" id="iters" min="1" max="6" step="1">
+    </label>
+    <label><span class="lx">Birth limit: an open tile turns solid with this many solid neighbours or more (steps 1 to 6)</span><span class="ls">Birth</span> <output id="birthOut"></output>
+      <input type="range" id="birth" min="3" max="8" step="1">
+    </label>
+    <label><span class="lx">Survival limit: a solid tile stays solid with this many solid neighbours or more (steps 1 to 6)</span><span class="ls">Survival</span> <output id="survOut"></output>
+      <input type="range" id="surv" min="1" max="6" step="1">
+    </label>
+    <label><span class="lx">Knob to compare (step 4, and the inside of step 5)</span><span class="ls">Knob</span>
+      <select id="knob" aria-label="Knob to compare"></select>
+    </label>
+    <label><span class="lx">Target for openness (steps 6 to 12)</span><span class="ls">Openness</span> <output id="toOut"></output>
+      <input type="range" id="to" min="0" max="100" step="1">
+    </label>
+    <label><span class="lx">Target for density (steps 6 to 12)</span><span class="ls">Density</span> <output id="tdOut"></output>
+      <input type="range" id="td" min="0" max="100" step="1">
+    </label>
+    <label><span class="lx">Metrics that count towards the fitness (steps 6 to 12)</span><span class="ls">Targeted</span>
+      <select id="use" aria-label="Metrics that count towards the fitness">
+        <option value="both">Openness and density</option>
+        <option value="open">Openness only</option>
+        <option value="dens">Density only</option>
+      </select>
+    </label>
+    <label><span class="lx">Maps made to score one setting (steps 6 to 12; the paper uses 70)</span><span class="ls">Maps per score</span> <output id="perOut"></output>
+      <input type="range" id="per" min="5" max="70" step="5">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx" id="insideText">Show the inside</span><span class="ls">Show the inside</span></label>
+    <div class="row ctl"><button class="btn" id="apply">Set the knobs to the best settings found</button></div>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Targets to try.</strong> The paper shows maps from four tuned versions of its cave generator. The same targets, on this page's generator:
+    <a href="#step=12&amp;to=80&amp;use=open">openness 0.8</a>,
+    <a href="#step=12&amp;to=50&amp;td=50&amp;use=both">openness 0.5 and density 0.5</a>,
+    <a href="#step=12&amp;td=80&amp;use=dens">density 0.8</a> and
+    <a href="#step=12&amp;to=20&amp;td=20&amp;use=both">openness 0.2 and density 0.2</a>.
+    Of the last one the paper says that low openness and low density pull against each other, and that Danesh's answer was a map sprinkled with single solid tiles: few enough to keep density low, and enough to break up the open space.
+    This page's generator has nothing in common with the paper's but the kind of algorithm, so its answers are its own.
+    A tile can't be solid and also be an open tile with no solid neighbour, so openness and density never add up to more than 1: the grey half of every chart is out of reach for any map, and
+    a target of 0.5 and 0.5 sits exactly on its edge.
+  </div>
+  <div class="note" data-full-only>
+    <strong>What the paper measured.</strong> Its authors ran the four searches on two problems with Danesh's own cave generator, one with a single targeted metric and one with two.
+    Every method reached a fitness between 0.90 and 0.96. Random search was a little behind in both, the hill climber was best with one metric, and the grid search was best with two.
+    Evolution, at 20 settings for 20 generations with 70 maps each, took about 230 and 408 seconds; the grid and random searches, at 256 evaluations each, took between 92 and 97 seconds,
+    and the hill climber is listed at 70 seconds both times. Evolution, hill climbing and random search were averaged over five runs. The paper calls the test preliminary.
+    This page counts evaluations and maps, not seconds, so that the same address always gives the same picture; its searches finish in a fraction of a second because its maps are small.
+  </div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://research.gold.ac.uk/id/eprint/18951/1/Cook_PCG2016.pdf" target="_blank" rel="noopener">Cook, Gow and Colton, Danesh: Helping Bridge The Gap Between Procedural Generators And Their Output</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="expressive-range.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. One source was read for it, in full: Michael Cook, Jeremy Gow and Simon Colton,
+      <a href="https://research.gold.ac.uk/id/eprint/18951/1/Cook_PCG2016.pdf">Danesh: Helping Bridge The Gap Between Procedural Generators And Their Output</a>
+      (7th Workshop on Procedural Content Generation, 2016; <a href="https://research.gold.ac.uk/id/eprint/18951/">record at Goldsmiths Research Online</a>).
+      Every claim on the page comes from that paper or is listed below as the page's own. The text summarises the paper in the page's own words, and no text, code or figure is copied from it.
+      The paper's sections have names, not numbers, and are cited by name.
+    </p>
+    <p>
+      <strong>From the paper.</strong>
+      <em>Before Startup:</em> what Danesh needs from a generator: a function that makes one piece of content, a visualiser, and parameters tagged with a name, a minimum and a maximum;
+      the limits keep the exploration inside values that are likely to be interesting; Danesh ships with a drunkard's walk generator and a cellular automata generator that make two-dimensional levels.
+      The paper's code sample tags two parameters of a cave generator, a spawn chance from 0.1 to 0.7 with a default of 0.45 and a number of iterations from 1 to 6 with a default of 5; this page's first two knobs use those limits and defaults.
+      <em>Generating Content</em> and <em>Parameter Control:</em> one piece of content at a time, with its metric scores, made again after a parameter changes (steps 1 and 2).
+      <em>Metric Measures:</em> a metric scores one piece of content from 0 to 1; openness and density and their definitions; that the two are related but not linked (step 2).
+      <em>Expressive Range</em> (in Related Work) and <em>Expressive Range Analysis:</em> the four parts of Smith and Whitehead's analysis as the paper restates them (choose metrics, generate content, visualise it as two-dimensional histograms, analyse the impact of parameters);
+      2,000 pieces of content per analysis where Smith and Whitehead used 10,000 (steps 3 and 4);
+      the random expressive range analysis, which sets every parameter at random within its limits for each run and runs many more times, what it reveals, and the current range overlaid on it in the paper's Figure 3 (step 5).
+      <em>Auto-Tuning Parameters:</em> that changing parameters by hand and measuring again is slow, because a steady change in a parameter need not give a steady change in a metric and parameters interact (step 4);
+      a target value for each metric and a choice of which metrics to target (step 6).
+      <em>Searching For Parameter Values:</em> the fitness of a setting, from the mean of each targeted metric over a set of generated content, its absolute distance from the target, and the average of those distances (step 6);
+      random search with as many evaluations as the grid search (step 7); grid search with <em>s</em> values per parameter and <em>s</em> to the power <em>p</em> evaluations (step 8);
+      a random hill climber that starts again at a local maximum, remembers the best, and stops after a set time (step 9);
+      evolution with a population of 20, 20 generations, 70 examples per evaluation, the top half as parents, one-point crossover and a 5% mutation rate that puts in a new random value (step 10).
+      <em>Technique Evaluation Results:</em> everything in the note “What the paper measured” and in the text of steps 8 to 12 about how the methods did and why,
+      including that hill climbing is Danesh's main method and can also stop early above a fitness threshold. <em>Sample Parameterisations:</em> the four targets in the note “Targets to try”,
+      three sample maps per tuned setting, and that two different settings can give the same or similar scores (step 12).
+      <em>Efficiency Tradeoffs:</em> that an analysis needs thousands of runs of the generator, so a slow generator means a long wait.
+      <em>Generative Space Visualisation:</em> that the user can preview single examples from the histogram (step 3).
+    </p>
+    <p>
+      <strong>This page's own.</strong> <strong>The cave generator is not Danesh's.</strong> It is written for this page: a map of 32 × 24 tiles, a random fill, and a rule that counts the solid tiles among a tile's eight neighbours,
+      with everything beyond the edge counted as solid. The birth and survival limits, their ranges (3 to 8 and 1 to 6) and their defaults (5 and 4) are the page's, and so are the map size, the fill chance rounded to the nearest 1/256,
+      and the random number generator. For openness, the page counts a tile when it is open itself and has no solid tile among the neighbours that are on the map; the paper only says that the tile has no solid neighbours.
+      The histograms use 50 × 50 bins and a colour scale that follows the square root of the count; the paper's histogram is lighter where there is more content, and this page's is too in dark mode but darker in light mode.
+      The paper overlays the current range in red; here it is orange with a ring. The grey area that no map can reach and the remark that the two scores add up to at most 1 are the page's.
+      The random range uses 20,000 maps; the paper gives no number. In step 4, the six values per knob, the 2,000 maps for each and the chart of averages with a band of one standard deviation are the page's way to show a parameter's impact.
+      The three sample maps of steps 3 and 5 and how they are picked are the page's, and so are all the “inside” views.
+    </p>
+    <p>
+      <strong>The searches</strong> are written from the paper's descriptions, and every detail the paper leaves open is the page's choice. The paper's fitness formula gives a distance, and the paper reports fitness with 1 as the best value without saying how one becomes the other;
+      this page shows 1 minus the distance. Every evaluation uses 70 new maps in all four searches (the paper gives 70 for evolution), and the slider can lower that.
+      The grid starts at each knob's minimum and steps by a quarter of its range, rounded to a whole number. The hill climber is bounded by 256 evaluations instead of seconds, does not stop early,
+      moves one randomly chosen knob per step (the fill by 1 to 8 points, the others by 1), keeps a move only when the fitness goes up, and counts 12 failed moves in a row as a local maximum.
+      In the evolution, both parents are drawn at random from the better half, the crossover point is random, mutation is tested for every knob, no setting is carried over unchanged, and the best setting of any generation is remembered.
+      Step 6's twelve repeated scores, step 11's second measurement on 2,000 new maps, step 12's count of maps close to the target (within 0.05 on every targeted metric), and its second setting
+      (of the 16 best settings of all four searches, measured again, the one furthest from the best on the knobs that scores within 0.02 of it) are the page's.
+      All results shown in the pictures are measurements of this page's generator, and none of them are the paper's.
+    </p>
+    <p>
+      <strong>What is left out.</strong> Danesh itself: the Unity plugin, its use of reflection and code attributes, and the tutorials. Ticking which parameters a search may change, boolean parameters,
+      the choice among more than two metrics, the timings, and stopping the hill climber early. The paper's related work and its plans: a catalogue of metrics, a grid of sample outputs, and finding parameters automatically.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      The demo serves the <a href="../general/taxonomy/">taxonomy</a> page: rule <code>TAX-7</code> (measure the expressive range, steps 2 to 5 and 12)
+      and rule <code>TAX-12</code> (keep the generator's numbers in named settings, steps 1 and 6 to 11). Sibling demos:
+      <a href="cellular-automata.html">Caves from cellular automata</a> for the cave rule itself, and <a href="rhythm-levels.html">Rhythm-based platformer levels</a>, whose last step plots the expressive range of Smith and Whitehead's own generator.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: every map and every search decision comes from the seed.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mix32(h) {
+  h |= 0; h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+  return h >>> 0;
+}
+// Number i of stream k: a hash, so any map or decision can be made on its own, in any order.
+const pick32 = (seedN, stream, i) => mix32(mix32(seedN ^ Math.imul(stream + 1, 0x85ebca6b)) + Math.imul(i + 1, 0x9e3779b9));
+const pick01 = (seedN, stream, i) => pick32(seedN, stream, i) / 4294967296;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// ---------------------------------------------------------------------------
+// The page's cave generator. A map is 32 x 24 tiles, one 32-bit number per row (bit set = solid).
+// Four knobs, each with a minimum and a maximum, as Danesh asks of a generator's parameters.
+// ---------------------------------------------------------------------------
+const W = 32, H = 24, TILES = W * H;
+const KNOBS = [
+  { id: "fill",  name: "Initial fill",   short: "fill",     min: 10, max: 70, unit: "%" },
+  { id: "iters", name: "Iterations",     short: "iter.",    min: 1,  max: 6,  unit: "" },
+  { id: "birth", name: "Birth limit",    short: "birth",    min: 3,  max: 8,  unit: "" },
+  { id: "surv",  name: "Survival limit", short: "survival", min: 1,  max: 6,  unit: "" },
+];
+const rowsA = new Int32Array(H), rowsB = new Int32Array(H);
+function popcount(x) {
+  x = x - ((x >>> 1) & 0x55555555); x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+  return Math.imul((x + (x >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24;
+}
+// The columns where a 4-bit count (one bit of it per argument) is at least T.
+function atLeast(c0, c1, c2, c3, T) {
+  let res = 0, eq = -1;
+  if (T & 8) eq &= c3; else res |= eq & c3;
+  if (T & 4) eq &= c2; else res |= eq & c2;
+  if (T & 2) eq &= c1; else res |= eq & c1;
+  if (T & 1) eq &= c0; else res |= eq & c0;
+  return res | eq;
+}
+// Make one map from its own seed and the settings p = [fill, iterations, birth, survival].
+// Returns solid tiles * 1024 + open tiles with no solid neighbour. `out` receives the rows, `stages` every stage.
+function makeMap(mapSeed, p, out, stages) {
+  let s = mapSeed | 0 || 1, a = rowsA, b = rowsB;
+  const thr = Math.round(p[0] * 2.56), iters = p[1], birth = p[2], surv = p[3];
+  // 1. Random fill: every tile draws a number from 0 to 255 and is solid when it is below the threshold.
+  //    All 32 tiles of a row are compared at once, one bit of their numbers per random word.
+  for (let y = 0; y < H; y++) {
+    let lt = 0, eq = -1;
+    for (let bit = 7; bit >= 0; bit--) {
+      s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
+      if ((thr >> bit) & 1) { lt |= eq & ~s; eq &= s; } else eq &= ~s;
+    }
+    a[y] = lt;
+  }
+  if (stages) stages.push(Int32Array.from(a));
+  // 2. The rule, a few times: count the solid tiles among the eight neighbours (beyond the edge counts as solid).
+  for (let it = 0; it < iters; it++) {
+    for (let y = 0; y < H; y++) {
+      const u = y > 0 ? a[y - 1] : -1, m = a[y], d = y < H - 1 ? a[y + 1] : -1;
+      const ul = (u << 1) | 1, ur = (u >>> 1) | 0x80000000, ml = (m << 1) | 1, mr = (m >>> 1) | 0x80000000, dl = (d << 1) | 1, dr = (d >>> 1) | 0x80000000;
+      const u0 = ul ^ u ^ ur, u1 = (ul & u) | (ul & ur) | (u & ur);          // row above: 0 to 3
+      const d0 = dl ^ d ^ dr, d1 = (dl & d) | (dl & dr) | (d & dr);          // row below: 0 to 3
+      const m0 = ml ^ mr, m1 = ml & mr;                                      // left and right: 0 to 2
+      const x0 = u0 ^ d0, k0 = u0 & d0, x1 = u1 ^ d1 ^ k0, x2 = (u1 & d1) | (u1 & k0) | (d1 & k0);
+      const c0 = x0 ^ m0, q0 = x0 & m0, c1 = x1 ^ m1 ^ q0, q1 = (x1 & m1) | (x1 & q0) | (m1 & q0), c2 = x2 ^ q1, c3 = x2 & q1;
+      b[y] = (m & atLeast(c0, c1, c2, c3, surv)) | (~m & atLeast(c0, c1, c2, c3, birth));
+    }
+    const t = a; a = b; b = t;
+    if (stages) stages.push(Int32Array.from(a));
+  }
+  // 3. The two metrics. For openness only neighbours on the map count.
+  let solid = 0, open = 0;
+  for (let y = 0; y < H; y++) {
+    const m = a[y], any = (y > 0 ? a[y - 1] : 0) | m | (y < H - 1 ? a[y + 1] : 0);
+    solid += popcount(m); open += 32 - popcount(any | (any << 1) | (any >>> 1));
+    if (out) out[y] = m;
+  }
+  return solid * 1024 + open;
+}
+const densOf = r => (r >> 10) / TILES, openOf = r => (r & 1023) / TILES;
+const isSolid = (rows, x, y) => (rows[y] >>> x) & 1;
+function mapRows(mapSeed, p) { const out = new Int32Array(H); const r = makeMap(mapSeed, p, out); return { rows: out, open: openOf(r), dens: densOf(r) }; }
+function randomSettings(seedN, stream, i) {
+  return KNOBS.map((k, j) => k.min + Math.floor(pick01(seedN, stream, i * 4 + j) * (k.max - k.min + 1)));
+}
+
+// ---------------------------------------------------------------------------
+// Expressive range: many maps, two scores each, counted in a 50 x 50 grid of bins.
+// ---------------------------------------------------------------------------
+const BINS = 50, ERA_N = 2000, RERA_N = 20000;
+const S_ERA = 1, S_RERA_P = 2, S_RERA_M = 3, S_SEARCH = 10, S_CHECK = 30, S_SHOW = 40;
+const binOf = v => Math.min(BINS - 1, Math.floor(v * BINS));
+function summarise(res) {       // res: one packed result per map
+  const n = res.length, hist = new Uint16Array(BINS * BINS);
+  let so = 0, sd = 0, so2 = 0, sd2 = 0, sod = 0, max = 0, cells = 0, loO = 1, hiO = 0, loD = 1, hiD = 0;
+  for (let i = 0; i < n; i++) {
+    const o = openOf(res[i]), d = densOf(res[i]), k = binOf(d) * BINS + binOf(o);
+    so += o; sd += d; so2 += o * o; sd2 += d * d; sod += o * d;
+    if (o < loO) loO = o; if (o > hiO) hiO = o; if (d < loD) loD = d; if (d > hiD) hiD = d;
+    if (hist[k]++ === 0) cells++;
+    if (hist[k] > max) max = hist[k];
+  }
+  const mo = so / n, md = sd / n;
+  return { n, res, hist, max, cells, mo, md, cov: sod / n - mo * md, so: Math.sqrt(Math.max(0, so2 / n - mo * mo)), sd: Math.sqrt(Math.max(0, sd2 / n - md * md)), loO, hiO, loD, hiD };
+}
+const eraCache = new Map();
+function era(seedN, p, n, stream) {
+  n = n || ERA_N; stream = stream || S_ERA;
+  const key = [seedN, p, n, stream].join("|");
+  let E = eraCache.get(key);
+  if (E) return E;
+  const res = new Uint32Array(n);
+  for (let i = 0; i < n; i++) res[i] = makeMap(pick32(seedN, stream, i), p, null);
+  E = summarise(res); E.p = p.slice(); E.stream = stream;
+  if (eraCache.size > 60) eraCache.delete(eraCache.keys().next().value);
+  eraCache.set(key, E);
+  return E;
+}
+let reraMemo = null;
+function rera(seedN) {
+  if (reraMemo && reraMemo.seedN === seedN) return reraMemo;
+  const res = new Uint32Array(RERA_N), ps = new Uint8Array(RERA_N * 4);
+  for (let i = 0; i < RERA_N; i++) {
+    const p = randomSettings(seedN, S_RERA_P, i);
+    ps.set(p, i * 4);
+    res[i] = makeMap(pick32(seedN, S_RERA_M, i), p, null);
+  }
+  const E = summarise(res); E.ps = ps; E.seedN = seedN;
+  return (reraMemo = E);
+}
+
+// ---------------------------------------------------------------------------
+// Fitness of a setting: generate some maps, take the mean of each targeted metric, and average
+// the distances from the targets. The page shows 1 minus that distance, so that 1 is a perfect hit.
+// ---------------------------------------------------------------------------
+function distance(mo, md, T) {
+  const dO = Math.abs(mo - T.o), dD = Math.abs(md - T.d);
+  return T.use === "open" ? dO : T.use === "dens" ? dD : (dO + dD) / 2;
+}
+function evaluate(seedN, p, T, per, stream, index) {
+  let so = 0, sd = 0;
+  for (let j = 0; j < per; j++) { const r = makeMap(pick32(seedN, stream, index * 128 + j), p, null); so += r & 1023; sd += r >> 10; }
+  const mo = so / per / TILES, md = sd / per / TILES;
+  return { p, mo, md, fit: 1 - distance(mo, md, T) };
+}
+
+// ---------------------------------------------------------------------------
+// Four searches for the settings whose maps come closest to the target.
+// Each returns its evaluations in order; all are bounded in evaluations, never in seconds.
+// ---------------------------------------------------------------------------
+const GRID_S = 4, BUDGET = GRID_S ** KNOBS.length, POP = 20, GENS = 20, MUTATION = 0.05, PATIENCE = 12;
+const METHODS = [
+  { id: "random", name: "Random search", short: "Random" },
+  { id: "grid",   name: "Grid search",   short: "Grid" },
+  { id: "hill",   name: "Hill climbing", short: "Hill climbing" },
+  { id: "evo",    name: "Evolution",     short: "Evolution" },
+];
+function searchRandom(seedN, T, per) {
+  const evals = [];
+  for (let i = 0; i < BUDGET; i++) evals.push(evaluate(seedN, randomSettings(seedN, S_SEARCH, i), T, per, S_SEARCH + 1, i));
+  return { evals, marks: [] };
+}
+const gridValues = k => Array.from({ length: GRID_S }, (_, i) => Math.round(k.min + i * (k.max - k.min) / GRID_S));
+function searchGrid(seedN, T, per) {
+  const evals = [], vals = KNOBS.map(gridValues);
+  for (let i = 0; i < BUDGET; i++) {
+    const p = KNOBS.map((_, j) => vals[j][Math.floor(i / GRID_S ** (KNOBS.length - 1 - j)) % GRID_S]);
+    evals.push(evaluate(seedN, p, T, per, S_SEARCH + 3, i));
+  }
+  return { evals, marks: [] };
+}
+function searchHill(seedN, T, per) {
+  const evals = [], marks = [];
+  let draw = 0, starts = 0, cur = null, fails = 0;
+  const rnd = () => pick01(seedN, S_SEARCH + 4, draw++);
+  while (evals.length < BUDGET) {
+    let p;
+    if (!cur || fails >= PATIENCE) {                    // start, or start again from a local maximum
+      if (cur) marks.push(evals.length);
+      p = randomSettings(seedN, S_SEARCH + 5, starts++); cur = null; fails = 0;
+    } else {                                            // a neighbour: one knob, moved a little
+      p = cur.p.slice();
+      for (let tries = 0; tries < 20 && String(p) === String(cur.p); tries++) {
+        const j = Math.floor(rnd() * KNOBS.length), k = KNOBS[j], step = j === 0 ? 1 + Math.floor(rnd() * 8) : 1;
+        p[j] = clamp(cur.p[j] + (rnd() < 0.5 ? -step : step), k.min, k.max);
+      }
+    }
+    const e = evaluate(seedN, p, T, per, S_SEARCH + 6, evals.length);
+    evals.push(e);
+    if (!cur || e.fit > cur.fit) { cur = e; fails = 0; } else fails++;
+  }
+  return { evals, marks };
+}
+function searchEvo(seedN, T, per) {
+  const evals = [], marks = [];
+  let draw = 0, pop = [];
+  const rnd = () => pick01(seedN, S_SEARCH + 7, draw++);
+  for (let i = 0; i < POP; i++) pop.push(evaluate(seedN, randomSettings(seedN, S_SEARCH + 8, i), T, per, S_SEARCH + 9, evals.length + i));
+  evals.push(...pop);
+  for (let g = 1; g < GENS; g++) {
+    marks.push(evals.length);
+    const parents = pop.slice().sort((x, y) => y.fit - x.fit).slice(0, POP / 2), next = [];
+    for (let i = 0; i < POP; i++) {
+      const a = parents[Math.floor(rnd() * parents.length)].p, b = parents[Math.floor(rnd() * parents.length)].p;
+      const cut = 1 + Math.floor(rnd() * (KNOBS.length - 1));
+      const p = KNOBS.map((k, j) => (rnd() < MUTATION ? k.min + Math.floor(rnd() * (k.max - k.min + 1)) : j < cut ? a[j] : b[j]));
+      next.push(evaluate(seedN, p, T, per, S_SEARCH + 9, evals.length + i));
+    }
+    pop = next; evals.push(...pop);
+  }
+  return { evals, marks };
+}
+const SEARCHES = [searchRandom, searchGrid, searchHill, searchEvo];
+const searchCache = new Map();
+function search(mi, seedN, T, per) {
+  const key = [mi, seedN, T.o, T.d, T.use, per].join("|");
+  let S = searchCache.get(key);
+  if (S) return S;
+  S = SEARCHES[mi](seedN, T, per);
+  S.mi = mi; S.best = 0; S.soFar = new Float32Array(S.evals.length); S.maps = S.evals.length * per;
+  S.evals.forEach((e, i) => { if (e.fit > S.evals[S.best].fit) S.best = i; S.soFar[i] = S.evals[S.best].fit; });
+  S.bestEval = S.evals[S.best];
+  if (searchCache.size > 24) searchCache.delete(searchCache.keys().next().value);
+  searchCache.set(key, S);
+  return S;
+}
+// A second, larger measurement of a setting, on maps the search never saw.
+function recheck(seedN, p, T) {
+  const E = era(seedN, p, ERA_N, S_CHECK);
+  return { E, fit: 1 - distance(E.mo, E.md, T) };
+}
+const knobDistance = (p, q) => Math.sqrt(KNOBS.reduce((s, k, j) => s + ((p[j] - q[j]) / (k.max - k.min)) ** 2, 0));
+// Two settings that both come close to the target: the best one, and the near-tie that is furthest from it.
+function nearTies(seedN, T, per) {
+  const seen = new Map();
+  for (let mi = 0; mi < METHODS.length; mi++) for (const e of search(mi, seedN, T, per).evals) {
+    const k = String(e.p), old = seen.get(k);
+    if (!old || e.fit > old.fit) seen.set(k, e);
+  }
+  const top = [...seen.values()].sort((x, y) => y.fit - x.fit || (String(x.p) < String(y.p) ? -1 : 1)).slice(0, 16)
+    .map(e => { const c = recheck(seedN, e.p, T); return { p: e.p, est: e.fit, fit: c.fit, E: c.E }; })
+    .sort((x, y) => y.fit - x.fit);
+  const A = top[0];
+  let B = null;
+  for (const c of top.slice(1)) if (c.fit >= A.fit - 0.02 && (!B || knobDistance(c.p, A.p) > knobDistance(B.p, A.p))) B = c;
+  const tie = !!B;
+  if (!B) B = top[1];
+  return { A, B, tie, gap: knobDistance(A.p, B.p) };
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [short name, title, explanation]
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Knobs", "A generator with four knobs",
+   "Danesh works on any generator that offers three things: a function that makes one piece of content, a way to draw it, and a list of parameters, each with a name, a minimum and a maximum. This page's generator makes a cave of 32 × 24 tiles: fill the map with solid tiles at random, then run a rule that counts neighbours a few times. Its four knobs are the fill chance, the number of iterations and the rule's two limits. Drag a knob and the cave changes, but one cave says little about what the knob does to all the others."],
+  ["Metrics", "Two numbers for every map",
+   "A metric turns one map into a number from 0 to 1. The paper's examples use two. Density is the share of tiles that are solid. Openness is the share of tiles with no solid tile next to them, tinted blue here. The two are related, but one doesn't follow from the other: a map with few solid tiles still scores low on openness when those tiles are scattered through the open space. Each map is now one point on a chart of openness against density."],
+  ["Range", "The expressive range at one setting",
+   "Make 2,000 maps at the current settings, score each one, and count how many land in each small square of the chart: a two-dimensional histogram. This is expressive range analysis, which Danesh takes from Smith and Whitehead; they made 10,000 levels, and Danesh settles for 2,000 to stay interactive. The cloud shows what these settings tend to make, and how far single maps stray from it. The three maps beside it come from the two ends and the middle of the cloud."],
+  ["One knob", "Move one knob and compare the ranges",
+   "The last part of the analysis is to see what a parameter does. Here the chosen knob takes six values across its range while the other three stay where they are, with 2,000 maps for each value. Read the six clouds in order, then the chart of their averages. The paper warns that a steady change in a parameter need not give a steady change in a metric, and that parameters act on each other, so changing knobs by hand and measuring again is slow."],
+  ["Random range", "The random expressive range: every setting at once",
+   "Now give every knob a new random value between its minimum and its maximum before each map, and make many more maps: 20,000 here. The paper calls this a random expressive range analysis. The cloud is everything the generator made at any setting, and the range of the current settings, drawn on top in orange, is a small patch of it. The rest is space that the generator can reach with other settings, and a reason to go and look for them."],
+  ["Target", "A target, and a fitness for a setting",
+   "To look for settings automatically, say where the maps should be: a target for openness, for density, or for both. A setting is then scored like this: make a number of maps (70 in the paper), take the average of each targeted metric, measure how far each average is from its target, and average those distances. The paper reports fitness on a scale where 1 is best, so this page shows 1 minus that distance. Here the current settings are scored against the target."],
+  ["Random search", "Random search: try settings at random",
+   "The simplest search: pick 256 settings at random, score each one, and keep the best. The paper includes it for comparison, with as many evaluations as the grid search of the next step. Each dot is one setting, placed at the average of its 70 maps and coloured by its fitness; the curve shows the best fitness found so far."],
+  ["Grid search", "Grid search: try every combination of a few values",
+   "Give each knob 4 evenly spaced values and try every combination: 4 × 4 × 4 × 4 = 256 settings. It covers the space evenly and always returns the same answer. The paper names its weaknesses: the best values often lie between the values of the grid, and it can't leave out regions that are plainly useless, so with wide limits much of the work is wasted."],
+  ["Hill climbing", "Hill climbing: improve one setting step by step",
+   "Start from random settings, change them a little, and keep the change when the fitness goes up. When nothing improves any more, the climber is at a local maximum: it remembers the best settings so far and starts again from another random place. The paper's climber stops after a set time, so its running time has a known upper bound, and Danesh uses it as its main method. Here it stops after 256 evaluations, and each dashed line marks a new start."],
+  ["Evolution", "Evolution: breed the best settings",
+   "Keep a population of 20 settings. Score them all, then make the next 20 from the better half: each child takes its first knobs from one parent and the rest from another, and now and then, at a rate of 5%, a knob gets a new random value instead. Repeat for 20 generations: 400 evaluations and 28,000 maps. These are Danesh's default numbers, and in the paper's test evolution was by far the slowest of the four."],
+  ["Compare", "Four searches, one target",
+   "All four searches on the same target, drawn against the number of maps each has made. The fitness a search reports is an estimate from 70 maps, so the table also measures each winner again on 2,000 new maps. In the paper's own small test all four reached a high fitness, random search was slightly behind, and evolution took between two and six times as long as the others; its authors chose hill climbing. The numbers in this picture come from this page's generator, and say nothing about theirs."],
+  ["Averages", "What the average hides",
+   "A fitness near 1 says that the average map is near the target, not that every map is. The paper suspects this is what held evolution back: one setting can make maps with widely different scores, and a small sample estimates their average badly. It also notes that two different settings can score the same. On the left are 2,000 maps from the best settings found, and from a second setting that scores about as well but is far away on the knobs; beside them are three maps from each."],
+];
+const ST = { KNOBS: 0, METRICS: 1, RANGE: 2, SWEEP: 3, RERA: 4, TARGET: 5, RANDOM: 6, GRID: 7, HILL: 8, EVO: 9, COMPARE: 10, AVERAGES: 11 };
+const DEFAULTS = { seed: "range", step: 1, fill: 45, iters: 5, birth: 5, surv: 4, knob: "fill", to: 40, td: 30, use: "both", per: 70, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+const isSearch = st => st >= ST.RANDOM && st <= ST.EVO;
+const hasInside = st => st <= ST.RANGE || st === ST.RERA || isSearch(st);
+const INSIDE_TEXT = {
+  [ST.KNOBS]: "Show the inside (the map after the fill and after every iteration)",
+  [ST.METRICS]: "Show the inside (the number of solid neighbours of every open tile)",
+  [ST.RANGE]: "Show the inside (each metric's own histogram along its axis, and the averages)",
+  [ST.RERA]: "Show the inside (colour the cloud by the average value of the chosen knob)",
+};
+const SEARCH_INSIDE = "Show the inside (every setting tried, as a line across the four knobs)";
+
+// ---------------------------------------------------------------------------
+// Text helpers
+// ---------------------------------------------------------------------------
+const commas = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const plural = (n, word) => commas(n) + " " + word + (n === 1 ? "" : "s");
+const f2 = x => x.toFixed(2), f3 = x => x.toFixed(3);
+const pc = x => Math.round(x * 100) + "%";
+const knobValue = (j, v) => v + KNOBS[j].unit;
+const settingsText = p => "fill " + p[0] + "%, " + plural(p[1], "iteration") + ", birth " + p[2] + ", survival " + p[3];
+const settingsShort = p => p[0] + "% · " + p[1] + " · " + p[2] + " · " + p[3];
+const targetText = T => (T.use === "dens" ? "" : "openness " + f2(T.o)) + (T.use === "both" ? " and " : "") + (T.use === "open" ? "" : "density " + f2(T.d));
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#dcd7ca", accent: "#2b6cb0", hot: "#c2410c", good: "#2f855a", card: "#fffdf8", rej: "#b5b0a4", plain: "#ece8dd",
+    solid: "#4a5160", open: "#f3eee1", counted: "#9cc5ee", lo: "#dbe7f6", hi: "#173f77", cO: "#2b6cb0", cD: "#9a5b13",
+    types: ["#7b8597", "#0f766e", "#b45309", "#7c3aed"] },
+  dark: { bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", accent: "#6fa8f0", hot: "#ff9a4d", good: "#4ade80", card: "#20232b", rej: "#565b66", plain: "#2a2e37",
+    solid: "#3a4150", open: "#c5bfb0", counted: "#6fa8f0", lo: "#24364f", hi: "#b9d8ff", cO: "#6fa8f0", cD: "#e0a458",
+    types: ["#8e98ab", "#2dd4bf", "#fbbf24", "#b79cff"] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const RAMP = [[43, 95, 168], [42, 157, 143], [138, 184, 80], [241, 198, 68], [238, 138, 58], [200, 64, 42]];
+const css = c => "rgb(" + c.map(Math.round).join(",") + ")";
+const hexRGB = h => (h[0] === "#" ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : h.match(/\d+/g).map(Number));
+const mixRGB = (a, b, t) => a.map((c, i) => c + (b[i] - c) * t);
+const mixHex = (a, b, t) => css(mixRGB(hexRGB(a), hexRGB(b), t));
+function rampCss(t) {
+  const u = clamp(t, 0, 1) * (RAMP.length - 1), k = Math.min(RAMP.length - 2, Math.floor(u));
+  return css(mixRGB(RAMP[k], RAMP[k + 1], u - k));
+}
+const fitColor = (pal, f) => mixHex(pal.rej, pal.good, clamp((f - 0.7) / 0.3, 0, 1) ** 2);
+
+function T(ctx, s, x, y, o) {
+  ctx.font = (o.bold ? "600 " : "") + (o.size || 11) + "px " + SANS;
+  if (o.max && ctx.measureText(s).width > o.max) {
+    while (s.length > 1 && ctx.measureText(s + "…").width > o.max) s = s.slice(0, -1);
+    s += "…";
+  }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function wrap(ctx, s, x, y, w, o) {
+  ctx.font = (o.bold ? "600 " : "") + (o.size || 11) + "px " + SANS;
+  const lh = (o.size || 11) + 4;
+  let ln = "";
+  for (const word of s.split(" ")) {
+    if (ln && ctx.measureText(ln + " " + word).width > w) { T(ctx, ln, x, y, o); y += lh; ln = word; }
+    else ln = ln ? ln + " " + word : word;
+  }
+  if (ln) { T(ctx, ln, x, y, o); y += lh; }
+  return y;
+}
+function line(ctx, x0, y0, x1, y1, color, w, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = w || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function box(ctx, x, y, w, h, fill, stroke, r, lw) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r || 0); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+}
+function dot(ctx, x, y, r, fill, stroke, lw) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+}
+// A numbered marker that ties a sample map to its place on the chart.
+function badge(ctx, pal, x, y, text, color) {
+  dot(ctx, x, y, 8, color || pal.ink, pal.card, 1.5);
+  T(ctx, text, x, y + 0.5, { size: 11, bold: true, color: pal.card, align: "center" });
+}
+
+// One map: solid tiles dark, open tiles light; `tint` marks the open tiles that count towards openness.
+function drawMap(ctx, pal, rows, x, y, t, o) {
+  o = o || {};
+  ctx.fillStyle = pal.open; ctx.fillRect(x, y, W * t, H * t);
+  for (let ty = 0; ty < H; ty++) {
+    const m = rows[ty], any = (ty > 0 ? rows[ty - 1] : 0) | m | (ty < H - 1 ? rows[ty + 1] : 0), counted = ~(any | (any << 1) | (any >>> 1));
+    for (let tx = 0; tx < W; tx++) {
+      if ((m >>> tx) & 1) ctx.fillStyle = pal.solid;
+      else if (o.tint && ((counted >>> tx) & 1)) ctx.fillStyle = pal.counted;
+      else continue;
+      ctx.fillRect(x + tx * t, y + ty * t, t, t);
+    }
+  }
+  if (o.counts) {
+    for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) {
+      if (isSolid(rows, tx, ty)) continue;
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const ax = tx + dx, ay = ty + dy;
+        if ((dx || dy) && ax >= 0 && ay >= 0 && ax < W && ay < H && isSolid(rows, ax, ay)) n++;
+      }
+      T(ctx, String(n), x + tx * t + t / 2, y + ty * t + t / 2 + 0.5, { size: 8, bold: n === 0, color: n === 0 ? "#12305a" : "#6b6557", align: "center" });
+    }
+  }
+  box(ctx, x - 0.5, y - 0.5, W * t + 1, H * t + 1, null, o.stroke || pal.line, 0, o.lw || 1);
+}
+
+// The chart of openness (across) against density (up). Returns the two scales.
+function frame(ctx, pal, X, Y, S, o) {
+  o = o || {};
+  box(ctx, X, Y, S, S, pal.card, null);
+  ctx.fillStyle = pal.plain; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + S, Y); ctx.lineTo(X + S, Y + S); ctx.closePath(); ctx.fill();
+  if (!o.small) for (const v of [0.25, 0.5, 0.75]) { line(ctx, X + v * S, Y, X + v * S, Y + S, pal.line, 1); line(ctx, X, Y + v * S, X + S, Y + v * S, pal.line, 1); }
+  line(ctx, X, Y, X + S, Y + S, pal.rej, 1);
+  box(ctx, X - 0.5, Y - 0.5, S + 1, S + 1, null, o.stroke || pal.rej, 0, o.lw || 1);
+  if (!o.small) {
+    for (const v of [0, 0.5, 1]) {
+      T(ctx, f2(v).replace(/\.?0+$/, "") || "0", X + v * S, Y + S + 11, { size: 11, color: pal.muted, align: v === 0 ? "left" : v === 1 ? "right" : "center" });
+      if (v > 0) T(ctx, f2(v).replace(/\.?0+$/, ""), X - 6, Y + S - v * S + (v === 1 ? 6 : 0), { size: 11, color: pal.muted, align: "right" });
+    }
+    T(ctx, "Openness →", X + S / 2, Y + S + 26, { size: 11, bold: true, color: pal.ink, align: "center" });
+    ctx.save(); ctx.translate(X - 31, Y + S / 2); ctx.rotate(-Math.PI / 2);
+    T(ctx, "Density →", 0, 0, { size: 11, bold: true, color: pal.ink, align: "center" });
+    ctx.restore();
+    if (!o.quiet) {
+      T(ctx, "No map can score here:", X + S - 8, Y + 14, { size: 11, color: pal.muted, align: "right" });
+      T(ctx, "the two add up to 1 at most", X + S - 8, Y + 28, { size: 11, color: pal.muted, align: "right" });
+    }
+  }
+  return { X, Y, S, fx: v => X + v * S, fy: v => Y + S - v * S };
+}
+// A histogram on the chart. `color(k, share)` gives the colour of bin k; the default runs from pal.lo to pal.hi.
+function drawHist(ctx, pal, F, E, o) {
+  o = o || {};
+  const c = F.S / BINS, lo = hexRGB(o.lo || pal.lo), hi = hexRGB(o.hi || pal.hi);
+  ctx.globalAlpha = o.alpha || 1;
+  for (let k = 0; k < BINS * BINS; k++) {
+    const v = E.hist[k];
+    if (!v) continue;
+    const t = Math.sqrt(v / E.max);
+    ctx.fillStyle = o.color ? o.color(k, t) : css(mixRGB(lo, hi, t));
+    ctx.fillRect(F.X + (k % BINS) * c, F.Y + F.S - (Math.floor(k / BINS) + 1) * c, c + 0.3, c + 0.3);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawTarget(ctx, pal, F, Tg) {
+  const x = F.fx(Tg.o), y = F.fy(Tg.d), c = pal.ink;
+  if (Tg.use !== "dens") line(ctx, x, F.Y, x, F.Y + F.S, c, 1, [4, 3]);
+  if (Tg.use !== "open") line(ctx, F.X, y, F.X + F.S, y, c, 1, [4, 3]);
+  if (Tg.use === "both") { dot(ctx, x, y, 7, null, pal.card, 4); dot(ctx, x, y, 7, null, c, 2); line(ctx, x - 11, y, x + 11, y, c, 2); line(ctx, x, y - 11, x, y + 11, c, 2); }
+}
+// A row of small labelled swatches under a picture.
+function keyRow(ctx, pal, x, y, w, items) {
+  let cx = x;
+  for (const it of items) {
+    ctx.font = "11px " + SANS;
+    const tw = ctx.measureText(it.text).width, need = (it.ramp ? 44 : 16) + tw + 14;
+    if (cx > x && cx + need - 14 > x + w) { cx = x; y += 17; }
+    if (it.ramp) {
+      const g = ctx.createLinearGradient(cx, 0, cx + 38, 0);
+      it.ramp.forEach((c, i) => g.addColorStop(i / (it.ramp.length - 1), c));
+      ctx.fillStyle = g; ctx.fillRect(cx, y - 5, 38, 10);
+      box(ctx, cx - 0.5, y - 5.5, 39, 11, null, pal.line);
+    } else if (it.ring) dot(ctx, cx + 5, y, 5, null, it.color, 2);
+    else if (it.dash) line(ctx, cx, y, cx + 11, y, it.color, 1.5, [4, 3]);
+    else if (it.line) line(ctx, cx, y, cx + 11, y, it.color, 2.5);
+    else { ctx.fillStyle = it.color; ctx.fillRect(cx, y - 5, 10, 10); if (it.edge) box(ctx, cx - 0.5, y - 5.5, 11, 11, null, pal.rej); }
+    T(ctx, it.text, cx + (it.ramp ? 44 : 16), y + 0.5, { size: 11, color: pal.muted });
+    cx += need;
+  }
+  return y + 17;
+}
+const head = (ctx, pal, s, x, y, w) => T(ctx, s, x, y, { size: 12, bold: true, color: pal.ink, max: w });
+
+// --- Step 1: the knobs as tracks from minimum to maximum
+function drawKnobs(ctx, pal, R, V) {
+  head(ctx, pal, "Four knobs, each with a minimum and a maximum", R.x, R.y + 8, R.w);
+  KNOBS.forEach((k, j) => {
+    const y = R.y + 30 + j * 36, x0 = R.x + 118, x1 = R.x + R.w - 44, t = (V.p[j] - k.min) / (k.max - k.min);
+    T(ctx, k.name, R.x, y, { size: 12, color: pal.ink });
+    line(ctx, x0, y, x1, y, pal.rej, 3);
+    line(ctx, x0, y, x0 + (x1 - x0) * t, y, pal.accent, 3);
+    dot(ctx, x0 + (x1 - x0) * t, y, 6, pal.accent, pal.card, 1.5);
+    T(ctx, knobValue(j, k.min), x0, y + 14, { size: 11, color: pal.muted });
+    T(ctx, knobValue(j, k.max), x1, y + 14, { size: 11, color: pal.muted, align: "right" });
+    T(ctx, knobValue(j, V.p[j]), R.x + R.w, y, { size: 13, bold: true, color: pal.ink, align: "right" });
+  });
+}
+function drawMapGrid(ctx, pal, R, y, maps, labels, o) {
+  const gap = Math.floor((R.w - 3 * 96) / 2);
+  maps.forEach((rows, i) => {
+    const x = R.x + (i % 3) * (96 + gap), yy = y + Math.floor(i / 3) * 92;
+    drawMap(ctx, pal, rows, x, yy, 3, o && o(i));
+    if (labels) T(ctx, labels[i], x, yy + 81, { size: 11, color: pal.muted, max: 96 + gap - 4 });
+  });
+}
+function drawStepKnobs(ctx, pal, Q, V) {
+  const A = Q.A, B = Q.B, mx = A.x + Math.floor((A.w - 320) / 2);
+  head(ctx, pal, "Map 1 of this seed: " + settingsText(V.p), A.x, A.y + 8, A.w);
+  drawMap(ctx, pal, V.map.rows, mx, A.y + 24, 10);
+  keyRow(ctx, pal, mx, A.y + 280, 320, [{ color: pal.solid, text: "Solid tile" }, { color: pal.open, edge: true, text: "Open tile" }]);
+  if (V.inside) {
+    head(ctx, pal, "Inside: the fill, then the rule " + (V.p[1] === 1 ? "once" : V.p[1] + " times"), B.x, B.y + 8, B.w);
+    drawMapGrid(ctx, pal, B, B.y + 24, V.stages, V.stages.map((_, i) => (i === 0 ? "Random fill" : "Iteration " + i)), i => (i === V.stages.length - 1 ? { stroke: pal.accent, lw: 2 } : null));
+  } else {
+    drawKnobs(ctx, pal, B, V);
+    head(ctx, pal, "Six more maps at the same settings", B.x, B.y + 190, B.w);
+    drawMapGrid(ctx, pal, B, B.y + 204, V.more.map(m => m.rows), null);
+  }
+}
+
+// --- Step 2: the two metrics of one map
+function drawStepMetrics(ctx, pal, Q, V) {
+  const A = Q.A, B = Q.B, mx = A.x + Math.floor((A.w - 320) / 2), m = V.map;
+  head(ctx, pal, "Map 1 again, with the tiles that each metric counts", A.x, A.y + 8, A.w);
+  drawMap(ctx, pal, m.rows, mx, A.y + 24, 10, { tint: true, counts: V.inside });
+  keyRow(ctx, pal, mx, A.y + 280, 320, [{ color: pal.solid, text: "Solid: counts for density" }, { color: pal.counted, text: "No solid neighbour: counts for openness" }, { color: pal.open, edge: true, text: "Open, beside a solid tile: counts for neither" }]);
+  const nS = Math.round(m.dens * TILES), nO = Math.round(m.open * TILES), nR = TILES - nS - nO, bw = B.w;
+  head(ctx, pal, "The " + TILES + " tiles of the map, sorted", B.x, B.y + 8, B.w);
+  let x = B.x;
+  for (const [n, c] of [[nS, pal.solid], [nR, pal.open], [nO, pal.counted]]) { ctx.fillStyle = c; ctx.fillRect(x, B.y + 22, n / TILES * bw, 20); x += n / TILES * bw; }
+  box(ctx, B.x - 0.5, B.y + 21.5, bw + 1, 21, null, pal.rej);
+  const row = (y, name, n, c, v) => {
+    ctx.fillStyle = c; ctx.fillRect(B.x, y - 6, 12, 12); box(ctx, B.x - 0.5, y - 6.5, 13, 13, null, pal.rej);
+    T(ctx, name, B.x + 20, y, { size: 12, bold: v != null, color: pal.ink });
+    T(ctx, n + " ÷ " + TILES + (v != null ? " = " : ""), B.x + bw - (v != null ? 44 : 0), y, { size: 12, color: pal.muted, align: "right" });
+    if (v != null) T(ctx, f2(v), B.x + bw, y, { size: 14, bold: true, color: pal.ink, align: "right" });
+  };
+  row(B.y + 62, "Density", nS, pal.solid, m.dens);
+  row(B.y + 84, "Openness", nO, pal.counted, m.open);
+  row(B.y + 106, "Neither", nR, pal.open, null);
+  const S = 200, F = frame(ctx, pal, B.x + 44, B.y + 144, S, { quiet: true });
+  head(ctx, pal, "The map as one point", B.x, B.y + 130, B.w);
+  for (const s of V.more) dot(ctx, F.fx(s.open), F.fy(s.dens), 3, pal.rej);
+  dot(ctx, F.fx(m.open), F.fy(m.dens), 6, pal.accent, pal.card, 2);
+  const lx = F.fx(m.open) + 10 < F.X + S - 60 ? F.fx(m.open) + 10 : F.fx(m.open) - 10;
+  T(ctx, "map 1", lx, F.fy(m.dens) - 10, { size: 11, bold: true, color: pal.ink, align: lx > F.fx(m.open) ? "left" : "right" });
+  T(ctx, "grey: the six", B.x + B.w, B.y + 160, { size: 11, color: pal.muted, align: "right" });
+  T(ctx, "other maps", B.x + B.w, B.y + 174, { size: 11, color: pal.muted, align: "right" });
+}
+
+// --- Rows of a sample map with its text, used by steps 3 and 5
+function drawSamples(ctx, pal, R, y, samples) {
+  samples.forEach((s, i) => {
+    const yy = y + i * 84;
+    drawMap(ctx, pal, s.rows, R.x + 22, yy, 3);
+    badge(ctx, pal, R.x + 9, yy + 9, String(i + 1), s.color);
+    T(ctx, s.title, R.x + 130, yy + 10, { size: 12, bold: true, color: pal.ink, max: R.w - 130 });
+    wrap(ctx, s.text, R.x + 130, yy + 28, R.w - 130, { size: 11, color: pal.muted });
+  });
+}
+function plotPlace(Q) { return { X: Q.A.x + 40, Y: Q.A.y + 22, S: 300 }; }
+
+// --- Step 3: 2,000 maps at one setting
+function drawStepRange(ctx, pal, Q, V) {
+  const A = Q.A, B = Q.B, P = plotPlace(Q), E = V.E;
+  head(ctx, pal, commas(E.n) + " maps at " + settingsText(V.p), A.x, A.y + 8, A.w);
+  const F = frame(ctx, pal, P.X, P.Y, P.S);
+  drawHist(ctx, pal, F, E);
+  if (V.inside) {
+    const mo = new Float64Array(BINS), md = new Float64Array(BINS); let mx = 1;
+    for (let k = 0; k < BINS * BINS; k++) { mo[k % BINS] += E.hist[k]; md[Math.floor(k / BINS)] += E.hist[k]; }
+    for (let i = 0; i < BINS; i++) mx = Math.max(mx, mo[i], md[i]);
+    const c = F.S / BINS;
+    ctx.globalAlpha = 0.75;
+    for (let i = 0; i < BINS; i++) {
+      ctx.fillStyle = pal.cO; ctx.fillRect(F.X + i * c, F.Y + F.S - mo[i] / mx * 60, c - 0.5, mo[i] / mx * 60);
+      ctx.fillStyle = pal.cD; ctx.fillRect(F.X, F.Y + F.S - (i + 1) * c, md[i] / mx * 60, c - 0.5);
+    }
+    ctx.globalAlpha = 1;
+    line(ctx, F.fx(E.mo), F.Y, F.fx(E.mo), F.Y + F.S, pal.cO, 1, [4, 3]); line(ctx, F.X, F.fy(E.md), F.X + F.S, F.fy(E.md), pal.cD, 1, [4, 3]);
+  }
+  V.samples.forEach((s, i) => badge(ctx, pal, F.fx(s.open), F.fy(s.dens), String(i + 1)));
+  keyRow(ctx, pal, P.X, P.Y + P.S + 50, P.S, [{ ramp: [pal.lo, pal.hi], text: "Fewer maps to more maps in a square" }].concat(V.inside ? [{ color: pal.cO, text: "Openness alone" }, { color: pal.cD, text: "Density alone" }] : []));
+  head(ctx, pal, "Three of the " + commas(E.n) + " maps", B.x, B.y + 8, B.w);
+  drawSamples(ctx, pal, B, B.y + 26, V.samples);
+  const y = B.y + 26 + 3 * 84 + 4;
+  wrap(ctx, "Average openness " + f2(E.mo) + " (from " + f2(E.loO) + " to " + f2(E.hiO) + "), average density " + f2(E.md) + " (from " + f2(E.loD) + " to " + f2(E.hiD) + "). The maps fill " + E.cells + " of the " + commas(BINS * BINS) + " squares.", B.x, y + 8, B.w, { size: 11, color: pal.ink });
+}
+
+// --- Step 4: one knob at six values
+function drawStepSweep(ctx, pal, Q, V) {
+  const k = KNOBS[V.kj], n = V.sweep.length, narrow = V.narrow, S = narrow ? 116 : 100, gap = narrow ? 12 : 14, cols = narrow ? 3 : 6, x0 = Q.A.x + (narrow ? 6 : 6);
+  head(ctx, pal, k.name + (narrow ? " at six values: 2,000 maps each" : " at six values, the other knobs unchanged: 2,000 maps each"), Q.A.x, Q.A.y + 8, Q.W - 16);
+  let bottom = 0;
+  V.sweep.forEach((s, i) => {
+    const X = x0 + (i % cols) * (S + gap), Y = Q.A.y + 40 + Math.floor(i / cols) * (S + 30), now = s.v === V.p[V.kj];
+    T(ctx, k.short + " " + knobValue(V.kj, s.v) + (now ? " (now)" : ""), X, Y - 10, { size: 11, bold: now, color: now ? pal.ink : pal.muted });
+    const F = frame(ctx, pal, X, Y, S, { small: true, stroke: now ? pal.accent : pal.rej, lw: now ? 2 : 1 });
+    drawHist(ctx, pal, F, s.E);
+    bottom = Y + S;
+  });
+  // the averages of both metrics against the knob
+  const cx = Q.A.x + 40, cw = Q.W - 16 - 40 - 70, cy = bottom + 34, ch = narrow ? 170 : 196;
+  head(ctx, pal, narrow ? "The averages at each value, and the spread of single maps" : "Average openness and density at each value, with the spread of single maps", Q.A.x, bottom + 18, Q.W - 16);
+  box(ctx, cx, cy, cw, ch, pal.card, pal.rej);
+  for (const v of [0.25, 0.5, 0.75]) line(ctx, cx, cy + ch - v * ch, cx + cw, cy + ch - v * ch, pal.line, 1);
+  for (const v of [0, 0.5, 1]) T(ctx, v === 0 ? "0" : v === 1 ? "1" : "0.5", cx - 6, cy + ch - v * ch + (v === 1 ? 6 : v === 0 ? -6 : 0), { size: 11, color: pal.muted, align: "right" });
+  const px = v => cx + 20 + (v - k.min) / (k.max - k.min) * (cw - 40), py = v => cy + ch - v * ch;
+  const nx = px(V.p[V.kj]);
+  line(ctx, nx, cy, nx, cy + ch, pal.accent, 1, [4, 3]);
+  for (const [key, sdKey, color, name] of [["mo", "so", pal.cO, "Openness"], ["md", "sd", pal.cD, "Density"]]) {
+    ctx.globalAlpha = 0.18; ctx.fillStyle = color; ctx.beginPath();
+    V.sweep.forEach((s, i) => { const y = py(clamp(s.E[key] + s.E[sdKey], 0, 1)); if (i) ctx.lineTo(px(s.v), y); else ctx.moveTo(px(s.v), y); });
+    for (let i = n - 1; i >= 0; i--) ctx.lineTo(px(V.sweep[i].v), py(clamp(V.sweep[i].E[key] - V.sweep[i].E[sdKey], 0, 1)));
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+    V.sweep.forEach((s, i) => { if (i) ctx.lineTo(px(s.v), py(s.E[key])); else ctx.moveTo(px(s.v), py(s.E[key])); });
+    ctx.stroke();
+    for (const s of V.sweep) dot(ctx, px(s.v), py(s.E[key]), 3.5, color, pal.card, 1);
+  }
+  // direct labels at the right end, kept apart
+  const last = V.sweep[n - 1].E; let yo = py(last.mo), yd = py(last.md);
+  if (Math.abs(yo - yd) < 14) { const mid = (yo + yd) / 2, up = yo <= yd ? -7 : 7; yo = mid + up; yd = mid - up; }
+  T(ctx, "Openness", cx + cw + 6, clamp(yo, cy + 6, cy + ch - 6), { size: 11, bold: true, color: pal.cO });
+  T(ctx, "Density", cx + cw + 6, clamp(yd, cy + 6, cy + ch - 6), { size: 11, bold: true, color: pal.cD });
+  for (const s of V.sweep) T(ctx, knobValue(V.kj, s.v), px(s.v), cy + ch + 12, { size: 11, color: pal.muted, align: "center" });
+  T(ctx, k.name + " →", cx + cw / 2, cy + ch + 28, { size: 11, bold: true, color: pal.ink, align: "center" });
+  T(ctx, "now", nx + 4, cy + 9, { size: 11, color: pal.accent });
+}
+
+// --- Step 5: random settings for every map
+function drawStepRera(ctx, pal, Q, V) {
+  const A = Q.A, B = Q.B, P = plotPlace(Q), E = V.E, R = V.R, k = KNOBS[V.kj];
+  head(ctx, pal, commas(R.n) + " maps, each at random settings", A.x, A.y + 8, A.w);
+  const F = frame(ctx, pal, P.X, P.Y, P.S);
+  if (V.inside) drawHist(ctx, pal, F, R, { color: i => rampCss((V.knobMean[i] - k.min) / (k.max - k.min)) });
+  else drawHist(ctx, pal, F, R);
+  const ring = V.inside ? pal.ink : pal.hot;
+  if (!V.inside) drawHist(ctx, pal, F, E, { color: () => pal.hot, alpha: 0.85 });
+  // a ring around the current range, along its longer direction
+  const va = E.so * E.so, vd = E.sd * E.sd, mid = (va + vd) / 2, dev = Math.sqrt(((va - vd) / 2) ** 2 + E.cov * E.cov), tilt = 0.5 * Math.atan2(2 * E.cov, va - vd);
+  ctx.beginPath(); ctx.ellipse(F.fx(E.mo), F.fy(E.md), 3 * Math.sqrt(mid + dev) * F.S + 12, 3 * Math.sqrt(Math.max(0, mid - dev)) * F.S + 12, -tilt, 0, Math.PI * 2);
+  ctx.strokeStyle = ring; ctx.lineWidth = 2; ctx.stroke();
+  V.samples.forEach((s, i) => badge(ctx, pal, F.fx(s.open), F.fy(s.dens), String(i + 1)));
+  keyRow(ctx, pal, P.X, P.Y + P.S + 50, P.S, V.inside ? [{ ramp: RAMP.map(css), text: "Average " + k.name.toLowerCase() + ", " + knobValue(V.kj, k.min) + " to " + knobValue(V.kj, k.max) }, { ring: true, color: ring, text: "The current settings" }]
+    : [{ ramp: [pal.lo, pal.hi], text: "Fewer to more maps" }, { color: pal.hot, text: "The current settings" }]);
+  head(ctx, pal, "Three maps from elsewhere, and their settings", B.x, B.y + 8, B.w);
+  drawSamples(ctx, pal, B, B.y + 26, V.samples);
+  const y = B.y + 26 + 3 * 84 + 4;
+  wrap(ctx, "Random settings reached " + commas(R.cells) + " of the " + commas(BINS * BINS) + " squares. The current settings reach " + E.cells + " of them.", B.x, y + 8, B.w, { size: 11, color: pal.ink });
+}
+
+// --- Step 6: the fitness of the current settings
+function drawStepTarget(ctx, pal, Q, V) {
+  const A = Q.A, B = Q.B, P = plotPlace(Q), Tg = V.T, e = V.ev;
+  head(ctx, pal, V.per + " maps at the current settings, and the target", A.x, A.y + 8, A.w);
+  const F = frame(ctx, pal, P.X, P.Y, P.S);
+  drawHist(ctx, pal, F, V.R, { alpha: 0.3 });
+  for (const m of V.evMaps) dot(ctx, F.fx(m[0]), F.fy(m[1]), 2.5, pal.accent);
+  drawTarget(ctx, pal, F, Tg);
+  const mx = F.fx(e.mo), my = F.fy(e.md);
+  if (Tg.use !== "dens") line(ctx, mx, my, F.fx(Tg.o), my, pal.cO, 3);
+  if (Tg.use !== "open") line(ctx, Tg.use === "both" ? F.fx(Tg.o) : mx, my, Tg.use === "both" ? F.fx(Tg.o) : mx, F.fy(Tg.d), pal.cD, 3);
+  dot(ctx, mx, my, 6, pal.hot, pal.card, 2);
+  keyRow(ctx, pal, P.X, P.Y + P.S + 50, P.S, [{ color: pal.accent, text: "One map" }, { color: pal.hot, text: "Their average" }, { dash: true, color: pal.ink, text: "Target" }, { ramp: [mixHex(pal.card, pal.lo, 0.5), mixHex(pal.card, pal.hi, 0.4)], text: "Random range" }]);
+  head(ctx, pal, "The score of these settings", B.x, B.y + 8, B.w);
+  const c = [B.x, B.x + 126, B.x + 196, B.x + B.w], y0 = B.y + 34;
+  T(ctx, "average", c[1], y0, { size: 11, color: pal.muted, align: "right" }); T(ctx, "target", c[2], y0, { size: 11, color: pal.muted, align: "right" }); T(ctx, "distance", c[3], y0, { size: 11, color: pal.muted, align: "right" });
+  const dO = Math.abs(e.mo - Tg.o), dD = Math.abs(e.md - Tg.d);
+  [["Openness", e.mo, Tg.o, dO, Tg.use !== "dens", pal.cO], ["Density", e.md, Tg.d, dD, Tg.use !== "open", pal.cD]].forEach(([name, m, t, d, on, color], i) => {
+    const y = y0 + 24 + i * 24;
+    ctx.fillStyle = color; ctx.globalAlpha = on ? 1 : 0.3; ctx.fillRect(c[0], y - 2, 10, 4); ctx.globalAlpha = 1;
+    T(ctx, name, c[0] + 16, y, { size: 12, bold: on, color: on ? pal.ink : pal.muted });
+    T(ctx, f3(m), c[1], y, { size: 12, color: on ? pal.ink : pal.muted, align: "right" });
+    T(ctx, on ? f3(t) : "none", c[2], y, { size: 12, color: on ? pal.ink : pal.muted, align: "right" });
+    T(ctx, on ? f3(d) : "not counted", c[3], y, { size: 12, bold: on, color: on ? pal.ink : pal.muted, align: "right" });
+  });
+  line(ctx, B.x, y0 + 62, B.x + B.w, y0 + 62, pal.line, 1);
+  const phi = 1 - e.fit;
+  T(ctx, "Average distance", B.x, y0 + 80, { size: 12, color: pal.ink });
+  T(ctx, (Tg.use === "both" ? "(" + f3(dO) + " + " + f3(dD) + ") ÷ 2 = " : "") + f3(phi), B.x + B.w, y0 + 80, { size: 12, color: pal.ink, align: "right" });
+  T(ctx, "Fitness shown: 1 − " + f3(phi), B.x, y0 + 106, { size: 12, bold: true, color: pal.ink });
+  T(ctx, f3(e.fit), B.x + B.w, y0 + 106, { size: 16, bold: true, color: pal.ink, align: "right" });
+  box(ctx, B.x, y0 + 122, B.w, 10, pal.plain, pal.rej, 2);
+  box(ctx, B.x, y0 + 122, B.w * clamp(e.fit, 0, 1), 10, fitColor(pal, e.fit), null, 2);
+  T(ctx, "0", B.x, y0 + 143, { size: 11, color: pal.muted }); T(ctx, "1: every average on its target", B.x + B.w, y0 + 143, { size: 11, color: pal.muted, align: "right" });
+  // the same settings scored again on new maps: the score is an estimate
+  const y1 = y0 + 176, lo = Math.min(...V.again), hi = Math.max(...V.again);
+  head(ctx, pal, "The same settings, scored 12 more times", B.x, y1, B.w);
+  const a = Math.min(lo, e.fit) - 0.005, b = Math.max(hi, e.fit) + 0.005, sx = v => B.x + 10 + (v - a) / (b - a) * (B.w - 20);
+  line(ctx, B.x, y1 + 30, B.x + B.w, y1 + 30, pal.rej, 1);
+  for (const v of V.again) dot(ctx, sx(v), y1 + 30, 4, null, pal.muted, 1.5);
+  dot(ctx, sx(e.fit), y1 + 30, 5, pal.hot, pal.card, 1.5);
+  T(ctx, f3(a + 0.005), B.x, y1 + 48, { size: 11, color: pal.muted }); T(ctx, f3(b - 0.005), B.x + B.w, y1 + 48, { size: 11, color: pal.muted, align: "right" });
+  wrap(ctx, "Each ring is the fitness from " + V.per + " other maps: the score is an estimate, and it moves by " + f3(hi - lo) + " here. Fewer maps per score make it move more.", B.x, y1 + 70, B.w, { size: 11, color: pal.muted });
+}
+
+// --- Steps 7 to 10: one search
+function drawCurve(ctx, pal, R, S, o) {
+  const n = S.evals.length, cx = R.x + 40, cw = R.w - 40 - 44, cy = R.y + 22, ch = R.h - 22 - 34;
+  const lo = o.lo, py = v => cy + ch - (clamp(v, lo, 1) - lo) / (1 - lo) * ch, px = i => cx + (i + 0.5) / n * cw;
+  box(ctx, cx, cy, cw, ch, pal.card, pal.rej);
+  const ticks = [lo, (lo + 1) / 2, 1];
+  for (const v of ticks) { if (v > lo && v < 1) line(ctx, cx, py(v), cx + cw, py(v), pal.line, 1); T(ctx, f2(v), cx - 6, py(v) + (v === 1 ? 6 : v === lo ? -6 : 0), { size: 11, color: pal.muted, align: "right" }); }
+  for (const m of S.marks) line(ctx, px(m) - cw / n / 2, cy, px(m) - cw / n / 2, cy + ch, pal.rej, 1, [3, 3]);
+  S.evals.forEach((e, i) => { if (e.fit >= lo) dot(ctx, px(i), py(e.fit), 1.6, pal.muted); else line(ctx, px(i), cy + ch - 3, px(i), cy + ch, pal.rej, 1); });
+  ctx.strokeStyle = o.color; ctx.lineWidth = 2; ctx.beginPath();
+  let prev = py(S.soFar[0]); ctx.moveTo(px(0), prev);
+  for (let i = 1; i < n; i++) { const y = py(S.soFar[i]); ctx.lineTo(px(i), prev); if (y !== prev) ctx.lineTo(px(i), y); prev = y; }
+  ctx.lineTo(cx + cw, prev); ctx.stroke();
+  dot(ctx, px(S.best), py(S.bestEval.fit), 4.5, null, pal.ink, 2);
+  T(ctx, f3(S.bestEval.fit), cx + cw + 5, clamp(py(S.bestEval.fit), cy + 6, cy + ch - 6), { size: 11, bold: true, color: pal.ink });
+  T(ctx, "1", cx, cy + ch + 12, { size: 11, color: pal.muted }); T(ctx, String(n), cx + cw, cy + ch + 12, { size: 11, color: pal.muted, align: "right" });
+  T(ctx, "Evaluations →", cx + cw / 2, cy + ch + 12, { size: 11, bold: true, color: pal.ink, align: "center" });
+}
+// Every setting tried, as one line across the four knobs.
+function drawParallel(ctx, pal, R, S) {
+  const x0 = R.x + 26, x1 = R.x + R.w - 26, y0 = R.y + 44, y1 = R.y + R.h - 20, ax = j => x0 + j * (x1 - x0) / (KNOBS.length - 1);
+  const ay = (j, v) => y1 - (v - KNOBS[j].min) / (KNOBS[j].max - KNOBS[j].min) * (y1 - y0);
+  const path = p => { ctx.beginPath(); p.forEach((v, j) => (j ? ctx.lineTo(ax(j), ay(j, v)) : ctx.moveTo(ax(j), ay(j, v)))); ctx.stroke(); };
+  box(ctx, R.x, y0 - 8, R.w, y1 - y0 + 16, pal.card, pal.line);
+  ctx.lineWidth = 1.2; ctx.globalAlpha = 0.3;
+  const order = S.evals.map((_, i) => i).sort((a, b) => S.evals[a].fit - S.evals[b].fit || a - b);
+  for (const i of order) { ctx.strokeStyle = fitColor(pal, S.evals[i].fit); path(S.evals[i].p); }
+  ctx.globalAlpha = 1;
+  KNOBS.forEach((k, j) => {
+    line(ctx, ax(j), y0, ax(j), y1, pal.muted, 1);
+    T(ctx, k.short, ax(j), R.y + 12, { size: 11, bold: true, color: pal.ink, align: "center" });
+    T(ctx, knobValue(j, k.max), ax(j), y0 - 16, { size: 11, color: pal.muted, align: "center" });
+    T(ctx, knobValue(j, k.min), ax(j), y1 + 16, { size: 11, color: pal.muted, align: "center" });
+  });
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.5; path(S.bestEval.p);
+  S.bestEval.p.forEach((v, j) => dot(ctx, ax(j), ay(j, v), 4, pal.ink, pal.card, 1.5));
+}
+function drawBest(ctx, pal, R, y, title, p, maps, line2) {
+  head(ctx, pal, title, R.x, y, R.w);
+  const y2 = wrap(ctx, line2, R.x, y + 17, R.w, { size: 11, color: pal.muted });
+  const gap = Math.floor((R.w - 3 * 96) / 2);
+  maps.forEach((m, i) => drawMap(ctx, pal, m.rows, R.x + i * (96 + gap), y2 + 2, 3));
+}
+function drawStepSearch(ctx, pal, Q, V) {
+  const A = Q.A, B = Q.B, P = plotPlace(Q), S = V.S, me = METHODS[S.mi];
+  head(ctx, pal, me.name + ": " + S.evals.length + " settings, by the average of their maps", A.x, A.y + 8, A.w);
+  const F = frame(ctx, pal, P.X, P.Y, P.S, { quiet: true });
+  drawHist(ctx, pal, F, V.R, { alpha: 0.3 });
+  const order = S.evals.map((_, i) => i).sort((a, b) => S.evals[a].fit - S.evals[b].fit || a - b);
+  for (const i of order) { const e = S.evals[i]; dot(ctx, F.fx(e.mo), F.fy(e.md), 3, fitColor(pal, e.fit), pal.card, 0.5); }
+  drawTarget(ctx, pal, F, V.T);
+  dot(ctx, F.fx(S.bestEval.mo), F.fy(S.bestEval.md), 7, null, pal.card, 4); dot(ctx, F.fx(S.bestEval.mo), F.fy(S.bestEval.md), 7, null, pal.hot, 2);
+  keyRow(ctx, pal, P.X, P.Y + P.S + 50, P.S, [{ ramp: [pal.rej, mixHex(pal.rej, pal.good, 0.25), pal.good], text: "Fitness, 0.7 or less to 1" }, { ring: true, color: pal.hot, text: "Best" }, { dash: true, color: pal.ink, text: "Target" }]);
+  const top = { x: B.x, y: B.y, w: B.w, h: 216 };
+  if (V.inside) { head(ctx, pal, "Inside: every setting tried, knob by knob", B.x, B.y + 8, B.w); drawParallel(ctx, pal, { x: B.x, y: B.y + 22, w: B.w, h: 194 }, S); }
+  else { head(ctx, pal, "Fitness of each setting, and the best so far", B.x, B.y + 8, B.w); drawCurve(ctx, pal, top, S, { lo: V.lo, color: pal.types[S.mi] }); }
+  drawBest(ctx, pal, B, B.y + 236, "Best: " + settingsText(S.bestEval.p), S.bestEval.p, V.bestMaps, "Fitness " + f3(S.bestEval.fit) + ", with average openness " + f2(S.bestEval.mo) + " and density " + f2(S.bestEval.md) + ". Found at evaluation " + (S.best + 1) + " of " + S.evals.length + ". Three of its maps:");
+}
+
+// --- Step 11: the four searches side by side
+function drawStepCompare(ctx, pal, Q, V) {
+  const x = Q.A.x, w = Q.W - 16, narrow = V.narrow, y0 = Q.A.y + 26, rh = narrow ? 36 : 24;
+  head(ctx, pal, narrow ? "Four searches for one target" : "Four searches for " + targetText(V.T) + ", " + V.per + " maps per evaluation", x, Q.A.y + 8, w);
+  const cols = narrow ? [x + 16, x + 196, x + 262, x + 300, x + w] : [x + 16, x + 200, x + 276, x + 370, x + 500, x + w];
+  const hd = narrow ? ["", "Maps made", "Fitness"] : ["", "Evaluations", "Maps made", "Fitness found", "On 2,000 new maps", "Best settings"];
+  hd.forEach((h, i) => { if (h) T(ctx, h, cols[i === 0 ? 0 : i], y0, { size: 11, color: pal.muted, align: i === hd.length - 1 && !narrow ? "right" : i === 0 ? "left" : "right" }); });
+  if (narrow) T(ctx, "On 2,000 new maps", cols[4], y0, { size: 11, color: pal.muted, align: "right" });
+  V.all.forEach((S, i) => {
+    const y = y0 + 22 + i * rh, best = i === V.winner;
+    if (best) box(ctx, x, y - (narrow ? 11 : 11), w, rh - 2, pal.plain, null, 4);
+    ctx.fillStyle = pal.types[i]; ctx.fillRect(x + 4, y - 2, 9, 4);
+    T(ctx, METHODS[i].name, cols[0], y, { size: 12, bold: best, color: pal.ink });
+    if (narrow) {
+      T(ctx, commas(S.maps), cols[1], y, { size: 12, color: pal.ink, align: "right" });
+      T(ctx, f3(S.bestEval.fit), cols[2], y, { size: 12, color: pal.ink, align: "right" });
+      T(ctx, f3(V.checks[i].fit), cols[4], y, { size: 12, bold: true, color: pal.ink, align: "right" });
+      T(ctx, settingsText(S.bestEval.p), cols[0], y + 15, { size: 11, color: pal.muted });
+    } else {
+      T(ctx, String(S.evals.length), cols[1], y, { size: 12, color: pal.ink, align: "right" });
+      T(ctx, commas(S.maps), cols[2], y, { size: 12, color: pal.ink, align: "right" });
+      T(ctx, f3(S.bestEval.fit), cols[3], y, { size: 12, color: pal.ink, align: "right" });
+      T(ctx, f3(V.checks[i].fit), cols[4], y, { size: 12, bold: true, color: pal.ink, align: "right" });
+      T(ctx, settingsShort(S.bestEval.p), cols[5], y, { size: 12, color: pal.ink, align: "right" });
+    }
+  });
+  const ty = y0 + 22 + 4 * rh;
+  if (!narrow) T(ctx, "Settings: fill · iterations · birth · survival", x + w, ty - 2, { size: 11, color: pal.muted, align: "right" });
+  // best fitness so far against maps made
+  const cy = ty + 34, ch = Q.H - cy - 36, cx = x + 40, cw = w - 40 - 12, maxMaps = Math.max(...V.all.map(S => S.maps)), lo = V.lo;
+  head(ctx, pal, "Best fitness so far, against maps made", x, ty + 18, narrow ? w : w - 340);
+  box(ctx, cx, cy, cw, ch, pal.card, pal.rej);
+  const py = v => cy + ch - (clamp(v, lo, 1) - lo) / (1 - lo) * ch, px = m => cx + m / maxMaps * cw;
+  for (const v of [lo, (lo + 1) / 2, 1]) { if (v > lo && v < 1) line(ctx, cx, py(v), cx + cw, py(v), pal.line, 1); T(ctx, f2(v), cx - 6, py(v) + (v === 1 ? 6 : v === lo ? -6 : 0), { size: 11, color: pal.muted, align: "right" }); }
+  V.all.forEach((S, i) => {
+    ctx.strokeStyle = pal.types[i]; ctx.lineWidth = i === V.winner ? 2.5 : 1.8; ctx.beginPath();
+    let prev = py(S.soFar[0]); ctx.moveTo(px(V.per), prev);
+    for (let k = 1; k < S.evals.length; k++) { const y = py(S.soFar[k]), xx = px((k + 1) * V.per); ctx.lineTo(xx, prev); if (y !== prev) ctx.lineTo(xx, y); prev = y; }
+    ctx.stroke();
+    dot(ctx, px(S.maps), prev, 3.5, pal.types[i], pal.card, 1);
+  });
+  for (const m of [0, maxMaps / 2, maxMaps]) T(ctx, commas(m), px(m), cy + ch + 12, { size: 11, color: pal.muted, align: m === 0 ? "left" : m === maxMaps ? "right" : "center" });
+  T(ctx, "Maps made →", cx + cw * (narrow ? 0.25 : 0.27), cy + ch + 12, { size: 11, bold: true, color: pal.ink, align: "center" });
+  keyRow(ctx, pal, narrow ? x : cx + cw - 318, narrow ? Q.H - 12 : ty + 18, narrow ? w : 330, METHODS.map((m, i) => ({ line: true, color: pal.types[i], text: m.short })));
+}
+
+// --- Step 12: the maps behind two averages
+function drawStepAverages(ctx, pal, Q, V) {
+  const A = Q.A, B = Q.B, P = plotPlace(Q), N = V.near, a = N.A, b = N.B;
+  head(ctx, pal, "2,000 maps each from two settings, around the target", A.x, A.y + 8, A.w);
+  const F = frame(ctx, pal, P.X, P.Y, P.S, { quiet: true });
+  drawHist(ctx, pal, F, a.E, { lo: mixHex(pal.card, pal.accent, 0.2), hi: pal.accent });
+  // B as an outline around every square that holds one of its maps
+  const cs = F.S / BINS, has = (bx, by) => bx >= 0 && by >= 0 && bx < BINS && by < BINS && b.E.hist[by * BINS + bx] > 0;
+  ctx.strokeStyle = pal.hot; ctx.lineWidth = 2; ctx.beginPath();
+  for (let by = 0; by < BINS; by++) for (let bx = 0; bx < BINS; bx++) {
+    if (!has(bx, by)) continue;
+    const x0 = F.X + bx * cs, y0 = F.Y + F.S - (by + 1) * cs;
+    if (!has(bx - 1, by)) { ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 + cs); }
+    if (!has(bx + 1, by)) { ctx.moveTo(x0 + cs, y0); ctx.lineTo(x0 + cs, y0 + cs); }
+    if (!has(bx, by + 1)) { ctx.moveTo(x0, y0); ctx.lineTo(x0 + cs, y0); }
+    if (!has(bx, by - 1)) { ctx.moveTo(x0, y0 + cs); ctx.lineTo(x0 + cs, y0 + cs); }
+  }
+  ctx.stroke();
+  drawTarget(ctx, pal, F, V.T);
+  dot(ctx, F.fx(b.E.mo), F.fy(b.E.md), 5, pal.hot, pal.card, 2); dot(ctx, F.fx(a.E.mo), F.fy(a.E.md), 5, pal.accent, pal.card, 2);
+  keyRow(ctx, pal, P.X, P.Y + P.S + 50, P.S, [{ ramp: [mixHex(pal.card, pal.accent, 0.2), pal.accent], text: "Maps of A" }, { ring: true, color: pal.hot, text: "Outline: maps of B" }, { dash: true, color: pal.ink, text: "Target" }]);
+  [[a, "A", pal.accent, V.mapsA, V.nearA], [b, "B", pal.hot, V.mapsB, V.nearB]].forEach(([c, name, color, maps, close], i) => {
+    const y = B.y + i * 204;
+    badge(ctx, pal, B.x + 9, y + 9, name, color);
+    T(ctx, settingsText(c.p), B.x + 24, y + 9, { size: 12, bold: true, color: pal.ink, max: B.w - 24 });
+    const y2 = wrap(ctx, "Fitness " + f3(c.fit) + " on 2,000 maps: average openness " + f2(c.E.mo) + ", density " + f2(c.E.md) + ". " + pc(close) + " of the maps are close to the target.", B.x, y + 29, B.w, { size: 11, color: pal.muted });
+    const gap = Math.floor((B.w - 3 * 96) / 2);
+    maps.forEach((m, k) => {
+      const mx = B.x + k * (96 + gap);
+      drawMap(ctx, pal, m.rows, mx, y2 + 2, 3, { stroke: color, lw: 1.5 });
+      T(ctx, f2(m.open) + " and " + f2(m.dens), mx, y2 + 2 + 82, { size: 11, color: pal.muted, max: 96 + gap - 4 });
+    });
+    if (i === 1) T(ctx, "Under each map: its openness and its density.", B.x, y2 + 2 + 100, { size: 11, color: pal.muted, max: B.w });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compute everything a step shows, then draw it.
+// ---------------------------------------------------------------------------
+const sweepValues = k => Array.from({ length: 6 }, (_, i) => Math.round(k.min + i * (k.max - k.min) / 5));
+function nearestRun(res, o, d, skip) {
+  let best = -1, bd = 9;
+  for (let i = 0; i < res.length; i++) { const dd = (openOf(res[i]) - o) ** 2 + (densOf(res[i]) - d) ** 2; if (dd < bd && !(skip && skip.includes(i))) { bd = dd; best = i; } }
+  return best;
+}
+function compute(P) {
+  const seedN = hashString(P.seed), st = P.step, p = [P.fill, P.iters, P.birth, P.surv];
+  const V = { step: st, seed: P.seed, seedN, p, inside: P.inside && hasInside(st), narrow: P.narrow, kj: KNOBS.findIndex(k => k.id === P.knob), per: P.per,
+    T: { o: P.to / 100, d: P.td / 100, use: P.use } };
+  const sample = (stream, i, q) => mapRows(pick32(seedN, stream, i), q);
+  if (st <= ST.METRICS) {
+    V.map = sample(S_ERA, 0, p);
+    V.more = [1, 2, 3, 4, 5, 6].map(i => sample(S_ERA, i, p));
+    V.stages = []; makeMap(pick32(seedN, S_ERA, 0), p, null, V.stages);
+  }
+  if (st === ST.RANGE || st === ST.RERA) V.E = era(seedN, p);
+  if (st === ST.RANGE) {
+    const E = V.E, res = E.res;
+    let lo = 0, hi = 0;
+    for (let i = 1; i < res.length; i++) { if ((res[i] & 1023) < (res[lo] & 1023)) lo = i; if ((res[i] & 1023) > (res[hi] & 1023)) hi = i; }
+    const mid = nearestRun(res, E.mo, E.md);
+    V.samples = [[lo, "Least open"], [mid, "Closest to the average"], [hi, "Most open"]].map(([i, title]) => {
+      const m = sample(S_ERA, i, p);
+      return { ...m, title, text: "Map " + commas(i + 1) + ": openness " + f2(m.open) + ", density " + f2(m.dens) + "." };
+    });
+  }
+  if (st === ST.SWEEP) V.sweep = sweepValues(KNOBS[V.kj]).map(v => { const q = p.slice(); q[V.kj] = v; return { v, E: era(seedN, q) }; });
+  if (st >= ST.RERA && st !== ST.COMPARE && st !== ST.AVERAGES) V.R = rera(seedN);
+  if (st === ST.RERA) {
+    const R = V.R, used = [];
+    V.samples = [[0.7, 0.05, "Wide open"], [0.2, 0.2, "Scattered"], [0.05, 0.75, "Nearly solid"]].map(([o, d, title]) => {
+      const i = nearestRun(R.res, o, d, used); used.push(i);
+      const q = Array.from(R.ps.subarray(i * 4, i * 4 + 4)), m = sample(S_RERA_M, i, q);
+      return { ...m, title, text: "Openness " + f2(m.open) + ", density " + f2(m.dens) + ", made with " + settingsText(q) + "." };
+    });
+    if (V.inside) {
+      const sum = new Float64Array(BINS * BINS);
+      for (let i = 0; i < R.n; i++) sum[binOf(densOf(R.res[i])) * BINS + binOf(openOf(R.res[i]))] += R.ps[i * 4 + V.kj];
+      V.knobMean = sum.map((s, k) => (R.hist[k] ? s / R.hist[k] : 0));
+    }
+  }
+  if (st === ST.TARGET) {
+    V.ev = evaluate(seedN, p, V.T, P.per, S_SHOW, 0);
+    V.evMaps = []; for (let j = 0; j < P.per; j++) { const r = makeMap(pick32(seedN, S_SHOW, j), p, null); V.evMaps.push([openOf(r), densOf(r)]); }
+    V.again = []; for (let i = 1; i <= 12; i++) V.again.push(evaluate(seedN, p, V.T, P.per, S_SHOW, i).fit);
+  }
+  const floorOf = soFar => clamp(Math.floor(soFar[Math.min(soFar.length - 1, 4)] * 20) / 20, 0.5, 0.9);
+  if (isSearch(st)) {
+    const t0 = performance.now();
+    V.S = search(st - ST.RANDOM, seedN, V.T, P.per);
+    V.ms = performance.now() - t0;
+    V.lo = floorOf(V.S.soFar);
+    V.bestMaps = [0, 1, 2].map(i => sample(S_SHOW + 1, i, V.S.bestEval.p));
+    V.bestP = V.S.bestEval.p;
+  }
+  if (st === ST.COMPARE || st === ST.AVERAGES) {
+    V.all = METHODS.map((_, mi) => search(mi, seedN, V.T, P.per));
+    V.checks = V.all.map(S => recheck(seedN, S.bestEval.p, V.T));
+    V.winner = 0; V.checks.forEach((c, i) => { if (c.fit > V.checks[V.winner].fit) V.winner = i; });
+    V.lo = Math.min(...V.all.map(S => floorOf(S.soFar)));
+    V.bestP = V.all[V.winner].bestEval.p;
+  }
+  if (st === ST.AVERAGES) {
+    V.near = nearTies(seedN, V.T, P.per);
+    const close = E => { let n = 0; for (const r of E.res) if ((V.T.use === "dens" || Math.abs(openOf(r) - V.T.o) <= 0.05) && (V.T.use === "open" || Math.abs(densOf(r) - V.T.d) <= 0.05)) n++; return n / E.n; };
+    V.nearA = close(V.near.A.E); V.nearB = close(V.near.B.E);
+    V.mapsA = [0, 1, 2].map(i => sample(S_CHECK, i, V.near.A.p)); V.mapsB = [0, 1, 2].map(i => sample(S_CHECK, i, V.near.B.p));
+    V.bestP = V.near.A.p;
+  }
+  return V;
+}
+
+// Sizes of the picture: wide with two panels side by side, or narrow with the second panel below the first.
+function layoutOf(V) {
+  const st = V.step;
+  if (!V.narrow) return { W: 700, H: 440, A: { x: 8, y: 8, w: 348, h: 424 }, B: { x: 372, y: 8, w: 320, h: 424 } };
+  const ah = st <= ST.METRICS ? (st === ST.METRICS ? 334 : 300) : st === ST.SWEEP || st === ST.COMPARE ? 0 : st === ST.RERA && V.inside ? 404 : st === ST.TARGET ? 404 : 390;
+  const bh = st === ST.KNOBS ? (V.inside ? 24 + 92 * Math.ceil(V.stages.length / 3) : 392) : st === ST.METRICS ? 380 : st === ST.RANGE ? 336 : st === ST.RERA ? 322 : st === ST.TARGET ? 316 : isSearch(st) ? 350 : st === ST.AVERAGES ? 404 : 0;
+  const H = st === ST.SWEEP ? 560 : st === ST.COMPARE ? 470 : 8 + ah + 14 + bh + 4;
+  return { W: 400, H, A: { x: 8, y: 8, w: 384, h: ah }, B: { x: 8, y: 8 + ah + 14, w: 384, h: bh } };
+}
+function draw(canvas, V) {
+  const pal = palette(), Q = layoutOf(V), k = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+  if (canvas.width !== Q.W * k || canvas.height !== Q.H * k) { canvas.width = Q.W * k; canvas.height = Q.H * k; }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, Q.W, Q.H);
+  const st = V.step;
+  if (st === ST.KNOBS) drawStepKnobs(ctx, pal, Q, V);
+  else if (st === ST.METRICS) drawStepMetrics(ctx, pal, Q, V);
+  else if (st === ST.RANGE) drawStepRange(ctx, pal, Q, V);
+  else if (st === ST.SWEEP) drawStepSweep(ctx, pal, Q, V);
+  else if (st === ST.RERA) drawStepRera(ctx, pal, Q, V);
+  else if (st === ST.TARGET) drawStepTarget(ctx, pal, Q, V);
+  else if (isSearch(st)) drawStepSearch(ctx, pal, Q, V);
+  else if (st === ST.COMPARE) drawStepCompare(ctx, pal, Q, V);
+  else drawStepAverages(ctx, pal, Q, V);
+  return Q;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the numbers behind the step.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(cssValue, text, outline) {
+  const li = el("li"), i = el("i");
+  if (outline) { i.className = "out"; i.style.borderColor = cssValue; } else i.style.background = cssValue;
+  i.setAttribute("aria-hidden", "true");
+  li.append(i, el("span", text));
+  return li;
+}
+function renderSide(V) {
+  const box_ = $("side"), st = V.step, pal = palette();
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), grad = (a, b) => "linear-gradient(90deg, " + a + ", " + b + ")";
+  if (st <= ST.METRICS || st === ST.RANGE || st === ST.RERA || isSearch(st) || st === ST.AVERAGES) lg.append(chip(pal.solid, "Solid tile"), chip(pal.open, "Open tile"));
+  if (st === ST.METRICS) lg.append(chip(pal.counted, "Open, no solid neighbour"));
+  if (st >= ST.METRICS && st !== ST.COMPARE) lg.append(chip(pal.plain, "Scores no map can have"));
+  if (st === ST.RANGE || st === ST.SWEEP || (st === ST.RERA && !V.inside)) lg.append(chip(grad(pal.lo, pal.hi), "Fewer to more maps"));
+  if (st === ST.RERA && V.inside) lg.append(chip("linear-gradient(90deg, " + RAMP.map(css).join(", ") + ")", KNOBS[V.kj].name + ", low to high"));
+  if (st === ST.RERA) lg.append(chip(V.inside ? pal.ink : pal.hot, "Current settings", V.inside));
+  if (st === ST.SWEEP || (st === ST.RANGE && V.inside) || st === ST.TARGET) lg.append(chip(pal.cO, "Openness"), chip(pal.cD, "Density"));
+  if (st === ST.TARGET) lg.append(chip(pal.accent, "One map"), chip(pal.hot, "Average of the maps"));
+  if (isSearch(st)) lg.append(chip(grad(pal.rej, pal.good), "Fitness, low to high"), chip(pal.hot, "Best setting", true), chip(pal.types[V.S.mi], "Best so far"));
+  if (st >= ST.TARGET && st !== ST.COMPARE) lg.append(chip(pal.ink, "Dashed: target", true));
+  if (st === ST.COMPARE) METHODS.forEach((m, i) => lg.append(chip(pal.types[i], m.name)));
+  if (st === ST.AVERAGES) lg.append(chip(pal.accent, "Setting A"), chip(pal.hot, "Setting B"));
+  box_.append(lg);
+
+  box_.append(el("h3", "Inside"));
+  const p = text => box_.append(el("p", text, "num"));
+  if (st <= ST.TARGET) p("Knobs: " + settingsText(V.p) + ".");
+  if (st === ST.KNOBS) {
+    p("The rule: an open tile turns solid when at least " + V.p[2] + " of its 8 neighbours are solid, and a solid tile stays solid when at least " + V.p[3] + " are. Beyond the edge of the map everything counts as solid.");
+    p("Every map has its own number in the seed's stream, so map 1 keeps its random numbers while you drag: a higher fill only adds solid tiles to the first stage.");
+  }
+  if (st === ST.METRICS) {
+    p("Density " + f3(V.map.dens) + " and openness " + f3(V.map.open) + ". They add up to " + f3(V.map.dens + V.map.open) + ": the rest are open tiles beside a solid one.");
+    p("A tile on the edge has fewer neighbours, and only those on the map are looked at.");
+  }
+  if (st === ST.RANGE) {
+    const E = V.E;
+    p("Openness: average " + f3(E.mo) + ", standard deviation " + f3(E.so) + ". Density: average " + f3(E.md) + ", standard deviation " + f3(E.sd) + ".");
+    p("The fullest square holds " + plural(E.max, "map") + ". Each square is 0.02 wide and 0.02 high.");
+  }
+  if (st === ST.SWEEP) {
+    const k = KNOBS[V.kj], a = V.sweep[0].E, b = V.sweep[V.sweep.length - 1].E;
+    const turns = key => { let n = 0; for (let i = 1; i < V.sweep.length - 1; i++) if ((V.sweep[i].E[key] - V.sweep[i - 1].E[key]) * (V.sweep[i + 1].E[key] - V.sweep[i].E[key]) < -1e-6) n++; return n; };
+    p(k.name + " from " + knobValue(V.kj, k.min) + " to " + knobValue(V.kj, k.max) + ": average openness goes from " + f2(a.mo) + " to " + f2(b.mo) + ", average density from " + f2(a.md) + " to " + f2(b.md) + ".");
+    const to = turns("mo"), td = turns("md");
+    p(to + td === 0 ? "Both averages move in one direction all the way." : "On the way, " + (to ? "openness changes direction " + (to === 1 ? "once" : to + " times") : "") + (to && td ? " and " : "") + (td ? "density changes direction " + (td === 1 ? "once" : td + " times") : "") + ": more of the knob does not always mean more of the metric.");
+    p("All six clouds use the same 2,000 streams of random numbers, so the differences come from the knob alone.");
+  }
+  if (st === ST.RERA) {
+    p("Each of the " + commas(V.R.n) + " maps drew its own four values, every whole value between a knob's minimum and maximum being equally likely.");
+    p("The current settings reach " + V.E.cells + " squares; random settings reached " + commas(V.R.cells) + ".");
+  }
+  if (st === ST.TARGET) {
+    p("Target: " + targetText(V.T) + ". Fitness " + f3(V.ev.fit) + " from " + V.per + " maps.");
+    p("Scored 12 more times on other maps, the same settings give between " + f3(Math.min(...V.again)) + " and " + f3(Math.max(...V.again)) + ".");
+  }
+  if (isSearch(st)) {
+    const S = V.S, mi = S.mi;
+    p("Target: " + targetText(V.T) + ". " + METHODS[mi].name + " made " + commas(S.maps) + " maps for " + S.evals.length + " evaluations" + (V.ms > 1 ? ", in " + Math.round(V.ms) + " ms." : "."));
+    p("Best: " + settingsText(S.bestEval.p) + ", with average openness " + f3(S.bestEval.mo) + " and density " + f3(S.bestEval.md) + ": fitness " + f3(S.bestEval.fit) + ".");
+    if (mi === 1) p("The grid's values: fill " + gridValues(KNOBS[0]).join(", ") + "; iterations " + gridValues(KNOBS[1]).join(", ") + "; birth " + gridValues(KNOBS[2]).join(", ") + "; survival " + gridValues(KNOBS[3]).join(", ") + ".");
+    if (mi === 2) p("The climber started " + plural(S.marks.length + 1, "time") + ". It gives up on a place after " + PATIENCE + " moves in a row that did not improve the fitness.");
+    if (mi === 3) p("Generation 1 is " + POP + " random settings. The dashed lines separate the " + GENS + " generations.");
+  }
+  if (st === ST.COMPARE) {
+    p("Target: " + targetText(V.T) + ". Best on 2,000 new maps: " + METHODS[V.winner].name + ", with " + settingsText(V.bestP) + ".");
+    const gaps = V.all.map((S, i) => Math.abs(S.bestEval.fit - V.checks[i].fit));
+    p("The second measurement differs from the search's own figure by up to " + f3(Math.max(...gaps)) + ". A search keeps the highest of many noisy scores, so its own figure tends to flatter the winner.");
+  }
+  if (st === ST.AVERAGES) {
+    const N = V.near, sd = E => "openness ± " + f2(E.so) + ", density ± " + f2(E.sd);
+    p("A: " + settingsText(N.A.p) + ". Standard deviation of its maps: " + sd(N.A.E) + ".");
+    p("B: " + settingsText(N.B.p) + ". Standard deviation of its maps: " + sd(N.B.E) + ".");
+    p(N.tie ? "B is the setting furthest from A on the knobs among those that score within 0.02 of it." : "No other setting scored within 0.02 of A for this target, so B is simply the runner-up.");
+    p("“Close to the target” means within 0.05 on every targeted metric.");
+  }
+  if (st >= ST.RANDOM) p(String(V.bestP) === String(V.p) ? "The knobs are at the best settings now: steps 1 to 5 show their maps and their range." : "“Set the knobs” copies the best settings to the four knobs, for steps 1 to 5.");
+  if (hasInside(st) && !V.inside) p("Tick “Show the inside” for " + (st === ST.KNOBS ? "the stages of map 1." : st === ST.METRICS ? "the neighbour counts." : st === ST.RANGE ? "each metric's own histogram." : st === ST.RERA ? "the cloud coloured by the chosen knob." : "every setting the search tried."));
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and all settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  const st = parseFloat(q.get("step"));
+  state.step = clamp(Math.round(Number.isFinite(st) ? st : DEFAULTS.step) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  const num = (key, lo, hi) => { const n = parseFloat(q.get(key)); return Number.isFinite(n) ? clamp(Math.round(n), lo, hi) : DEFAULTS[key]; };
+  for (const k of KNOBS) state[k.id] = num(k.id, k.min, k.max);
+  state.to = num("to", 0, 100); state.td = num("td", 0, 100);
+  state.per = clamp(Math.round(num("per", 5, 70) / 5) * 5, 5, 70);
+  state.knob = KNOBS.some(k => k.id === q.get("knob")) ? q.get("knob") : DEFAULTS.knob;
+  state.use = ["both", "open", "dens"].includes(q.get("use")) ? q.get("use") : DEFAULTS.use;
+  state.inside = q.get("inside") === "1" || (q.get("inside") !== "0" && DEFAULTS.inside);
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, fill: state.fill, iters: state.iters, birth: state.birth, surv: state.surv, knob: state.knob,
+    to: state.to, td: state.td, use: state.use, per: state.per, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+  for (const k of KNOBS) { const o = el("option", k.name); o.value = k.id; $("knob").append(o); }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "A cave from a random fill and a rule, steered by four numbers that each have a minimum and a maximum.",
+  "Density is the share of solid tiles, and openness the share of tiles with no solid neighbour.",
+  "2,000 maps at one setting, counted by their two scores, show what the setting tends to make.",
+  "One knob at six values: the cloud moves, and not always in one direction.",
+  "With random settings for every map, the cloud shows everywhere the generator can go.",
+  "A setting's fitness is how close the averages of its maps come to the target.",
+  "256 random settings, scored one by one; the best is kept.",
+  "Four values for each knob, and all 256 combinations.",
+  "Small changes that are kept when they help, with a new start when nothing helps.",
+  "20 settings bred from their better half for 20 generations.",
+  "The same target for all four, by the number of maps each one made.",
+  "Two settings with nearly the same averages, and how far their single maps spread.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["fill", "iters"], ["fill", "inside"], ["fill", "iters"], ["knob", "fill"], ["fill", "inside"], ["to", "td"], ["to", "td"], ["to", "td"], ["to", "td"], ["to", "td"], ["to", "per"], ["to", "td"]];
+// The steps at which each control does something.
+const knobStep = st => st <= ST.TARGET, targetStep = st => st >= ST.TARGET;
+const USED = { fill: knobStep, iters: knobStep, birth: knobStep, surv: knobStep, knob: st => st === ST.SWEEP || st === ST.RERA, to: st => targetStep(st) && state.use !== "dens", td: st => targetStep(st) && state.use !== "open",
+  use: targetStep, per: targetStep, inside: hasInside, apply: st => st >= ST.RANDOM };
+const holder = id => $(id).closest("label, .ctl");
+const CREDIT = ["Cook, Gow and Colton", "Danesh: Helping Bridge The Gap Between Procedural Generators And Their Output"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// On a narrow page the picture is drawn narrow, with its panels stacked, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 560;
+let renderCount = 0, lastBest = null;
+function describe(V) {
+  const st = V.step, at = "at " + settingsText(V.p);
+  if (st === ST.KNOBS) return "One cave map of 32 by 24 tiles " + at + ", and " + (V.inside ? "the map after the random fill and after each iteration" : "the four knobs with their limits and six more maps at the same settings") + ".";
+  if (st === ST.METRICS) return "The same map with the tiles that count for each metric marked: density " + f2(V.map.dens) + ", openness " + f2(V.map.open) + ", and the map as one point on a chart of openness against density.";
+  if (st === ST.RANGE) return "A histogram of 2,000 maps " + at + " by openness and density: average openness " + f2(V.E.mo) + ", average density " + f2(V.E.md) + ", over " + V.E.cells + " squares, with three sample maps.";
+  if (st === ST.SWEEP) return "Six small histograms for " + KNOBS[V.kj].name.toLowerCase() + " at " + V.sweep.map(s => knobValue(V.kj, s.v)).join(", ") + ", and a chart of average openness (" + V.sweep.map(s => f2(s.E.mo)).join(", ") + ") and density (" + V.sweep.map(s => f2(s.E.md)).join(", ") + ").";
+  if (st === ST.RERA) return "A histogram of 20,000 maps made with random settings, which reaches " + commas(V.R.cells) + " squares, with the " + V.E.cells + " squares of the current settings drawn on top, and three maps from other parts of it.";
+  if (st === ST.TARGET) return V.per + " maps " + at + " on the chart, their average at openness " + f2(V.ev.mo) + " and density " + f2(V.ev.md) + ", and the target " + targetText(V.T) + ": fitness " + f3(V.ev.fit) + ".";
+  if (isSearch(st)) return METHODS[V.S.mi].name + " for the target " + targetText(V.T) + ": " + V.S.evals.length + " settings on the chart, coloured by fitness, and " + (V.inside ? "every setting as a line across the four knobs" : "the best fitness so far") + ". Best: " + settingsText(V.S.bestEval.p) + ", fitness " + f3(V.S.bestEval.fit) + ".";
+  if (st === ST.COMPARE) return "A table and a chart of the four searches for the target " + targetText(V.T) + ". " + V.all.map((S, i) => METHODS[i].name + ": " + commas(S.maps) + " maps, fitness " + f3(S.bestEval.fit) + ", measured again " + f3(V.checks[i].fit)).join("; ") + ".";
+  return "The 2,000 maps of two settings around the target " + targetText(V.T) + ". A: " + settingsText(V.near.A.p) + ", fitness " + f3(V.near.A.fit) + ", " + pc(V.nearA) + " of its maps close to the target. B: " + settingsText(V.near.B.p) + ", fitness " + f3(V.near.B.fit) + ", " + pc(V.nearB) + " close. Three maps from each.";
+}
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step, t0 = performance.now(), V = compute(state), Q = draw(view, V), ms = performance.now() - t0;
+  view.style.width = state.embed ? Q.W + "px" : "";
+  renderSide(V);
+  const [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", "The range of a generator, step " + (s + 1) + ": " + title + ". Seed " + state.seed + ". " + describe(V));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  KNOBS.forEach((k, j) => { $(k.id).value = state[k.id]; $(k.id + "Out").textContent = knobValue(j, state[k.id]); });
+  $("knob").value = state.knob; $("use").value = state.use;
+  $("to").value = state.to; $("toOut").textContent = f2(state.to / 100);
+  $("td").value = state.td; $("tdOut").textContent = f2(state.td / 100);
+  $("per").value = state.per; $("perOut").textContent = state.per;
+  $("inside").checked = state.inside;
+  $("insideText").textContent = INSIDE_TEXT[s] || (isSearch(s) ? SEARCH_INSIDE : "Show the inside (steps 1 to 3, 5 and 7 to 10)");
+  lastBest = V.bestP || null;
+  for (const k of Object.keys(USED)) {
+    $(k).disabled = !USED[k](s) || (k === "knob" && s === ST.RERA && !V.inside) || (k === "apply" && String(lastBest) === String(V.p));
+    // embedded: leave out the controls that no step of the range uses
+    let any = false; for (let i = state.lo; i <= state.hi; i++) if (k === "to" || k === "td" ? targetStep(i) : USED[k](i)) any = true;
+    holder(k).hidden = (state.embed && !any) || (k === "apply" && !any);
+  }
+  $("apply").textContent = lastBest && String(lastBest) === String(V.p) ? "The knobs are at the best settings" : "Set the knobs to the best settings found";
+  const T_ = V.T;
+  $("budget").textContent = s <= ST.METRICS ? "32 × 24 tiles · " + settingsText(V.p) : s === ST.RANGE ? "2,000 maps · " + settingsText(V.p) : s === ST.SWEEP ? "6 × 2,000 maps · " + KNOBS[V.kj].name.toLowerCase() + " varied"
+    : s === ST.RERA ? "20,000 maps at random settings · 2,000 at the current ones" : s === ST.TARGET ? state.per + " maps · target " + targetText(T_)
+    : isSearch(s) ? commas(V.S.maps) + " maps · target " + targetText(T_) : commas(V.all.reduce((n, S) => n + S.maps, 0)) + " maps in four searches · target " + targetText(T_);
+  $("summary").textContent = "computed and drawn in " + (ms < 10 ? ms.toFixed(1) : String(Math.round(ms))) + " ms";
+  syncLayout();
+  writeHash();
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["basalt", "burrow", "cavern", "chalk", "cleft", "delve", "flint", "grotto", "hollow", "karst", "ledge", "quartz", "rift", "shale", "sinkhole", "tunnel"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const k of KNOBS) $(k.id).addEventListener("input", e => { state[k.id] = clamp(parseInt(e.target.value, 10) || k.min, k.min, k.max); update(); });
+  $("to").addEventListener("input", e => { state.to = clamp(parseInt(e.target.value, 10) || 0, 0, 100); update(); });
+  $("td").addEventListener("input", e => { state.td = clamp(parseInt(e.target.value, 10) || 0, 0, 100); update(); });
+  $("per").addEventListener("input", e => { state.per = clamp(parseInt(e.target.value, 10) || 5, 5, 70); update(); });
+  $("knob").addEventListener("change", e => { state.knob = e.target.value; update(); });
+  $("use").addEventListener("change", e => { state.use = e.target.value; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("apply").addEventListener("click", () => { if (lastBest) KNOBS.forEach((k, j) => { state[k.id] = lastBest[j]; }); update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
