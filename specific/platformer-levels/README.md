@@ -39,6 +39,14 @@ Other generators get the order of challenges from data. Dahlskog and Togelius an
 
 Whatever builds the level, someone has to show that it can be finished. Launchpad gets this from its construction: it "can guarantee level playability by creating locally-playable components and connecting them with safe walking areas" ([Smith, 2012](https://escholarship.org/content/qt0fn558gq/qt0fn558gq.pdf)). Cloudberry Kingdom gets it from play: "The player AI directly proves the levels are possible by beating them" ([Fisher](https://www.gamedeveloper.com/design/how-to-make-insane-procedural-platformer-levels)). Occupancy-regulated extension, which attaches hand-made chunks where the player might stand, can reproduce a wide range of levels "but does not guarantee playability" ([Mawhorter and Mateas](https://www.cs.hmc.edu/~pmawhorter/research/papers/procedural_level_generation_using_occupancy_regulated_extension-Mawhorter_Mateas-2010.pdf)). Endless runners can size each piece from the player's speed: in Canabalt the largest gap is "roughly two thirds the horizontal speed of the player", so a player slowed by one crate still makes the jump ([Saltsman](https://www.gamedeveloper.com/design/tuning-canabalt)).
 
+The demo below makes a run of rooftops that way, one building ahead of the runner: the gap, width and climb come from the speed, a countdown leaves 3 to 8 buildings between special ones ([`PLAT-4`](#PLAT-4)), and step 8 draws the furthest jumps at full speed and at 70% of it over the widest gap ([`PLAT-3`](#PLAT-3); [Saltsman](https://www.gamedeveloper.com/design/tuning-canabalt), [Canabalt port, Sequence.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Sequence.hx)).
+
+<div class="demo" data-demo="rooftop-run" data-step="8" data-steps="3-8" markdown>
+
+[Interactive demo: an endless run sized from speed, steps 3 to 8](../../demos/rooftop-run.html#step=8&steps=3-8)
+
+</div>
+
 The 2010 Mario AI Championship compared six generators by asking players which of two levels was more fun. Ben Weber's multi-pass generator, which walks the level from left to right once for each kind of component, won by one vote, and the organisers noted that "the simplest solution won" ([Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf)).
 
 ## Techniques

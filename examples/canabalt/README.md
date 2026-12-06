@@ -50,6 +50,14 @@ The Flash version of 2009, as the 2024 port of its code implements it and Saltsm
 
 So the runner's speed is the generator's only input from play. It sets how far apart the buildings are, how wide they must be, how high the next roof may rise, how tall a hallway is and which special buildings are allowed; everything else is a fixed chance. The article says the numbers weren't derived: Saltsman kept "trying different numbers until it "feels right"" ([Saltsman, Tuning Canabalt](https://www.gamedeveloper.com/design/tuning-canabalt)). No source describes a test of the levels by a simulated player.
 
+The demo below follows these steps on rooftops of its own, with a scripted runner and a seed, which the game doesn't have, so that a link shows the same run again. Its step 8 tests the reason the article gives for the widest gap, that "most of the time, players can safely hit one crate (a 30% speed reduction) and still make the jump", with the demo's own runner, which follows the port's numbers but not its engine ([Saltsman, Tuning Canabalt](https://www.gamedeveloper.com/design/tuning-canabalt), [Sequence.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Sequence.hx)).
+
+<div class="demo" data-demo="rooftop-run" data-step="3" data-steps="1-9" markdown>
+
+[Interactive demo: an endless run sized from speed, steps 1 to 9](../../demos/rooftop-run.html#step=3&steps=1-9)
+
+</div>
+
 ### Who decides what
 
 | Part | Who decides it | Evidence | Source |
