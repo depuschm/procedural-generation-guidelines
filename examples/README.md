@@ -58,6 +58,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Left 4 Dead](left-4-dead/README.md) (cooperative first-person shooter): hand-made maps, and an AI Director that decides during play when and where the Infected attack and which items exist, pacing the game from an estimate of each Survivor's intensity.
 - [Risk of Rain 2](risk-of-rain-2/README.md) (third-person shooter, roguelike): hand-made stages with variants, and directors that earn credits from a difficulty that grows with time and spend them on chests, shrines, monsters, elites and the teleporter's boss.
 - [F.E.A.R.](fear/README.md) (first-person shooter): enemies that plan their moves during play, searching backwards with A* through actions with preconditions and effects that programmers wrote and designers assigned to each kind of character, with squad orders and dialogue written by hand on top.
+- [Battlefield: Bad Company and Battlefield 3](battlefield/README.md) (first-person shooters): hand-made terrain textured during play by material shaders that compute their own masks from slope and height and combine them with painted and destruction masks in a fixed order, and undergrowth scattered from the same masks on a jittered grid seeded by each cell; Battlefield 3 caches the result in a virtual texture.
 - [.kkrieger](kkrieger/README.md) (first-person shooter, demoscene): a game of 96 KB whose textures, meshes, animation and music are built at start-up from the artists' recipes of operators, with the tools released as open source.
 
 ### Racing

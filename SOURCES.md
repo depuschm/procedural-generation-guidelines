@@ -43,7 +43,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1528 sources.
+1533 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -172,6 +172,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Summerville et al., Procedural Content Generation via Machine Learning (PCGML)](https://arxiv.org/abs/1702.00539) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [Sébastien Bénard, Building the Level Design of a procedurally generated Metroidvania: a hybrid approach](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) | [examples/dead-cells](examples/dead-cells/README.md), [examples/delver](examples/delver/README.md), [examples/ftl](examples/ftl/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-11-28 |
 | 8 | [Taylor and Parberry, Procedural Generation of Sokoban Levels (GAMEON-NA 2011)](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 8 | [Terrain Rendering in Frostbite Using Procedural Shader Splatting (course notes)](https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29-CourseNotes.pdf) | [examples/battlefield](examples/battlefield/README.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md), [specific/textures](specific/textures/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-06 |
 | 8 | [Thompson, 2020](https://www.gamedeveloper.com/design/how-watch-dogs-legion-s-play-as-anyone-simulation-works) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [general/grammars](general/grammars.md), [general/simulation](general/simulation.md), [specific/characters](specific/characters/README.md), [specific/quests](specific/quests/README.md) | 2026-12-05 |
 | 8 | [Tippetts, 3D Cube World Level Generation (Accidental Noise Library)](https://accidentalnoise.sourceforge.net/minecraftworlds.html) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 8 | [Tom Coxon, Metazelda DungeonGenerator.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/generators/DungeonGenerator.java) | [examples/lennas-inception](examples/lennas-inception/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-05 |
@@ -566,6 +567,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Supergiant Games, Hades: Latest Updates (patch notes, 2020 to 2021)](https://www.supergiantgames.com/blog/hades-updates/) | [examples/hades](examples/hades/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 7 | [Supergiant Games, Hades: The Welcome to Hell Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-welcome-to-hell-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 7 | [Sébastien Bénard, The Level Design of Dead Cells (deepnight.net, 2020 repost with comments)](https://deepnight.net/tutorial/the-level-design-of-dead-cells-a-hybrid-approach/) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 7 | [Terrain in Battlefield 3: A Modern, Complete and Scalable System (slides)](https://media.contentapi.ea.com/content/dam/eacom/frostbite/files/gdc12-terrain-in-battlefield3.pdf) | [examples/battlefield](examples/battlefield/README.md), [specific/terrain](specific/terrain/README.md), [specific/textures](specific/textures/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-06 |
+| 7 | [Terrain Rendering in Frostbite using Procedural Shader Splatting (slides)](https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29.pdf) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
 | 7 | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) | [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 7 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Magic Items](https://classic.battle.net/diablo2exp/items/magic.shtml) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [The Binding of Isaac: Rebirth Wiki, Level Generation](https://bindingofisaacrebirth.wiki.gg/wiki/Level_Generation) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
@@ -1459,6 +1462,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Søren Lundgaard, interviewed by GamingBolt, Deep Rock Galactic Interview: Heigh-Ho, Off To Plunder We Go (2 November 2017)](https://gamingbolt.com/deep-rock-galactic-interview-heigh-ho-off-to-plunder-we-go) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 6 | [T4 Modules Howto Guide/Zones (te4.org wiki)](https://te4.org/wiki/T4_Modules_Howto_Guide/Zones) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 6 | [Targets and Scoring Guide](https://wildermyth.com/wiki/Targets_and_Scoring_Guide) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 6 | [Terrain in Battlefield 3: A Modern, Complete and Scalable System (GDC Vault)](https://gdcvault.com/play/1015676/Terrain-in-Battlefield-3-A) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
+| 6 | [Terrain Texture Compositing by Blending in the Frame-Buffer (Splatting)](https://www.cbloom.com/3d/techdocs/splatting.txt) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
 | 6 | [Terraria Wiki, Special world seeds](https://terraria.wiki.gg/wiki/Special_world_seeds) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [Terraria Wiki, World Seed](https://terraria.wiki.gg/wiki/World_Seed) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [Terraria Wiki, World size](https://terraria.wiki.gg/wiki/World_size) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
@@ -1578,7 +1583,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2114 sources.
+2119 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1671,6 +1676,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Balatro Wiki, The Soul](https://balatrowiki.org/w/The_Soul) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Balatro Wiki, Vouchers](https://balatrowiki.org/w/Vouchers) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Basement Renovator (room editor for The Binding of Isaac)](https://github.com/Basement-Renovator/basement-renovator) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
+| 5 | [Battlefield 3 (Wikipedia)](https://en.wikipedia.org/wiki/Battlefield_3) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
+| 5 | [Battlefield: Bad Company (Wikipedia)](https://en.wikipedia.org/wiki/Battlefield:_Bad_Company) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
 | 5 | [Bay 12 Games, Development log 2007](https://www.bay12games.com/dwarves/dev_2007.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Bay 12 Games, Development log 2014](https://www.bay12games.com/dwarves/dev_2014.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Bay 12 Games, Dwarf Fortress older versions](https://www.bay12games.com/dwarves/older_versions.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
@@ -1987,8 +1994,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Freehold Games, The Palladium Reef feature arc is complete (patch notes, October 2021)](https://freeholdgames.itch.io/cavesofqud/devlog/307634/the-palladium-reef-feature-arc-is-complete-and-now-live-patch-notes-here) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Freehold Games, The Tomb of the Eaters is here (patch notes, July 2020)](https://freeholdgames.itch.io/cavesofqud/devlog/162886/the-tomb-of-the-eaters-is-here) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 5 | [Froholt, The story of Rogue (Spillhistorie.no, 2024, interview with Glenn Wichman)](https://spillhistorie.no/2024/07/14/the-story-of-rogue/) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 5 | [From Battlegrounds to Fairways: Terrain Procedural Tools in Frostbite](https://gdcvault.com/play/1029086/From-Battlegrounds-to-Fairways-Terrain) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
 | 5 | [Frontier Developments, Elite Dangerous (Elite Academy page)](https://www.elitedangerous.com/elite-academy) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Frontier, Elite Dangerous Update 14 and Beyond: Live and Legacy Modes (2022)](https://www.elitedangerous.com/news/elite-dangerous-update-14-and-beyond-live-and-legacy-modes) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
+| 5 | [Frostbite (game engine) (Wikipedia)](https://en.wikipedia.org/wiki/Frostbite_%28game_engine%29) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
 | 5 | [FTL Wiki, Blue Options](https://ftl.fandom.com/wiki/Blue_Options) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, Enemy Ships](https://ftl.fandom.com/wiki/Enemy_Ships) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 5 | [FTL Wiki, FTL: Advanced Edition](https://ftl.fandom.com/wiki/FTL:_Advanced_Edition) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
@@ -2469,6 +2478,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Priority Interrupt, Update #6 is here! (Steam, 16 August 2014)](https://steamcommunity.com/games/249630/announcements/detail/243512524281453052) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [ProbableTrain, City Map Generator: Implementation Details](https://maps.probabletrain.com/#/algorithmoverview) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [ProbableTrain, MapGenerator (GitHub, LGPL-3.0)](https://github.com/probabletrain/mapgenerator) | [specific/cities](specific/cities/README.md) | 2026-11-30 |
+| 5 | [Procedural Terrain in EA SPORTS PGA Tour](https://www.ea.com/news/procedural-terrain-in-ea-sports-pga-tour) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
 | 5 | [ProceduralLevelScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/ProceduralLevelScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Publish 72](https://uo.com/wiki/ultima-online-wiki/technical/previous-publishes/2011-2/publish-72-21st-september/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [Publish 86 to TC1](https://uo.com/2014/07/17/publish-86-to-tc1/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
