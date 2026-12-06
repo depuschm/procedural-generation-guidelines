@@ -48,6 +48,14 @@ The music of the original Atari version of 1984, as Langston's papers describe i
 | 9 | The tools. The Games Group wrote and assembled the games on a DEC VAX under UNIX and downloaded them to an Atari 800 for testing. A program that turned the Atari 800 into a drum machine let them try rhythmic patterns with "the exact sounds" the games could use, and a scoring system built on the UNIX tools pic and troff printed and shared musical ideas and final compositions | [Tools for the composer](../../specific/sound-and-music/README.md#tools-and-libraries) | Developer (1985) | [Langston, 1985](https://www.langston.com/Papers/vidgam.pdf) |
 | 10 | The verdict. Langston writes that the music passes the "is it music?" test: it makes "perfectly acceptable background music" and was praised in reviews, and Langston's 1985 paper quotes Pat Metheny: "It sounds like John Coltrane!". But it fails the "is it interesting music?" test after the first ten minutes of close listening, because its rhythmic structure and its large-scale melodic structure are boring: "for music to remain interesting it must have appropriate structure on many levels" | [Long listening](../../specific/sound-and-music/README.md#music) | Developer (1984, 1985, 1986) | [Langston, 1986](https://www.langston.com/Papers/2332.pdf), [Langston, 1985](https://www.langston.com/Papers/vidgam.pdf), [Lucasfilm & Atari, Antic](https://www.atarimagazines.com/v3n4/lucasfilm.html) |
 
+The demo below steps through the same generator with riffs, a scale and sounds of its own: how the next riff is chosen, how the tempo and an energy curve shape a solo, and what an accompaniment of four-bar segments adds. It follows the 1989 example program where the papers give details, and says where its choices are its own.
+
+<div class="demo" data-demo="riffology" data-step="3" data-steps="1-7" markdown>
+
+[Interactive demo: a solo strung together from riffs, steps 1 to 7](../../demos/riffology.html#step=3&steps=1-7)
+
+</div>
+
 ### Who decides what
 
 | Part | Who decides it | Evidence | Source |
@@ -68,6 +76,14 @@ The music of the original Atari version of 1984, as Langston's papers describe i
 | Telephone demo at Bellcore (1986; not part of the game) | A finite version of "Song of the Grid" for a music demo that callers could dial: a fixed A–A–B–A accompaniment, a precomposed melody the first time through, then improvisation in one, two and finally three interdependent voices, from a repertoire about 40% larger that adds phrases of early jazz guitarists (Developer) | [Langston, 1986](https://www.langston.com/Papers/2332.pdf) |
 | Further work proposed (1986, 1989) | Not in the game: a larger repertoire, metric variation within riffs, "breathing" that limits runs of fast notes, large-scale structure from grammars or binary subdivision, harmonised riffs, riffs of different lengths, and a repertoire that changes with the position in the solo (Developer) | [Langston, 1986](https://www.langston.com/Papers/2332.pdf), [Langston, 1989](https://www.langston.com/Papers/amc.pdf) |
 | Masterblazer (1990) and Ballblazer Champions (1997) | A remake and follow-up for the Amiga, Atari ST and MS-DOS, and a remake for the PlayStation; no source found describes their music (Wiki) | [Wikipedia, Ballblazer](https://en.wikipedia.org/wiki/Ballblazer) |
+
+The demo's last two steps play its own solos on four voices, then show ten minutes of them at once, with and without a form like the telephone version's: a fixed A–A–B–A accompaniment, a written melody the first time through, then one, two and three voices.
+
+<div class="demo" data-demo="riffology" data-step="9" data-steps="8-9" markdown>
+
+[Interactive demo: four voices and ten minutes of solos, steps 8 to 9](../../demos/riffology.html#step=9&steps=8-9)
+
+</div>
 
 ## Lessons
 

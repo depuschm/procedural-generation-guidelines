@@ -43,6 +43,14 @@ The second demo makes music from a network, as Mini Metro does, in an invented t
 
 </div>
 
+The third demo goes back to the oldest generator in this list, Ballblazer's riffology of 1984, with riffs of its own: a solo strung together from written phrases, the best of a few random draws at each join, a tempo and an energy that change bar by bar, and what ten minutes look like with and without a larger form ([Langston, 1989](https://www.langston.com/Papers/amc.pdf), [Ballblazer](../../examples/ballblazer/README.md)).
+
+<div class="demo" data-demo="riffology" data-step="3" data-steps="1-9" markdown>
+
+[Interactive demo: a solo improvised from riffs, steps 1 to 9](../../demos/riffology.html#step=3&steps=1-9)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
