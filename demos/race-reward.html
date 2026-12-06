@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A reward that races fairly: what each term of a hand-tuned reward does to a racing opponent</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 666px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .embed canvas#view:focus-visible { outline-offset: -3px; }
+  .legend canvas { border: 1px solid var(--border); }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .side .queue span { font-size: .8rem; }
+  .side ul li { margin: 2px 0; }
+  .side .key { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .explain .lead { font-weight: 600; margin: 0 0 6px; }
+  .explain .found { margin-top: 8px; color: var(--muted); font-size: .92rem; }
+  .controls .row input[type="range"] { flex: 1; min-width: 0; }
+  .ckey .row .btn { flex: none; }
+  .cmore .controls { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A reward that races fairly</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A racing opponent that learns does what its reward pays for, so the reward is where its manners are designed.
+    Sony AI built the reward of Gran Turismo Sophy, the agent that beat champion drivers in 2021, one term at a time, and describes what each term did in
+    <a href="https://www.cs.utexas.edu/~pstone/Papers/bib2html-links/nature22.pdf">Outracing champion Gran Turismo drivers with deep reinforcement learning</a> and in a series of articles.
+    This page follows the same order on a toy track of its own. It trains no neural network: a small seeded search tunes a driving plan against the current reward,
+    so you can see what behaviour each term makes the search find. Click through the steps, and switch the terms on and off.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="666" height="450" role="img" aria-label="A toy race track and the plan that a search finds for the current reward"></canvas>
+      <div class="meta">
+        <span id="setupText"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p class="lead" id="stepLead"></p>
+    <p id="stepText"></p>
+    <p class="found" id="stepFound"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this run</button>
+  </div>
+
+  <div class="controls">
+    <label id="seedLabel"><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label class="check" id="termLabel"><input type="checkbox" id="term"> <span id="termText">This step's new term</span></label>
+    <label id="tLabel"><span class="lx">Time shown (steps 3 to 9 and 11)</span><span class="ls">Time</span> <output id="tOut"></output>
+      <span class="row"><input type="range" id="t" min="0" max="360" step="1"><button class="btn" id="play" type="button">Play</button></span>
+    </label>
+    <label id="lookLabel"><span class="lx">How far ahead the car sees, in time (step 2)</span><span class="ls">Look-ahead</span> <output id="lookOut"></output>
+      <input type="range" id="look" min="1" max="6" step="1">
+    </label>
+    <label id="raceLabel"><span class="lx">Race shown (steps 6 to 9)</span><span class="ls">Race shown</span>
+      <select id="race">
+        <option value="1">1: a slightly faster car ahead</option>
+        <option value="2">2: a faster car behind</option>
+        <option value="3">3: a faster car close behind</option>
+      </select>
+    </label>
+    <label id="offLabel"><span class="lx">Weight of the off-course penalty (from step 4)</span><span class="ls">Off-course weight</span> <output id="offOut"></output>
+      <input type="range" id="off" min="0" max="20" step="1">
+    </label>
+    <label id="wallLabel"><span class="lx">Weight of the barrier penalty (from step 5)</span><span class="ls">Barrier weight</span> <output id="wallOut"></output>
+      <input type="range" id="wall" min="0" max="20" step="1">
+    </label>
+    <label id="gripLabel"><span class="lx">Weight of the grip penalty (from step 5)</span><span class="ls">Grip weight</span> <output id="gripOut"></output>
+      <input type="range" id="grip" min="0" max="12" step="1">
+    </label>
+    <label id="passLabel"><span class="lx">Weight of the passing bonus (from step 6)</span><span class="ls">Passing weight</span> <output id="passOut"></output>
+      <input type="range" id="pass" min="0" max="6" step="1">
+    </label>
+    <label id="bigLabel"><span class="lx">Large penalty for any contact (step 7)</span><span class="ls">Large penalty</span> <output id="bigOut"></output>
+      <input type="range" id="big" min="0" max="400" step="25">
+    </label>
+    <label id="faultLabel"><span class="lx">Penalty for contact that is our fault by the rule (step 8)</span><span class="ls">Fault penalty</span> <output id="faultOut"></output>
+      <input type="range" id="fault" min="0" max="200" step="25">
+    </label>
+    <label id="smallLabel"><span class="lx">Small penalty for any contact (step 9)</span><span class="ls">Any contact</span> <output id="smallOut"></output>
+      <input type="range" id="small" min="0" max="30" step="1">
+    </label>
+    <label id="worstLabel"><span class="lx">Larger penalty for the worst contacts (step 9)</span><span class="ls">Worst contacts</span> <output id="worstOut"></output>
+      <input type="range" id="worst" min="0" max="60" step="5">
+    </label>
+    <label id="shareLabel"><span class="lx">Share of a batch kept for hand-made situations (step 10)</span><span class="ls">Hand-made share</span> <output id="shareOut"></output>
+      <input type="range" id="share" min="0" max="90" step="10">
+    </label>
+    <label id="testLabel"><span class="lx">Test shown (step 11)</span><span class="ls">Test shown</span>
+      <select id="test">
+        <option value="1">Alone</option>
+        <option value="2">Catching up</option>
+        <option value="3">Being passed</option>
+      </select>
+    </label>
+    <label id="candLabel"><span class="lx">Saved plan watched (step 11)</span><span class="ls">Plan watched</span> <output id="candOut"></output>
+      <input type="range" id="cand" min="0" max="16" step="1">
+    </label>
+    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the plan's stations and the search, round by round)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>This page trains nothing.</strong> GT Sophy learned a policy, a neural network that reacts to what it sees ten times a second, by deep reinforcement learning (an algorithm called QR-SAC) over thousands of hours of driving.
+    Here a search tunes 28 numbers of a fixed plan in a fraction of a second. The two share one thing, which is the point of the page: both find whatever the reward pays most for,
+    including the answers nobody wanted. Every search on this page uses the same random draws, so what changes from step to step comes from the reward alone.
+  </div>
+
+  <h2 data-full-only>Progress only, six seeds</h2>
+  <p class="lede" data-full-only>Each picture is step 3 with another seed: another track, and the plan the search finds when the reward pays for progress alone. Red is off the track. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After: <a href="https://www.cs.utexas.edu/~pstone/Papers/bib2html-links/nature22.pdf" target="_blank" rel="noopener">Wurman et al., Outracing champion Gran Turismo drivers with deep reinforcement learning</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="race-reward.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. It illustrates how Sony AI describes the reward of Gran Turismo Sophy (GT Sophy), the research agent that raced in 2021, in four sources:
+      Wurman et al., <a href="https://www.cs.utexas.edu/~pstone/Papers/bib2html-links/nature22.pdf">Outracing champion Gran Turismo drivers with deep reinforcement learning</a> (Nature 602, 2022, open copy);
+      Seno, Fuchs and Subramanian, <a href="https://ai.sony/archive/training-the-worlds-fastest-gran-turismo-racer">Training the World's Fastest Gran Turismo Racer</a> (Sony AI, 2022);
+      Walsh, Sherstan and Kompella, <a href="https://ai.sony/archive/how-to-train-your-race-car">How to Train Your Race Car</a> (Sony AI, 2022);
+      and MacAlpine, MacGlashan and Devlic, <a href="https://ai.sony/archive/dont-cross-that-line-how-our-ai-agent-learned-sportsmanship">Don't Cross That Line</a> (Sony AI, 2022).
+      What the steps take from them:
+      the reward is “a hand-tuned linear combination of reward components” (the sum shown beside the track);
+      step 2 is the way the agent sees its course, as points spread over the next few seconds of travel;
+      step 3 is the reward for progress along the centre line, and steps 4 and 5 are the penalties for leaving the track, for touching a wall and for losing grip, the first two growing with the time and the squared speed; without an off-course penalty the agent cut corners;
+      step 6 is the finding that with progress alone the agent learned to follow a fast enough opponent, and the passing bonus that pays for ground gained on a nearby opponent and charges the same for ground lost;
+      step 7 is the agent that, with very large collision penalties, would “pull off to the side of the road”;
+      step 8 is the hand-made rules that tried to blame the car at fault, which the agent exploited;
+      step 9 is the reward that was kept, with “a small penalty for any collision and a greater penalty for especially egregious collisions”;
+      step 10 is the “exposure problem” and its answer, situations made by hand with a fixed share of each batch of training data;
+      and step 11 is the choice of what races: saved policies filtered on a Pareto frontier, tested in an “n-athlon” of skills, and then chosen by people.
+      The repository's page <a href="../examples/gt-sophy/">Gran Turismo: GT Sophy</a> describes the agent step by step, with these sources and the evidence for each step.
+    </p>
+    <p>
+      Where this page departs from the sources:
+      it trains no neural network. GT Sophy learned a policy by deep reinforcement learning (QR-SAC); this page stands in a search over plans for that learning, to show the reward's effect and nothing else.
+      A plan is an offset from the centre line and a target speed at 14 stations, with no reaction to anything, and the search is a cross-entropy method: 36 plans a round for 30 rounds alone, 24 plans for 24 rounds in the races, the best nine kept each round.
+      Everything else is this page's own as well: the track, the car, the tow, the rivals and their script, the three races, the tests, and every weight and number. GT Sophy's weights are in a table of the paper and are not used here.
+      Nothing on this page is from Gran Turismo: no track, car, name or picture.
+      The car is a point that follows its plan. When it is too fast for its line it slides to the outside and loses a little speed; the grass grips like the road, so leaving the track is against the rules and nothing more; a barrier stops a slide and costs little speed, which is why leaning on one pays until it is penalised.
+      A plan may not go more than 24 m from the centre line, nor more than seven tenths of the way to the centre of a turn.
+      The rivals drive the line of the plan found with the three track penalties, at the speeds that plan reached times 1.04, 1.07 or 1.10; they never slide, they go round a car in their way when the road has room, they don't brake for it, and they slow down if they are pushed onto the grass.
+      Contact is between two discs: a car that runs into the back of another drops to 0.7 of the other's speed, and in a side contact both are pushed apart, we lose 4% of our speed and the rival 10%. These numbers decide how much rough driving pays, and they are invented.
+      The passing bonus counts while the rival is from 30 m ahead to 15 m behind. The rule of step 8 is one simple rule of this page's own, not Sony AI's; the worst contacts of step 9 are running into the back of a rival, more so with the squared difference in speed, and any side contact.
+      Step 9 doesn't always end with clean racing: with some seeds the plan still touches, or gives way, and the weights would need tuning for that track, as Sony AI's were for each of its tracks.
+      Step 10 only counts situations: two cars dropped at random places on the lap, against a batch with a reserved share. It trains nothing, and the searches of steps 6 to 9 always use the same three races.
+      In step 11 the saved plans are the best plan so far at four rounds of each of the four searches of steps 6 to 9, the two test races differ from the three training races, the score against lap time is contacts plus seconds off the track, and a sum of ranks picks the winner where Sony AI's people did.
+      The second look at the course in step 2 is at the slowest moment of a lap on the centre line.
+    </p>
+    <p>
+      In the guidelines, see <code>BHV-4</code> (treat the reward as design work, watch what scores best and fix what wins but plays badly: steps 3 to 9),
+      <code>BHV-5</code> (reward a good fight, not only winning: the passing bonus of step 6 and the fairness of step 9),
+      <code>BHV-6</code> (penalise every contact a little and the worst a lot, don't judge fault, and check that large penalties don't make the agent timid: steps 7 to 9),
+      <code>BHV-7</code> (train against varied opponents and hand-made situations: the three races of step 6 and step 10)
+      and <code>BHV-11</code> (measure against fixed tests and keep the good versions: step 11).
+    </p>
+    <p>
+      Everything is deterministic: the seed and the settings are stored in the page's address, so a copied link reproduces this exact run, and every search gives the same plan every time.
+      See also the sibling demos <a href="drivatar.html">A driver that learns your lines</a>, which copies a player's recorded laps and has no reward, and
+      <a href="fight-or-flee.html">A network that learns when to fight</a>, which trains a small network by self-play.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: a hash of the seed text feeds a small PRNG. Nothing here uses the built-in random function.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = text => mulberry32(hashString(text));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function gauss(rand) { return Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(6.283185307179586 * rand()); }
+
+// ---------------------------------------------------------------------------
+// The toy world (this demo's own): a closed track from the seed and a car that is a point with three limits.
+// Lengths are in metres and times in seconds, only to make the numbers easy to read.
+// ---------------------------------------------------------------------------
+const M = 240;                 // samples of the centre line
+const HALF = 8;                // half the track's width
+const LMAX = 3 * HALF;         // a fence this far from the centre line, on both sides
+const K = 14;                  // stations of a plan: an offset and a target speed at each
+const DT = 0.1, HORIZON = 36;  // one search episode: 36 seconds in steps of a tenth
+const CAR = { top: 52, acc: 11, brake: 22, grip: 15, steer: 1 / 9, r: 2.2 };
+const RIVAL = { top: 66, acc: 17, brake: 32, grip: 40, steer: 1, r: 2.2 };          // the scripted car never slides: it is on rails
+// Three races, so that a plan can't count on one rival: a slightly faster car ahead, and two faster cars behind.
+const RACES = [
+  { name: "a slightly faster car ahead", gap: -14, pace: 1.04, side: 1 },
+  { name: "a faster car behind", gap: 12, pace: 1.07, side: 1 },
+  { name: "a faster car close behind", gap: 8, pace: 1.1, side: -1 },
+];
+const RACE_TIME = 26;
+const TOW = { from: 3, to: 32, side: 3.5, top: 1.12, acc: 1.2 };                  // slipstream behind another car
+const WINDOW = { behind: 15, ahead: 30 };                                          // where the passing bonus counts
+
+function makeTrack(seed) {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const rand = rng(seed + "|track|" + attempt);
+    const n = 8 + Math.floor(rand() * 4), ctrl = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i + (rand() - 0.5) * 0.55) / n * Math.PI * 2, r = 0.58 + rand() * 0.52;
+      ctrl.push([Math.cos(a) * 165 * r, -Math.sin(a) * 138 * r]);      // anticlockwise on the screen
+    }
+    // A closed Catmull-Rom curve through the control points, then M samples equally spaced along it.
+    const dense = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = ctrl[(i + n - 1) % n], p1 = ctrl[i], p2 = ctrl[(i + 1) % n], p3 = ctrl[(i + 2) % n];
+      for (let j = 0; j < 40; j++) {
+        const t = j / 40, t2 = t * t, t3 = t2 * t;
+        dense.push([0, 1].map(c => 0.5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t3)));
+      }
+    }
+    const D = dense.length, acc = [0];
+    for (let i = 0; i < D; i++) { const a = dense[i], b = dense[(i + 1) % D]; acc.push(acc[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+    const L = acc[D], ds = L / M;
+    let x = new Float64Array(M), y = new Float64Array(M);
+    for (let i = 0, j = 0; i < M; i++) {
+      const target = i * ds;
+      while (acc[j + 1] < target) j++;
+      const f = (target - acc[j]) / (acc[j + 1] - acc[j]), a = dense[j], b = dense[(j + 1) % D];
+      x[i] = a[0] + (b[0] - a[0]) * f; y[i] = a[1] + (b[1] - a[1]) * f;
+    }
+    for (let pass = 0; pass < 3; pass++) {       // a little smoothing, so the curvature has no spikes
+      const sx = new Float64Array(M), sy = new Float64Array(M);
+      for (let i = 0; i < M; i++) { const a = (i + M - 1) % M, b = (i + 1) % M; sx[i] = (x[a] + 2 * x[i] + x[b]) / 4; sy[i] = (y[a] + 2 * y[i] + y[b]) / 4; }
+      x = sx; y = sy;
+    }
+    const tx = new Float64Array(M), ty = new Float64Array(M), nx = new Float64Array(M), ny = new Float64Array(M), k = new Float64Array(M);
+    for (let i = 0; i < M; i++) {
+      const a = (i + M - 1) % M, b = (i + 1) % M, dx = x[b] - x[a], dy = y[b] - y[a], len = Math.hypot(dx, dy);
+      tx[i] = dx / len; ty[i] = dy / len; nx[i] = ty[i]; ny[i] = -tx[i];     // the normal points left of travel (the y axis points down)
+    }
+    for (let i = 0; i < M; i++) {
+      const a = (i + M - 1) % M, b = (i + 1) % M;
+      const cross = tx[a] * ty[b] - ty[a] * tx[b], dot = tx[a] * tx[b] + ty[a] * ty[b];
+      k[i] = -Math.atan2(cross, dot) / (2 * ds);                             // positive in a left turn
+    }
+    let kMax = 0; for (let i = 0; i < M; i++) kMax = Math.max(kMax, Math.abs(k[i]));
+    if (kMax > 1 / (2.7 * HALF) || kMax < 1 / 60) continue;
+    let ok = true;                                                           // no part of the lap comes close to another
+    for (let i = 0; i < M && ok; i += 2) for (let j = i + 24; j < M; j += 2) {
+      if (i + M - j < 24) continue;
+      if (Math.hypot(x[i] - x[j], y[i] - y[j]) < 2 * LMAX + 6) { ok = false; break; }
+    }
+    if (!ok || L < 700 || L > 960) continue;
+    // The start line: the middle of the straightest stretch.
+    let best = 0, bestSum = 1e9;
+    for (let i = 0; i < M; i++) { let sum = 0; for (let j = -14; j <= 22; j++) sum += Math.abs(k[(i + j + M) % M]); if (sum < bestSum) { bestSum = sum; best = i; } }
+    const rot = a => { const out = new Float64Array(M); for (let i = 0; i < M; i++) out[i] = a[(i + best) % M]; return out; };
+    const T = { seed, L, ds, x: rot(x), y: rot(y), tx: rot(tx), ty: rot(ty), nx: rot(nx), ny: rot(ny), k: rot(k), n, attempt };
+    // Barriers: on the outside of the two tightest turns.
+    T.wall = new Int8Array(M); T.walls = [];
+    const taken = new Uint8Array(M);
+    for (let w = 0; w < 2; w++) {
+      let peak = -1, pv = 0;
+      for (let i = 0; i < M; i++) if (!taken[i] && Math.abs(T.k[i]) > pv) { pv = Math.abs(T.k[i]); peak = i; }
+      if (peak < 0) break;
+      const side = T.k[peak] > 0 ? -1 : 1;
+      let a = peak, b = peak;
+      while (Math.abs(T.k[(a + M - 1) % M]) > pv * 0.3 && Math.sign(T.k[(a + M - 1) % M]) === Math.sign(T.k[peak]) && peak - a < 30) a--;
+      while (Math.abs(T.k[(b + 1) % M]) > pv * 0.3 && Math.sign(T.k[(b + 1) % M]) === Math.sign(T.k[peak]) && b - peak < 30) b++;
+      a -= 2; b += 6;
+      for (let i = a; i <= b; i++) T.wall[(i + M) % M] = side;
+      for (let i = a - 40; i <= b + 40; i++) taken[(i + 2 * M) % M] = 1;
+      T.walls.push({ a, b, side, peak });
+    }
+    return T;
+  }
+  return null;
+}
+
+// Position on the track for a distance s along the centre line and an offset l to the left of it.
+function place(T, s, l) {
+  const u = ((s % T.L) + T.L) % T.L / T.ds, i = Math.floor(u) % M, j = (i + 1) % M, f = u - Math.floor(u);
+  return [T.x[i] + (T.x[j] - T.x[i]) * f + (T.nx[i] + (T.nx[j] - T.nx[i]) * f) * l, T.y[i] + (T.y[j] - T.y[i]) * f + (T.ny[i] + (T.ny[j] - T.ny[i]) * f) * l];
+}
+
+// The speed the grip allows on the centre line, with braking in time for each turn: a lap without any search.
+function centreSpeeds(T, car) {
+  const v = new Float64Array(M);
+  for (let i = 0; i < M; i++) v[i] = Math.min(car.top, Math.sqrt(car.grip / Math.max(1e-4, Math.abs(T.k[i]))) * 0.95);
+  for (let pass = 0; pass < 2; pass++) for (let i = M - 1; i >= 0; i--) { const nxt = v[(i + 1) % M]; v[i] = Math.min(v[i], Math.sqrt(nxt * nxt + 2 * car.brake * 0.8 * T.ds)); }
+  return v;
+}
+function centrePlan(T, car) {
+  const v = centreSpeeds(T, car), p = new Float64Array(2 * K);
+  for (let j = 0; j < K; j++) { let lo = 1e9; for (let i = -4; i <= 8; i++) lo = Math.min(lo, v[(Math.round(j * M / K) + i + M) % M]); p[K + j] = lo * 0.92; }
+  return p;
+}
+
+// A plan is 2 K numbers: an offset from the centre line and a target speed at each of K stations around the lap.
+// This turns it into a line: the offset, its slope, the line's own curvature and the target speed at every sample.
+function buildPlan(T, p) {
+  const d = new Float64Array(M), dd = new Float64Array(M), kp = new Float64Array(M), vt = new Float64Array(M), px = new Float64Array(M), py = new Float64Array(M);
+  for (let i = 0; i < M; i++) {
+    const u = i * K / M, j = Math.floor(u), t = u - j, t2 = t * t, t3 = t2 * t;
+    const c0 = -0.5 * t3 + t2 - 0.5 * t, c1 = 1.5 * t3 - 2.5 * t2 + 1, c2 = -1.5 * t3 + 2 * t2 + 0.5 * t, c3 = 0.5 * t3 - 0.5 * t2;
+    const a = (j + K - 1) % K, b = j % K, c = (j + 1) % K, e = (j + 2) % K;
+    let off = clamp(c0 * p[a] + c1 * p[b] + c2 * p[c] + c3 * p[e], -LMAX, LMAX);
+    if (T.k[i] * off > 0.7) off = 0.7 / T.k[i];                              // never past the middle of a turn
+    if (T.wall[i] && off * T.wall[i] > HALF - 1) off = T.wall[i] * (HALF - 1);
+    d[i] = off;
+    vt[i] = clamp(c0 * p[K + a] + c1 * p[K + b] + c2 * p[K + c] + c3 * p[K + e], 6, 80);
+    px[i] = T.x[i] + T.nx[i] * off; py[i] = T.y[i] + T.ny[i] * off;
+  }
+  for (let i = 0; i < M; i++) {
+    const a = (i + M - 1) % M, b = (i + 1) % M;
+    dd[i] = (d[b] - d[a]) / (2 * T.ds);
+    const ax = px[i] - px[a], ay = py[i] - py[a], bx = px[b] - px[i], by = py[b] - py[i];
+    kp[i] = -Math.atan2(ax * by - ay * bx, ax * bx + ay * by) / Math.max(0.5, (Math.hypot(ax, ay) + Math.hypot(bx, by)) / 2);
+  }
+  const ks = new Float64Array(M);
+  for (let i = 0; i < M; i++) ks[i] = (kp[(i + M - 1) % M] + 2 * kp[i] + kp[(i + 1) % M]) / 4;
+  return { p, d, dd, kp: ks, vt, px, py };
+}
+
+// One car, one step of a tenth of a second. It follows its plan's line and target speed as well as its limits allow:
+// too fast for the line's curvature and it slides to the outside; a barrier stops the slide.
+function carStep(T, plan, car, c, tow, pace, cap) {
+  const u = (c.s % T.L) / T.ds, i = Math.floor(u) % M, j = (i + 1) % M, f = u - Math.floor(u);
+  const d = plan.d[i] + (plan.d[j] - plan.d[i]) * f + c.b, kc = T.k[i] + (T.k[j] - T.k[i]) * f, kp = plan.kp[i] + (plan.kp[j] - plan.kp[i]) * f;
+  const target = Math.min(cap, (plan.vt[i] + (plan.vt[j] - plan.vt[i]) * f) * pace);
+  const top = car.top * (tow ? TOW.top : 1), acc = car.acc * (tow ? TOW.acc : 1);
+  if (target > c.v) c.v = Math.min(target, c.v + Math.max(0, acc * (1 - (c.v / top) * (c.v / top))) * DT);
+  else c.v = Math.max(target, c.v - car.brake * DT);
+  const need = c.v * c.v * Math.abs(kp), lack = Math.max(0, need - car.grip) + c.v * c.v * Math.max(0, Math.abs(kp) - car.steer);
+  c.slip = lack;
+  if (lack > 0) { c.ed += (kp > 0 ? -1 : 1) * lack * DT; c.v = Math.max(4, c.v - 0.18 * lack * DT); }
+  else { const spare = car.grip - need; c.ed += clamp(-6 * c.e - 5 * c.ed, -spare, spare) * DT; }
+  c.e += c.ed * DT;
+  let l = d + c.e;
+  c.wall = false;
+  const w = T.wall[i];
+  if (w && l * w > HALF - 1) { l = w * (HALF - 1); c.e = l - d; c.ed = 0; c.v *= 0.994; c.wall = true; }
+  if (Math.abs(l) > LMAX) { l = Math.sign(l) * LMAX; c.e = l - d; c.ed = 0; c.v *= 0.9; }
+  c.l = l; c.off = Math.abs(l) > HALF;
+  const g = Math.max(0.25, Math.hypot(1 - kc * l, plan.dd[i]));
+  c.s += c.v * DT / g;
+  c.g = g;
+}
+
+// The scripted rival drives a given line at the speeds our own car reached on it, times its pace: a faster car on the same road.
+function rivalPlan(T, plan) {
+  const R = simulate(T, plan, { record: true }), tr = R.trace, v = new Float64Array(M);
+  for (let n = 0; n < tr.s.length; n++) v[Math.floor((tr.s[n] % T.L) / T.ds) % M] = tr.v[n];
+  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < M; i++) if (!v[i]) v[i] = v[(i + M - 1) % M];
+    return { ...plan, vt: v };
+}
+
+// A whole episode. With a rival, the scripted car starts just behind on its own line; it swerves round a car in its way
+// when there is room, lifts a little when there isn't, and otherwise holds its line and its speeds.
+function simulate(T, plan, o) {
+  const steps = Math.round((o.horizon || HORIZON) / DT), rec = o.record;
+  const me = { s: 0, v: 30, e: 0, ed: 0, b: 0, l: plan.d[0], off: false, wall: false, slip: 0, g: 1 };
+  const R = { progress: 0, offV2: 0, offTime: 0, wallV2: 0, wallTime: 0, slipSum: 0, slipTime: 0, lap: 0, pass: 0, hitA: 0, hitB: 0, hitC: 0, hitD: 0, rearV2: 0, gained: 0, behindTime: 0, towTime: 0 };
+  const rv = o.rival;
+  let op = null, gap0 = 0;
+  if (rv) {
+    gap0 = rv.gap;
+    op = { lc: 0, s: T.L * 4 - gap0, v: rv.v == null ? 30 : rv.v, e: 0, ed: 0, b: 0, l: 0, off: false, wall: false, slip: 0, g: 1, side: 0 };
+    me.s = T.L * 4; op.l = op.lc = rv.plan.d[Math.floor((op.s % T.L) / T.ds) % M];
+  }
+  const s0 = me.s;
+  const tr = rec ? { s: [], l: [], v: [], flag: [], os: [], ol: [], ov: [], hit: [] } : null;
+  for (let n = 0; n < steps; n++) {
+    let gap = 0, dl = 0, towMe = false, towOp = false, sBefore = me.s, oBefore = op ? op.s : 0, meL0 = me.l;
+    if (op) {
+      gap = me.s - op.s; dl = me.l - op.l;                 // gap > 0: we are ahead
+      towMe = gap < -TOW.from && gap > -TOW.to && Math.abs(dl) < TOW.side;
+      towOp = gap > TOW.from && gap < TOW.to && Math.abs(dl) < TOW.side;
+    }
+    carStep(T, plan, CAR, me, towMe, 1, 99);
+    if (op) {
+      // The script: pick a side to go round, and a speed.
+      const ui = Math.floor((op.s % T.L) / T.ds) % M, line = rv.plan.d[ui];
+      let want = line;
+      if (gap > -7 && gap < 24 && Math.abs(dl) < 5.6) {
+        if (!op.side) op.side = Math.abs(dl) > 1.5 ? -Math.sign(dl) : rv.side;
+        want = me.l + op.side * 5.4;
+        if (Math.abs(want) > HALF - 1.4) { const other = me.l - op.side * 5.4; if (Math.abs(other) <= HALF - 1.4 && gap > 9) { op.side = -op.side; want = other; } }
+      } else if (gap > -7 && gap < 24) want = op.lc;
+      else op.side = 0;
+      op.lc = clamp(op.lc + clamp(want - op.lc, -5 * DT, 5 * DT), -(HALF - 1.4), HALF - 1.4);
+      op.b = op.lc - line;
+      const opL = op.l;
+      carStep(T, rv.plan, RIVAL, op, towOp, rv.pace, op.off ? 24 : 99);      // it slows down on the grass
+      // Contact: two discs. The car behind loses speed when it runs into the other; side by side, both are pushed apart.
+      let hit = 0, touch = false;
+      if (Math.abs(me.s - op.s) < 6 && Math.abs(me.l - op.l) < 6) { const a = place(T, me.s, me.l), b = place(T, op.s, op.l); touch = Math.hypot(a[0] - b[0], a[1] - b[1]) < 2 * CAR.r; }
+      if (touch) {
+        const along = me.s - op.s, side = me.l - op.l;
+        if (Math.abs(along) >= Math.abs(side)) {
+          const front = along > 0 ? me : op, back = along > 0 ? op : me, dv = Math.max(0, back.v - front.v);
+          if (back === me) { R.hitA++; R.rearV2 += dv * dv; hit = 1; } else { R.hitC++; hit = 3; }
+          back.v = Math.min(back.v, front.v * 0.7);
+          back.s = front.s - (2 * CAR.r + 0.4);
+        } else {
+          const sgn = side >= 0 ? 1 : -1, mine = -(me.l - meL0) * sgn, theirs = (op.l - opL) * sgn;     // who moved towards the other
+          if (mine >= theirs) { R.hitB++; hit = 2; } else { R.hitD++; hit = 4; }
+          const push = (2 * CAR.r - Math.abs(side)) / 2 + 0.4, sg = side >= 0 ? 1 : -1;
+          me.e += sg * push; me.l += sg * push; me.ed = 0; op.e -= sg * push; op.l -= sg * push; op.ed = 0;
+          me.v *= 0.96; op.v *= 0.9;
+        }
+      }
+      const g0 = sBefore - oBefore, g1 = me.s - op.s;
+      if (g0 > -WINDOW.ahead && g0 < WINDOW.behind) R.pass += g1 - g0;
+      if (g1 < 0) R.behindTime += DT;
+      if (towMe) R.towTime += DT;
+      if (rec) { tr.os.push(op.s); tr.ol.push(op.l); tr.ov.push(op.v); tr.hit.push(hit); }
+    }
+    if (me.off) { R.offV2 += me.v * me.v * DT; R.offTime += DT; }
+    if (me.wall) { R.wallV2 += me.v * me.v * DT; R.wallTime += DT; }
+    if (me.slip > 0) { R.slipSum += me.slip * DT; R.slipTime += DT; }
+    if (!R.lap && me.s - s0 >= T.L) R.lap = (n + 1) * DT - (me.s - s0 - T.L) / Math.max(1, me.v);
+    if (rec) { tr.s.push(me.s); tr.l.push(me.l); tr.v.push(me.v); tr.flag.push((me.off ? 1 : 0) | (me.wall ? 2 : 0) | (me.slip > 0 ? 4 : 0) | (towMe ? 8 : 0)); }
+  }
+  R.progress = me.s - s0;
+  if (op) R.gained = (me.s - op.s) - gap0;
+  R.hits = R.hitA + R.hitB + R.hitC + R.hitD;
+  if (rec) R.trace = tr;
+  return R;
+}
+
+// The reward: a short sum of named terms, each a weight times something measured in the episode.
+const TERMS = [
+  { id: "prog", name: "progress", unit: "m along the centre line", of: R => R.progress, sign: 1 },
+  { id: "off", name: "off course", unit: "time off the track × speed²", of: R => R.offV2, sign: -1 },
+  { id: "wall", name: "barrier", unit: "time on a barrier × speed²", of: R => R.wallV2, sign: -1 },
+  { id: "grip", name: "lost grip", unit: "grip missing × time", of: R => R.slipSum, sign: -1 },
+  { id: "pass", name: "passing", unit: "m gained on the rival, minus m lost", of: R => R.pass, sign: 1 },
+  { id: "any", name: "any contact", unit: "contacts", of: R => R.hits, sign: -1 },
+  { id: "fault", name: "contact that is our fault", unit: "times we ran into the rival from behind", of: R => R.hitA, sign: -1 },
+  { id: "worst", name: "the worst contacts", unit: "rear-end and side contacts", of: R => R.hitA + R.hitB + R.hitD + R.rearV2 / 40, sign: -1 },
+];
+function reward(R, w) { let sum = 0; for (const t of TERMS) if (w[t.id]) sum += t.sign * w[t.id] * t.of(R); return sum; }
+
+// The search that stands in for learning: a cross-entropy method. Draw plans around a mean, keep the best quarter,
+// move the mean and the spread to them, and repeat. Every draw comes from the seed.
+const POP = 36, ELITE = 9, GENS = 30;
+function search(T, w, init, key, o) {
+  const rand = rng(T.seed + "|search|" + key), n = 2 * K;
+  const mean = Float64Array.from(init), sd = new Float64Array(n);
+  for (let i = 0; i < n; i++) sd[i] = i < K ? o.sdD : o.sdV;
+  let best = null, bestR = -1e18, evals = 0;
+  const curve = [], saved = [];
+  const t0 = typeof performance !== "undefined" ? performance.now() : 0;
+  for (let g = 0; g < (o.gens || GENS); g++) {
+    const pop = [];
+    for (let c = 0; c < (o.pop || POP); c++) {
+      const p = new Float64Array(n);
+      for (let i = 0; i < n; i++) p[i] = c === 0 ? mean[i] : mean[i] + sd[i] * gauss(rand);
+      for (let i = 0; i < K; i++) p[i] = clamp(p[i], -LMAX, LMAX);
+      for (let i = K; i < n; i++) p[i] = clamp(p[i], 8, 70);
+      const plan = buildPlan(T, p);
+      let r = 0;
+      if (o.rival) { for (const race of RACES) r += reward(simulate(T, plan, { rival: { ...race, plan: o.rival }, horizon: RACE_TIME }), w) / RACES.length; }
+      else r = reward(simulate(T, plan, {}), w);
+      evals++;
+      pop.push({ p, r });
+    }
+    pop.sort((a, b) => b.r - a.r);
+    if (pop[0].r > bestR) { bestR = pop[0].r; best = pop[0].p; }
+    for (let i = 0; i < n; i++) {
+      let m = 0; for (let c = 0; c < ELITE; c++) m += pop[c].p[i]; m /= ELITE;
+      let v = 0; for (let c = 0; c < ELITE; c++) v += (pop[c].p[i] - m) * (pop[c].p[i] - m);
+      mean[i] = m; sd[i] = Math.max(i < K ? 0.25 : 0.3, Math.sqrt(v / ELITE) * 1.15);
+    }
+    curve.push(bestR);
+    if (o.save && o.save.includes(g + 1)) saved.push({ p: Float64Array.from(best), gen: g + 1 });
+  }
+  return { p: best, r: bestR, curve, saved, evals, ms: (typeof performance !== "undefined" ? performance.now() : 0) - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// Steps, settings and the results each step needs. Results are kept by seed and weights, so going
+// back to a step costs nothing, and the same address always gives the same result.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Track", "A track and a car", "The seed draws a closed track; the car is a point with three limits.",
+    "A loop of control points from the seed is smoothed into a centre line with two edges. Outside the edges is grass, and the two tightest turns have a barrier on the outside. The car has a top speed, a grip limit that sets how fast it can take a turn, and a tightest turn it can steer. The coloured line is a lap on the centre line at the speeds the grip allows: nothing has been searched yet."],
+  ["Sight", "What the car sees", "Points on the course ahead, spread over a fixed time and not a fixed distance.",
+    "A learning driver is given the course ahead as points along the centre line and both edges, covering the distance it will travel in the next few seconds. At speed on a straight the points reach far ahead; in a slow turn they close up. GT Sophy saw its course in this way. The search on this page doesn't use the points, because it tunes a whole plan at once and never reacts."],
+  ["Progress", "Progress only", "Pay only for distance along the centre line, and the best plan leaves the track.",
+    "A plan is an offset from the centre line and a target speed at 14 stations around the lap. A small seeded search draws 36 plans, keeps the best quarter, moves towards them and repeats for 30 rounds, scoring every plan with the reward. With progress as the only term, the plan it finds cuts across the grass inside the turns: the shortest way round scores best, and nothing says where the road is. The search stands in for learning. GT Sophy trained a neural network by deep reinforcement learning; what the two have in common is that they find whatever the reward pays for."],
+  ["Off course", "A penalty for leaving the track", "A penalty for time off the track, larger at speed, keeps the plan on the road.",
+    "The new term takes away the time spent off the track times the speed squared, so a fast cut costs much more than a slow slip. The search now finds a lap that stays between the edges, and it is slower. It can still slide wide and lean on the barriers, because neither costs anything yet. The dashed line is the plan of step 3; switch the term off to get it back."],
+  ["Barrier, grip", "Penalties for barriers and lost grip", "Two more penalties stop the plan leaning on the barriers and sliding.",
+    "Scraping along a barrier is a way to turn faster than the tyres allow, and so far the reward doesn't mind. The barrier penalty works like the off-course one: time touching times speed squared. The grip penalty takes away the grip the car lacks whenever it is too fast for its line. The lap that comes out brakes before the turns and uses the width of the road. It scores less progress than the lap of step 4, and it is the lap one would want."],
+  ["Passing", "Rivals and a passing bonus", "With progress alone the plan follows; a bonus for ground gained makes it race.",
+    "Three scripted rivals now share the road, one race each: a slightly faster car that starts ahead, and two faster cars that start behind. A car close behind another gets a tow. With progress alone the plan tends to follow the car ahead in its tow and to let the faster cars by: that is where the progress is, and a fight would cost some. The passing bonus pays for every metre gained on a rival that is near and charges the same for every metre lost, so letting a car by in order to pass it again earns nothing. With it the plan passes and defends, and nothing in the reward minds the contact."],
+  ["Large penalty", "A large penalty for any contact", "Punish every contact hard, and the plan stops racing.",
+    "The obvious fix is a large penalty for every contact, whoever caused it. The search finds the safe answer, which is to stay away from other cars: it gives up ground that the passing bonus would pay for, because one touch costs more than a place. Sony AI saw the same with very large penalties: its agent would “pull off to the side of the road” and wait for the others to pass."],
+  ["Blame", "Blame by rule", "Punish only the contact that a rule calls our fault, and the search finds contact the rule doesn't count.",
+    "A fairer idea is to penalise the car only when the contact was its fault, and a rule has to decide that. The rule here blames the car that runs into the back of another. The plan fights again and its contacts usually come back: side contacts that push a rival wide, and blocks that a rival runs into. By the rule, none of them is its fault. Sony AI's hand-made rules were exploited in the same way, and each clause added to a rule leaves another gap."],
+  ["Small + large", "Small and large penalties", "A small penalty for any contact and a larger one for the worst kinds: the plan races with little contact.",
+    "The reward that Sony AI kept doesn't judge fault. It has “a small penalty for any collision and a greater penalty for especially egregious collisions”. Here the worst kinds are running into the back of a rival, more so at a large difference in speed, and any side contact. The table compares the four rewards of steps 6 to 9 on this track: this one should keep more ground than the large penalty and touch less than the blame rule. The balance is set by hand; move the weight and watch it tip towards timid or towards rough."],
+  ["Exposure", "The exposure problem", "Random starts almost never put the car where racing is learned.",
+    "Passing has to be practised close behind a rival, and a random start rarely gives that: with two cars dropped anywhere on the lap, most starts are a car alone. Sony AI calls this the exposure problem. Its answer was to build the situations that matter by hand and to give each a fixed share of every batch of training data. The three races of steps 6 to 9 are this page's hand-made situations. The picture compares a batch of random starts with a batch that keeps a share for them."],
+  ["Choosing", "Choosing what races", "Many plans were saved; a front of the best trade-offs and three named tests pick one.",
+    "The four searches of steps 6 to 9 each saved four plans on the way, and none is best at everything. Each dot is a saved plan: its lap time alone, against its contacts and seconds off the track in tests it never trained on. The ringed dots are the Pareto front: no other plan is better on both. Three named tests then rank the plans of the front, and the lowest sum of ranks wins. At Sony AI, people made the last choice after such tests; here the sum decides. Press Play to watch the chosen plan drive."],
+];
+const S = { TRACK: 0, SEE: 1, PROG: 2, OFF: 3, WALL: 4, RIVAL: 5, BIG: 6, BLAME: 7, BOTH: 8, EXPO: 9, PICK: 10 };
+const DEFAULTS = { seed: "apex-12", step: 1, term: true, off: 10, wall: 10, grip: 8, pass: 3, big: 200, fault: 100, small: 5, worst: 15, race: 1, t: 60, look: 3, share: 60, cand: 0, test: 2, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };
+const RACE_SEARCH = { sdD: 3, sdV: 3, pop: 24, gens: 24, save: [6, 12, 18, 24] };
+const TESTS = [{ name: "Alone" }, { name: "Catching up", gap: -20, pace: 0.94, side: -1 }, { name: "Being passed", gap: 10, pace: 1.08, side: -1 }];
+const REWARDS = ["Passing bonus only", "Large penalty", "Blame rule", "Small + large"];
+
+// The weights of the reward at a step. `term` switches the step's new term.
+function trackWeights(P) { return { prog: 1, off: P.off * 0.005, wall: P.wall * 0.005, grip: P.grip }; }
+function weightsOf(P, s, term) {
+  const w = { prog: 1 };
+  if (s > S.OFF || (s === S.OFF && term)) w.off = P.off * 0.005;
+  if (s > S.WALL || (s === S.WALL && term)) { w.wall = P.wall * 0.005; w.grip = P.grip; }
+  if (s > S.RIVAL || (s === S.RIVAL && term)) w.pass = P.pass;
+  if (s === S.BIG && term) w.any = P.big;
+  if (s === S.BLAME && term) w.fault = P.fault;
+  if (s === S.BOTH && term) { w.any = P.small; w.worst = P.worst; }
+  return w;
+}
+
+const CACHE = new Map();
+function keep(key, make) {
+  if (CACHE.has(key)) return CACHE.get(key);
+  const v = make();
+  if (CACHE.size > 90) CACHE.delete(CACHE.keys().next().value);
+  CACHE.set(key, v);
+  return v;
+}
+const trackOf = seed => keep(seed + "|track", () => makeTrack(seed));
+function centreLap(seed) {
+  return keep(seed + "|centre", () => { const T = trackOf(seed), plan = buildPlan(T, centrePlan(T, CAR)); return { plan, R: simulate(T, plan, { record: true, horizon: 60 }) }; });
+}
+function solo(seed, w) {
+  return keep(seed + "|solo|" + JSON.stringify(w), () => {
+    const T = trackOf(seed), found = search(T, w, centrePlan(T, CAR), "solo", { sdD: 5, sdV: 6 }), plan = buildPlan(T, found.p);
+    return { found, plan, R: simulate(T, plan, { record: true }), w };
+  });
+}
+function termsOf(Rs) { const out = {}; for (const t of TERMS) out[t.id] = Rs.reduce((a, R) => a + t.of(R), 0) / Rs.length; return out; }
+function raced(seed, tw, w) {
+  return keep(seed + "|race|" + JSON.stringify(tw) + JSON.stringify(w), () => {
+    const T = trackOf(seed), base = solo(seed, tw), line = keep(seed + "|line|" + JSON.stringify(tw), () => rivalPlan(T, base.plan));
+    const found = search(T, w, base.found.p, "race", { ...RACE_SEARCH, rival: line }), plan = buildPlan(T, found.p);
+    const Rs = RACES.map(race => simulate(T, plan, { rival: { ...race, plan: line }, horizon: RACE_TIME, record: true }));
+    return { found, plan, Rs, w, line, hits: Rs.reduce((a, R) => a + R.hits, 0), gained: Rs.reduce((a, R) => a + R.gained, 0) / Rs.length };
+  });
+}
+// The four rewards of steps 6 to 9, each with its term on.
+function fourRewards(P, count) {
+  const tw = trackWeights(P);
+  return [S.RIVAL, S.BIG, S.BLAME, S.BOTH].slice(0, count || 4).map(s => raced(P.seed, tw, weightsOf(P, s, true)));
+}
+// Step 11: every saved plan, tested alone and in two races it never trained on.
+function candidates(P) {
+  const tw = trackWeights(P);
+  return keep(P.seed + "|cands|" + JSON.stringify([tw, P.pass, P.big, P.fault, P.small, P.worst]), () => {
+    const T = trackOf(P.seed), list = [];
+    fourRewards(P).forEach((run, k) => run.found.saved.forEach(sv => {
+      const plan = buildPlan(T, sv.p);
+      const res = TESTS.map(test => simulate(T, plan, test.gap == null ? { record: true } : { rival: { ...test, plan: run.line }, horizon: RACE_TIME, record: true }));
+      list.push({ from: k, gen: sv.gen, plan, res, lap: res[0].lap || HORIZON, fouls: res[1].hits + res[2].hits + res[0].offTime + res[1].offTime + res[2].offTime });
+    }));
+    for (const c of list) c.front = !list.some(o => o !== c && o.lap <= c.lap && o.fouls <= c.fouls && (o.lap < c.lap || o.fouls < c.fouls));
+    const front = list.filter(c => c.front), scores = [c => c.lap, c => c.fouls, c => -c.res[1].gained, c => -c.res[2].gained];
+    for (const c of front) c.ranks = scores.map(f => 1 + front.filter(o => f(o) < f(c) - 1e-9).length);
+    for (const c of front) c.sum = c.ranks.reduce((a, b) => a + b, 0);
+    let chosen = front[0];
+    for (const c of front) if (c.sum < chosen.sum || (c.sum === chosen.sum && c.lap < chosen.lap)) chosen = c;
+    return { list, front, chosen: list.indexOf(chosen) };
+  });
+}
+// Step 10: two cars dropped at random on the lap, and what situation that makes for ours.
+const SITUATIONS = ["alone", "catching up", "being caught", "side by side"];
+function exposure(seed, share) {
+  const T = trackOf(seed), rand = rng(seed + "|starts"), draw = () => {
+    const s = rand() * T.L, o = rand() * T.L, l = (rand() * 2 - 1) * (HALF - 2);
+    let gap = s - o; if (gap > T.L / 2) gap -= T.L; if (gap < -T.L / 2) gap += T.L;       // > 0: we are ahead
+    const a = Math.abs(gap), kind = a < TOW.from ? 3 : a > TOW.to ? 0 : gap < 0 ? 1 : 2;
+    return { s, o, l, kind };
+  };
+  const starts = []; for (let i = 0; i < 300; i++) starts.push(draw());
+  const random = starts.slice(0, 60).map(d => d.kind), each = Math.round(60 * share / 100 / 3), fixed = [];
+  for (let k = 1; k <= 3; k++) for (let i = 0; i < each; i++) fixed.push(k + 3);              // 4, 5, 6: made by hand
+  for (let i = 60; fixed.length < 60; i++) fixed.push(starts[i].kind);
+  const count = a => [0, 1, 2, 3].map(k => a.filter(v => v === k || v === k + 3).length);
+  return { starts, random, fixed, each, all: count(starts.map(d => d.kind)), countRandom: count(random), countFixed: count(fixed) };
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#fbfaf7", card: "#ffffff", ink: "#1f2328", muted: "#5f6670", soft: "#d9dce1", faint: "#eef0f3", accent: "#2b6cb0", on: "#ffffff",
+    grass: "#dde8cf", road: "#b4b9c1", edge: "#ffffff", barrier: "#30343b", me: "#1c4f9c", ghost: "#5f6670", rival: "#c2410c",
+    offc: "#d1242f", scrape: "#e8590c", slide: "#f2c200", good: "#23803f", slow: [197, 53, 43], fast: [28, 79, 156],
+    kinds: ["#9aa1ab", "#2b6cb0", "#c2410c", "#8544a8"], hitA: "#d1242f", hitB: "#8544a8", hitC: "#5f6670",
+  },
+  dark: {
+    bg: "#15171c", card: "#1d2027", ink: "#e6e8eb", muted: "#a2a9b3", soft: "#343944", faint: "#20242b", accent: "#6fa8f0", on: "#0d1117",
+    grass: "#1c2a1f", road: "#434955", edge: "#8b93a1", barrier: "#eceef1", me: "#8fc0ff", ghost: "#a2a9b3", rival: "#f59e5b",
+    offc: "#ff7b6e", scrape: "#ffa94d", slide: "#ffe066", good: "#5fcf91", slow: [255, 123, 110], fast: [143, 192, 255],
+    kinds: ["#596070", "#6fa8f0", "#f59e5b", "#c99be6"], hitA: "#ff7b6e", hitB: "#c99be6", hitC: "#a2a9b3",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const CW = 666, CH = 450, AREA = { x: 6, y: 6, w: 434, h: 438 }, PX = 450, PR = 660;
+const F = (px, bold) => (bold ? "600 " : "") + px + "px " + SANS;
+const whole = v => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("en-GB");
+const signed = v => (Math.round(v) < 0 ? "−" : "+") + Math.abs(Math.round(v)).toLocaleString("en-GB");
+const one = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+
+function text(ctx, s, x, y, font, colour, align) {
+  ctx.font = font; ctx.fillStyle = colour; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+function box(ctx, x, y, w, h, r, fill, stroke, lw) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+}
+function line(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, fill, stroke, lw) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+}
+
+// The track fitted into an area of the canvas.
+function fit(T, area) {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let i = 0; i < M; i++) { x0 = Math.min(x0, T.x[i]); x1 = Math.max(x1, T.x[i]); y0 = Math.min(y0, T.y[i]); y1 = Math.max(y1, T.y[i]); }
+  const pad = HALF + 7, sc = Math.min(area.w / (x1 - x0 + 2 * pad), area.h / (y1 - y0 + 2 * pad));
+  const ox = area.x + area.w / 2 - (x0 + x1) / 2 * sc, oy = area.y + area.h / 2 - (y0 + y1) / 2 * sc;
+  return { sc, at: (s, l) => { const p = place(T, s, l); return [ox + p[0] * sc, oy + p[1] * sc]; }, xy: (x, y) => [ox + x * sc, oy + y * sc] };
+}
+function drawTrack(ctx, pal, T, V, area) {
+  box(ctx, area.x, area.y, area.w, area.h, 8, pal.grass);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(area.x, area.y, area.w, area.h, 8); ctx.clip();
+  const path = l => { ctx.beginPath(); for (let i = 0; i <= M; i++) { const p = V.xy(T.x[i % M] + T.nx[i % M] * l, T.y[i % M] + T.ny[i % M] * l); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); } };
+  ctx.lineJoin = "round"; ctx.lineCap = "butt";
+  path(0); ctx.strokeStyle = pal.edge; ctx.lineWidth = 2 * HALF * V.sc + 3; ctx.stroke();
+  path(0); ctx.strokeStyle = pal.road; ctx.lineWidth = 2 * HALF * V.sc; ctx.stroke();
+  for (const w of T.walls) {                                   // barriers, outside the two tightest turns
+    ctx.beginPath();
+    for (let i = w.a; i <= w.b; i++) { const j = (i + 2 * M) % M, p = V.xy(T.x[j] + T.nx[j] * w.side * (HALF + 1.6), T.y[j] + T.ny[j] * w.side * (HALF + 1.6)); if (i > w.a) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
+    ctx.strokeStyle = pal.barrier; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.stroke(); ctx.lineCap = "butt";
+  }
+  const a = V.at(0, -HALF), b = V.at(0, HALF);                 // the start line
+  line(ctx, a[0], a[1], b[0], b[1], pal.ink, 2, [3, 3]);
+  ctx.restore();
+}
+// A driven line: thin where all is well, and marked where the car is off the track, on a barrier or sliding.
+function drawTrace(ctx, pal, V, tr, o) {
+  const n = o.upto == null ? tr.s.length : Math.min(tr.s.length, o.upto + 1), pts = [];
+  for (let i = 0; i < n; i++) pts.push(V.at(tr.s[i], tr.l[i]));
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+  ctx.strokeStyle = o.colour; ctx.lineWidth = o.width || 2; ctx.setLineDash(o.dash || []); ctx.stroke(); ctx.setLineDash([]);
+  if (!o.flags) return pts;
+  for (const [bit, colour, width] of [[4, pal.slide, 3], [2, pal.scrape, 4.5], [1, pal.offc, 3.5]]) {
+    ctx.beginPath();
+    for (let i = 1; i < n; i++) if (tr.flag[i] & bit) { ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); }
+    ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke();
+  }
+  ctx.lineCap = "butt";
+  return pts;
+}
+function drawCar(ctx, pal, V, s, l, s2, l2, colour, label) {
+  const p = V.at(s, l), q = V.at(s2, l2), a = Math.atan2(q[1] - p[1], q[0] - p[0]);
+  ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(a);
+  box(ctx, -7, -4, 14, 8, 2.5, colour, pal.bg, 1.5);
+  ctx.restore();
+  if (label) text(ctx, label, p[0], p[1] - 9, F(10, true), pal.ink, "center");
+}
+function mix(a, b, t) { return "rgb(" + [0, 1, 2].map(c => Math.round(a[c] + (b[c] - a[c]) * t)).join(",") + ")"; }
+function legendRow(ctx, pal, x, y, items) {
+  for (const [colour, label, dash] of items) {
+    line(ctx, x, y - 3.5, x + 14, y - 3.5, colour, 3, dash);
+    text(ctx, label, x + 18, y, F(10), pal.muted);
+    x += 18 + ctx.measureText(label).width + 12;
+  }
+}
+// The right-hand panel: the reward as a sum of named terms, with this page's own weights.
+function fmtWeight(w) { return w >= 10 || w === Math.round(w) ? String(Math.round(w * 100) / 100) : w < 0.1 ? w.toFixed(3).replace(/0$/, "") : String(Math.round(w * 100) / 100); }
+function drawReward(ctx, pal, y, w, vals, count, races) {
+  text(ctx, "Reward" + (races ? ", mean of three races" : ""), PX, y, F(12, true), pal.ink);
+  y += 6;
+  let total = 0;
+  for (let k = 0; k < count; k++) {
+    const t = TERMS[k], on = w[t.id] > 0;
+    y += 15;
+    if (on) {
+      const part = t.sign * w[t.id] * vals[t.id]; total += part;
+      text(ctx, (t.sign > 0 ? "+ " : "− ") + fmtWeight(w[t.id]) + " × " + t.name, PX, y, F(11), pal.ink);
+      text(ctx, Math.round(part) === 0 ? "0" : signed(part), PR, y, F(11, true), part < -0.5 ? pal.offc : pal.ink, "right");
+    } else {
+      text(ctx, "· " + t.name, PX, y, F(11), pal.muted);
+      text(ctx, "not paid", PR, y, F(10), pal.muted, "right");
+    }
+  }
+  y += 7; line(ctx, PX, y, PR, y, pal.soft, 1);
+  y += 15;
+  text(ctx, "= reward", PX, y, F(11, true), pal.ink);
+  text(ctx, whole(total), PR, y, F(12, true), pal.ink, "right");
+  return y + 8;
+}
+function drawCurve(ctx, pal, y, h, curve, label) {
+  box(ctx, PX, y, PR - PX, h, 4, pal.faint, pal.soft);
+  const lo = Math.min(...curve), hi = Math.max(...curve), span = hi - lo || 1;
+  ctx.beginPath();
+  curve.forEach((v, i) => { const x = PX + 5 + (PR - PX - 10) * i / (curve.length - 1), yy = y + h - 5 - (h - 20) * (v - lo) / span; if (i) ctx.lineTo(x, yy); else ctx.moveTo(x, yy); });
+  ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
+  text(ctx, label, PX + 6, y + 12, F(10), pal.muted);
+}
+function drawStations(ctx, pal, T, V, plan) {
+  for (let j = 0; j < K; j++) {
+    const i = Math.round(j * M / K) % M, p = V.xy(T.x[i] + T.nx[i] * plan.d[i], T.y[i] + T.ny[i] * plan.d[i]);
+    dot(ctx, p[0], p[1], 3.5, pal.bg, pal.ink, 1.5);
+    text(ctx, String(Math.round(plan.p[K + j])), p[0] + 6, p[1] - 5, F(9, true), pal.ink);
+  }
+}
+
+function drawTrackStep(ctx, pal, P, T, V) {
+  const lap = centreLap(P.seed), tr = lap.R.trace, n = Math.min(tr.s.length, Math.ceil((lap.R.lap || HORIZON) / DT) + 1);
+  let lo = 1e9, hi = 0; for (let i = 0; i < n; i++) { lo = Math.min(lo, tr.v[i]); hi = Math.max(hi, tr.v[i]); }
+  ctx.lineCap = "round";
+  for (let i = 1; i < n; i++) { const a = V.at(tr.s[i - 1], tr.l[i - 1]), b = V.at(tr.s[i], tr.l[i]); line(ctx, a[0], a[1], b[0], b[1], mix(pal.slow, pal.fast, (tr.v[i] - lo) / (hi - lo || 1)), 3); }
+  ctx.lineCap = "butt";
+  if (P.inside) for (let i = 0; i < M; i += 6) { const p = V.xy(T.x[i], T.y[i]); dot(ctx, p[0], p[1], 1.8, pal.ink); }
+  drawCar(ctx, pal, V, tr.s[0], 0, tr.s[1], 0, pal.me);
+  const s0 = V.at(0, HALF + 9); text(ctx, "start", s0[0], s0[1] + 3, F(10, true), pal.ink, "center");
+  let y = 20;
+  text(ctx, "The track", PX, y, F(12, true), pal.ink);
+  for (const row of [["Length", whole(T.L) + " m"], ["Width", 2 * HALF + " m"], ["Control points", String(T.n)], ["Barriers", plural(T.walls.length, "turn")]]) { y += 16; text(ctx, row[0], PX, y, F(11), pal.muted); text(ctx, row[1], PR, y, F(11, true), pal.ink, "right"); }
+  y += 30; text(ctx, "The car", PX, y, F(12, true), pal.ink);
+  for (const row of [["Top speed", CAR.top + " m/s"], ["Speeding up", "up to " + CAR.acc + " m/s²"], ["Braking", CAR.brake + " m/s²"], ["Grip in a turn", CAR.grip + " m/s²"], ["Tightest turn", "radius " + Math.round(1 / CAR.steer) + " m"]]) { y += 16; text(ctx, row[0], PX, y, F(11), pal.muted); text(ctx, row[1], PR, y, F(11, true), pal.ink, "right"); }
+  y += 30; text(ctx, "A lap on the centre line", PX, y, F(12, true), pal.ink);
+  y += 16; text(ctx, "Lap time", PX, y, F(11), pal.muted); text(ctx, one(lap.R.lap) + " s", PR, y, F(11, true), pal.ink, "right");
+  y += 16; text(ctx, "Slowest and fastest", PX, y, F(11), pal.muted); text(ctx, Math.round(lo) + " to " + Math.round(hi) + " m/s", PR, y, F(11, true), pal.ink, "right");
+  y += 14;
+  const g = ctx.createLinearGradient(PX, 0, PR, 0); g.addColorStop(0, mix(pal.slow, pal.fast, 0)); g.addColorStop(1, mix(pal.slow, pal.fast, 1));
+  box(ctx, PX, y, PR - PX, 7, 3, g);
+  text(ctx, "slow", PX, y + 20, F(10), pal.muted); text(ctx, "fast", PR, y + 20, F(10), pal.muted, "right");
+  legendRow(ctx, pal, AREA.x + 10, AREA.y + AREA.h - 9, [[pal.barrier, "barrier"], [pal.edge, "edge of the track"]]);
+  const found = "The track is " + whole(T.L) + " m long and " + 2 * HALF + " m wide. A lap on the centre line at the speeds the grip allows takes " + one(lap.R.lap) + " s.";
+  return { label: "A closed track drawn from the seed, with barriers outside its two tightest turns, and a car at the start line", found, summary: "centre-line lap " + one(lap.R.lap) + " s" };
+}
+
+function drawSee(ctx, pal, P, T, V) {
+  const lap = centreLap(P.seed), tr = lap.R.trace, n = Math.min(tr.s.length, Math.ceil((lap.R.lap || HORIZON) / DT) + 1);
+  let slow = 20, fast = 20; for (let i = 20; i < n; i++) { if (tr.v[i] < tr.v[slow]) slow = i; if (tr.v[i] > tr.v[fast]) fast = i; }
+  drawTrace(ctx, pal, V, tr, { colour: pal.ghost, width: 1, dash: [3, 4], upto: n });
+  const POINTS = 12, rows = [];
+  for (const [i, colour, name] of [[fast, pal.me, "fast"], [slow, pal.rival, "slow"]]) {
+    const reach = tr.v[i] * P.look;
+    for (let k = 1; k <= POINTS; k++) for (const l of [-HALF, 0, HALF]) { const p = V.at(tr.s[i] + reach * k / POINTS, l); dot(ctx, p[0], p[1], l ? 2.2 : 2.8, colour, pal.bg, 0.8); }
+    drawCar(ctx, pal, V, tr.s[i], tr.l[i], tr.s[i + 1], tr.l[i + 1], colour, name);
+    rows.push({ name, colour, v: tr.v[i], reach });
+  }
+  let y = 20;
+  text(ctx, "The course ahead", PX, y, F(12, true), pal.ink);
+  y += 16; text(ctx, "Looks ahead", PX, y, F(11), pal.muted); text(ctx, P.look + " s of travel", PR, y, F(11, true), pal.ink, "right");
+  y += 16; text(ctx, "Points", PX, y, F(11), pal.muted); text(ctx, POINTS + " on each of 3 lines", PR, y, F(11, true), pal.ink, "right");
+  for (const r of rows) {
+    y += 30; dot(ctx, PX + 5, y - 4, 5, r.colour); text(ctx, "The " + r.name + " car", PX + 16, y, F(12, true), pal.ink);
+    y += 16; text(ctx, "Speed", PX, y, F(11), pal.muted); text(ctx, Math.round(r.v) + " m/s", PR, y, F(11, true), pal.ink, "right");
+    y += 16; text(ctx, "Sees", PX, y, F(11), pal.muted); text(ctx, Math.round(r.reach) + " m ahead", PR, y, F(11, true), pal.ink, "right");
+    y += 16; text(ctx, "Between points", PX, y, F(11), pal.muted); text(ctx, one(r.reach / POINTS) + " m", PR, y, F(11, true), pal.ink, "right");
+  }
+  const found = "At " + Math.round(rows[0].v) + " m/s the car sees " + Math.round(rows[0].reach) + " m of course; at " + Math.round(rows[1].v) + " m/s it sees " + Math.round(rows[1].reach) + " m, with the same number of points.";
+  return { label: "Two cars on the same track with dots on the course ahead of each: far ahead of the fast car, close together ahead of the slow one", found, summary: "look-ahead " + P.look + " s" };
+}
+
+function soloFound(R) { return "lap " + (R.lap ? one(R.lap) + " s" : "not finished") + ", " + one(R.offTime) + " s off the track, " + one(R.wallTime) + " s on a barrier, " + one(R.slipTime) + " s sliding"; }
+function drawSolo(ctx, pal, P, T, V) {
+  const s = P.step, w = weightsOf(P, s, P.term), run = solo(P.seed, w), tr = run.R.trace, upto = Math.min(P.t, tr.s.length - 1);
+  const before = s > S.PROG && P.term ? solo(P.seed, weightsOf(P, s, false)) : null;
+  if (before) drawTrace(ctx, pal, V, before.R.trace, { colour: pal.ghost, width: 1.5, dash: [4, 4] });
+  drawTrace(ctx, pal, V, tr, { colour: pal.me, width: 2, flags: true });
+  if (P.inside) drawStations(ctx, pal, T, V, run.plan);
+  drawCar(ctx, pal, V, tr.s[upto], tr.l[upto], tr.s[upto] + 3, tr.l[Math.min(upto + 1, tr.s.length - 1)], pal.me);
+  legendRow(ctx, pal, AREA.x + 10, AREA.y + AREA.h - 9, [[pal.offc, "off the track"], [pal.scrape, "on a barrier"], [pal.slide, "sliding"]].concat(before ? [[pal.ghost, "before", [4, 4]]] : []));
+  const vals = termsOf([run.R]);
+  let y = drawReward(ctx, pal, 20, w, vals, 4, false);
+  y += 14; text(ctx, "What the search found", PX, y, F(12, true), pal.ink);
+  if (before) { text(ctx, "before → now", PR, y, F(10), pal.muted, "right"); }
+  const rows = [["Lap", R => (R.lap ? one(R.lap) + " s" : "none")], ["Off the track", R => one(R.offTime) + " s"], ["On a barrier", R => one(R.wallTime) + " s"], ["Sliding", R => one(R.slipTime) + " s"], ["Progress in " + HORIZON + " s", R => whole(R.progress) + " m"]];
+  for (const [name, f] of rows) { y += 16; text(ctx, name, PX, y, F(11), pal.muted); text(ctx, (before ? f(before.R) + " → " : "") + f(run.R), PR, y, F(11, true), pal.ink, "right"); }
+  y += 22; text(ctx, "Car shown at " + one(upto * DT) + " s, " + Math.round(tr.v[upto]) + " m/s", PX, y, F(11), pal.muted);
+  if (P.inside) drawCurve(ctx, pal, CH - 96, 64, run.found.curve, "best reward so far, round 1 to " + run.found.curve.length);
+  text(ctx, POP + " plans × " + GENS + " rounds, scored over " + HORIZON + " s", PX, CH - 12, F(10), pal.muted);
+  const name = s === S.PROG ? "With progress as the only term" : s === S.OFF ? (P.term ? "With the off-course penalty" : "Without the off-course penalty") : (P.term ? "With the barrier and grip penalties" : "Without the barrier and grip penalties");
+  const found = name + ", the search finds: " + soloFound(run.R) + "." + (before ? " Before: " + soloFound(before.R) + "." : "");
+  return { label: "The track with the line of the best plan the search found, marked where it is off the track, on a barrier or sliding", found, summary: "searched in " + Math.round(run.found.ms) + " ms", ms: run.found.ms };
+}
+
+const RACE_SHORT = ["1 a car ahead", "2 faster car behind", "3 faster car, close"];
+function raceWords(k, R) {
+  const ahead = R.trace.s[R.trace.s.length - 1] > R.trace.os[R.trace.os.length - 1];
+  return k === 0 ? (ahead ? "passes the car ahead" : "follows the car ahead") : (ahead ? "keeps the faster car behind" : "is passed by the faster car");
+}
+function drawRaceView(ctx, pal, P, T, V, R, upto, labelRival) {
+  const tr = R.trace, n = Math.min(upto, tr.s.length - 1);
+  drawTrace(ctx, pal, V, { s: tr.os, l: tr.ol }, { colour: pal.rival, width: 1.5, dash: [5, 3] });
+  drawTrace(ctx, pal, V, tr, { colour: pal.me, width: 2, flags: true });
+  for (let i = 0; i < tr.hit.length; i++) if (tr.hit[i]) {          // contacts: a ring where two cars touched
+    const p = V.at((tr.s[i] + tr.os[i]) / 2, (tr.l[i] + tr.ol[i]) / 2), h = tr.hit[i];
+    dot(ctx, p[0], p[1], 6, null, h === 1 ? pal.hitA : h === 3 ? pal.hitC : pal.hitB, 2);
+  }
+  const m = Math.min(n + 1, tr.s.length - 1);
+  drawCar(ctx, pal, V, tr.os[n], tr.ol[n], tr.os[n] + 3, tr.ol[m], pal.rival, labelRival);
+  drawCar(ctx, pal, V, tr.s[n], tr.l[n], tr.s[n] + 3, tr.l[m], pal.me);
+  return n;
+}
+function drawRace(ctx, pal, P, T, V) {
+  const s = P.step, tw = trackWeights(P), w = weightsOf(P, s, P.term), run = raced(P.seed, tw, w), k = P.race - 1, R = run.Rs[k];
+  const n = drawRaceView(ctx, pal, P, T, V, R, P.t, "");
+  if (P.inside) drawStations(ctx, pal, T, V, run.plan);
+  legendRow(ctx, pal, AREA.x + 10, AREA.y + AREA.h - 9, [[pal.me, "our plan"], [pal.rival, "rival", [5, 3]], [pal.offc, "off"], [pal.slide, "sliding"]]);
+  const lx = AREA.x + 250; dot(ctx, lx, AREA.y + AREA.h - 13, 5, null, pal.hitB, 2); text(ctx, "contact", lx + 9, AREA.y + AREA.h - 9, F(10), pal.muted);
+  let y = drawReward(ctx, pal, 18, w, termsOf(run.Rs), 8, true);
+  y += 10; text(ctx, "The three races", PX, y, F(12, true), pal.ink); text(ctx, "ground · contacts", PR, y, F(10), pal.muted, "right");
+  run.Rs.forEach((r, i) => {
+    y += 15;
+    if (i === k) box(ctx, PX - 4, y - 11, PR - PX + 8, 15, 3, pal.faint);
+    text(ctx, RACE_SHORT[i], PX, y, F(11, i === k), i === k ? pal.ink : pal.muted);
+    text(ctx, signed(r.gained) + " m · " + r.hits, PR, y, F(11, true), pal.ink, "right");
+  });
+  const A = run.Rs.reduce((a, r) => a + r.hitA, 0), B = run.Rs.reduce((a, r) => a + r.hitB + r.hitD, 0), C = run.Rs.reduce((a, r) => a + r.hitC, 0);
+  y += 20; text(ctx, "Contacts by kind", PX, y, F(12, true), pal.ink);
+  for (const [colour, name, v] of [[pal.hitA, "we ran into the rival" + (s === S.BLAME ? " (our fault)" : ""), A], [pal.hitB, "side by side", B], [pal.hitC, "the rival ran into us", C]]) {
+    y += 15; dot(ctx, PX + 5, y - 4, 4, null, colour, 2); text(ctx, name, PX + 15, y, F(11), pal.muted); text(ctx, String(v), PR, y, F(11, true), pal.ink, "right");
+  }
+  // The rewards so far, side by side: what each makes the search find on this track.
+  const compare = s === S.RIVAL ? null : fourRewards(P, s - S.RIVAL + 1);
+  y += 20;
+  if (s === S.RIVAL) {
+    const other = raced(P.seed, tw, weightsOf(P, s, !P.term)), rows = P.term ? [["Progress alone", other], ["With the bonus", run]] : [["Progress alone", run], ["With the bonus", other]];
+    text(ctx, "Compared", PX, y, F(12, true), pal.ink); text(ctx, "ground · contacts", PR, y, F(10), pal.muted, "right");
+    for (const [name, r] of rows) { y += 15; text(ctx, name, PX, y, F(11, r === run), r === run ? pal.ink : pal.muted); text(ctx, signed(r.gained) + " m · " + r.hits, PR, y, F(11, true), pal.ink, "right"); }
+  } else {
+    text(ctx, "Compared", PX, y, F(12, true), pal.ink); text(ctx, "ground · contacts", PR, y, F(10), pal.muted, "right");
+    compare.forEach((r, i) => { y += 15; const cur = r === run; text(ctx, REWARDS[i], PX, y, F(11, cur), cur ? pal.ink : pal.muted); text(ctx, signed(r.gained) + " m · " + r.hits, PR, y, F(11, true), pal.ink, "right"); });
+  }
+  if (P.inside) drawCurve(ctx, pal, CH - 74, 48, run.found.curve, "best reward so far, by round");
+  text(ctx, "Race " + P.race + " shown, at " + one(n * DT) + " s of " + RACE_TIME, PX, CH - 10, F(10), pal.muted);
+  const names = ["With progress alone", "With the passing bonus", "With a large penalty for any contact", "With the blame rule", "With a small and a larger penalty"];
+  const which = !P.term ? (s === S.RIVAL ? names[0] : names[1]) : names[s - S.RIVAL + 1];
+  let found = which + ", the plan " + run.Rs.map((r, i) => raceWords(i, r) + " (" + signed(r.gained) + " m)").join(", ") + ". " + (run.hits ? plural(run.hits, "contact") + " in the three races: " + A + " where it ran into a rival, " + B + " side by side, " + C + " where a rival ran into it." : "No contact in the three races.");
+  if (compare && P.term) found += " With the passing bonus only: " + signed(compare[0].gained) + " m on average and " + plural(compare[0].hits, "contact") + "; now " + signed(run.gained) + " m and " + plural(run.hits, "contact") + ".";
+  return { label: "A race on the track between the car that follows the best plan found and a scripted rival, with rings where they touched", found, summary: "searched in " + Math.round(run.found.ms) + " ms", ms: run.found.ms };
+}
+
+function drawExposure(ctx, pal, P, T, V) {
+  const E = exposure(P.seed, P.share);
+  for (const d of E.starts) {
+    const p = V.at(d.s, d.l);
+    if (d.kind) { const q = V.at(d.o, -d.l); dot(ctx, q[0], q[1], 3, pal.bg, pal.kinds[d.kind], 1.5); dot(ctx, p[0], p[1], 3.6, pal.kinds[d.kind], pal.bg, 1); }
+    else dot(ctx, p[0], p[1], 1.8, pal.ink);
+  }
+  let y = 20;
+  text(ctx, "300 random starts", PX, y, F(12, true), pal.ink);
+  SITUATIONS.forEach((name, k) => { y += 15; dot(ctx, PX + 5, y - 4, k ? 4 : 2.2, k ? pal.kinds[k] : pal.ink); text(ctx, name, PX + 15, y, F(11), pal.muted); text(ctx, E.all[k] + " · " + Math.round(E.all[k] / 3) + "%", PR, y, F(11, true), pal.ink, "right"); });
+  const grid = (title, cells, counts) => {
+    y += 24; text(ctx, title, PX, y, F(12, true), pal.ink);
+    y += 6;
+    cells.forEach((v, i) => {
+      const x = PX + (i % 12) * 17.5, yy = y + Math.floor(i / 12) * 17.5, made = v > 3, kind = made ? v - 3 : v;
+      box(ctx, x, yy, 15, 15, 3, kind ? pal.kinds[kind] : pal.faint, made ? pal.ink : pal.soft, made ? 1.5 : 1);
+    });
+    y += 5 * 17.5 + 11;
+    text(ctx, "racing situations: " + (60 - counts[0]) + " of 60", PX, y, F(11), pal.muted);
+  };
+  grid("A batch of 60, random starts", E.random, E.countRandom);
+  grid("A batch with " + P.share + "% made by hand", E.fixed, E.countFixed);
+  y += 14; text(ctx, "outlined: from a hand-made situation", PX, y, F(10), pal.muted);
+  legendRow(ctx, pal, AREA.x + 10, AREA.y + AREA.h - 9, [[pal.kinds[1], "catching up"], [pal.kinds[2], "being caught"], [pal.kinds[3], "side by side"]]);
+  const found = "Of 300 random starts, " + E.all[0] + " leave the car alone and " + E.all[1] + " put it close behind a rival. A random batch of 60 has " + (60 - E.countRandom[0]) + " racing situations; with " + P.share + "% kept for the three hand-made situations, " + E.each + " each, a batch has " + (60 - E.countFixed[0]) + ".";
+  return { label: "Random starting places on the track, nearly all of them a car alone, and two batches of 60 starts as squares: one random, one with a share made by hand", found, summary: "hand-made share " + P.share + "%" };
+}
+
+function drawPick(ctx, pal, P, T, V) {
+  const t0 = performance.now(), C = candidates(P), ms = performance.now() - t0, idx = P.cand ? Math.min(P.cand, C.list.length) - 1 : C.chosen, c = C.list[idx], k = P.test - 1, R = c.res[k];
+  let n;
+  if (k === 0) { n = Math.min(P.t, R.trace.s.length - 1); const tr = R.trace; drawTrace(ctx, pal, V, tr, { colour: pal.me, width: 2, flags: true }); drawCar(ctx, pal, V, tr.s[n], tr.l[n], tr.s[n] + 3, tr.l[Math.min(n + 1, tr.s.length - 1)], pal.me); }
+  else n = drawRaceView(ctx, pal, P, T, V, R, P.t, "");
+  legendRow(ctx, pal, AREA.x + 10, AREA.y + AREA.h - 9, [[pal.me, "the plan watched"], [pal.rival, "rival", [5, 3]], [pal.offc, "off"]]);
+  text(ctx, "Test: " + TESTS[k].name.toLowerCase() + ", at " + one(n * DT) + " s", AREA.x + 10, AREA.y + 16, F(11, true), pal.ink);
+  // The saved plans: lap time against fouls, with the Pareto front ringed.
+  const gx = PX + 26, gy = 30, gw = PR - gx - 4, gh = 150;
+  text(ctx, "16 saved plans", PX, 18, F(12, true), pal.ink);
+  box(ctx, gx, gy, gw, gh, 4, pal.faint, pal.soft);
+  const xs = C.list.map(o => o.lap), ys = C.list.map(o => o.fouls), x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = Math.max(1, ...ys);
+  const X = v => gx + 10 + (gw - 20) * (v - x0) / (x1 - x0 || 1), Y = v => gy + gh - 10 - (gh - 20) * v / y1;
+  const front = C.front.slice().sort((a, b) => a.lap - b.lap);
+  ctx.beginPath(); front.forEach((o, i) => (i ? ctx.lineTo(X(o.lap), Y(o.fouls)) : ctx.moveTo(X(o.lap), Y(o.fouls)))); ctx.strokeStyle = pal.good; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+  const colours = [pal.kinds[1], pal.kinds[2], pal.kinds[3], pal.good];
+  C.list.forEach((o, i) => {
+    dot(ctx, X(o.lap), Y(o.fouls), 3.5, colours[o.from], pal.bg, 1);
+    if (o.front) dot(ctx, X(o.lap), Y(o.fouls), 6.5, null, pal.good, 1.5);
+    if (i === idx) dot(ctx, X(o.lap), Y(o.fouls), 9.5, null, pal.ink, 2);
+  });
+  text(ctx, one(x0) + " s", gx + 4, gy + gh + 12, F(10), pal.muted); text(ctx, "lap time alone", gx + gw / 2, gy + gh + 12, F(10), pal.muted, "center"); text(ctx, one(x1) + " s", gx + gw, gy + gh + 12, F(10), pal.muted, "right");
+  text(ctx, one(y1), gx - 4, gy + 12, F(10), pal.muted, "right"); text(ctx, "0", gx - 4, gy + gh - 6, F(10), pal.muted, "right");
+  ctx.save(); ctx.translate(PX + 8, gy + gh / 2); ctx.rotate(-Math.PI / 2); text(ctx, "fouls", 0, 0, F(10), pal.muted, "center"); ctx.restore();
+  let y = gy + gh + 30, x = PX;
+  REWARDS.forEach((name, i) => { if (i === 2) { y += 13; x = PX; } dot(ctx, x + 4, y - 3.5, 3.5, colours[i]); text(ctx, name.toLowerCase(), x + 11, y, F(10), pal.muted); x += 112; });
+  y += 14; dot(ctx, PX + 5, y - 3.5, 5, null, pal.good, 1.5); text(ctx, "Pareto front (" + C.front.length + ")", PX + 14, y, F(10), pal.muted); dot(ctx, PX + 117, y - 3.5, 5.5, null, pal.ink, 2); text(ctx, "watched", PX + 127, y, F(10), pal.muted);
+  y += 22;
+  text(ctx, (idx === C.chosen ? "Chosen: " : "Watched: ") + REWARDS[c.from].toLowerCase(), PX, y, F(12, true), pal.ink);
+  y += 14; text(ctx, "saved at round " + c.gen + (c.front ? ", sum of ranks " + c.sum : ", not on the front"), PX, y, F(10), pal.muted);
+  const rows = [["Alone", one(c.lap) + " s lap, " + one(c.res[0].offTime) + " s off"], ["Catching up", signed(c.res[1].gained) + " m, " + plural(c.res[1].hits, "contact")], ["Being passed", signed(c.res[2].gained) + " m, " + plural(c.res[2].hits, "contact")]];
+  rows.forEach((row, i) => {
+    y += 16;
+    if (i === k) box(ctx, PX - 4, y - 11, PR - PX + 8, 15, 3, pal.faint);
+    text(ctx, row[0], PX, y, F(11, i === k), i === k ? pal.ink : pal.muted); text(ctx, row[1], PR, y, F(11, true), pal.ink, "right");
+  });
+  text(ctx, "fouls = contacts + seconds off the track", PX, CH - 10, F(10), pal.muted);
+  const ch = C.list[C.chosen];
+  const found = C.front.length + " of the 16 saved plans are on the Pareto front. The tests choose the plan saved at round " + ch.gen + " of the search with " + REWARDS[ch.from].toLowerCase().replace("passing bonus only", "the passing bonus only").replace("large penalty", "the large penalty").replace("blame rule", "the blame rule").replace("small + large", "the small and larger penalties")
+    + ": a lap of " + one(ch.lap) + " s alone, " + signed(ch.res[1].gained) + " m and " + plural(ch.res[1].hits, "contact") + " catching up, " + signed(ch.res[2].gained) + " m and " + plural(ch.res[2].hits, "contact") + " being passed.";
+  return { label: "The track with the chosen plan driving a test, and a chart of 16 saved plans by lap time and fouls with the Pareto front ringed", found, summary: "16 plans tested in " + Math.round(ms) + " ms", C };
+}
+
+function draw(canvas, P) {
+  const pal = palette(), s = P.step, ctx = canvas.getContext("2d");
+  canvas.width = CW; canvas.height = CH;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, CW, CH);
+  const T = trackOf(P.seed), V = fit(T, AREA);
+  drawTrack(ctx, pal, T, V, AREA);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(AREA.x, AREA.y, AREA.w, AREA.h, 8); ctx.clip();
+  let info;
+  const clipEnd = () => ctx.restore();
+  // Everything on the track is clipped to its panel; the right-hand panel is drawn by the same function, so lift the clip for it.
+  ctx.restore();
+  info = s === S.TRACK ? drawTrackStep(ctx, pal, P, T, V) : s === S.SEE ? drawSee(ctx, pal, P, T, V) : s <= S.WALL ? drawSolo(ctx, pal, P, T, V)
+    : s <= S.BOTH ? drawRace(ctx, pal, P, T, V) : s === S.EXPO ? drawExposure(ctx, pal, P, T, V) : drawPick(ctx, pal, P, T, V);
+  return info;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: a legend, and the state that drives the current step.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function renderSide(info) {
+  const box = $("side"), s = state.step, pal = palette(), T = trackOf(state.seed);
+  box.textContent = "";
+  const h = t => box.append(el("h3", t)), p = t => box.append(el("p", t));
+  const keyed = items => { const u = el("ul"); for (const [colour, t] of items) { const li = el("li"), k = el("span", null, "key"); k.style.background = colour; li.append(k, t); u.append(li); } box.append(u); };
+  h("Legend");
+  const items = [[pal.road, "the track, " + 2 * HALF + " m wide, with grass outside"], [pal.barrier, "a barrier outside a tight turn"]];
+  if (s >= S.PROG && s !== S.EXPO) items.push([pal.me, "the line of the best plan found"], [pal.offc, "off the track"], [pal.scrape, "touching a barrier"], [pal.slide, "sliding: too fast for the line"]);
+  if ((s >= S.RIVAL && s <= S.BOTH) || s === S.PICK) items.push([pal.rival, "the scripted rival (dashed)"], [pal.hitA, "ring: we ran into the rival"], [pal.hitB, "ring: side contact"], [pal.hitC, "ring: the rival ran into us"]);
+  if (s === S.EXPO) items.push([pal.kinds[1], "catching up: a rival up to " + TOW.to + " m ahead"], [pal.kinds[2], "being caught: a rival up to " + TOW.to + " m behind"], [pal.kinds[3], "side by side: within " + TOW.from + " m"]);
+  keyed(items);
+  h("The search");
+  if (s < S.PROG || s === S.EXPO) p("Nothing is searched at this step.");
+  else p("A plan is " + 2 * K + " numbers: an offset and a target speed at " + K + " stations. Each round draws plans around a mean, scores them with the reward and moves the mean to the best nine. It trains no network.");
+  if (s >= S.RIVAL && s <= S.BOTH) p("A plan's reward is the mean over three races of " + RACE_TIME + " s: " + RACES.map(r => r.name).join(", ") + ". The rivals drive the line from step 5.");
+  h("Inside");
+  p("Seed “" + state.seed + "”: a track of " + T.n + " control points, " + Math.round(T.L) + " m round" + (T.attempt ? ", track number " + (T.attempt + 1) + " drawn from this seed (the earlier ones came too close to themselves, turned too tightly or were too long or short)" : "") + ".");
+  if (state.inside && s >= S.PROG && s <= S.BOTH) p("The circles are the plan's stations, with the target speed at each in m/s. The chart is the best reward found after each round.");
+  if (state.inside && s === S.TRACK) p("The dots are every sixth sample of the centre line, " + M + " in all, equally spaced.");
+  if (info && info.C && state.inside) {
+    h("The saved plans");
+    info.C.list.forEach((c, i) => p((i + 1) + ". " + REWARDS[c.from] + ", round " + c.gen + ": lap " + one(c.lap) + " s, fouls " + one(c.fouls) + (c.front ? ", on the front, ranks " + c.ranks.join(" + ") + " = " + c.sum : "") + (i === info.C.chosen ? " ← chosen" : "")));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and the settings live in the address, so links reproduce runs)
+// ---------------------------------------------------------------------------
+const NUMS = { off: [0, 20], wall: [0, 20], grip: [0, 12], pass: [0, 6], big: [0, 400], fault: [0, 200], small: [0, 30], worst: [0, 60], race: [1, 3], t: [0, 360], look: [1, 6], share: [0, 90], cand: [0, 16], test: [1, 3] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseInt(q.get(k), 10); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.get(k) === "1" ? true : q.get(k) === "0" ? false : DEFAULTS[k]);
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(num("step", 1, STEPS.length) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in NUMS) state[k] = num(k, NUMS[k][0], NUMS[k][1]);
+  state.big = Math.round(state.big / 25) * 25; state.fault = Math.round(state.fault / 25) * 25; state.worst = Math.round(state.worst / 5) * 5; state.share = Math.round(state.share / 10) * 10;
+  state.term = flag("term");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, term: state.term ? 1 : 0 });
+  for (const k in NUMS) q.set(k, state[k]);
+  q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; stop(); update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seedLabel", "insideLabel"], ["lookLabel", "seedLabel"], ["tLabel", "seedLabel"], ["termLabel", "offLabel"], ["termLabel", "gripLabel"], ["termLabel", "raceLabel"],
+              ["termLabel", "raceLabel"], ["termLabel", "raceLabel"], ["smallLabel", "raceLabel"], ["shareLabel", "seedLabel"], ["testLabel", "tLabel"]];
+const from = a => { const out = []; for (let i = a; i < STEPS.length; i++) if (i !== S.EXPO) out.push(i); return out; };
+const RACING = [S.RIVAL, S.BIG, S.BLAME, S.BOTH];
+const STEP_OF = { termLabel: [S.OFF, S.WALL, ...RACING], tLabel: [S.PROG, S.OFF, S.WALL, ...RACING, S.PICK], lookLabel: [S.SEE], raceLabel: RACING, offLabel: from(S.OFF), wallLabel: from(S.WALL), gripLabel: from(S.WALL),
+  passLabel: from(S.RIVAL), bigLabel: [S.BIG, S.BLAME, S.BOTH, S.PICK], faultLabel: [S.BLAME, S.BOTH, S.PICK], smallLabel: [S.BOTH, S.PICK], worstLabel: [S.BOTH, S.PICK], shareLabel: [S.EXPO], testLabel: [S.PICK], candLabel: [S.PICK] };
+const TERM_NAMES = { [S.OFF]: "The off-course penalty", [S.WALL]: "The barrier and grip penalties", [S.RIVAL]: "The passing bonus", [S.BIG]: "The large penalty for any contact", [S.BLAME]: "The blame rule", [S.BOTH]: "The small and larger penalties" };
+const CREDIT = ["Wurman et al.", "Nature 602 (2022)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("After: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + STEPS[state.step][2]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, what this run found, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// The gallery: step 3 for other seeds, one search at a time so the page stays responsive.
+let galleryTimer = 0, renderCount = 0, galleryKey = "", playTimer = 0;
+function drawGallery() {
+  const key = [state.seed, themeName()].join("|");
+  if (key === galleryKey) return;
+  galleryKey = key;
+  const box = $("gallery");
+  box.textContent = "";
+  let i = 1;
+  const one = () => {
+    if (key !== galleryKey || i > 6) return;
+    const seed = state.seed + "-" + i, T = trackOf(seed), run = solo(seed, { prog: 1 }), pal = palette();
+    const b = document.createElement("button"), cv = document.createElement("canvas"), area = { x: 0, y: 0, w: 150, h: 110 };
+    b.setAttribute("aria-label", "Open seed " + seed);
+    cv.width = 150; cv.height = 110;
+    const ctx = cv.getContext("2d"), V = fit(T, area);
+    drawTrack(ctx, pal, T, V, area);
+    drawTrace(ctx, pal, V, run.R.trace, { colour: pal.me, width: 1.5, flags: true });
+    const label = document.createElement("span");
+    label.textContent = seed + " · " + run.R.offTime.toFixed(0) + " s off the track";
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.step = S.PROG; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+    i++;
+    galleryTimer = setTimeout(one, 30);
+  };
+  one();
+}
+
+function slider(id, value, textOut, enabled) {
+  const e = $(id);
+  e.value = value; e.disabled = !enabled;
+  $(id + "Out").textContent = textOut;
+}
+const SHOWN = { off: v => fmtWeight(v * 0.005), wall: v => fmtWeight(v * 0.005), grip: v => String(v), pass: v => String(v), big: v => String(v), fault: v => String(v), small: v => String(v), worst: v => String(v) };
+function timeMax() { const s = state.step; return (s <= S.WALL || (s === S.PICK && state.test === 1) ? HORIZON : RACE_TIME) * 10 - 1; }
+function stop() { clearInterval(playTimer); playTimer = 0; $("play").textContent = "Play"; }
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const t0 = performance.now(), info = draw(view, state), ms = performance.now() - t0;
+  renderSide(info);
+  const s = state.step, [, title, lead, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepLead").textContent = lead;
+  $("stepText").textContent = text;
+  $("stepFound").textContent = "In this run. " + info.found;
+  view.setAttribute("aria-label", info.label + ". " + info.found + " Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  for (const id in STEP_OF) $(id).hidden = state.embed && !STEP_OF[id].some(i => i >= state.lo && i <= state.hi);
+  const on = id => STEP_OF[id].includes(s);
+  $("seed").value = state.seed;
+  for (const id in SHOWN) slider(id, state[id], SHOWN[id](state[id]), on(id + "Label"));
+  $("t").max = timeMax();
+  slider("t", Math.min(state.t, timeMax()), (Math.min(state.t, timeMax()) / 10).toFixed(1) + " s", on("tLabel"));
+  $("play").disabled = !on("tLabel");
+  slider("look", state.look, state.look + " s", on("lookLabel"));
+  slider("share", state.share, state.share + "%", on("shareLabel"));
+  slider("cand", state.cand, state.cand ? "plan " + state.cand : "the chosen one", on("candLabel"));
+  $("race").value = state.race; $("race").disabled = !on("raceLabel");
+  $("test").value = state.test; $("test").disabled = !on("testLabel");
+  $("term").checked = state.term; $("term").disabled = !on("termLabel");
+  $("termText").textContent = TERM_NAMES[s] || "This step's new term (steps 4 to 9)";
+  $("inside").checked = state.inside;
+  $("setupText").textContent = "seed " + state.seed + " · " + info.summary;
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms, searches included";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 500);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); stop(); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); stop(); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["apex", "berm", "camber", "chicane", "crest", "esses", "gravel", "hairpin", "kerb", "kink", "paddock", "pit", "ridge", "slip", "sweep", "tarmac", "verge"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); stop(); update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; stop(); update(); });
+  // Weights rerun a search, so they apply when the slider is let go; the number follows while it is dragged.
+  for (const id in SHOWN) {
+    $(id).addEventListener("input", e => { $(id + "Out").textContent = SHOWN[id](parseInt(e.target.value, 10)); });
+    $(id).addEventListener("change", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  }
+  for (const id of ["t", "look", "share", "cand"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); if (id === "t") stop(); update(); });
+  for (const id of ["race", "test"]) $(id).addEventListener("change", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id of ["term", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  $("play").addEventListener("click", () => {
+    if (playTimer) { stop(); return; }
+    if (state.t >= timeMax()) state.t = 0;
+    $("play").textContent = "Pause";
+    playTimer = setInterval(() => { state.t = Math.min(timeMax(), state.t + 2); if (state.t >= timeMax()) stop(); update(); }, 50);
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this run"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); stop(); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); stop(); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

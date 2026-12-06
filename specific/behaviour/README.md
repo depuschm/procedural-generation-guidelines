@@ -77,6 +77,14 @@ The same demo reproduces the commander bug with a unit of its own that bursts wh
 
 </div>
 
+A second demo shows the racing case on a toy track: a search finds exactly what each reward pays for, including the loophole in a rule that judges fault and the timid driving that a large contact penalty causes, until a small penalty for any contact and a larger one for the worst make it race cleanly.
+
+<div class="demo" data-demo="race-reward" data-step="8" data-steps="6-9" markdown>
+
+[Interactive demo: rewards for racing against rivals, steps 6 to 9](../../demos/race-reward.html#step=8&steps=6-9)
+
+</div>
+
 **Where the sources disagree.** Artificial Intelligence and Games says that machine learning is "generally a use case for which these methods are not well suited" when it comes to opponents, because their requirements are hard to state as rewards and learned models are opaque ([Yannakakis and Togelius](https://gameaibook.org/)); yet Supreme Commander 2 and Gran Turismo 7 shipped learned opponents, for one narrow decision and for a skill that can be measured ([Robbins](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf), [Sony AI, 2026](https://ai.sony/archive/gran-turismo-sophy-five-years-on-from-nature-cover-to-open-frontier)). Spronck and colleagues require learning during play to need only "a small number of trials", which "excludes slow-learning techniques, such as neural networks, evolutionary algorithms and reinforcement learning" ([Spronck et al.](https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf)); NERO and Creatures use exactly those, in games where the training is the play ([Stanley, Bryant and Miikkulainen](https://nn.cs.utexas.edu/downloads/papers/stanley.ieeetec05.pdf), [Grand, Cliff and Malhotra](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf)). The rules below take a side where they must, and name the other.
 
 ## Techniques
