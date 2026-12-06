@@ -61,6 +61,14 @@ What one chunk writes into its neighbours needs a rule too. Luanti generates eac
 
 Real landscapes are shaped by water. Particle-based hydraulic erosion drops many droplets on a heightmap; each slides downhill, exchanges sediment with the ground and slowly evaporates. Nick McDonald's implementation needs about 200,000 particles for a good result, which took 10 to 20 seconds. Because each droplet's path depends on the terrain around it, erosion is an explicit pass, not something a point function can compute ([McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/)).
 
+An erosion filter fakes the look instead: it adds branching gullies and ridges along the slope of any height function as a kind of noise, so every point is still computed on its own and chunks are trivial to generate, but no water is simulated, so a gully sometimes stops halfway down a slope ([Johansen, Fast and Gorgeous Erosion Filter](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html)).
+
+<div class="demo" data-demo="erosion-filter" data-step="8" data-steps="6-12" markdown>
+
+[Interactive demo: an erosion filter, steps 6 to 12](../../demos/erosion-filter.html#step=8&steps=6-12)
+
+</div>
+
 Rivers can also come from rainfall without moving any ground. Mapgen4 builds a tree of rivers on its triangle mesh, from each river's mouth at the coast uphill to its springs, then lets the rain on each triangle flow down the tree to the coast, adding up on the way; two rivers can join, but one never splits ([Patel, Mapgen4: river representation](https://simblob.blogspot.com/2018/10/mapgen4-river-representation.html)).
 
 <div class="demo" data-demo="rainfall-and-rivers" data-step="8" data-steps="6-8" markdown>

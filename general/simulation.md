@@ -72,6 +72,12 @@ Veloren runs the same equation over its whole map before play, and solves it fro
 
 **Simulating or faking it.** Johansen's erosion filter shows the alternative to simulation. Simulating countless drops is slow and doesn't suit generation in chunks, so the filter is a kind of noise that draws branching gullies and ridges along the slope of any height function while every point is still computed on its own. It is fast, runs on the GPU and is trivial to generate in chunks, but a gully sometimes stops halfway down a mountain instead of running to the lowest point ([Johansen, Fast and Gorgeous Erosion Filter](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html)). Falling-sand games such as Noita take a third path: they run a simulation during play, as a cellular automaton ([cellular automata](cellular-automata.md)).
 
+<div class="demo" data-demo="erosion-filter" data-step="14" data-steps="13-15" markdown>
+
+[Interactive demo: an erosion filter, steps 13 to 15](../demos/erosion-filter.html#step=14&steps=13-15)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

@@ -91,7 +91,7 @@ Generators that would make good demos for this repository, each with the source 
 
 ### Not built yet
 
-- `7` [Fast and Gorgeous Erosion Filter](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html) (Rune Skovbo Johansen, 2026): a special kind of noise that adds branching gullies and ridges on top of any height function without simulating erosion, so that every point can be evaluated on its own.
+None at the moment: every idea so far has been built.
 
 ### Built
 
@@ -102,6 +102,7 @@ Generators that would make good demos for this repository, each with the source 
 - `8` [ASP with applications to mazes and levels](https://www.pcgbook.com/chapter08.pdf) (Mark J. Nelson and Adam M. Smith, PCG book, chapter 8): a dungeon described as choices and constraints in an answer set program, with the solver's answers shown as each constraint is added. Built as [A dungeon from an answer set program](../demos/asp-dungeon.html).
 - `8` [Comparing Model Synthesis and Wave Function Collapse](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf) (Paul Merrell, 2021): one set of tiles generated in Wave Function Collapse's order, lowest entropy first, and in model synthesis's order, then generated again in smaller blocks, the part of model synthesis that Wave Function Collapse leaves out, to show why some large outputs fail one way and not the other. Built as [Model synthesis and Wave Function Collapse](../demos/model-synthesis.html).
 - `7` [Maze Generation: Algorithm Recap](https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap) (Jamis Buck): the same grid carved by several maze algorithms with one seed, to compare their textures. Built as [Mazes from random walks](../demos/mazes.html).
+- `7` [Fast and Gorgeous Erosion Filter](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html) (Rune Skovbo Johansen, 2026): a special kind of noise that adds branching gullies and ridges on top of any height function without simulating erosion, so that every point can be evaluated on its own. Built as [An erosion filter](../demos/erosion-filter.html).
 - `7` [Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) (Tyler Hobbs): a grid of angles from noise, then curves that follow it, then the variations that make them look good. Built as [Flow fields](../demos/flow-fields.html).
 - `7` [Spelunky Generator Lessons](https://tinysubversions.com/spelunkyGen/) (Darius Kazemi): the guaranteed path through a 4 × 4 grid of rooms, then the room templates that fill it, for the Spelunky example page. Built as [A level from a path and room templates](../demos/spelunky-rooms.html).
 - `6` [Tracery](https://tracery.io/) (Kate Compton): a grammar that expands one rule at a time, showing the tree of choices behind each generated sentence. Built as [Sentences from a grammar](../demos/text-grammars.html).
