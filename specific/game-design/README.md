@@ -42,6 +42,12 @@ Most generators make content for a game whose rules already exist. A rule genera
 
 **Meaning.** Abstract rules mean something to a player only through how they are shown: a capture is a piece taken off the board ([PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf)). Nelson and Mateas generate micro-games from a verb and a noun. Asked for "shoot" and "pheasant", their generator made a game in which the player shoots a duck, its closest sprite, and another in which the player is the duck and dodges bullets ([Nelson and Mateas, 2007](https://www.kmjn.org/publications/Automated_AIIA07.pdf)). Game-O-Matic, made for journalists, turns each verb in a map such as "police arrests occupier" into mechanics that can show it, then adds scored recipes for winning, losing and layout, and patches for conflicts between them ([Treanor et al.](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf)).
 
+<div class="demo" data-demo="concept-map-games" data-step="6" data-steps="4-12" markdown>
+
+[Interactive demo: mechanics chosen for what each verb means, then recipes and patches, steps 4 to 12](../../demos/concept-map-games.html#step=6&steps=4-12)
+
+</div>
+
 **What went wrong.** The sources are frank about failures. Of 100 random ANGELINA designs, none passed every check, and only 3 were playable even when judged leniently ([Cook et al., Part I](https://research.gold.ac.uk/id/eprint/17349/1/COM-Cook2016a.pdf)). The winnable grid games that Togelius and Schmidhuber evolved were typically very easy ([Togelius and Schmidhuber](https://julian.togelius.com/Togelius2008An.pdf)). Several evolved VGDL games needed superhuman reactions, or had outcomes that the player's actions didn't change ([Nielsen et al.](https://www.kmjn.org/publications/GeneratingVGDL_CIG15.pdf)). Ludi once came one mutation away from rediscovering Gonnect, one of the best connection games, and evolution gives no guarantee that it will ever try that mutation ([PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf)). And a mechanic that is useful, such as one that teleports the player to the exit, can still ruin a game ([PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf)).
 
 ## Techniques

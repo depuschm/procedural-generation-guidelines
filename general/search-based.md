@@ -43,6 +43,14 @@ A search can also be small enough to run at every move. Gibbon: Beyond the Trees
 
 </div>
 
+When the space is small enough, the search can simply try everything. Game-O-Matic's 2013 version completes a game for every combination of micro-rhetorics, one for each verb, and keeps the one whose win, lose and structure recipes score highest in total; the 2012 version picked one micro-rhetoric per verb at random ([Treanor, 2013](https://escholarship.org/content/qt1mn3x85g/qt1mn3x85g.pdf), [Treanor et al., 2012](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf)).
+
+<div class="demo" data-demo="concept-map-games" data-step="12" data-steps="5-12" markdown>
+
+[Interactive demo: every combination completed, and the best total kept, steps 5 to 12](../demos/concept-map-games.html#step=12&steps=5-12)
+
+</div>
+
 A standard search returns one best solution. MAP-Elites instead returns a map of good solutions across dimensions of variation that the user chooses, such as the size and cost of a design. Each dimension is cut into ranges, which makes a grid of cells. The algorithm starts from random solutions, then repeatedly picks a solution from a random filled cell, mutates it, evaluates it, and puts it in the cell its features belong to if that cell is empty or holds a worse solution. It stops after a set time or amount of computation, or when enough cells are filled ([Mouret and Clune, 2015](https://arxiv.org/abs/1504.04909)). For content, the map shows during the search which kinds of content the generator can make well, the same question that expressive range analysis ([`TAX-7`](taxonomy.md#TAX-7)) answers after it ([Gravina et al., 2019](https://arxiv.org/abs/1907.04053)). Constrained MAP-Elites keeps a feasible and an infeasible population in every cell, so that content that breaks a hard constraint, such as an unplayable level, still helps the search without competing with playable content ([Khalifa et al., 2018](https://arxiv.org/abs/1806.04718), [Gravina et al., 2019](https://arxiv.org/abs/1907.04053)).
 
 <div class="demo" data-demo="map-elites" data-step="11" data-steps="7-12" markdown>

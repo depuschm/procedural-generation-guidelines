@@ -61,6 +61,14 @@ Text grammars expand symbols into words. In Tracery, a grammar maps each symbol 
 
 </div>
 
+A grammar can also leave parts of a design open while other rules complete it. Game-O-Matic's micro-rhetorics leave details as non-terminals, names that start with an underscore, and every engine component carries tags for what it can stand for; the non-terminals are resolved to components with a matching tag only when the game is nearly complete, and the game is written in the engine's format at the very end, to keep the generator apart from the engine ([Treanor et al., 2012](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf)).
+
+<div class="demo" data-demo="concept-map-games" data-step="10" data-steps="4-10" markdown>
+
+[Interactive demo: non-terminals that stay open until the game is complete, steps 4 to 10](../demos/concept-map-games.html#step=10&steps=4-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
