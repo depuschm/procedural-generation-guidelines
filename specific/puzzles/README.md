@@ -45,6 +45,14 @@ A third demo applies a requirement to every solution, as the declare-and-solve g
 
 </div>
 
+A fourth demo follows Linjat: a solver that imitates players grades a puzzle by its layers of one kind of deduction, and the generator runs inside it, adding each new clue where it tells the player least rather than where the solver got stuck ([Snellman, 2019](https://www.snellman.net/blog/archive/2019-05-14-procedural-puzzle-generator/)).
+
+<div class="demo" data-demo="pond-planks" data-step="5" data-steps="2-5" markdown>
+
+[Interactive demo: puzzles graded by a solver that imitates players, steps 2 to 5](../../demos/pond-planks.html#step=5&steps=2-5)
+
+</div>
+
 **Making it the right difficulty.** What is hard for a computer and hard for a person differ: some small Sokoban puzzles that a computer solves at once by brute force take people hours ([Jarušek and Pelánek](https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf)). Tatham's Sudoku generator grades a puzzle by the hardest kind of reasoning it needs ([Tatham, Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html)). Pelánek models how people solve, step by step, and finds that difficulty comes both from how hard each step is and from how the steps depend on each other ([Pelánek, Sudoku](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf)). Nikoli, a Japanese puzzle publisher, still makes its Sudoku by hand and argues that a generated puzzle can have one hard step at the start and nothing interesting after it ([Nikoli, Why hand made](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/)).
 
 <div class="demo" data-demo="box-puzzles" data-step="9" data-steps="9-10" markdown>

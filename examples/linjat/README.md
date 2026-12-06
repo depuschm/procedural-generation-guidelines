@@ -52,6 +52,14 @@ Linjat as the post of May 2019 and the code at commit 915d2db describe it. Steps
 
 The post's own list of the four options for the unique solution doesn't match its text: it says the first release took "the last option" and the update "the third option", but marks the third, to punt, as the original. Its February comment on Hacker News numbers the options differently, with changing the generator third and punting fourth. Read that way, and as the code of the two commits shows, the first release punted and the May 2019 update changed the generator (Analysis; [Snellman, 2019](https://www.snellman.net/blog/archive/2019-05-14-procedural-puzzle-generator/), [Show HN, 2019](https://news.ycombinator.com/item?id=19075490), [main.cc, February 2019](https://raw.githubusercontent.com/jsnell/linjat/b7e4c20b6d8bc725fd6e59526cbd28c0bc72e7ff/src/main.cc), [main.cc, May 2019](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/src/main.cc)).
 
+The demo below runs the same method on a puzzle of its own, planks over a pond with posts and lily pads in place of lines, numbers and dots: the solver in layers, the score, pads added where they tell least, the pool of hill climbers, the uniqueness shortcut and its repair, and a level chosen from the results ([Snellman, 2019](https://www.snellman.net/blog/archive/2019-05-14-procedural-puzzle-generator/)).
+
+<div class="demo" data-demo="pond-planks" data-step="4" data-steps="1-9" markdown>
+
+[Interactive demo: puzzles graded by a solver that imitates players, steps 1 to 9](../../demos/pond-planks.html#step=4&steps=1-9)
+
+</div>
+
 ### Settings and shipped puzzles per level
 
 Board sizes are rows × columns. "Generated" is the number of puzzles in the level's batches; the weights listed are those that differ from 1. The last column comes from reading the shipped file (Analysis).

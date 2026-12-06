@@ -59,6 +59,14 @@ When the space is small enough, the search can simply try everything. Game-O-Mat
 
 </div>
 
+A search can also change only the part of the content that a generator can't repair, and let the generator rebuild the rest after every change. Linjat's optimiser keeps a pool of up to ten puzzles: each round it takes one, removes its dots and changes its numbers, has the generator add dots until it can be solved again, scores it, and drops the worst of the pool, for a fixed number of rounds ([Snellman, 2019](https://www.snellman.net/blog/archive/2019-05-14-procedural-puzzle-generator/)).
+
+<div class="demo" data-demo="pond-planks" data-step="7" data-steps="6-7" markdown>
+
+[Interactive demo: a pool of hill climbers for puzzles, steps 6 and 7](../demos/pond-planks.html#step=7&steps=6-7)
+
+</div>
+
 A standard search returns one best solution. MAP-Elites instead returns a map of good solutions across dimensions of variation that the user chooses, such as the size and cost of a design. Each dimension is cut into ranges, which makes a grid of cells. The algorithm starts from random solutions, then repeatedly picks a solution from a random filled cell, mutates it, evaluates it, and puts it in the cell its features belong to if that cell is empty or holds a worse solution. It stops after a set time or amount of computation, or when enough cells are filled ([Mouret and Clune, 2015](https://arxiv.org/abs/1504.04909)). For content, the map shows during the search which kinds of content the generator can make well, the same question that expressive range analysis ([`TAX-7`](taxonomy.md#TAX-7)) answers after it ([Gravina et al., 2019](https://arxiv.org/abs/1907.04053)). Constrained MAP-Elites keeps a feasible and an infeasible population in every cell, so that content that breaks a hard constraint, such as an unplayable level, still helps the search without competing with playable content ([Khalifa et al., 2018](https://arxiv.org/abs/1806.04718), [Gravina et al., 2019](https://arxiv.org/abs/1907.04053)).
 
 <div class="demo" data-demo="map-elites" data-step="11" data-steps="7-12" markdown>
