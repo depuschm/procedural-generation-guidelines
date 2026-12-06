@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One bit apart: floats that break a seed</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 22px; height: 22px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row input[type="range"] { flex: 1 1 auto; min-width: 70px; }
+  .controls div.row { align-self: end; }
+  code { font-size: .92em; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .controls select, .ckey select { font: inherit; font-size: .88rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { font-size: .84rem; padding: 3px 6px; flex: 1 1 auto; }
+  .ckey label output { min-width: 3.4em; }
+  .embed.narrow canvas#view { max-height: none; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .legend i.out { background: none !important; border: 2px solid; border-radius: 2px; }
+  .note table { border-collapse: collapse; margin: 8px 0 2px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .note th, .note td { text-align: left; padding: 2px 14px 2px 0; vertical-align: top; }
+  .note th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  .ckey label output { min-width: 4.4em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>One bit apart: floats that break a seed</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A seed is a promise that the same input makes the same world. Floating-point arithmetic keeps that promise on one machine, and can break it on the next:
+    a sum added in another order, an intermediate result kept at another precision, a fused multiply-add, another sine, or tiny values flushed to zero
+    each change the last bit of a value, and one bit is enough to turn a decision around. This page runs one small generator on a reference machine and on five
+    others that each differ from it in one of those ways. <strong>The machines are emulations written in JavaScript</strong>, not real compilers or processors.
+    The causes follow Bruce Dawson's article
+    <a href="https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/">Floating-Point Determinism</a>; the generator and its world are this page's own.
+    Click through the steps, change the amplification, and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="One seed run on two emulated machines"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label><span class="lx">Compared machine (steps 7 to 9; steps 2 to 6 each show their own)</span><span class="ls">Machine</span>
+      <select id="machine" aria-label="Compared machine"></select>
+    </label>
+    <label><span class="lx">Amplification: the number the sine is multiplied by before its fraction is taken (steps 1 to 8)</span><span class="ls">Amplify</span> <output id="ampOut"></output>
+      <input type="range" id="amp" min="0" max="4" step="1">
+    </label>
+    <label><span class="lx">Epsilon: how far below the threshold the noise value must be (step 8)</span><span class="ls">Epsilon</span> <output id="epsOut"></output>
+      <input type="range" id="eps" min="0" max="8" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the arithmetic of one step, in place of the chart; steps 1 to 6)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>How the machines are emulated.</strong> JavaScript numbers are doubles, and <code>Math.fround</code> rounds one to the nearest float. Everything else is built from that.
+    <div class="scroll"><table>
+      <tr><th>Machine</th><th>What the emulation does</th></tr>
+      <tr><td>Reference</td><td>Rounds to float after every operation, adds from left to right, calls <code>Math.sin</code> and rounds its result to float, keeps tiny values.</td></tr>
+      <tr><td>Other order</td><td>The same, but in a sum of three terms it adds the last two first.</td></tr>
+      <tr><td>Double intermediates</td><td>Works out each line in doubles and rounds to float only when the result is stored in a variable.</td></tr>
+      <tr><td>Fused multiply-add</td><td>Where a line multiplies and then adds, rounds <em>a</em> × <em>b</em> + <em>c</em> once instead of twice.</td></tr>
+      <tr><td>Another sine</td><td>Replaces <code>Math.sin</code> with a polynomial written for this page, worked out in floats.</td></tr>
+      <tr><td>Flush to zero</td><td>Replaces any result smaller than the smallest normal float (about 1.18 × 10<sup>−38</sup>) with zero.</td></tr>
+    </table></div>
+    None of these stands for a particular compiler, processor or library. Each one is a legitimate way to run the same source code, in the sense of Dawson's article,
+    and that is all the page claims for it.
+  </div>
+
+  <p class="credit" data-embed-only>
+    Causes: Bruce Dawson, <a href="https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/" target="_blank" rel="noopener">Floating-Point Determinism</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="float-seeds.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. One source was read for it, and every claim on the page comes from it or is listed below as the page's own:
+      Bruce Dawson, <a href="https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/">Floating-Point Determinism</a>
+      (Random ASCII, July 2013, with later updates). The text summarises it in the page's own words.
+    </p>
+    <p>
+      <strong>From Dawson's article:</strong> that addition, subtraction, multiplication, division and square root are correctly rounded, so the same inputs with the same settings
+      and the same destination precision give the same result (“What is guaranteed”); that a compiler may add the terms of a + b + c in another order, that fast-math settings make this likely,
+      and that parentheses may or may not help (“Composing larger expressions”); that neither C++ nor the IEEE standard fixes the precision of intermediate results, that float and double are both compliant,
+      the example of 0.1f × 0.1f, and that storing to a variable of a declared type should force the rounding (the same section); fused multiply-add, the example a × b + c × d that should be zero and usually isn't,
+      and the advice to avoid it when results must agree across architectures (“fmadd”); that the exact results of sin, cos and tan are not defined by the standard,
+      the ratio of two sines that prints 0.999967 instead of 1, and that your own routines must be consistent as well as accurate (“Transcendentals”);
+      that denormals are part of the standard, that some processors can flush them to zero, that many game developers enable this, and that it is a per-thread setting worth checking once per frame (“Floating-point settings”);
+      that an error of one unit in the last place sometimes decides an outcome, that things diverge from there, and that epsilons in comparisons do not solve it (“Summary”);
+      the three cases of step 10 and what can still differ in each (“Summary”); and that floating-point code whose results never affect gameplay can vary without causing divergence (“Summary”).
+    </p>
+    <p>
+      <strong>The emulation is this page's own</strong>, and it is not a model of any real compiler, processor or library; the table above says exactly what each machine does.
+      Two limits matter. The fused multiply-add is emulated by working out a × b + c in double precision and rounding that to float. The product is exact in a double, but the sum is rounded once to double
+      before it is rounded to float, so in rare cases the result differs from real hardware, which rounds once. Dawson's homework asks why a float fused multiply-add cannot easily be built from double arithmetic, and this double rounding is the obstacle the page ran into.
+      The “double intermediates” machine has the same double rounding, as a real machine of that kind would. The reference machine calls the browser's <code>Math.sin</code>,
+      so the float worlds on this page are only promised to be the same in the same browser, which is all the demo contract of this repository promises.
+      The other sine is a polynomial of degree 11 with the coefficients of the Taylor series, after the angle is brought into a quarter turn in float arithmetic; it stands for no existing library,
+      and the page reports how far it lies from <code>Math.sin</code> instead of claiming a figure.
+    </p>
+    <p>
+      <strong>This page's own choices.</strong> The generator is invented for this page: a walker on a map of 16 by 10 tiles that wraps around, its turn of up to 0.6 radians either way, its step of 0.55 tiles,
+      the noise value made from the sine of a sum, the threshold of 0.35, the four terrains, the signal that is multiplied by 0.01 and tested against zero, the camps and their three banners, and the 64 steps.
+      The random numbers are a 32-bit hash of the seed and a counter, of which 24 bits are used. <strong>Taking the fraction of a sine multiplied by a large number is this page's way of making the last bits matter</strong>:
+      it magnifies a difference of one unit in the last place by design, and the amplification slider shows how much rarer a split is without it. Dawson's article has no such construction.
+      A generator whose decisions read smooth values directly would split in far fewer seeds, though not in none. All counts of seeds that split are counts from this page's code on its own sample of 150 seeds
+      (the current seed and 149 derived from it); they are not figures from the article.
+      The pictures are the page's: the two maps, the ring around the first decision that differs, the chart of distance from the threshold against the gap between two machines, the chart of the signal, and the strip of random draws.
+      So is the explanation of step 8: Dawson states that epsilons do not solve the problem, and the reasoning that an epsilon only moves the boundary, the epsilon applied here (the noise value must be below the threshold by more than epsilon)
+      and the chart are this page's.
+      The integer version of step 9 follows rule <code>SEED-9</code> of the guidelines, which cites Dawson's article; the article itself does not prescribe integers. Its fixed-point position (256 units to a tile),
+      its 256 headings, its table of sines as whole numbers, its integer hash and its halving signal are the page's, and so is the sway added to the trail so that floating point has a shape to draw.
+      It is a different generator from the float one, so the same seed gives another world in step 9 than in steps 1 to 8.
+    </p>
+    <p>
+      <strong>What is left out.</strong> Dawson's article also covers rounding modes and x87 precision settings, reciprocal and square-root estimate instructions, code paths chosen by CPU feature detection,
+      conversion between floats and decimal text, uninitialised data, and compiler flags by name. None of them is emulated here; step 10 only names them.
+      Square root and division are among the guaranteed operations, and this generator uses neither.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture in the same browser.
+      The demo serves the page on <a href="../general/randomness/">seeds and randomness</a>: rule <code>SEED-9</code> (make random decisions with integer arithmetic, and keep floating point for shapes).
+      See also the sibling demos <a href="ranged-dice.html">Dice from random bits</a>, on the integer function between a generator and a roll,
+      <a href="balatro-seed.html">One seed, a stream for each kind of draw</a>, on keeping one extra draw from shifting all the others, and
+      <a href="planet-precision.html">Precision at planet scale</a>, on the other trouble with floats: precision lost far from the origin.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: every draw comes from the seed, never from the clock or the browser.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mix32(h) {
+  h |= 0; h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+  return h >>> 0;
+}
+// Draw number k of a seed: 24 bits of a hash of the seed and of k. Every machine reads the same stream.
+const draw24 = (seedN, k) => mix32(seedN + Math.imul(k + 1, 0x9e3779b9)) >>> 8;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// ---------------------------------------------------------------------------
+// The emulated machines. JavaScript numbers are doubles; f() rounds one to the nearest float.
+// Each machine works out the same lines of the generator and differs from the reference in one thing.
+// ---------------------------------------------------------------------------
+const f = Math.fround;
+const MACH = [
+  { id: "ref",    name: "Reference machine",       short: "reference",      does: "rounds to float after every operation" },
+  { id: "order",  name: "Other order of addition", short: "other order",    does: "adds the last two terms of a sum first" },
+  { id: "double", name: "Double intermediates",    short: "double interm.", does: "rounds to float only when a value is stored" },
+  { id: "fma",    name: "Fused multiply-add",      short: "fused mul-add",  does: "rounds a × b + c once instead of twice" },
+  { id: "sine",   name: "Another sine",            short: "another sine",   does: "uses the page's polynomial for the sine" },
+  { id: "flush",  name: "Flush to zero",           short: "flush to zero",  does: "turns tiny values into zero" },
+];
+const MI = { ref: 0, order: 1, double: 2, fma: 3, sine: 4, flush: 5 };
+
+const W = 16, H = 10, N = 64, TWO24 = 16777216;
+const KX = f(1.3), KY = f(0.9), WOB = f(1.2), LEN = f(0.55), FADE = f(0.01), RATE = f(0.35);
+const HALF_PI = f(Math.PI / 2), PI_F = f(Math.PI), TWO_PI = f(2 * Math.PI), INV_TWO_PI = f(1 / (2 * Math.PI));
+const FLT_MIN = 2 ** -126;             // the smallest normal float; anything smaller is a denormal
+const BIGS = [1, 16, 256, 4096, 32768];
+const EPSS = [0, 1e-6, 1e-5, 1e-4, 1e-3, 0.01, 0.02, 0.05, 0.1];
+
+// The page's own sine: bring the angle into a quarter turn, then a polynomial of degree 11, all in floats.
+const SIN_C = [1, -1 / 6, 1 / 120, -1 / 5040, 1 / 362880, -1 / 39916800].map(f);
+function polySin(a) {
+  const turns = Math.round(f(a * INV_TWO_PI));
+  let r = f(a - f(turns * TWO_PI));
+  if (r > HALF_PI) r = f(PI_F - r); else if (r < -HALF_PI) r = f(-PI_F - r);
+  const r2 = f(r * r);
+  let p = SIN_C[5];
+  for (let i = 4; i >= 0; i--) p = f(f(p * r2) + SIN_C[i]);
+  return f(r * p);
+}
+const libSin = a => f(Math.sin(a));
+const sinOf = m => (m === 4 ? polySin : libSin);
+
+// acc + k × v: the turn and the move.
+function mulAdd(m, acc, k, v) {
+  if (m === 2 || m === 3) return f(acc + k * v);          // double intermediates, or one fused operation
+  return f(acc + f(k * v));
+}
+// x × KX + y × KY + phase: the angle whose sine becomes the noise value.
+function lineAngle(m, x, y, ph) {
+  if (m === 2) return f(x * KX + y * KY + ph);              // all in doubles, rounded on store
+  if (m === 3) return f(f(x * KX + f(y * KY)) + ph);        // one product fused into the first sum
+  if (m === 1) return f(f(x * KX) + f(f(y * KY) + ph));     // the last two terms first
+  return f(f(f(x * KX) + f(y * KY)) + ph);
+}
+
+// The float generator. Returns what every step computed and decided, and what each draw was used for.
+function runFloat(seedN, m, big, eps) {
+  const BIG = f(big), SIN = sinOf(m), limit = RATE - eps, uses = [];
+  let k = 0;
+  const next = (use, step) => { uses.push([use, step]); return draw24(seedN, k++); };
+  let x = f(next("s", 0) / TWO24 * W), y = f(f(next("s", 0) / TWO24) * H), h = f(f(next("s", 0) / TWO24) * TWO_PI), sig = 1;
+  const ph = f(f(next("s", 0) / TWO24) * TWO_PI);
+  const T = [], start = { x, y, h };
+  for (let s = 1; s <= N; s++) {
+    const um = f(next("t", s) / TWO24 - 0.5);               // exact
+    const h0 = h, x0 = x, y0 = y;
+    h = mulAdd(m, h, WOB, um);
+    const c = SIN(f(h + HALF_PI)), sn = SIN(h);
+    x = mulAdd(m, x, LEN, c); y = mulAdd(m, y, LEN, sn);
+    if (x >= W) x = f(x - W); else if (x < 0) x = f(x + W);
+    if (y >= H) y = f(y - H); else if (y < 0) y = f(y + H);
+    const phi = lineAngle(m, x, y, ph), sp = SIN(phi), v = f(sp * BIG), n = f(v - Math.floor(v));
+    let fade = f(sig * FADE);
+    if (m === 5 && fade < FLT_MIN) fade = 0;
+    sig = fade;
+    let type = -1, camp = -1;
+    if (n < limit) type = next("f", s) >>> 22;
+    if (sig === 0) { camp = (next("c", s) * 3) >>> 24; sig = 1; }
+    T.push({ um, h0, x0, y0, h, c, sn, x, y, phi, sp, v, n, fade, type, camp,
+             px: x, py: y, tx: Math.min(W - 1, Math.floor(x)), ty: Math.min(H - 1, Math.floor(y)) });
+  }
+  return { T, uses, start, ph, kind: "float" };
+}
+
+// The integer generator of step 9: every decision is made from whole numbers, identical on every machine.
+// Positions count 256 units to a tile, headings 256 units to a full turn, and the sine is a table of whole numbers.
+const QUARTER = [0, 25, 50, 75, 100, 125, 150, 175, 200, 224, 249, 273, 297, 321, 345, 369, 392, 415, 438, 460, 483, 505, 526, 548, 569, 590, 610, 630, 650, 669, 688, 706,
+  724, 742, 759, 775, 792, 807, 822, 837, 851, 865, 878, 891, 903, 915, 926, 936, 946, 955, 964, 972, 980, 987, 993, 999, 1004, 1009, 1013, 1016, 1019, 1021, 1023, 1024, 1024];
+function isin(a) {                      // sine × 1024 of a heading in 256ths of a turn
+  a &= 255;
+  const q = a & 63, v = (a & 64) ? QUARTER[64 - q] : QUARTER[q];
+  return (a & 128) ? -v : v;
+}
+const WOB_I = 49, LEN_I = 141, RATE_I = 5872025, SIG_I = 1 << 22;     // 1.2 radians, 0.55 tiles, 0.35 and 23 halvings, as whole numbers
+const SW1 = f(0.11), SW2 = f(0.05), SWK = f(0.83);
+function runInt(seedN, m) {
+  const uses = [], SIN = sinOf(m);
+  let k = 0;
+  const next = (use, step) => { uses.push([use, step]); return draw24(seedN, k++); };
+  let x = next("s", 0) >>> 12, y = (next("s", 0) * (H * 256) / TWO24) | 0, h = next("s", 0) >>> 16, sig = SIG_I;
+  next("s", 0);                         // the float version's phase: drawn and not used, so both versions start their steps at draw 5
+  const T = [], start = { x: x / 256, y: y / 256 };
+  for (let s = 1; s <= N; s++) {
+    const u8 = next("t", s) >>> 16;
+    h = (h + (((u8 - 128) * WOB_I) >> 8)) & 255;
+    x = (x + ((LEN_I * isin(h + 64)) >> 10) + W * 256) % (W * 256);
+    y = (y + ((LEN_I * isin(h)) >> 10) + H * 256) % (H * 256);
+    const n = mix32(Math.imul(x, 0x9e3779b1) ^ Math.imul(y, 0x85ebca77) ^ seedN) >>> 8;
+    sig >>= 1;
+    let type = -1, camp = -1;
+    if (n < RATE_I) type = next("f", s) >>> 22;
+    if (sig === 0) { camp = (next("c", s) * 3) >>> 24; sig = SIG_I; }
+    // Shapes only: the trail sways a little around the whole-number positions, in this machine's floats.
+    const xf = f(x / 256), yf = f(y / 256), a = f(s * SWK), s1 = SIN(a), s2 = SIN(f(a + HALF_PI)), s3 = SIN(f(a + a));
+    const px = mulAdd(m, xf, SW1, s2);
+    let py;
+    if (m === 2) py = f(yf + SW1 * s1 + SW2 * s3);
+    else if (m === 3) py = f(f(yf + SW1 * s1) + SW2 * s3);
+    else if (m === 1) py = f(yf + f(f(SW1 * s1) + f(SW2 * s3)));
+    else py = f(f(yf + f(SW1 * s1)) + f(SW2 * s3));
+    T.push({ x, y, h, n, type, camp, px, py, tx: x >> 8, ty: y >> 8 });
+  }
+  return { T, uses, start, kind: "int" };
+}
+
+// Comparing two runs.
+function firstSplit(a, b) {            // the first step whose decisions differ, from 1; 0 when none does
+  for (let i = 0; i < N; i++) { const p = a.T[i], q = b.T[i]; if (p.type !== q.type || p.camp !== q.camp) return i + 1; }
+  return 0;
+}
+const VALUES = [["h", "the heading"], ["x", "x"], ["y", "y"], ["phi", "the angle φ"], ["sp", "sin φ"], ["n", "the noise value"], ["fade", "the signal"]];
+function firstValue(a, b) {            // the first value that differs, in the order the lines run
+  for (let i = 0; i < N; i++) for (const [key, name] of VALUES) if (a.T[i][key] !== b.T[i][key]) return { step: i + 1, key, name, a: a.T[i][key], b: b.T[i][key] };
+  return null;
+}
+const runCache = new Map();
+function cached(kind, seedN, m, big, eps) {
+  const key = [kind, seedN, m, big, eps].join("|");
+  let r = runCache.get(key);
+  if (!r) { if (runCache.size > 400) runCache.clear(); r = kind === "int" ? runInt(seedN, m) : runFloat(seedN, m, big, eps); runCache.set(key, r); }
+  return r;
+}
+// How many of a sample of seeds split from the reference, per machine. The sample is the current seed and 149 derived from it.
+const SAMPLE = 150;
+const sampleCache = new Map();
+function sampleSplits(seedN, big, eps) {
+  const key = [seedN, big, eps].join("|");
+  if (sampleCache.has(key)) return sampleCache.get(key);
+  const counts = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < SAMPLE; i++) {
+    const sd = i === 0 ? seedN : mix32(seedN + Math.imul(i, 0x632be5ab));
+    const a = runFloat(sd, 0, big, eps);
+    for (let m = 1; m <= 5; m++) if (firstSplit(a, runFloat(sd, m, big, eps))) counts[m]++;
+  }
+  if (sampleCache.size > 40) sampleCache.clear();
+  sampleCache.set(key, counts);
+  return counts;
+}
+
+// ---------------------------------------------------------------------------
+// Floats as text
+// ---------------------------------------------------------------------------
+const F32 = new Float32Array(1), U32 = new Uint32Array(F32.buffer);
+const bitsOf = v => { F32[0] = v; return U32[0]; };
+const hex8 = v => bitsOf(v).toString(16).toUpperCase().padStart(8, "0");
+const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+const sup = n => String(n).replace(/-/g, "⁻").replace(/\d/g, d => SUP[d]);
+const sci = s => s.replace(/e([+-])(\d+)$/, (_, sign, d) => " × 10" + sup((sign === "-" ? "-" : "") + d));
+function fstr(v) {                      // the shortest decimal that names this float
+  if (v === 0) return "0";
+  for (let p = 1; p <= 9; p++) { const s = v.toPrecision(p); if (f(Number(s)) === v) return sci(s).replace("-", "−"); }
+  return sci(v.toPrecision(9)).replace("-", "−");
+}
+function ulps(a, b) {                   // how many floats apart two floats are
+  const o = v => { const i = bitsOf(v); return i >= 0x80000000 ? -(i - 0x80000000) : i; };
+  return Math.abs(o(a) - o(b));
+}
+const commas = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const plural = (n, word, many) => commas(n) + " " + (n === 1 ? word : many || word + "s");
+const epsText = e => (e === 0 ? "0" : e >= 0.01 ? String(e) : "10" + sup(Math.round(Math.log10(e))));
+const unitsText = n => (n === 1 ? "one unit in the last place" : commas(n) + " units in the last place");
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Guaranteed", "The basic operations are exactly defined, so one machine repeats itself",
+   "Floating point guarantees more than its reputation suggests. Addition, subtraction, multiplication, division and square root give the exact result, correctly rounded, so the same inputs with the same settings and the same destination precision always give the same answer. This page's generator is built from those operations and a sine: a walker turns and moves, marks a tile when a noise value falls below a threshold, and lights a camp when the last camp's signal has faded to zero. Run twice on one machine, it makes the same world twice."],
+  ["Order", "Add in another order, and the last bit changes",
+   "For a + b + c the language may let the compiler add a and b first, or b and c first, and Dawson notes that fast-math settings make the second quite likely. Every sum is rounded, so the two orders often end one unit in the last place apart. The emulated machine on the right adds the last two terms of the angle first. Its walker follows the same trail, until a noise value lands on the other side of the threshold."],
+  ["Precision", "Keep intermediate results in double, and the rounding moves",
+   "Neither C++ nor the floating-point standard says at what precision an intermediate result is kept. It may be a float or a double, and both are compliant: Dawson's smallest example is 0.1f × 0.1f, which prints two different values depending on where the conversion to double happens. The machine on the right works out each line in doubles and rounds to float only when the result is stored. Storing to a variable of a declared type is what should force the rounding, so code with fewer unnamed temporaries is more portable."],
+  ["Fused", "Fuse a multiply and an add, and one rounding disappears",
+   "A fused multiply-add works out a × b + c with the product at full precision and rounds once. That is usually more accurate, and it is a different answer from a machine that rounds the product first. Dawson's example is a × b + c × d with a equal to c and b equal to −d: it should be zero, and with a fused operation it usually isn't, because one product is rounded and the other is not. Many machines lack the instruction, so code that must agree across architectures has to avoid it."],
+  ["Sine", "The last bit of a sine is not defined",
+   "The standard does not define the exact results of sin, cos and tan, so two libraries, or a library and a processor instruction, can both be right and return different bits. Dawson shows a ratio of two sines of the same number that prints 0.999967 instead of 1, because one was worked out when compiling and the other when running. The machine on the right uses a short polynomial written for this page in place of the browser's sine. Writing your own puts you in control, but it then has to be consistent as well as accurate."],
+  ["Flush", "Flush tiny values to zero, and a test against zero flips",
+   "Denormals, the very small numbers just above zero, are part of the standard. They can slow calculations down, so some processors can flush them to zero, and Dawson notes that many game developers turn this on. It is a setting of the thread, so the result depends on who changed it last. Here the camp's signal is multiplied by 0.01 at every step and the next camp is lit when nothing is left: with flushing, that happens four steps sooner."],
+  ["Draws", "One decision flips, and every later draw shifts",
+   "An error of one unit in the last place won't always matter, but sometimes it decides something, and things diverge from there. In this generator a decision that goes the other way also uses one random number more, or one fewer: the terrain of a tile, the banner of a camp. From that draw on, the two machines read the same numbers for different purposes, so even the turns of the trail stop matching."],
+  ["Epsilon", "An epsilon only moves the boundary",
+   "Comparing with a tolerance looks like the cure, and Dawson says plainly that it is not: you can't solve this problem just by using epsilons in your comparisons. A comparison with an epsilon is still a comparison. It has a boundary, moved by epsilon, and two machines can still land on either side of it. Slide the epsilon: a small one changes nothing, because the machines are further apart than that, and a larger one moves the split to another step or to another seed. The share of seeds that split stays about where it was."],
+  ["Integers", "Decide in integers, and keep floats for shapes",
+   "Whole-number arithmetic leaves none of these choices open. This version keeps the position, the heading and the signal as whole numbers, reads the sine from a table of whole numbers, and takes its noise value from an integer hash, so every machine makes the same 64 decisions. Floating point only bends the trail between the points. The machines still disagree about the last bits of that curve, and it cannot matter, because no decision reads it."],
+  ["Same binary", "Decide how much sameness you need",
+   "If every player runs the same binary on the same processor, Dawson's list shrinks to changed floating-point settings, uninitialised variables, and causes that have nothing to do with floating point. The same binary on other processors adds code paths chosen by the processor's features, and the results of sine, cosine and estimate instructions. A different binary adds everything the compiler decides. Decide which of the three a seed has to survive before you promise that it means the same world."],
+];
+const ST = { GUAR: 0, ORDER: 1, DOUBLE: 2, FMA: 3, SINE: 4, FLUSH: 5, DRAWS: 6, EPS: 7, INT: 8, SAME: 9 };
+const DEFAULTS = { seed: "one-bit", step: 1, machine: "double", amp: 32768, eps: 0.1, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+const hasInside = st => st <= ST.FLUSH;
+// The machine a step compares with the reference: steps 2 to 6 each show their own, steps 1 and 10 run the reference twice.
+const machineOf = P => (P.step >= ST.ORDER && P.step <= ST.FLUSH ? P.step : P.step === ST.GUAR || P.step === ST.SAME ? 0 : MI[P.machine]);
+
+const TERRAIN = ["Grove", "Pond", "Rocks", "Meadow"];
+const TIERS = [
+  ["The same binary on the same processor", "Changed settings (x87 precision, rounding, denormals), uninitialised variables, and causes outside floating point.", "Flush to zero"],
+  ["The same binary on other processors", "Also: code paths chosen by the processor's features, and the results of sin, cos and estimate instructions.", "Another sine"],
+  ["Another binary", "Also: the compiler's rules and settings, intermediate precision, instructions such as fused multiply-add, other architectures, and conversion to and from decimal text.", "Other order, double intermediates, fused multiply-add"],
+];
+
+function compute(P) {
+  const st = P.step, seedN = hashString(P.seed), big = P.amp, eps = st === ST.EPS ? P.eps : 0, mi = machineOf(P), kind = st === ST.INT ? "int" : "float";
+  const A = cached(kind, seedN, 0, big, eps), B = cached(kind, seedN, mi, big, eps);
+  const V = { step: st, narrow: P.narrow, inside: P.inside && hasInside(st), seedN, big, eps, mi, A, B, kind, limit: RATE - eps };
+  V.split = firstSplit(A, B);
+  V.val = kind === "float" ? firstValue(A, B) : null;
+  V.features = [A, B].map(r => r.T.filter(e => e.type >= 0).length);
+  V.camps = [A, B].map(r => r.T.filter(e => e.camp >= 0).length);
+  // The step whose arithmetic the inside shows: the flipped decision, else the first value that differs, else step 1.
+  V.at = V.split || (V.val ? V.val.step : 1);
+  if (st >= ST.ORDER && st <= ST.FLUSH) V.share = sampleSplits(seedN, big, 0)[mi];
+  if (st === ST.SINE) {                 // how far the page's sine lies from Math.sin on the angles this run used
+    let n = 0, differ = 0, worst = 0;
+    for (const e of A.T) for (const a of [f(e.h + HALF_PI), e.h, e.phi]) { const u = ulps(polySin(a), libSin(a)); n++; if (u) differ++; if (u > worst) worst = u; }
+    V.sine = { n, differ, worst };
+  }
+  if (st === ST.FMA) {                  // Dawson's example with this run's numbers: a × b + c × d with a = c and b = −d
+    const a = A.start.x, plain = f(f(a * KX) + f(a * -KX)), fused = f(a * KX + f(a * -KX));
+    V.zero = { a, plain, fused };
+  }
+  if (st === ST.FLUSH) {
+    V.flushAt = B.T.findIndex(e => e.fade === 0) + 1;
+    V.zeroAt = A.T.findIndex(e => e.fade === 0) + 1;
+  }
+  if (st === ST.DRAWS) {                // the first draw the two machines use differently
+    const n = Math.min(A.uses.length, B.uses.length);
+    let kd = -1, same = 0, after = 0;
+    for (let k = 0; k < n; k++) {
+      const eq = A.uses[k][0] === B.uses[k][0] && A.uses[k][1] === B.uses[k][1];
+      if (!eq && kd < 0) kd = k;
+      if (kd >= 0 && k > kd) { after++; if (eq) same++; }
+    }
+    if (kd < 0 && A.uses.length !== B.uses.length) kd = n;
+    V.draws = { kd, same, after };
+  }
+  if (st === ST.EPS) {
+    V.grid = EPSS.map(e => sampleSplits(seedN, big, e));
+    V.bySeed = EPSS.map(e => firstSplit(cached("float", seedN, 0, big, e), cached("float", seedN, mi, big, e)));
+    V.split0 = V.bySeed[0];
+  }
+  if (st === ST.INT) {
+    V.rows = [1, 2, 3, 4, 5].map(m => {
+      const fl = firstSplit(cached("float", seedN, 0, big, 0), cached("float", seedN, m, big, 0)), I = cached("int", seedN, m, big, 0);
+      let dec = 0, curve = 0, worst = 0;
+      for (let i = 0; i < N; i++) {
+        const p = A.T[i], q = I.T[i];
+        if (p.type !== q.type || p.camp !== q.camp || p.x !== q.x || p.y !== q.y) dec++;
+        for (const key of ["px", "py"]) if (p[key] !== q[key]) { curve++; worst = Math.max(worst, Math.abs(p[key] - q[key])); }
+      }
+      return { m, fl, dec, curve, worst };
+    });
+  }
+  return V;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#d5cfc0", accent: "#2b6cb0", hot: "#c2410c", good: "#2f855a", card: "#fffdf8", plain: "#ece8dd", tint: "#cfe0f3", grid: "#ebe6da", band: "#f6dcc6",
+    bar: "#b9c3cf", types: ["#86b872", "#74afdf", "#b9aa98", "#e6ca6c"], banners: ["#b83280", "#7c3aed", "#0e7490"] },
+  dark: { bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#3a3f4b", accent: "#6fa8f0", hot: "#ff9a4d", good: "#4ade80", card: "#20232b", plain: "#2a2e37", tint: "#2c4567", grid: "#282c35", band: "#4d3521",
+    bar: "#4a5262", types: ["#4f8a3f", "#3b78b5", "#7d7264", "#b3973c"], banners: ["#f472b6", "#b79cff", "#2dd4bf"] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+function T(ctx, s, x, y, o) {
+  ctx.font = (o.bold ? "600 " : "") + (o.size || 11) + "px " + (o.mono ? MONO : SANS);
+  if (o.max && ctx.measureText(s).width > o.max) {
+    while (s.length > 1 && ctx.measureText(s + "…").width > o.max) s = s.slice(0, -1);
+    s += "…";
+  }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function wrap(ctx, s, x, y, w, o) {
+  ctx.font = (o.bold ? "600 " : "") + (o.size || 11) + "px " + (o.mono ? MONO : SANS);
+  const lh = (o.size || 11) + 4;
+  let ln = "";
+  for (const word of s.split(" ")) {
+    if (ln && ctx.measureText(ln + " " + word).width > w) { T(ctx, ln, x, y, o); y += lh; ln = word; }
+    else ln = ln ? ln + " " + word : word;
+  }
+  if (ln) { T(ctx, ln, x, y, o); y += lh; }
+  return y;
+}
+function line(ctx, x0, y0, x1, y1, color, w, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = w || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function box(ctx, x, y, w, h, fill, stroke, r, lw) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r || 0); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+}
+function flag(ctx, pal, x, y, banner, size) {           // a camp: a small pennant on a pole
+  const s = size || 7;
+  line(ctx, x, y + s * 0.6, x, y - s, pal.ink, 1.5);
+  ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y - s * 0.55); ctx.lineTo(x, y - s * 0.1); ctx.closePath();
+  ctx.fillStyle = pal.banners[banner]; ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.stroke();
+}
+const machineTitle = (V, which) => (which === 0 ? "Reference machine" : V.mi === 0 ? "Reference machine, second run" : MACH[V.mi].name);
+
+// One machine's world: the marked tiles, the trail, the camps, and a ring around the first decision that differs.
+function drawMap(ctx, pal, R, V, which) {
+  const run = which ? V.B : V.A, ts = R.w / W, split = V.split;
+  T(ctx, machineTitle(V, which), R.x, R.y - 12, { size: 12, bold: true, color: pal.ink, max: R.w - 96 });
+  T(ctx, V.kind === "int" ? "decisions in integers" : which === 0 || V.mi === 0 ? "floats" : "emulated", R.x + R.w, R.y - 12, { size: 10.5, color: pal.muted, align: "right" });
+  box(ctx, R.x, R.y, R.w, R.h, pal.card, null);
+  for (const e of run.T) if (e.type >= 0) { ctx.fillStyle = pal.types[e.type]; ctx.fillRect(R.x + e.tx * ts, R.y + e.ty * ts, ts, ts); }
+  for (let i = 1; i < W; i++) line(ctx, R.x + i * ts, R.y, R.x + i * ts, R.y + R.h, pal.grid, 1);
+  for (let j = 1; j < H; j++) line(ctx, R.x, R.y + j * ts, R.x + R.w, R.y + j * ts, pal.grid, 1);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+  const X = v => R.x + v * ts, Y = v => R.y + v * ts;
+  let px = run.start.x, py = run.start.y;
+  run.T.forEach((e, i) => {
+    let dx = e.px - px, dy = e.py - py;
+    dx -= W * Math.round(dx / W); dy -= H * Math.round(dy / H);
+    const col = which && split && i + 1 >= split ? pal.hot : pal.ink;
+    line(ctx, X(px), Y(py), X(px + dx), Y(py + dy), col, 1.6);
+    if (Math.abs(e.px - px) > W / 2 || Math.abs(e.py - py) > H / 2) line(ctx, X(e.px - dx), Y(e.py - dy), X(e.px), Y(e.py), col, 1.6);   // the other half of a step across the edge
+    px = e.px; py = e.py;
+  });
+  run.T.forEach((e, i) => {
+    ctx.fillStyle = which && split && i + 1 >= split ? pal.hot : pal.ink;
+    ctx.beginPath(); ctx.arc(X(e.px), Y(e.py), 1.9, 0, 6.2832); ctx.fill();
+  });
+  ctx.beginPath(); ctx.arc(X(run.start.x), Y(run.start.y), 4.5, 0, 6.2832); ctx.fillStyle = pal.card; ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.stroke();
+  const last = run.T[N - 1];
+  ctx.fillStyle = which && split ? pal.hot : pal.ink; ctx.fillRect(X(last.px) - 4, Y(last.py) - 4, 8, 8);
+  for (const e of run.T) if (e.camp >= 0) flag(ctx, pal, X(e.px), Y(e.py), e.camp, 8);
+  if (split) {
+    const e = run.T[split - 1];
+    ctx.beginPath(); ctx.arc(X(e.px), Y(e.py), 10, 0, 6.2832); ctx.strokeStyle = pal.hot; ctx.lineWidth = 2.5; ctx.stroke();
+  }
+  ctx.restore();
+  box(ctx, R.x + 0.5, R.y + 0.5, R.w - 1, R.h - 1, null, pal.line);
+  const what = plural(V.features[which], "marked tile") + ", " + plural(V.camps[which], "camp");
+  const note = which === 0 ? what : split ? what + " · differs from step " + split : what + " · the same 64 decisions";
+  T(ctx, note, R.x, R.y + R.h + 12, { size: 11, color: which && split ? pal.hot : pal.muted, bold: !!(which && split), max: R.w });
+}
+
+// Step 1: the generator, line by line, in place of the second map.
+const RECIPE = [
+  ["", "At each of 64 steps:"],
+  ["1", "u = the next draw, from 0 to 1"],
+  ["2", "h = h + (u − 0.5) × 1.2"],
+  ["3", "x = x + 0.55 × sin(h + π/2)"],
+  ["", "y = y + 0.55 × sin(h)"],
+  ["4", "φ = x × 1.3 + y × 0.9 + phase"],
+  ["5", "n = fraction of sin(φ) × A"],
+  ["6", "if n < 0.35: mark this tile,"],
+  ["", "   its terrain = the next draw"],
+  ["7", "signal = signal × 0.01"],
+  ["8", "if signal = 0: light a camp,"],
+  ["", "   its banner = the next draw"],
+];
+function drawRecipe(ctx, pal, R, V) {
+  T(ctx, "The generator", R.x, R.y - 12, { size: 12, bold: true, color: pal.ink });
+  T(ctx, "A = " + commas(V.big), R.x + R.w, R.y - 12, { size: 10.5, color: pal.muted, align: "right" });
+  box(ctx, R.x + 0.5, R.y + 0.5, R.w - 1, R.h - 1, pal.card, pal.line);
+  const lh = (R.h - 16) / RECIPE.length;
+  RECIPE.forEach(([num, text], i) => {
+    const y = R.y + 8 + lh * (i + 0.5);
+    if (num) T(ctx, num, R.x + 20, y, { size: 11, mono: true, color: pal.muted, align: "right" });
+    const decision = /^if|^ {3}/.test(text);
+    T(ctx, text, R.x + 30, y, { size: 12, mono: true, color: decision ? pal.hot : pal.ink, bold: i === 0, max: R.w - 36 });
+  });
+  T(ctx, "Lines 6 and 8 decide, and each one that fires uses a draw.", R.x, R.y + R.h + 12, { size: 11, color: pal.muted, max: R.w });
+}
+
+// The frame that the two charts share: 64 steps across, a logarithmic scale, and the decisions of each machine underneath.
+function chartFrame(ctx, pal, R, V, title, decades, labelEvery, zero) {
+  const ml = V.narrow ? 36 : 46, cw = (R.w - ml - 6) / N, x0 = R.x + ml, rows = V.mi === 0 ? 1 : 2;
+  const y0 = R.y + 34, ph = R.h - 34 - (rows * 13 + 28), yb = y0 + ph;
+  T(ctx, title, R.x, R.y + 8, { size: 11.5, bold: true, color: pal.ink, max: R.w });
+  const Yv = v => y0 + ph * clamp(-Math.log10(v) / decades, 0, 1);
+  for (let d = 0; d <= decades; d += labelEvery) {
+    const y = Math.round(y0 + ph * d / decades) + 0.5;
+    line(ctx, x0, y, x0 + cw * N, y, pal.grid, 1);
+    T(ctx, d === 0 ? "1" : zero && d === decades ? "0" : "10" + sup(-d), x0 - 5, y, { size: 10, color: pal.muted, align: "right" });
+  }
+  const X = i => x0 + cw * i;       // left edge of step i + 1
+  // the decisions of each machine: a coloured cell for a marked tile, a pennant for a camp
+  const rowY = r => yb + 8 + r * 13;
+  for (let r = 0; r < rows; r++) {
+    const run = r ? V.B : V.A;
+    T(ctx, r ? "B" : rows === 1 ? "" : "A", x0 - 5, rowY(r) + 5, { size: 10, bold: true, color: pal.muted, align: "right" });
+    run.T.forEach((e, i) => {
+      ctx.fillStyle = e.type >= 0 ? pal.types[e.type] : pal.plain;
+      ctx.fillRect(X(i) + 0.5, rowY(r), cw - 1, 10);
+      if (e.camp >= 0) { ctx.fillStyle = pal.banners[e.camp]; ctx.beginPath(); ctx.moveTo(X(i) + cw / 2, rowY(r) - 1); ctx.lineTo(X(i) + cw + 1, rowY(r) + 11); ctx.lineTo(X(i) - 1, rowY(r) + 11); ctx.closePath(); ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.stroke(); }
+    });
+  }
+  const ya = rowY(rows) + 6;
+  for (const s of [1, 8, 16, 24, 32, 40, 48, 56, 64]) T(ctx, String(s), X(s - 1) + cw / 2, ya, { size: 9.5, color: pal.muted, align: "center" });
+  T(ctx, "step", x0 - 5, ya, { size: 9.5, color: pal.muted, align: "right" });
+  return { x0, cw, y0, ph, yb, X, Yv, rowY, rows, ya };
+}
+function markSplit(ctx, pal, F, V) {
+  if (!V.split) return;
+  const x = F.X(V.split - 1) + F.cw / 2;
+  line(ctx, x, F.y0 - 5, x, F.rowY(F.rows) - 1, pal.hot, 1.5, [3, 2]);
+  const left = V.split > N * 0.6;
+  T(ctx, "step " + V.split + ": the decisions differ", x + (left ? 4 : -4), F.y0 - 11, { size: 10.5, bold: true, color: pal.hot, align: left ? "right" : "left" });
+}
+// Steps 1 to 5: how far each noise value is from the threshold (bars), and how far apart the two machines' values are (dots).
+function drawChart(ctx, pal, R, V) {
+  const two = V.mi !== 0;
+  const F = chartFrame(ctx, pal, R, V, V.narrow ? (two ? "From the threshold (bars), between machines (dots)" : "Distance of the noise value from the threshold")
+    : two ? "Distance of the noise value from the threshold (bars) and between the two machines (dots)" : "Distance of the noise value from the threshold of 0.35, at each step", 8, 2);
+  if (V.split && V.split < N) { ctx.globalAlpha = 0.55; box(ctx, F.X(V.split), F.y0, F.cw * (N - V.split), F.ph, pal.plain); ctx.globalAlpha = 1; }
+  V.A.T.forEach((e, i) => {
+    if (V.split && i + 1 > V.split) return;
+    const y = F.Yv(Math.max(1e-8, Math.abs(e.n - V.limit)));
+    ctx.fillStyle = pal.bar; ctx.fillRect(F.X(i) + 1, y, F.cw - 2, F.yb - y);
+  });
+  if (two) V.A.T.forEach((e, i) => {
+    if (V.split && i + 1 > V.split) return;
+    const gap = Math.abs(e.n - V.B.T[i].n);
+    if (gap === 0) return;
+    const hot = i + 1 === V.split;
+    ctx.beginPath(); ctx.arc(F.X(i) + F.cw / 2, F.Yv(Math.max(1e-8, gap)), hot ? 3.6 : 2.4, 0, 6.2832); ctx.fillStyle = hot ? pal.hot : pal.accent; ctx.fill();
+  });
+  markSplit(ctx, pal, F, V);
+  const room = F.cw * (N - V.split) - 10;
+  if (V.split && room > 76) T(ctx, room > 250 ? "after the split, the machines read different draws" : room > 150 ? "after the split: other draws" : "after the split", F.X(V.split) + room / 2 + 5, F.y0 + F.ph / 2, { size: 10, color: pal.muted, align: "center" });
+}
+// Step 6: the camp's signal on both machines, down through the denormals.
+function drawSignal(ctx, pal, R, V) {
+  const F = chartFrame(ctx, pal, R, V, V.narrow ? "The signal, and in orange with flushing" : "The camp's signal at each step on the reference machine and, in orange, with flushing", 48, 8, true);
+  const yTop = F.Yv(FLT_MIN), yBot = F.Yv(1.4e-45);
+  box(ctx, F.x0, yTop, F.cw * N, yBot - yTop, pal.band);
+  T(ctx, "denormals", F.x0 + F.cw * N - 4, (yTop + yBot) / 2, { size: 10, color: pal.ink, align: "right" });
+  [[V.A, pal.ink, 0], [V.B, pal.hot, 1]].forEach(([run, col, which]) => {
+    let prev = null;
+    run.T.forEach((e, i) => {
+      const x = F.X(i) + F.cw / 2 + (which ? 1 : -1), y = e.fade === 0 ? F.yb : F.Yv(e.fade);
+      if (prev) line(ctx, prev[0], prev[1], x, y, col, 1.2);
+      ctx.beginPath(); ctx.arc(x, y, 2.1, 0, 6.2832); ctx.fillStyle = col; ctx.fill();
+      prev = e.camp >= 0 ? null : [x, y];
+    });
+  });
+  markSplit(ctx, pal, F, V);
+}
+
+// Show the inside, steps 1 to 5: the arithmetic of one step on both machines, value by value, with the bits of each float.
+function cardRows(V, run) {
+  const e = run.T[V.at - 1];
+  return [["x", e.x], ["y", e.y], ["φ", e.phi], ["sin φ", e.sp], ["× " + commas(V.big), e.v], ["n", e.n]];
+}
+function drawCard(ctx, pal, R, V) {
+  const two = V.mi !== 0, colW = V.narrow ? R.w : (R.w - 20) / 2, lh = 15;
+  const col = (which, x, y) => {
+    const run = which ? V.B : V.A, other = which ? V.A : V.B, rows = cardRows(V, run), ref = cardRows(V, other), e = run.T[V.at - 1];
+    T(ctx, "Step " + V.at + ": " + machineTitle(V, which), x, y + 8, { size: 11.5, bold: true, color: pal.ink, max: colW });
+    rows.forEach(([name, v], i) => {
+      const yy = y + 26 + i * lh, differs = two && v !== ref[i][1];
+      T(ctx, name, x + 2, yy, { size: 11, color: pal.muted });
+      T(ctx, fstr(v), x + 74, yy, { size: 11.5, mono: true, color: differs && which ? pal.hot : pal.ink, bold: differs });
+      T(ctx, hex8(v), x + 186, yy, { size: 11, mono: true, color: differs ? pal.hot : pal.muted });
+      if (differs && which) T(ctx, ulps(v, ref[i][1]) > 99999 ? "far apart" : "±" + commas(ulps(v, ref[i][1])), x + 254, yy, { size: 10.5, color: pal.hot, max: colW - 256 });
+    });
+    const yy = y + 26 + rows.length * lh + 2;
+    T(ctx, (e.n < V.limit ? "n < 0.35: mark the tile" + (e.type >= 0 ? " (" + TERRAIN[e.type].toLowerCase() + ")" : "") : "n ≥ 0.35: no tile is marked"), x + 2, yy, { size: 11.5, bold: true, color: e.type >= 0 ? pal.good : pal.ink, max: colW });
+    return yy + 14;
+  };
+  let y = col(0, R.x, R.y);
+  if (V.narrow) y = col(1, R.x, y + 6); else col(1, R.x + colW + 20, R.y);
+  const a = V.A.T[V.at - 1], b = V.B.T[V.at - 1];
+  let note;
+  if (!two) note = "Both runs give the same bits in every value: the eight hexadecimal digits are the float itself. The second column is a second run of the same machine.";
+  else if (V.mi === 1) {
+    const p = f(a.x * KX), q = f(a.y * KY), ph = V.A.ph;
+    note = "φ on the reference machine: (" + fstr(p) + " + " + fstr(q) + ") + " + fstr(ph) + " = " + fstr(f(p + q)) + " + " + fstr(ph) + " = " + fstr(a.phi) + ". With the other order: " + fstr(p) + " + (" + fstr(q) + " + " + fstr(ph) + ") = " + fstr(p) + " + " + fstr(f(q + ph)) + " = " + fstr(b.phi) + ".";
+  } else if (V.mi === 2) note = "The reference machine rounds x × 1.3, y × 0.9 and each sum to a float. The other machine keeps them as doubles (x × 1.3 = " + String(b.x * KX) + ") and rounds once, when φ is stored. The same goes for the lines that made x and y.";
+  else if (V.mi === 3) note = "The reference machine rounds x × 1.3 to " + fstr(f(a.x * KX)) + " before adding. The fused operation adds the unrounded product, " + String(b.x * KX) + ", and rounds once. The lines that made x and y are fused in the same way.";
+  else note = "For the same angle φ = " + fstr(a.phi) + ", Math.sin rounded to a float gives " + fstr(libSin(a.phi)) + " and the page's polynomial gives " + fstr(polySin(a.phi)) + ". The moves of the walker take their sines from the same two functions.";
+  if (two && !V.split) note = "No decision differs for this seed, so this is " + (V.val ? "the first step with a value that differs" : "step 1") + ". " + note;
+  wrap(ctx, note, R.x, (V.narrow ? y : R.y + 26 + 7 * lh + 12) + 8, R.w, { size: 11, color: pal.muted });
+}
+// Show the inside, step 6: the signal on both machines around the steps where they part.
+function drawFlushCard(ctx, pal, R, V) {
+  const from = clamp(V.flushAt - 2, 1, N - 7), lh = 15, c1 = R.x + 44, c2 = R.x + (V.narrow ? 200 : 250), cH = V.narrow ? 0 : 132;
+  T(ctx, "The signal after each multiplication by 0.01", R.x, R.y + 8, { size: 11.5, bold: true, color: pal.ink, max: R.w });
+  T(ctx, "step", R.x + 2, R.y + 26, { size: 10.5, color: pal.muted });
+  T(ctx, "reference machine", c1, R.y + 26, { size: 10.5, color: pal.muted });
+  T(ctx, "with flush to zero", c2, R.y + 26, { size: 10.5, color: pal.muted });
+  for (let i = 0; i < 7; i++) {
+    const s = from + i, a = V.A.T[s - 1], b = V.B.T[s - 1], y = R.y + 42 + i * lh;
+    if (!a) break;
+    const den = v => v !== 0 && v < FLT_MIN;
+    T(ctx, String(s), R.x + 2, y, { size: 11, mono: true, color: pal.muted });
+    T(ctx, fstr(a.fade) + (a.camp >= 0 ? "  → camp" : ""), c1, y, { size: 11.5, mono: true, color: pal.ink, bold: a.camp >= 0 });
+    if (cH && den(a.fade)) T(ctx, "denormal", c1 + cH, y, { size: 10.5, color: pal.muted });
+    T(ctx, fstr(b.fade) + (b.camp >= 0 ? "  → camp" : ""), c2, y, { size: 11.5, mono: true, color: a.fade !== b.fade ? pal.hot : pal.ink, bold: b.camp >= 0 });
+  }
+  wrap(ctx, "The smallest normal float is about 1.18 × 10⁻³⁸. Below it the reference machine goes on with denormals, which lose precision until the product rounds to zero. The other machine writes zero at once, lights its camp and starts the signal again at 1.", R.x, R.y + 42 + 7 * lh + 4, R.w, { size: 11, color: pal.muted });
+}
+
+// Step 7: a window on the seed's stream of draws, and what each machine used every draw for.
+const USE = { s: ["S", "start"], t: ["T", "turn"], f: ["M", "terrain"], c: ["C", "banner"] };
+function drawStrip(ctx, pal, R, V) {
+  const D = V.draws, cells = V.narrow ? 16 : 30, cw = Math.floor(R.w / cells), total = Math.max(V.A.uses.length, V.B.uses.length);
+  const k0 = clamp((D.kd < 0 ? 0 : D.kd) - (V.narrow ? 5 : 9), 0, Math.max(0, total - cells));
+  T(ctx, "Draws no. " + (k0 + 1) + " to " + (k0 + cells) + (V.narrow ? ", and their use on each machine" : " of the seed's stream, and what each machine used them for"), R.x, R.y + 8, { size: 11.5, bold: true, color: pal.ink, max: R.w });
+  for (let c = 0; c < cells; c++) T(ctx, String(k0 + c + 1), R.x + c * cw + cw / 2, R.y + 26, { size: 9.5, mono: true, color: k0 + c === D.kd ? pal.hot : pal.muted, bold: k0 + c === D.kd, align: "center" });
+  [V.A, V.B].forEach((run, which) => {
+    const y = R.y + 36 + which * 50;
+    T(ctx, machineTitle(V, which), R.x, y + 6, { size: 10.5, color: pal.muted, max: R.w });
+    for (let c = 0; c < cells; c++) {
+      const k = k0 + c, u = run.uses[k], x = R.x + c * cw;
+      if (!u) { box(ctx, x + 1, y + 14, cw - 2, 30, null, pal.line, 3); continue; }
+      const d = draw24(V.seedN, k), fill = u[0] === "t" ? pal.tint : u[0] === "f" ? pal.types[d >>> 22] : u[0] === "c" ? pal.banners[(d * 3) >>> 24] : pal.plain;
+      box(ctx, x + 1, y + 14, cw - 2, 30, fill, null, 3);
+      const o = V.A.uses[k], differs = which && D.kd >= 0 && (!o || o[0] !== u[0] || o[1] !== u[1]);
+      const ink = u[0] === "c" ? (themeName() === "dark" ? "#15171c" : "#ffffff") : pal.ink;
+      T(ctx, USE[u[0]][0], x + cw / 2, y + 23, { size: 11.5, bold: true, color: ink, align: "center" });
+      T(ctx, u[1] ? String(u[1]) : "–", x + cw / 2, y + 36, { size: 9.5, mono: true, color: ink, align: "center" });
+      if (differs) box(ctx, x + 1.5, y + 14.5, cw - 3, 29, null, pal.hot, 3, 2);
+    }
+  });
+  let text;
+  if (D.kd < 0) text = "For this seed the two machines use every draw for the same purpose: no decision flipped, so nothing shifted. Try another seed or another machine.";
+  else {
+    const a = V.A.uses[D.kd], b = V.B.uses[D.kd], say = u => (u ? "the " + USE[u[0]][1] + " of step " + u[1] : "nothing");
+    text = "Draw no. " + (D.kd + 1) + " is the first that the machines use differently: " + say(a) + " on the reference machine, " + say(b) + " on the other. Of the " + plural(D.after, "draw") + " after it that both machines use, " + (D.same === 0 ? "none serves" : D.same === 1 ? "one serves" : commas(D.same) + " serve") + " the same purpose on both.";
+  }
+  wrap(ctx, "T: a turn. M: the terrain of a marked tile. C: the banner of a camp. The small number is the step. " + text, R.x, R.y + 36 + 100 + 10, R.w, { size: 11, color: pal.muted });
+}
+
+// Step 8: the share of sample seeds that split, for every machine and every epsilon, and this seed's split step.
+function drawGrid(ctx, pal, R, V) {
+  const lw = V.narrow ? 92 : 150, cw = (R.w - lw) / EPSS.length, rh = 20, cur = EPSS.indexOf(V.eps);
+  T(ctx, V.narrow ? "Seeds that split, of " + SAMPLE + ", in percent" : "Share of " + SAMPLE + " seeds whose decisions differ from the reference machine's, in percent", R.x, R.y + 8, { size: 11.5, bold: true, color: pal.ink, max: R.w });
+  const y0 = R.y + 22;
+  if (cur >= 0) box(ctx, R.x + lw + cur * cw + 1, y0, cw - 2, rh * 7 + 6, pal.tint, null, 4);
+  T(ctx, "epsilon", R.x + 2, y0 + rh / 2, { size: 10.5, color: pal.muted });
+  EPSS.forEach((e, c) => T(ctx, epsText(e), R.x + lw + c * cw + cw / 2, y0 + rh / 2, { size: 10.5, bold: c === cur, color: c === cur ? pal.ink : pal.muted, align: "center" }));
+  for (let m = 1; m <= 5; m++) {
+    const y = y0 + m * rh + rh / 2;
+    T(ctx, V.narrow ? MACH[m].short : MACH[m].name, R.x + 2, y, { size: 11, bold: m === V.mi, color: m === V.mi ? pal.ink : pal.muted, max: lw - 6 });
+    EPSS.forEach((e, c) => T(ctx, String(Math.round(V.grid[c][m] / SAMPLE * 100)), R.x + lw + c * cw + cw / 2, y, { size: 11.5, mono: true, color: pal.ink, bold: m === V.mi, align: "center" }));
+  }
+  const y = y0 + 6 * rh + rh / 2 + 4;
+  line(ctx, R.x, y - rh / 2 - 1.5, R.x + R.w, y - rh / 2 - 1.5, pal.line, 1);
+  T(ctx, V.narrow ? "this seed: step" : "This seed splits at step", R.x + 2, y, { size: 11, bold: true, color: pal.hot, max: lw - 6 });
+  V.bySeed.forEach((s, c) => T(ctx, s ? String(s) : "–", R.x + lw + c * cw + cw / 2, y, { size: 11.5, mono: true, bold: true, color: s ? pal.hot : pal.good, align: "center" }));
+  if (V.narrow) wrap(ctx, "The last row is this seed on the chosen machine: the step of the first decision that differs, or a dash when none does.", R.x, y + rh + 2, R.w, { size: 11, color: pal.muted });
+}
+
+// Step 9: every machine against the reference, in the float version and in the integer version.
+function drawIntTable(ctx, pal, R, V) {
+  const n = V.narrow, cols = n ? [0, 104, 190, 268] : [0, 170, 322, 462], rh = n ? 22 : 24;
+  T(ctx, n ? "Each machine against the reference" : "Each emulated machine against the reference machine, for this seed", R.x, R.y + 8, { size: 11.5, bold: true, color: pal.ink, max: R.w });
+  const head = n ? ["machine", "floats: split", "integers", "trail curve"] : ["machine", "float version: first split", "integer version: decisions", "floats of the trail's curve"];
+  head.forEach((h, c) => T(ctx, h, R.x + cols[c] + 2, R.y + 28, { size: 10.5, color: pal.muted, max: (cols[c + 1] || R.w) - cols[c] - 4 }));
+  line(ctx, R.x, R.y + 38.5, R.x + R.w, R.y + 38.5, pal.line, 1);
+  V.rows.forEach((r, i) => {
+    const y = R.y + 40 + i * rh + rh / 2, me = r.m === V.mi;
+    if (me) box(ctx, R.x, y - rh / 2 + 1, R.w, rh - 2, pal.tint, null, 4);
+    T(ctx, n ? MACH[r.m].short : MACH[r.m].name, R.x + cols[0] + 2, y, { size: 11, bold: me, color: pal.ink, max: cols[1] - 6 });
+    T(ctx, r.fl ? (n ? "step " + r.fl : "differs from step " + r.fl) : (n ? "none" : "no decision differs"), R.x + cols[1] + 2, y, { size: 11, color: r.fl ? pal.hot : pal.ink, bold: !!r.fl });
+    T(ctx, r.dec ? r.dec + " differ" : (n ? "all same" : "all 64 the same"), R.x + cols[2] + 2, y, { size: 11, color: r.dec ? pal.hot : pal.good, bold: true });
+    T(ctx, r.curve ? (n ? r.curve + " differ" : r.curve + " of 128 differ, by " + sci(r.worst.toExponential(0)) + " at most") : (n ? "none differ" : "none of 128 differs"), R.x + cols[3] + 2, y, { size: 11, color: pal.ink, max: R.w - cols[3] - 4 });
+  });
+  wrap(ctx, "The curve is measured in tiles. A millionth of a tile is far less than a pixel, and no decision reads the curve.", R.x, R.y + 40 + 5 * rh + 12, R.w, { size: 11, color: pal.muted });
+}
+
+// Step 10: Dawson's three cases, and where this page's machines fall.
+function drawTiers(ctx, pal, R, V) {
+  T(ctx, V.narrow ? "What can still differ, after Dawson" : "What can still differ in each case, after Dawson's summary, and the machines of this page that belong to it", R.x, R.y + 8, { size: 11.5, bold: true, color: pal.ink, max: R.w });
+  let y = R.y + 24;
+  TIERS.forEach(([name, text, machines], i) => {
+    if (V.narrow) {
+      T(ctx, (i + 1) + ". " + name, R.x, y + 8, { size: 11.5, bold: true, color: pal.ink, max: R.w });
+      y = wrap(ctx, text, R.x, y + 24, R.w, { size: 11, color: pal.muted });
+      y = wrap(ctx, "On this page: " + machines.toLowerCase() + ".", R.x, y, R.w, { size: 11, color: pal.accent, bold: true }) + 4;
+    } else {
+      const h = i === 2 ? 60 : 46;
+      box(ctx, R.x, y, R.w, h - 4, pal.card, pal.line, 5);
+      wrap(ctx, (i + 1) + ". " + name, R.x + 10, y + 13, 150, { size: 11.5, bold: true, color: pal.ink });
+      wrap(ctx, text, R.x + 172, y + 13, 356, { size: 11, color: pal.muted });
+      wrap(ctx, machines, R.x + 542, y + 13, R.w - 550, { size: 11, bold: true, color: pal.accent });
+      y += h;
+    }
+  });
+}
+
+// Sizes of the picture: wide, with the two maps side by side, or narrow, with everything stacked.
+function layoutOf(V) {
+  if (!V.narrow) return { W: 700, H: 440, A: { x: 14, y: 26, w: 320, h: 200 }, B: { x: 366, y: 26, w: 320, h: 200 }, P: { x: 10, y: 252, w: 680, h: 184 } };
+  const st = V.step, ph = V.inside ? (st === ST.FLUSH ? 240 : st === ST.GUAR ? 300 : 330) : st === ST.DRAWS ? 256 : st === ST.EPS ? 232 : st === ST.INT ? 210 : st === ST.SAME ? 330 : 190;
+  return { W: 400, H: 590 + ph + 6, A: { x: 8, y: 26, w: 384, h: 240 }, B: { x: 8, y: 316, w: 384, h: 240 }, P: { x: 8, y: 590, w: 384, h: ph } };
+}
+function draw(canvas, V) {
+  const pal = palette(), Q = layoutOf(V), k = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+  if (canvas.width !== Q.W * k || canvas.height !== Q.H * k) { canvas.width = Q.W * k; canvas.height = Q.H * k; }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, Q.W, Q.H);
+  const st = V.step;
+  drawMap(ctx, pal, Q.A, V, 0);
+  if (st === ST.GUAR && !V.inside) drawRecipe(ctx, pal, Q.B, V); else drawMap(ctx, pal, Q.B, V, 1);
+  line(ctx, 0, Q.P.y - 6.5, Q.W, Q.P.y - 6.5, pal.line, 1);
+  if (V.inside) { if (st === ST.FLUSH) drawFlushCard(ctx, pal, Q.P, V); else drawCard(ctx, pal, Q.P, V); }
+  else if (st <= ST.SINE) drawChart(ctx, pal, Q.P, V);
+  else if (st === ST.FLUSH) drawSignal(ctx, pal, Q.P, V);
+  else if (st === ST.DRAWS) drawStrip(ctx, pal, Q.P, V);
+  else if (st === ST.EPS) drawGrid(ctx, pal, Q.P, V);
+  else if (st === ST.INT) drawIntTable(ctx, pal, Q.P, V);
+  else drawTiers(ctx, pal, Q.P, V);
+  return Q;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the numbers behind the step.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(cssValue, text, outline) {
+  const li = el("li"), i = el("i");
+  if (outline) { i.className = "out"; i.style.borderColor = cssValue; } else i.style.background = cssValue;
+  i.setAttribute("aria-hidden", "true");
+  li.append(i, el("span", text));
+  return li;
+}
+const splitText = V => (V.split ? "The first decision that differs is at step " + V.split + " of 64." : "For this seed the two machines make the same 64 decisions.");
+function renderSide(V) {
+  const box_ = $("side"), st = V.step, pal = palette(), me = MACH[V.mi];
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  TERRAIN.forEach((name, k) => lg.append(chip(pal.types[k], "Marked tile: " + name.toLowerCase())));
+  lg.append(chip("linear-gradient(90deg, " + pal.banners.join(", ") + ")", "Camp, by banner"), chip(pal.ink, "Trail: ring start, square end", true));
+  if (V.mi !== 0) lg.append(chip(pal.hot, "From the first decision that differs"));
+  if (st <= ST.SINE && !V.inside) { lg.append(chip(pal.bar, "Bar: distance from the threshold")); if (V.mi) lg.append(chip(pal.accent, "Dot: gap between the machines")); }
+  if (st === ST.FLUSH && !V.inside) lg.append(chip(pal.band, "Denormals"));
+  if (st === ST.DRAWS) lg.append(chip(pal.tint, "Draw used for a turn"));
+  box_.append(lg);
+
+  box_.append(el("h3", "Inside"));
+  const p = text => box_.append(el("p", text, "num"));
+  if (st === ST.GUAR) {
+    p("The walker starts at x = " + fstr(V.A.start.x) + ", y = " + fstr(V.A.start.y) + " with heading " + fstr(V.A.start.h) + " radians, all drawn from the seed. The map wraps around at its edges.");
+    p("In 64 steps it marked " + plural(V.features[0], "tile") + " and lit " + plural(V.camps[0], "camp") + ", using " + plural(V.A.uses.length, "draw") + ".");
+    p("The amplification A in line 5 is the page's way of making the last bits of a float matter. The other machines of this page are emulations that each change one thing about how these lines are worked out.");
+  }
+  if (st >= ST.ORDER && st <= ST.FLUSH) {
+    p("Emulated: this machine " + me.does + ". Everything else is the reference machine's.");
+    if (V.val && st !== ST.FLUSH) p("The first value that differs is " + V.val.name + " at step " + V.val.step + ": " + fstr(V.val.a) + " against " + fstr(V.val.b) + ", " + (ulps(V.val.a, V.val.b) > 99999 ? "far apart" : unitsText(ulps(V.val.a, V.val.b)) + " apart") + ".");
+    if (!V.val) p("For this seed no value differs at all.");
+    p(splitText(V));
+    p("Of " + SAMPLE + " seeds (this one and 149 derived from it), " + V.share + " split on this machine at amplification " + commas(V.big) + ".");
+  }
+  if (st === ST.FMA) p("Dawson's example with this run's start: x × 1.3 + x × (−1.3) is " + fstr(V.zero.plain) + " on the reference machine and " + fstr(V.zero.fused) + " with the fused operation, which is the rounding error of one product.");
+  if (st === ST.SINE) p("On the " + V.sine.n + " angles of the reference run, the page's sine and Math.sin differ in " + V.sine.differ + ", by " + unitsText(V.sine.worst) + " at most.");
+  if (st === ST.FLUSH) p("The signal becomes a denormal at step " + V.flushAt + ", where the flushing machine writes zero and lights a camp. The reference machine's signal reaches zero at step " + V.zeroAt + ".");
+  if (st === ST.DRAWS || st === ST.EPS || st === ST.INT) p("Compared machine: " + me.name + ". Emulated: it " + me.does + ".");
+  if (st === ST.DRAWS) {
+    p(splitText(V));
+    p("The reference machine used " + plural(V.A.uses.length, "draw") + " and the other " + commas(V.B.uses.length) + ". Giving each kind of decision its own stream keeps one from shifting the others, but not from differing itself.");
+  }
+  if (st === ST.EPS) {
+    p("Epsilon " + epsText(V.eps) + ": a tile is marked when n is below 0.35 − epsilon. " + splitText(V) + (V.split0 !== V.split ? " Without the epsilon " + (V.split0 ? "it was step " + V.split0 + "." : "no decision differed.") : ""));
+    p("The epsilon is not applied to the test against zero of step 6. Flushing is a setting, and the cure Dawson gives for settings is to check them, once per frame.");
+  }
+  if (st === ST.INT) {
+    p("All machines make the same decisions here: positions count 256 to a tile, headings 256 to a turn, and the noise value is 24 bits of an integer hash of the position.");
+    p("This is a different generator from the float one, so the seed's world is not the world of steps 1 to 8. Changing the arithmetic changes every seed once.");
+  }
+  if (st === ST.SAME) {
+    p("Both maps are the reference machine: " + (V.split ? "they differ, which should never happen." : "the same 64 decisions, and the same bits in every value."));
+    p("This page is in the first case, and no further: it promises the same picture for the same address in the same browser.");
+  }
+  if (hasInside(st) && !V.inside) p(st === ST.FLUSH ? "Tick “Show the inside” to see the signal's values around the split." : "Tick “Show the inside” to swap the chart for the arithmetic of step " + V.at + ", with the bits of every float.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and all settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  const st = parseFloat(q.get("step"));
+  state.step = clamp(Math.round(Number.isFinite(st) ? st : DEFAULTS.step) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  const nearest = (list, v, fallback) => (Number.isFinite(v) ? list.reduce((best, x) => (Math.abs(Math.log10(x + 1e-12) - Math.log10(v + 1e-12)) < Math.abs(Math.log10(best + 1e-12) - Math.log10(v + 1e-12)) ? x : best)) : fallback);
+  state.amp = nearest(BIGS, parseFloat(q.get("amp")), DEFAULTS.amp);
+  state.eps = nearest(EPSS, parseFloat(q.get("eps")), DEFAULTS.eps);
+  state.machine = q.get("machine") in MI && q.get("machine") !== "ref" ? q.get("machine") : DEFAULTS.machine;
+  state.inside = q.get("inside") === "1" || (q.get("inside") !== "0" && DEFAULTS.inside);
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, machine: state.machine, amp: state.amp, eps: state.eps, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+  for (const m of MACH.slice(1)) { const o = el("option", m.name); o.value = m.id; $("machine").append(o); }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Run twice on one machine, the generator makes the same world twice.",
+  "Two orders of one sum end a bit apart, and a noise value lands across the threshold.",
+  "Float and double intermediates are both allowed, and round differently.",
+  "Rounding a × b + c once is more accurate, and a different answer.",
+  "Two correct sines can return different last bits.",
+  "With flushing, the fading signal is zero four steps sooner.",
+  "After the flipped decision, both machines read the same draws for different purposes.",
+  "A larger epsilon moves the split to another step or seed; the share of seeds that split stays about the same.",
+  "Every machine makes the same decisions; only the last bits of the curve differ.",
+  "Same binary and processor, other processors, or another binary: each adds causes.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["amp", "inside"], ["amp", "inside"], ["amp", "inside"], ["amp", "inside"], ["inside", "seed"], ["machine", "seed"], ["eps", "machine"], ["machine", "seed"], ["seed"]];
+// The steps at which each control does something.
+const USED = { machine: st => st >= ST.DRAWS && st <= ST.INT, amp: st => st !== ST.INT, eps: st => st === ST.EPS, inside: hasInside };
+const CREDIT = ["Bruce Dawson", "Floating-Point Determinism"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Causes: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// On a narrow page the picture is drawn narrow, with its panels stacked, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 560;
+let renderCount = 0;
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step, t0 = performance.now(), V = compute(state), Q = draw(view, V), ms = performance.now() - t0;
+  view.style.width = state.embed ? Q.W + "px" : "";
+  renderSide(V);
+  const [, title, text] = STEPS[s], me = MACH[V.mi];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const right = s === ST.GUAR && !V.inside ? "the lines of the generator" : V.mi === 0 ? "a second run of the reference machine" : "the same seed on an emulated machine that " + me.does;
+  const below = V.inside ? (s === ST.FLUSH ? "a table of the signal's values on both machines" : "the arithmetic of step " + V.at + " on both machines, with the bits of every float")
+    : s <= ST.SINE ? "a chart of how far the noise value is from the threshold at each step" + (V.mi ? " and how far apart the two machines' values are" : "")
+    : s === ST.FLUSH ? "a chart of the camp's signal on both machines, falling through the denormals"
+    : s === ST.DRAWS ? "a strip of the seed's random draws and what each machine used every one for"
+    : s === ST.EPS ? "a table of the share of " + SAMPLE + " seeds that split, for each machine and each epsilon"
+    : s === ST.INT ? "a table of each machine against the reference in the float version and in the integer version"
+    : "Dawson's three cases and what can still differ in each";
+  view.setAttribute("aria-label", "One bit apart, step " + (s + 1) + ": " + title + ". Seed " + state.seed + ". Left, the world of the reference machine: a trail of 64 steps with " +
+    plural(V.features[0], "marked tile") + " and " + plural(V.camps[0], "camp") + ". Right, " + right + ". " + (V.mi ? splitText(V) + " " : "") + "Below, " + below + ".");
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("machine").value = state.machine;
+  $("amp").value = BIGS.indexOf(state.amp); $("ampOut").textContent = "× " + commas(state.amp);
+  $("eps").value = EPSS.indexOf(state.eps); $("epsOut").textContent = epsText(state.eps);
+  $("inside").checked = state.inside;
+  for (const k of Object.keys(USED)) {
+    $(k).disabled = !USED[k](s);
+    // embedded: leave out the controls that no step of the range uses
+    let any = false; for (let i = state.lo; i <= state.hi; i++) if (USED[k](i)) any = true;
+    $(k).closest("label").hidden = state.embed && !any;
+  }
+  $("budget").textContent = (s === ST.INT ? "integer version" : "float version · amplification × " + commas(V.big)) + (V.mi ? " · " + me.name + " (emulated)" : "") + (s === ST.EPS ? " · epsilon " + epsText(V.eps) : "");
+  $("summary").textContent = "computed and drawn in " + (ms < 10 ? ms.toFixed(1) : String(Math.round(ms))) + " ms";
+  syncLayout();
+  writeHash();
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["carry", "denormal", "drift", "exponent", "guard-bit", "mantissa", "nearest-even", "one-bit", "radix", "round-off", "sticky", "subnormal", "ties", "ulp"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("machine").addEventListener("change", e => { state.machine = e.target.value in MI ? e.target.value : DEFAULTS.machine; update(); });
+  $("amp").addEventListener("input", e => { state.amp = BIGS[clamp(parseInt(e.target.value, 10) || 0, 0, BIGS.length - 1)]; update(); });
+  $("eps").addEventListener("input", e => { state.eps = EPSS[clamp(parseInt(e.target.value, 10) || 0, 0, EPSS.length - 1)]; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

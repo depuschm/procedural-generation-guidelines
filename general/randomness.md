@@ -49,6 +49,14 @@ Turning random bits into a number in a range is one of those distributions. Taki
 
 </div>
 
+Floating-point maths breaks a seed in a quieter way. The basic operations are correctly rounded, but the order of additions, the precision of intermediate results, fused multiply-add, the maths library's sine and the flushing of tiny values to zero can each change the last bit of a result, and an error of one unit in the last place can flip a decision, after which the worlds diverge ([Dawson, Floating-Point Determinism](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/)). The demo emulates each cause on one seed, magnifying the difference on purpose so that the splits are easy to see; step 9 makes the decisions in integers instead ([`SEED-9`](#SEED-9)):
+
+<div class="demo" data-demo="float-seeds" data-step="2" data-steps="1-10" markdown>
+
+[Interactive demo: one bit apart, floats that break a seed, steps 1 to 10](../demos/float-seeds.html#step=2&steps=1-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
