@@ -29,7 +29,15 @@ Constructive, search-based and solver-based generators run rules, parameters and
 
 </div>
 
-Multi-dimensional Markov chains condition each tile on its neighbours in two dimensions. Snodgrass and Ontañón found that changing the training data or the model is an unintuitive way to control such a chain, so they added constraints and resampled until the constraints held ([Snodgrass and Ontañón, 2016](https://www.ijcai.org/proceedings/2016/0116.pdf)). The same idea makes names letter by letter ([`GRAM-9`](grammars.md#GRAM-9)). The survey treats Wave Function Collapse's overlapping model, which counts the windows of a sample image, as a close relative ([Summerville et al.](https://arxiv.org/abs/1702.00539), [constraint solving](constraint-solving.md)).
+Multi-dimensional Markov chains condition each tile on its neighbours in two dimensions. Snodgrass and Ontañón found that changing the training data or the model is an unintuitive way to control such a chain, so they added constraints and resampled until the constraints held. They compared three ways: generate whole maps and test them, resample only the sections that break a constraint, or check each section as it is sampled. Stopping any run at 50 times the sections of a map, all three met playability and well-formed pipes in every Super Mario Bros. map, but generate and test sampled 54.81 sections for a map of 21, where the other two needed about 21; with the hard intervals, generate and test and the resampling method both satisfied only 75% of maps ([Snodgrass and Ontañón, 2016](https://www.ijcai.org/proceedings/2016/0116.pdf)). The demo trains a chain on small levels of its own and runs the three methods side by side; its numbers are its own, not the paper's ([`ML-5`](#ML-5), [`ML-6`](#ML-6)):
+
+<div class="demo" data-demo="constrained-markov" data-step="8" data-steps="1-11" markdown>
+
+[Interactive demo: a Markov chain that obeys constraints, steps 1 to 11](../demos/constrained-markov.html#step=8&steps=1-11)
+
+</div>
+
+The same idea makes names letter by letter ([`GRAM-9`](grammars.md#GRAM-9)). The survey treats Wave Function Collapse's overlapping model, which counts the windows of a sample image, as a close relative ([Summerville et al.](https://arxiv.org/abs/1702.00539), [constraint solving](constraint-solving.md)).
 
 <div class="demo" data-demo="markov-names" data-step="5" data-steps="1-10" markdown>
 

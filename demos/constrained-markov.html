@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Markov chain that obeys constraints: levels sampled tile by tile, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .controls .row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+  .ckey .row input[type="range"] { min-width: 60px; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .legend .sw { width: 18px; height: 18px; margin: 0 2px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .side p { overflow-wrap: anywhere; }
+  input:disabled, select:disabled { opacity: .55; }
+  .controls label.check { align-self: center; }
+  .ckey label output { min-width: 3.2em; }
+  .board { flex: 2.4 1 520px; }            /* the picture holds small text, so it gets most of a wide page */
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A Markov chain that obeys constraints</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A multi-dimensional Markov chain writes a side-view level one tile at a time, and draws each tile by what stands to its left and below it.
+    It picks up the local style of the levels it was trained on, and it has no idea whether the result can be played.
+    This page builds such a chain step by step and then makes it obey constraints in three ways, after Sam Snodgrass and Santiago Ontañón,
+    <a href="https://www.ijcai.org/proceedings/2016/0116.pdf">Controllable Procedural Content Generation via Constrained Multi-Dimensional Markov Chain Sampling</a> (IJCAI 2016).
+    They trained their chain on maps of Super Mario Bros. and Kid Icarus. The six training levels here are small ones drawn for this page.
+    Click through the steps, move the sliders and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="Levels sampled by a multi-dimensional Markov chain"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this view</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="lvlLabel"><span class="lx">Training level to look at (steps 1 to 3)</span><span class="ls">Level</span> <output id="lvlOut"></output>
+      <input type="range" id="lvl" min="1" max="6" step="1">
+    </label>
+    <label id="colLabel"><span class="lx">Column of the tile to look at (steps 1 to 3)</span><span class="ls">Column</span> <output id="colOut"></output>
+      <input type="range" id="col" min="1" max="160" step="1">
+    </label>
+    <label id="rowLabel"><span class="lx">Row of the tile, from the bottom (steps 2 and 3)</span><span class="ls">Row</span> <output id="rowOut"></output>
+      <input type="range" id="row" min="1" max="12" step="1">
+    </label>
+    <label id="nsLabel"><span class="lx">Network structure (steps 2 to 4)</span><span class="ls">Structure</span> <output id="nsOut"></output>
+      <input type="range" id="ns" min="0" max="3" step="1">
+    </label>
+    <label id="progLabel"><span class="lx">Tiles sampled so far (step 4)</span><span class="ls">Tiles</span> <output id="progOut"></output>
+      <input type="range" id="prog" min="0" max="1920" step="1">
+    </label>
+    <label id="lookLabel"><span class="lx">Look-ahead, in tiles (steps 4 and 5)</span><span class="ls">Look-ahead</span> <output id="lookOut"></output>
+      <input type="range" id="look" min="0" max="3" step="1">
+    </label>
+    <label id="mapLabel"><span class="lx">Which of the seed's 50 maps to show (steps 4 to 11)</span><span class="ls">Map</span> <output id="mapOut"></output>
+      <input type="range" id="map" min="1" max="50" step="1">
+    </label>
+    <label id="consLabel"><span class="lx">Constraints (steps 6 to 8)</span><span class="ls">Constraints</span>
+      <select id="cons">
+        <option value="is">Two: playable, towers well formed</option>
+        <option value="easy">All six, easy intervals</option>
+        <option value="hard">All six, hard intervals</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the grid as letters, the structure behind each tile, where the reach check can stand, one square for every map)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What do the constraints change?</strong> Not the chain. All three algorithms draw from the same trained tables and only decide which samples to keep, so a map that passes is still
+    a sample of the chain. The paper tried its algorithms with a chain that draws every tile with equal chance, and none of them could satisfy even the simplest constraints:
+    the constraints steer a model that is already close, they don't replace it.
+  </div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.ijcai.org/proceedings/2016/0116.pdf" target="_blank" rel="noopener">Snodgrass and Ontañón, Constrained Multi-Dimensional Markov Chain Sampling</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="constrained-markov.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: Sam Snodgrass and Santiago Ontañón,
+      <a href="https://www.ijcai.org/proceedings/2016/0116.pdf">Controllable Procedural Content Generation via Constrained Multi-Dimensional Markov Chain Sampling</a>
+      (Proceedings of IJCAI-16, pages 780 to 786). Nothing is copied from the paper: the code is a new implementation written from its text and pseudocode, the step texts summarise it in the page's own words,
+      and the levels, tiles and pictures are this page's own.
+      <strong>From the paper, by step.</strong>
+      <strong>1:</strong> a map as an array h tiles high and w wide whose cells hold tile types, with sentinel tiles added at the boundaries (Section 2.2, Map Representation, and Figure 1).
+      <strong>2:</strong> the four network structures: ns0 with no neighbour, ns1 with the tile to the left, ns2 with the left and the one below, ns3 with those two and the one below to the left (Section 2.2 and Figure 2).
+      <strong>3:</strong> training in two steps, absolute counts and then probabilities taken as the observed frequencies (Section 2.2, Training).
+      <strong>4:</strong> sampling one tile at a time from the bottom left corner, a whole row before the next (Section 2.2, Sampling).
+      <strong>5:</strong> unseen states, the look-ahead, and the fallback from ns3 to ns2, ns1 and ns0 (Section 2.2, Sampling); a look-ahead of 3 in the experiments (Section 4.3).
+      <strong>6:</strong> simple and location-aware constraints and their costs (Section 3); the kinds of constraint, and the easy and hard settings of an interval (Section 4.2); the three sets of constraints and the algorithms each pairs with (Section 4.3).
+      <strong>7:</strong> Algorithm 1, generate and test (Section 3.1).
+      <strong>8:</strong> Algorithm 2, violation location resampling (Section 3.2), and combining the windows that overlap (Section 4.3).
+      <strong>9:</strong> Algorithm 3, incremental sampling (Section 3.3); sections 10 tiles wide and 12 high for Super Mario Bros. (Section 4.3).
+      <strong>10 and 11:</strong> the limit of 50 times the number of sections in a map, 100 maps for each algorithm and set, the share satisfied, the sections sampled per satisfied map and the chain alone as a baseline (Section 4.3);
+      every number the step texts give as the paper's, all for Super Mario Bros. (Table 1); and the explanation that generate and test resamples all sections where the other two resample some (Section 4.4).
+    </p>
+    <p>
+      <strong>What is this page's own.</strong>
+      <strong>The training data.</strong> The paper trains on 16 maps of Super Mario Bros. and Super Mario Bros.: The Lost Levels and on 6 maps of Kid Icarus. None of them is used here.
+      The six levels (Meadow, Hills, Planks, Towers, Broken ground and Mixed) were made for this page, by hand, as lists of columns; they are stored in the page, 12 tiles high and 160 wide, with nine tile types of the page's own.
+      Six small levels give the chain few configurations (39 for ns3), so unseen states are rarer here than they would be with more tile types.
+      <strong>The size.</strong> A sampled map is 16 sections of 10 columns, the size of a training level, so the cap is 800 sections; the paper's Super Mario Bros. maps are 21 sections long, with a cap of 1,050.
+      <strong>The chain.</strong> The paper takes its sampler from the authors' 2014 paper, including a “rowsplits” setting that this page leaves out: the chain here uses one table for all rows, so it doesn't know how high a tile is.
+      The paper gives the look-ahead in one sentence. Here a tile is drawn from its table; it is kept if the next tiles of the same row, as many as the look-ahead, can each be given some tile without meeting a configuration the current structure never saw; otherwise it is struck from the table and another is drawn, and when none is left the tile falls back one structure.
+      The look-ahead stops at the end of the row or of the section being sampled. The first tile of every row has the sentinel to its left, and the bottom row has it below.
+      <strong>The constraints.</strong> Towers stand in for the paper's pipes and creatures for its enemies. A gap is a run of columns with no rock in the bottom row.
+      A tower tile is ill-formed when the other half is missing beside it, or when it stands on something other than its own wall, a solid tile or the bottom of the map.
+      The intervals are worked out from the six levels with the paper's rule and rounded: the average less and plus one standard deviation (easy), and the average to the average plus two standard deviations (hard).
+      <strong>The reach check.</strong> The paper tests playability with Summerville's A* agent. This page uses a simple check of its own: the player stands on any solid tile, starts anywhere in the first column,
+      and moves to a standing place up to 5 columns away and up to 4 tiles higher if a path straight up, across and down is free; falling any distance is allowed, and creatures are ignored. A map is playable when a standing place in the last column is reached, and the cost is the number of columns beyond the furthest one reached.
+      <strong>Sections.</strong> The paper finds the sections to resample with a sliding window and combines windows that overlap. This page uses the fixed grid of 16 sections and combines neighbours: playability returns the sections that hold the ten columns after the last one reached,
+      the tower rule returns the sections with ill-formed tiles, a count returns the sections with none of the thing when there are too few and those with some when there are too many, and the longest gap returns the sections of the gaps that are too long, or of the longest one when it is too short. A window of several sections counts as that many sections sampled.
+      <strong>Costs in Algorithm 2.</strong> The paper measures the cost of the section. This page measures the cost of the whole map with the new section in place, so that a count can be judged. It also skips a window that its constraint no longer returns, a guard of its own against resampling for nothing.
+      <strong>Algorithm 3</strong> checks a new section on the map so far: a path must lead from the start to the section's last column, or stop at most 3 columns short of it with nothing but a gap in between, and in the last section it must reach the last column; and no tower tile may be ill-formed (a left half in the last column waits for the next section).
+      <strong>Left out:</strong> the paper's linearity and leniency constraints, which only generate and test can use, its Kid Icarus runs, and a comparison with a chain of equal chances.
+      <strong>The numbers in the pictures</strong> are measured on this page's chain and levels: 50 maps for each algorithm and set, where the paper sampled 100, to keep the page fast. They aren't the paper's results and change a little with the seed.
+      The first map of generate and test and of violation resampling is the map of the chain alone with the same number; incremental sampling draws its own.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact view.
+      See also the sibling demo <a href="ngram-levels.html">Levels from n-grams</a>, which learns whole columns of a level in one dimension and has no constraints,
+      and <a href="markov-names.html">New names from old ones</a>, the same idea over letters.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every map has its own stream, made from the seed text and the map's number.
+// Nothing here uses Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+const plural = (n, word) => fmt(n) + " " + word + (n === 1 ? "" : "s");
+const fix1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const share = (a, b) => Math.round(100 * a / b) + "%";
+
+// ---------------------------------------------------------------------------
+// The training levels: six small side-view levels made for this page, 12 tiles high and 160 wide.
+// A level is written as a row of columns. A column is the height of its rock (0 = a gap), then what stands on
+// the rock, bottom first, then "=h" for a plank h tiles up and what stands on that. "x*3" is three in a row.
+//   o  a creature     B  a crate     L R  the left and right half of a tower's wall     l r  the halves of its roof
+// ---------------------------------------------------------------------------
+const H = 12, SECW = 10, NSEC = 16, W = SECW * NSEC, CAP = 50 * NSEC, N_MAPS = 50;
+const CH = ".#=BoLRlrS", NT = 9, SENT = 9;
+const AIR = 0, ROCK = 1, PLANK = 2, CRATE = 3, CREA = 4, TL = 5, TR = 6, RL = 7, RR = 8;
+const SOLID = [0, 1, 1, 1, 0, 1, 1, 1, 1, 0];
+const TILE_NAME = ["air", "rock", "a plank", "a crate", "a creature", "a tower, left half", "a tower, right half", "a roof, left half", "a roof, right half", "the edge"];
+const LEVEL_TEXT = [
+  ["Meadow", "flat ground with crates, creatures and towers",
+   "2*7 2o 2*3 2B 2*2 2Ll 2Rr 2*4 0*2 2*3 2o 2*2 3*2 3o 3 2*3 2B 2BB 2B 2*2 2o 2*4 2LLl 2RRr 2*3 0*3 2*2 2=5*3 2*2 2o 2*3 3*2 4*3 3*2 2*3 2B 2*3 2Ll 2Rr 2 2o 2*2 0*2 2*3 2BB 2*2 2=5 2=5o 2=5 2*3 2o 2*2 2LLl 2RRr 2*3 0*3 2*4 3*3 3o 3*2 2*4 2B 2*2 2o 2Ll 2Rr 2*3 0*2 2*3 2o 2*2 2=6*3 2*2 2B 2BB 2*3 2o 2*2 2*7"],
+  ["Hills", "ground that rises and falls in steps",
+   "2*6 3*3 4*3 4o 4*2 3*2 2*3 2o 2*2 0*2 2*2 3*2 4*2 5*4 5o 5*2 4*2 3*2 2*4 2B 2*3 3*4 3Ll 3Rr 3*3 2*3 0*3 2*3 2o 2*2 3*3 3B 3*2 4*4 4o 4*3 3*3 2*2 0*2 2*4 2Ll 2Rr 2*2 3*2 4*2 5*3 6*4 5*2 4*2 3*2 2*3 2o 2*3 2B 2*2 0*4 2*3 3*3 3o 3*3 2*5 2o 3*2 3o 3*2 2*3 2*5"],
+  ["Planks", "planks over the ground and over gaps",
+   "2*6 2=5*4 2*2 2o 2*2 0*3 2*2 2=6*3 2*3 2B 2*2 0 0=4*2 0 2*3 2o 2*3 2=5 2=5o 2=5*2 2*2 2=7*3 2*4 0*2 2*2 2Ll 2Rr 2*3 2=5*5 2*2 2o 2 0*4 2*3 2=6 2=6B 2=6 2*3 3*3 3=7*3 3*2 2*3 0 0=4*3 0 2*6 2o 2*2 2=5*3 2 2=6*4 2*3 2B 2*2 0*3 2*2 2o 2*3 2=5 2=5o 2=5 0*2 2*3 2=7*4 2*2 2Ll 2Rr 2*2 2o 2*3 2*6"],
+  ["Towers", "many towers and stacks of crates",
+   "2*6 2Ll 2Rr 2*3 2o 2*2 2LLLl 2RRRr 2*3 2B 2BB 2*3 0*2 2*3 2LLl 2RRr 2 2LLLl 2RRRr 2*3 2o 2*3 3*3 3Ll 3Rr 3*2 2*3 2BB 2BBB 2BB 2*3 0*3 2*2 2LLLl 2RRRr 2*4 2o 2*2 2=5*3 2*2 2Ll 2Rr 2*3 0*2 2*3 2B 2*2 2LLl 2RRr 2*2 2o 2*3 3*4 4*2 4Ll 4Rr 4*2 3*2 2*3 0*3 2*3 2LLl 2RRr 2*3 2B 2o 2*2 2Ll 2Rr 2*2 0*2 2*3 2LLLl 2RRRr 2*2 2o 2*2 3*3 3B 3*2 2*2 2Ll 2Rr 2 2*6"],
+  ["Broken ground", "low ground with many gaps",
+   "2*6 0*2 2*4 2o 2 0*3 2*3 2B 2*2 0*2 1*3 1o 1*2 0*2 2*5 3*2 0*4 3*2 2*3 2o 2*2 0 2*4 2Ll 2Rr 2*2 0*3 2*2 2=5*2 2 0*2 2*3 2o 2*3 0*4 2*2 3*3 3o 3 0*2 3*2 2*4 2B 2B 2*2 0*3 1*4 1B 1*2 0*2 2*4 2o 2*2 0 2*3 2LLl 2RRr 2*2 0*3 2*5 2o 2*2 0*2 2*3 3*3 2*2 0*4 2*3 2o 2*3"],
+  ["Mixed", "a little of everything",
+   "2*6 2o 2*2 3*3 3B 3*2 2*2 0*2 2*2 2=5*3 2 2Ll 2Rr 2*3 2o 2*2 2BB 2B 2*3 0*3 2*2 3*2 4*3 4o 4*2 3*2 2*3 2=6 2=6o 2=6*2 2*2 0*2 0=4*2 0 2*3 2LLl 2RRr 2*2 2o 2*3 2B 2*2 3*4 3o 3*2 2*3 0*4 2*3 2=5*4 2*2 2LLLl 2RRRr 2*3 2o 2 2B 2BB 2*2 0*2 2*3 3*2 4*2 5*3 4*2 3*2 2*2 2o 2*3 2Ll 2Rr 2*3 0*3 2*3 2o 2*3 2B 2*7"],
+];
+// A map is one array of W x H tiles; row 0 is the bottom row.
+function parseLevel(text) {
+  const cols = [];
+  for (const tok of text.split(" ")) {
+    const [body, rep] = tok.split("*"), m = /^(\d)([oBLRlr]*)(?:=(\d)([oB]*))?$/.exec(body), col = new Uint8Array(H);
+    let y = 0;
+    for (let i = 0; i < +m[1]; i++) col[y++] = ROCK;
+    for (const ch of m[2]) col[y++] = CH.indexOf(ch);
+    if (m[3]) { y = +m[3] - 1; col[y++] = PLANK; for (const ch of m[4]) col[y++] = CH.indexOf(ch); }
+    for (let i = 0; i < (rep ? +rep : 1); i++) cols.push(col);
+  }
+  const g = new Uint8Array(W * H);
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) g[y * W + x] = cols[x][y];
+  return g;
+}
+const LEVELS = LEVEL_TEXT.map(([name, style, text]) => ({ name, style, g: parseLevel(text) }));
+
+// ---------------------------------------------------------------------------
+// The chain. A configuration is the tiles a network structure looks at, written as one number:
+// ns0 nothing, ns1 the tile to the left, ns2 left and below, ns3 left, below and below-left.
+// Outside the map stands the sentinel. Training counts how often each tile follows each configuration.
+// ---------------------------------------------------------------------------
+function ctxKey(g, x, y, k) {
+  if (k === 0) return 0;
+  const l = x > 0 ? g[y * W + x - 1] : SENT;
+  if (k === 1) return l;
+  const b = y > 0 ? g[(y - 1) * W + x] : SENT;
+  if (k === 2) return l * 10 + b;
+  return (l * 10 + b) * 10 + (x > 0 && y > 0 ? g[(y - 1) * W + x - 1] : SENT);
+}
+const ctxTiles = (key, k) => k === 3 ? { l: (key / 100) | 0, b: ((key / 10) | 0) % 10, bl: key % 10 } : k === 2 ? { l: (key / 10) | 0, b: key % 10 } : k === 1 ? { l: key } : {};
+const MODEL = (() => {
+  const cnt = [0, 1, 2, 3].map(k => new Uint32Array(Math.pow(10, k) * NT)), tot = [0, 1, 2, 3].map(k => new Uint32Array(Math.pow(10, k))), seen = [0, 0, 0, 0];
+  for (const L of LEVELS) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let k = 0; k < 4; k++) {
+    const key = ctxKey(L.g, x, y, k);
+    cnt[k][key * NT + L.g[y * W + x]]++;
+    if (!tot[k][key]++) seen[k]++;
+  }
+  return { cnt, tot, seen };
+})();
+
+// Look-ahead: can the next `depth` tiles of this row each get some tile without meeting a configuration structure k never saw?
+function canGo(g, x, y, k, depth, xEnd) {
+  if (depth === 0 || x + 1 >= xEnd) return true;
+  const nx = x + 1, key = ctxKey(g, nx, y, k);
+  if (!MODEL.tot[k][key]) return false;
+  if (depth === 1) return true;
+  const c = MODEL.cnt[k], at = y * W + nx, old = g[at];
+  for (let t = 0; t < NT; t++) if (c[key * NT + t]) {
+    g[at] = t;
+    if (canGo(g, nx, y, k, depth - 1, xEnd)) { g[at] = old; return true; }
+  }
+  g[at] = old;
+  return false;
+}
+const weights = new Float64Array(NT);
+// One tile. Start with structure ns; fall back one structure when the configuration is unseen or no tile passes the look-ahead.
+// Returns the structure that produced the tile.
+function sampleTile(g, x, y, rand, ns, look, xEnd) {
+  const at = y * W + x;
+  for (let k = ns; k >= 0; k--) {
+    const key = ctxKey(g, x, y, k), c = MODEL.cnt[k];
+    let sum = MODEL.tot[k][key];
+    if (!sum) continue;                                   // an unseen state
+    for (let t = 0; t < NT; t++) weights[t] = c[key * NT + t];
+    while (sum > 0) {
+      let r = rand() * sum, t = 0;
+      for (; t < NT - 1; t++) { r -= weights[t]; if (r < 0 && weights[t] > 0) break; }
+      while (weights[t] === 0) t--;
+      g[at] = t;
+      if (k === 0 || look === 0 || canGo(g, x, y, k, look, xEnd)) return k;
+      sum -= weights[t]; weights[t] = 0;                  // this tile leads to an unseen state: strike it and draw again
+    }
+  }
+  return 0;
+}
+// Columns x0 to x1 - 1: the bottom row first, each row from left to right.
+function sampleRect(g, used, x0, x1, rand, ns, look) {
+  for (let y = 0; y < H; y++) for (let x = x0; x < x1; x++) { const k = sampleTile(g, x, y, rand, ns, look, x1); if (used) used[y * W + x] = k; }
+}
+const mapRand = (seed, i, tag) => mulberry32(hashString(seed + "/" + tag + "/" + i));
+function plainMap(rand, ns, look) {
+  const g = new Uint8Array(W * H), used = new Uint8Array(W * H);
+  sampleRect(g, used, 0, W, rand, ns, look);
+  return { g, used };
+}
+
+// ---------------------------------------------------------------------------
+// What the constraints measure. The reach check is this page's own, in place of the paper's A* agent.
+// ---------------------------------------------------------------------------
+const JUMP_UP = 4, JUMP_FAR = 5;
+const free = (g, x, y) => y >= H || !SOLID[g[y * W + x]];
+const standBuf = new Uint8Array(W * H), queue = new Int32Array(W * H);
+// The furthest column the player reaches among columns 0 to wEnd - 1, or -1 with nowhere to start. standBuf keeps the places reached.
+function reach(g, wEnd) {
+  standBuf.fill(0);
+  let qh = 0, qt = 0, far = -1;
+  for (let y = 1; y < H; y++) if (!SOLID[g[y * W]] && SOLID[g[(y - 1) * W]]) { standBuf[y * W] = 1; queue[qt++] = y * W; far = 0; }
+  while (qh < qt) {
+    const at = queue[qh++], x = at % W, y = (at - x) / W;
+    for (let dx = -JUMP_FAR; dx <= JUMP_FAR; dx++) {
+      const nx = x + dx;
+      if (!dx || nx < 0 || nx >= wEnd) continue;
+      for (let ny = 1, top = Math.min(H - 1, y + JUMP_UP); ny <= top; ny++) {
+        const nat = ny * W + nx;
+        if (standBuf[nat] || SOLID[g[nat]] || !SOLID[g[nat - W]]) continue;
+        let ok = false;                                   // a path: straight up, across at one height, and down
+        for (let a = Math.max(y, ny); a <= y + JUMP_UP && !ok; a++) {
+          ok = true;
+          for (let yy = y + 1; yy <= a && ok; yy++) ok = free(g, x, yy);
+          if (!ok) break;                                 // the way up is blocked, and it stays blocked higher up
+          for (let xx = Math.min(x, nx); xx <= Math.max(x, nx) && ok; xx++) ok = free(g, xx, a);
+          for (let yy = ny; yy <= a && ok; yy++) ok = free(g, nx, yy);
+        }
+        if (ok) { standBuf[nat] = 1; queue[qt++] = nat; if (nx > far) far = nx; }
+      }
+    }
+  }
+  return far;
+}
+const isTower = t => t >= TL && t <= RR;
+// A tower tile is ill-formed without its other half beside it, or when it stands on anything but its own wall,
+// a solid tile that isn't part of a tower, or the bottom of the map. Past wEnd nothing is sampled yet, so a left half waits.
+function badTower(g, x, y, wEnd) {
+  const t = g[y * W + x];
+  if (!isTower(t)) return false;
+  const left = t === TL || t === RL;
+  if (left) { if (x + 1 >= W || (x + 1 < wEnd && g[y * W + x + 1] !== t + 1)) return true; }
+  else if (x === 0 || g[y * W + x - 1] !== t - 1) return true;
+  if (y === 0) return false;
+  const b = g[(y - 1) * W + x];
+  return b === (left ? TL : TR) ? false : isTower(b) || !SOLID[b];
+}
+function measure(g, wEnd, noReach) {
+  const M = { towers: 0, creatures: 0, gaps: 0, longest: 0, bad: 0, far: -2, secT: new Uint8Array(NSEC), secC: new Uint8Array(NSEC), secG: new Uint8Array(NSEC), secB: new Uint8Array(NSEC), gapRuns: [] };
+  let run = 0;
+  for (let x = 0; x < wEnd; x++) {
+    const s = (x / SECW) | 0;
+    for (let y = 0; y < H; y++) {
+      const t = g[y * W + x];
+      if (t === CREA) { M.creatures++; M.secC[s]++; }
+      else if (t >= TL) {
+        if ((t === TL || t === RL) && (y === 0 || g[(y - 1) * W + x] !== TL)) { M.towers++; M.secT[s]++; }
+        if (badTower(g, x, y, wEnd)) { M.bad++; M.secB[s]++; }
+      }
+    }
+    const pit = !SOLID[g[x]];
+    if (pit) { run++; M.secG[s]++; }
+    if (run && (!pit || x === wEnd - 1)) { const end = pit ? x : x - 1; M.gaps++; M.gapRuns.push([end - run + 1, end]); if (run > M.longest) M.longest = run; run = 0; }
+  }
+  if (!noReach) M.far = reach(g, wEnd);
+  return M;
+}
+function badList(g, wEnd) {
+  const r = [];
+  for (let x = 0; x < wEnd; x++) for (let y = 0; y < H; y++) if (g[y * W + x] >= TL && badTower(g, x, y, wEnd)) r.push([x, y]);
+  return r;
+}
+const out = (v, lo, hi) => v < lo ? lo - v : v > hi ? v - hi : 0;
+const secs = f => { const r = []; for (let i = 0; i < NSEC; i++) if (f(i)) r.push(i); return r; };
+// The constraints. Each gives a cost (0 = satisfied) and the sections to resample, which makes it location-aware.
+const CONS = [
+  { id: "play", name: "Playable", tag: "Path", short: "path", cost: (M, I, wEnd) => wEnd - 1 - M.far,
+    sections: (M, I, wEnd) => { const a = (Math.min(wEnd - 1, M.far + 1) / SECW) | 0, b = (Math.min(wEnd - 1, M.far + SECW) / SECW) | 0; return a === b ? [a] : [a, b]; } },
+  { id: "bad", name: "No ill-formed towers", tag: "Tower tiles", short: "towers well formed", cost: M => M.bad, sections: M => secs(i => M.secB[i] > 0) },
+  { id: "towers", name: "Number of towers", tag: "Towers", short: "towers", interval: true, val: M => M.towers, per: M => M.secT },
+  { id: "creatures", name: "Number of creatures", tag: "Creatures", short: "creatures", interval: true, val: M => M.creatures, per: M => M.secC },
+  { id: "gaps", name: "Number of gaps", tag: "Gaps", short: "gaps", interval: true, val: M => M.gaps, per: M => M.secG },
+  { id: "longest", name: "Longest gap", tag: "Longest gap", short: "longest gap", interval: true, val: M => M.longest,
+    sections: (M, I) => {
+      if (!M.gapRuns.length) return secs(() => true);
+      const set = new Set();
+      for (const [a, b] of M.gapRuns) if (b - a + 1 === M.longest || b - a + 1 > I.longest[1]) for (let s = (a / SECW) | 0; s <= ((b / SECW) | 0); s++) set.add(s);
+      return [...set].sort((p, q) => p - q);
+    } },
+];
+for (const c of CONS) if (c.interval) {
+  c.cost = (M, I) => out(c.val(M), I[c.id][0], I[c.id][1]);
+  if (!c.sections) c.sections = (M, I) => { const p = c.per(M), few = c.val(M) < I[c.id][0]; return secs(i => few ? p[i] === 0 : p[i] > 0); };
+}
+// The intervals, from the training levels as the paper sets them: easy = average less and plus one standard deviation,
+// hard = average to average plus two standard deviations.
+const TRAIN = LEVELS.map(L => measure(L.g, W));
+const INTERVALS = (() => {
+  const R = { easy: {}, hard: {}, stat: {} };
+  for (const c of CONS) if (c.interval) {
+    const v = TRAIN.map(c.val), mean = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) * (b - mean), 0) / v.length);
+    R.stat[c.id] = { v, mean, sd };
+    R.easy[c.id] = [Math.max(0, Math.round(mean - sd)), Math.round(mean + sd)];
+    R.hard[c.id] = [Math.round(mean), Math.round(mean + 2 * sd)];
+  }
+  return R;
+})();
+const SETS = {
+  is: { key: "is", name: "two constraints", cons: CONS.slice(0, 2), I: INTERVALS.easy },
+  easy: { key: "easy", name: "six constraints, easy", cons: CONS, I: INTERVALS.easy },
+  hard: { key: "hard", name: "six constraints, hard", cons: CONS, I: INTERVALS.hard },
+};
+function costs(M, set, wEnd) {
+  let sum = 0;
+  const each = set.cons.map(c => { const v = c.cost(M, set.I, wEnd); sum += v; return v; });
+  return { sum, each };
+}
+// In words, why a map fails.
+function why(M, c, set, wEnd) {
+  const r = [];
+  set.cons.forEach((con, j) => {
+    if (!c.each[j]) return;
+    if (con.id === "play") r.push(M.far < 0 ? "nowhere to start" : "no way past column " + (M.far + 1));
+    else if (con.id === "bad") r.push(plural(M.bad, "ill-formed tower tile"));
+    else r.push((con.id === "longest" ? "longest gap " + M.longest : plural(con.val(M), con.short.replace(/s$/, ""))) + " (" + set.I[con.id][0] + " to " + set.I[con.id][1] + ")");
+  });
+  return r;
+}
+
+// ---------------------------------------------------------------------------
+// The three algorithms. Each counts the sections it samples and stops at the cap of 50 times the sections in a map.
+// ---------------------------------------------------------------------------
+// Algorithm 1, generate and test: whole maps until every cost is 0.
+function generateAndTest(seed, i, set, keep) {
+  const rand = mapRand(seed, i, "map"), tries = [];
+  let sampled = 0;
+  for (;;) {
+    const m = plainMap(rand, 3, 3);
+    sampled += NSEC;
+    let M, sum;
+    if (keep) { M = measure(m.g, W); const c = costs(M, set, W); sum = c.sum; tries.push({ g: m.g, M, c }); }
+    else {                                                 // the same test, with the reach check only when the rest passes
+      M = measure(m.g, W, true); sum = 0;
+      for (let j = 1; j < set.cons.length; j++) sum += set.cons[j].cost(M, set.I, W);
+      if (!sum) { M.far = reach(m.g, W); sum = W - 1 - M.far; }
+    }
+    if (sum === 0) return { ok: true, sampled, g: m.g, M, tries };
+    if (sampled + NSEC > CAP) return { ok: false, sampled, g: m.g, M, tries };
+  }
+}
+// Runs of neighbouring sections become one window, as the paper combines windows that overlap.
+function windows(list) {
+  const r = [];
+  for (const s of list) { if (r.length && r[r.length - 1][1] === s - 1) r[r.length - 1][1] = s; else r.push([s, s]); }
+  return r;
+}
+// Algorithm 2, violation location resampling: one map, then each window a constraint returns is resampled until
+// that constraint's cost is lower and no other constraint's cost is higher.
+function violationResampling(seed, i, set, keep) {
+  const rand = mapRand(seed, i, "map"), g = plainMap(rand, 3, 3).g, count = new Uint16Array(NSEC).fill(1), log = [], save = new Uint8Array(W * H), n = set.cons.length;
+  let sampled = NSEC, M = measure(g, W), c = costs(M, set, W), rounds = 0;
+  const g0 = keep ? g.slice() : null, M0 = M, c0 = c;
+  while (c.sum > 0) {
+    rounds++;
+    for (let ci = 0; ci < n; ci++) {
+      if (c.each[ci] === 0) continue;
+      const con = set.cons[ci];
+      for (const [a, b] of windows(con.sections(M, set.I, W))) {
+        if (c.each[ci] === 0 || !con.sections(M, set.I, W).some(s => s >= a && s <= b)) continue;     // this page's guard: the constraint no longer returns this window
+        const x0 = a * SECW, x1 = (b + 1) * SECW, size = b - a + 1, from = c.each[ci];
+        save.set(g);
+        let tries = 0;
+        for (;;) {
+          if (sampled + size > CAP) { g.set(save); if (keep) log.push({ a, b, ci, n: tries, from, to: from, fail: true }); return { ok: false, sampled, g, M, c, count, log, g0, M0, c0, rounds }; }
+          sampleRect(g, null, x0, x1, rand, 3, 3);
+          sampled += size; tries++;
+          for (let s = a; s <= b; s++) count[s]++;
+          const M2 = measure(g, W, true), each = new Array(n);
+          let ok = true, sum = 0;
+          for (let j = n - 1; j >= 0 && ok; j--) {           // the reach check (j = 0) comes last: it is the dearest
+            if (j === 0) M2.far = reach(g, W);
+            each[j] = set.cons[j].cost(M2, set.I, W); sum += each[j];
+            ok = j === ci ? each[j] < c.each[j] : each[j] <= c.each[j];
+          }
+          if (ok) { M = M2; c = { sum, each }; break; }
+        }
+        if (keep) log.push({ a, b, ci, n: tries, from, to: c.each[ci], before: save.slice(), after: g.slice() });
+      }
+    }
+  }
+  return { ok: true, sampled, g, M, c, count, log, g0, M0, c0, rounds };
+}
+// Algorithm 3, incremental sampling: one section at a time, resampled until the map so far satisfies the constraints.
+function incremental(seed, i, set, keep) {
+  const rand = mapRand(seed, i, "inc"), g = new Uint8Array(W * H), count = new Uint16Array(NSEC), rejects = [];
+  let sampled = 0;
+  for (let s = 0; s < NSEC; s++) {
+    const x0 = s * SECW, wEnd = x0 + SECW;
+    for (;;) {
+      if (sampled >= CAP) return { ok: false, sampled, g, count, rejects, at: s };
+      sampleRect(g, null, x0, wEnd, rand, 3, 3);
+      sampled++; count[s]++;
+      const M = measure(g, wEnd, true);
+      // a path must reach the section's last column, or stop at most 3 columns short of it with only a gap in between;
+      // the last section must be reached to its end
+      const need = s === NSEC - 1 ? wEnd - 1 : wEnd - JUMP_FAR + 1, far = M.bad ? -1 : reach(g, wEnd);
+      let ok = !M.bad && far >= need;
+      for (let x = far + 1; x < wEnd && ok; x++) ok = !SOLID[g[x]];
+      if (ok) break;
+      if (keep && rejects.length < 600) {
+        const cut = new Uint8Array(SECW * H);
+        for (let y = 0; y < H; y++) for (let x = 0; x < SECW; x++) cut[y * SECW + x] = g[y * W + x0 + x];
+        rejects.push({ s, cut, bad: M.bad });
+      }
+    }
+  }
+  return { ok: true, sampled, g, count, rejects, at: NSEC };
+}
+
+// ---------------------------------------------------------------------------
+// Results are kept by seed and settings, so changing the theme or a view doesn't sample again.
+// ---------------------------------------------------------------------------
+const cache = new Map();
+function cached(key, make) {
+  let v = cache.get(key);
+  if (v === undefined) { if (cache.size > 400) cache.clear(); v = make(); cache.set(key, v); }
+  return v;
+}
+const plainOf = (seed, i, ns, look) => cached(["plain", seed, i, ns, look].join("|"), () => plainMap(mapRand(seed, i, "map"), ns, look));
+const slim = r => ({ ok: r.ok, sampled: r.sampled });
+// 50 maps with each algorithm for one set of constraints, and the chain alone.
+function stats(seed, key) {
+  return cached("stats|" + seed + "|" + key, () => {
+    const set = SETS[key], R = { base: [], gt: [], vlr: [], is: null };
+    for (let i = 1; i <= N_MAPS; i++) {
+      const g = plainOf(seed, i, 3, 3).g;
+      R.base.push({ ok: costs(measure(g, W), set, W).sum === 0, sampled: NSEC });
+      R.gt.push(slim(generateAndTest(seed, i, set, false)));
+      R.vlr.push(slim(violationResampling(seed, i, set, false)));
+    }
+    if (key === "is") { R.is = []; for (let i = 1; i <= N_MAPS; i++) R.is.push(slim(incremental(seed, i, set, false))); }
+    return R;
+  });
+}
+function summary(res) {
+  let ok = 0, sum = 0;
+  for (const r of res) if (r.ok) { ok++; sum += r.sampled; }
+  return { ok, n: res.length, mean: ok ? sum / ok : 0 };
+}
+// Tiles per map that a simpler structure produced, for every look-ahead.
+function fallbackStats(seed) {
+  return cached("fb|" + seed, () => [0, 1, 2, 3].map(look => {
+    const by = [0, 0, 0, 0];
+    for (let i = 1; i <= N_MAPS; i++) { const u = plainOf(seed, i, 3, look).used; for (let j = 0; j < u.length; j++) by[u[j]]++; }
+    return by.map(v => v / N_MAPS);
+  }));
+}
+
+// ---------------------------------------------------------------------------
+// The steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Grid", "A level is a grid of tile types",
+   "Snodgrass and Ontañón store a map as an array, h tiles high and w wide, in which every cell holds one tile type, and they add sentinel tiles to mark its boundaries. They trained on maps of Super Mario Bros. and Kid Icarus. This demo learns from six levels drawn for this page, each 12 tiles high and 160 wide, with nine tile types of its own. The chain never sees a picture, only the grid."],
+  ["Structures", "Choose which neighbours a tile depends on",
+   "A multi-dimensional Markov chain gives every tile a probability that depends on a few tiles around it, the network structure. The paper uses four: ns0 looks at no other tile, ns1 at the tile to the left, ns2 at the left one and the one below, and ns3 also at the one below to the left. All of these are in place already when a map is filled in from the bottom left."],
+  ["Training", "Train by counting",
+   "Training takes two steps. First, count how many times each tile type follows each configuration of the neighbours in the training levels. Then take the observed frequencies as the probabilities. The picture marks every place in this stretch of the level where the chosen configuration occurs, and the table shows what followed it in all six levels."],
+  ["Sampling", "Sample a new map one tile at a time",
+   "A new map is sampled one tile at a time, starting in the bottom left corner and completing a row before the next one starts. Each tile is drawn at random from the table of the configuration beside it. Drag the slider to fill the map in. With ns1 or ns0 the result falls apart, because the chain then knows too little about what is around a tile."],
+  ["Unseen states", "Look ahead, and fall back when a configuration is new",
+   "While sampling, the chain can meet a configuration that never occurred in training: an unseen state, for which it has no counts. The paper uses two strategies. The look-ahead samples a fixed number of tiles in advance and tries to make sure that no unseen state is reached; the experiments use 3. When no tile works, the sampler falls back to a simpler structure: from ns3 to ns2, then ns1, and last ns0, the plain frequencies of the tiles."],
+  ["Constraints", "Say what you want as constraints with a cost",
+   "The chain alone can only be steered through its training levels or its structure, which the paper calls unintuitive, so the user states constraints. A simple constraint takes a map or a section and returns a cost, 0 when it is satisfied. A location-aware one also returns the sections that might satisfy it if they were resampled. For Super Mario Bros. the paper counts pipes, enemies and gaps against an interval, limits the longest gap, forbids ill-formed pipes and asks for a path from start to end; this demo uses the same kinds on its own tiles."],
+  ["Generate and test", "Generate and test: sample whole maps until one passes",
+   "The first algorithm is the simplest. Sample a whole map and add up the costs of all constraints; if the sum isn't 0, throw the map away and sample a new one. It only needs the costs, so it works with every kind of constraint. Each rejected map costs as many sections as a map has."],
+  ["Resample violations", "Resample only the sections that break a constraint",
+   "The second algorithm samples one map and asks each constraint for the sections that violate it. It resamples such a section until the cost for that constraint has gone down and the cost for no other constraint has gone up, and then moves on. When all constraints have had their turn and some cost is still above 0, it starts another round. The rest of the map stays as it was."],
+  ["Incremental", "Check each section as it is sampled",
+   "The third algorithm builds the map one section at a time. It samples a section, checks the constraints, and resamples that section until they hold; only then does it go on to the next. Its constraints must make sense for a part of a map, so the paper pairs it only with playability and well-formed pipes. Sections are 10 tiles wide and 12 high in the paper's Super Mario Bros. runs, and here too."],
+  ["Side by side", "Cap the work and compare the three",
+   "An algorithm sometimes gets stuck, so the paper stops a run that has sampled 50 times the sections of a map and counts it as failed. It sampled 100 maps with each algorithm and noted the share that satisfied the constraints and the sections sampled per satisfied map. With playability and well-formed pipes on Super Mario Bros., the chain alone satisfied 72% and all three algorithms 100%: generate and test with 54.81 sections for a map of 21, the other two with 21.32 and 21.02. The picture shows this demo's own 50 maps of 16 sections."],
+  ["Easy and hard", "Tighten the constraints and count the failures",
+   "Every interval has two settings in the paper: easy, from one standard deviation below the average of the training maps to one above, and hard, from the average to two standard deviations above it. On Super Mario Bros. the chain alone satisfied the easy set 50% of the time and the hard set 3%. Generate and test and violation resampling both reached 100% on the easy set, with 72.66 and 23.01 sections per map, and both 75% on the hard set, with 435.96 and 176.43. The picture shows this demo's own runs."],
+];
+const S_ = { GRID: 0, STRUCT: 1, TRAIN: 2, SAMPLE: 3, UNSEEN: 4, CONS: 5, GT: 6, VLR: 7, IS: 8, SIDE: 9, HARD: 10 };
+const NS_TEXT = [
+  "ns0: a tile depends on no other tile",
+  "ns1: a tile depends on the tile to its left",
+  "ns2: a tile depends on the tile to its left and the one below it",
+  "ns3: a tile depends on the tiles to its left, below it, and below to the left",
+];
+const NS_FORMULA = ["P(tile)", "P(tile | left)", "P(tile | left, below)", "P(tile | left, below, below-left)"];
+const CONS_KEYS = ["is", "easy", "hard"];
+
+const DEFAULTS = { seed: "ledge", step: 8, lvl: 1, col: 8, row: 3, ns: 3, look: 3, prog: 432, map: 1, cons: "easy", inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+const setOf = P => P.step >= S_.IS ? SETS.is : SETS[P.cons];
+function ctxWords(key, k) {
+  const c = ctxTiles(key, k);
+  return k === 0 ? "no neighbour" : "left " + TILE_NAME[c.l] + (k > 1 ? ", below " + TILE_NAME[c.b] : "") + (k > 2 ? ", below-left " + TILE_NAME[c.bl] : "");
+}
+// Everything a step's picture and side panel need, worked out once per render.
+function compute(P) {
+  const s = P.step, D = { L: LEVELS[P.lvl - 1], set: setOf(P) }, runKey = t => [t, P.seed, P.map, D.set.key].join("|");
+  if (s <= S_.TRAIN) { D.x = P.col - 1; D.y = P.row - 1; D.k = P.ns; D.key = ctxKey(D.L.g, D.x, D.y, D.k); }
+  if (s === S_.SAMPLE) {
+    D.m = plainOf(P.seed, P.map, P.ns, P.look);
+    if (P.prog > 0) { const at = P.prog - 1; D.cx = at % W; D.cy = (at - D.cx) / W; D.k = D.m.used[at]; D.key = ctxKey(D.m.g, D.cx, D.cy, D.k); D.t = D.m.g[at]; }
+  }
+  if (s === S_.UNSEEN) {
+    D.m0 = plainOf(P.seed, P.map, 3, 0); D.m1 = plainOf(P.seed, P.map, 3, P.look); D.fb = fallbackStats(P.seed);
+    const list = m => { const r = []; for (let i = 0; i < m.used.length; i++) if (m.used[i] < 3) r.push([i % W, (i / W) | 0, m.used[i]]); return r; };
+    D.f0 = list(D.m0); D.f1 = list(D.m1);
+  }
+  if (s === S_.CONS) {
+    D.m = plainOf(P.seed, P.map, 3, 3); D.M = measure(D.m.g, W); D.stand = standBuf.slice(); D.all = SETS[P.cons === "hard" ? "hard" : "easy"];
+    D.c = costs(D.M, D.all, W); D.sum = costs(D.M, D.set, W).sum;
+  }
+  if (s === S_.GT) D.run = cached(runKey("gt"), () => generateAndTest(P.seed, P.map, D.set, true));
+  if (s === S_.VLR) D.run = cached(runKey("vlr"), () => violationResampling(P.seed, P.map, D.set, true));
+  if (s === S_.IS) D.run = cached(runKey("is"), () => incremental(P.seed, P.map, D.set, true));
+  if (s === S_.SIDE) D.st = stats(P.seed, "is");
+  if (s === S_.HARD) { D.easy = stats(P.seed, "easy"); D.hard = stats(P.seed, "hard"); }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", edge: "#b9b3a4", line: "#dcd6c8", soft: "#ece8de", sky: "#e6ecf1", empty: "#d5d2c8", grid: "rgba(31,35,40,.10)",
+    accent: "#2b6cb0", dart: "#c2255c", bad: "#e03131", good: "#2f9e44",
+    rock: "#56677a", rockTop: "#2a9d8f", plank: "#c0841a", crate: "#9775fa", crateEdge: "#5f3dc4", creature: "#e8590c",
+    tower: "#4263eb", towerEdge: "#1e3a8a", roof: "#748ffc",
+    ks: ["#c2255c", "#e8590c", "#b8860b", "#2b6cb0"], cs: ["#e03131", "#7048e8", "#4263eb", "#e8590c", "#0b7285", "#b8860b"],
+  },
+  dark: {
+    bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", edge: "#4a505c", line: "#31353f", soft: "#272b34", sky: "#262b35", empty: "#14161a", grid: "rgba(230,232,235,.10)",
+    accent: "#6fa8f0", dart: "#ff6b9d", bad: "#ff6b6b", good: "#51cf66",
+    rock: "#8a9bb0", rockTop: "#5fd3c2", plank: "#e0a53a", crate: "#b197fc", crateEdge: "#7950f2", creature: "#ff922b",
+    tower: "#748ffc", towerEdge: "#dbe4ff", roof: "#91a7ff",
+    ks: ["#ff6b9d", "#ff922b", "#f0c04a", "#6fa8f0"], cs: ["#ff6b6b", "#b197fc", "#748ffc", "#ff922b", "#3bc9db", "#f0c04a"],
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function fit(ctx, s, maxW) {            // shorten a text to a width, with the font that is set
+  if (ctx.measureText(s).width <= maxW) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+  return s + "…";
+}
+function wrap(ctx, s, maxW) {
+  const lines = [""];
+  for (const word of s.split(" ")) {
+    const cur = lines[lines.length - 1], next = cur ? cur + " " + word : word;
+    if (cur && ctx.measureText(next).width > maxW) lines.push(word); else lines[lines.length - 1] = next;
+  }
+  return lines;
+}
+// A paragraph of small text; returns the y below it.
+function para(ctx, pal, s, x, y, w, o) {
+  o = o || {};
+  setFont(ctx, o.size || 12, o.bold, false);
+  const lh = Math.round((o.size || 12) * 1.4);
+  for (const line of wrap(ctx, s, w)) { T(ctx, line, x, y + lh / 2, { size: o.size || 12, bold: o.bold, color: o.color || pal.muted }); y += lh; }
+  return y;
+}
+// The bold heading of a picture, wrapped when it is long; returns the y below it.
+const head = (ctx, pal, s, W_) => para(ctx, pal, s, 14, 9, W_ - 28, { size: 13, bold: true, color: pal.ink }) + 6;
+
+// One tile of this page's own tile art, s pixels wide. `top` marks rock with no rock above it.
+function tile(ctx, pal, t, x, y, s, top) {
+  const e = Math.max(1, Math.round(s / 5));
+  if (t === ROCK) { ctx.fillStyle = pal.rock; ctx.fillRect(x, y, s, s); if (top) { ctx.fillStyle = pal.rockTop; ctx.fillRect(x, y, s, Math.max(1, Math.round(s / 3))); } }
+  else if (t === PLANK) { ctx.fillStyle = pal.plank; ctx.fillRect(x, y, s, Math.max(2, Math.round(s * 0.45))); }
+  else if (t === CRATE) { ctx.fillStyle = pal.crateEdge; ctx.fillRect(x, y, s, s); ctx.fillStyle = pal.crate; ctx.fillRect(x + e, y + e, s - 2 * e, s - 2 * e); }
+  else if (t === CREA) { ctx.fillStyle = pal.creature; ctx.beginPath(); ctx.moveTo(x + s / 2, y); ctx.lineTo(x + s, y + s / 2); ctx.lineTo(x + s / 2, y + s); ctx.lineTo(x, y + s / 2); ctx.fill(); }
+  else if (t === TL || t === TR) { ctx.fillStyle = pal.tower; ctx.fillRect(x, y, s, s); ctx.fillStyle = pal.towerEdge; ctx.fillRect(t === TL ? x : x + s - e, y, e, s); }
+  else if (t === RL || t === RR) { ctx.fillStyle = pal.roof; ctx.beginPath(); if (t === RL) { ctx.moveTo(x, y + s); ctx.lineTo(x + s, y); ctx.lineTo(x + s, y + s); } else { ctx.moveTo(x, y); ctx.lineTo(x + s, y + s); ctx.lineTo(x, y + s); } ctx.fill(); }
+}
+const tileColor = (pal, t) => [pal.sky, pal.rock, pal.plank, pal.crate, pal.creature, pal.tower, pal.tower, pal.roof, pal.roof, pal.soft][t];
+const isTop = (g, x, y) => g[y * W + x] === ROCK && (y === H - 1 || g[(y + 1) * W + x] !== ROCK);
+
+// A whole map as a strip, 4 pixels a tile: one row on a wide picture, two on a narrow one. Returns the y below it.
+// o: label, labelColor, upto (tiles sampled so far), wEnd (columns sampled so far), sec (section lines), far (the reach limit),
+//    stand (places reached), rings [[x, y, colour]], boxes [{c0, c1, color}], cursor [x, y], band (one cell a section: {fill, text, color}), used + ks
+function strip(ctx, pal, g, y, Wc, narrow, o) {
+  o = o || {};
+  const s = 4, per = narrow ? 80 : 160, X = Math.round((Wc - per * s) / 2), hgt = H * s;
+  if (o.label) {
+    if (narrow) y = para(ctx, pal, o.label, X, y, per * s, { size: 11, color: o.labelColor || pal.muted }) + 3;
+    else { setFont(ctx, 11); T(ctx, fit(ctx, o.label, per * s), X, y + 8, { size: 11, color: o.labelColor || pal.muted }); y += 18; }
+  }
+  for (let c0 = 0; c0 < W; c0 += per) {
+    const c1 = c0 + per, px = x => X + (x - c0) * s, py = yy => y + (H - 1 - yy) * s, inChunk = x => x >= c0 && x < c1;
+    if (o.cursor && inChunk(o.cursor[0])) { ctx.fillStyle = pal.accent; const cx = px(o.cursor[0]) + s / 2; ctx.beginPath(); ctx.moveTo(cx - 4, y); ctx.lineTo(cx + 4, y); ctx.lineTo(cx, y + 5); ctx.fill(); }
+    if (o.cursor) y += 6;
+    ctx.fillStyle = pal.sky; ctx.fillRect(X, y, per * s, hgt);
+    for (let yy = 0; yy < H; yy++) for (let xx = c0; xx < c1; xx++) {
+      const idx = yy * W + xx;
+      if ((o.upto != null && idx >= o.upto) || (o.wEnd != null && xx >= o.wEnd)) { ctx.fillStyle = pal.empty; ctx.fillRect(px(xx), py(yy), s, s); }
+      else if (g[idx]) tile(ctx, pal, g[idx], px(xx), py(yy), s, isTop(g, xx, yy));
+    }
+    if (o.used) {                                           // the inside of step 5: the map fades, and tiles from a simpler structure stand out
+      ctx.globalAlpha = 0.6; ctx.fillStyle = pal.bg; ctx.fillRect(X, y, per * s, hgt); ctx.globalAlpha = 1;
+      for (let yy = 0; yy < H; yy++) for (let xx = c0; xx < c1; xx++) { const k = o.used[yy * W + xx]; if (k < 3) { ctx.fillStyle = pal.ks[k]; ctx.fillRect(px(xx) - 1, py(yy) - 1, s + 2, s + 2); } }
+    }
+    const end = o.wEnd != null ? o.wEnd : W;
+    if (o.far != null && o.far < end - 1) {
+      const a = Math.max(c0, o.far + 1), b = Math.min(c1, end);
+      if (b > a) { ctx.globalAlpha = 0.4; ctx.fillStyle = pal.bg; ctx.fillRect(px(a), y, (b - a) * s, hgt); ctx.globalAlpha = 1; }
+      if (inChunk(o.far + 1)) { ctx.fillStyle = pal.bad; ctx.fillRect(px(o.far + 1) - 1, y - 2, 2, hgt + 4); }
+    }
+    if (o.stand) { ctx.fillStyle = pal.dart; for (let yy = 0; yy < H; yy++) for (let xx = c0; xx < c1; xx++) if (o.stand[yy * W + xx]) ctx.fillRect(px(xx) + 1, py(yy) + 1, 2, 2); }
+    if (o.sec) { ctx.fillStyle = pal.grid; for (let x = c0 + SECW; x < c1; x += SECW) ctx.fillRect(px(x), y, 1, hgt); }
+    ctx.lineWidth = 1.5;
+    for (const [rx, ry, col] of o.rings || []) if (inChunk(rx)) { ctx.strokeStyle = col; ctx.strokeRect(px(rx) - 2.5, py(ry) - 2.5, s + 5, s + 5); }
+    ctx.lineWidth = 2;
+    for (const b of o.boxes || []) { const a = Math.max(c0, b.c0), z = Math.min(c1, b.c1); if (z > a) { ctx.strokeStyle = b.color; ctx.strokeRect(px(a) - 1, y - 1, (z - a) * s + 2, hgt + 2); } }
+    if (o.cursor && inChunk(o.cursor[0])) { ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.strokeRect(px(o.cursor[0]) - 2, py(o.cursor[1]) - 2, s + 4, s + 4); }
+    y += hgt;
+    if (o.band) {
+      for (let sec = c0 / SECW; sec < c1 / SECW; sec++) {
+        const b = o.band[sec], bx = px(sec * SECW), bw = SECW * s;
+        if (!b) continue;
+        if (b.fill) { ctx.fillStyle = b.fill; ctx.fillRect(bx + 1, y + 3, bw - 2, 12); }
+        else if (b.stroke) { ctx.strokeStyle = b.stroke; ctx.lineWidth = 1; ctx.strokeRect(bx + 1.5, y + 3.5, bw - 3, 11); }
+        if (b.text != null) T(ctx, String(b.text), bx + bw / 2, y + 9.5, { size: 10, bold: b.bold, color: b.color || pal.muted, align: "center" });
+      }
+      y += 16;
+    }
+    y += 6;
+  }
+  return y;
+}
+// A map two pixels a tile, for the small pictures of step 1.
+function mini(ctx, pal, g, X, Y, s) {
+  ctx.fillStyle = pal.sky; ctx.fillRect(X, Y, W * s, H * s);
+  for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) { const t = g[yy * W + xx]; if (t) { ctx.fillStyle = tileColor(pal, t); ctx.fillRect(X + xx * s, Y + (H - 1 - yy) * s, s, s); } }
+}
+// A stretch of a map enlarged, with the sentinel row under it and the sentinel column where the map starts.
+// o: letters, upto, cells [{x, y, color, lw}] (x or y may be -1, the sentinel), X (left edge), dim
+const ZS = 14;
+const zoomCols = narrow => narrow ? 23 : 44;
+const windowStart = (x, n) => clamp(x - (n >> 1), 0, W - n);
+function oneCell(ctx, pal, t, x, y, s, letters, top) {
+  if (letters) {
+    ctx.globalAlpha = t === AIR ? 1 : 0.32; ctx.fillStyle = tileColor(pal, t); ctx.fillRect(x, y, s, s); ctx.globalAlpha = 1;
+    T(ctx, CH[t], x + s / 2, y + s / 2 + 0.5, { size: Math.min(11, s - 3), mono: true, bold: t !== AIR, color: t === AIR ? pal.muted : pal.ink, align: "center" });
+  } else if (t === SENT) { ctx.fillStyle = pal.soft; ctx.fillRect(x, y, s, s); T(ctx, "S", x + s / 2, y + s / 2 + 0.5, { size: Math.min(10, s - 4), mono: true, color: pal.muted, align: "center" }); }
+  else { ctx.fillStyle = pal.sky; ctx.fillRect(x, y, s, s); if (t) tile(ctx, pal, t, x, y, s, top); }
+}
+function zoom(ctx, pal, g, c0, n, y, Wc, o) {
+  o = o || {};
+  const s = o.s || ZS, X = o.X != null ? o.X : Math.round((Wc - (n + 1) * s) / 2), gx = X + s, px = x => gx + (x - c0) * s, py = yy => y + (H - 1 - yy) * s;
+  for (let yy = 0; yy < H; yy++) for (let xx = c0; xx < c0 + n; xx++) {
+    const idx = yy * W + xx;
+    if (o.upto != null && idx >= o.upto) { ctx.fillStyle = pal.empty; ctx.fillRect(px(xx), py(yy), s, s); }
+    else oneCell(ctx, pal, g[idx], px(xx), py(yy), s, o.letters, isTop(g, xx, yy));
+  }
+  for (let xx = c0 - (c0 === 0 ? 1 : 0); xx < c0 + n; xx++) oneCell(ctx, pal, SENT, px(xx), py(-1), s, false);
+  if (c0 === 0) for (let yy = 0; yy < H; yy++) oneCell(ctx, pal, SENT, px(-1), py(yy), s, false);
+  ctx.fillStyle = pal.grid;
+  for (let i = 0; i <= n; i++) ctx.fillRect(px(c0 + i), y, 1, (H + 1) * s);
+  for (let i = 0; i <= H + 1; i++) ctx.fillRect(c0 === 0 ? X : gx, y + i * s, (n + (c0 === 0 ? 1 : 0)) * s, 1);
+  for (const c of o.cells || []) {
+    if (c.x < c0 - (c0 === 0 ? 1 : 0) || c.x >= c0 + n) continue;
+    const lw = c.lw || 2;
+    ctx.strokeStyle = c.color; ctx.lineWidth = lw; ctx.strokeRect(px(c.x) + lw / 2, py(c.y) + lw / 2, s - lw + 1, s - lw + 1);
+  }
+  return { y: y + (H + 1) * s, X, px, py };
+}
+// The cells a structure looks at, around the tile (x, y).
+function contextCells(x, y, k, color) {
+  const r = [];
+  if (k >= 1) r.push({ x: x - 1, y, color });
+  if (k >= 2) r.push({ x, y: y - 1, color });
+  if (k >= 3) r.push({ x: x - 1, y: y - 1, color });
+  return r;
+}
+// The four cells of a configuration: left and the tile on top, below-left and below under them.
+// tiles = null draws the plain diagram of a structure; otherwise the tiles of the configuration, and `target` in the tile's own cell.
+function ctxDiagram(ctx, pal, X, Y, cs, k, tiles, target) {
+  const cell = (cx, cy, on, t, isTarget) => {
+    const x = X + cx * cs, y = Y + cy * cs;
+    if (!on) { ctx.setLineDash([3, 3]); ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x + 1.5, y + 1.5, cs - 3, cs - 3); ctx.setLineDash([]); return; }
+    if (tiles && t != null) oneCell(ctx, pal, t, x + 1, y + 1, cs - 2, false, t === ROCK);
+    else { ctx.globalAlpha = isTarget ? 0.9 : 0.3; ctx.fillStyle = isTarget ? pal.accent : pal.dart; ctx.fillRect(x + 1, y + 1, cs - 2, cs - 2); ctx.globalAlpha = 1; if (isTarget && tiles) T(ctx, "?", x + cs / 2, y + cs / 2 + 1, { size: Math.round(cs * 0.55), bold: true, color: pal.bg, align: "center" }); }
+    ctx.strokeStyle = isTarget ? pal.accent : pal.dart; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, cs - 2, cs - 2);
+  };
+  const c = tiles || {};
+  cell(0, 0, k >= 1, c.l); cell(1, 0, true, target, true); cell(0, 1, k >= 3, c.bl); cell(1, 1, k >= 2, c.b);
+}
+// The table of a configuration: every tile that followed it, with its count and share. Returns the y below it.
+function bars(ctx, pal, X, Y, w, k, key, picked) {
+  const c = MODEL.cnt[k], tot = MODEL.tot[k][key], rows = [];
+  for (let t = 0; t < NT; t++) if (c[key * NT + t]) rows.push([t, c[key * NT + t]]);
+  rows.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+  const nameW = w < 400 ? 112 : 132, numW = 92, bw = w - nameW - numW - 20, max = rows.length ? rows[0][1] : 1;
+  for (const [t, n] of rows) {
+    oneCell(ctx, pal, t, X, Y + 1, 12, false, t === ROCK);
+    setFont(ctx, 11, t === picked);
+    T(ctx, fit(ctx, TILE_NAME[t], nameW - 4), X + 18, Y + 7.5, { size: 11, bold: t === picked, color: t === picked ? pal.ink : pal.muted });
+    ctx.fillStyle = pal.soft; ctx.fillRect(X + 18 + nameW, Y + 2, bw, 11);
+    ctx.fillStyle = t === picked ? pal.accent : pal.edge; ctx.fillRect(X + 18 + nameW, Y + 2, Math.max(1, bw * n / max), 11);
+    T(ctx, fmt(n) + " · " + (n / tot >= 0.0995 ? Math.round(100 * n / tot) : (100 * n / tot).toFixed(1)) + "%", X + w, Y + 7.5, { size: 11, bold: t === picked, color: t === picked ? pal.ink : pal.muted, align: "right" });
+    Y += 15;
+  }
+  return Y;
+}
+
+function paintGrid(ctx, D, P, Wc, pal, narrow) {
+  const L = D.L, n = zoomCols(narrow), c0 = windowStart(P.col - 1, n);
+  let y = head(ctx, pal, "Training level " + P.lvl + " of " + LEVELS.length + ", " + L.name + ": " + H + " tiles high and " + W + " wide", Wc);
+  y = strip(ctx, pal, L.g, y + 2, Wc, narrow, { boxes: [{ c0, c1: c0 + n, color: pal.accent }] });
+  const z = zoom(ctx, pal, L.g, c0, n, y + 2, Wc, { letters: P.inside });
+  y = para(ctx, pal, "Columns " + (c0 + 1) + " to " + (c0 + n) + (P.inside ? " as the chain reads them, one letter a tile." : ", enlarged.") + " S is the sentinel at the edge of the map.", z.X, z.y + 4, Wc - 2 * z.X) + 6;
+  const others = LEVELS.map((l, i) => [l, i]).filter(([l]) => l !== L), per = narrow ? 1 : 2, mw = W * 2, x0 = narrow ? Math.round((Wc - mw) / 2) : Math.round((Wc - 2 * mw - 16) / 2);
+  others.forEach(([l, i], j) => {
+    const X = x0 + (j % per) * (mw + 16), Y = y + Math.floor(j / per) * 40;
+    T(ctx, (i + 1) + ". " + l.name + ": " + l.style, X, Y + 6, { size: 11, color: pal.muted });
+    mini(ctx, pal, l.g, X, Y + 14, 2);
+  });
+  return y + Math.ceil(others.length / per) * 40;
+}
+function paintStruct(ctx, D, P, Wc, pal, narrow) {
+  const L = D.L, n = zoomCols(narrow), c0 = windowStart(D.x, n), k = D.k;
+  let y = head(ctx, pal, NS_TEXT[k], Wc);
+  y = strip(ctx, pal, L.g, y + 2, Wc, narrow, { boxes: [{ c0, c1: c0 + n, color: pal.edge }], cursor: [D.x, D.y] });
+  const z = zoom(ctx, pal, L.g, c0, n, y, Wc, { letters: P.inside, cells: [...contextCells(D.x, D.y, k, pal.dart), { x: D.x, y: D.y, color: pal.accent, lw: 3 }] });
+  y = z.y + 10;
+  const per = narrow ? 2 : 4, dw = Math.floor((Wc - 28) / per), cs = 18;
+  for (let j = 0; j < 4; j++) {
+    const X = 14 + (j % per) * dw, Y = y + Math.floor(j / per) * 62;
+    if (j === k) { ctx.fillStyle = pal.card; ctx.fillRect(X, Y, dw - 6, 56); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.strokeRect(X + 1, Y + 1, dw - 8, 54); }
+    ctxDiagram(ctx, pal, X + 8, Y + 10, cs, j, null, null);
+    T(ctx, "ns" + j, X + 54, Y + 15, { size: 12, bold: true, color: j === k ? pal.ink : pal.muted });
+    para(ctx, pal, NS_FORMULA[j], X + 54, Y + 24, dw - 66, { size: 11, color: j === k ? pal.ink : pal.muted });
+  }
+  return y + Math.ceil(4 / per) * 62;
+}
+function paintTrain(ctx, D, P, Wc, pal, narrow) {
+  const L = D.L, n = zoomCols(narrow), c0 = windowStart(D.x, n), k = D.k, tot = MODEL.tot[k][D.key];
+  let y = head(ctx, pal, "ns" + k + ", " + ctxWords(D.key, k) + ": " + (k ? "this configuration occurs " + plural(tot, "time") : fmt(tot) + " tiles") + " in the six levels", Wc);
+  y = strip(ctx, pal, L.g, y + 2, Wc, narrow, { boxes: [{ c0, c1: c0 + n, color: pal.edge }], cursor: [D.x, D.y] });
+  const cells = [];
+  if (k) for (let yy = 0; yy < H; yy++) for (let xx = c0; xx < c0 + n; xx++) if (ctxKey(L.g, xx, yy, k) === D.key && !(xx === D.x && yy === D.y)) cells.push({ x: xx, y: yy, color: pal.dart, lw: 1.5 });
+  cells.push({ x: D.x, y: D.y, color: pal.accent, lw: 3 });
+  const z = zoom(ctx, pal, L.g, c0, n, y, Wc, { letters: P.inside, cells });
+  y = z.y + 10;
+  const cs = 26, t = L.g[D.y * W + D.x];
+  ctxDiagram(ctx, pal, z.X, y, cs, k, ctxTiles(D.key, k), t);
+  T(ctx, "The tile chosen", z.X, y + 2 * cs + 10, { size: 11, color: pal.muted });
+  T(ctx, "follows it here", z.X, y + 2 * cs + 24, { size: 11, color: pal.muted });
+  if (narrow) return bars(ctx, pal, z.X, y + 2 * cs + 40, Wc - 2 * z.X, k, D.key, t) + 6;
+  const X = z.X + 110;
+  T(ctx, "What followed this configuration, in all six levels", X, y + 6, { size: 11, color: pal.muted });
+  return Math.max(y + 2 * cs + 34, bars(ctx, pal, X, y + 16, Wc - z.X - X, k, D.key, t)) + 4;
+}
+function paintSample(ctx, D, P, Wc, pal, narrow) {
+  const m = D.m, n = zoomCols(narrow), has = P.prog > 0, c0 = windowStart(has ? D.cx : 0, n);
+  let y = head(ctx, pal, has ? "Tile " + fmt(P.prog) + " of " + fmt(W * H) + ": row " + (D.cy + 1) + " from the bottom, column " + (D.cx + 1) + ", drawn with ns" + D.k
+    : "Nothing is sampled yet: the first tile goes in the bottom left corner", Wc);
+  y = strip(ctx, pal, m.g, y, Wc, narrow, { upto: P.prog, boxes: [{ c0, c1: c0 + n, color: pal.edge }], cursor: has ? [D.cx, D.cy] : [0, 0] });
+  const cells = has ? [...contextCells(D.cx, D.cy, D.k, pal.dart), { x: D.cx, y: D.cy, color: pal.accent, lw: 3 }] : [];
+  const z = zoom(ctx, pal, m.g, c0, n, y, Wc, { letters: P.inside, upto: P.prog, cells });
+  y = z.y + 10;
+  if (!has) return para(ctx, pal, "Move the slider to sample the first tiles.", z.X, y, Wc - 2 * z.X) + 6;
+  const cs = 26;
+  ctxDiagram(ctx, pal, z.X, y, cs, D.k, ctxTiles(D.key, D.k), D.t);
+  T(ctx, "The newest tile", z.X, y + 2 * cs + 10, { size: 11, color: pal.muted });
+  T(ctx, "and its neighbours", z.X, y + 2 * cs + 24, { size: 11, color: pal.muted });
+  if (narrow) return bars(ctx, pal, z.X, y + 2 * cs + 40, Wc - 2 * z.X, D.k, D.key, D.t) + 6;
+  const X = z.X + 110;
+  T(ctx, "The table it was drawn from: what followed " + (D.k ? "this configuration" : "anything") + " in training", X, y + 6, { size: 11, color: pal.muted });
+  return Math.max(y + 2 * cs + 34, bars(ctx, pal, X, y + 16, Wc - z.X - X, D.k, D.key, D.t)) + 4;
+}
+function paintUnseen(ctx, D, P, Wc, pal, narrow) {
+  const ring = f => f.map(([x, y, k]) => [x, y, pal.ks[k]]);
+  let y = head(ctx, pal, "The same map sampled without look-ahead and with a look-ahead of " + P.look + ". Rings mark tiles from a simpler structure", Wc);
+  y = strip(ctx, pal, D.m0.g, y, Wc, narrow, { label: "Map " + P.map + ", no look-ahead: " + plural(D.f0.length, "tile") + " met an unseen state", rings: ring(D.f0), used: P.inside ? D.m0.used : null });
+  y = strip(ctx, pal, D.m1.g, y, Wc, narrow, { label: "Map " + P.map + ", look-ahead " + P.look + ": " + plural(D.f1.length, "tile") + " fell back", rings: ring(D.f1), used: P.inside ? D.m1.used : null });
+  const n = narrow ? 23 : 19, f = D.f0[0], c0 = windowStart(f ? f[0] : 0, n), g = D.m0.g;
+  const cells = f ? [...contextCells(f[0], f[1], 3, pal.dart), { x: f[0], y: f[1], color: pal.ks[f[2]], lw: 3 }] : [];
+  const z = zoom(ctx, pal, g, c0, n, y + 2, Wc, { X: narrow ? undefined : 14, cells });
+  const X = narrow ? z.X : z.X + (n + 1) * ZS + 18, w = Wc - X - (narrow ? z.X : 14);
+  let ty = narrow ? z.y + 8 : y + 2;
+  if (f) {
+    ty = para(ctx, pal, "The first one, in the top map, column " + (f[0] + 1) + ", row " + (f[1] + 1) + ":", X, ty, w, { size: 12, bold: true, color: pal.ink }) + 2;
+    for (let k = 3; k >= f[2]; k--) {
+      const key = ctxKey(g, f[0], f[1], k), tot = MODEL.tot[k][key];
+      ty = para(ctx, pal, "ns" + k + ", " + ctxWords(key, k) + ": " + (k === 0 ? "the plain frequencies" : tot ? "seen " + plural(tot, "time") : "never seen in training") + (k === f[2] ? ". It gave " + TILE_NAME[g[f[1] * W + f[0]]] + "." : "."), X, ty, w, { size: 11, color: k === f[2] ? pal.ink : pal.muted }) + 2;
+    }
+  } else ty = para(ctx, pal, "This map met no unseen state, even without look-ahead. Try another map or seed.", X, ty, w, { size: 12, color: pal.ink });
+  ty += 10;
+  ty = para(ctx, pal, "Tiles per map from a simpler structure, on average over " + N_MAPS + " maps of 1,920 tiles", X, ty, w, { size: 11, color: pal.muted }) + 4;
+  const max = Math.max(0.01, ...D.fb.map(r => r[0] + r[1] + r[2])), bw = w - 132;
+  D.fb.forEach((r, look) => {
+    const on = look === P.look, sum = r[0] + r[1] + r[2];
+    T(ctx, "look-ahead " + look, X, ty + 8, { size: 11, bold: on, color: on ? pal.ink : pal.muted });
+    ctx.fillStyle = pal.soft; ctx.fillRect(X + 82, ty + 2, bw, 12);
+    let bx = X + 82;
+    for (const k of [2, 1, 0]) { const ww = bw * r[k] / max; ctx.fillStyle = pal.ks[k]; ctx.fillRect(bx, ty + 2, ww, 12); bx += ww; }
+    T(ctx, sum ? sum.toFixed(2) : "0", X + w, ty + 8, { size: 11, bold: on, color: on ? pal.ink : pal.muted, align: "right" });
+    ty += 18;
+  });
+  return Math.max(z.y, ty) + 6;
+}
+const standOf = (g, wEnd) => { reach(g, wEnd); return standBuf.slice(); };
+// What a strip shows of a checked map: the reach limit, rings around ill-formed tower tiles, and the standing places with the inside on.
+function marks(pal, g, M, set, P, extra) {
+  const c = costs(M, set, W);
+  return { sec: true, far: c.each[0] > 0 ? M.far : null, rings: M.bad ? badList(g, W).map(([x, y]) => [x, y, pal.bad]) : [], stand: P.inside ? standOf(g, W) : null, ...extra };
+}
+function consRows(D) {
+  const M = D.M, I = D.all.I;
+  return CONS.map((con, j) => ({
+    con, on: D.set.cons.includes(con), cost: D.c.each[j], flagged: D.c.each[j] ? con.sections(M, I, W) : [],
+    value: con.id === "play" ? (M.far >= W - 1 ? "to the end" : M.far < 0 ? "no start" : "to column " + (M.far + 1)) : con.id === "bad" ? plural(M.bad, "tile") : String(con.val(M)),
+    allowed: con.id === "play" ? "the end" : con.id === "bad" ? "none" : I[con.id][0] + " to " + I[con.id][1],
+  }));
+}
+function paintCons(ctx, D, P, Wc, pal, narrow) {
+  let y = head(ctx, pal, "Map " + P.map + " of the chain alone, checked against " + D.set.name + ": total cost " + D.sum, Wc);
+  const band = Array.from({ length: NSEC }, (_, i) => ({ text: i + 1 }));
+  y = strip(ctx, pal, D.m.g, y, Wc, narrow, marks(pal, D.m.g, D.M, D.all, P, { band, label: "The 16 sections of 10 columns are numbered under the map" })) + 2;
+  const rows = consRows(D), X = narrow ? 14 : 30, w = Wc - 2 * X, cw = narrow ? Math.floor(w / NSEC) : 15.5, sx = narrow ? X : X + w - NSEC * cw;
+  const cellsRow = (r, j, yy) => {
+    for (let i = 0; i < NSEC; i++) {
+      const on = r.flagged.includes(i);
+      if (on) { ctx.fillStyle = r.on ? pal.cs[j] : pal.edge; ctx.fillRect(sx + i * cw + 1, yy, cw - 2, 14); }
+      else { ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.strokeRect(sx + i * cw + 1.5, yy + 0.5, cw - 3, 13); }
+      if (on && cw >= 15) T(ctx, String(i + 1), sx + i * cw + cw / 2, yy + 7.5, { size: 9, bold: true, color: pal.bg, align: "center" });
+    }
+  };
+  if (!narrow) {
+    const hy = y + 8, col = [X, X + 176, X + 268, X + 376, sx];
+    ["Constraint", "This map", "Allowed", "Cost", "Sections it returns for resampling"].forEach((h, i) => T(ctx, h, col[i], hy, { size: 11, color: pal.muted, align: i === 3 ? "right" : "left" }));
+    y += 20;
+    rows.forEach((r, j) => {
+      const ink = r.on ? pal.ink : pal.muted;
+      ctx.globalAlpha = r.on ? 1 : 0.45; ctx.fillStyle = pal.cs[j]; ctx.fillRect(X, y + 4, 10, 10); ctx.globalAlpha = 1;
+      T(ctx, r.con.name, X + 16, y + 9, { size: 12, color: ink });
+      T(ctx, r.value, col[1], y + 9, { size: 12, color: ink });
+      T(ctx, r.allowed, col[2], y + 9, { size: 12, color: ink });
+      T(ctx, String(r.cost), col[3], y + 9, { size: 12, bold: r.cost > 0, color: !r.on ? pal.muted : r.cost > 0 ? pal.bad : pal.good, align: "right" });
+      cellsRow(r, j, y + 2);
+      y += 24;
+    });
+    if (D.set.key === "is") y = para(ctx, pal, "The four grey rows aren't in the set of two constraints; they are shown with the easy intervals.", X, y + 2, w, { size: 11 });
+    return y + 2;
+  }
+  rows.forEach((r, j) => {
+    const ink = r.on ? pal.ink : pal.muted;
+    ctx.globalAlpha = r.on ? 1 : 0.45; ctx.fillStyle = pal.cs[j]; ctx.fillRect(X, y + 4, 10, 10); ctx.globalAlpha = 1;
+    T(ctx, r.con.name, X + 16, y + 9, { size: 12, bold: true, color: ink });
+    T(ctx, "cost " + r.cost, X + w, y + 9, { size: 12, bold: r.cost > 0, color: !r.on ? pal.muted : r.cost > 0 ? pal.bad : pal.good, align: "right" });
+    T(ctx, r.value + " · allowed: " + r.allowed + (r.on ? "" : " · not in this set"), X + 16, y + 25, { size: 11, color: pal.muted });
+    cellsRow(r, j, y + 35);
+    y += 58;
+  });
+  return y;
+}
+function paintGT(ctx, D, P, Wc, pal, narrow) {
+  const R = D.run, tries = R.tries, n = tries.length, show = narrow ? 3 : 5;
+  let y = head(ctx, pal, "Generate and test, map " + P.map + ", " + D.set.name + ": " + (R.ok ? plural(n, "whole map") + " sampled, " + fmt(R.sampled) + " sections" : "stopped at the cap after " + n + " maps, " + fmt(R.sampled) + " sections"), Wc);
+  const list = n <= show ? tries.map((t, i) => i) : [...Array(show - 1).keys(), -1, n - 1];
+  for (const i of list) {
+    if (i < 0) { y = para(ctx, pal, "… " + plural(n - show, "more rejected map") + " …", narrow ? 26 : 30, y, Wc - 60, { size: 11 }) + 6; continue; }
+    const t = tries[i], good = t.c.sum === 0;
+    y = strip(ctx, pal, t.g, y, Wc, narrow, marks(pal, t.g, t.M, D.set, P, { label: "Map " + (i + 1) + (good ? ": every cost is 0, so this map is kept" : ": cost " + t.c.sum + ", thrown away: " + why(t.M, t.c, D.set, W).join(", ")), labelColor: good ? pal.good : pal.muted,
+      boxes: good ? [{ c0: 0, c1: W, color: pal.good }] : [] }));
+  }
+  return y;
+}
+function paintVLR(ctx, D, P, Wc, pal, narrow) {
+  const R = D.run, set = D.set, X = narrow ? 26 : 30, w = Wc - 2 * X;
+  let y = head(ctx, pal, "Violation location resampling, map " + P.map + ", " + set.name + ": " + (R.ok ? "" : "stopped at the cap, ") + fmt(R.sampled) + " sections sampled, " + NSEC + " of them for the first map", Wc);
+  const flag = Array.from({ length: NSEC }, () => null);
+  set.cons.forEach((con, j) => { if (R.c0.each[j]) for (const s of con.sections(R.M0, set.I, W)) if (!flag[s]) flag[s] = { fill: pal.cs[j] }; });
+  y = strip(ctx, pal, R.g0, y, Wc, narrow, marks(pal, R.g0, R.M0, set, P, { band: flag, label: R.c0.sum ? "The first map: cost " + R.c0.sum + ": " + why(R.M0, R.c0, set, W).join(", ") + ". Below it, the sections returned" : "The first map: every cost is 0 already" }));
+  const band = Array.from(R.count, v => ({ text: v, bold: v > 1, color: v > 1 ? pal.ink : pal.muted, stroke: v > 1 ? pal.accent : null }));
+  y = strip(ctx, pal, R.g, y, Wc, narrow, marks(pal, R.g, R.M, set, P, { band, labelColor: R.ok ? pal.good : pal.bad,
+    label: R.ok ? "The map after " + plural(R.log.length, "repair") + ": every cost is 0. Below it, how often each section was sampled" : "The map when the cap stopped the run: cost " + R.c.sum + ": " + why(R.M, R.c, set, W).join(", ") }));
+  if (!R.log.length) return para(ctx, pal, "Nothing to repair: this map of the chain alone satisfies the constraints. Try another map.", X, y, w) + 6;
+  // The repair that took the most samples, before and after.
+  let pick = 0;
+  R.log.forEach((e, i) => { if (!e.fail && (R.log[pick].fail || e.n > R.log[pick].n)) pick = i; });
+  const e = R.log[pick], s = 5, lx = narrow ? X : X + 304, lw = narrow ? w : w - 304;
+  if (!e.fail) {
+    const a = Math.max(0, e.a * SECW - 4), b = Math.min(W, Math.min(e.b, e.a + 1) * SECW + SECW + 4), ww = (b - a) * s;
+    [e.before, e.after].forEach((g, i) => {
+      const gx = X + i * (ww + 12), gy = y + 16;
+      T(ctx, (i ? "After" : "Before") + " repair " + (pick + 1), gx, gy - 8, { size: 11, color: pal.muted });
+      ctx.fillStyle = pal.sky; ctx.fillRect(gx, gy, ww, H * s);
+      for (let yy = 0; yy < H; yy++) for (let xx = a; xx < b; xx++) { const t = g[yy * W + xx]; if (t) tile(ctx, pal, t, gx + (xx - a) * s, gy + (H - 1 - yy) * s, s, isTop(g, xx, yy)); }
+      ctx.strokeStyle = pal.cs[e.ci]; ctx.lineWidth = 2; ctx.strokeRect(gx + (e.a * SECW - a) * s, gy - 1, (Math.min(b, (e.b + 1) * SECW) - e.a * SECW) * s, H * s + 2);
+    });
+    if (narrow) y += H * s + 26;
+  }
+  let ty = y + 2;
+  const lines = narrow ? 5 : 6, from = clamp(pick - 2, 0, Math.max(0, R.log.length - lines));
+  if (from > 0) ty = para(ctx, pal, "… " + plural(from, "earlier repair") + " …", lx, ty, lw, { size: 11 });
+  R.log.slice(from, from + lines).forEach((r, i) => {
+    const j = from + i, con = set.cons[r.ci];
+    ctx.fillStyle = pal.cs[r.ci]; ctx.fillRect(lx, ty + 4, 8, 8);
+    ty = para(ctx, pal, (j + 1) + ". " + con.tag + ", section" + (r.a === r.b ? " " + (r.a + 1) : "s " + (r.a + 1) + "–" + (r.b + 1)) + ": " + (r.fail ? "no sample did it before the cap" : plural(r.n, "sample") + ", cost " + r.from + " → " + r.to),
+      lx + 14, ty, lw - 14, { size: 11, bold: j === pick, color: j === pick ? pal.ink : pal.muted }) + 1;
+  });
+  if (from + lines < R.log.length) ty = para(ctx, pal, "… " + plural(R.log.length - from - lines, "more repair") + " …", lx, ty, lw, { size: 11 });
+  return Math.max(ty, narrow ? 0 : y + 16 + H * s) + 8;
+}
+function paintIS(ctx, D, P, Wc, pal, narrow) {
+  const R = D.run, X = narrow ? 26 : 30, w = Wc - 2 * X;
+  let y = head(ctx, pal, "Incremental sampling, map " + P.map + ", two constraints: " + (R.ok ? fmt(R.sampled) + " sections sampled for a map of " + NSEC : "stopped at the cap in section " + (R.at + 1) + ", after " + fmt(R.sampled) + " sections"), Wc);
+  const band = Array.from(R.count, (v, i) => i > R.at ? null : ({ text: v, bold: v > 1, color: v > 1 ? pal.ink : pal.muted, stroke: v > 1 ? pal.accent : null }));
+  const wEnd = R.at * SECW, M = measure(R.g, wEnd || SECW);
+  y = strip(ctx, pal, R.g, y, Wc, narrow, { sec: true, band, wEnd: R.ok ? null : wEnd, stand: P.inside && wEnd ? standOf(R.g, wEnd) : null, labelColor: R.ok ? pal.good : pal.bad,
+    label: (R.ok ? "The map: every section passed before the next was sampled" : "The map so far") + ". Below it, how often each section was sampled" });
+  // The section that was thrown away most often, with every version of it.
+  let worst = -1;
+  for (let i = 0; i < NSEC; i++) if (R.count[i] > 1 && (worst < 0 || R.count[i] > R.count[worst])) worst = i;
+  if (worst < 0) return para(ctx, pal, "Every section passed at the first try. Try another map.", X, y, w) + 6;
+  const rej = R.rejects.filter(r => r.s === worst), s = narrow ? 6 : 7, lead = worst ? 5 : 0, tw = (lead + SECW) * s, gap = 10, per = Math.max(1, Math.floor((w + gap) / (tw + gap))), max = per * 2;
+  const kept = worst < R.at, items = rej.slice(0, kept ? max - 1 : max).map(r => ({ cut: r.cut, text: r.bad ? "ill-formed tower" : "no way through", color: pal.bad }));
+  if (kept) items.push({ cut: null, text: "kept", color: pal.good });
+  y = para(ctx, pal, "Section " + (worst + 1) + " was sampled " + R.count[worst] + " times" + (rej.length > items.length - (kept ? 1 : 0) ? "; the first " + (items.length - (kept ? 1 : 0)) + " and the one that was kept" : "") + ". Each version, after the last columns of section " + (worst || 1) + ":", X, y, w, { size: 11 }) + 4;
+  items.forEach((it, j) => {
+    const gx = X + (j % per) * (tw + gap), gy = y + Math.floor(j / per) * (H * s + 24), x0 = worst * SECW;
+    ctx.fillStyle = pal.sky; ctx.fillRect(gx, gy, tw, H * s);
+    for (let yy = 0; yy < H; yy++) for (let i = -lead; i < SECW; i++) {
+      const t = i < 0 || !it.cut ? R.g[yy * W + x0 + i] : it.cut[yy * SECW + i];
+      if (t) tile(ctx, pal, t, gx + (i + lead) * s, gy + (H - 1 - yy) * s, s, t === ROCK && (yy === H - 1 || (i < 0 || !it.cut ? R.g[(yy + 1) * W + x0 + i] : it.cut[(yy + 1) * SECW + i]) !== ROCK));
+    }
+    if (lead) { ctx.globalAlpha = 0.5; ctx.fillStyle = pal.bg; ctx.fillRect(gx, gy, lead * s, H * s); ctx.globalAlpha = 1; }
+    ctx.strokeStyle = it.color; ctx.lineWidth = 2; ctx.strokeRect(gx + lead * s, gy - 1, SECW * s, H * s + 2);
+    T(ctx, (j + 1 === items.length && kept ? R.count[worst] : j + 1) + ". " + it.text, gx, gy + H * s + 10, { size: 10, color: it.color });
+  });
+  return y + Math.ceil(items.length / per) * (H * s + 24);
+}
+// One row of steps 10 and 11: the share satisfied, and a histogram of the sections each of the 50 maps took,
+// on a logarithmic axis from one map to the cap. Failed runs stand in their own bar after the cap.
+function resultRow(ctx, pal, name, res, y, Wc, narrow, P, plain) {
+  const X = narrow ? 14 : 30, w = Wc - 2 * X, S = summary(res), tx = X, hx = narrow ? X : X + 232, hw = (narrow ? w : w - 232) - 34, hh = 34;
+  T(ctx, name, tx, y + 8, { size: 12, bold: true, color: pal.ink });
+  T(ctx, "satisfied " + share(S.ok, S.n) + " · " + S.ok + " of " + S.n, tx, y + 25, { size: 11, color: S.ok === S.n ? pal.good : pal.muted });
+  const line3 = plain ? NSEC + " sections a map, no more" : S.ok ? fix1(S.mean) + " sections per satisfied map" : "no map satisfied";
+  if (narrow) { T(ctx, line3, X + w, y + 25, { size: 11, color: pal.muted, align: "right" }); y += 36; } else T(ctx, line3, tx, y + 41, { size: 11, color: pal.muted });
+  const base = y + hh + 6, lo = Math.log(NSEC), hi = Math.log(CAP), bins = narrow ? 36 : 48, cnt = new Array(bins).fill(0), xOf = v => hx + (Math.log(v) - lo) / (hi - lo) * hw;
+  let fail = 0;
+  for (const r of res) { if (!r.ok) { fail++; continue; } cnt[clamp(Math.floor((Math.log(r.sampled) - lo) / (hi - lo) * bins), 0, bins - 1)]++; }
+  const bh = c => Math.max(2, Math.round(hh * Math.sqrt(c / res.length)));
+  ctx.fillStyle = pal.line; ctx.fillRect(hx, base, hw + 34, 1);
+  ctx.fillStyle = pal.accent;
+  cnt.forEach((c, i) => { if (c) ctx.fillRect(hx + i * hw / bins + 0.5, base - bh(c), Math.max(2, hw / bins - 1), bh(c)); });
+  ctx.fillStyle = pal.bad; ctx.fillRect(hx + hw, base - hh - 4, 1, hh + 4);
+  if (fail && !plain) { ctx.fillRect(hx + hw + 8, base - bh(fail), 18, bh(fail)); T(ctx, String(fail), hx + hw + 17, base - bh(fail) - 7, { size: 10, bold: true, color: pal.bad, align: "center" }); }
+  if (S.ok && !plain) { const mx = xOf(S.mean); ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.moveTo(mx, base + 2); ctx.lineTo(mx - 4, base + 8); ctx.lineTo(mx + 4, base + 8); ctx.fill(); }
+  y = base + 10;
+  if (P.inside) {                                          // one square for every map
+    const q = Math.min(8, Math.floor((hw + 34) / res.length));
+    res.forEach((r, i) => {
+      ctx.fillStyle = r.ok ? pal.good : pal.bad; ctx.fillRect(hx + i * q, y + 2, q - 1, 7);
+      if (i + 1 === P.map) { ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.strokeRect(hx + i * q - 1.5, y + 0.5, q + 2, 10); }
+    });
+    y += 13;
+  }
+  return y + 4;
+}
+function axisRow(ctx, pal, y, Wc, narrow) {
+  const X = narrow ? 14 : 30, w = Wc - 2 * X, hx = narrow ? X : X + 232, hw = (narrow ? w : w - 232) - 34, lo = Math.log(NSEC), hi = Math.log(CAP);
+  for (const v of [16, 32, 64, 128, 256, 512, 800]) {
+    const x = hx + (Math.log(v) - lo) / (hi - lo) * hw;
+    ctx.fillStyle = pal.edge; ctx.fillRect(x, y, 1, 4);
+    T(ctx, v === 800 ? "cap" : String(v), v === 800 ? x - 2 : x, y + 12, { size: 10, color: v === 800 ? pal.bad : pal.muted, align: v === 16 ? "left" : v === 800 ? "right" : "center" });
+  }
+  T(ctx, "failed", hx + hw + 4, y + 12, { size: 10, color: pal.bad });
+  return para(ctx, pal, "Sections sampled for one map, on a logarithmic scale: " + NSEC + " is one map, the cap is " + CAP + ". The triangle is the average of the satisfied maps; taller bars hold more of the " + N_MAPS + " maps.", X, y + 22, w, { size: 11 }) + 4;
+}
+function paintSide(ctx, D, P, Wc, pal, narrow) {
+  let y = head(ctx, pal, N_MAPS + " maps with each algorithm: a path from start to end, and no ill-formed towers", Wc) + 2;
+  y = resultRow(ctx, pal, "The chain alone", D.st.base, y, Wc, narrow, P, true);
+  y = resultRow(ctx, pal, "Generate and test", D.st.gt, y, Wc, narrow, P);
+  y = resultRow(ctx, pal, "Violation location resampling", D.st.vlr, y, Wc, narrow, P);
+  y = resultRow(ctx, pal, "Incremental sampling", D.st.is, y, Wc, narrow, P);
+  return axisRow(ctx, pal, y, Wc, narrow);
+}
+function paintHard(ctx, D, P, Wc, pal, narrow) {
+  const b = k => summary(D[k].base);
+  let y = head(ctx, pal, "All six constraints, " + N_MAPS + " maps each. The chain alone satisfies the easy set in " + share(b("easy").ok, N_MAPS) + " of its maps and the hard set in " + share(b("hard").ok, N_MAPS), Wc) + 2;
+  y = resultRow(ctx, pal, "Generate and test, easy", D.easy.gt, y, Wc, narrow, P);
+  y = resultRow(ctx, pal, "Generate and test, hard", D.hard.gt, y, Wc, narrow, P);
+  y = resultRow(ctx, pal, "Violation resampling, easy", D.easy.vlr, y, Wc, narrow, P);
+  y = resultRow(ctx, pal, "Violation resampling, hard", D.hard.vlr, y, Wc, narrow, P);
+  return axisRow(ctx, pal, y, Wc, narrow);
+}
+
+const PAINT = [paintGrid, paintStruct, paintTrain, paintSample, paintUnseen, paintCons, paintGT, paintVLR, paintIS, paintSide, paintHard];
+function draw(canvas, P, o) {
+  const t0 = performance.now(), D = compute(P), pal = palette(), narrow = !!o.narrow, Wc = narrow ? 372 : 700;
+  const paint = ctx => { ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height); return PAINT[P.step](ctx, D, P, Wc, pal, narrow); };
+  canvas.width = Wc; canvas.height = narrow ? 1800 : 450;
+  const height = paint(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 200, 1800)); paint(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t0, height };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(fill, text, o) {
+  o = o || {};
+  const li = el("li"), sw = el("span", o.letter || "", "sw");
+  sw.style.background = fill;
+  if (o.border) sw.style.border = "2px solid " + o.border;
+  sw.setAttribute("aria-hidden", "true");
+  li.append(sw, el("span", text));
+  return li;
+}
+function legendTile(pal, tiles, text) {     // one or two tiles of the tile art, drawn large
+  const li = el("li"), cv = document.createElement("canvas");
+  cv.width = cv.height = 22; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = pal.sky; ctx.fillRect(0, 0, 22, 22);
+  if (tiles.length === 1) tile(ctx, pal, tiles[0], 3, 3, 16, true);
+  else { tile(ctx, pal, tiles[0], 0, 0, 11, false); tile(ctx, pal, tiles[1], 11, 0, 11, false); tile(ctx, pal, tiles[2], 0, 11, 11, false); tile(ctx, pal, tiles[3], 11, 11, 11, false); }
+  li.append(cv, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box = $("side"), s = state.step, pal = palette(), P = state;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  lg.append(legendTile(pal, [ROCK], "Rock"), legendTile(pal, [PLANK], "A plank"), legendTile(pal, [CRATE], "A crate"), legendTile(pal, [CREA], "A creature"), legendTile(pal, [RL, RR, TL, TR], "A tower"));
+  if (s <= S_.SAMPLE) lg.append(legendItem("none", "The tile looked at", { border: pal.accent }));
+  if (s >= S_.STRUCT && s <= S_.SAMPLE) lg.append(legendItem("none", s === S_.TRAIN ? "Same configuration" : "Its neighbours", { border: pal.dart }));
+  if (s === S_.SAMPLE) lg.append(legendItem(pal.empty, "Not sampled yet"));
+  if (s === S_.UNSEEN) for (const k of [2, 1, 0]) lg.append(legendItem(P.inside ? pal.ks[k] : "none", "A tile from ns" + k, { border: pal.ks[k] }));
+  if (s >= S_.CONS && s <= S_.VLR) lg.append(legendItem(pal.bad, "Reach ends here"), legendItem("none", "Ill-formed tower tile", { border: pal.bad }));
+  if (s === S_.CONS || s === S_.VLR) D.set.cons.forEach(con => lg.append(legendItem(pal.cs[CONS.indexOf(con)], con.tag + ": its sections")));
+  if (s === S_.VLR || s === S_.IS) lg.append(legendItem("none", "Sampled more than once", { border: pal.accent }));
+  if (s === S_.IS) lg.append(legendItem("none", "Thrown away", { border: pal.bad }), legendItem("none", "Kept", { border: pal.good }));
+  if (s >= S_.CONS && s <= S_.IS && P.inside) lg.append(legendItem(pal.dart, "A place to stand that was reached"));
+  if (s >= S_.SIDE) { lg.append(legendItem(pal.accent, "Satisfied maps"), legendItem(pal.bad, "Failed at the cap")); if (P.inside) lg.append(legendItem(pal.good, "One map, satisfied")); }
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  const p = text => box.append(el("p", text, "num"));
+  const I = D.set.I, ivl = id => I[id][0] + " to " + I[id][1];
+  if (s === S_.GRID) {
+    p("Six levels of " + W + " by " + H + " tiles: " + fmt(6 * W * H) + " tiles to learn from, in " + NT + " tile types.");
+    p("The letters: . air, # rock, = a plank, B a crate, o a creature, L R a tower's wall, l r its roof, S the sentinel.");
+    p("Per level: " + TRAIN.map((M, i) => LEVELS[i].name + " " + M.towers + " towers, " + M.creatures + " creatures, " + M.gaps + " gaps").join("; ") + ".");
+  } else if (s === S_.STRUCT) {
+    p("The tile looked at: column " + P.col + ", row " + P.row + " from the bottom, " + TILE_NAME[D.L.g[D.y * W + D.x]] + ".");
+    p("With ns" + D.k + " its configuration is: " + ctxWords(D.key, D.k) + ".");
+    p("Configurations seen in training: " + MODEL.seen.map((n, k) => "ns" + k + " " + n).join(", ") + ". Three neighbours of 10 kinds could make 1,000.");
+  } else if (s === S_.TRAIN) {
+    const tot = MODEL.tot[D.k][D.key], t = D.L.g[D.y * W + D.x];
+    p("Configuration: " + ctxWords(D.key, D.k) + ".");
+    p("Seen " + plural(tot, "time") + "; followed by " + TILE_NAME[t] + " " + plural(MODEL.cnt[D.k][D.key * NT + t], "time") + ", a probability of " + (100 * MODEL.cnt[D.k][D.key * NT + t] / tot).toFixed(1) + "%.");
+    p("ns" + D.k + " has " + plural(MODEL.seen[D.k], "table") + ", one for each configuration seen.");
+  } else if (s === S_.SAMPLE) {
+    p("Map " + P.map + " of seed " + P.seed + ", started with ns" + P.ns + " and a look-ahead of " + P.look + ".");
+    if (P.prog > 0) p("Tile " + fmt(P.prog) + ": " + TILE_NAME[D.t] + ", after " + ctxWords(D.key, D.k) + ". That configuration was seen " + plural(MODEL.tot[D.k][D.key], "time") + ".");
+    const by = [0, 0, 0, 0]; for (const k of D.m.used) by[k]++;
+    p("The whole map: " + by.map((n, k) => n ? fmt(n) + " tiles from ns" + k : "").filter(Boolean).join(", ") + ".");
+  } else if (s === S_.UNSEEN) {
+    p("ns3 saw " + MODEL.seen[3] + " configurations in training; every other one is an unseen state.");
+    p("Fallbacks per map over " + N_MAPS + " maps: " + D.fb.map((r, look) => "look-ahead " + look + ": " + (r[0] + r[1] + r[2]).toFixed(2)).join("; ") + ".");
+    p("This map: " + D.f0.length + " without look-ahead, " + D.f1.length + " with " + P.look + ".");
+  } else if (s === S_.CONS) {
+    p("Easy and hard intervals, from the six levels: " + CONS.filter(c => c.interval).map(c => c.short + " " + INTERVALS.easy[c.id].join(" to ") + " and " + INTERVALS.hard[c.id].join(" to ")).join("; ") + ".");
+    p("Training averages: " + CONS.filter(c => c.interval).map(c => c.short + " " + fix1(INTERVALS.stat[c.id].mean) + " (standard deviation " + fix1(INTERVALS.stat[c.id].sd) + ")").join("; ") + ".");
+    p("The reach check jumps up to " + JUMP_UP + " tiles up and " + JUMP_FAR + " columns across.");
+  } else if (s === S_.GT) {
+    const R = D.run;
+    p(plural(R.tries.length, "map") + " sampled, " + fmt(R.sampled) + " sections; the cap is " + CAP + " sections, " + (CAP / NSEC) + " maps.");
+    p("Costs of the maps in turn: " + R.tries.slice(0, 14).map(t => t.c.sum).join(", ") + (R.tries.length > 14 ? ", …" : "") + ".");
+    if (D.set.key !== "is") p("Intervals: towers " + ivl("towers") + ", creatures " + ivl("creatures") + ", gaps " + ivl("gaps") + ", longest gap " + ivl("longest") + ".");
+  } else if (s === S_.VLR) {
+    const R = D.run;
+    p(fmt(R.sampled) + " sections sampled: " + NSEC + " for the first map and " + (R.sampled - NSEC) + " in " + plural(R.log.length, "repair") + ", over " + plural(R.rounds, "round") + ".");
+    p("Costs at the start: " + D.set.cons.map((c, j) => c.tag.toLowerCase() + " " + R.c0.each[j]).join(", ") + ".");
+    if (D.set.key !== "is") p("Intervals: towers " + ivl("towers") + ", creatures " + ivl("creatures") + ", gaps " + ivl("gaps") + ", longest gap " + ivl("longest") + ".");
+  } else if (s === S_.IS) {
+    const R = D.run, again = [...R.count].filter(v => v > 1).length;
+    p(fmt(R.sampled) + " sections sampled for " + (R.ok ? NSEC : R.at) + " kept; " + plural(again, "section") + " needed more than one try.");
+    p("Samples per section: " + [...R.count].join(", ") + ".");
+    p("Thrown away: " + R.rejects.filter(r => r.bad).length + " for an ill-formed tower, " + R.rejects.filter(r => !r.bad).length + " for no way through.");
+  } else {
+    const line = (name, res) => { const S = summary(res); return name + ": " + S.ok + " of " + S.n + (S.ok ? ", " + fix1(S.mean) + " sections" : ""); };
+    if (s === S_.SIDE) { p(line("Chain alone", D.st.base) + "."); p(line("Generate and test", D.st.gt) + ". " + line("Violation resampling", D.st.vlr) + ". " + line("Incremental", D.st.is) + "."); }
+    else { p("Chain alone: easy " + summary(D.easy.base).ok + " of " + N_MAPS + ", hard " + summary(D.hard.base).ok + "."); p(line("Generate and test, easy", D.easy.gt) + "; " + line("hard", D.hard.gt) + "."); p(line("Violation resampling, easy", D.easy.vlr) + "; " + line("hard", D.hard.vlr) + "."); }
+    p("These are this demo's counts for seed " + P.seed + ", not the paper's.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce the view)
+// ---------------------------------------------------------------------------
+const RANGES = { lvl: [1, 6], col: [1, W], row: [1, H], ns: [0, 3], look: [0, 3], prog: [0, W * H], map: [1, N_MAPS] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) state[k] = Math.round(num(k, RANGES[k][0], RANGES[k][1]));
+  state.cons = CONS_KEYS.includes(q.get("cons")) ? q.get("cons") : DEFAULTS.cons;
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, lvl: state.lvl, col: state.col, row: state.row, ns: state.ns, prog: state.prog, look: state.look, map: state.map, cons: state.cons, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The chain learns from six hand-made levels, read as grids of tile types.",
+  "A tile's chance depends on up to three tiles that are already in place.",
+  "Count what followed each configuration; the frequencies are the probabilities.",
+  "The map fills in from the bottom left, a row at a time.",
+  "A configuration never seen in training makes the sampler look ahead or fall back.",
+  "Each constraint returns a cost, and the sections that might fix it.",
+  "Whole maps are sampled until one costs nothing.",
+  "Only the sections that break a constraint are sampled again.",
+  "Each section must pass before the next one is sampled.",
+  "All three satisfy the constraints in nearly every map; the selective two sample far fewer sections.",
+  "Tighter intervals take more samples and leave more runs stuck at the cap.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["lvl", "inside"], ["ns", "col"], ["col", "row"], ["prog", "ns"], ["look", "map"], ["cons", "map"], ["map", "cons"], ["map", "cons"], ["map", "inside"], ["seed", "inside"], ["seed", "inside"]];
+const CREDIT = ["Snodgrass and Ontañón", "Constrained Multi-Dimensional Markov Chain Sampling"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  if (!nav) return;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const c = $("ccap");
+  c.textContent = "";
+  c.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 560;
+let renderCount = 0;
+
+function label(D) {
+  const s = state.step, P = state, sum = res => { const S = summary(res); return S.ok + " of " + S.n + " satisfied" + (S.ok ? " with " + fix1(S.mean) + " sections per satisfied map" : ""); };
+  if (s === S_.GRID) return "Training level " + P.lvl + ", " + D.L.name + " (" + D.L.style + "), as a strip and with columns " + (windowStart(P.col - 1, zoomCols(state.narrow)) + 1) + " onwards enlarged " + (P.inside ? "as letters" : "as tiles") + " with the sentinel tiles at the edge, and the other five training levels in small";
+  if (s === S_.STRUCT) return "A stretch of training level " + D.L.name + " with the tile in column " + P.col + ", row " + P.row + " marked together with the neighbours that structure ns" + D.k + " looks at (" + ctxWords(D.key, D.k) + "), and diagrams of the four structures ns0 to ns3";
+  if (s === S_.TRAIN) return "A stretch of training level " + D.L.name + " with every occurrence of the configuration " + ctxWords(D.key, D.k) + " marked, and the table of the tiles that followed it in all six levels, " + fmt(MODEL.tot[D.k][D.key]) + " times in all";
+  if (s === S_.SAMPLE) return "Map " + P.map + " being sampled from the bottom left, with " + fmt(P.prog) + " of " + fmt(W * H) + " tiles in place, started with ns" + P.ns + (P.prog ? "; the newest tile is " + TILE_NAME[D.t] + " in column " + (D.cx + 1) + ", row " + (D.cy + 1) + ", shown with its neighbours and the table it was drawn from" : "");
+  if (s === S_.UNSEEN) return "Map " + P.map + " sampled twice, without look-ahead (" + plural(D.f0.length, "tile") + " from a simpler structure) and with a look-ahead of " + P.look + " (" + D.f1.length + "), a close view of the first unseen state, and bars of the fallbacks per map for look-aheads 0 to 3: " + D.fb.map(r => (r[0] + r[1] + r[2]).toFixed(2)).join(", ");
+  if (s === S_.CONS) return "Map " + P.map + " of the chain alone with its 16 sections, and a table of the six constraints with this map's value, the allowed interval, the cost and the sections returned; costs " + D.c.each.join(", ") + ", total " + D.sum + " for " + D.set.name;
+  if (s === S_.GT) return "Generate and test on map " + P.map + " with " + D.set.name + ": " + plural(D.run.tries.length, "whole map") + " sampled, " + (D.run.ok ? "the last one kept" : "none kept before the cap") + ", with the costs " + D.run.tries.slice(0, 10).map(t => t.c.sum).join(", ");
+  if (s === S_.VLR) return "Violation location resampling on map " + P.map + " with " + D.set.name + ": the first map with cost " + D.run.c0.sum + " and the sections its constraints return, and the map after " + plural(D.run.log.length, "repair") + ", " + fmt(D.run.sampled) + " sections sampled, " + (D.run.ok ? "every cost 0" : "stopped at the cap");
+  if (s === S_.IS) return "Incremental sampling of map " + P.map + ": " + fmt(D.run.sampled) + " sections sampled for a map of " + NSEC + ", with the number of samples of each section (" + [...D.run.count].join(", ") + ") and the versions of the section that was thrown away most often";
+  if (s === S_.SIDE) return "Histograms of the sections sampled for " + N_MAPS + " maps with two constraints. The chain alone: " + sum(D.st.base) + ". Generate and test: " + sum(D.st.gt) + ". Violation location resampling: " + sum(D.st.vlr) + ". Incremental sampling: " + sum(D.st.is);
+  return "Histograms of the sections sampled for " + N_MAPS + " maps with six constraints. Generate and test, easy: " + sum(D.easy.gt) + "; hard: " + sum(D.hard.gt) + ". Violation location resampling, easy: " + sum(D.easy.vlr) + "; hard: " + sum(D.hard.vlr) + ". The chain alone satisfies " + summary(D.easy.base).ok + " and " + summary(D.hard.base).ok + " of " + N_MAPS;
+}
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", label(D) + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  // A control is live in the steps it changes, and an embed hides the ones its range of steps never uses.
+  const USE = { lvl: [S_.GRID, S_.TRAIN], col: [S_.GRID, S_.TRAIN], row: [S_.STRUCT, S_.TRAIN], ns: [S_.STRUCT, S_.SAMPLE], prog: [S_.SAMPLE, S_.SAMPLE], look: [S_.SAMPLE, S_.UNSEEN], map: [S_.SAMPLE, S_.HARD], cons: [S_.CONS, S_.VLR] };
+  for (const id in USE) {
+    const [a, b] = USE[id];
+    $(id).disabled = s < a || s > b || (id === "map" && s >= S_.SIDE && !state.inside);
+    $(id + "Label").hidden = state.embed && (a > state.hi || b < state.lo);
+    $(id).value = state[id];
+  }
+  $("seed").value = state.seed;
+  $("lvlOut").textContent = state.lvl + ", " + LEVELS[state.lvl - 1].name;
+  $("colOut").textContent = state.col + " of " + W;
+  $("rowOut").textContent = state.row + " of " + H;
+  $("nsOut").textContent = "ns" + state.ns;
+  $("progOut").textContent = fmt(state.prog) + " of " + fmt(W * H);
+  $("lookOut").textContent = plural(state.look, "tile");
+  $("mapOut").textContent = state.map + " of " + N_MAPS;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "6 training levels · " + fmt(6 * W * H) + " tiles · " + MODEL.seen[3] + " configurations for ns3" + (s >= S_.CONS ? " · cap " + CAP + " sections" : "");
+  $("summary").textContent = (s >= S_.SIDE ? "sampled, checked and drawn in " : "sampled and drawn in ") + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["beam", "brook", "cairn", "crag", "fern", "ledge", "moss", "plank", "ridge", "scree", "slope", "spire", "stack", "tower", "vault"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("cons").addEventListener("change", e => { state.cons = CONS_KEYS.includes(e.target.value) ? e.target.value : DEFAULTS.cons; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this view"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
