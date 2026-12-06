@@ -53,6 +53,14 @@ ANGELINA1 as its first paper describes it in 2011 ([Cook and Colton, 2011](https
 | 13 | At the end of a run the three components are converted into Monkey code, which compiles to Flash, HTML5 or Objective-C. In Part I, ANGELINA1 fills markers in template files of a skeleton game for the Monkey HTML5 engine | [Code from templates](../../specific/game-design/README.md) | Developer, ANGELINA1 (2011, 2017) | [Cook and Colton, 2011](https://www.possibilityspace.org/papers/cig11.pdf), [Cook et al., Part I](https://research.gold.ac.uk/id/eprint/17349/1/COM-Cook2016a.pdf) |
 | 14 | The authors chose the games they put online by hand, from "a dozen runs", as being fun or offering an interesting challenge. Two of ANGELINA1's games are on itch.io: Revenge and After Squad, in HTML5. In After Squad the player moves a grey dot, scores by touching blue dots and loses points by touching walls | [Curation](../../general/taxonomy.md) | Developer, ANGELINA1 (2011, itch.io) | [Cook and Colton, 2011](https://www.possibilityspace.org/papers/cig11.pdf), [After Squad](https://gamesbyangelina.itch.io/after-squad) |
 
+The demo below runs the same loop with a small game of its own: three species, a central game that starts empty, cheap checks, simulated play by four players, breeding, and a push into the central game after every generation. Step 9 evolves the parts apart, and step 10 designs around a room that a person made.
+
+<div class="demo" data-demo="coevolved-games" data-step="8" data-steps="1-11" markdown>
+
+[Interactive demo: parts of a game that evolve together, steps 1 to 11](../../demos/coevolved-games.html#step=8&steps=1-11)
+
+</div>
+
 ### Who decides what
 
 | Part | Who decides it | Evidence | Source |
