@@ -77,6 +77,14 @@ A grammar can also leave parts of a design open while other rules complete it. G
 
 </div>
 
+A grammar can also carry a probability at every choice. METAGAME samples chess-like games from a grammar in which each nondeterministic choice point has its own probability distribution, and checks each constraint at the point in the grammar where it can first be checked, which Pell found much faster than checking only the finished game ([Pell, TR-277](https://www.kmjn.org/pdf/UCAM-CL-TR-277.pdf), [Pell, thesis](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.ps.gz)).
+
+<div class="demo" data-demo="chess-like-games" data-step="8" data-steps="6-8" markdown>
+
+[Interactive demo: chess-like games sampled from a grammar, steps 6 to 8](../demos/chess-like-games.html#step=8&steps=6-8)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

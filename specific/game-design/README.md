@@ -32,7 +32,15 @@ Most generators make content for a game whose rules already exist. A rule genera
 
 **Generating.** Togelius et al. name three ways ([PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf), [Togelius et al., 2014](https://www.kmjn.org/publications/Generatable_PCG14.pdf)). Constructive: [METAGAME](../../examples/metagame/README.md) (1992) samples chess-like games from a grammar of boards, moves, captures and goals, and only checks them lightly ([Pell, TR-277](https://www.kmjn.org/pdf/UCAM-CL-TR-277.pdf)). Solver-based: Variations Forever declares a space of rule sets in ASP and lets a solver list the games that meet the designer's constraints ([Smith and Mateas](https://expressiveintelligence.github.io/papers/ieeecig20_vf.pdf)). Search-based: Ludi evolves rule trees with crossover and mutation, and ANGELINA evolves the rules, the level and the placement of things as separate populations that are scored together in whole games ([Browne, 2012](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf), [Cook et al., Part I](https://research.gold.ac.uk/id/eprint/17349/1/COM-Cook2016a.pdf)). Mechanic Miner, an offshoot of ANGELINA, searched the code of a game engine instead: it changed variables it found there, such as the sign of gravity, and kept changes that let an agent reach an exit it couldn't reach before ([PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf), [Cook et al., 2013](https://www.possibilityspace.org/papers/evo13.pdf), [Cook, 2017](https://cdn.aaai.org/ojs/12967/12967-52-16484-1-2-20201228.pdf)). GAVEL adds a language model that proposes the changes inside a quality-diversity search ([Todd et al.](https://arxiv.org/abs/2407.09388)).
 
-In the demo below, each candidate room, layout and rule set is checked on its own, then played inside a whole game made with the best of the other two. Evolve them apart, and each part passes its own checks while the game doesn't work.
+The first demo below samples small chess-like games from a grammar of its own, as METAGAME does: change a probability and watch which alternatives a game takes, without playing any game ([Pell, TR-277](https://www.kmjn.org/pdf/UCAM-CL-TR-277.pdf)).
+
+<div class="demo" data-demo="chess-like-games" data-step="2" data-steps="2-3" markdown>
+
+[Interactive demo: chess-like games sampled from a grammar, steps 2 and 3](../../demos/chess-like-games.html#step=2&steps=2-3)
+
+</div>
+
+In the next demo, each candidate room, layout and rule set is checked on its own, then played inside a whole game made with the best of the other two. Evolve them apart, and each part passes its own checks while the game doesn't work.
 
 <div class="demo" data-demo="coevolved-games" data-step="9" data-steps="4-9" markdown>
 
