@@ -114,6 +114,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Simon Tatham's Portable Puzzle Collection](simon-tathams-puzzles/README.md) (puzzle, on its home page): 40 small puzzles, each generated when a game starts from a seed that players can share, by methods its author lists for developers: reverse play, a solver that tweaks a grid until it can finish, or clues removed while the solver still succeeds, under a written policy of fairness.
 - [Mini Metro](mini-metro/README.md) (puzzle, strategy): a subway game whose cities grow at random and whose music has no loops: each line plays a note and a rhythm from the city's own series, timed to one clock that also sets when passengers appear and board.
 - [The Witness](the-witness/README.md) (puzzle, exploration): an island of more than 650 hand-made puzzles, and one timed section, the Challenge, whose puzzles are generated each time from short random recipes and kept only if a solver finds a solution; two decoy panels in a set are kept only if it finds none.
+- [Infinite Refraction](infinite-refraction/README.md) (educational puzzle, research): a version of Refraction whose fraction puzzles are generated offline by an answer set solver, each solvable with only one network of beams, and given in an order chosen from the features of their solutions and a model of the player; tested against the hand-made original with 2,377 players.
 
 ### Action-adventure
 

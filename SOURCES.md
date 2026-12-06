@@ -44,7 +44,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1553 sources.
+1559 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -145,7 +145,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [PCG book, chapter 2: The search-based approach](https://www.pcgbook.com/chapter02.pdf) | [general/machine-learning](general/machine-learning.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [PCG book, chapter 5: Grammars and L-systems](https://www.pcgbook.com/chapter05.pdf) | [general/grammars](general/grammars.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 8 | [PCG book, chapter 6: Rules and mechanics (Nelson, Togelius, Browne and Cook)](https://www.pcgbook.com/chapter06.pdf) | [examples/angelina](examples/angelina/README.md), [examples/yavalath](examples/yavalath/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
-| 8 | [PCG book, chapter 8: ASP with applications to mazes and levels](https://www.pcgbook.com/chapter08.pdf) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
+| 8 | [PCG book, chapter 8: ASP with applications to mazes and levels](https://www.pcgbook.com/chapter08.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 1: Graphical modeling using L-systems](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 2: Modeling of trees](https://algorithmicbotany.org/papers/abop/abop-ch2.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
 | 8 | [Quilez, Distance functions](https://iquilezles.org/articles/distfunctions/) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
@@ -255,6 +255,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Bucklew and Grinblat, End-to-End Procedural Generation in Caves of Qud (GDC 2019, video)](https://www.youtube.com/watch?v=jV-DZqdKlnE) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Burrows, StarGen (1999 to 2003)](https://eldacur.com/~brons/NerdCorner/StarGen/StarGen.html) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 7 | [Burrows, StarGen Manual](https://eldacur.com/~brons/NerdCorner/StarGen/Manual.html) | [specific/space](specific/space/README.md) | 2026-12-05 |
+| 7 | [Butler et al., Automatic Game Progression Design through Analysis of Solution Features (CHI 2015)](https://adamsmith.as/papers/pn1061-butlerA.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [examples/yavalath](examples/yavalath/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
 | 7 | [Cataclysm-DDA 0.I-1, data/json/regional_map_settings.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/json/regional_map_settings.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 7 | [Cataclysm-DDA 0.I-1, doc/JSON/REGION_SETTINGS.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/REGION_SETTINGS.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
@@ -353,6 +354,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [HyperRogue 13.1p, landgen.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landgen.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-12-02 |
 | 7 | [HyperRogue 13.1p, landlock.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landlock.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 7 | [Ian Parberry, Agent Based Procedural Terrain Generation (project page)](https://ianparberry.com/research/terrain/) | [general/agents](general/agents.md) | 2026-11-28 |
+| 7 | [Infinite Refraction, generate.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/generate.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-06 |
+| 7 | [Infinite Refraction, progression.js](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/game/js/progression.js) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
+| 7 | [Infinite Refraction, README](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/README.md) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 7 | [Ingold, Ideas and dynamic conversation in Heaven's Vault (Game Developer, 2018)](https://www.gamedeveloper.com/business/ideas-and-dynamic-conversation-in-heaven-s-vault) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 7 | [Inigo Quilez, Bandlimiting](https://iquilezles.org/articles/bandlimiting/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Inigo Quilez, home page](https://iquilezles.org/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -546,7 +550,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Simple rules yield complex food webs](https://www.nature.com/articles/35004572) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-02 |
 | 7 | [Simulating Mechanics to Study Emergence in Games](https://cdn.aaai.org/ojs/12477/12477-52-16005-1-2-20201228.pdf) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 7 | [Smith and Whitehead, Analyzing the Expressive Range of a Level Generator (PCG Workshop 2010, archive copy)](https://www.pcgworkshop.com/archive/smith2010analyzing.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
-| 7 | [Smith, Butler and Popovic, Quantifying over Play: Constraining Undesirable Solutions in Puzzle Design (FDG 2013)](https://adamsmith.as/papers/fdg2013_shortcuts.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 7 | [Smith, Butler and Popovic, Quantifying over Play: Constraining Undesirable Solutions in Puzzle Design (FDG 2013)](https://adamsmith.as/papers/fdg2013_shortcuts.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [Snodgrass and Ontañón, Controllable Procedural Content Generation via Constrained Multi-Dimensional Markov Chain Sampling (IJCAI 2016)](https://www.ijcai.org/proceedings/2016/0116.pdf) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [Software Engineering Daily, Caves of Qud with Brian Bucklew (podcast transcript, February 2025)](https://softwareengineeringdaily.com/wp-content/uploads/2025/01/SED1801-Caves-of-Qud.txt) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/sampling](general/sampling.md) | 2026-11-29 |
 | 7 | [Sony AI, Don't Cross That Line: How Our AI Agent Learned Sportsmanship (2022)](https://ai.sony/archive/dont-cross-that-line-how-our-ai-agent-learned-sportsmanship) | [examples/gt-sophy](examples/gt-sophy/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
@@ -766,7 +770,6 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brzozowski, Steeds and z-level overhaul (4 February 2022)](https://keeperrl.com/steeds-and-z-level-overhaul/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Brzozowski, Warlord mode and moddable map generation (24 September 2020)](https://keeperrl.com/warlord-mode-and-moddable-map-generation/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
-| 6 | [Butler et al., Automatic Game Progression Design through Analysis of Solution Features (CHI 2015)](https://adamsmith.as/papers/pn1061-butlerA.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Carlini et al., Extracting Training Data from Diffusion Models (2023)](https://arxiv.org/abs/2301.13188) | [general/machine-learning](general/machine-learning.md) | 2026-12-01 |
 | 6 | [Cataclysm-DDA 0.I-1, data/changelog.txt (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/changelog.txt) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Cataclysm-DDA 0.I-1, data/core/external_options.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/core/external_options.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -1016,6 +1019,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [I-am-Erk, Adds some geography (pull request #69912, 2023)](https://github.com/CleverRaven/Cataclysm-DDA/pull/69912) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Ian Parberry, Procedural Sokoban Level Generation (project page)](https://ianparberry.com/research/sokoban/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Iassenev, S.T.A.L.K.E.R. interview](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) | [examples/rain-world](examples/rain-world/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 6 | [Infinite Refraction, config.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/config.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
+| 6 | [Infinite Refraction, graphlets.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/graphlets.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 6 | [Ingold, Designing investigative conversations (Game Developer, 2019)](https://www.gamedeveloper.com/design/designing-investigate-conversations) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 6 | [Inigo Quilez, Gradient noise derivatives](https://iquilezles.org/articles/gradientnoise/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Inigo Quilez, I painted a Landscape with Mathematics (video)](https://www.youtube.com/watch?v=BFld4EBO2RE) | [general/showcase](general/showcase.md) | 2026-11-29 |
@@ -1418,7 +1423,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Simon Tatham, Writing a solver for Net (2019)](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/net-solver/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md) | 2026-12-05 |
 | 6 | [SimonCeder, Regions part 2 (Unciv pull request #5663)](https://github.com/yairm210/Unciv/pull/5663) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 6 | [Slay the Spire Wiki, Cards: Card Distribution](https://slaythespire.wiki.gg/wiki/Cards#Card_Distribution) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
-| 6 | [Smith, Andersen, Mateas and Popovic, A Case Study of Expressively Constrainable Level Design Automation Tools for a Puzzle Game (FDG 2012)](https://adamsmith.as/papers/fdg2012generation.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Smith, 2012](https://adamsmith.as/papers/amsmith_dissertation_-_mechanizing_exploratory_game_design.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
+| 6 | [Smith, Andersen, Mateas and Popovic, A Case Study of Expressively Constrainable Level Design Automation Tools for a Puzzle Game (FDG 2012)](https://adamsmith.as/papers/fdg2012generation.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Smith, Cha and Whitehead, A Framework for Analysis of 2D Platformer Levels (Sandbox 2008)](https://expressiveintelligence.github.io/papers/smith-sandbox-08.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 6 | [Smith, Othenin-Girard, Whitehead and Wardrip-Fruin, PCG-Based Game Design: Creating Endless Web (FDG 2012)](https://expressiveintelligence.github.io/papers/smith-fdg12.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 6 | [Sony AI, Gran Turismo Sophy, Five Years On (2026)](https://ai.sony/archive/gran-turismo-sophy-five-years-on-from-nature-cover-to-open-frontier) | [examples/gt-sophy](examples/gt-sophy/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
@@ -1604,7 +1610,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2163 sources.
+2173 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1641,6 +1647,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [2TallTyler, OpenTTD PR #14797 (eliminate small seas)](https://github.com/OpenTTD/OpenTTD/pull/14797) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [3.1.2 Patch Notes](https://www.pathofexile.com/forum/view-thread/2075735) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [80 Level, Island Architect (2025)](https://80.lv/articles/island-architect-townscaper-inspired-city-builder-on-custom-engine) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 5 | [A Mixed-Initiative Tool for Designing Level Progressions in Games](https://adamsmith.as/papers/uist2013_progression.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 5 | [Aaron Potter, Film Stories, Walking the voxelated city streets in Shadows of Doubt (2022)](https://filmstories.co.uk/gaming/walking-the-voxelated-city-streets-in-shadows-of-doubt-a-fully-simulated-detective-thriller/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Accidental Noise Library](https://accidentalnoise.sourceforge.net/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Adams, Villains in Dwarf Fortress (Roguelike Celebration 2018)](https://www.youtube.com/watch?v=4-7TtPX5uhg) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-29 |
@@ -2125,6 +2132,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [I-am-Erk, Adds an ocean (pull request #70070, 2023)](https://github.com/CleverRaven/Cataclysm-DDA/pull/70070) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Indie World interview: Teddy Lee](https://www.nintendo.com/us/whatsnew/indie-world-interview-rogue-legacy-2-game-designer-teddy-lee-talks-about-the-newly-available-heir/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Infinite Dungeon (te4.org wiki)](https://te4.org/wiki/Infinite_Dungeon) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
+| 5 | [Infinite Refraction, generate.sh](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/bin/generate.sh) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
+| 5 | [Infinite Refraction, rules.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/rules.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
+| 5 | [Infinite Refraction, runner.py](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/runner.py) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 5 | [Into the Breach Preview: FTL's Creators Pit Mechs Against Aliens in Post-Apocalyptic Warfare](https://www.shacknews.com/article/99108/into-the-breach-preview-ftls-creators-pit-mechs-against-aliens-in-post-apocalyptic-warfare) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Into the Breach Wiki, Archive, Inc.](https://intothebreach.fandom.com/wiki/Archive,_Inc.) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Into the Breach Wiki, Difficulty](https://intothebreach.fandom.com/wiki/Difficulty) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
@@ -2759,6 +2769,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [The Laws of Online World Design](https://www.raphkoster.com/games/laws-of-online-world-design/the-laws-of-online-world-design/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-02 |
 | 5 | [The making of Supreme Commander, page 2 (PC Gamer, 2013)](https://www.pcgamer.com/the-making-of-supreme-commander/2/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 5 | [The Phrozen Keep, Levels.txt File Guide (2003, Diablo II 1.09x)](https://www.d2mods.info/forum/kb/viewarticle?a=232) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 5 | [The Saturday Paper: Goldilocks And The Three Puzzles](https://www.gamedeveloper.com/business/the-saturday-paper-goldilocks-and-the-three-puzzles) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 5 | [TheOnlyZac, StarMap (Spore galaxy map)](https://github.com/TheOnlyZac/starmap) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 5 | [Therrien, devlog, February 2017](https://candlesign.github.io/Rain-World-Devlog/Pages/087#1726) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Therrien, devlog, March 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/080#1597) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
@@ -3276,6 +3287,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [HyperRogue Wiki, Crossroads](https://hyperrogue.fandom.com/wiki/Crossroads) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 4 | [HyperRogue Wiki, Living Cave](https://hyperrogue.fandom.com/wiki/Living_Cave) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 4 | [Ian Boudreau, Streamers helped balance Slay the Spire (PCGamesN, 2019)](https://www.pcgamesn.com/slay-the-spire/slay-the-spire-balance) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 4 | [Infinite Refraction, generated puzzles](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/puzzles/generated.txt) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
+| 4 | [Infinite Refraction, index.html](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/game/index.html) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
+| 4 | [Infinite Refraction, math.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/math.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 4 | [Into the Breach Wiki, Corporate Reputation](https://intothebreach.fandom.com/wiki/Corporate_Reputation) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Into the Breach Wiki, Detritus Disposal](https://intothebreach.fandom.com/wiki/Detritus_Disposal) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Into the Breach Wiki, Environments](https://intothebreach.fandom.com/wiki/Environments) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
@@ -3306,6 +3320,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [KeeperRL wiki, Alpha18](https://miki151.github.io/keeperrl_wiki/Alpha18/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [KeeperRL wiki, Campaign Mode](https://miki151.github.io/keeperrl_wiki/Campaign_Mode/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [KeeperRL wiki, Underground Features](https://miki151.github.io/keeperrl_wiki/Underground_Features/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 4 | [Kongregate, Refraction](https://www.kongregate.com/en/games/gamescience/refraction) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 4 | [Kotaku, 2019](https://kotaku.com/the-creators-of-into-the-breach-came-very-close-to-givi-1833498295) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
 | 4 | [Liam Squires-Hand, After years in development v8 of the factory management RTS Mindustry is out (GamingOnLinux, 15 April 2026)](https://www.gamingonlinux.com/2026/04/after-years-in-development-v8-of-the-factory-management-rts-mindustry-is-out/) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -3635,6 +3650,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [unciv-loof, Reorder map types based on popularity poll (Unciv pull request #15112)](https://github.com/yairm210/Unciv/pull/15112) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [unciv-loof, Spiral map type (Unciv pull request #15108)](https://github.com/yairm210/Unciv/pull/15108) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [UploadVR, Townscaper VR arrives this October](https://www.uploadvr.com/townscaper-vr-arrives-october/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 4 | [UW CSE News, 2015](https://news.cs.washington.edu/2015/01/21/uw-cses-center-for-game-science-releases-refraction-2-for-ipad/) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 4 | [Valve, July 29th Update](https://www.l4d.com/blog/post.php?id=5957) | [examples/left-4-dead](examples/left-4-dead/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 4 | [Valve, Left 4 Dead 2 Beta is out of Beta!](https://www.l4d.com/blog/post.php?id=10993) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 4 | [Valve, Mutations](https://www.l4d.com/blog/post.php?id=3740) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |

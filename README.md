@@ -182,6 +182,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | Puzzle games | [Simon Tatham's Portable Puzzle Collection](examples/simon-tathams-puzzles/README.md) | 40 puzzles generated when a game starts, by reverse play or with a solver of human deductions, under a written policy of fairness |
 |  | [Mini Metro](examples/mini-metro/README.md) | Music without loops: each subway line plays a note and a rhythm from the city's series, on one clock with the game |
 |  | [The Witness](examples/the-witness/README.md) | Hand-made puzzles, except for a timed section whose puzzles are random recipes kept only if a solver finds a solution |
+|  | [Infinite Refraction](examples/infinite-refraction/README.md) | Fraction puzzles generated offline by an answer set solver, each solvable with only one network of beams, and ordered for each player by the features of their solutions |
 | Action-adventure | [Middle-earth: Shadow of Mordor](examples/shadow-of-mordor/README.md) | The Nemesis system: generated orc captains that are promoted when they kill the player, come back with scars and remember the last meeting |
 |  | [Lenna's Inception](examples/lennas-inception/README.md) | Zelda-like dungeons from Metazelda, an open-source generator of lock-and-key puzzles that are solvable by construction, paced by a difficulty for every room |
 |  | [Watch Dogs: Legion](examples/watch-dogs-legion/README.md) | A city of generated people, each a possible recruit, with profiles, schedules, relations and memories made on demand |
