@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texturing a hand-made terrain from masks: computed, painted and destroyed, composited in order, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 480px; max-width: 720px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label, .controls .field { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .field .row { flex-wrap: nowrap; }
+  .field input[type="range"] { flex: 1 1 auto; min-width: 60px; }
+  .board .field { display: flex; flex-direction: row; align-items: center; gap: 10px; margin: 8px 2px 0; font-size: .88rem; color: var(--muted); }
+  .board .field .row { flex: 1 1 auto; min-width: 0; order: -1; }
+  .board .field output { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .board .lng { display: none; }
+  .board .sht { display: inline; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, and everything else behind "More". ---- */
+  .sht { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; background: var(--stage, var(--chip)); border-bottom: 1px solid var(--border); }
+  .embed .board { max-width: none; }
+  .embed canvas#view { width: min(100%, calc(450px * var(--ar, 1))); margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav .btn { border-radius: 8px; }
+  .cnav.fit1 .steps button[aria-pressed="false"] .nm, .cnav.fit2 .btn .nm, .cnav.fit3 .steps button .nm { display: none; }
+  .cnav.fit1 .steps button, .cnav.fit2 .btn { min-width: 34px; padding: 3px 8px; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label, .ckey .field { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; min-width: 0; font-size: .84rem; color: var(--muted); }
+  .ckey .field { flex: 1 1 300px; max-width: 430px; }
+  .ckey .field .row { flex: 1 1 auto; min-width: 0; order: -1; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .lng { display: none; }
+  .ckey .sht { display: inline; white-space: nowrap; }
+  .ckey output { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 2.3em; text-align: right; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .embed .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible, .embed select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore h4 { margin: 14px 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .embed .explain, .embed .side { border: 0; background: none; padding: 0; }
+  .embed .meta { margin: 10px 0 0; }
+  .embed .controls { margin: 0; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .embed .credit .nm { display: none; } }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .legend i { width: 14px; height: 14px; flex: none; border-radius: 3px; border: 1px solid var(--border); display: inline-block; }
+  .side li { margin: 2px 0 4px; }
+  .legend li { margin: 1px 0; }
+  .controls label > span:first-child { color: var(--muted); }
+  .ckey select { font: inherit; font-size: .84rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1 1 auto; max-width: 100%; }
+  .ckey .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; border-radius: 8px; white-space: nowrap; }
+  .controls .field .btn { border-radius: 8px; }
+  .cmore h4.first { margin-top: 0; }
+  .embed .side { margin-top: 12px; }
+  .embed .cnav.fit3, .embed .cnav.fit3 .steps { flex-wrap: wrap; }   /* ten steps don't fit one row on a phone */
+  .cnav.fit3 .steps { flex: 1 1 100%; }
+  .board .field .btn, .ckey .field .btn { flex: none; }
+  .ckey .field select { flex: 1 1 90px; }
+  canvas#view.draw { touch-action: none; cursor: crosshair; }
+  .ckey #paintBtns > span:first-child, .ckey #craterBtns > span:first-child, .ckey #orderLabel > span:first-child { order: -2; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Texturing a hand-made terrain from masks: computed, painted and destroyed, composited in order, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    How do you texture a terrain that people sculpt by hand, and that players can blow holes in, without storing a colour for every spot? This page builds one answer a step at a time, on a toy island:
+    every ground material works out for itself where it appears, from the height and slope of the land, from masks that people paint and from a mask of the damage done during play.
+    The materials are laid over each other in a fixed order, and the small plants are scattered from the same masks. It follows what DICE published about the terrain of Battlefield: Bad Company and Battlefield 3
+    (<a href="https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29-CourseNotes.pdf">Andersson, SIGGRAPH 2007</a>, and
+    <a href="https://media.contentapi.ea.com/content/dam/eacom/frostbite/files/gdc12-terrain-in-battlefield3.pdf">Widmark, GDC 2012</a>).
+    The island, its six materials, the plants and nearly every number are this demo's own toy choices, and nothing here comes from the games.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="720" height="420" role="img" aria-label="A terrain textured from masks"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls">
+    <label>Seed
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="pvLabel"><span>Parameter<span class="lng"> shown on the map</span></span>
+      <select id="pv" aria-label="Parameter shown on the map">
+        <option value="height">Height</option><option value="slope">Slope</option><option value="normal">Normal</option>
+      </select>
+    </label>
+    <label id="matLabel"><span>Material<span class="lng"> whose mask is shown</span></span>
+      <select id="mat" aria-label="Material whose mask is shown"></select>
+    </label>
+    <div class="field" id="loLabel"><span><span class="lng">Ramp: the mask is 0 up to this </span><span class="sht">Minimum</span> <output id="loOut"></output></span>
+      <span class="row"><input type="range" id="lo" min="0" max="59" step="1" aria-label="Minimum of the ramp"></span>
+    </div>
+    <div class="field" id="hiLabel"><span><span class="lng">Ramp: the mask is 1 from this </span><span class="sht">Maximum</span> <output id="hiOut"></output></span>
+      <span class="row"><input type="range" id="hi" min="1" max="60" step="1" aria-label="Maximum of the ramp"></span>
+    </div>
+    <label id="blendLabel"><span>Blend<span class="lng"> of the detail into the mask</span></span>
+      <select id="blend" aria-label="How the detail is blended into the mask">
+        <option value="overlay">Overlay</option><option value="multiply">Multiply</option><option value="linear">Linear blend</option><option value="none">No detail</option>
+      </select>
+    </label>
+    <div class="field" id="octLabel"><span><span class="lng">Octaves of the per-pixel fBm, for comparison</span><span class="sht">fBm octaves</span> <output id="octOut"></output></span>
+      <span class="row"><input type="range" id="oct" min="1" max="8" step="1" aria-label="Octaves of the per-pixel fBm"></span>
+    </div>
+    <div class="field" id="brushLabel"><span><span class="lng">Brush radius, in metres (drag on the map to paint the field)</span><span class="sht">Brush</span> <output id="brushOut"></output></span>
+      <span class="row"><input type="range" id="brush" min="2" max="10" step="1" aria-label="Brush radius, in metres"></span>
+    </div>
+    <div class="field" id="paintBtns"><span><span class="lng">The painted field</span><span class="sht">Paint</span></span>
+      <span class="row"><button class="btn" id="undoPaint" type="button">Undo stroke</button><button class="btn" id="clearPaint" type="button">Clear</button></span>
+    </div>
+    <div class="field" id="orderLabel"><span><span class="lng">Move a material in the order</span><span class="sht">Move</span></span>
+      <span class="row"><select id="sel" aria-label="Material to move"></select><button class="btn" id="up" type="button" aria-label="Move the material up, towards the top">↑ Up</button><button class="btn" id="down" type="button" aria-label="Move the material down, towards the bottom">↓ Down</button></span>
+    </div>
+    <label class="check" id="skipLabel"><input type="checkbox" id="skip"> <span>Skip covered layers<span class="lng"> (start at the topmost material that covers the pixel fully)</span></span></label>
+    <div class="field" id="craterBtns"><span><span class="lng">Craters (click the map to make one)</span><span class="sht">Craters</span></span>
+      <span class="row"><button class="btn" id="undoCrater" type="button">Undo crater</button><button class="btn" id="clearCraters" type="button">Clear</button></span>
+    </div>
+    <div class="field" id="walkLabel"><span><span class="lng">Walk the viewpoint along its path</span><span class="sht">Walk</span> <output id="walkOut"></output></span>
+      <span class="row"><input type="range" id="walk" min="0" max="100" step="1" aria-label="Position of the viewpoint along its path, in percent"></span>
+    </div>
+    <label id="toolLabel"><span>A click on the map<span class="lng"> does this</span></span>
+      <select id="tool" aria-label="What a click on the map does">
+        <option value="crater">makes a crater</option><option value="paint">paints the field</option><option value="view">moves the viewpoint</option>
+      </select>
+    </label>
+    <label class="check" id="bycellLabel"><input type="checkbox" id="bycell"> <span>Seed from the cell's coordinates<span class="lng"> (untick to seed each cell by its order of arrival)</span></span></label>
+    <div class="field" id="densLabel"><span><span class="lng">Density of the plants, in percent of the demo's default</span><span class="sht">Density</span> <output id="densOut"></output></span>
+      <span class="row"><input type="range" id="dens" min="25" max="200" step="25" aria-label="Density of the plants, in percent"></span>
+    </div>
+    <label class="check" id="nearLabel"><input type="checkbox" id="near"> <span>Extra detail near the viewpoint<span class="lng"> (a second splatting, straight to the screen)</span></span></label>
+    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span>Show the inside<span class="lng" id="insideLong"></span></span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What is from the sources, and what is not?</strong> The sources give the method: three parameters per pixel, masks from ramps of height and slope, a tiled detail texture blended in by Overlay,
+    painted masks in sparse tiles of 32 × 32 pixels, a destruction mask, a fixed order, one shader per combination of overlapping materials, undergrowth from a jittered grid in cells of 16 × 16 m
+    with mask textures of 64 × 64 pixels, a random test against the mask and a seed hashed from the cell's coordinates, and, in Battlefield 3, cached tiles and decoration from a hierarchy.
+    They give no island, no materials and no formulas for a shipped map. The island, the six materials, the plants, every colour and nearly every number are made up for this page. The footer lists each difference.
+  </div>
+
+  <h2 data-full-only>Same step, eight seeds</h2>
+  <p class="lede" data-full-only>The rules are the same in every picture. Only the seed differs, and with it the island, the painted field and the craters the demo starts with. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only><a id="openFull" data-open-full target="_blank" rel="noopener" href="terrain-splatting.html">Open full demo</a></p>
+
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. Steps 1 to 9 follow Johan Andersson's chapter
+      <a href="https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29-CourseNotes.pdf">Terrain Rendering in Frostbite Using Procedural Shader Splatting</a>
+      (DICE, course notes of Advances in Real-Time Rendering in 3D Graphics and Games, SIGGRAPH 2007) and
+      <a href="https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29.pdf">the slides of his talk</a>, written in 2007, the year before Battlefield: Bad Company came out:
+      a heightfield that people make; the height, the slope (one minus the normal's upward part) and the normal from four samples, worked out for every pixel; materials that compute their own masks as ramps of height or slope with a linear transition,
+      which can't be sharper than the heightfield; a tiled greyscale detail texture blended into the mask, usually by Overlay, because fBm in the pixel shader cost too much; masks painted by hand for fields, stored as sparse tiles of 32 × 32 pixels;
+      a destruction mask that craters write into and a burnt material reads; compositing in a strict order; one single-pass shader for each combination of materials that overlap on a patch, with branches that skip covered materials;
+      and undergrowth made during play in cells of 16 × 16 m, from mask textures of 64 × 64 pixels, a jittered grid with offsets of at most half a grid cell, Russian roulette against the mask, and a seed hashed from the cell's position, so that every client in a network game sees the same plants.
+    </p>
+    <p>
+      Steps 10 and 11 follow the slides of Mattias Widmark's talk
+      <a href="https://media.contentapi.ea.com/content/dam/eacom/frostbite/files/gdc12-terrain-in-battlefield3.pdf">Terrain in Battlefield 3: A Modern, Complete and Scalable System</a> (DICE, GDC 2012):
+      the splatted result composited into tiles of a virtual texture (in the game 256 × 256 pixels at 32 samples per metre), reused from frame to frame and redone after destruction or editing, a second detail splatting near the camera, and decoration scattered by mask from a hierarchy of cells.
+      The repository's page <a href="../examples/battlefield/">Battlefield: Bad Company and Battlefield 3</a> describes both systems in steps, with its sources and the evidence for each step; this demo covers steps 1 to 14 of it.
+      The rules these steps illustrate are <code>TEX-9</code>, <code>TEX-10</code>, <code>VEG-7</code>, <code>VEG-14</code>, <code>SAMP-2</code>, <code>SAMP-8</code>, <code>SEED-5</code> and <code>DENS-1</code> in the guidelines.
+      Nothing is copied from the games: no asset, map, texture, shader or layout. This is a new toy seen from above.
+    </p>
+    <p>
+      Where the demo departs from the sources. The only numbers from the sources are the 32 × 32 pixels of a painted mask's tile, the 16 m of an undergrowth cell and of a patch, the 64 × 64 pixels of a cell's mask textures, and the offsets of at most half a grid cell;
+      Battlefield 3's 32 samples per metre and tiles of 256 × 256 pixels are named but not used. Everything else is the demo's own: the island of 256 × 256 m, made from value noise with terraces only to have ground to texture, where the games' heightfields are made by people;
+      its 129 × 129 heights at 2 m; the six materials (meadow, scree, shore sand, field, rock face, burnt ground), their colours, ramps and default order; the sea, which is only a tint; the detail texture and its scales; the linear blend's weight;
+      the brush; the crater's shape and its decal; the resolutions of the painted mask (1 pixel per metre) and the destruction mask (2 pixels per metre, in tiles of 32 × 32 pixels); the plants, their spacings and colours; and the hashes and the random generator, which the sources don't name.
+      The games run all this in shaders on the graphics processor; the demo runs it in JavaScript, one pixel after another. Step 7 counts a material into a patch's combination when its mask is above 0.02 anywhere on the patch, a rule of the demo's own.
+      In step 9 each plant reads its material's share of the final colour, the mask times what the layers above it leave uncovered, which is the demo's reading of "the terrain materials' masks"; the demo doesn't tilt plants to the normal, as the game does;
+      and the choice of cells, all those within 36 m of the viewpoint, stands in for the game's fixed pool. Seeding by order of arrival is the demo's own counter-example.
+      In step 10 a tile is 50 × 50 pixels over 32 m, far coarser than the game's, there is one level of tiles and no virtual texture, and the "extra detail" is the same composite worked out again per pixel of the close-up.
+      The sources don't say how Battlefield 3 places or seeds the objects inside a decoration cell, so step 11 is the demo's own method throughout: the jittered grid and hashed seeds of step 9, on cells of 64, 32 and 16 m, with pines, gorse and distances made up here.
+    </p>
+    <p>
+      Everything is deterministic: the seed, the step, the settings, the brush strokes and the craters are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos: <a href="spore-planets.html">A planet from brushes</a>, which blends one control map from height, slope and curvature and places objects from a Halton sequence,
+      <a href="textures.html">Two ways to make a texture</a>, for noise and texture synthesis, <a href="density-dithering.html">Plants from density maps</a>, which turns density into points by ordered dithering instead of a random test,
+      and <a href="sampling-and-voronoi.html">Points, cells and a map graph</a>, which compares random, jittered and Poisson-disc points.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never from the clock or the browser.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// A stateless hash of two whole numbers and a salt: the same inputs always give the same output.
+function hashInt(x, y, s) {
+  let h = Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ s;
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+const hash2 = (x, y, s) => hashInt(x, y, s) / 4294967296;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const TAU = Math.PI * 2;
+const plural = (n, word, many) => n.toLocaleString("en-GB") + " " + (n === 1 ? word : many || word + "s");
+const fix = (x, n) => x.toFixed(n == null ? 1 : n);
+const pct = x => (x < 0.0995 && x > 0 ? fix(x * 100, 1) : Math.round(x * 100)) + "%";
+function vnoise(x, y, s) {             // value noise, 0 to 1
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  return lerp(lerp(hash2(ix, iy, s), hash2(ix + 1, iy, s), u), lerp(hash2(ix, iy + 1, s), hash2(ix + 1, iy + 1, s), u), v);
+}
+function fbm(x, y, s, oct) {           // a few octaves of value noise, 0 to 1
+  let sum = 0, amp = 1, tot = 0;
+  for (let i = 0; i < oct; i++) { sum += amp * vnoise(x, y, s + i * 101); tot += amp; amp *= 0.5; x = x * 2 + 17.3; y = y * 2 + 9.1; }
+  return sum / tot;
+}
+
+// ---------------------------------------------------------------------------
+// The world: a toy island. In the games people make the heightfield; here noise makes one, only to have ground to texture.
+// ---------------------------------------------------------------------------
+const SIZE = 256, HS = 2, HN = SIZE / HS + 1, SEA = 6;     // metres, metres between heights, heights per side, sea level
+const TILE = 32, TA = SIZE / TILE;                         // composite tiles and painted-mask tiles: 32 m, 8 across
+const CELL = 16, CA = SIZE / CELL;                         // undergrowth cells, patches and destruction-mask tiles: 16 m, 16 across
+const MATS = [
+  { id: "meadow", name: "Meadow", col: [121, 160, 76], src: "everywhere: the base" },
+  { id: "scree", name: "Scree", col: [163, 144, 112], src: "ramp of the slope", ramp: "slope", def: [9, 20] },
+  { id: "sand", name: "Shore sand", col: [224, 206, 150], src: "ramp of the height, turned over", ramp: "height", def: [7, 10] },
+  { id: "field", name: "Field", col: [201, 158, 44], src: "painted mask" },
+  { id: "rock", name: "Rock face", col: [118, 121, 130], src: "ramp of the slope", ramp: "slope", def: [22, 36] },
+  { id: "burnt", name: "Burnt ground", col: [52, 44, 40], src: "destruction mask" },
+];
+const MI = Object.fromEntries(MATS.map((m, i) => [m.id, i]));
+const RAMPED = [1, 2, 4];
+const BARE = [112, 98, 82], SEACOL = [58, 118, 164];
+const css = c => "rgb(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + ")";
+// Plants. Each kind grows on one material and has a spacing; level 2 is the undergrowth of step 9, levels 0 and 1 are step 11's.
+const KINDS = [
+  { id: "grass", name: "Grass", mat: 0, sp: 1.6, r: 0.36, col: "#2c6a2b", level: 2 },
+  { id: "barley", name: "Barley", mat: 3, sp: 1.3, r: 0.34, col: "#fff0b0", level: 2 },
+  { id: "thrift", name: "Thrift", mat: 1, sp: 2.6, r: 0.5, col: "#d83f87", level: 2 },
+  { id: "marram", name: "Marram grass", mat: 2, sp: 2.2, r: 0.46, col: "#4f7d6a", level: 2, dry: true },
+  { id: "stone", name: "Stones", mat: 1, sp: 4.2, r: 0.62, col: "#4d5057", level: 2 },
+  { id: "gorse", name: "Gorse", mat: 0, sp: 5, r: 1.5, col: "#e3c21c", ring: "#6b5a12", level: 1 },
+  { id: "pine", name: "Pines", mat: 0, sp: 9.5, r: 3, col: "#1f5133", ring: "#0e2a1a", level: 0 },
+];
+const LEVELS = [{ cs: 64, reach: 1e9, what: "pines" }, { cs: 32, reach: 78, what: "gorse" }, { cs: 16, reach: 36, what: "undergrowth" }];
+const ALPHA = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_";
+
+function hAt(H, x, y) {                // the heightfield read between its samples, as a texture is
+  let fx = x / HS, fy = y / HS;
+  if (fx < 0) fx = 0; else if (fx > HN - 1.0001) fx = HN - 1.0001;
+  if (fy < 0) fy = 0; else if (fy > HN - 1.0001) fy = HN - 1.0001;
+  const ix = fx | 0, iy = fy | 0, k = iy * HN + ix; fx -= ix; fy -= iy;
+  return (H[k] * (1 - fx) + H[k + 1] * fx) * (1 - fy) + (H[k + HN] * (1 - fx) + H[k + HN + 1] * fx) * fy;
+}
+function catmull(p, sub) {             // a smooth closed line through the control points
+  const out = [], n = p.length;
+  for (let i = 0; i < n; i++) {
+    const a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], d = p[(i + 2) % n];
+    for (let j = 0; j < sub; j++) {
+      const t = j / sub, t2 = t * t, t3 = t2 * t;
+      out.push([0, 1].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3)));
+    }
+  }
+  return out;
+}
+const worlds = new Map();
+function getWorld(seed) {
+  if (worlds.has(seed)) return worlds.get(seed);
+  const sh = hashString(seed), H0 = new Float32Array(HN * HN);
+  let top = 0;
+  for (let j = 0; j < HN; j++) for (let i = 0; i < HN; i++) {
+    const x = i * HS, y = j * HS, rx = (x - SIZE / 2) / (SIZE / 2), ry = (y - SIZE / 2) / (SIZE / 2);
+    const e = 0.62 * fbm(x / 80, y / 80, sh, 5) + 0.62 * (1 - 1.5 * (rx * rx + ry * ry)) - 0.14;
+    let h = 60 * Math.pow(Math.max(0, e), 1.15);
+    const w = sm(0.45, 0.62, vnoise(x / 50, y / 50, sh ^ 0x51ed27)), off = 1.6 * fbm(x / 34, y / 34, sh ^ 0x7e44a, 2), t = h / 10 + off, f = t - Math.floor(t);
+    h = Math.max(0, lerp(h, 10 * (Math.floor(t) + sm(0.3, 0.7, f) - off), 0.85 * w));       // broken terraces in places, for a few steep faces
+    H0[j * HN + i] = h; if (h > top) top = h;
+  }
+  // The tiled greyscale detail texture: 64 x 64 pixels of noise that wraps around.
+  const D = new Float32Array(4096);
+  const pn = (x, y, per, s) => {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const g = (a, b) => hash2(((a % per) + per) % per, ((b % per) + per) % per, s);
+    return lerp(lerp(g(ix, iy), g(ix + 1, iy), u), lerp(g(ix, iy + 1), g(ix + 1, iy + 1), u), v);
+  };
+  let lo = 1, hi = 0;
+  for (let v = 0; v < 64; v++) for (let u = 0; u < 64; u++) {
+    const n = 0.5 * pn(u / 8, v / 8, 8, sh ^ 0xd1) + 0.3 * pn(u / 4, v / 4, 16, sh ^ 0xd2) + 0.2 * pn(u / 2, v / 2, 32, sh ^ 0xd3);
+    D[v * 64 + u] = n; lo = Math.min(lo, n); hi = Math.max(hi, n);
+  }
+  for (let k = 0; k < 4096; k++) D[k] = sm(0.12, 0.88, (D[k] - lo) / (hi - lo));
+  const slope0 = (x, y) => { const dx = hAt(H0, x + HS, y) - hAt(H0, x - HS, y), dy = hAt(H0, x, y + HS) - hAt(H0, x, y - HS); return 1 - 4 / Math.sqrt(dx * dx + dy * dy + 16); };
+  // The demo's starting state for this seed: a field painted on the flattest ground, a path for the viewpoint and three craters.
+  let best = 1e9, F = [128, 128];
+  for (let y = 48; y <= 208; y += 8) for (let x = 48; x <= 208; x += 8) {
+    let worst = 0, low = 1e9;
+    for (let b = -20; b <= 20; b += 8) for (let a = -28; a <= 28; a += 8) { worst = Math.max(worst, slope0(x + a, y + b)); low = Math.min(low, hAt(H0, x + a, y + b)); }
+    const score = worst + (low < SEA + 5 ? 1 : 0) + 0.004 * hash2(x, y, sh ^ 0xf1e1d);
+    if (score < best) { best = score; F = [x, y]; }
+  }
+  const enc = (x, y) => ALPHA[clamp(Math.round(x / 4), 0, 63)] + ALPHA[clamp(Math.round(y / 4), 0, 63)];
+  const defPaint = ALPHA[7] + [[-20, -12], [20, -12], [20, 0], [-20, 0], [-20, 12], [20, 12]].map(p => enc(F[0] + p[0], F[1] + p[1])).join("");
+  const ctl = [], fa = Math.atan2(F[1] - 128, F[0] - 128);
+  let nearest = 0, gap = 9;
+  for (let k = 0; k < 6; k++) {
+    const a = k * TAU / 6 + (hash2(k, 1, sh ^ 0xa11) - 0.5) * 0.5; let r = 46 + 30 * hash2(k, 2, sh ^ 0xa11);
+    while (r > 12 && hAt(H0, 128 + Math.cos(a) * r, 128 + Math.sin(a) * r) < SEA + 4) r -= 4;
+    ctl.push([128 + Math.cos(a) * r, 128 + Math.sin(a) * r]);
+    const d = Math.abs(Math.atan2(Math.sin(a - fa), Math.cos(a - fa))); if (d < gap) { gap = d; nearest = k; }
+  }
+  ctl[nearest] = F.slice();
+  const loop = catmull(ctl, 17).slice(0, 101);
+  while (loop.length < 101) loop.push(loop[loop.length - 1]);
+  const walk0 = clamp(nearest * 17, 0, 100);
+  const land = p => hAt(H0, p[0], p[1]) > SEA + 2;
+  const c2 = loop[(walk0 + 22) % 101], c3 = loop[(walk0 + 62) % 101];
+  const defCraters = [c2, c3, [F[0] + 27, F[1] - 5]].filter(land).map(p => Math.round(p[0]) + "." + Math.round(p[1])).join("_");
+  // A place for the pointer to start: on a slope where the scree's ramp is half way.
+  const pr = mulberry32(sh ^ 0x9b0be); let probe = F, miss = 1e9;
+  for (let i = 0; i < 500; i++) {
+    const x = 30 + pr() * 196, y = 30 + pr() * 196, d = Math.abs(slope0(x, y) * 100 - 14.5) + (hAt(H0, x, y) < SEA + 6 ? 50 : 0);
+    if (d < miss) { miss = d; probe = [x, y]; }
+  }
+  const W = { seed, sh, H0, D, top, F, loop, walk0, defPaint, defCraters, probe };
+  worlds.set(seed, W);
+  return W;
+}
+function dAt(D, u, v) {                // the detail texture, tiled, read between its pixels
+  const iu = Math.floor(u), iv = Math.floor(v), fu = u - iu, fv = v - iv, a = iu & 63, b = (iu + 1) & 63, c = (iv & 63) << 6, d = ((iv + 1) & 63) << 6;
+  return (D[c + a] * (1 - fu) + D[c + b] * fu) * (1 - fv) + (D[d + a] * (1 - fu) + D[d + b] * fu) * fv;
+}
+// A sparse texture: a grid of slots, each empty or a tile of 32 x 32 values. Empty tiles take no memory and read as 0.
+function texel(slots, across, u, v) { const s = slots[(v >> 5) * across + (u >> 5)]; return s ? s[((v & 31) << 5) + (u & 31)] : 0; }
+function texBil(slots, across, u, v) {
+  const n = across * 32;
+  if (u < 0) u = 0; else if (u > n - 1.0001) u = n - 1.0001;
+  if (v < 0) v = 0; else if (v > n - 1.0001) v = n - 1.0001;
+  const iu = u | 0, iv = v | 0, fu = u - iu, fv = v - iv;
+  if ((iu & 31) < 31 && (iv & 31) < 31) {
+    const s = slots[(iv >> 5) * across + (iu >> 5)]; if (!s) return 0;
+    const k = ((iv & 31) << 5) + (iu & 31);
+    return (s[k] * (1 - fu) + s[k + 1] * fu) * (1 - fv) + (s[k + 32] * (1 - fu) + s[k + 33] * fu) * fv;
+  }
+  return (texel(slots, across, iu, iv) * (1 - fu) + texel(slots, across, iu + 1, iv) * fu) * (1 - fv) + (texel(slots, across, iu, iv + 1) * (1 - fu) + texel(slots, across, iu + 1, iv + 1) * fu) * fv;
+}
+function stamp(slots, across, u, v, r, fn) {     // write the larger of the old value and fn(distance) around (u, v), allocating tiles as needed
+  const n = across * 32;
+  for (let y = Math.max(0, Math.floor(v - r)); y <= Math.min(n - 1, Math.ceil(v + r)); y++) for (let x = Math.max(0, Math.floor(u - r)); x <= Math.min(n - 1, Math.ceil(u + r)); x++) {
+    const val = fn(Math.hypot(x + 0.5 - u, y + 0.5 - v), x, y); if (val <= 0) continue;
+    const t = (y >> 5) * across + (x >> 5), k = ((y & 31) << 5) + (x & 31);
+    const s = slots[t] || (slots[t] = new Float32Array(1024));
+    if (val > s[k]) s[k] = val;
+  }
+}
+// Brush strokes in the address: strokes joined by ".", each a radius and then points on a 4 m grid, one character per number.
+function parsePaint(str) {
+  const strokes = []; let left = 700;
+  for (const part of String(str || "").split(".")) {
+    if (part.length < 3) continue;
+    const r = clamp(ALPHA.indexOf(part[0]), 2, 10), pts = [];
+    for (let i = 1; i + 1 < part.length && left > 0; i += 2) { const a = ALPHA.indexOf(part[i]), b = ALPHA.indexOf(part[i + 1]); if (a >= 0 && b >= 0) { pts.push([a * 4, b * 4]); left--; } }
+    if (pts.length) strokes.push({ r, pts });
+  }
+  return strokes;
+}
+const paintString = strokes => strokes.map(s => ALPHA[s.r] + s.pts.map(p => ALPHA[p[0] / 4] + ALPHA[p[1] / 4]).join("")).join(".");
+function parseCraters(str) {
+  const out = [];
+  for (const part of String(str || "").split("_")) { const m = /^(\d{1,3})\.(\d{1,3})$/.exec(part); if (m && out.length < 30) out.push([clamp(+m[1], 0, SIZE), clamp(+m[2], 0, SIZE)]); }
+  return out;
+}
+const craterString = list => list.map(c => c[0] + "." + c[1]).join("_");
+const CR = 8, BURN = 8;              // a crater's radius and the radius of its burn mark, in metres
+const strokeBox = s => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of s.pts) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); } return [x0 - s.r - 1.5, y0 - s.r - 1.5, x1 + s.r + 1.5, y1 + s.r + 1.5]; };
+const craterBox = c => [c[0] - CR - 6, c[1] - CR - 6, c[0] + CR + 6, c[1] + CR + 6];
+function gridOf(box, size, across) {   // the cells of a grid that a box in metres touches
+  const out = [];
+  for (let y = clamp(Math.floor(box[1] / size), 0, across - 1); y <= clamp(Math.floor(box[3] / size), 0, across - 1); y++)
+    for (let x = clamp(Math.floor(box[0] / size), 0, across - 1); x <= clamp(Math.floor(box[2] / size), 0, across - 1); x++) out.push(y * across + x);
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The surface: the heightfield with its craters, the painted and the destruction mask, and the composite cached in tiles.
+// ---------------------------------------------------------------------------
+function makeSurface(seed, R) {
+  const W = getWorld(seed), n = R * R, cv = document.createElement("canvas"); cv.width = cv.height = R;
+  const cx = cv.getContext("2d");
+  return { W, R, H: new Float32Array(W.H0), paint: new Array(TA * TA).fill(null), destr: new Array(CA * CA).fill(null), craters: [], strokes: [],
+    cratersKey: null, paintKey: null, setKey: null, maskKey: null, dirty: new Uint8Array(TA * TA).fill(1), cellVer: new Uint32Array(CA * CA), ver: 0, redone: 0, total: 0,
+    hgt: new Float32Array(n), slp: new Float32Array(n), nx: new Float32Array(n), nz: new Float32Array(n), m: MATS.map(() => new Float32Array(n)), cnt: new Uint8Array(n),
+    cv, cx, img: cx.createImageData(R, R), imgs: new Map(), cells: new Map(), stats: { gen: 0, reuse: 0 },
+    ramps: null, blend: "overlay", order: [0, 1, 2, 3, 4, 5], skip: true,
+    e: { h: 0, slope: 0, nx: 0, ny: 1, nz: 0, raw: new Float32Array(6), d: new Float32Array(6), m: new Float32Array(6), dc: 0 }, rgb: [0, 0, 0] };
+}
+function markDirty(S, box) {
+  for (const t of gridOf(box, TILE, TA)) S.dirty[t] = 1;
+  for (const c of gridOf(box, CELL, CA)) S.cellVer[c]++;
+}
+const DSC = [0, 1.33, 1.05, 1.7, 1.5, 0], DOX = [0, 0, 19, 41, 7, 0];       // each material reads the detail texture at its own scale and offset
+function blendDetail(mode, a, b) {
+  if (mode === "overlay") return a < 0.5 ? 2 * a * b : 1 - 2 * (1 - a) * (1 - b);   // leaves 0 and 1 alone
+  if (mode === "multiply") return a * b;
+  if (mode === "linear") return a + (b - a) * 0.4;
+  return a;
+}
+const ramp = (v, lo, hi) => (v <= lo ? 0 : v >= hi ? 1 : (v - lo) / (hi - lo));
+// Everything a pixel shader would work out at one point: the three parameters and every material's mask.
+function evalAt(S, x, y) {
+  const e = S.e, H = S.H, D = S.W.D, R = S.ramps;
+  const h = hAt(H, x, y), dx = hAt(H, x + HS, y) - hAt(H, x - HS, y), dy = hAt(H, x, y + HS) - hAt(H, x, y - HS);
+  const il = 1 / Math.sqrt(dx * dx + dy * dy + 16);                                  // four samples, 4 m apart across the point
+  e.h = h; e.nx = -dx * il; e.ny = 4 * il; e.nz = -dy * il; e.slope = 1 - e.ny;
+  const raw = e.raw, d = e.d, m = e.m, s100 = e.slope * 100;
+  raw[0] = 1; raw[1] = ramp(s100, R[1][0], R[1][1]); raw[2] = 1 - ramp(h, R[2][0], R[2][1]);
+  raw[3] = texBil(S.paint, TA, x - 0.5, y - 0.5); raw[4] = ramp(s100, R[4][0], R[4][1]); raw[5] = texBil(S.destr, CA, x * 2 - 0.5, y * 2 - 0.5);
+  e.dc = dAt(D, x * 2.3 + 11, y * 2.3 + 29);
+  m[0] = 1; m[5] = raw[5]; d[0] = d[5] = e.dc;
+  for (let k = 1; k < 5; k++) { d[k] = dAt(D, x * DSC[k] + DOX[k], y * DSC[k] + DOX[k] * 2); m[k] = blendDetail(S.blend, raw[k], d[k]); }
+  return e;
+}
+const LX = -0.47, LY = 0.75, LZ = -0.47;
+const shadeOf = (nx, ny, nz) => clamp(0.44 + 0.75 * (ny * LY + 1.7 * (nx * LX + nz * LZ)), 0.4, 1.35);
+// Composite the materials in their order, each through its mask. Returns how many layers were evaluated.
+function colourAt(S, e, x, y, out, fine) {
+  const order = S.order, m = e.m;
+  let start = 0;
+  if (S.skip) for (let i = 5; i > 0; i--) if (m[order[i]] >= 0.995) { start = i; break; }
+  let r = BARE[0], g = BARE[1], b = BARE[2];
+  for (let i = start; i < 6; i++) {
+    const k = order[i], a = m[k]; if (a <= 0) continue;
+    const c = MATS[k].col; let v = 0.86 + 0.28 * e.dc;
+    if (k === 3) v *= 0.9 + 0.12 * Math.sin((x + y * 0.3) * 1.3);                    // furrows
+    r += (c[0] * v - r) * a; g += (c[1] * v - g) * a; b += (c[2] * v - b) * a;
+  }
+  let sh = shadeOf(e.nx, e.ny, e.nz);
+  if (fine) sh *= 0.74 + 0.5 * dAt(S.W.D, x * 9.1, y * 9.1);
+  r *= sh; g *= sh; b *= sh;
+  if (e.h < SEA) { const a = clamp(0.5 + (SEA - e.h) * 0.07, 0, 0.88); r += (SEACOL[0] - r) * a; g += (SEACOL[1] - g) * a; b += (SEACOL[2] - b) * a; }
+  out[0] = r; out[1] = g; out[2] = b;
+  return 6 - start;
+}
+function syncSurface(S, st) {
+  const W = S.W;
+  if (st.craters !== S.cratersKey) {
+    const old = S.craters, now = parseCraters(st.craters), key = c => c[0] + "." + c[1];
+    const oldSet = new Set(old.map(key)), nowSet = new Set(now.map(key));
+    S.H.set(W.H0); S.destr.fill(null);
+    for (const c of now) {
+      for (let j = Math.max(0, Math.floor((c[1] - CR - 4) / HS)); j <= Math.min(HN - 1, Math.ceil((c[1] + CR + 4) / HS)); j++)
+        for (let i = Math.max(0, Math.floor((c[0] - CR - 4) / HS)); i <= Math.min(HN - 1, Math.ceil((c[0] + CR + 4) / HS)); i++) {
+          const d = Math.hypot(i * HS - c[0], j * HS - c[1]), q = d / CR;
+          S.H[j * HN + i] += (q < 1 ? -4.6 * (1 - q * q) * (1 - q * q) : 0) + 0.6 * Math.exp(-((d - CR) * (d - CR)) / 3);      // a bowl and a low rim
+        }
+      stamp(S.destr, CA, c[0] * 2, c[1] * 2, BURN * 2, (d, x, y) => 1 - sm(0.42, 1, d / (BURN * 2) + (vnoise(x / 5, y / 5, W.sh ^ 0xb0) - 0.5) * 0.45));
+    }
+    for (const c of old) if (!nowSet.has(key(c))) markDirty(S, craterBox(c));
+    for (const c of now) if (!oldSet.has(key(c))) markDirty(S, craterBox(c));
+    S.craters = now; S.cratersKey = st.craters;
+  }
+  if (st.paint !== S.paintKey) {
+    const old = S.paint, strokes = parsePaint(st.paint); S.paint = new Array(TA * TA).fill(null);
+    for (const s of strokes) for (let i = 0; i < s.pts.length; i++) {
+      const a = s.pts[i], b = s.pts[Math.min(i + 1, s.pts.length - 1)], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+      for (let k = 0; k <= n; k++) stamp(S.paint, TA, lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n), s.r + 1, d => 1 - sm(s.r - 1.5, s.r, d));
+    }
+    for (let t = 0; t < TA * TA; t++) {            // only the pixels that changed make their tiles and cells dirty
+      const a = old[t], b = S.paint[t]; if (!a && !b) continue;
+      let x0 = 99, y0 = 99, x1 = -1, y1 = -1;
+      for (let k = 0; k < 1024; k++) if ((a ? a[k] : 0) !== (b ? b[k] : 0)) { const u = k & 31, v = k >> 5; if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v; }
+      if (x1 >= 0) { const tx = (t % TA) * 32, ty = ((t / TA) | 0) * 32; markDirty(S, [tx + x0 - 1.2, ty + y0 - 1.2, tx + x1 + 2.2, ty + y1 + 2.2]); }
+    }
+    S.strokes = strokes; S.paintKey = st.paint;
+  }
+  const maskKey = st.r1 + "|" + st.r2 + "|" + st.r4 + "|" + st.blend, setKey = maskKey + "|" + st.order + "|" + st.skip;
+  if (setKey !== S.setKey) {
+    S.setKey = setKey; S.maskKey = maskKey + "|" + st.order;
+    S.ramps = [null, st.r1, st.r2, null, st.r4, null]; S.blend = st.blend; S.order = st.order.split("").map(Number); S.skip = st.skip;
+    S.dirty.fill(1);
+  }
+  // Redo the dirty tiles; keep the others.
+  const R = S.R, ts = R / TA, mpp = SIZE / R, data = S.img.data, rgb = S.rgb;
+  S.redone = 0;
+  for (let t = 0; t < TA * TA; t++) {
+    if (!S.dirty[t]) continue;
+    S.dirty[t] = 0; S.redone++;
+    const px0 = (t % TA) * ts, py0 = ((t / TA) | 0) * ts;
+    for (let py = py0; py < py0 + ts; py++) for (let px = px0; px < px0 + ts; px++) {
+      const x = (px + 0.5) * mpp, y = (py + 0.5) * mpp, e = evalAt(S, x, y), k = py * R + px;
+      S.hgt[k] = e.h; S.slp[k] = e.slope; S.nx[k] = e.nx; S.nz[k] = e.nz;
+      for (let i = 0; i < 6; i++) S.m[i][k] = e.m[i];
+      S.cnt[k] = colourAt(S, e, x, y, rgb, false);
+      data[k * 4] = rgb[0]; data[k * 4 + 1] = rgb[1]; data[k * 4 + 2] = rgb[2]; data[k * 4 + 3] = 255;
+    }
+    S.cx.putImageData(S.img, 0, 0, px0, py0, ts, ts);
+  }
+  if (S.redone) { S.ver++; S.total += S.redone; }
+  return S;
+}
+let MAIN = null;
+const mainSurface = seed => (MAIN && MAIN.W.seed === seed ? MAIN : (MAIN = makeSurface(seed, 400)));
+
+// A picture of one of the surface's arrays, kept until the surface changes.
+function mapImage(S, mode, extra) {
+  const id = mode + "|" + (extra || ""), hit = S.imgs.get(id);
+  if (hit && hit.ver === S.ver) return hit.cv;
+  const R = S.R, n = R * R, cv = hit ? hit.cv : document.createElement("canvas"); cv.width = cv.height = R;
+  const g = cv.getContext("2d"), im = g.createImageData(R, R), d = im.data, top = S.W.top;
+  const k0 = mode.indexOf(":") > 0 ? +mode.split(":")[1] : 0, kind = mode.split(":")[0], rr = S.ramps[k0];
+  for (let k = 0; k < n; k++) {
+    let r, gg, b; const h = S.hgt[k], sl = S.slp[k], nx = S.nx[k], nz = S.nz[k], ny = 1 - sl;
+    if (kind === "relief") {
+      const t = clamp((h - SEA) / (top - SEA), 0, 1), sh = shadeOf(nx, ny, nz);
+      r = lerp(196, 232, t) * sh; gg = lerp(190, 226, t) * sh; b = lerp(160, 214, t) * sh;
+      if (h < SEA) { const a = clamp(0.55 + (SEA - h) * 0.07, 0, 0.9); r += (SEACOL[0] - r) * a; gg += (SEACOL[1] - gg) * a; b += (SEACOL[2] - b) * a; }
+    } else if (kind === "raw") { r = gg = b = 255 * h / top; }
+    else if (kind === "height") { const t = clamp(h / top, 0, 1); r = lerp(24, 250, t); gg = lerp(44, 232, Math.pow(t, 0.8)); b = lerp(98, 150, t * t) + 60 * Math.sin(t * Math.PI) * (1 - t); }
+    else if (kind === "slope") { const t = clamp(sl / 0.4, 0, 1); r = lerp(248, 140, t * t); gg = lerp(244, 20, t); b = lerp(236, 30, t); }
+    else if (kind === "normal") { r = 128 + 127 * clamp(nx * 1.6, -1, 1); gg = 128 + 127 * clamp(nz * 1.6, -1, 1); b = 255 * ny; }
+    else if (kind === "ramp" || kind === "mask") {
+      const t = kind === "mask" ? S.m[k0][k] : k0 === 2 ? 1 - ramp(h, rr[0], rr[1]) : ramp(sl * 100, rr[0], rr[1]);
+      r = lerp(26, 246, t); gg = lerp(28, 244, t); b = lerp(36, 236, t);
+      if (h < SEA) { r = lerp(r, 58, 0.3); gg = lerp(gg, 118, 0.3); b = lerp(b, 164, 0.3); }
+    } else { const c = COUNTCOL[S.cnt[k]]; r = c[0]; gg = c[1]; b = c[2]; }
+    d[k * 4] = r; d[k * 4 + 1] = gg; d[k * 4 + 2] = b; d[k * 4 + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  S.imgs.set(id, { ver: S.ver, cv });
+  return cv;
+}
+const COUNTCOL = [[0, 0, 0], [253, 231, 160], [250, 196, 104], [240, 150, 70], [215, 100, 62], [170, 58, 70], [108, 30, 82]];
+function surfaceStats(S) {             // per material: how much of the map its mask covers, and how much of the final colour is its own
+  if (S.statVer === S.ver) return S.stat;
+  const n = S.R * S.R, cover = new Float64Array(6), share = new Float64Array(6); let evals = 0, sea = 0;
+  for (let k = 0; k < n; k++) {
+    let left = 1;
+    for (let i = 5; i >= 0; i--) { const j = S.order[i], a = S.m[j][k]; cover[j] += a; share[j] += a * left; left *= 1 - a; }
+    evals += S.cnt[k]; if (S.hgt[k] < SEA) sea++;
+  }
+  S.statVer = S.ver;
+  return (S.stat = { cover: Array.from(cover, v => v / n), share: Array.from(share, v => v / n), evals: evals / n, sea: sea / n });
+}
+function combos(S) {                   // which materials overlap on each patch of 16 x 16 m
+  if (S.comboVer === S.ver) return S.combo;
+  const ps = S.R / CA, bits = new Uint8Array(CA * CA), count = new Map();
+  for (let c = 0; c < CA * CA; c++) {
+    const x0 = (c % CA) * ps, y0 = ((c / CA) | 0) * ps; let b = 0;
+    for (let i = 0; i < 6; i++) {
+      const m = S.m[i]; let on = false;
+      for (let y = y0; y < y0 + ps && !on; y++) for (let x = x0; x < x0 + ps; x++) if (m[y * S.R + x] > 0.02) { on = true; break; }
+      if (on) b |= 1 << i;
+    }
+    bits[c] = b; count.set(b, (count.get(b) || 0) + 1);
+  }
+  const list = [...count].sort((a, b) => b[1] - a[1] || a[0] - b[0]), rank = new Map(list.map((e, i) => [e[0], i]));
+  let passes = 0; for (const b of bits) for (let i = 0; i < 6; i++) passes += (b >> i) & 1;
+  S.comboVer = S.ver;
+  return (S.combo = { bits, list, rank, passes });
+}
+const COMBOCOL = ["#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#b07aa1", "#edc948", "#76b7b2", "#ff9da7", "#9c755f", "#86bc5b", "#d37295", "#499894", "#8cd17d", "#b6992d", "#a0cbe8", "#bab0ac"];
+const comboName = b => MATS.filter((m, i) => (b >> i) & 1).map(m => m.name.split(" ")[0]).join(" + ");
+
+// ---------------------------------------------------------------------------
+// Plants, cell by cell: mask textures of 64 x 64 pixels, a jittered grid for each kind, and a random test against the mask.
+// ---------------------------------------------------------------------------
+function genCell(S, level, cx, cy, seedInt, dens) {
+  const cs = LEVELS[level].cs, kinds = KINDS.filter(k => k.level === level), tex = kinds.map(() => new Float32Array(4096)), order = S.order;
+  for (let v = 0; v < 64; v++) for (let u = 0; u < 64; u++) {
+    const e = evalAt(S, (cx + (u + 0.5) / 64) * cs, (cy + (v + 0.5) / 64) * cs);
+    kinds.forEach((kd, i) => {
+      let w = e.m[kd.mat];                                         // the material's share of the final colour: its mask, less what lies on top
+      for (let j = order.indexOf(kd.mat) + 1; j < 6; j++) w *= 1 - e.m[order[j]];
+      if (e.h < SEA + 0.4) w = 0;                                  // nothing grows in the sea
+      tex[i][v * 64 + u] = w;
+    });
+  }
+  const rand = mulberry32(seedInt), pts = [];
+  kinds.forEach((kd, i) => {
+    const n = Math.max(1, Math.round(cs / (kd.sp / Math.sqrt(dens / 100)))), step = cs / n;
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
+      const jx = rand() - 0.5, jy = rand() - 0.5, roll = rand(), size = rand();   // the same four numbers for every grid point, kept or not
+      const lx = (a + 0.5 + jx) * step, ly = (b + 0.5 + jy) * step;
+      const w = tex[i][clamp((ly / cs * 64) | 0, 0, 63) * 64 + clamp((lx / cs * 64) | 0, 0, 63)];
+      pts.push({ x: cx * cs + lx, y: cy * cs + ly, k: kd, keep: roll < w, s: 0.8 + 0.4 * size });
+    }
+  });
+  return { level, cx, cy, pts, tex, kinds, kept: pts.reduce((n, p) => n + (p.keep ? 1 : 0), 0) };
+}
+function cellOf(S, pane, level, cx, cy, seedInt, dens) {            // each pane keeps its own cells; a cell is made again only when something it reads has changed
+  const cs = LEVELS[level].cs, q = cs / CELL; let ver = 0;
+  for (let b = 0; b < q; b++) for (let a = 0; a < q; a++) ver += S.cellVer[(cy * q + b) * CA + cx * q + a];
+  const id = pane + "|" + level + "|" + cx + "|" + cy, sig = ver + "|" + seedInt + "|" + dens + "|" + S.maskKey, hit = S.cells.get(id);
+  if (hit && hit.sig === sig) { S.stats.reuse++; return hit.cell; }
+  const cell = genCell(S, level, cx, cy, seedInt, dens);
+  S.cells.set(id, { sig, cell }); S.stats.gen++;
+  return cell;
+}
+function near(p, level) {              // the cells of a level within reach of a point, nearest first
+  const { cs, reach } = LEVELS[level], n = SIZE / cs, out = [];
+  for (let cy = 0; cy < n; cy++) for (let cx = 0; cx < n; cx++) { const d = Math.hypot((cx + 0.5) * cs - p[0], (cy + 0.5) * cs - p[1]); if (d < reach) out.push({ cx, cy, d, i: cy * n + cx }); }
+  return out.sort((a, b) => a.d - b.d || a.i - b.i);
+}
+const viewpoint = (W, st) => (st.vx >= 0 ? [st.vx / 100 * SIZE, st.vy / 100 * SIZE] : W.loop[st.walk]);
+// Seeds by order of arrival, the counter-example: player 1 walked here along the path, player 2 has just joined.
+function arrival(W, st) {
+  const live = new Map(); let n = 0;
+  const visit = p => { const now = near(p, 2), keep = new Set(now.map(c => c.i)); for (const i of [...live.keys()]) if (!keep.has(i)) live.delete(i); for (const c of now) if (!live.has(c.i)) live.set(c.i, n++); };
+  for (let i = 0; i <= st.walk; i++) visit(W.loop[i]);
+  if (st.vx >= 0) visit(viewpoint(W, st));
+  return live;
+}
+function cellsFor(S, st, pane, level) {
+  const W = S.W, vp = viewpoint(W, st), list = near(vp, level), salt = W.sh ^ Math.imul(level + 1, 0x9e3779b1);
+  const order = level === 2 && !st.bycell && pane === 1 ? arrival(W, st) : null;
+  return list.map((c, i) => cellOf(S, pane, level, c.cx, c.cy, st.bycell || level < 2 ? hashInt(c.cx, c.cy, salt) : hashInt(order ? order.get(c.i) : i, pane, salt ^ 0x5bd1e995), st.dens));
+}
+const plantKey = p => p.k.id + Math.round(p.x * 50) + "," + Math.round(p.y * 50);
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Heightfield", "A heightfield that people make",
+   "In the games the shape of the land isn't generated: people sculpt a heightfield, and the engine works out only how the ground looks. This demo has no artist, so it makes a toy island from noise, only to have ground to texture: 129 × 129 heights, 2 m apart, shown here with simple shading. Everything that follows reads this one grid. Click the map to move the section."],
+  ["Parameters", "Three numbers for every pixel",
+   "For every pixel the shader works out three things from the heightfield: the height in metres, read between the samples; the normal, from four neighbouring samples; and the slope, one minus the normal's upward part, from 0 on flat ground to 1 on a vertical face. Andersson chose such simple parameters for speed. Switch the view, and move the pointer over the map to read the values."],
+  ["Ramps", "A material computes its own mask",
+   "A material decides where it appears, not only how it looks. Its mask is a ramp: 0 up to a minimum of the slope or the height, 1 from a maximum, and a straight line between them. Drag the two sliders. The close-up shows the catch: the mask comes from the heightfield, so it can't be sharper than the heightfield, and up close the edge between two materials is a blur. Click the map to move the close-up."],
+  ["Detail", "Detail from one tiled texture",
+   "To break the blurry edge up, a tiled greyscale texture is blended into the mask. The usual blend is Overlay, which leaves the mask alone where it is 0 or 1, so its base shape stays; Multiply and a linear blend don't. Noise worked out for every pixel, such as fBm, looks as good, but it costs one sample for each octave, and that was too much for several materials at once."],
+  ["Paint", "Where rules can't decide, people paint",
+   "A field has a shape and a place that someone chose, so its mask is painted by hand. Drag on the map to paint. Painted masks cover little of a level, so they are stored as sparse tiles of 32 × 32 pixels: only the tiles with paint in them take memory. The counters compare that with a full map. Show the inside to see the mask alone."],
+  ["Order", "Composite in a fixed order",
+   "The materials are laid over each other in a strict order, each through its own mask, and what comes later lies on top. Choose a material and move it up or down to see the island change. A material that a later one covers fully at a pixel needn't be worked out there at all: tick the box to skip those, and show the inside to count the layers each pixel evaluates."],
+  ["Combinations", "One shader for each combination",
+   "Drawing each material in a pass of its own would draw the same ground many times. Instead, an offline step notes which materials overlap on every patch of 16 × 16 m and builds one shader for each distinct combination, so every patch is drawn once. Here each colour is one combination. Click a patch to read its materials."],
+  ["Destruction", "A crater changes the height and a mask",
+   "Click the map to blow a crater. It lowers the heightfield, so the computed masks change by themselves: the new slopes get scree and rock. It also writes a mark into a separate destruction mask, sparse like the painted one, and a burnt material reads that. The generator's rules stay as they were. Play only edits what they read."],
+  ["Undergrowth", "Plants from the same masks, cell by cell",
+   "Grass and other small plants are too many to store, so cells of 16 × 16 m are filled near the viewpoint. Each cell renders the materials' masks into small textures, walks a jittered grid for each kind of plant, and keeps each point by a random test against the mask: Russian roulette. The cell's random numbers start from a hash of its grid coordinates, so a cell comes back the same after you walk away, and a second player sees the same plants. Untick the box to seed by order of arrival instead. A crater or a brush stroke makes only the cells it touches again."],
+  ["Cache", "Battlefield 3: composite once, then reuse",
+   "In Battlefield 3, splatting every material in every frame had become too slow. So the result is composited into tiles of a fixed resolution, which are kept from frame to frame and redone only where a crater or an edit touches them. Click to make a crater and read how many tiles were redone. The tiles stop at a fixed sharpness, so a second, finer splatting adds detail near the viewpoint only."],
+  ["Hierarchy", "Decoration from coarse and fine cells",
+   "Battlefield 3 scatters trees, rocks and grass by mask as well, from a hierarchy: coarse cells give view distance with a few large objects, and fine cells near the viewer add density. The sources don't say how points are placed or seeded inside a cell, so the method here is the demo's own: the jittered grid and hashed seeds of step 9, on cells of 64, 32 and 16 m."],
+];
+const SHORT = [
+  "In the games, people sculpt it; the demo makes a toy island from noise, only to have ground to texture.",
+  "Height, normal from four samples, and slope: one minus the normal's upward part.",
+  "A ramp between a minimum and a maximum; up close it is as blurry as the heightfield.",
+  "Overlay leaves 0 and 1 alone; fBm per pixel costs a sample for every octave.",
+  "Drag to paint the field; only tiles of 32 × 32 pixels with paint in them are stored.",
+  "Later materials lie on top; a fully covered material can be skipped.",
+  "Each colour is one set of overlapping materials on patches of 16 × 16 m.",
+  "Click to blow a crater: new slopes get scree and rock, and a separate mask shows burnt ground.",
+  "A jittered grid and a random test against the mask, seeded by a hash of each cell's coordinates.",
+  "Tiles are kept and only those a crater or a stroke touches are redone.",
+  "Pines from 64 m cells everywhere, gorse and undergrowth from finer cells nearby: the demo's own method.",
+];
+const INSIDE = ["", "", "", "", " (the painted mask alone)", " (how many layers each pixel evaluates)", " (the textured ground under the grid of patches)", " (the destruction mask and its tiles)",
+  " (the grass's mask and the points that failed the test)", "", ""];
+const S_ = { HEIGHT: 0, PARAMS: 1, RAMPS: 2, DETAIL: 3, PAINT: 4, ORDER: 5, COMBOS: 6, DESTR: 7, UNDER: 8, CACHE: 9, HIER: 10 };
+const DEFAULTS = { seed: "moor", step: 6, pv: "slope", mat: "scree", blend: "overlay", oct: 4, brush: 6, order: "012345", skip: true, sel: "field", tool: "crater", bycell: true, dens: 100, near: true, px: -1, py: -1, vx: -1, vy: -1 };
+const state = Object.assign({}, DEFAULTS, { step: DEFAULTS.step - 1, r1: MATS[1].def.slice(), r2: MATS[2].def.slice(), r4: MATS[4].def.slice(), paint: "", craters: "", walk: 0,
+  inside: false, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" });   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Drawing, with plain canvas shapes.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f4f1ea", text: "#3d444d", muted: "#6b727c", line: "rgba(40,35,25,.3)", wash: "rgba(250,248,242,.88)", panel: "#fbfaf6", ink: "#2a3038", hi: "#e8590c", warn: "#c92a2a", ok: "#1f7a3d", paint: "#c2255c", cam: "#111418", grid: "rgba(20,20,20,.3)", dim: "rgba(244,241,234,.6)" },
+  dark: { bg: "#1a1c22", text: "#c9ced6", muted: "#9aa1ac", line: "rgba(255,255,255,.28)", wash: "rgba(26,28,34,.86)", panel: "#20232a", ink: "#e3e6ea", hi: "#ffa94d", warn: "#ff7b7b", ok: "#63d08a", paint: "#ff8fb5", cam: "#ffffff", grid: "rgba(255,255,255,.3)", dim: "rgba(26,28,34,.62)" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const VW = 720, VH = 420, MX = 10, MY = 10, MS = 400, RX = 430, RW = 280;
+function label(ctx, text, x, y, colour, bold, align, size, maxW) {
+  let px = size || 12;
+  ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = colour;
+  do { ctx.font = (bold ? "600 " : "") + px + "px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"; px -= 0.5; } while (maxW && px > 7.5 && ctx.measureText(text).width > maxW);
+  ctx.fillText(text, x, y);
+}
+function disc(ctx, x, y, r, fill, stroke, width) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+}
+function frame(ctx, x, y, w, h, colour, width) { ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }
+// A close-up worked out pixel by pixel: fn turns what evalAt found at a point into a colour.
+function pane(ctx, S, x, y, w, h, cx, cy, span, fn) {
+  const im = ctx.createImageData(w, h), d = im.data, mpp = span / w, rgb = [0, 0, 0];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const wx = cx + (i + 0.5 - w / 2) * mpp, wy = cy + (j + 0.5 - h / 2) * mpp, k = (j * w + i) * 4;
+    fn(evalAt(S, wx, wy), rgb, wx, wy);
+    d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = 255;
+  }
+  ctx.putImageData(im, x, y);
+}
+const grey = (t, rgb) => { rgb[0] = lerp(26, 246, t); rgb[1] = lerp(28, 244, t); rgb[2] = lerp(36, 236, t); };
+function drawPlants(ctx, cells, ox, oy, sc, mark) {
+  for (const kd of KINDS) {
+    const r = Math.max(0.55, kd.r * sc);
+    ctx.fillStyle = kd.col; ctx.beginPath();
+    for (const c of cells) for (const p of c.pts) {
+      if (p.k !== kd || !p.keep) continue;
+      const X = ox + p.x * sc, Y = oy + p.y * sc, q = r * p.s;
+      if (q < 1.3) ctx.rect(X - q, Y - q, q * 2, q * 2); else { ctx.moveTo(X + q, Y); ctx.arc(X, Y, q, 0, TAU); }
+    }
+    ctx.fill();
+    if (kd.ring && r > 1.6) { ctx.strokeStyle = kd.ring; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  if (mark) { ctx.strokeStyle = mark.colour; ctx.lineWidth = 1.2; ctx.beginPath(); for (const p of mark.pts) { const X = ox + p.x * sc, Y = oy + p.y * sc; ctx.moveTo(X + 3.2, Y); ctx.arc(X, Y, 3.2, 0, TAU); } ctx.stroke(); }
+}
+function probeOf(W, st) { return st.px >= 0 ? [st.px / 1000 * SIZE, st.py / 1000 * SIZE] : W.probe; }
+
+function render(canvas, st, mini) {
+  const pal = PALETTES[st.themeName], W = getWorld(st.seed), s = st.step, ctx = canvas.getContext("2d");
+  const S = syncSurface(mini ? makeSurface(st.seed, 160) : mainSurface(st.seed), st);
+  const size = mini ? 200 : MS, ox = mini ? 0 : MX, oy = mini ? 0 : MY, sc = size / SIZE;
+  canvas.width = mini ? size : VW; canvas.height = mini ? size : VH;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const out = { facts: [], legend: [], desc: "" };
+  S.stats.gen = S.stats.reuse = 0;
+  const text = (...a) => { if (!mini) label(ctx, ...a); };
+  const tag = (t, x, y, colour, bold) => {
+    if (mini) return;
+    ctx.font = (bold ? "600 " : "") + "11px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+    const w = ctx.measureText(t).width + 8; ctx.fillStyle = pal.wash; ctx.fillRect(x, y, w, 16);
+    label(ctx, t, x + 4, y + 12, colour || pal.text, bold, "left", 11);
+  };
+  const map = img => { ctx.imageSmoothingEnabled = true; ctx.drawImage(img, ox, oy, size, size); };
+  const X = x => ox + x * sc, Y = y => oy + y * sc;
+  const box = (b, colour, width) => { ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.strokeRect(X(b[0]), Y(b[1]), (b[2] - b[0]) * sc, (b[3] - b[1]) * sc); };
+  const gridBox = (i, cs, across) => { const x = (i % across) * cs, y = ((i / across) | 0) * cs; return [x, y, x + cs, y + cs]; };
+  const grid = (cs, colour) => { ctx.strokeStyle = colour; ctx.lineWidth = 1; ctx.beginPath(); for (let v = 0; v <= SIZE; v += cs) { ctx.moveTo(X(v), Y(0)); ctx.lineTo(X(v), Y(SIZE)); ctx.moveTo(X(0), Y(v)); ctx.lineTo(X(SIZE), Y(v)); } ctx.stroke(); };
+  const cross = (p, colour) => { ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(p[0]) - 7, Y(p[1])); ctx.lineTo(X(p[0]) + 7, Y(p[1])); ctx.moveTo(X(p[0]), Y(p[1]) - 7); ctx.lineTo(X(p[0]), Y(p[1]) + 7); ctx.stroke(); disc(ctx, X(p[0]), Y(p[1]), 3, null, colour, 1.5); };
+  const eye = (p, r) => { if (r) { ctx.setLineDash([4, 3]); disc(ctx, X(p[0]), Y(p[1]), r * sc, null, pal.cam, 1.2); ctx.setLineDash([]); } disc(ctx, X(p[0]), Y(p[1]), mini ? 3 : 5, pal.cam, pal.bg, 1.5); };
+  const pathLine = () => { if (mini) return; ctx.setLineDash([2, 4]); ctx.strokeStyle = pal.cam; ctx.globalAlpha = 0.55; ctx.lineWidth = 1; ctx.beginPath(); W.loop.forEach((p, i) => (i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])))); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; };
+  const head = (t, y) => text(t, RX, y, pal.text, true, "left", 12.5, RW);
+  const note = (t, y, colour) => text(t, RX, y, colour || pal.muted, false, "left", 11.5, RW);
+  const matLegend = () => S.order.slice().reverse().map(k => [css(MATS[k].col), MATS[k].name]);
+  const probe = probeOf(W, st), vp = viewpoint(W, st), stat = surfaceStats(S);
+  const mk = MI[st.mat], mat = MATS[mk], unit = mat.ramp === "height" ? " m" : "%";
+  const lastCrater = S.craters[S.craters.length - 1], lastStroke = S.strokes[S.strokes.length - 1];
+  const touched = (cs, across) => ({ crater: lastCrater ? gridOf(craterBox(lastCrater), cs, across) : [], stroke: lastStroke ? gridOf(strokeBox(lastStroke), cs, across) : [] });
+  const marks = (t, cs, across, only) => {
+    for (const i of t.stroke) if (!only || only.has(i)) box(gridBox(i, cs, across), pal.paint, 2);
+    for (const i of t.crater) if (!only || only.has(i)) box(gridBox(i, cs, across), pal.hi, 2);
+  };
+  frame(ctx, ox - 1, oy - 1, size + 2, size + 2, pal.line);
+
+  if (s === S_.HEIGHT) {
+    map(mapImage(S, "relief"));
+    if (!mini) {
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = pal.cam; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(0), Y(probe[1])); ctx.lineTo(X(SIZE), Y(probe[1])); ctx.stroke(); ctx.setLineDash([]);
+      head("The heightfield as stored: 129 × 129 numbers", 22);
+      ctx.drawImage(mapImage(S, "raw"), RX + 50, 32, 180, 180); frame(ctx, RX + 50, 32, 180, 180, pal.line);
+      note("Black is 0 m, white is " + fix(W.top, 0) + " m. Sea level is " + SEA + " m.", 230);
+      head("Section along the dashed line", 262);
+      const gx = RX, gy = 274, gw = RW, gh = 120, hy = h => gy + gh - 8 - h / (W.top + 4) * (gh - 14);
+      ctx.fillStyle = pal.panel; ctx.fillRect(gx, gy, gw, gh); frame(ctx, gx, gy, gw, gh, pal.line);
+      ctx.fillStyle = css(SEACOL); ctx.globalAlpha = 0.55; ctx.fillRect(gx + 1, hy(SEA), gw - 2, gy + gh - 1 - hy(SEA)); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.moveTo(gx + 1, gy + gh - 1);
+      for (let i = 0; i <= gw - 2; i++) ctx.lineTo(gx + 1 + i, hy(hAt(S.H, i / (gw - 2) * SIZE, probe[1])));
+      ctx.lineTo(gx + gw - 1, gy + gh - 1); ctx.closePath(); ctx.fillStyle = "#b9ad8c"; ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.stroke();
+      tag("west", gx + 3, gy + 3); tag("east", gx + gw - 36, gy + 3);
+    }
+    out.legend = [["#d6cfb4", "Land, lit from the north-west"], [css(SEACOL), "Sea: a tint below " + SEA + " m"]];
+    out.facts = ["129 × 129 heights, 2 m apart, cover 256 × 256 m.", "Highest point: " + fix(W.top, 1) + " m. " + pct(stat.sea) + " of the map lies under the sea.", "In the games people sculpt this grid. Here it is noise with a few terraces."];
+    out.desc = "a toy island of 256 × 256 m, " + fix(W.top, 0) + " m high, as shaded relief";
+  }
+
+  else if (s === S_.PARAMS) {
+    map(mapImage(S, st.pv));
+    const e = Object.assign({}, evalAt(S, probe[0], probe[1])), near4 = [[-HS, 0, "W"], [HS, 0, "E"], [0, -HS, "N"], [0, HS, "S"]].map(o => [o[2], hAt(S.H, probe[0] + o[0], probe[1] + o[1])]);
+    if (!mini) {
+      cross(probe, pal.cam);
+      head("Close-up, 20 m wide: the " + st.pv + " and the four samples", 22);
+      const ph = 196, span = 20, ps = RW / span;
+      pane(ctx, S, RX, 30, RW, ph, probe[0], probe[1], span, (q, rgb) => {
+        if (st.pv === "height") { const t = clamp(q.h / W.top, 0, 1); rgb[0] = lerp(24, 250, t); rgb[1] = lerp(44, 232, Math.pow(t, 0.8)); rgb[2] = lerp(98, 150, t * t) + 60 * Math.sin(t * Math.PI) * (1 - t); }
+        else if (st.pv === "slope") { const t = clamp(q.slope / 0.4, 0, 1); rgb[0] = lerp(248, 140, t * t); rgb[1] = lerp(244, 20, t); rgb[2] = lerp(236, 30, t); }
+        else { rgb[0] = 128 + 127 * clamp(q.nx * 1.6, -1, 1); rgb[1] = 128 + 127 * clamp(q.nz * 1.6, -1, 1); rgb[2] = 255 * q.ny; }
+      });
+      frame(ctx, RX, 30, RW, ph, pal.line);
+      const cxp = RX + RW / 2, cyp = 30 + ph / 2;
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cxp - HS * ps, cyp); ctx.lineTo(cxp + HS * ps, cyp); ctx.moveTo(cxp, cyp - HS * ps); ctx.lineTo(cxp, cyp + HS * ps); ctx.stroke();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.stroke();
+      for (const o of [[-1, 0], [1, 0], [0, -1], [0, 1]]) disc(ctx, cxp + o[0] * HS * ps, cyp + o[1] * HS * ps, 4, "#fff", "#111", 1.5);
+      disc(ctx, cxp, cyp, 4, "#111", "#fff", 1.5);
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(cxp, cyp); ctx.lineTo(cxp + e.nx * 130, cyp + e.nz * 130); ctx.stroke(); ctx.strokeStyle = pal.hi === "#e8590c" ? "#ffb347" : pal.hi; ctx.lineWidth = 1.8; ctx.stroke();
+      tag("arrow: the way the ground faces", RX + 4, 30 + ph - 20);
+      const rows = [["Height", fix(e.h, 1) + " m", "read between the samples"], ["Slope", fix(e.slope, 2), "1 − normal's upward part; 0 flat, 1 vertical"], ["Normal", "(" + fix(e.nx, 2) + ", " + fix(e.ny, 2) + ", " + fix(e.nz, 2) + ")", "east, up, south"]];
+      rows.forEach((r, i) => { const y = 252 + i * 38; text(r[0], RX, y, pal.muted, false, "left", 12); text(r[1], RX + 62, y, pal.ink, true, "left", 15); text(r[2], RX + 62, y + 15, pal.muted, false, "left", 11, RW - 62); });
+      note("Samples: " + near4.map(n => n[0] + " " + fix(n[1], 1)).join(" · ") + " m", 372);
+      note("at " + Math.round(probe[0]) + ", " + Math.round(probe[1]) + " m; move the pointer over the map", 390);
+    }
+    out.legend = st.pv === "height" ? [["#182c62", "Low"], ["#faE896", "High"]] : st.pv === "slope" ? [["#f8f4ec", "Flat (0)"], ["#8c141e", "Steep (0.4 and more)"]] : [["#8080ff", "Flat: straight up"], ["#ff80c0", "Faces east"], ["#80ffc0", "Faces south"]];
+    out.facts = ["At " + Math.round(probe[0]) + ", " + Math.round(probe[1]) + " m: height " + fix(e.h, 1) + " m, slope " + fix(e.slope, 2) + ", normal (" + fix(e.nx, 2) + ", " + fix(e.ny, 2) + ", " + fix(e.nz, 2) + ").",
+      "The four samples lie 2 m west, east, north and south: " + near4.map(n => fix(n[1], 1)).join(", ") + " m.", "Slope = 1 − the normal's upward part."];
+    out.desc = "the " + st.pv + " of every pixel; at the pointer the height is " + fix(e.h, 1) + " m and the slope " + fix(e.slope, 2);
+  }
+
+  else if (s === S_.RAMPS) {
+    map(mapImage(S, "ramp:" + mk, st["r" + mk].join()));
+    const rr = st["r" + mk], e = evalAt(S, probe[0], probe[1]), val = mat.ramp === "height" ? e.h : e.slope * 100, mv = e.raw[mk];
+    if (!mini) {
+      const span = 16; box([probe[0] - span / 2, probe[1] - span * 0.3, probe[0] + span / 2, probe[1] + span * 0.3], pal.hi, 2);
+      head("Close-up, 16 m wide: " + mat.name.toLowerCase() + "'s mask", 22);
+      const ph = 168;
+      pane(ctx, S, RX, 30, RW, ph, probe[0], probe[1], span, (q, rgb) => grey(q.raw[mk], rgb));
+      const ps = RW / span;
+      for (let gy = Math.ceil((probe[1] - span * 0.3) / HS) * HS; gy < probe[1] + span * 0.3; gy += HS) for (let gx = Math.ceil((probe[0] - span / 2) / HS) * HS; gx < probe[0] + span / 2; gx += HS)
+        disc(ctx, RX + RW / 2 + (gx - probe[0]) * ps, 30 + ph / 2 + (gy - probe[1]) * ps, 2.2, "#e8590c", "#fff", 1);
+      frame(ctx, RX, 30, RW, ph, pal.hi, 2);
+      tag("dots: the heightfield's samples, 2 m apart", RX + 4, 30 + ph - 20);
+      head("The ramp: mask against " + (mat.ramp === "height" ? "height" : "slope"), 222);
+      const gx = RX + 26, gy = 234, gw = RW - 34, gh = 118, max = mat.ramp === "height" ? 30 : 60, vx = v => gx + clamp(v / max, 0, 1) * gw;
+      ctx.fillStyle = pal.panel; ctx.fillRect(gx, gy, gw, gh); frame(ctx, gx, gy, gw, gh, pal.line);
+      const y0 = gy + gh - 10, y1 = gy + 12, up = mat.ramp !== "height";
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(gx, up ? y0 : y1); ctx.lineTo(vx(rr[0]), up ? y0 : y1); ctx.lineTo(vx(rr[1]), up ? y1 : y0); ctx.lineTo(gx + gw, up ? y1 : y0); ctx.stroke();
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = pal.hi; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(vx(val), gy + 2); ctx.lineTo(vx(val), gy + gh - 2); ctx.stroke(); ctx.setLineDash([]);
+      disc(ctx, vx(val), lerp(y0, y1, mv), 4.5, pal.hi, pal.bg, 1.5);
+      text("1", RX + 20, y1 + 4, pal.muted, false, "right", 11); text("0", RX + 20, y0 + 4, pal.muted, false, "right", 11);
+      text("0", gx, gy + gh + 14, pal.muted, false, "center", 11); text(max + unit, gx + gw, gy + gh + 14, pal.muted, false, "right", 11);
+      text("min " + rr[0] + unit, vx(rr[0]), gy + gh + 14, pal.ink, true, "center", 11); text("max " + rr[1] + unit, Math.min(vx(rr[1]) + 34, gx + gw - 30), gy + gh + 28, pal.ink, true, "center", 11);
+      note("At the pointer: " + fix(val, 1) + unit + " gives a mask of " + fix(mv, 2), 408, pal.hi);
+    }
+    out.legend = [["#f6f4ec", "Mask 1: the material shows"], ["#1a1c24", "Mask 0: it doesn't"]];
+    out.facts = [mat.name + ": the mask is " + (mat.ramp === "height" ? "1 below " + rr[0] + " m of height and 0 above " + rr[1] + " m (a ramp turned over)." : "0 below a slope of " + rr[0] + "% and 1 above " + rr[1] + "%."),
+      "It covers " + pct(mk === 2 ? stat.cover[2] : stat.cover[mk]) + " of the map once the detail of step 4 is in.", "The close-up is 16 m wide and holds 8 × 5 heights, so the edge can't be sharper than that."];
+    out.desc = "the mask of " + mat.name.toLowerCase() + ", a ramp of the " + mat.ramp + " from " + rr[0] + unit + " to " + rr[1] + unit;
+  }
+
+  else if (s === S_.DETAIL) {
+    map(mapImage(S, "mask:" + mk));
+    const names = { overlay: "Overlay", multiply: "Multiply", linear: "Linear blend", none: "No detail" };
+    if (!mini) {
+      const span = 28, ph = 100; box([probe[0] - span / 2, probe[1] - span * ph / RW / 2, probe[0] + span / 2, probe[1] + span * ph / RW / 2], pal.hi, 2);
+      const rows = [["The ramp alone", "0 extra samples", (q, rgb) => grey(q.raw[mk], rgb)],
+        [names[st.blend] + " with the tiled texture", "1 sample", (q, rgb) => grey(q.m[mk], rgb)],
+        [names[st.blend] + " with fBm, " + plural(st.oct, "octave"), plural(st.oct, "sample"), (q, rgb, wx, wy) => grey(blendDetail(st.blend, q.raw[mk], sm(0.2, 0.8, fbm(wx / 5, wy / 5, W.sh ^ 0xfb, st.oct))), rgb)]];
+      rows.forEach((r, i) => {
+        const y = 12 + i * 134;
+        text(r[0], RX, y + 10, pal.text, true, "left", 12, RW - 78); text(r[1], RX + RW, y + 10, i === 2 && st.oct > 2 ? pal.warn : pal.muted, i === 2, "right", 11.5);
+        pane(ctx, S, RX, y + 16, RW, ph, probe[0], probe[1], span, r[2]); frame(ctx, RX, y + 16, RW, ph, i === 1 ? pal.hi : pal.line, i === 1 ? 2 : 1);
+      });
+      ctx.drawImage(detailImage(W), RX + RW - 50, 12 + 134 + 16 + ph - 50, 48, 48); frame(ctx, RX + RW - 51, 12 + 134 + 16 + ph - 51, 50, 50, "#fff");
+    }
+    out.legend = [["#f6f4ec", "Mask 1"], ["#1a1c24", "Mask 0"]];
+    out.facts = [mat.name + ", " + names[st.blend].toLowerCase() + ": the mask now covers " + pct(stat.cover[mk]) + " of the map.",
+      st.blend === "overlay" ? "Overlay: where the ramp is 0 or 1 the result is 0 or 1, whatever the texture says." : st.blend === "multiply" ? "Multiply keeps the 0s but dims the 1s: the material no longer covers fully anywhere." : st.blend === "linear" ? "A linear blend moves the 0s and the 1s too: specks appear where the ramp said no." : "Without detail the edge is the heightfield's blur.",
+      "The tiled texture costs one sample per material. fBm with " + plural(st.oct, "octave") + " costs " + st.oct + ", for every pixel and every material that uses it."];
+    out.desc = "the mask of " + mat.name.toLowerCase() + " with detail blended in by " + names[st.blend].toLowerCase() + ", beside the ramp alone and per-pixel fBm of " + plural(st.oct, "octave");
+  }
+
+  else if (s === S_.PAINT) {
+    map(st.inside ? mapImage(S, "mask:3") : S.cv);
+    const alloc = []; let texels = 0, sum = 0;
+    S.paint.forEach((t, i) => { if (t) { alloc.push(i); for (let k = 0; k < 1024; k++) { sum += t[k]; if (t[k] > 0) texels++; } } });
+    if (!mini) {
+      grid(TILE, pal.grid);
+      for (const i of alloc) box(gridBox(i, TILE, TA), pal.paint, 2);
+      head("The stored tiles, 32 × 32 pixels each", 22);
+      alloc.slice(0, 48).forEach((t, i) => {
+        const x = RX + (i % 8) * 35, y = 32 + ((i / 8) | 0) * 35, im = ctx.createImageData(32, 32);
+        for (let k = 0; k < 1024; k++) { const v = lerp(26, 246, S.paint[t][k]); im.data[k * 4] = v; im.data[k * 4 + 1] = v; im.data[k * 4 + 2] = v * 0.96; im.data[k * 4 + 3] = 255; }
+        ctx.putImageData(im, x, y); frame(ctx, x, y, 32, 32, pal.paint);
+      });
+      if (!alloc.length) note("No paint yet: nothing is stored. Drag on the map.", 52);
+      const y = Math.max(96, 32 + Math.ceil(Math.min(48, alloc.length) / 8) * 35 + 22);
+      [[alloc.length + " of " + TA * TA, "tiles stored"], [pct(alloc.length / (TA * TA)), "of a full map's memory"], [pct(sum / (SIZE * SIZE)), "of the map is painted"]].forEach((r, i) => {
+        text(r[0], RX, y + i * 30, pal.ink, true, "left", 17); text(r[1], RX + 86, y + i * 30, pal.muted, false, "left", 12, RW - 86);
+      });
+      if (y + 100 < 410) { note("A full map: 256 × 256 pixels, 1 per metre.", y + 92); note("Empty tiles take no memory and read as 0.", y + 108); }
+    }
+    out.legend = [[css(MATS[3].col), "Field (painted)"], [pal.paint, "Stored tile, 32 × 32 m here"]].concat(st.inside ? [["#f6f4ec", "Mask 1"]] : []);
+    out.facts = [plural(alloc.length, "tile") + " of " + TA * TA + " stored: " + (alloc.length * 1024).toLocaleString("en-GB") + " of " + (SIZE * SIZE).toLocaleString("en-GB") + " pixels.", "The paint covers " + pct(sum / (SIZE * SIZE)) + " of the map; " + plural(S.strokes.length, "stroke") + ".",
+      "The field's mask gets the same detail texture as the computed masks."];
+    out.desc = "a painted field covering " + pct(sum / (SIZE * SIZE)) + " of the map, stored in " + plural(alloc.length, "tile") + " of " + TA * TA;
+  }
+
+  else if (s === S_.ORDER) {
+    map(st.inside ? mapImage(S, "count", st.order + st.skip) : S.cv);
+    if (!mini) {
+      head("The order: the top of the list lies on top", 22);
+      S.order.slice().reverse().forEach((k, i) => {
+        const y = 30 + i * 63, m = MATS[k], pick = m.id === st.sel;
+        ctx.fillStyle = pal.panel; ctx.fillRect(RX, y, RW, 58); frame(ctx, RX, y, RW, 58, pick ? pal.hi : pal.line, pick ? 2 : 1);
+        ctx.imageSmoothingEnabled = true; ctx.drawImage(mapImage(S, "mask:" + k), RX + 4, y + 4, 50, 50);
+        ctx.fillStyle = css(m.col); ctx.fillRect(RX + 60, y + 8, 14, 14); frame(ctx, RX + 60, y + 8, 14, 14, pal.line);
+        text((6 - i) + ". " + m.name, RX + 80, y + 20, pal.ink, true, "left", 13);
+        text(m.src, RX + 60, y + 36, pal.muted, false, "left", 11, RW - 66);
+        text("mask covers " + pct(stat.cover[k]) + " · shows on " + pct(stat.share[k]), RX + 60, y + 51, pal.text, false, "left", 11, RW - 66);
+      });
+      note(st.skip ? "Layers evaluated per pixel, on average: " + fix(stat.evals, 2) + " of 6" : "Every pixel evaluates all 6 layers", 416, st.skip ? pal.ok : pal.muted);
+    }
+    out.legend = st.inside ? [1, 2, 3, 4, 5, 6].map(n => [css(COUNTCOL[n]), plural(n, "layer")]) : matLegend();
+    out.facts = ["Bottom to top: " + S.order.map(k => MATS[k].name).join(", ") + ".", st.skip ? "Skipping covered layers, a pixel evaluates " + fix(stat.evals, 2) + " layers on average instead of 6." : "Without skipping, every pixel evaluates all 6 layers.",
+      "Shows on the map: " + S.order.slice().reverse().filter(k => stat.share[k] > 0.0005).map(k => MATS[k].name + " " + pct(stat.share[k])).join(", ") + "."];
+    out.desc = "the six materials composited in the order " + S.order.map(k => MATS[k].name.toLowerCase()).join(", ") + ", from bottom to top; " + fix(stat.evals, 2) + " layers evaluated per pixel on average";
+  }
+
+  else if (s === S_.COMBOS) {
+    const C = combos(S), pc = clamp(Math.floor(probe[1] / CELL), 0, CA - 1) * CA + clamp(Math.floor(probe[0] / CELL), 0, CA - 1);
+    map(S.cv);
+    if (!st.inside) { ctx.globalAlpha = 0.86; for (let c = 0; c < CA * CA; c++) { const b = gridBox(c, CELL, CA); ctx.fillStyle = COMBOCOL[C.rank.get(C.bits[c]) % COMBOCOL.length]; ctx.fillRect(X(b[0]), Y(b[1]), CELL * sc, CELL * sc); } ctx.globalAlpha = 1; }
+    grid(CELL, st.inside ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.3)");
+    if (!mini) {
+      box(gridBox(pc, CELL, CA), pal.cam, 2.5);
+      head(plural(C.list.length, "combination") + ": " + plural(C.list.length, "shader") + ", every patch drawn once", 22);
+      C.list.slice(0, 9).forEach((e, i) => {
+        const y = 32 + i * 26; ctx.fillStyle = COMBOCOL[i % COMBOCOL.length]; ctx.fillRect(RX, y, 16, 16);
+        if (e[0] === C.bits[pc]) frame(ctx, RX - 2, y - 2, 20, 20, pal.cam, 2);
+        text(comboName(e[0]), RX + 22, y + 12, pal.ink, e[0] === C.bits[pc], "left", 11.5, RW - 64); text(String(e[1]), RX + RW, y + 12, pal.muted, false, "right", 11.5);
+      });
+      if (C.list.length > 9) note("… and " + plural(C.list.length - 9, "more combination"), 32 + 9 * 26 + 12);
+      const y = 300;
+      head("One pass for each material instead", y);
+      note("The 256 patches would be drawn " + C.passes + " times:", y + 18); note(fix(C.passes / 256, 1) + " times each, on average.", y + 34, pal.warn);
+      head("The patch in the frame", y + 62);
+      note(comboName(C.bits[pc]), y + 80, pal.ink); note("Click the map to choose another patch.", y + 98);
+    }
+    out.legend = C.list.slice(0, 6).map((e, i) => [COMBOCOL[i], comboName(e[0])]);
+    out.facts = [plural(C.list.length, "distinct combination") + " on 256 patches of 16 × 16 m: " + plural(C.list.length, "shader") + " to compile.", "One pass per material would draw the patches " + C.passes + " times, " + fix(C.passes / 256, 1) + " times each on average.",
+      "The most common: " + comboName(C.list[0][0]) + ", on " + plural(C.list[0][1], "patch", "patches") + "."];
+    out.desc = plural(C.list.length, "combination") + " of overlapping materials on 256 patches, against " + C.passes + " patch draws with one pass per material";
+  }
+
+  else if (s === S_.DESTR) {
+    map(st.inside ? mapImage(S, "mask:5") : S.cv);
+    const tiles = S.destr.reduce((n, t) => n + (t ? 1 : 0), 0), cellsHit = new Set(); for (const c of S.craters) for (const i of gridOf(craterBox(c), CELL, CA)) cellsHit.add(i);
+    if (!mini) {
+      if (st.inside) { grid(CELL, pal.grid); S.destr.forEach((t, i) => { if (t) box(gridBox(i, CELL, CA), pal.hi, 1.5); }); }
+      else for (const i of cellsHit) box(gridBox(i, CELL, CA), "rgba(255,255,255,.5)", 1);
+      if (lastCrater) for (const i of gridOf(craterBox(lastCrater), CELL, CA)) box(gridBox(i, CELL, CA), pal.hi, 2);
+      if (lastCrater) {
+        const c = lastCrater, span = 40, ph = 150;
+        head("The last crater, 40 m wide", 22);
+        pane(ctx, S, RX, 30, RW, ph, c[0], c[1], span, (q, rgb, wx, wy) => { if (st.inside) grey(q.m[5], rgb); else colourAt(S, q, wx, wy, rgb, true); });
+        frame(ctx, RX, 30, RW, ph, pal.hi, 2);
+        head("Section through it: before and after", 204);
+        const gx = RX, gy = 214, gw = RW, gh = 104; let lo = 1e9, hi = -1e9;
+        for (let i = 0; i <= 40; i++) { const x = c[0] - 20 + i, a = hAt(W.H0, x, c[1]), b = hAt(S.H, x, c[1]); lo = Math.min(lo, a, b); hi = Math.max(hi, a, b); }
+        const pad = Math.max(0, 10 - (hi - lo)) / 2; lo -= pad + 1; hi += pad + 1;
+        const hy = h => gy + gh - 4 - (h - lo) / (hi - lo) * (gh - 8), hx = x => gx + (x - c[0] + 20) / 40 * gw;
+        ctx.fillStyle = pal.panel; ctx.fillRect(gx, gy, gw, gh); frame(ctx, gx, gy, gw, gh, pal.line);
+        ctx.save(); ctx.beginPath(); ctx.rect(gx + 1, gy + 1, gw - 2, gh - 2); ctx.clip();
+        ctx.beginPath(); for (let i = 0; i <= 80; i++) { const x = c[0] - 20 + i / 2; i ? ctx.lineTo(hx(x), hy(hAt(S.H, x, c[1]))) : ctx.moveTo(hx(x), hy(hAt(S.H, x, c[1]))); }
+        ctx.lineTo(gx + gw, gy + gh); ctx.lineTo(gx, gy + gh); ctx.closePath(); ctx.fillStyle = "#b9ad8c"; ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.setLineDash([4, 3]); ctx.strokeStyle = pal.hi; ctx.beginPath(); for (let i = 0; i <= 80; i++) { const x = c[0] - 20 + i / 2; i ? ctx.lineTo(hx(x), hy(hAt(W.H0, x, c[1]))) : ctx.moveTo(hx(x), hy(hAt(W.H0, x, c[1]))); } ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+        tag("dashed: before", gx + 3, gy + 3, pal.hi);
+      } else { head("No craters yet", 22); note("Click the map to make one.", 42); }
+      [[String(S.craters.length), "craters, each in the address"], [tiles + " of " + CA * CA, "tiles of the destruction mask stored"], [String(cellsHit.size), "cells of 16 m marked for step 9"]].forEach((r, i) => {
+        text(r[0], RX, 346 + i * 26, pal.ink, true, "left", 16); text(r[1], RX + 78, 346 + i * 26, pal.muted, false, "left", 12, RW - 78);
+      });
+    }
+    out.legend = st.inside ? [["#f6f4ec", "Destruction mask 1"], [pal.hi, "Stored tile, 16 × 16 m here"]] : [[css(MATS[5].col), "Burnt ground"], [css(MATS[4].col), "Rock on the new slopes"], [pal.hi, "Cells the last crater touched"]];
+    out.facts = [plural(S.craters.length, "crater") + ". Each lowers the ground by up to 4.6 m within " + CR + " m and burns the middle.", plural(tiles, "tile") + " of " + CA * CA + " of the destruction mask stored (32 × 32 pixels, 2 pixels per metre).",
+      plural(cellsHit.size, "cell") + " of 16 × 16 m touched; step 9 makes their plants again.", "Burnt ground shows on " + pct(stat.share[5]) + " of the map."];
+    out.desc = plural(S.craters.length, "crater") + " in the heightfield, with a destruction mask stored in " + plural(tiles, "tile") + " and " + plural(cellsHit.size, "cell") + " touched";
+  }
+
+  else if (s === S_.UNDER) {
+    const cells = cellsFor(S, st, 1, 2), other = mini ? cells : cellsFor(S, st, 2, 2), live = new Set(near(vp, 2).map(c => c.i));
+    map(S.cv);
+    const grassTex = (c, x, y, w) => { const cv = cellCanvas(c, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, x, y, w, w); ctx.imageSmoothingEnabled = true; };
+    ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, size, size); for (const c of cells) ctx.rect(X(c.cx * CELL), Y(c.cy * CELL), CELL * sc, CELL * sc); ctx.fillStyle = pal.dim; ctx.fill("evenodd"); ctx.restore();
+    if (st.inside) for (const c of cells) grassTex(c, X(c.cx * CELL), Y(c.cy * CELL), CELL * sc);
+    ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1; for (const c of cells) ctx.strokeRect(X(c.cx * CELL) + 0.5, Y(c.cy * CELL) + 0.5, CELL * sc - 1, CELL * sc - 1);
+    drawPlants(ctx, cells, ox, oy, sc);
+    let n1 = 0, n2 = 0; const set1 = new Set(), diff = [];
+    for (const c of cells) for (const p of c.pts) if (p.keep) { n1++; set1.add(plantKey(p)); }
+    for (const c of other) for (const p of c.pts) if (p.keep) { n2++; if (!set1.has(plantKey(p))) diff.push(p); }
+    const differ = diff.length + (n1 - (n2 - diff.length));
+    const T = touched(CELL, CA);
+    if (!mini) {
+      marks(T, CELL, CA, live); pathLine(); eye(vp);
+      const span = 56, ps = RW / span, py0 = 30, ph = 300, wx0 = vp[0] - span / 2, wy0 = vp[1] - ph / ps / 2;
+      head("A second player, who has just joined here", 22);
+      ctx.save(); ctx.beginPath(); ctx.rect(RX, py0, RW, ph); ctx.clip();
+      ctx.fillStyle = css(SEACOL); ctx.fillRect(RX, py0, RW, ph);
+      ctx.drawImage(S.cv, RX - wx0 * ps, py0 - wy0 * ps, SIZE * ps, SIZE * ps);
+      const oxp = RX - wx0 * ps, oyp = py0 - wy0 * ps;
+      ctx.beginPath(); ctx.rect(RX, py0, RW, ph); for (const c of other) ctx.rect(oxp + c.cx * CELL * ps, oyp + c.cy * CELL * ps, CELL * ps, CELL * ps); ctx.fillStyle = pal.dim; ctx.fill("evenodd");
+      if (st.inside) for (const c of other) grassTex(c, oxp + c.cx * CELL * ps, oyp + c.cy * CELL * ps, CELL * ps);
+      ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1; for (const c of other) ctx.strokeRect(oxp + c.cx * CELL * ps + 0.5, oyp + c.cy * CELL * ps + 0.5, CELL * ps - 1, CELL * ps - 1);
+      if (st.inside) { ctx.fillStyle = "rgba(255,80,80,.9)"; for (const c of other) for (const p of c.pts) if (!p.keep && p.k.id === "grass") ctx.fillRect(oxp + p.x * ps - 0.8, oyp + p.y * ps - 0.8, 1.6, 1.6); }
+      drawPlants(ctx, other, oxp, oyp, ps, diff.length ? { colour: pal.warn === "#c92a2a" ? "#ff3b3b" : pal.warn, pts: diff.slice(0, 1500) } : null);
+      disc(ctx, oxp + vp[0] * ps, oyp + vp[1] * ps, 5, pal.cam, pal.bg, 1.5);
+      ctx.restore(); frame(ctx, RX, py0, RW, ph, pal.line);
+      text(differ ? differ.toLocaleString("en-GB") + " plants differ between the two players" : "All " + n1.toLocaleString("en-GB") + " plants are the same for both players", RX, 350, differ ? pal.warn : pal.ok, true, "left", 12.5, RW);
+      note(plural(cells.length, "cell") + " of 16 m within 36 m of the viewpoint", 368);
+      note(st.bycell ? "Seed of a cell: hash(cell x, cell y, world seed)" : "Seed of a cell: the order in which it arrived", 384);
+      note((T.crater.length ? "Last crater touches " + plural(T.crater.length, "cell") + ". " : "") + (T.stroke.length ? "Last stroke: " + plural(T.stroke.length, "cell") + "." : ""), 400);
+    } else eye(vp);
+    out.legend = KINDS.filter(k => k.level === 2).map(k => [k.col, k.name + ", on " + MATS[k.mat].name.toLowerCase()]).concat([[pal.hi, "Cells the last crater touched"], [pal.paint, "Cells the last stroke touched"]]);
+    out.facts = [plural(cells.length, "cell") + " filled, " + plural(n1, "plant") + " kept out of " + cells.reduce((n, c) => n + c.pts.length, 0).toLocaleString("en-GB") + " grid points.",
+      st.bycell ? "Both players hash each cell's coordinates, so they see the same " + plural(n1, "plant") + "." : "Seeded by order of arrival, " + plural(differ, "plant") + " differ between the two players, and a cell changes when you walk away and back.",
+      "Each kind's grid: spacing " + KINDS.filter(k => k.level === 2).map(k => k.name.toLowerCase() + " " + fix(k.sp / Math.sqrt(st.dens / 100), 1) + " m").join(", ") + ".",
+      "This draw: " + plural(S.stats.gen, "cell") + " made, " + S.stats.reuse + " reused."];
+    out.desc = plural(n1, "plant") + " in " + plural(cells.length, "cell") + " near the viewpoint; " + (differ ? differ.toLocaleString("en-GB") + " differ" : "none differ") + " for a second player";
+  }
+
+  else if (s === S_.CACHE) {
+    map(S.cv);
+    const T = touched(TILE, TA), ts = S.R / TA;
+    if (!mini) {
+      grid(TILE, "rgba(255,255,255,.5)"); marks(T, TILE, TA); pathLine(); eye(vp, st.near ? 14 : 0);
+      const span = 40, ps = RW / span, py0 = 30, ph = 270, wx0 = vp[0] - span / 2, wy0 = vp[1] - ph / ps / 2;
+      head("Close-up at the viewpoint, 40 m wide", 22);
+      ctx.save(); ctx.beginPath(); ctx.rect(RX, py0, RW, ph); ctx.clip();
+      ctx.fillStyle = css(SEACOL); ctx.fillRect(RX, py0, RW, ph);
+      ctx.imageSmoothingEnabled = true; ctx.drawImage(S.cv, RX - wx0 * ps, py0 - wy0 * ps, SIZE * ps, SIZE * ps);
+      ctx.restore();
+      if (st.near) {                                   // the second splatting: the same composite, worked out per pixel of the screen, inside a circle
+        const im = ctx.getImageData(RX, py0, RW, ph), d = im.data, rgb = [0, 0, 0], r = 14;
+        for (let j = 0; j < ph; j++) for (let i = 0; i < RW; i++) {
+          const wx = wx0 + (i + 0.5) / ps, wy = wy0 + (j + 0.5) / ps, dd = Math.hypot(wx - vp[0], wy - vp[1]); if (dd > r) continue;
+          colourAt(S, evalAt(S, wx, wy), wx, wy, rgb, true); const k = (j * RW + i) * 4, a = sm(r, r - 2.5, dd);
+          d[k] = lerp(d[k], rgb[0], a); d[k + 1] = lerp(d[k + 1], rgb[1], a); d[k + 2] = lerp(d[k + 2], rgb[2], a);
+        }
+        ctx.putImageData(im, RX, py0);
+        ctx.setLineDash([4, 3]); disc(ctx, RX + RW / 2, py0 + ph / 2, 14 * ps, null, pal.cam, 1.2); ctx.setLineDash([]);
+        tag("inside: detail splatted per pixel", RX + 4, py0 + 4); tag("outside: the cached tiles, enlarged", RX + 4, py0 + ph - 20);
+      } else tag("the cached tiles, enlarged: " + fix(S.R / SIZE, 1) + " pixels per metre", RX + 4, py0 + 4);
+      disc(ctx, RX + RW / 2, py0 + ph / 2, 4, pal.cam, pal.bg, 1.5);
+      frame(ctx, RX, py0, RW, ph, pal.line);
+      [[String(TA * TA), "tiles of " + ts + " × " + ts + " pixels, 32 m each"], [T.crater.length ? String(T.crater.length) : "–", "redone for the last crater"], [T.stroke.length ? String(T.stroke.length) : "–", "redone for the last brush stroke"]].forEach((r, i) => {
+        text(r[0], RX, 326 + i * 26, i === 1 ? pal.hi : i === 2 ? pal.paint : pal.ink, true, "left", 16); text(r[1], RX + 40, 326 + i * 26, pal.muted, false, "left", 12, RW - 40);
+      });
+      note("Battlefield 3: 256 × 256 pixels, 32 per metre.", 404);
+    } else { grid(TILE, "rgba(255,255,255,.5)"); }
+    out.legend = [[pal.hi, "Tiles the last crater touched"], [pal.paint, "Tiles the last stroke touched"]].concat(matLegend().slice(0, 4));
+    out.facts = [TA * TA + " tiles of " + ts + " × " + ts + " pixels hold the composite. This draw: " + S.redone + " redone, " + (TA * TA - S.redone) + " reused.", "Since the page opened, " + S.total + " tiles were composited.",
+      (T.crater.length ? "The last crater touches " + plural(T.crater.length, "tile") + ". " : "") + (T.stroke.length ? "The last brush stroke touches " + plural(T.stroke.length, "tile") + "." : ""),
+      "Moving the viewpoint redoes none. Changing a ramp, the blend or the order redoes all " + TA * TA + "."];
+    out.desc = "the composite cached in " + TA * TA + " tiles; the last crater touches " + T.crater.length + " and the last brush stroke " + T.stroke.length;
+  }
+
+  else {
+    const levels = [0, 1, 2].map(l => cellsFor(S, st, 1, l));
+    map(S.cv);
+    if (!mini) { grid(64, "rgba(255,255,255,.55)"); ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 1; for (const l of [1, 2]) for (const c of levels[l]) { const cs = LEVELS[l].cs; ctx.strokeRect(X(c.cx * cs) + 0.5, Y(c.cy * cs) + 0.5, cs * sc - 1, cs * sc - 1); } }
+    drawPlants(ctx, levels[2].concat(levels[1], levels[0]), ox, oy, sc);
+    eye(vp);
+    if (!mini) {
+      pathLine();
+      head("Three levels of cells, one method", 22);
+      [0, 1, 2].forEach(l => {
+        const y = 34 + l * 92, L = LEVELS[l], kept = levels[l].reduce((n, c) => n + c.kept, 0), kd = KINDS.filter(k => k.level === l);
+        ctx.fillStyle = pal.panel; ctx.fillRect(RX, y, RW, 84); frame(ctx, RX, y, RW, 84, pal.line);
+        const q = [64, 32, 16][l] * 0.55; ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.strokeRect(RX + 26 - q / 2 + 0.5, y + 42 - q / 2 + 0.5, q, q);
+        disc(ctx, RX + 26, y + 42, Math.min(7, kd[0].r * 2.2 + 1), kd[0].col, kd[0].ring || null, 1);
+        text("Cells of " + L.cs + " × " + L.cs + " m: " + L.what, RX + 54, y + 20, pal.ink, true, "left", 12.5, RW - 60);
+        text(l === 0 ? "everywhere: view distance" : "within " + L.reach + " m of the viewpoint", RX + 54, y + 38, pal.muted, false, "left", 11.5, RW - 60);
+        text(kd.length === 1 ? "one point every " + fix(kd[0].sp / Math.sqrt(st.dens / 100), 1) + " m, on " + MATS[kd[0].mat].name.toLowerCase() : plural(kd.length, "kind") + ", a point every " + fix(1.3 / Math.sqrt(st.dens / 100), 1) + " to " + fix(4.2 / Math.sqrt(st.dens / 100), 1) + " m", RX + 54, y + 54, pal.muted, false, "left", 11.5, RW - 60);
+        text(plural(levels[l].length, "cell") + " · " + plural(kept, "object"), RX + 54, y + 72, pal.text, true, "left", 12, RW - 60);
+      });
+      note("The sources don't say how Battlefield 3 places or seeds", 330, pal.warn); note("points inside a cell. This is the demo's own method:", 346, pal.warn);
+      note("every cell of every level has a mask texture of 64 × 64", 362); note("pixels, a jittered grid and a seed hashed from its level", 378); note("and its coordinates.", 394);
+    }
+    out.legend = [["#1f5133", "Pines (cells of 64 m)"], ["#e3c21c", "Gorse (cells of 32 m)"]].concat(KINDS.filter(k => k.level === 2).slice(0, 3).map(k => [k.col, k.name]));
+    out.facts = [0, 1, 2].map(l => "Cells of " + LEVELS[l].cs + " m: " + plural(levels[l].length, "cell") + ", " + plural(levels[l].reduce((n, c) => n + c.kept, 0), "object") + " (" + LEVELS[l].what + ").")
+      .concat(["This draw: " + plural(S.stats.gen, "cell") + " made, " + S.stats.reuse + " reused.", "The method inside a cell is the demo's own, not Battlefield 3's."]);
+    out.desc = levels[0].reduce((n, c) => n + c.kept, 0) + " pines from " + levels[0].length + " coarse cells, " + levels[1].reduce((n, c) => n + c.kept, 0) + " gorse bushes from " + levels[1].length + " cells and " + levels[2].reduce((n, c) => n + c.kept, 0) + " small plants from " + levels[2].length + " fine cells near the viewpoint";
+  }
+  out.S = S;
+  return out;
+}
+const detailCache = new Map();
+function detailImage(W) {
+  if (detailCache.has(W.seed)) return detailCache.get(W.seed);
+  const cv = document.createElement("canvas"); cv.width = cv.height = 64; const g = cv.getContext("2d"), im = g.createImageData(64, 64);
+  for (let k = 0; k < 4096; k++) { const v = 255 * W.D[k]; im.data[k * 4] = im.data[k * 4 + 1] = im.data[k * 4 + 2] = v; im.data[k * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0); detailCache.set(W.seed, cv);
+  return cv;
+}
+function cellCanvas(c, i) {            // a cell's mask texture as a picture, 64 x 64 pixels
+  if (c.cv) return c.cv;
+  const cv = document.createElement("canvas"); cv.width = cv.height = 64; const g = cv.getContext("2d"), im = g.createImageData(64, 64);
+  for (let k = 0; k < 4096; k++) { const v = lerp(26, 246, c.tex[i][k]); im.data[k * 4] = v; im.data[k * 4 + 1] = v; im.data[k * 4 + 2] = v * 0.96; im.data[k * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  return (c.cv = cv);
+}
+
+// ---------------------------------------------------------------------------
+// The side panel: the legend and the numbers behind the picture.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const HEADS = ["The heightfield", "At the pointer", "The ramp", "The blend", "The sparse mask", "The order", "The combinations", "The craters", "The cells", "The tiles", "The levels"];
+function renderSide(out) {
+  const box = $("side"), s = state.step;
+  box.textContent = "";
+  if (out.legend.length) {
+    box.append(el("h3", "Legend"));
+    const ul = el("ul", null, "legend");
+    for (const [colour, text] of out.legend) { const li = el("li"), sw = el("i"); sw.style.background = colour; li.append(sw, el("span", text)); ul.append(li); }
+    box.append(ul);
+  }
+  box.append(el("h3", HEADS[s]));
+  const ul = el("ul");
+  for (const f of out.facts) if (f) ul.append(el("li", f));
+  box.append(ul);
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1, see demos/README.md). Under the picture: one row of step buttons,
+// a one-sentence caption, and the one or two controls that matter at this step. Everything else moves
+// behind "More". The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const CL = { on: false, placed: "" };
+function applyCompact() {
+  if (!state.embed || CL.on) return;
+  CL.on = true;
+  const mk = (tag, cls, html) => { const e = el(tag, null, cls); if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => {
+    b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="nm"> ' + STEPS[i][0] + "</span>";
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), cap = mk("p", "ccap"), key = mk("div", "ckey"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  cap.id = "ccap"; key.id = "ckey"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit");
+  const open = $("openFull"); credit.innerHTML = CREDIT; credit.append(" · ", open);
+  foot.append(moreBtn, credit);
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), $("side"));
+  right.append(mk("h4", "first", "Settings"), controls);
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  Object.assign(CL, { nav, key, controls, order: [...controls.children] });
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitSteps);
+}
+// Show as much of the step row as fits: all names, then only the current step's name, then no "Previous" and "Next", then numbers only.
+function fitSteps() {
+  if (!CL.on) return;
+  CL.nav.classList.remove("fit1", "fit2", "fit3");
+  for (const c of ["fit1", "fit2", "fit3"]) { if (CL.nav.scrollWidth <= CL.nav.clientWidth) break; CL.nav.classList.add(c); }
+}
+function syncCompact() {
+  if (!CL.on) return;
+  const s = state.step, cap = $("ccap"), b = $("moreBtn");
+  cap.textContent = "";
+  cap.append(el("strong", (s + 1) + ". " + STEPS[s][1] + "."), " " + SHORT[s]);
+  $("more").hidden = !state.more;
+  b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the numbers behind the picture, the seed and the other settings";
+  view.style.setProperty("--ar", (view.width / view.height).toFixed(4));
+  document.querySelector(".stage").style.setProperty("--stage", palette().bg);
+  const keys = KEYS[s], sig = keys.join();
+  if (sig !== CL.placed) {             // move controls only when the step's key controls change, never while one is being dragged
+    CL.placed = sig;
+    for (const node of CL.order) CL.controls.append(node);
+    for (const id of keys) CL.key.append($(id));
+  }
+  fitSteps();
+}
+// The controls that matter most at each step, most important first.
+const KEYS = [[], ["pvLabel"], ["loLabel", "hiLabel"], ["blendLabel", "octLabel"], ["brushLabel", "paintBtns"], ["orderLabel", "skipLabel"], ["insideLabel"], ["craterBtns", "insideLabel"],
+  ["walkLabel", "bycellLabel"], ["toolLabel", "nearLabel"], ["walkLabel", "densLabel"]];
+// Which controls a step uses at all; the others are hidden.
+const USES = { pvLabel: [1], matLabel: [2, 3], loLabel: [2], hiLabel: [2], blendLabel: [3, 4, 5, 6, 7, 8, 9, 10], octLabel: [3], brushLabel: [4, 8, 9, 10], paintBtns: [4, 8, 9, 10], orderLabel: [5], skipLabel: [5, 9],
+  craterBtns: [7, 8, 9, 10], walkLabel: [8, 9, 10], toolLabel: [8, 9, 10], bycellLabel: [8], densLabel: [8, 10], nearLabel: [9], insideLabel: [4, 5, 6, 7, 8] };
+const CREDIT = "<span class=\"nm\">After </span><a href=\"https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29-CourseNotes.pdf\" target=\"_blank\" rel=\"noopener\">Andersson<span class=\"nm\">, Terrain Rendering in Frostbite</span></a> and <a href=\"https://media.contentapi.ea.com/content/dam/eacom/frostbite/files/gdc12-terrain-in-battlefield3.pdf\" target=\"_blank\" rel=\"noopener\">Widmark<span class=\"nm\">, Terrain in Battlefield 3</span></a>";
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed, the settings, the strokes and the craters live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function applyTheme() {                // "" is Auto, which follows the system and writes no theme to the address
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+}
+const NUMS = [["oct", 1, 8], ["brush", 2, 10], ["dens", 25, 200], ["walk", 0, 100], ["px", -1, 1000], ["py", -1, 1000], ["vx", -1, 100], ["vy", -1, 100]];
+const BOOLS = ["skip", "bycell", "near"];
+const PICKS = { pv: ["height", "slope", "normal"], mat: ["scree", "sand", "rock"], blend: ["overlay", "multiply", "linear", "none"], sel: MATS.map(m => m.id), tool: ["crater", "paint", "view"] };
+const RMAX = { r1: 60, r2: 30, r4: 60 };
+function seedDefaults() {              // what a seed starts with: its painted field, its craters and its viewpoint
+  const W = getWorld(state.seed);
+  state.paint = W.defPaint; state.craters = W.defCraters; state.walk = W.walk0; state.vx = state.vy = state.px = state.py = -1;
+}
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (key, def, lo, hi) => { const v = parseFloat(q.get(key)); return Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : def; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");     // optional range of steps, such as steps=3-5 (numbered from 1)
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(num("step", DEFAULTS.step, 1, STEPS.length) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  applyTheme();
+  const W = getWorld(state.seed);
+  for (const key in PICKS) state[key] = PICKS[key].includes(q.get(key)) ? q.get(key) : DEFAULTS[key];
+  for (const [key, lo, hi] of NUMS) state[key] = num(key, key === "walk" ? W.walk0 : DEFAULTS[key], lo, hi);
+  state.dens = Math.round(state.dens / 25) * 25;
+  if (state.px < 0 || state.py < 0) state.px = state.py = -1;
+  if (state.vx < 0 || state.vy < 0) state.vx = state.vy = -1;
+  for (const key of BOOLS) state[key] = q.has(key) ? q.get(key) !== "0" : DEFAULTS[key];
+  state.inside = q.get("inside") === "1";
+  for (const key in RMAX) {            // a ramp: minimum and maximum, such as r1=9-20
+    const r = /^(\d+)-(\d+)$/.exec(q.get(key) || ""), def = MATS[+key[1]].def;
+    let lo = r ? clamp(+r[1], 0, RMAX[key] - 1) : def[0], hi = r ? clamp(+r[2], 1, RMAX[key]) : def[1];
+    if (hi <= lo) hi = lo + 1;
+    state[key] = [lo, hi];
+  }
+  const o = q.get("order") || "";
+  state.order = /^[0-5]{6}$/.test(o) && new Set(o).size === 6 ? o : DEFAULTS.order;
+  state.paint = q.has("paint") ? paintString(parsePaint(q.get("paint"))) : W.defPaint;
+  state.craters = q.has("craters") ? craterString(parseCraters(q.get("craters"))) : W.defCraters;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const key in PICKS) q.set(key, state[key]);
+  for (const key in RMAX) q.set(key, state[key][0] + "-" + state[key][1]);
+  q.set("order", state.order);
+  for (const key of BOOLS) q.set(key, state[key] ? 1 : 0);
+  for (const [key] of NUMS) q.set(key, state[key]);
+  q.set("paint", state.paint); q.set("craters", state.craters);
+  q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) { q.set("embed", 1); if (state.more) q.set("more", 1); }
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function setStep(i) {
+  i = clamp(i, state.lo, state.hi);
+  if (i !== state.step) state.step = i;
+  update();
+}
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => setStep(i));
+    box.appendChild(b);
+  });
+  for (const k of RAMPED) { const o = el("option", MATS[k].name + " (" + MATS[k].ramp + ")"); o.value = MATS[k].id; $("mat").append(o); }
+  for (const m of MATS) { const o = el("option", m.name); o.value = m.id; $("sel").append(o); }
+}
+const snapshot = extra => Object.assign({}, state, { themeName: themeName() }, extra);
+
+let galleryTimer = 0, hashTimer = 0, renderCount = 0;
+const thumbs = new Map();
+function drawGallery() {               // one seed per turn of the event loop, so the page stays responsive
+  const box = $("gallery"), snap = snapshot();
+  box.textContent = "";
+  const one = i => {
+    const seed = snap.seed + "-" + i, W = getWorld(seed), b = document.createElement("button"), cv = document.createElement("canvas"), label = document.createElement("span");
+    const st = Object.assign({}, snap, { seed, paint: W.defPaint, craters: W.defCraters, walk: W.walk0, vx: -1, vy: -1, px: -1, py: -1 });
+    const id = [seed, st.step, st.pv, st.mat, st.r1, st.r2, st.r4, st.blend, st.order, st.skip, st.inside, st.bycell, st.dens, st.themeName].join("|");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    if (thumbs.has(id)) { const t = thumbs.get(id); cv.width = t.width; cv.height = t.height; cv.getContext("2d").drawImage(t, 0, 0); }
+    else { render(cv, st, true); if (thumbs.size > 200) thumbs.clear(); thumbs.set(id, cv); }
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; seedDefaults(); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+    if (i < 8) galleryTimer = setTimeout(() => one(i + 1), 0);
+  };
+  one(1);
+}
+// What a click or a drag on the map does at each step.
+const actionAt = s => (s <= S_.DETAIL || s === S_.COMBOS ? "probe" : s === S_.PAINT ? "paint" : s === S_.DESTR ? "crater" : s >= S_.UNDER ? state.tool : "");
+const HINT = { probe: "click the map to move the pointer", paint: "drag on the map to paint", crater: "click the map to make a crater", view: "click the map to move the viewpoint", "": "" };
+function update(lazy) {                // lazy: while the pointer moves, write the address and redraw the gallery only once it rests
+  const s = state.step;
+  const t0 = performance.now();
+  const out = render(view, snapshot(), false);
+  const ms = performance.now() - t0;
+  const [, title, text] = STEPS[s];
+  renderSide(out);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  for (const key in PICKS) $(key).value = state[key];
+  for (const key of BOOLS) $(key).checked = state[key];
+  $("inside").checked = state.inside;
+  for (const key of ["oct", "brush", "dens", "walk"]) $(key).value = state[key];
+  const rk = "r" + MI[state.mat], unit = MATS[MI[state.mat]].ramp === "height" ? " m" : "%";
+  $("lo").max = RMAX[rk] - 1; $("hi").max = RMAX[rk]; $("lo").value = state[rk][0]; $("hi").value = state[rk][1];
+  $("loOut").textContent = state[rk][0] + unit; $("hiOut").textContent = state[rk][1] + unit;
+  $("octOut").textContent = state.oct; $("brushOut").textContent = state.brush + " m"; $("densOut").textContent = state.dens + "%"; $("walkOut").textContent = state.vx >= 0 ? "off the path" : state.walk + " / 100";
+  const pos = state.order.indexOf(String(MI[state.sel]));
+  $("up").disabled = pos >= 5; $("down").disabled = pos <= 0;
+  $("undoPaint").disabled = $("clearPaint").disabled = !state.paint; $("undoCrater").disabled = $("clearCraters").disabled = !state.craters;
+  for (const id in USES) $(id).hidden = !USES[id].includes(s);
+  $("insideLong").textContent = INSIDE[s];
+  const act = actionAt(s);
+  view.classList.toggle("draw", act === "paint" || act === "crater" || act === "view");
+  view.style.cursor = act ? "crosshair" : "";
+  $("budget").textContent = "Seed " + state.seed + (act ? " · " + HINT[act] : "");
+  view.setAttribute("aria-label", "Step " + (s + 1) + ": " + title + ". Seed " + state.seed + ": " + out.desc + ".");
+  $("summary").textContent = out.desc.charAt(0).toUpperCase() + out.desc.slice(1) + " · " + out.S.redone + " of 64 tiles composited · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncCompact();
+  clearTimeout(hashTimer); clearTimeout(galleryTimer);
+  if (lazy) hashTimer = setTimeout(() => { writeHash(); if (!state.embed) galleryTimer = setTimeout(drawGallery, 250); }, 250);
+  else { writeHash(); if (!state.embed) galleryTimer = setTimeout(drawGallery, 250); }
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => setStep(state.step - 1));
+  $("next").addEventListener("click", () => setStep(state.step + 1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["bracken", "cairn", "dune", "esker", "fell", "gorse", "heath", "islet", "knoll", "ling", "moor", "ness", "peat", "quarry", "ridge", "skerry", "tarn"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside the generator
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); seedDefaults();
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; seedDefaults(); update(); });
+  for (const key in PICKS) $(key).addEventListener("change", e => { state[key] = e.target.value; update(); });
+  for (const key of ["oct", "brush", "dens"]) $(key).addEventListener("input", e => { state[key] = parseInt(e.target.value, 10); update(); });
+  $("walk").addEventListener("input", e => { state.walk = parseInt(e.target.value, 10); state.vx = state.vy = -1; update(); });
+  $("lo").addEventListener("input", e => { const r = state["r" + MI[state.mat]]; r[0] = parseInt(e.target.value, 10); if (r[1] <= r[0]) r[1] = r[0] + 1; update(); });
+  $("hi").addEventListener("input", e => { const r = state["r" + MI[state.mat]]; r[1] = parseInt(e.target.value, 10); if (r[0] >= r[1]) r[0] = r[1] - 1; update(); });
+  for (const key of BOOLS.concat("inside")) $(key).addEventListener("change", e => { state[key] = e.target.checked; update(); });
+  const move = d => { const o = state.order.split(""), i = o.indexOf(String(MI[state.sel])), j = i + d; if (j < 0 || j > 5) return; [o[i], o[j]] = [o[j], o[i]]; state.order = o.join(""); update(); };
+  $("up").addEventListener("click", () => move(1)); $("down").addEventListener("click", () => move(-1));
+  $("clearPaint").addEventListener("click", () => { state.paint = ""; update(); });
+  $("undoPaint").addEventListener("click", () => { state.paint = state.paint.split(".").slice(0, -1).join("."); update(); });
+  $("clearCraters").addEventListener("click", () => { state.craters = ""; update(); });
+  $("undoCrater").addEventListener("click", () => { state.craters = state.craters.split("_").slice(0, -1).join("_"); update(); });
+  // The pointer on the map: it moves the pointer of steps 1 to 4 and 7, paints, makes craters or moves the viewpoint.
+  const at = e => { const r = view.getBoundingClientRect(), x = ((e.clientX - r.left) * VW / r.width - MX) / MS * SIZE, y = ((e.clientY - r.top) * VH / r.height - MY) / MS * SIZE; return x < 0 || y < 0 || x > SIZE || y > SIZE ? null : [x, y]; };
+  let drag = null;
+  const addPoint = p => {
+    const g = [clamp(Math.round(p[0] / 4), 0, 63) * 4, clamp(Math.round(p[1] / 4), 0, 63) * 4], last = drag.pts[drag.pts.length - 1];
+    if (last && last[0] === g[0] && last[1] === g[1]) return false;
+    if (parsePaint(state.paint).reduce((n, s) => n + s.pts.length, 0) >= 690) return false;
+    drag.pts.push(g); state.paint = (drag.base ? drag.base + "." : "") + paintString([drag]);
+    return true;
+  };
+  view.addEventListener("pointerdown", e => {
+    const p = at(e), act = actionAt(state.step); if (!p || !act) return;
+    if (act === "probe") { state.px = Math.round(p[0] / SIZE * 1000); state.py = Math.round(p[1] / SIZE * 1000); }
+    else if (act === "crater") { const list = parseCraters(state.craters); if (list.length >= 30) list.shift(); list.push([Math.round(p[0]), Math.round(p[1])]); state.craters = craterString(list); }
+    else if (act === "view") { state.vx = Math.round(p[0] / SIZE * 100); state.vy = Math.round(p[1] / SIZE * 100); }
+    else { drag = { r: state.brush, pts: [], base: state.paint }; addPoint(p); try { view.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); }
+    update(act === "paint");
+  });
+  view.addEventListener("pointermove", e => {
+    const p = at(e); if (!p) return;
+    if (drag) { if (addPoint(p)) update(true); }
+    else if (state.step === S_.PARAMS && e.pointerType === "mouse") { state.px = Math.round(p[0] / SIZE * 1000); state.py = Math.round(p[1] / SIZE * 1000); update(true); }
+  });
+  const stop = () => { if (drag) { drag = null; update(); } };
+  view.addEventListener("pointerup", stop); view.addEventListener("pointercancel", stop);
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
+    state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; applyTheme(); update();
+  }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") setStep(state.step + 1);
+    if (e.key === "ArrowLeft") setStep(state.step - 1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", () => update());
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyCompact();
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A network that learns when to fight: self-play, a before-and-after fitness and a fight-or-flee threshold</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 666px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .embed canvas#view:focus-visible { outline-offset: -3px; }
+  .legend canvas { border: 1px solid var(--border); }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .side .queue span { font-size: .8rem; }
+  .side ul li { margin: 2px 0; }
+  .side .key { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A network that learns when to fight</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Nobody writes the rule for when a squad should fight and when it should run. A small neural network learns it before release, from thousands of fights
+    it plays against itself, taking random actions and comparing each side before and after. Michael Robbins describes the method for Supreme Commander 2 (Gas Powered Games, 2010) in
+    <a href="https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf">Using Neural Networks to Control Agent Threat Response</a>.
+    This page runs it in a toy game of its own, with Skiffs, Lancers, Bastions and a Hive that bursts. Click through the steps, train the network in your browser, and move the dials a designer would have.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="666" height="450" role="img" aria-label="A small neural network that learns when a squad should fight or flee"></canvas>
+      <div class="meta">
+        <span id="setupText"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this run</button>
+  </div>
+
+  <div class="controls">
+    <label id="seedLabel"><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="hiddenLabel"><span class="lx">Hidden nodes (from step 3)</span><span class="ls">Hidden nodes</span> <output id="hiddenOut"></output>
+      <input type="range" id="hidden" min="2" max="16" step="1">
+    </label>
+    <label id="epLabel"><span class="lx">Training fight shown (steps 4 to 6)</span><span class="ls">Training fight</span> <output id="epOut"></output>
+      <input type="range" id="ep" min="1" max="40" step="1">
+    </label>
+    <label id="tLabel"><span class="lx">Time in the fight (step 4)</span><span class="ls">Time</span> <output id="tOut"></output>
+      <input type="range" id="t" min="0" max="24" step="1">
+    </label>
+    <label id="episodesLabel"><span class="lx">Training fights (from step 4)</span><span class="ls">Training fights</span> <output id="episodesOut"></output>
+      <input type="range" id="episodes" min="500" max="12000" step="500">
+    </label>
+    <label id="aggrLabel"><span class="lx">Aggression: our statistics are multiplied by this (step 10)</span><span class="ls">Aggression</span> <output id="aggrOut"></output>
+      <input type="range" id="aggr" min="50" max="200" step="10">
+    </label>
+    <label id="pickLabel"><span class="lx">How an action is chosen (step 11)</span><span class="ls">Choice</span>
+      <select id="pick">
+        <option value="top">The highest output</option>
+        <option value="few">At random among the best two</option>
+        <option value="prop">In proportion to the outputs</option>
+      </select>
+    </label>
+    <label id="dropLabel"><span class="lx">Statistic taken away (step 12)</span><span class="ls">Take away</span>
+      <select id="drop">
+        <option value="units">Units</option>
+        <option value="health">Health</option>
+        <option value="damage">Damage</option>
+        <option value="ranged">Ranged damage</option>
+        <option value="shield">Shield</option>
+        <option value="value">Value</option>
+      </select>
+    </label>
+    <label class="check" id="fixLabel"><input type="checkbox" id="fix"> <span class="lx">The fix: destroying a Hive gives a target of double the output, at most 1 (from step 4)</span><span class="ls">Fitness fix for the Hive</span></label>
+    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why learn this at all?</strong> A hand-written rule such as “fight if we have more health” needs a new clause for every statistic and every exception.
+    Here the programmers chose what the network sees, what it may do and what counts as a good result, and the training found the border between fighting and fleeing.
+    The price shows in steps 9 and 12: the network learns exactly what the fitness pays for, including its mistakes, nobody can read its weights, and any change to its inputs means training again.
+  </div>
+
+  <h2 data-full-only>Same settings, eight seeds</h2>
+  <p class="lede" data-full-only>Each picture is step 8 with another seed: other starting weights and other training fights, with the same settings. The borders agree in outline and differ in detail. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf" target="_blank" rel="noopener">Robbins, Using Neural Networks to Control Agent Threat Response</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="fight-or-flee.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: Michael Robbins,
+      <a href="https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf">Using Neural Networks to Control Agent Threat Response</a>
+      (Game AI Pro, 2013, chapter 30), on the skirmish AI of Supreme Commander 2 (Gas Powered Games, 2010).
+      Steps 1 and 2 are the chapter's inputs: statistics of the friendly and the enemy units gathered in a radius, each fed to the network as a ratio clamped to between 0 and 1, with the reciprocals added.
+      Step 3 is its network: a multilayer perceptron with one hidden layer and one output per action, where the squad runs away if no output is above 0.5.
+      Step 4 is its training by self-play, in which each side takes a random action instead of the one its network suggests.
+      Step 5 is its fitness: the same statistics gathered again, the ratio of new to old for each one that wasn't zero, and one average for each side.
+      Step 6 is its target: the output of the action tried, times one plus the friendly average minus the enemy's; the other outputs keep their values as targets, and the weights are adjusted by backpropagation.
+      Step 7 uses its schedules: a learning rate that falls from 0.8 to 0.2 and momentum that falls from 0.9 to zero.
+      Step 9 is its account of the bug with the exploding commander and of the fix: when the commander is destroyed, the fitness returns double the output, capped at 1.0.
+      Step 10 is its aggression value, which changes the ratios so that the squad seems stronger than it is.
+      Step 11 shows the two looser ways of choosing that the chapter suggests; the chapter doesn't say the game used them.
+      Step 12 is its warning that a change to the inputs, the outputs, the fitness or the hidden layer means training from scratch.
+      The networks were trained again for patches: the notes of
+      <a href="https://store.steampowered.com/oldnews/4276">Supreme Commander 2 Update Released</a> (Steam, 31 August 2010, version 1.2) list “Added Naval Neural Net” and updated network data.
+      The repository's page <a href="../examples/supreme-commander-2/">Supreme Commander 2</a> describes the game's AI step by step, with these sources and the evidence for each step.
+      This page is a new implementation with its own game and drawings.
+    </p>
+    <p>
+      Where this page departs from the sources:
+      Nothing here is Supreme Commander 2's content. The Skiffs, Lancers, Bastions and the Hive, the field, the rules of the fight, the six statistics and the four actions are this page's own,
+      and so is every number except the chapter's: the 0.5 threshold, the learning rate from 0.8 to 0.2, momentum from 0.9 to 0, and double the output capped at 1.0.
+      The game used 34 inputs (17 ratios and their reciprocals), 98 hidden nodes and four networks, one for each kind of platoon: land, naval, bomber and fighter. The chapter lists nine actions; this page has four, twelve inputs, one network and 2 to 16 hidden nodes.
+      The Hive stands in for the game's commander unit, which explodes when destroyed. Here a Hive always has two or three guards behind it and its burst hurts only its enemies; these are choices of this page that make the bug easy to see.
+      The chapter gives the start and the end of the two schedules, not their shape: here both fall in straight lines, and momentum reaches zero three quarters of the way through.
+      Both squads learn from every training fight, each from its own side. About two fights in five have a Hive. The test fights have none, and the enemy's action in each is fixed by the seed.
+      The fight is a simple simulation in half-second ticks for 12 seconds; every unit starts inside the radius; a ratio with nothing on either side is 0.
+      The score in steps 7, 10, 11 and 12 (our average minus the enemy's for the action chosen, and 0 for fleeing) and “fights won” (fights where that is above zero) are this page's measures, not the chapter's.
+      The map of steps 8 and 10 cuts two squads of twelve from the seed down to their first 1 to 12 units, and its dots come from trying all four actions against an enemy that attacks what is closest.
+      An output that falls close to 0 early in training stays there, because the target is a multiple of the output; with some seeds one action is never chosen for that reason.
+      In step 11 “the best few” means the best two outputs above 0.5.
+      Training takes under a second here; the chapter gives about an hour for each of the game's networks.
+    </p>
+    <p>
+      In the guidelines, see <code>BHV-2</code> (train before release and ship the result fixed: steps 4 to 8), <code>BHV-4</code> (the fitness is design work: watch what the best agents do and fix what wins but plays badly, step 9),
+      <code>BHV-8</code> (a layer that designers control between the learned policy and the game, such as scaled inputs: steps 10 and 11), <code>BHV-10</code> (budget for retraining whenever inputs, outputs or reward change: step 12)
+      and <code>ML-3</code> (choose a model that can learn from the data you have: here self-play makes as many fights as the network needs).
+    </p>
+    <p>
+      Everything is deterministic: the seed and the settings are stored in the page's address, so a copied link reproduces this exact run, and the trained weights are the same every time.
+      See also the sibling demos <a href="drivatar.html">A driver that learns your lines</a>, which learns by copying a player, with no reward, and
+      <a href="dynamic-scripting.html">Opponents that learn between fights</a>, which re-weights readable rules during play.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: a hash of the seed text feeds a small PRNG. Nothing here uses the built-in random function.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = text => mulberry32(hashString(text));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// ---------------------------------------------------------------------------
+// The toy game (this demo's own): four kinds of unit, a field, and a fight that runs for a fixed time.
+// ---------------------------------------------------------------------------
+const KINDS = [
+  { name: "Skiff", hp: 30, dps: 8, range: 1.2, speed: 2.4, shield: 0, value: 20 },
+  { name: "Lancer", hp: 35, dps: 12, range: 4, speed: 1.4, shield: 0, value: 50 },
+  { name: "Bastion", hp: 80, dps: 6, range: 1.6, speed: 1, shield: 60, value: 40 },
+  { name: "Hive", hp: 120, dps: 25, range: 4.5, speed: 0, shield: 0, value: 400 },
+];
+const HIVE = 3, FIELD_W = 20, FIELD_H = 10, FIGHT_TIME = 12, DT = 0.5, BURST_R = 5, BURST_DMG = 150, LONG = 3, MAX_SQUAD = 12;
+const ESCORTS = [2, 3];
+const STATS = ["Units", "Health", "Damage", "Ranged damage", "Shield", "Value"];
+const ACTIONS = ["Weakest", "Nearest", "Most valuable", "From range"];
+const A_WEAK = 0, A_NEAR = 1, A_VALUE = 2, A_RANGE = 3, FLEE = -1, THRESHOLD = 0.5;
+
+function unit(k, side, x, y) { return { k, side, x, y, hp: KINDS[k].hp, sh: KINDS[k].shield }; }
+// A squad: kinds drawn from the seed, placed in loose columns on its side of the field. hive: put a Hive at the back.
+function makeSquad(rand, side, n, hive) {
+  const out = [], dir = side ? 1 : -1, cx = FIELD_W / 2 + dir * 4.2;
+  if (hive) out.push(unit(HIVE, side, cx - dir * 2, FIELD_H / 2 + (rand() - 0.5) * 2));
+  for (let i = 0; i < n; i++) {
+    const r = rand(), k = hive ? (r < 0.6 ? 2 : r < 0.8 ? 1 : 0) : r < 0.45 ? 0 : r < 0.75 ? 1 : 2;
+    const col = Math.floor(i / 4), row = i % 4, rows = Math.min(4, n - col * 4);
+    out.push(unit(k, side, cx + dir * (col * 1.3 + (k === 1 ? 0.6 : 0)) + (rand() - 0.5) * 0.6, FIELD_H / 2 + (row - (rows - 1) / 2) * 1.7 + (rand() - 0.5) * 0.6));
+  }
+  return out;
+}
+// A fight: two squads. About a third of the fights have a Hive with one to three escorts on one side.
+function makeFight(rand, hiveMode) {
+  const h = hiveMode === "none" ? 2 : rand();
+  const hiveSide = h < 0.2 ? 0 : h < 0.4 ? 1 : -1;
+  const size = side => hiveSide === side ? ESCORTS[0] + Math.floor(rand() * (ESCORTS[1] - ESCORTS[0] + 1)) : 1 + Math.floor(rand() * MAX_SQUAD);
+  const a = makeSquad(rand, 0, size(0), hiveSide === 0), b = makeSquad(rand, 1, size(1), hiveSide === 1);
+  return { units: a.concat(b), actB: Math.floor(rand() * ACTIONS.length) };
+}
+// The six statistics of one side, summed over its living units.
+function statsOf(units, side) {
+  const s = [0, 0, 0, 0, 0, 0];
+  for (const u of units) {
+    if (u.side !== side || u.hp <= 0) continue;
+    const K = KINDS[u.k];
+    s[0] += 1; s[1] += u.hp; s[2] += K.dps; if (K.range >= LONG) s[3] += K.dps; s[4] += u.sh; s[5] += K.value;
+  }
+  return s;
+}
+// One fight for a fixed time. Each side follows one action. Returns the statistics before and after,
+// and which side (if any) destroyed a Hive. With frames, every tick is recorded for drawing.
+function simulate(start, actA, actB, frames) {
+  const U = start.map(u => ({ ...u })), n = U.length, acts = [actA, actB];
+  const before = [statsOf(U, 0), statsOf(U, 1)];
+  let killer = -1, burstAt = -1;
+  const dmg = new Float64Array(n), tgt = new Int32Array(n);
+  if (frames) frames.push(U.map(u => ({ x: u.x, y: u.y, hp: u.hp, sh: u.sh, t: -1 })));
+  for (let t = 0; t < FIGHT_TIME / DT; t++) {
+    dmg.fill(0);
+    for (let i = 0; i < n; i++) {
+      const u = U[i]; tgt[i] = -1;
+      if (u.hp <= 0) continue;
+      const K = KINDS[u.k], act = u.k === HIVE ? A_NEAR : acts[u.side];
+      let best = -1, bestKey = Infinity, bestD = 0;
+      for (let j = 0; j < n; j++) {
+        const v = U[j];
+        if (v.side === u.side || v.hp <= 0) continue;
+        const d = Math.hypot(v.x - u.x, v.y - u.y);
+        const key = act === A_WEAK ? (v.hp + v.sh) * 1000 + j : act === A_VALUE ? -KINDS[v.k].value * 1000 + d : d;
+        if (key < bestKey) { bestKey = key; best = j; bestD = d; }
+      }
+      if (best < 0) continue;
+      const v = U[best];
+      // "From range": a unit backs away from a target that has come too close, and doesn't fire while it does.
+      const back = act === A_RANGE && K.speed > 0 && bestD < K.range * 0.6;
+      if (bestD <= K.range && !back) { dmg[best] += K.dps * DT; tgt[i] = best; }
+      u.nx = u.x; u.ny = u.y;
+      if (K.speed > 0 && bestD > 1e-6) {
+        // otherwise it walks towards its target until the target is in range
+        const move = back ? -K.speed * DT : bestD > K.range * 0.9 ? Math.min(K.speed * DT, bestD - K.range * 0.9) : 0;
+        u.nx = clamp(u.x + (v.x - u.x) / bestD * move, 0.4, FIELD_W - 0.4);
+        u.ny = clamp(u.y + (v.y - u.y) / bestD * move, 0.4, FIELD_H - 0.4);
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const u = U[i];
+      if (u.hp <= 0) continue;
+      u.x = u.nx; u.y = u.ny;
+      if (dmg[i] > 0) { const s = Math.min(u.sh, dmg[i]); u.sh -= s; u.hp -= dmg[i] - s; }
+    }
+    // A Hive that is destroyed bursts: everything of the other side near it takes heavy damage.
+    for (let i = 0; i < n; i++) {
+      const u = U[i];
+      if (u.k !== HIVE || u.hp > 0 || u.burst) continue;
+      u.burst = true; killer = 1 - u.side; burstAt = t;
+      for (const v of U) {
+        if (v.side === u.side || v.hp <= 0 || Math.hypot(v.x - u.x, v.y - u.y) > BURST_R) continue;
+        const s = Math.min(v.sh, BURST_DMG); v.sh -= s; v.hp -= BURST_DMG - s;
+      }
+    }
+    if (frames) frames.push(U.map((u, i) => ({ x: u.x, y: u.y, hp: u.hp, sh: u.sh, t: tgt[i] })));
+  }
+  for (const u of U) if (u.hp <= 0) { u.hp = 0; u.sh = 0; }
+  return { before, after: [statsOf(U, 0), statsOf(U, 1)], killer, burstAt, end: U };
+}
+// Inputs: each friendly statistic over the enemy's, clamped to 0..1, then the reciprocals. aggr scales the friendly side.
+// drop leaves one statistic out (step 12).
+function inputsOf(mine, theirs, aggr, drop) {
+  const r = [], q = [];
+  for (let i = 0; i < STATS.length; i++) {
+    if (i === drop) continue;
+    const a = mine[i] * aggr, b = theirs[i];
+    r.push(b > 0 ? Math.min(1, a / b) : a > 0 ? 1 : 0);
+    q.push(a > 0 ? Math.min(1, b / a) : b > 0 ? 1 : 0);
+  }
+  return r.concat(q);
+}
+// Fitness: for each statistic that wasn't zero, new over old; one average per side.
+function survival(before, after) {
+  let sum = 0, n = 0;
+  for (let i = 0; i < before.length; i++) if (before[i] > 0) { sum += after[i] / before[i]; n++; }
+  return n ? sum / n : 0;
+}
+
+// ---------------------------------------------------------------------------
+// The network: inputs, one hidden layer and one output per action, all with the logistic function.
+// ---------------------------------------------------------------------------
+const logistic = x => 1 / (1 + Math.exp(-x));
+function makeNet(rand, nIn, nHid) {
+  const nOut = ACTIONS.length, w1 = new Float64Array((nIn + 1) * nHid), w2 = new Float64Array((nHid + 1) * nOut);
+  for (let i = 0; i < w1.length; i++) w1[i] = rand() * 2 - 1;
+  for (let i = 0; i < w2.length; i++) w2[i] = rand() * 2 - 1;
+  return { nIn, nHid, nOut, w1, w2, m1: new Float64Array(w1.length), m2: new Float64Array(w2.length), hid: new Float64Array(nHid), out: new Float64Array(nOut) };
+}
+function forward(net, x) {
+  const { nIn, nHid, nOut, w1, w2, hid, out } = net;
+  for (let h = 0; h < nHid; h++) {
+    let s = w1[h * (nIn + 1) + nIn];
+    for (let i = 0; i < nIn; i++) s += w1[h * (nIn + 1) + i] * x[i];
+    hid[h] = logistic(s);
+  }
+  for (let o = 0; o < nOut; o++) {
+    let s = w2[o * (nHid + 1) + nHid];
+    for (let h = 0; h < nHid; h++) s += w2[o * (nHid + 1) + h] * hid[h];
+    out[o] = logistic(s);
+  }
+  return out;
+}
+// One step of backpropagation towards a target for one output; the other outputs' targets are their own values, so their error is zero.
+function backprop(net, x, action, target, rate, momentum) {
+  const { nIn, nHid, w1, w2, m1, m2, hid, out } = net;
+  const dOut = (target - out[action]) * out[action] * (1 - out[action]);
+  const row = action * (nHid + 1);
+  for (let h = 0; h < nHid; h++) {
+    const dHid = dOut * w2[row + h] * hid[h] * (1 - hid[h]), r1 = h * (nIn + 1);
+    for (let i = 0; i < nIn; i++) { const d = rate * dHid * x[i] + momentum * m1[r1 + i]; m1[r1 + i] = d; w1[r1 + i] += d; }
+    const d = rate * dHid + momentum * m1[r1 + nIn]; m1[r1 + nIn] = d; w1[r1 + nIn] += d;
+  }
+  for (let h = 0; h <= nHid; h++) { const d = rate * dOut * (h < nHid ? hid[h] : 1) + momentum * m2[row + h]; m2[row + h] = d; w2[row + h] += d; }
+  // momentum also keeps moving the weights of the outputs that weren't tried
+  if (momentum > 0) for (let o = 0; o < net.nOut; o++) if (o !== action) for (let h = 0; h <= nHid; h++) { const k = o * (nHid + 1) + h; m2[k] *= momentum; w2[k] += m2[k]; }
+}
+const bestOf = out => { let b = 0; for (let i = 1; i < out.length; i++) if (out[i] > out[b]) b = i; return out[b] > THRESHOLD ? b : FLEE; };
+
+// The chapter's schedules: the learning rate falls from 0.8 to 0.2, momentum from 0.9 to 0 (here in straight lines).
+const RATE = [0.8, 0.2], MOMENTUM = [0.9, 0];
+const rateAt = (e, n) => RATE[0] + (RATE[1] - RATE[0]) * (n > 1 ? e / (n - 1) : 0);
+const momentumAt = (e, n) => Math.max(0, MOMENTUM[0] * (1 - (n > 1 ? e / (n - 1) : 0) / 0.75));
+
+// One training episode: a fight from the seed, a random action for each side, the fitness, the target and one
+// step of backpropagation for each side's view. Returns everything the pictures of steps 4 to 6 need.
+function episode(T, e, keep) {
+  const rand = mulberry32(hashString(T.seed + "|episode|" + e));
+  const fight = makeFight(rand), acts = [Math.floor(rand() * ACTIONS.length), fight.actB];
+  const frames = keep ? [] : null, res = simulate(fight.units, acts[0], acts[1], frames);
+  const rate = rateAt(e, T.episodes), mom = momentumAt(e, T.episodes), sides = [];
+  for (let side = 0; side < 2; side++) {
+    const x = inputsOf(res.before[side], res.before[1 - side], 1, T.drop);
+    const out = forward(T.net, x), o = out[acts[side]];
+    const mine = survival(res.before[side], res.after[side]), theirs = survival(res.before[1 - side], res.after[1 - side]);
+    const won = T.fix && res.killer === side;
+    const target = won ? Math.min(1, 2 * o) : clamp(o * (1 + mine - theirs), 0, 1);
+    if (keep) sides.push({ x, out: Array.from(out), hid: Array.from(T.net.hid), mine, theirs, target, won, w1: Float64Array.from(T.net.w1), w2: Float64Array.from(T.net.w2) });
+    backprop(T.net, x, acts[side], target, rate, mom);
+    if (keep) { sides[side].w1b = Float64Array.from(T.net.w1); sides[side].w2b = Float64Array.from(T.net.w2); sides[side].outAfter = Array.from(forward(T.net, x)); }
+  }
+  return keep ? { fight, acts, res, frames, sides, rate, mom } : null;
+}
+
+// The test fights: made once from the seed, never trained on, no Hive. Every action is tried in each, so
+// judging a network costs one forward pass per fight.
+function makeTests(seed, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const rand = mulberry32(hashString(seed + "|test|" + i)), fight = makeFight(rand, "none");
+    const score = [];
+    let before;
+    for (let a = 0; a < ACTIONS.length; a++) {
+      const res = simulate(fight.units, a, fight.actB);
+      before = res.before;
+      const s = survival(res.before[0], res.after[0]) - survival(res.before[1], res.after[1]);
+      score.push(s);
+    }
+    out.push({ fight, before, score, best: Math.max(0, ...score) });
+  }
+  return out;
+}
+// Average outcome on the test fights: the chosen action's result (our survival minus theirs), and 0 for fleeing.
+function judge(net, tests, aggr, drop) {
+  let sum = 0;
+  const used = [0, 0, 0, 0, 0];
+  for (const t of tests) {
+    const a = bestOf(forward(net, inputsOf(t.before[0], t.before[1], aggr, drop)));
+    sum += a === FLEE ? 0 : t.score[a]; used[a === FLEE ? 4 : a]++;
+  }
+  return { score: sum / tests.length, used };
+}
+const N_TESTS = 80, CURVE = 60;
+function newTraining(seed, hidden, episodes, fix, drop) {
+  const nIn = 2 * (STATS.length - (drop >= 0 ? 1 : 0));
+  return { seed, hidden, episodes, fix, drop, net: makeNet(mulberry32(hashString(seed + "|weights|" + hidden + "|" + nIn)), nIn, hidden), done: 0, curve: [], ms: 0 };
+}
+function trainChunk(T, tests, count) {
+  const every = Math.max(1, Math.round(T.episodes / CURVE)), early = Math.max(1, Math.round(every / 10)), end = Math.min(T.episodes, T.done + count);
+  if (T.done === 0) T.curve.push({ e: 0, score: judge(T.net, tests, 1, T.drop).score });
+  for (; T.done < end;) {
+    episode(T, T.done, false); T.done++;
+    if (T.done % every === 0 || T.done === T.episodes || (T.done < every && T.done % early === 0)) T.curve.push({ e: T.done, score: judge(T.net, tests, 1, T.drop).score });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Steps, defaults and state
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Skirmish", "A toy skirmish: two squads, summed up as six numbers",
+   "Two squads meet on a small field. Before it decides anything, our squad adds up six statistics for each side, over the units within a radius: how many units there are, their health, their damage per second, the part of that damage that reaches far, their shields and their value. From here on the network sees only these sums, never the units themselves."],
+  ["Inputs", "Inputs: ratios cut to 0–1, and their reciprocals",
+   "Each input is one of our sums divided by the enemy's, cut to the range 0 to 1. A ratio of 1 then means “at least as strong” and says nothing about how much stronger. So every ratio is given a second time the other way up: the enemy's sum divided by ours. Six statistics make twelve inputs."],
+  ["Network", "A small network: one output per action, none for fleeing",
+   "The inputs feed a hidden layer, and the hidden layer feeds one output for each action. An output between 0 and 1 says how useful that action looks. The squad takes the action with the highest output, and flees when no output is above 0.5. The weights start as random numbers from the seed, so this network knows nothing yet: on the test fights its choices have little to do with who is stronger, and it leans on one or two of them."],
+  ["One fight", "One training fight: a random action, not the network's choice",
+   "Training is self-play: two squads from the seed fight for a fixed 12 seconds. The network is asked what it would do, but each squad then takes a random action. That way every action is tried in every kind of situation, and an untrained network can't get stuck in its first habit. Drag the time to watch the fight."],
+  ["Fitness", "Fitness: what is left of each side, statistic by statistic",
+   "After the fight the squad adds up the same statistics again. For each one it divides the new value by the old one, skipping any that were zero, and takes the average: one number for our side and one for the enemy. 1 means untouched and 0 means wiped out. Because every statistic counts, lost shields or lost guns show up even when the health looks fine."],
+  ["Target", "The target: nudge one output and leave the others alone",
+   "The target for the action that was tried is its output times (1 + our average − the enemy's average), kept between 0 and 1. An action that hurt the enemy more than us is pushed up, and the opposite is pushed down. Every other output's target is the value it already has, so its error is zero. One step of backpropagation then changes the weights a little; the lines that changed most are highlighted."],
+  ["Training", "Thousands of fights, with the learning rate and momentum falling",
+   "Now repeat that for thousands of fights. The learning rate starts at 0.8 and falls to 0.2, and momentum starts at 0.9 and is switched off before the end: big steps first, careful ones later. The curve is the network's average result on 80 test fights that it never trains on, where fleeing counts as 0. Both squads learn from every training fight."],
+  ["Map", "The decision map: where the trained network fights",
+   "This is what was learned, drawn over two axes: the size of our squad and the size of the enemy's, both cut from two squads of twelve. Grey means flee. A dot marks a fight worth taking, found by trying every action in it. Nobody drew the border between grey and colour: it comes out of the weights. The small maps show each output on its own; several are often above 0.5 at once, and the highest one wins."],
+  ["Hive bug", "The Hive bug: a fitness that doesn't know what winning is",
+   "A Hive bursts when it is destroyed and kills its attackers, so in a single fight attacking one always looks like a disaster. The network learns to flee from every Hive, however large the squad, although destroying the Hive wins the match. The fix goes into the fitness, not the network: when the Hive is destroyed, the target is double the output, capped at 1. Train again, and small squads still flee while large ones attack."],
+  ["Aggression", "Aggression: change what the network is shown, not the network",
+   "A designer's dial multiplies our side's statistics before the ratios are worked out, so the squad seems stronger than it is. The trained network then rates fighting higher and the border on the map moves, without any retraining. Turn it up too far and the squad takes fights without a dot, which it loses."],
+  ["Choosing", "Choosing an action: the best, one of the best few, or by utility",
+   "Always taking the highest output is the strongest choice and the most predictable one. Two looser ways give more variety: pick at random among the best few outputs above 0.5, or pick in proportion to the outputs. The price is that some fights are taken with a worse action. Robbins's chapter suggests both, and doesn't say that the game used them."],
+  ["Retraining", "Change an input, and training starts again",
+   "The weights only mean something for the exact inputs they were trained on. Take one statistic away and every later input moves up a place: the old weights now read the wrong numbers, and the squad's choices fall apart. Nothing can be patched by hand. The network is trained again from scratch, here in a moment and in the game in about an hour for each network."],
+];
+const S = { FIELD: 0, INPUTS: 1, NET: 2, EPISODE: 3, FITNESS: 4, TARGET: 5, MANY: 6, MAP: 7, HIVE: 8, AGGR: 9, PICK: 10, RETRAIN: 11 };
+const PICKS = ["top", "few", "prop"], PICK_NAMES = ["The highest output", "At random among the best two", "In proportion to the outputs"];
+const DROPS = ["units", "health", "damage", "ranged", "shield", "value"];
+const T_END = FIGHT_TIME / DT;
+const DEFAULTS = { seed: "birch", step: 8, hidden: 8, episodes: 6000, fix: false, aggr: 100, pick: "top", drop: "shield", ep: 1, t: T_END, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// What the pictures need: the skirmish of steps 1 to 3, one training fight for steps 4 to 6, and the
+// trainings, which run in chunks between frames and are kept by their settings.
+// ---------------------------------------------------------------------------
+const RADIUS = 12;
+const showCache = new Map(), testCache = new Map(), episodeCache = new Map(), trainings = new Map();
+function keep(map, key, make, max) {
+  if (!map.has(key)) { if (map.size >= max) map.delete(map.keys().next().value); map.set(key, make()); }
+  return map.get(key);
+}
+function makeShow(seed) {
+  return keep(showCache, seed, () => {
+    const rand = rng(seed + "|skirmish");
+    const a = makeSquad(rand, 0, 3 + Math.floor(rand() * 4), false), b = makeSquad(rand, 1, 3 + Math.floor(rand() * 4), false);
+    const far = unit(Math.floor(rand() * 3), 1, 19.3, 0.7 + rand() * 0.5);
+    const cx = a.reduce((s, u) => s + u.x, 0) / a.length, cy = a.reduce((s, u) => s + u.y, 0) / a.length;
+    const units = a.concat(b), stats = [statsOf(units, 0), statsOf(units, 1)];
+    return { units, far, cx, cy, stats, x: inputsOf(stats[0], stats[1], 1, -1) };
+  }, 8);
+}
+const testsFor = seed => keep(testCache, seed, () => makeTests(seed, N_TESTS), 4);
+// The training fight shown in steps 4 to 6: training is replayed from the start up to that fight.
+function episodeView(P) {
+  return keep(episodeCache, [P.seed, P.hidden, P.episodes, P.fix ? 1 : 0, P.ep].join("|"), () => {
+    const T = newTraining(P.seed, P.hidden, P.episodes, P.fix, -1);
+    let E = null;
+    for (let e = 0; e < P.ep; e++) E = episode(T, e, e === P.ep - 1);
+    return E;
+  }, 12);
+}
+function training(seed, hidden, episodes, fix, drop) {
+  return keep(trainings, [seed, hidden, episodes, fix ? 1 : 0, drop].join("|"), () => newTraining(seed, hidden, episodes, fix, drop), 10);
+}
+// The trainings a step needs before its picture can be drawn.
+function wanted(P) {
+  const s = P.step, main = () => training(P.seed, P.hidden, P.episodes, P.fix, -1);
+  if (s === S.HIVE) return [training(P.seed, P.hidden, P.episodes, false, -1), training(P.seed, P.hidden, P.episodes, true, -1)];
+  if (s === S.RETRAIN) return [main(), training(P.seed, P.hidden, P.episodes, P.fix, DROPS.indexOf(P.drop))];
+  return s >= S.MANY ? [main()] : [];
+}
+const CHUNK = 400;
+function trainSome(T, seed) {
+  const t0 = performance.now();
+  trainChunk(T, testsFor(seed), CHUNK);
+  T.ms += performance.now() - t0;
+}
+
+// The map of steps 8 and 10: two squads of twelve from the seed, cut to their first 1 to 12 units. Each cell is one
+// meeting; every action is tried in it once, to mark the fights that are worth taking.
+const MAP_N = 12;
+const gridCache = new Map();
+function gridOf(seed) {
+  return keep(gridCache, seed, () => {
+    const rand = rng(seed + "|map"), ours = makeSquad(rand, 0, MAP_N, false), theirs = makeSquad(rand, 1, MAP_N, false), cells = [];
+    for (let j = 0; j < MAP_N; j++) for (let i = 0; i < MAP_N; i++) {
+      const units = ours.slice(0, i + 1).concat(theirs.slice(0, j + 1));
+      let best = -Infinity, before = null;
+      for (let a = 0; a < ACTIONS.length; a++) {
+        const res = simulate(units, a, A_NEAR);
+        before = res.before; best = Math.max(best, survival(res.before[0], res.after[0]) - survival(res.before[1], res.after[1]));
+      }
+      cells.push({ before, worth: best > 0 });
+    }
+    return cells;
+  }, 6);
+}
+function mapOf(seed, net, aggr) {
+  return gridOf(seed).map(g => { const out = Array.from(forward(net, inputsOf(g.before[0], g.before[1], aggr, -1))); return { out, pick: bestOf(out), worth: g.worth }; });
+}
+// Step 9: a Hive with three guards, and our squad growing from 1 to 12 units.
+const HIVE_MAX = 12;
+function hiveData(seed, nets) {
+  const rand = rng(seed + "|hive"), enemy = makeSquad(rand, 1, 3, true), ours = makeSquad(rand, 0, HIVE_MAX, false), rows = [];
+  for (let n = 1; n <= HIVE_MAX; n++) {
+    const units = ours.slice(0, n).concat(enemy), before = [statsOf(units, 0), statsOf(units, 1)];
+    let can = false;
+    for (let a = 0; a < ACTIONS.length && !can; a++) can = simulate(units, a, A_NEAR).killer === 0;
+    rows.push({ n, can, nets: nets.map(net => { const out = Array.from(forward(net, inputsOf(before[0], before[1], 1, -1))); return { out, pick: bestOf(out), top: Math.max(...out) }; }) });
+  }
+  return { enemy, ours, rows };
+}
+// Step 11: the chance of each action under one way of choosing; what is left over is the chance of fleeing.
+function pickProbs(out, mode) {
+  const above = [0, 1, 2, 3].filter(a => out[a] > THRESHOLD).sort((a, b) => out[b] - out[a] || a - b), p = [0, 0, 0, 0];
+  if (!above.length) return p;
+  if (mode === "top") p[above[0]] = 1;
+  else if (mode === "few") for (const a of above.slice(0, 2)) p[a] = 1 / Math.min(2, above.length);
+  else { const sum = above.reduce((s, a) => s + out[a], 0); for (const a of above) p[a] = out[a] / sum; }
+  return p;
+}
+function pickData(seed, net, tests) {
+  return PICKS.map(mode => {
+    const used = [0, 0, 0, 0, 0], draws = [];
+    let score = 0, won = 0;
+    tests.forEach((t, i) => {
+      const out = forward(net, inputsOf(t.before[0], t.before[1], 1, -1)), p = pickProbs(out, mode);
+      let r = mulberry32(hashString(seed + "|pick|" + mode + "|" + i))(), drawn = FLEE;
+      for (let a = 0; a < 4; a++) { used[a] += p[a]; score += p[a] * t.score[a]; if (t.score[a] > 0) won += p[a]; if (drawn === FLEE && p[a] > 0 && (r -= p[a]) < 0) drawn = a; }
+      used[4] += 1 - p.reduce((x, y) => x + y, 0);
+      draws.push({ a: drawn, won: drawn !== FLEE && t.score[drawn] > 0 });
+    });
+    const fought = tests.length - used[4];
+    let h = 0;
+    for (let a = 0; a < 4; a++) if (used[a] > 0) { const q = used[a] / fought; h -= q * Math.log(q); }
+    return { mode, used, score: score / tests.length, won: fought ? won / fought : 0, fought, variety: fought ? Math.exp(h) : 0, draws };
+  });
+}
+// Step 12: the old weights, wired to the new, shorter list of inputs in the old order.
+function misfit(net, drop) {
+  const nIn = net.nIn - 2, old = makeNet(() => 0.5, nIn, net.nHid);
+  for (let h = 0; h < net.nHid; h++) {
+    for (let i = 0; i < nIn; i++) old.w1[h * (nIn + 1) + i] = net.w1[h * (net.nIn + 1) + i];
+    old.w1[h * (nIn + 1) + nIn] = net.w1[h * (net.nIn + 1) + net.nIn];
+  }
+  old.w2.set(net.w2);
+  return old;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#fbfaf7", card: "#ffffff", ink: "#1f2328", muted: "#5f6670", soft: "#d9dce1", faint: "#eef0f3", accent: "#2b6cb0", on: "#ffffff", hl: "#fff2bf",
+    good: "#23803f", bad: "#c5352b", field: "#eef2e6", field2: "#e3e9d8",
+    us: "#2b6cb0", them: "#c2410c", act: ["#0f8a7e", "#8544a8", "#b7791f", "#5b8c2a"], flee: "#c3c8cf", pos: "#2b6cb0", neg: "#c5352b", burst: "rgba(197,53,43,.22)",
+  },
+  dark: {
+    bg: "#15171c", card: "#1d2027", ink: "#e6e8eb", muted: "#a2a9b3", soft: "#343944", faint: "#20242b", accent: "#6fa8f0", on: "#0d1117", hl: "#3d3718",
+    good: "#5fcf91", bad: "#ff7b6e", field: "#1b221c", field2: "#212a22",
+    us: "#6fa8f0", them: "#f59e5b", act: ["#4fd1c5", "#c99be6", "#ecc94b", "#9bd16a"], flee: "#474d58", pos: "#6fa8f0", neg: "#ff7b6e", burst: "rgba(255,123,110,.22)",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const CW = 666, CH = 450;
+const F = (px, bold) => (bold ? "600 " : "") + px + "px " + SANS;
+const f2 = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+const signed = v => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(2);
+const whole = v => Math.round(v).toLocaleString("en-GB");
+const SHORT_STATS = ["Units", "Health", "Damage", "Ranged", "Shield", "Value"];
+
+function text(ctx, s, x, y, font, colour, align) {
+  ctx.font = font; ctx.fillStyle = colour; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+function wrap(ctx, s, x, y, maxW, lh, font, colour) {      // returns the y after the last line
+  ctx.font = font;
+  let line = "";
+  for (const word of s.split(" ")) {
+    const t = line ? line + " " + word : word;
+    if (line && ctx.measureText(t).width > maxW) { text(ctx, line, x, y, font, colour); y += lh; line = word; }
+    else line = t;
+  }
+  if (line) { text(ctx, line, x, y, font, colour); y += lh; }
+  return y;
+}
+function box(ctx, x, y, w, h, r, fill, stroke, lw) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+}
+function line(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+}
+// A bar from 0 to 1, with an optional mark (the 0.5 threshold or a target).
+function bar(ctx, pal, x, y, w, h, v, colour, mark) {
+  box(ctx, x, y, w, h, 3, pal.faint, pal.soft);
+  if (v > 0) box(ctx, x, y, Math.max(2, w * clamp(v, 0, 1)), h, 3, colour);
+  if (mark != null) line(ctx, x + w * mark, y - 3, x + w * mark, y + h + 3, pal.ink, 1.5, [3, 2]);
+}
+// A unit as a plain shape: Skiff a triangle, Lancer a diamond, Bastion a square, Hive a hexagon.
+function shape(ctx, k, x, y, r, dir) {
+  ctx.beginPath();
+  if (k === 0) { ctx.moveTo(x + dir * r, y); ctx.lineTo(x - dir * r * 0.8, y - r * 0.85); ctx.lineTo(x - dir * r * 0.8, y + r * 0.85); }
+  else if (k === 1) { ctx.moveTo(x, y - r * 1.1); ctx.lineTo(x + r * 0.8, y); ctx.lineTo(x, y + r * 1.1); ctx.lineTo(x - r * 0.8, y); }
+  else if (k === 2) ctx.rect(x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7);
+  else for (let i = 0; i < 6; i++) ctx.lineTo(x + Math.cos(i * Math.PI / 3) * r * 1.6, y + Math.sin(i * Math.PI / 3) * r * 1.6);
+  ctx.closePath();
+}
+function drawUnit(ctx, pal, u, x, y, r, o) {
+  const colour = u.side ? pal.them : pal.us, dead = u.hp <= 0, K = KINDS[u.k];
+  ctx.globalAlpha = o.dim ? 0.4 : dead ? 0.28 : 1;
+  shape(ctx, u.k, x, y, r, u.side ? -1 : 1);
+  if (dead) { ctx.beginPath(); ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3); ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3); ctx.strokeStyle = colour; ctx.lineWidth = 1.2; ctx.stroke(); }
+  else {
+    ctx.fillStyle = colour; ctx.fill();
+    if (o.edge) { ctx.strokeStyle = o.edge; ctx.lineWidth = 1.5; ctx.stroke(); }
+    if (u.sh > 0) { ctx.beginPath(); ctx.arc(x, y, r * 1.55, 0, Math.PI * 2); ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.stroke(); }
+    if (o.bars) {
+      const w = u.k === HIVE ? r * 3 : r * 2.2, top = y - (u.k === HIVE ? r * 1.6 : r * 1.55) - 6;
+      ctx.fillStyle = pal.soft; ctx.fillRect(x - w / 2, top, w, 3);
+      ctx.fillStyle = pal.good; ctx.fillRect(x - w / 2, top, w * clamp(u.hp / K.hp, 0, 1), 3);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+// The field, with units at the given state. o: bars, targets (lines to what each unit fires at), labels, ring, far, burst
+function drawField(ctx, pal, x, y, w, units, o) {
+  const sc = w / FIELD_W, h = FIELD_H * sc, r = Math.max(3.5, sc * 0.3);
+  ctx.save();
+  box(ctx, x, y, w, h, 6, pal.field, pal.soft);
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.clip();
+  ctx.fillStyle = pal.field2;
+  for (let i = 0; i < FIELD_W; i += 2) ctx.fillRect(x + i * sc, y, sc, h);
+  const px = u => x + u.x * sc, py = u => y + u.y * sc;
+  if (o.ring) {
+    ctx.beginPath(); ctx.arc(x + o.ring.x * sc, y + o.ring.y * sc, RADIUS * sc, 0, Math.PI * 2);
+    ctx.strokeStyle = pal.us; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = 0.06; ctx.fillStyle = pal.us; ctx.fill(); ctx.globalAlpha = 1;
+  }
+  if (o.burst) { ctx.beginPath(); ctx.arc(px(o.burst), py(o.burst), BURST_R * sc, 0, Math.PI * 2); ctx.fillStyle = pal.burst; ctx.fill(); ctx.strokeStyle = pal.bad; ctx.lineWidth = 2; ctx.stroke(); }
+  if (o.targets) units.forEach(u => { if (u.hp > 0 && u.t >= 0) { ctx.globalAlpha = 0.5; line(ctx, px(u), py(u), px(units[u.t]), py(units[u.t]), u.side ? pal.them : pal.us, 1); ctx.globalAlpha = 1; } });
+  const order = units.map((u, i) => i).sort((a, b) => (units[a].hp > 0) - (units[b].hp > 0));      // the fallen first, the living on top
+  order.forEach(i => {
+    const u = units[i];
+    drawUnit(ctx, pal, u, px(u), py(u), u.k === HIVE ? r * 1.15 : r, { bars: o.bars, edge: pal.field });
+    if (o.labels && o.labels[i] != null) text(ctx, String(o.labels[i]), px(u), py(u) - r - 4, F(9, true), pal.ink, "center");
+  });
+  if (o.far) {
+    drawUnit(ctx, pal, o.far, px(o.far), py(o.far), r, { dim: true });
+    text(ctx, "outside the radius: not counted", px(o.far) - r - 6, py(o.far) + 4, F(10.5), pal.muted, "right");
+  }
+  ctx.restore();
+  return h;
+}
+
+// The network as circles and lines. V: { x, hid, out } to light the nodes; o.delta: { w1, w2 } weights before a step, to highlight what changed.
+function drawNet(ctx, pal, x, y, w, h, net, V, o) {
+  const { nIn, nHid, nOut, w1, w2 } = net, half = nIn / 2;
+  const xi = x + 78, xh = x + 78 + (w - 78 - 14) * 0.52, xo = x + w - 14;
+  const yi = i => y + 14 + (i + (i >= half ? 0.6 : 0)) * (h - 28) / (nIn - 1 + 0.6);
+  const yh = j => y + h / 2 + (j - (nHid - 1) / 2) * Math.min(26, (h - 12) / nHid);
+  const yo = k => y + h / 2 + (k - (nOut - 1) / 2) * (o.outGap || 58);
+  let maxD = 0;
+  if (o.delta) {
+    for (let i = 0; i < w1.length; i++) maxD = Math.max(maxD, Math.abs(o.after.w1[i] - w1[i]));
+    for (let i = 0; i < w2.length; i++) maxD = Math.max(maxD, Math.abs(o.after.w2[i] - w2[i]));
+  }
+  const edge = (xa, ya, xb, yb, wt, d) => {
+    if (o.delta) {
+      const rel = maxD > 0 ? Math.abs(d) / maxD : 0;
+      if (rel > 0.04) { ctx.globalAlpha = 0.35 + 0.65 * rel; line(ctx, xa, ya, xb, yb, d > 0 ? pal.pos : pal.neg, 0.8 + 3.2 * rel); }
+      else { ctx.globalAlpha = 0.5; line(ctx, xa, ya, xb, yb, pal.soft, 0.6); }
+    } else { ctx.globalAlpha = 0.18 + 0.6 * Math.min(1, Math.abs(wt)); line(ctx, xa, ya, xb, yb, wt > 0 ? pal.pos : pal.neg, 0.5 + 1.8 * Math.min(1, Math.abs(wt))); }
+    ctx.globalAlpha = 1;
+  };
+  for (let j = 0; j < nHid; j++) for (let i = 0; i < nIn; i++) { const k = j * (nIn + 1) + i; edge(xi, yi(i), xh, yh(j), w1[k], o.delta ? o.after.w1[k] - w1[k] : 0); }
+  for (let k2 = 0; k2 < nOut; k2++) for (let j = 0; j < nHid; j++) { const k = k2 * (nHid + 1) + j; edge(xh, yh(j), xo, yo(k2), w2[k], o.delta ? o.after.w2[k] - w2[k] : 0); }
+  const node = (cx, cy, r, v, colour) => {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = pal.card; ctx.fill();
+    ctx.globalAlpha = clamp(v, 0, 1); ctx.fillStyle = colour; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.stroke();
+  };
+  const names = o.names || SHORT_STATS;
+  for (let i = 0; i < nIn; i++) {
+    node(xi, yi(i), 6, V.x[i], pal.ink);
+    text(ctx, names[i % half] + (o.inside ? " " + V.x[i].toFixed(2) : ""), xi - 11, yi(i) + 4, F(10.5), pal.ink, "right");
+  }
+  text(ctx, "ours ÷ theirs", x, yi(0) - 12, F(10, true), pal.muted);
+  text(ctx, "theirs ÷ ours", x, yi(half) - 12, F(10, true), pal.muted);
+  for (let j = 0; j < nHid; j++) { node(xh, yh(j), 6, V.hid[j], pal.ink); if (o.inside && nHid <= 10) text(ctx, V.hid[j].toFixed(2), xh, yh(j) - 9, F(9), pal.muted, "center"); }
+  for (let k = 0; k < nOut; k++) node(xo, yo(k), 8, V.out[k], pal.act[k]);
+  return { yo, xo };
+}
+// The outputs as bars beside the network, with the 0.5 threshold. o.tried, o.target: step 6.
+function drawOutputs(ctx, pal, x, w, yo, out, o) {
+  const top = Math.max(...out), pick = bestOf(out);
+  for (let k = 0; k < out.length; k++) {
+    const y = yo(k), tried = o.tried === k;
+    text(ctx, ACTIONS[k], x, y - 9, F(11.5, pick === k || tried), pal.ink);
+    text(ctx, f2(out[k]), x + w, y - 9, F(11.5, true), pal.ink, "right");
+    bar(ctx, pal, x, y - 4, w, 12, out[k], pal.act[k], THRESHOLD);
+    if (tried && o.target != null) {
+      const tx = x + w * o.target;
+      ctx.beginPath(); ctx.moveTo(tx, y + 10); ctx.lineTo(tx - 5, y + 18); ctx.lineTo(tx + 5, y + 18); ctx.closePath(); ctx.fillStyle = pal.ink; ctx.fill();
+      text(ctx, "target " + f2(o.target), clamp(tx, x + 30, x + w - 30), y + 30, F(10.5, true), pal.ink, "center");
+    }
+  }
+  return { top, pick };
+}
+const decision = out => { const p = bestOf(out); return p === FLEE ? "Nothing is above 0.5: flee" : "Highest: " + ACTIONS[p] + ", " + f2(out[p]) + " → attack"; };
+// A stacked bar of how often each action (and fleeing) is chosen.
+function usageBar(ctx, pal, x, y, w, h, used) {
+  const total = used.reduce((a, b) => a + b, 0);
+  let cx = x;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 4); ctx.clip();
+  used.forEach((n, a) => { const ww = w * n / total; ctx.fillStyle = a < 4 ? pal.act[a] : pal.flee; ctx.fillRect(cx, y, ww + 0.5, h); cx += ww; });
+  ctx.restore();
+  box(ctx, x, y, w, h, 4, null, pal.soft);
+}
+function usageLegend(ctx, pal, x, y, used, digits) {
+  let cx = x;
+  [...ACTIONS, "Flee"].forEach((name, a) => {
+    ctx.fillStyle = a < 4 ? pal.act[a] : pal.flee; ctx.fillRect(cx, y - 9, 10, 10);
+    const s = name + " " + (digits ? used[a].toFixed(digits) : Math.round(used[a]));
+    text(ctx, s, cx + 14, y, F(11), pal.ink); cx += 14 + ctx.measureText(s).width + 16;
+  });
+}
+function legendActions(ctx, pal, x, y) {
+  let cx = x;
+  [...ACTIONS, "Flee"].forEach((name, a) => {
+    ctx.fillStyle = a < 4 ? pal.act[a] : pal.flee; ctx.fillRect(cx, y - 9, 10, 10);
+    text(ctx, name, cx + 14, y, F(11), pal.ink); cx += 14 + ctx.measureText(name).width + 14;
+  });
+}
+const heading = (ctx, pal, s, x, y) => text(ctx, s, x, y, F(12.5, true), pal.ink);
+
+// ---- step 1: the skirmish and its sums ----
+function statTable(ctx, pal, x, y, w, stats, o) {
+  const c0 = 96, cw = (w - c0) / 6;
+  SHORT_STATS.forEach((n, i) => text(ctx, i === 3 ? "Ranged dmg" : n, x + c0 + cw * i + cw - 8, y, F(11, true), pal.muted, "right"));
+  [["Our squad", pal.us], ["The enemy", pal.them]].forEach(([name, colour], side) => {
+    const ry = y + 10 + side * 30;
+    box(ctx, x, ry, w, 26, 5, pal.card, pal.soft);
+    ctx.fillStyle = colour; ctx.fillRect(x + 8, ry + 8, 10, 10);
+    text(ctx, name, x + 24, ry + 17.5, F(12, true), pal.ink);
+    stats[side].forEach((v, i) => text(ctx, whole(v), x + c0 + cw * i + cw - 8, ry + 17.5, F(12.5), pal.ink, "right"));
+  });
+  return y + 70;
+}
+function drawSkirmish(ctx, pal, P) {
+  const D = makeShow(P.seed);
+  heading(ctx, pal, "The field: every unit inside the dashed radius is counted", 12, 20);
+  const labels = P.inside ? D.units.map(u => u.hp + u.sh) : null;
+  const h = drawField(ctx, pal, 12, 30, 440, D.units, { ring: { x: D.cx, y: D.cy }, far: D.far, labels });
+  // the kinds of unit, with their numbers
+  text(ctx, "The units", 466, 20, F(12.5, true), pal.ink);
+  KINDS.forEach((K, k) => {
+    const y = 34 + k * 54;
+    box(ctx, 464, y, 190, 48, 5, pal.card, pal.soft);
+    drawUnit(ctx, pal, { k, side: 0, hp: 1, sh: K.shield }, 482, y + 24, k === HIVE ? 6 : 6.5, {});
+    text(ctx, K.name, 500, y + 15, F(11.5, true), pal.ink);
+    text(ctx, K.hp + " health · " + K.dps + " damage/s", 500, y + 29, F(10.5), pal.muted);
+    text(ctx, "range " + K.range + " · shield " + K.shield + " · value " + K.value, 500, y + 42, F(10.5), pal.muted);
+  });
+  heading(ctx, pal, "What the squad adds up", 12, 30 + h + 24);
+  const y = statTable(ctx, pal, 12, 30 + h + 44, 642, D.stats, {});
+  wrap(ctx, "Sums over the living units of each side. A ring round a unit is a shield. “Ranged damage” is the damage of units that reach 3 or further. The Hive (step 9) is not in this fight." + (P.inside ? " Inside: the number over a unit is its health plus its shield." : ""), 12, y + 12, 642, 15, F(11), pal.muted);
+  const count = side => [0, 1, 2].map(k => D.units.filter(u => u.side === side && u.k === k).length);
+  const say = c => c.map((n, k) => n ? n + " " + KINDS[k].name + (n > 1 ? "s" : "") : "").filter(Boolean).join(", ");
+  return { label: "A field with two squads: ours with " + say(count(0)) + " and the enemy's with " + say(count(1)) + ", inside a dashed radius, and one enemy unit outside it that isn't counted. Sums for our squad: " + STATS.map((n, i) => n.toLowerCase() + " " + whole(D.stats[0][i])).join(", ") + ". For the enemy: " + STATS.map((n, i) => n.toLowerCase() + " " + whole(D.stats[1][i])).join(", ") };
+}
+
+// ---- step 2: ratios and reciprocals ----
+function drawInputs(ctx, pal, P) {
+  const D = makeShow(P.seed), [mine, theirs] = D.stats;
+  const cols = [12, 136, 296, 484], bw = 170;
+  ["Statistic", "Ours ÷ theirs", "Input: the ratio, cut to 0–1", "Input: theirs ÷ ours, cut to 0–1"].forEach((s, i) => text(ctx, s, cols[i], 22, F(11.5, true), pal.muted));
+  let cut = 0;
+  STATS.forEach((name, i) => {
+    const y = 36 + i * 56, a = mine[i], b = theirs[i], raw = b > 0 ? a / b : Infinity, rev = a > 0 ? b / a : Infinity;
+    const r = D.x[i], q = D.x[i + 6], none = a === 0 && b === 0;
+    box(ctx, 12, y, 642, 48, 6, pal.card, pal.soft);
+    text(ctx, name, 24, y + 29, F(12.5, true), pal.ink);
+    text(ctx, whole(a) + " ÷ " + whole(b), cols[1], y + 22, F(12), pal.ink);
+    text(ctx, none ? "nothing on either side" : "= " + (isFinite(raw) ? raw.toFixed(2) : "no limit"), cols[1], y + 38, F(11), pal.muted);
+    for (const [v, full, x, colour] of [[r, raw, cols[2], pal.us], [q, rev, cols[3], pal.them]]) {
+      const isCut = full > 1;
+      bar(ctx, pal, x, y + 12, bw - 50, 14, v, colour);
+      if (isCut) box(ctx, x - 2, y + 10, bw - 46, 18, 4, null, pal.ink, 1.5);
+      text(ctx, v.toFixed(2), x + bw - 44, y + 24, F(12.5, true), pal.ink);
+      text(ctx, isCut ? "cut from " + (isFinite(full) ? full.toFixed(2) : "no limit") : P.inside ? "not cut" : "", x, y + 41, F(10.5), isCut ? pal.ink : pal.muted);
+    }
+    if (raw > 1) cut++;
+  });
+  wrap(ctx, cut ? "In " + cut + " of 6 rows our side is the stronger, so the ratio is cut to 1.00. Only the second bar says by how much." : "Our side is nowhere the stronger here, so no ratio is cut. Try another seed to see why the second bar is needed.", 12, 392, 642, 16, F(12), pal.ink);
+  return { label: "Six statistics as twelve inputs. " + STATS.map((n, i) => n + ": ours " + whole(mine[i]) + ", theirs " + whole(theirs[i]) + ", ratio input " + D.x[i].toFixed(2) + ", reciprocal input " + D.x[i + 6].toFixed(2)).join(". ") };
+}
+
+// ---- step 3: the untrained network ----
+function drawNetwork(ctx, pal, P) {
+  const D = makeShow(P.seed), net = newTraining(P.seed, P.hidden, P.episodes, false, -1).net, tests = testsFor(P.seed);
+  const out = Array.from(forward(net, D.x)), V = { x: D.x, hid: Array.from(net.hid), out };
+  heading(ctx, pal, "12 inputs", 12, 20); heading(ctx, pal, P.hidden + " hidden nodes", 232, 20); heading(ctx, pal, "4 outputs: how useful each action looks", 420, 20);
+  const g = drawNet(ctx, pal, 12, 34, 432, 300, net, V, { inside: P.inside });
+  drawOutputs(ctx, pal, 462, 190, g.yo, out, {});
+  box(ctx, 458, 296, 198, 40, 6, pal.hl, pal.soft);
+  wrap(ctx, decision(out), 466, 313, 184, 14, F(11.5, true), pal.ink);
+  const used = judge(net, tests, 1, -1).used;
+  heading(ctx, pal, "The same untrained network on the " + N_TESTS + " test fights", 12, 366);
+  usageBar(ctx, pal, 12, 376, 642, 20, used);
+  usageLegend(ctx, pal, 12, 416, used);
+  text(ctx, "Blue lines are positive weights, red ones negative; a thicker line is a larger weight. The dashed mark is the 0.5 threshold.", 12, 438, F(10.5), pal.muted);
+  return { label: "A network with 12 inputs, " + P.hidden + " hidden nodes and 4 outputs, with random weights from the seed, fed the skirmish of step 1. Outputs: " + ACTIONS.map((a, k) => a + " " + f2(out[k])).join(", ") + ". " + decision(out) + ". On the " + N_TESTS + " test fights it chooses " + [...ACTIONS, "flee"].map((a, k) => a + " " + used[k] + " times").join(", "), used };
+}
+
+// ---- steps 4 to 6: one training fight ----
+function drawEpisode(ctx, pal, P) {
+  const E = episodeView(P), side = E.sides[0], t = clamp(P.t, 0, T_END), frame = E.frames[t];
+  const units = E.fight.units.map((u, i) => ({ ...u, ...frame[i] }));
+  const hive = E.res.burstAt >= 0 && t > E.res.burstAt && t <= E.res.burstAt + 3 ? units.find(u => u.k === HIVE && u.hp <= 0) : null;
+  heading(ctx, pal, "Training fight " + P.ep + " of " + whole(P.episodes) + " · " + (t * DT).toFixed(1) + " of " + FIGHT_TIME + " seconds", 12, 20);
+  const h = drawField(ctx, pal, 12, 30, 642, units, { bars: true, targets: t > 0, burst: hive, labels: P.inside ? units.map(u => u.hp > 0 ? Math.round(u.hp + u.sh) : null) : null });
+  const y = 30 + h + 12, sug = bestOf(side.out);
+  const chip = (x, w, title, body, colour, strong) => {
+    box(ctx, x, y, w, 62, 6, strong ? pal.hl : pal.card, pal.soft);
+    text(ctx, title, x + 10, y + 17, F(10.5, true), pal.muted);
+    ctx.fillStyle = colour; ctx.fillRect(x + 10, y + 27, 10, 10);
+    text(ctx, body[0], x + 26, y + 37, F(12.5, true), pal.ink);
+    text(ctx, body[1], x + 10, y + 53, F(10.5), pal.muted);
+  };
+  chip(12, 208, "THE NETWORK WOULD CHOOSE", [sug === FLEE ? "Flee" : ACTIONS[sug], sug === FLEE ? "highest output " + f2(Math.max(...side.out)) + ", below 0.5" : "output " + f2(side.out[sug])], sug === FLEE ? pal.flee : pal.act[sug]);
+  chip(229, 208, "OUR SQUAD TAKES, AT RANDOM", [ACTIONS[E.acts[0]], "its output was " + f2(side.out[E.acts[0]])], pal.act[E.acts[0]], true);
+  chip(446, 208, "THE ENEMY TAKES, AT RANDOM", [ACTIONS[E.acts[1]], "and learns from its side too"], pal.act[E.acts[1]]);
+  const left = sd => units.filter(u => u.side === sd && u.hp > 0).length, all = sd => units.filter(u => u.side === sd).length;
+  return { E, label: "Training fight " + P.ep + " at " + (t * DT).toFixed(1) + " of " + FIGHT_TIME + " seconds: our squad has " + left(0) + " of " + all(0) + " units left and the enemy " + left(1) + " of " + all(1) + (E.fight.units.some(u => u.k === HIVE) ? ", with a Hive in the fight" + (E.res.killer >= 0 ? " that is destroyed and bursts" : "") : "") + ". The network would choose " + (sug === FLEE ? "to flee" : ACTIONS[sug]) + "; our squad takes " + ACTIONS[E.acts[0]] + " at random, and the enemy " + ACTIONS[E.acts[1]] };
+}
+function drawFitness(ctx, pal, P) {
+  const E = episodeView(P), side = E.sides[0];
+  [["Our squad", pal.us, 0, side.mine], ["The enemy", pal.them, 1, side.theirs]].forEach(([name, colour, sd, avg], c) => {
+    const x = 12 + c * 327, w = 315;
+    ctx.fillStyle = colour; ctx.fillRect(x, 10, 12, 12);
+    text(ctx, name + ": before → after " + FIGHT_TIME + " seconds", x + 18, 21, F(12.5, true), pal.ink);
+    STATS.forEach((n, i) => {
+      const y = 32 + i * 38, b = E.res.before[sd][i], a = E.res.after[sd][i];
+      box(ctx, x, y, w, 32, 5, pal.card, pal.soft);
+      text(ctx, SHORT_STATS[i], x + 10, y + 21, F(12, true), b > 0 ? pal.ink : pal.muted);
+      text(ctx, whole(b) + " → " + whole(a), x + 150, y + 21, F(12), b > 0 ? pal.ink : pal.muted, "right");
+      if (b > 0) { bar(ctx, pal, x + 162, y + 10, 98, 12, a / b, colour); text(ctx, (a / b).toFixed(2), x + w - 10, y + 21, F(12, true), pal.ink, "right"); }
+      else text(ctx, "was zero: skipped", x + 162, y + 21, F(11), pal.muted);
+    });
+    box(ctx, x, 266, w, 54, 6, pal.hl, pal.soft);
+    text(ctx, "Average of what is left", x + 10, 284, F(11, true), pal.muted);
+    bar(ctx, pal, x + 10, 294, 232, 16, avg, colour);
+    text(ctx, avg.toFixed(2), x + w - 10, 309, F(18, true), pal.ink, "right");
+  });
+  const d = side.mine - side.theirs;
+  heading(ctx, pal, "Our average − the enemy's = " + f2(side.mine) + " − " + f2(side.theirs) + " = " + signed(d), 12, 350);
+  wrap(ctx, (d > 0.005 ? "“" + ACTIONS[E.acts[0]] + "” hurt the enemy more than it hurt us: in this situation it was worth doing." : d < -0.005 ? "“" + ACTIONS[E.acts[0]] + "” hurt us more than it hurt the enemy: in this situation it was a mistake." : "“" + ACTIONS[E.acts[0]] + "” cost both sides the same.")
+    + (E.res.killer === 0 ? " Our squad destroyed the Hive, and the burst hit everything of ours near it." : E.res.killer === 1 ? " The enemy destroyed our Hive, and the burst hit everything of theirs near it." : "")
+    + " A statistic counts as much as any other, so a squad that keeps its health but loses its shields or its long-range units still scores lower.", 12, 372, 642, 17, F(12), pal.ink);
+  return { E, label: "The statistics of training fight " + P.ep + " before and after. Our squad: " + STATS.map((n, i) => n.toLowerCase() + " " + whole(E.res.before[0][i]) + " to " + whole(E.res.after[0][i])).join(", ") + ", average left " + f2(side.mine) + ". The enemy: " + STATS.map((n, i) => n.toLowerCase() + " " + whole(E.res.before[1][i]) + " to " + whole(E.res.after[1][i])).join(", ") + ", average left " + f2(side.theirs) + ". The difference is " + signed(d) };
+}
+function drawTarget(ctx, pal, P) {
+  const E = episodeView(P), side = E.sides[0], a = E.acts[0], o = side.out[a];
+  const net = { nIn: 12, nHid: P.hidden, nOut: 4, w1: side.w1, w2: side.w2 };
+  heading(ctx, pal, "The weights that this one step changed", 12, 20); heading(ctx, pal, "Outputs before the step", 440, 20);
+  const g = drawNet(ctx, pal, 12, 34, 410, 288, net, { x: side.x, hid: side.hid, out: side.out }, { delta: true, after: { w1: side.w1b, w2: side.w2b }, inside: P.inside, outGap: 64 });
+  drawOutputs(ctx, pal, 440, 212, g.yo, side.out, { tried: a, target: side.target });
+  box(ctx, 12, 336, 642, 104, 6, pal.card, pal.soft);
+  text(ctx, "Tried at random: “" + ACTIONS[a] + "”, whose output was " + f2(o) + ".", 24, 358, F(12.5), pal.ink);
+  const eq = side.won ? "The Hive was destroyed, so the fix applies: target = 2 × " + f2(o) + (2 * o > 1 ? ", capped at 1" : "") + " = " + f2(side.target)
+    : "target = " + f2(o) + " × (1 + " + f2(side.mine) + " − " + f2(side.theirs) + ") = " + f2(side.target) + (o * (1 + side.mine - side.theirs) > 1 ? " (capped at 1)" : "");
+  text(ctx, eq, 24, 382, F(14, true), pal.ink);
+  wrap(ctx, "One step of backpropagation (learning rate " + E.rate.toFixed(2) + ", momentum " + E.mom.toFixed(2) + ") moves that output from " + f2(o) + " to " + f2(side.outAfter[a]) + ". The other three outputs' targets are their own values, so they ask for no change"
+    + (P.ep > 1 && E.mom > 0 ? "; momentum still carries their weights a little further along earlier steps." : "."), 24, 404, 620, 16, F(11.5), pal.muted);
+  return { E, label: "Training fight " + P.ep + ": the action tried was " + ACTIONS[a] + " with output " + f2(o) + ". " + eq + ". One step of backpropagation moves the output to " + f2(side.outAfter[a]) + "; the changed weights are highlighted in the network, and the other outputs keep their values as targets" };
+}
+
+// ---- step 7: many fights ----
+function chartFrame(ctx, pal, x, y, w, h, lo, hi, ticks, fmt) {
+  box(ctx, x, y, w, h, 4, pal.card, pal.soft);
+  const Y = v => y + h - (v - lo) / (hi - lo) * h;
+  for (const v of ticks) { line(ctx, x, Y(v), x + w, Y(v), pal.soft, 1); text(ctx, fmt(v), x - 6, Y(v) + 4, F(10.5), pal.muted, "right"); }
+  return Y;
+}
+function drawCurve(ctx, pal, x, w, Y, curve, episodes, colour, width) {
+  ctx.beginPath();
+  curve.forEach((c, i) => { const px = x + w * c.e / episodes; if (i) ctx.lineTo(px, Y(c.score)); else ctx.moveTo(px, Y(c.score)); });
+  ctx.strokeStyle = colour; ctx.lineWidth = width || 2.5; ctx.lineJoin = "round"; ctx.stroke();
+}
+function drawMany(ctx, pal, P, T) {
+  const tests = testsFor(P.seed), best = tests.reduce((s, t) => s + t.best, 0) / tests.length, done = T.done >= T.episodes;
+  const x = 52, w = 596, lo = -0.4, hi = 0.5;
+  heading(ctx, pal, "Average result on " + N_TESTS + " test fights the network never trains on", 12, 20);
+  const Y = chartFrame(ctx, pal, x, 32, w, 222, lo, hi, [-0.4, -0.2, 0, 0.2, 0.4], signed);
+  line(ctx, x, Y(0), x + w, Y(0), pal.muted, 1.2);
+  text(ctx, "always flee: 0", x + w - 6, Y(0) + 14, F(10.5), pal.muted, "right");
+  line(ctx, x, Y(best), x + w, Y(best), pal.good, 1.5, [5, 4]);
+  text(ctx, "the best action in every fight, known in advance: " + signed(best), x + w - 6, Y(best) - 6, F(10.5), pal.good, "right");
+  ctx.save(); ctx.beginPath(); ctx.rect(x, 32, w, 222); ctx.clip();
+  drawCurve(ctx, pal, x, w, v => Y(clamp(v, lo, hi)), T.curve, T.episodes, pal.accent);
+  ctx.restore();
+  const last = T.curve[T.curve.length - 1], first = T.curve[0];
+  if (last) { ctx.beginPath(); ctx.arc(x + w * last.e / T.episodes, Y(clamp(last.score, lo, hi)), 4, 0, Math.PI * 2); ctx.fillStyle = pal.accent; ctx.fill(); }
+  heading(ctx, pal, "The schedules", 12, 280);
+  const Y2 = chartFrame(ctx, pal, x, 290, w, 92, 0, 1, [0, 0.5, 1], v => v.toFixed(1));
+  let lx = 130;
+  for (const [fn, colour, name] of [[rateAt, pal.them, "learning rate, 0.8 → 0.2"], [momentumAt, pal.act[1], "momentum, 0.9 → 0"]]) {
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) { const e = i / 100 * (T.episodes - 1), py = Y2(fn(e, T.episodes)); if (i) ctx.lineTo(x + w * i / 100, py); else ctx.moveTo(x + w * i / 100, py); }
+    ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.stroke();
+    line(ctx, lx, 276, lx + 22, 276, colour, 2.5); text(ctx, name, lx + 28, 280, F(11, true), pal.ink); lx += 36 + ctx.measureText(name).width + 14;
+  }
+  for (let i = 0; i <= 4; i++) text(ctx, whole(T.episodes * i / 4), x + w * i / 4, 398, F(10.5), pal.muted, i === 0 ? "left" : i === 4 ? "right" : "center");
+  text(ctx, "training fights", x + w / 2, 414, F(10.5), pal.muted, "center");
+  if (!done) { line(ctx, x + w * T.done / T.episodes, 32, x + w * T.done / T.episodes, 382, pal.accent, 1, [3, 3]); text(ctx, "Training… " + whole(T.done) + " of " + whole(T.episodes) + " fights", 12, 438, F(12, true), pal.ink); return { label: "Training" }; }
+  const J = judge(T.net, tests, 1, -1);
+  text(ctx, "Before training " + signed(first.score) + " · after " + whole(T.episodes) + " fights " + signed(last.score) + " · it now fights " + (N_TESTS - J.used[4]) + " of the " + N_TESTS + " test fights and flees " + J.used[4] + ".", 12, 438, F(12, true), pal.ink);
+  return { J, label: "A learning curve over " + whole(T.episodes) + " training fights with " + P.hidden + " hidden nodes: the average result on " + N_TESTS + " test fights rises from " + signed(first.score) + " to " + signed(last.score) + ", where always fleeing gives 0 and the best action in every fight gives " + signed(best) + ". Below it, the learning rate falls from 0.8 to 0.2 and momentum from 0.9 to 0. The trained network fights " + (N_TESTS - J.used[4]) + " of the test fights and flees " + J.used[4] };
+}
+
+// ---- steps 8 and 10: the decision map ----
+function drawCells(ctx, pal, x, y, size, cells, o) {
+  for (let j = 0; j < MAP_N; j++) for (let i = 0; i < MAP_N; i++) {
+    const c = cells[j * MAP_N + i], px = x + i * size, py = y + (MAP_N - 1 - j) * size;
+    ctx.globalAlpha = 1; ctx.fillStyle = pal.bg; ctx.fillRect(px, py, size, size);
+    if (o.action != null) {                                   // one output on its own: stronger colour for a higher value
+      const v = c.out[o.action];
+      if (v > THRESHOLD) { ctx.fillStyle = pal.act[o.action]; ctx.globalAlpha = 0.3 + 0.7 * (v - 0.5) * 2; } else ctx.fillStyle = pal.flee;
+    } else if (c.pick === FLEE) { ctx.fillStyle = pal.flee; if (o.inside) ctx.globalAlpha = 0.45 + 0.55 * (1 - Math.max(...c.out) * 2); }
+    else { ctx.fillStyle = pal.act[c.pick]; if (o.inside) ctx.globalAlpha = 0.3 + 0.7 * (c.out[c.pick] - 0.5) * 2; }
+    ctx.fillRect(px, py, size - (o.gap || 0), size - (o.gap || 0));
+    ctx.globalAlpha = 1;
+    if (o.dots && c.worth) { ctx.beginPath(); ctx.arc(px + size / 2, py + size / 2, 3, 0, Math.PI * 2); ctx.fillStyle = pal.ink; ctx.fill(); ctx.strokeStyle = pal.bg; ctx.lineWidth = 1; ctx.stroke(); }
+    if (o.inside && o.action == null && size > 20) text(ctx, Math.max(...c.out).toFixed(1), px + size / 2, py + size - 4, F(8), pal.ink, "center");
+  }
+  ctx.strokeStyle = pal.soft; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, MAP_N * size + 1 - (o.gap || 0), MAP_N * size + 1 - (o.gap || 0));
+}
+// The border between fighting and fleeing of another map, as a dashed line over this one.
+function drawBorder(ctx, pal, x, y, size, cells) {
+  ctx.beginPath();
+  const fights = (i, j) => cells[j * MAP_N + i].pick !== FLEE;
+  for (let j = 0; j < MAP_N; j++) for (let i = 0; i < MAP_N; i++) {
+    const px = x + i * size, py = y + (MAP_N - 1 - j) * size;
+    if (i + 1 < MAP_N && fights(i, j) !== fights(i + 1, j)) { ctx.moveTo(px + size, py); ctx.lineTo(px + size, py + size); }
+    if (j + 1 < MAP_N && fights(i, j) !== fights(i, j + 1)) { ctx.moveTo(px, py); ctx.lineTo(px + size, py); }
+  }
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.5; ctx.setLineDash([5, 3]); ctx.stroke(); ctx.setLineDash([]);
+}
+const mapCount = cells => { const f = cells.filter(c => c.pick !== FLEE); return { fights: f.length, good: f.filter(c => c.worth).length, missed: cells.filter(c => c.pick === FLEE && c.worth).length }; };
+function drawMap(ctx, pal, P, T, withAggr) {
+  const aggr = withAggr ? P.aggr / 100 : 1, cells = mapOf(P.seed, T.net, aggr), base = mapOf(P.seed, T.net, 1);
+  const x = 58, y = 34, size = 26, W = MAP_N * size;
+  heading(ctx, pal, withAggr ? "The same network, shown our statistics × " + aggr.toFixed(1) : "What the trained network chooses", x, 22);
+  drawCells(ctx, pal, x, y, size, cells, { inside: P.inside, dots: true, gap: 1 });
+  if (withAggr && P.aggr !== 100) drawBorder(ctx, pal, x, y, size, base);
+  for (let i = 0; i < MAP_N; i++) {
+    text(ctx, String(i + 1), x + size * i + size / 2, y + W + 14, F(10.5), pal.muted, "center");
+    text(ctx, String(i + 1), x - 7, y + W - size * i - size / 2 + 4, F(10.5), pal.muted, "right");
+  }
+  text(ctx, "units in our squad", x + W / 2, y + W + 30, F(11, true), pal.ink, "center");
+  ctx.save(); ctx.translate(22, y + W / 2); ctx.rotate(-Math.PI / 2); text(ctx, "units in the enemy's squad", 0, 0, F(11, true), pal.ink, "center"); ctx.restore();
+  legendActions(ctx, pal, 12, 404);
+  const n = mapCount(cells), n1 = mapCount(base), rx = 392;
+  if (withAggr) {
+    heading(ctx, pal, "Of the " + cells.length + " meetings on the map", rx, 22);
+    const row = (yy, name, m, strong) => {
+      box(ctx, rx, yy, 262, 86, 6, strong ? pal.hl : pal.card, pal.soft);
+      text(ctx, name, rx + 12, yy + 20, F(12, true), pal.ink);
+      text(ctx, "fights " + m.fights + ", flees " + (cells.length - m.fights), rx + 12, yy + 40, F(12), pal.ink);
+      text(ctx, m.good + " fights worth taking, " + (m.fights - m.good) + " not", rx + 12, yy + 58, F(12), pal.ink);
+      text(ctx, m.missed + " worth taking but fled", rx + 12, yy + 76, F(12), pal.ink);
+    };
+    row(34, "Aggression " + aggr.toFixed(1), n, true);
+    row(130, "Aggression 1.0, as trained", n1, false);
+    let ty = wrap(ctx, P.aggr === 100 ? "At 1.0 the network sees the true statistics. Move the dial: the weights stay the same and the border moves." : "The dashed line is the border at 1.0. The weights are the same; only the numbers shown to the network changed.", rx, 240, 262, 16, F(11.5), pal.muted);
+    wrap(ctx, P.aggr > 100 ? "The squad seems stronger than it is, so it fights more." : P.aggr < 100 ? "The squad seems weaker than it is, so it flees more." : "", rx, ty + 6, 262, 16, F(12, true), pal.ink);
+  } else {
+    const ms = 10;
+    heading(ctx, pal, "Each output on its own", rx, 22);
+    ACTIONS.forEach((name, a) => {
+      const mx = rx + (a % 2) * 136, my = 50 + Math.floor(a / 2) * 146;
+      ctx.fillStyle = pal.act[a]; ctx.fillRect(mx, my - 14, 10, 10);
+      text(ctx, name, mx + 14, my - 5, F(11, true), pal.ink);
+      drawCells(ctx, pal, mx, my, ms, cells, { action: a });
+    });
+    const dead = ACTIONS.filter((nm, a) => !cells.some(c => c.out[a] > THRESHOLD));
+    wrap(ctx, "Colour: above 0.5, stronger for higher. Grey: below 0.5." + (dead.length ? " “" + dead.join("” and “") + "” fell to 0 early in training and stayed there: a target that multiplies the output can't raise it from 0." : ""), rx, 330, 262, 14, F(10.5), pal.muted);
+  }
+  ctx.beginPath(); ctx.arc(17, 424, 3, 0, Math.PI * 2); ctx.fillStyle = pal.ink; ctx.fill();
+  text(ctx, "a fight worth taking: the best action leaves more of our side than of theirs. It takes " + n.good + " of them, and " + (n.fights - n.good) + ((n.fights - n.good) === 1 ? " fight that isn't." : " fights that aren't."), 26, 428, F(11), pal.ink);
+  const kinds = ACTIONS.filter((nm, a) => cells.some(c => c.pick === a));
+  return { n, n1, label: (withAggr ? "The decision map with aggression " + aggr.toFixed(1) + ": our statistics are multiplied by it before the ratios are worked out. " : "The decision map of the trained network. ") + "Our squad of 1 to 12 units meets an enemy squad of 1 to 12 units. The network fights in " + n.fights + " of the " + cells.length + " meetings, mostly where our squad is the larger, and flees in the rest. Of the fights it takes, " + n.good + " are worth taking and " + (n.fights - n.good) + " are not; it flees from " + n.missed + " that were worth taking. Actions chosen: " + (kinds.join(", ") || "none") + (withAggr ? ". At aggression 1.0 it fights in " + n1.fights + " meetings, " + n1.good + " of them worth taking" : "") };
+}
+
+// ---- step 9: the Hive ----
+function drawHive(ctx, pal, P, Ts) {
+  const D = hiveData(P.seed, Ts.map(T => T.net));
+  heading(ctx, pal, "A Hive with three guards, and our squad of 1 to " + HIVE_MAX + " units", 12, 20);
+  const units = D.ours.concat(D.enemy), hive = D.enemy[0];
+  const h = drawField(ctx, pal, 12, 30, 330, units, { labels: units.map((u, i) => i < HIVE_MAX ? i + 1 : null) });
+  ctx.save(); ctx.beginPath(); ctx.rect(12, 30, 330, h); ctx.clip();
+  ctx.beginPath(); ctx.arc(12 + hive.x * 16.5, 30 + hive.y * 16.5, BURST_R * 16.5, 0, Math.PI * 2); ctx.strokeStyle = pal.bad; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+  let ty = wrap(ctx, "The Hive is the hexagon. When it is destroyed it bursts, and everything of ours inside the red circle takes " + BURST_DMG + " damage: more than any unit has.", 356, 44, 298, 15, F(11.5), pal.ink);
+  ty = wrap(ctx, "Destroying it wins the match. A fitness that only compares the two sides after one fight can't know that.", 356, ty + 5, 298, 15, F(11.5), pal.ink);
+  wrap(ctx, "★ a squad of this size can destroy the Hive.", 356, ty + 5, 298, 15, F(11.5, true), pal.ink);
+  const firstAttack = [];
+  [["Trained without the fix", 0], ["Trained with the fix", 1]].forEach(([name, f]) => {
+    const x = 12 + f * 327, y = 212, w = 315, used = (P.fix ? 1 : 0) === f;
+    box(ctx, x, y, w, 228, 6, pal.card, used ? pal.accent : pal.soft, used ? 2 : 1);
+    text(ctx, name, x + 10, y + 18, F(12, true), pal.ink);
+    if (used) text(ctx, "in use", x + w - 10, y + 18, F(10.5, true), pal.accent, "right");
+    text(ctx, "the highest output, for each size of our squad", x + 10, y + 34, F(10.5), pal.muted);
+    const bx = x + 34, bw = (w - 46) / HIVE_MAX, by = y + 48, bh = 120, Y = v => by + bh * (1 - v);
+    for (const v of [0, 0.5, 1]) { line(ctx, bx, Y(v), x + w - 10, Y(v), v === 0.5 ? pal.ink : pal.soft, 1, v === 0.5 ? [4, 3] : []); text(ctx, v === 0.5 ? "0.5" : String(v), bx - 5, Y(v) + 4, F(10), pal.muted, "right"); }
+    let first = 0;
+    D.rows.forEach((r, i) => {
+      const n = r.nets[f], cx = bx + bw * i;
+      ctx.fillStyle = n.pick === FLEE ? pal.flee : pal.act[n.pick];
+      ctx.fillRect(cx + 2, Y(n.top), bw - 4, Math.max(2, by + bh - Y(n.top)));
+      text(ctx, String(r.n), cx + bw / 2, by + bh + 14, F(10.5), pal.ink, "center");
+      if (r.can) text(ctx, "★", cx + bw / 2, by + bh + 29, F(11), pal.ink, "center");
+      if (n.pick !== FLEE && !first) first = r.n;
+    });
+    firstAttack.push(first);
+    const fled = D.rows.filter(r => r.nets[f].pick === FLEE).length;
+    text(ctx, fled === HIVE_MAX ? "Flees at every size." : fled === 0 ? "Attacks at every size." : "Flees at " + fled + " of " + HIVE_MAX + " sizes, attacks at the rest.", x + 10, by + bh + 44, F(11, true), pal.ink);
+  });
+  const say = f => { const a = D.rows.filter(r => r.nets[f].pick !== FLEE).map(r => r.n); return a.length ? "attacks with squads of " + a.join(", ") + " units and flees with the others" : "flees at every size from 1 to " + HIVE_MAX; };
+  const can = D.rows.filter(r => r.can).map(r => r.n);
+  return { D, label: "A Hive with three guards against our squad of 1 to " + HIVE_MAX + " units. " + (can.length ? "Squads of " + can[0] + " units or more can destroy the Hive" : "No squad here can destroy the Hive") + ". Trained without the fix, the network " + say(0) + ". Trained with the fix, where destroying a Hive gives a target of double the output capped at 1, it " + say(1) + ". The network in use is the one trained " + (P.fix ? "with" : "without") + " the fix" };
+}
+
+// ---- step 11: ways of choosing ----
+function drawPick(ctx, pal, P, T) {
+  const D = pickData(P.seed, T.net, testsFor(P.seed)), sel = PICKS.indexOf(P.pick);
+  heading(ctx, pal, "Three ways of choosing, on the " + N_TESTS + " test fights", 12, 20);
+  D.forEach((d, i) => {
+    const y = 30 + i * 92, on = i === sel;
+    box(ctx, 12, y, 642, 84, 6, on ? pal.hl : pal.card, on ? pal.accent : pal.soft, on ? 2 : 1);
+    text(ctx, PICK_NAMES[i], 24, y + 20, F(12.5, true), pal.ink);
+    text(ctx, i === 0 ? "what the demo uses everywhere else" : "suggested in the chapter; not said to be in the game", 642, y + 20, F(10.5), pal.muted, "right");
+    usageBar(ctx, pal, 24, y + 30, 618, 16, d.used);
+    const cols = [["variety", d.variety.toFixed(1) + " of 4 actions"], ["fights won", Math.round(d.won * 100) + " %"], ["average result", signed(d.score)], ["fights taken", d.fought.toFixed(0) + " of " + N_TESTS]];
+    cols.forEach(([k, v], c) => { text(ctx, k, 24 + c * 156, y + 66, F(10.5), pal.muted); text(ctx, v, 24 + c * 156 + ctx.measureText(k).width + 7, y + 66, F(12, true), pal.ink); ctx.font = F(10.5); });
+  });
+  const d = D[sel], sq = 7, y = 334;
+  heading(ctx, pal, "One draw for each test fight: " + PICK_NAMES[sel].toLowerCase(), 12, 326);
+  d.draws.forEach((dr, i) => {
+    const px = 13 + i * 8;
+    ctx.fillStyle = dr.a === FLEE ? pal.flee : pal.act[dr.a]; ctx.fillRect(px, y, sq, 22);
+    if (dr.a !== FLEE && !dr.won) { ctx.fillStyle = pal.bg; ctx.fillRect(px + 2, y + 15, 3, 4); }
+  });
+  text(ctx, "A notch at the bottom marks a fight that was lost.", 12, 374, F(10.5), pal.muted);
+  legendActions(ctx, pal, 12, 400);
+  wrap(ctx, "“Variety” is how many actions are in real use (1.0: always the same one). A fight is “won” when it leaves more of our side than of the enemy's.", 12, 422, 642, 15, F(11), pal.muted);
+  return { D, label: "Three ways of choosing an action on the " + N_TESTS + " test fights. " + D.map((d2, i) => PICK_NAMES[i] + ": variety " + d2.variety.toFixed(1) + " of 4 actions, " + Math.round(d2.won * 100) + " per cent of fights won, average result " + signed(d2.score)).join(". ") + ". Shown below: one draw per test fight with " + PICK_NAMES[sel].toLowerCase() };
+}
+
+// ---- step 12: retraining ----
+function drawRetrain(ctx, pal, P, T, R) {
+  const drop = DROPS.indexOf(P.drop), tests = testsFor(P.seed), done = R.done >= R.episodes;
+  const names = SHORT_STATS.concat(SHORT_STATS.map(n => "1/" + n)), kept = names.filter((n, i) => i % 6 !== drop);
+  heading(ctx, pal, "Trained on", 12, 20); heading(ctx, pal, "Now gets", 168, 20);
+  for (let i = 0; i < 12; i++) {
+    const y = 30 + i * 28, now = kept[i], same = now === names[i], gone = i % 6 === drop;
+    box(ctx, 12, y, 118, 23, 4, pal.card, pal.soft);
+    text(ctx, "weight " + (i + 1) + ": " + names[i], 20, y + 16, F(11), gone ? pal.muted : pal.ink);
+    if (gone) line(ctx, 18, y + 12, 124, y + 12, pal.bad, 1.5);
+    box(ctx, 168, y, 100, 23, 4, now == null ? pal.faint : same ? pal.card : pal.hl, same || now == null ? pal.soft : pal.bad);
+    text(ctx, now == null ? "nothing" : now, 176, y + 16, F(11, !same && now != null), now == null ? pal.muted : pal.ink);
+    line(ctx, 132, y + 12, 166, y + 12, same ? pal.soft : pal.bad, same ? 1 : 1.5);
+    text(ctx, same ? "=" : "≠", 149, y + 8, F(10, true), same ? pal.muted : pal.bad, "center");
+  }
+  const wrong = kept.filter((n, i) => n !== names[i]).length;
+  wrap(ctx, "Without “" + STATS[drop] + "”, " + wrong + " of the " + kept.length + " inputs arrive at a weight trained for another number. “1/Units” is the enemy's units over ours.", 12, 384, 262, 15, F(11.5), pal.ink);
+  const x = 330, w = 318, lo = -0.4, hi = 0.5, base = judge(T.net, tests, 1, -1), old = judge(misfit(T.net, drop), tests, 1, drop);
+  heading(ctx, pal, "Average result on the " + N_TESTS + " test fights", 290, 20);
+  const Y = chartFrame(ctx, pal, x, 32, w, 250, lo, hi, [-0.4, -0.2, 0, 0.2, 0.4], signed);
+  line(ctx, x, Y(0), x + w, Y(0), pal.muted, 1.2);
+  line(ctx, x, Y(base.score), x + w, Y(base.score), pal.good, 1.5, [5, 4]);
+  line(ctx, x, Y(clamp(old.score, lo, hi)), x + w, Y(clamp(old.score, lo, hi)), pal.bad, 1.5, [5, 4]);
+  ctx.save(); ctx.beginPath(); ctx.rect(x, 32, w, 250); ctx.clip();
+  drawCurve(ctx, pal, x, w, v => Y(clamp(v, lo, hi)), R.curve, R.episodes, pal.accent);
+  ctx.restore();
+  for (let i = 0; i <= 2; i++) text(ctx, whole(R.episodes * i / 2), x + w * i / 2, 298, F(10.5), pal.muted, i === 0 ? "left" : i === 2 ? "right" : "center");
+  text(ctx, "training fights, from scratch", x + w / 2, 312, F(10.5), pal.muted, "center");
+  const row = (y, colour, dash, s) => { line(ctx, 290, y - 4, 318, y - 4, colour, dash ? 1.5 : 2.5, dash ? [5, 4] : []); text(ctx, s, 326, y, F(11.5, !dash), pal.ink); };
+  row(336, pal.good, true, "the old network with all six statistics: " + signed(base.score));
+  row(356, pal.bad, true, "its weights on the new inputs: " + signed(old.score) + ", fleeing " + old.used[4] + " of " + N_TESTS);
+  if (!done) { row(376, pal.accent, false, "training again… " + whole(R.done) + " of " + whole(R.episodes)); return { label: "Training" }; }
+  const neu = judge(R.net, tests, 1, drop);
+  row(376, pal.accent, false, "trained again from scratch: " + signed(neu.score));
+  wrap(ctx, "The old weights can't be carried over. Training again took " + whole(R.episodes) + " new fights.", 290, 400, 364, 15, F(11.5), pal.muted);
+  return { base, old, neu, label: "The statistic " + STATS[drop] + " is taken away, so the network gets 10 inputs in place of 12 and " + wrong + " of them arrive at a weight trained for another number. On the " + N_TESTS + " test fights the old network scored " + signed(base.score) + "; its old weights on the new inputs score " + signed(old.score) + " and flee " + old.used[4] + " times; a network trained again from scratch over " + whole(R.episodes) + " fights reaches " + signed(neu.score) };
+}
+
+function drawWaiting(ctx, pal, jobs) {
+  const done = jobs.reduce((s, T) => s + T.done, 0), total = jobs.reduce((s, T) => s + T.episodes, 0);
+  text(ctx, "Training the network by self-play…", CW / 2, CH / 2 - 24, F(15, true), pal.ink, "center");
+  bar(ctx, pal, CW / 2 - 160, CH / 2 - 8, 320, 14, done / total, pal.accent);
+  text(ctx, whole(done) + " of " + whole(total) + " fights", CW / 2, CH / 2 + 30, F(12), pal.muted, "center");
+}
+
+// Draws the step. Returns null while a training it needs is still running (step 7 and 12 draw their curve as it grows).
+function draw(canvas, P) {
+  const pal = palette(), s = P.step, ctx = canvas.getContext("2d");
+  canvas.width = CW; canvas.height = CH;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, CW, CH);
+  const jobs = wanted(P), ready = jobs.every(T => T.done >= T.episodes);
+  if (!ready && s !== S.MANY && !(s === S.RETRAIN && jobs[0].done >= jobs[0].episodes)) { drawWaiting(ctx, pal, jobs); return null; }
+  const info = s === S.FIELD ? drawSkirmish(ctx, pal, P) : s === S.INPUTS ? drawInputs(ctx, pal, P) : s === S.NET ? drawNetwork(ctx, pal, P)
+    : s === S.EPISODE ? drawEpisode(ctx, pal, P) : s === S.FITNESS ? drawFitness(ctx, pal, P) : s === S.TARGET ? drawTarget(ctx, pal, P)
+    : s === S.MANY ? drawMany(ctx, pal, P, jobs[0]) : s === S.MAP ? drawMap(ctx, pal, P, jobs[0], false) : s === S.HIVE ? drawHive(ctx, pal, P, jobs)
+    : s === S.AGGR ? drawMap(ctx, pal, P, jobs[0], true) : s === S.PICK ? drawPick(ctx, pal, P, jobs[0]) : drawRetrain(ctx, pal, P, jobs[0], jobs[1]);
+  return ready ? { ...info, jobs } : null;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: a legend, and the state that drives the current step.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function renderSide(info, jobs) {
+  const box = $("side"), s = state.step, pal = palette();
+  box.textContent = "";
+  const h = t => box.append(el("h3", t)), p = t => box.append(el("p", t));
+  const keyed = items => { const u = el("ul"); for (const [colour, t] of items) { const li = el("li"), k = el("span", null, "key"); k.style.background = colour; li.append(k, t); u.append(li); } box.append(u); };
+  h("Legend");
+  if (s <= S.FITNESS || s === S.HIVE) {
+    keyed([[pal.us, "our squad"], [pal.them, "the enemy"]]);
+    p("▲ Skiff: fast and fragile · ◆ Lancer: long range · ■ Bastion: shielded and slow · ⬢ Hive: bursts when destroyed.");
+  }
+  if (s >= S.NET) keyed([...ACTIONS.map((a, k) => [pal.act[k], a + [": attack the enemy with the least health and shield", ": every unit attacks what is closest", ": attack the dearest enemy, the Hive if there is one", ": attack what is closest, and back away when it comes close"][k]]), [pal.flee, "Flee: no output is above 0.5"]]);
+  h("The network");
+  const nIn = 12, w = (nIn + 1) * state.hidden + (state.hidden + 1) * 4;
+  p(nIn + " inputs, " + state.hidden + " hidden nodes, 4 outputs: " + w + " weights, all set by training. Every node uses the logistic function.");
+  h("Inside");
+  if (s <= S.NET) p("The skirmish, the starting weights and the " + N_TESTS + " test fights all come from the seed “" + state.seed + "”.");
+  else if (s <= S.TARGET) p("Training fight " + state.ep + " is replayed from the first one, so the weights shown are exactly those the network had when it met this fight. Learning rate " + (info && info.E ? info.E.rate.toFixed(3) : "") + ", momentum " + (info && info.E ? info.E.mom.toFixed(3) : "") + ".");
+  if (s >= S.MANY) {
+    for (const T of jobs) p((T.fix ? "With the fix" : "Without the fix") + (T.drop >= 0 ? ", without “" + STATS[T.drop] + "”" : "") + ": " + whole(T.done) + " of " + whole(T.episodes) + " fights, " + (T.done >= T.episodes ? "trained in " + Math.round(T.ms) + " ms" : "training") + (T.curve.length ? ", test result " + signed(T.curve[T.curve.length - 1].score) : "") + ".");
+    p("Training runs in chunks of " + CHUNK + " fights between frames, and gives the same weights every time for the same seed and settings.");
+  }
+  if (state.inside && s >= S.MANY && jobs[0].done >= jobs[0].episodes) {
+    h("Weights into the outputs");
+    const net = jobs[0].net;
+    ACTIONS.forEach((a, k) => p(a + ": " + Array.from(net.w2.slice(k * (net.nHid + 1), (k + 1) * (net.nHid + 1))).map(v => v.toFixed(1)).join(" ")));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and the settings live in the address, so links reproduce runs)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseInt(q.get(k), 10); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.get(k) === "1" ? true : q.get(k) === "0" ? false : DEFAULTS[k]);
+  const one = (k, set) => (set.includes(q.get(k)) ? q.get(k) : DEFAULTS[k]);
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(num("step", 1, STEPS.length) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.hidden = num("hidden", 2, 16);
+  state.episodes = Math.round(num("episodes", 500, 12000) / 500) * 500;
+  state.aggr = Math.round(num("aggr", 50, 200) / 10) * 10;
+  state.ep = num("ep", 1, 40);
+  state.t = num("t", 0, T_END);
+  state.fix = flag("fix");
+  state.inside = flag("inside");
+  state.pick = one("pick", PICKS);
+  state.drop = one("drop", DROPS);
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, hidden: state.hidden, episodes: state.episodes, fix: state.fix ? 1 : 0, aggr: state.aggr,
+    pick: state.pick, drop: state.drop, ep: state.ep, t: state.t, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The network will see six sums for each side, not the units.",
+  "A ratio cut to 1 hides how much stronger we are; its reciprocal shows it.",
+  "Untrained, its choices ignore who is stronger. No output above 0.5 means flee.",
+  "Each squad takes a random action, so every action gets tried.",
+  "What is left of each side, averaged over every statistic.",
+  "Only the action tried gets a new target; one small step follows.",
+  "Big steps first, careful ones later, judged on fights it never trains on.",
+  "Grey is flee, a dot is a fight worth taking. Nobody drew the border.",
+  "Without the fix the network flees every Hive; with it, large squads attack.",
+  "Make the squad seem stronger and the border moves, with no retraining.",
+  "Looser choices give more variety and a few more lost fights.",
+  "Take one input away and the old weights read the wrong numbers.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seedLabel", "insideLabel"], ["seedLabel", "insideLabel"], ["hiddenLabel", "seedLabel"], ["tLabel", "epLabel"], ["epLabel", "seedLabel"], ["epLabel", "insideLabel"],
+              ["episodesLabel", "hiddenLabel"], ["hiddenLabel", "episodesLabel"], ["fixLabel", "seedLabel"], ["aggrLabel", "insideLabel"], ["pickLabel", "seedLabel"], ["dropLabel", "episodesLabel"]];
+const from = a => { const out = []; for (let i = a; i < STEPS.length; i++) out.push(i); return out; };
+const STEP_OF = { hiddenLabel: from(S.NET), epLabel: [S.EPISODE, S.FITNESS, S.TARGET], tLabel: [S.EPISODE], episodesLabel: from(S.EPISODE), aggrLabel: [S.AGGR], pickLabel: [S.PICK], dropLabel: [S.RETRAIN], fixLabel: from(S.EPISODE) };
+const CREDIT = ["Robbins", "Using Neural Networks to Control Agent Threat Response (2013)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the inside, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// The gallery: the decision map of step 8 for other seeds, trained one chunk at a time so the page stays responsive.
+let galleryTimer = 0, renderCount = 0, galleryKey = "", pumpTimer = 0;
+function drawGallery() {
+  const key = [state.seed, state.hidden, state.episodes, state.fix, themeName()].join("|");
+  if (key === galleryKey) return;
+  galleryKey = key;
+  const box = $("gallery");
+  box.textContent = "";
+  let i = 1, T = null, seed = "";
+  const one = () => {
+    if (key !== galleryKey || i > 8) return;
+    if (pumpTimer) { galleryTimer = setTimeout(one, 200); return; }       // the main picture's training goes first
+    if (!T) { seed = state.seed + "-" + i; T = newTraining(seed, state.hidden, state.episodes, state.fix, -1); }
+    if (T.done < T.episodes) trainChunk(T, testsFor(seed), CHUNK);
+    else {
+      const b = document.createElement("button"), cv = document.createElement("canvas"), pal = palette(), opens = seed;
+      b.setAttribute("aria-label", "Open seed " + seed);
+      cv.width = 150; cv.height = 150;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 150, 150);
+      const cells = mapOf(seed, T.net, 1);
+      drawCells(ctx, pal, 3, 3, 12, cells, { gap: 1 });
+      const label = document.createElement("span");
+      label.textContent = seed + " · fights " + cells.filter(c => c.pick !== FLEE).length + " of " + cells.length;
+      b.append(cv, label);
+      b.addEventListener("click", () => { state.seed = opens; state.step = S.MAP; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      box.appendChild(b);
+      T = null; i++;
+    }
+    galleryTimer = setTimeout(one, 0);
+  };
+  one();
+}
+
+function slider(id, value, textOut, enabled) {
+  const e = $(id);
+  e.value = value; e.disabled = !enabled;
+  $(id + "Out").textContent = textOut;
+}
+
+// Trainings run a chunk at a time between frames; the picture is drawn again after each chunk.
+function pump() {
+  pumpTimer = 0;
+  const T = wanted(state).find(t => t.done < t.episodes);
+  if (T) trainSome(T, state.seed);
+  update();
+}
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const t0 = performance.now(), info = draw(view, state), ms = performance.now() - t0, jobs = wanted(state);
+  if (!info && !pumpTimer) pumpTimer = setTimeout(pump, 0);
+  renderSide(info, jobs);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", (info ? info.label : "The network is being trained: " + whole(jobs.reduce((n, T) => n + T.done, 0)) + " of " + whole(jobs.reduce((n, T) => n + T.episodes, 0)) + " fights so far")
+    + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  for (const id in STEP_OF) $(id).hidden = state.embed && !STEP_OF[id].some(i => i >= state.lo && i <= state.hi);
+  const on = id => STEP_OF[id].includes(s);
+  $("seed").value = state.seed;
+  slider("hidden", state.hidden, state.hidden, on("hiddenLabel"));
+  slider("ep", state.ep, state.ep, on("epLabel"));
+  slider("t", state.t, (state.t * DT).toFixed(1) + " s", on("tLabel"));
+  slider("episodes", state.episodes, whole(state.episodes), on("episodesLabel"));
+  slider("aggr", state.aggr, "× " + (state.aggr / 100).toFixed(1), on("aggrLabel"));
+  $("pick").value = state.pick; $("pick").disabled = !on("pickLabel");
+  $("drop").value = state.drop; $("drop").disabled = !on("dropLabel");
+  $("fix").checked = state.fix; $("fix").disabled = !on("fixLabel");
+  $("inside").checked = state.inside;
+  $("setupText").textContent = "12 inputs · " + state.hidden + " hidden nodes · 4 outputs · " + whole(state.episodes) + " training fights · Hive fix " + (state.fix ? "on" : "off");
+  const trained = jobs.filter(T => T.done >= T.episodes);
+  $("summary").textContent = (jobs.length ? (info ? "trained in " + Math.round(jobs.reduce((n, T) => n + T.ms, 0)) + " ms" : "training…") + " · " : "") + "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed && info) galleryTimer = setTimeout(drawGallery, 400);
+  if (info) window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };   // only finished pictures count as rendered
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["adder", "alder", "beetle", "birch", "cedar", "cicada", "ember", "fern", "flint", "gorse", "hazel", "hornet", "kestrel", "larch", "mantis", "moth", "osprey", "sedge", "thistle", "wren"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["hidden", "ep", "t", "episodes", "aggr"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id of ["pick", "drop"]) $(id).addEventListener("change", e => { state[id] = e.target.value; update(); });
+  for (const id of ["fix", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this run"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

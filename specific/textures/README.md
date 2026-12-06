@@ -45,6 +45,14 @@ Textures that cover large areas must tile, and then they must hide that they rep
 
 </div>
 
+A large terrain is usually textured by splatting: tiling materials blended by masks. In Battlefield: Bad Company each material is a shader that computes its own mask from the height and slope at every pixel, artists paint masks where rules can't decide, craters write a destruction mask, and the materials are composited in a fixed order, with one compiled shader for each combination that overlaps on a patch ([Andersson, course notes](https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29-CourseNotes.pdf)). Battlefield 3 composites the result into tiles of a virtual texture, reuses them from frame to frame and redoes them after destruction or editing ([Widmark, slides](https://media.contentapi.ea.com/content/dam/eacom/frostbite/files/gdc12-terrain-in-battlefield3.pdf)).
+
+<div class="demo" data-demo="terrain-splatting" data-step="3" data-steps="2-7" markdown>
+
+[Interactive demo: masks from ramps of height and slope, detail, paint and a fixed order, steps 2 to 7](../../demos/terrain-splatting.html#step=3&steps=2-7)
+
+</div>
+
 In the demoscene a texture is stored as its recipe. .kkrieger's tool builds each texture from a graph of operators, such as noise, cells, distortion, blending and colour, each with its own seed set by the artist, and keeps only the recipe, a few dozen bytes, in the game ([fr_public](https://github.com/farbrausch/fr_public)).
 
 <div class="demo" data-demo="kkrieger-operators" data-step="5" data-steps="1-8" markdown>
