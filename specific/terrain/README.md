@@ -138,6 +138,7 @@ Rivers can also come from rainfall without moving any ground. Mapgen4 builds a t
 ### Erosion
 
 - `5` `TERR-10` **Add erosion as an explicit pass over a finished heightmap region, and budget its run time.** Droplets travel across many cells, so the result cannot be computed at a point, and a convincing result can take hundreds of thousands of droplets. ([McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/), [Lague, Hydraulic-Erosion](https://github.com/SebLague/Hydraulic-Erosion))
+- `5` `TERR-23` **Give each kind of region a generator makes a trade-off, instead of making one kind better than the others.** On Factorio's Fulgora the largest islands have "more space to build and more area to collect power, but no resources", while the small ones, always behind a moat, have far richer resources and so little space that they will probably need processing elsewhere; items ([`ITEM-4`](../items/README.md#ITEM-4)) and routes ([`DUNG-18`](../dungeons/README.md#DUNG-18)) use the same idea. ([Earendel and others, Friday Facts #399](https://factorio.com/blog/post/fff-399))
 
 ## Tools and libraries
 

@@ -151,7 +151,7 @@ What other generators can learn from this one. Lessons that no rule covers yet n
 | Design the start of a new planet by hand to teach it, and let the seed rotate and mirror it: Vulcanus's start shows which terrain holds which resource | [`TERR-13`](../../specific/terrain/README.md#TERR-13) | [Earendel, Friday Facts #386](https://factorio.com/blog/post/fff-386) |
 | Cut regions that must cover the land without overlapping, such as territories, from Voronoi noise, and keep the start out of them | [`SAMP-9`](../../general/sampling.md#SAMP-9) | [Earendel, Friday Facts #429](https://factorio.com/blog/post/fff-429), [Factorio Wiki, Vulcanus: Demolisher territories](https://wiki.factorio.com/Vulcanus#Demolisher_territories) |
 | Size what a system adds during play from the player's progress, and make it look like what the generator made: 2.1's expansion nests | [`DUNG-19`](../../specific/dungeons/README.md#DUNG-19) | [Klonan, Friday Facts #445](https://factorio.com/blog/post/fff-445) |
-| Give regions trade-offs instead of a ranking: Fulgora's large islands have space but no resources, and its small ones rich scrap but little space | [terrain](../../specific/terrain/README.md): no rule yet | [Earendel and others, Friday Facts #399](https://factorio.com/blog/post/fff-399) |
+| Give regions trade-offs instead of a ranking: Fulgora's large islands have space but no resources, and its small ones rich scrap but little space | [`TERR-23`](../../specific/terrain/README.md#TERR-23) | [Earendel and others, Friday Facts #399](https://factorio.com/blog/post/fff-399) |
 
 ## Tutorials and further reading
 

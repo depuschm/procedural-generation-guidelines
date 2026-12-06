@@ -88,6 +88,7 @@ A network can also be trained without a corpus, by self-play. Supreme Commander 
 ### Versions and determinism
 
 - `7` `ML-8` **Treat the model's weights, its sampling settings and its inference library as part of the generator's version, and don't promise that a seed gives the same output on other hardware.** PyTorch doesn't guarantee identical results across releases, commits or platforms, or between CPU and GPU even with identical seeds, and the sampling temperature alone changes what MarioGPT makes; store them with the seed as [`SEED-8`](randomness.md#SEED-8) and [`SEED-11`](randomness.md#SEED-11) ask. ([PyTorch, Reproducibility](https://docs.pytorch.org/docs/stable/notes/randomness.html), [Sudhakaran et al., MarioGPT](https://arxiv.org/abs/2302.05981))
+- `5` `ML-9` **When a model learns from its own play, make it try actions it wouldn't choose, and train only the output of the action it took.** Supreme Commander 2's platoons took random actions in training instead of the networks' choices, and each result changed only the estimate for that action, because "an untrained network will typically repeatedly perform the same action in a wide range of circumstances and hence will learn extremely slowly". ([Robbins, 2013](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf))
 
 ## How to check
 
