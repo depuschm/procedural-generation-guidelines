@@ -45,7 +45,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1614 sources.
+1619 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -55,6 +55,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Adams, Simulation Principles from Dwarf Fortress (Game AI Pro 2, 2015)](https://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter41_Simulation_Principles_from_Dwarf_Fortress.pdf) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-12-05 |
 | 8 | [advil, Behind the scenes on retrofitting DCSS' seeding (Stone Soup blog, 2019)](https://crawl.develz.org/wordpress/behind-the-scenes-on-retrofitting-dcss-seeding) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-30 |
 | 8 | [Age of Empires Support, Generated Map Basics (Age of Empires IV)](https://support.ageofempires.com/hc/en-us/articles/4865310033684-Generated-Map-Basics) | [examples/age-of-empires](examples/age-of-empires/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 8 | [Alex Evans, Learning from Failure: renderers for Dreams PS4 (SIGGRAPH 2015 slides)](https://advances.realtimerendering.com/s2015/AlexEvans_SIGGRAPH-2015-sml.pdf) | [examples/dreams](examples/dreams/README.md), [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-12-06 |
 | 8 | [Andreas Aristidou, FABRIK project page](https://www.andreasaristidou.com/FABRIK.php) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 8 | [Angband Dev Team, Angband source code at release 4.2.6 (GitHub)](https://github.com/angband/angband/tree/4.2.6) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 8 | [Authoring Consistent Landscapes with Flora and Fauna](https://www.cs.purdue.edu/homes/bbenes/papers/Nocca21ToG.pdf) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -158,7 +159,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Peter S. Langston, Six Techniques for Algorithmic Music Composition (ICMC 1989)](https://www.langston.com/Papers/amc.pdf) | [examples/ballblazer](examples/ballblazer/README.md), [general/search-based](general/search-based.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-06 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 1: Graphical modeling using L-systems](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 2: Modeling of trees](https://algorithmicbotany.org/papers/abop/abop-ch2.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
-| 8 | [Quilez, Distance functions](https://iquilezles.org/articles/distfunctions/) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
+| 8 | [Quilez, Distance functions](https://iquilezles.org/articles/distfunctions/) | [examples/dreams](examples/dreams/README.md), [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 8 | [Red Blob Games](https://www.redblobgames.com/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 8 | [Red Blob Games, Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-12-05 |
 | 8 | [Red Blob Games, Introduction to the A* Algorithm (breadth-first search, flood fill)](https://www.redblobgames.com/pathfinding/a-star/introduction.html) | [examples/keeperrl](examples/keeperrl/README.md), [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-11-28 |
@@ -374,6 +375,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [HyperRogue 13.1p, landlock.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landlock.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 7 | [Ian Parberry, Agent Based Procedural Terrain Generation (project page)](https://ianparberry.com/research/terrain/) | [general/agents](general/agents.md) | 2026-11-28 |
 | 7 | [id Software, Quake III Arena GPL source release (1.32, 2005), README.txt at commit dbe4ddb](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/README.txt) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
+| 7 | [Indreams, Sculpt Mode tools (Dreams user guide)](https://docs.indreams.me/en/create/resources/edit-mode-guide/sculpt/tools) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 7 | [Infinite Refraction, generate.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/generate.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-06 |
 | 7 | [Infinite Refraction, progression.js](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/game/js/progression.js) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-06 |
 | 7 | [Infinite Refraction, README](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/README.md) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
@@ -524,7 +526,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Quake III Arena source code at commit dbe4ddb, be_ai_gen.c (genetic selection)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_gen.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md), [general/search-based](general/search-based.md) | 2026-12-06 |
 | 7 | [Quake III Arena source code at commit dbe4ddb, be_ai_goal.c (item choice and breeding hooks)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_goal.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
 | 7 | [Quake III Arena source code at commit dbe4ddb, be_ai_weight.c (weight trees, evaluation, mutation, interbreeding)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_weight.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md), [general/search-based](general/search-based.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
-| 7 | [Quilez, Smooth minimum](https://iquilezles.org/articles/smin/) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
+| 7 | [Quilez, Smooth minimum](https://iquilezles.org/articles/smin/) | [examples/dreams](examples/dreams/README.md), [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 7 | [Rain World devlog archive](https://candlesign.github.io/Rain-World-Devlog/Full%20devlog) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 7 | [Red Blob Games, 2D Point Sets (jittered grid vs Poisson disc)](https://www.redblobgames.com/x/1830-jittered-grid/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 7 | [Red Blob Games, Breadth First Search: multiple start points](https://www.redblobgames.com/pathfinding/distance-to-any/) | [examples/keeperrl](examples/keeperrl/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/cities](specific/cities/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
@@ -1064,6 +1066,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [I-am-Erk, Adds some geography (pull request #69912, 2023)](https://github.com/CleverRaven/Cataclysm-DDA/pull/69912) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Ian Parberry, Procedural Sokoban Level Generation (project page)](https://ianparberry.com/research/sokoban/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Iassenev, S.T.A.L.K.E.R. interview](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) | [examples/rain-world](examples/rain-world/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 6 | [Indreams, Assembly tools](https://docs.indreams.me/en/create/resources/edit-mode-guide/assembly/tools) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
+| 6 | [Indreams, Sculpt Mode shapes](https://docs.indreams.me/en/create/resources/edit-mode-guide/sculpt/shapes) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 6 | [Infinite Refraction, config.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/config.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 6 | [Infinite Refraction, graphlets.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/graphlets.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 6 | [Ingold, Designing investigative conversations (Game Developer, 2019)](https://www.gamedeveloper.com/design/designing-investigate-conversations) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
@@ -1610,6 +1614,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Vampire Survivors Wiki, Luck (last edited December 2026)](https://vampire.survivors.wiki/w/Luck) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 6 | [Vampire Survivors Wiki, Mad Forest (last edited October 2026)](https://vampire.survivors.wiki/w/Mad_Forest) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 6 | [Vampire Survivors Wiki, Stages (last edited November 2026)](https://vampire.survivors.wiki/w/Stages) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
+| 6 | [Varadhan et al., Efficient Max-Norm Distance Computation and Reliable Voxelization (2003)](https://gamma.cs.unc.edu/RECONS/maxnorm.pdf) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 6 | [Veloren 0.18.0, server/src/settings/mod.rs (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/server/src/settings/mod.rs) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 6 | [Veloren 0.18.0, server/src/terrain_persistence.rs (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/server/src/terrain_persistence.rs) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 6 | [Veloren 0.18.0, voxygen/src/mesh/greedy.rs (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/voxygen/src/mesh/greedy.rs) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
@@ -1666,7 +1671,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2234 sources.
+2250 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1707,6 +1712,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Aaron Potter, Film Stories, Walking the voxelated city streets in Shadows of Doubt (2022)](https://filmstories.co.uk/gaming/walking-the-voxelated-city-streets-in-shadows-of-doubt-a-fully-simulated-detective-thriller/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Accidental Noise Library](https://accidentalnoise.sourceforge.net/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Adams, Villains in Dwarf Fortress (Roguelike Celebration 2018)](https://www.youtube.com/watch?v=4-7TtPX5uhg) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-29 |
+| 5 | [Advances in Real-Time Rendering in Games, SIGGRAPH 2015 (course page)](https://advances.realtimerendering.com/s2015/index.html) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 5 | [Age of Empires II: Definitive Edition, Update 36906 (April 2020)](https://www.ageofempires.com/news/aoe2de-update-36906/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [Age of Empires IV, Patch 14681 (April 2022)](https://www.ageofempires.com/news/age-of-empires-iv-patch-14681/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [Age of Empires IV, Patch 20249 (August 2022)](https://www.ageofempires.com/news/age-of-empires-iv-patch-20249/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
@@ -2197,6 +2203,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/characters](specific/characters/README.md), [specific/cities](specific/cities/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/items](specific/items/README.md), [specific/meshes](specific/meshes/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 5 | [I-am-Erk, Adds an ocean (pull request #70070, 2023)](https://github.com/CleverRaven/Cataclysm-DDA/pull/70070) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Indie World interview: Teddy Lee](https://www.nintendo.com/us/whatsnew/indie-world-interview-rogue-legacy-2-game-designer-teddy-lee-talks-about-the-newly-available-heir/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [Indreams, Add/Subtract](https://docs.indreams.me/en/create/resources/edit-mode-guide/sculpt/add-subtract) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
+| 5 | [Indreams, Dreams support update (2023)](https://docs.indreams.me/en/whats-happening/news/dreams-support-update) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
+| 5 | [Indreams, Dreams v2.44 release notes (2022)](https://docs.indreams.me/en/whats-happening/updates/release-notes/dreams/v244) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
+| 5 | [Indreams, Dreams v2.52 release notes (2022)](https://docs.indreams.me/en/whats-happening/updates/release-notes/dreams/v252) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
+| 5 | [Indreams, Flecks](https://docs.indreams.me/en/create/resources/edit-mode-guide/sculpt/flecks) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
+| 5 | [Indreams, Heatmaps](https://docs.indreams.me/en/create/resources/edit-mode-guide/play-test/heatmaps) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 5 | [Infinite Dungeon (te4.org wiki)](https://te4.org/wiki/Infinite_Dungeon) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 5 | [Infinite Refraction, generate.sh](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/bin/generate.sh) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 5 | [Infinite Refraction, rules.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/rules.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
@@ -2209,6 +2221,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Into the Breach Wiki, Time Pod](https://intothebreach.fandom.com/wiki/Time_Pod) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Into the Breach Wiki, Vek](https://intothebreach.fandom.com/wiki/Vek) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Isaac Karth, Map Generation in Lenna's Inception (2016)](https://procedural-generation.isaackarth.com/2016/04/21/map-generation-in-lennas-inception-its-worth.html) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Jack Yarwood, How Media Molecule designed a fun and robust toolset for Dreams (Game Developer, 2019)](https://www.gamedeveloper.com/design/how-media-molecule-designed-a-fun-and-robust-toolset-for-i-dreams-i-) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 5 | [Jakobsson, devlog, 11 April 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/056#1113) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Jakobsson, devlog, 15 October 2015](https://candlesign.github.io/Rain-World-Devlog/Pages/071#1416) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Jakobsson, devlog, 25 January 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/077#1538) | [examples/rain-world](examples/rain-world/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
@@ -2329,6 +2342,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Max Kreminski, Felt (GitHub)](https://github.com/mkremins/felt) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 5 | [Maxis, Interview with Cyril Saint Girons (Spore.com, October 2008)](https://www.spore.com/comm/updates/update101508) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [McAloon, Game Developer, 2020](https://www.gamedeveloper.com/design/clever-game-dev-tech-is-at-the-core-of-i-watch-dogs-legion-i-s-london) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 5 | [Media Molecule, Alex at SIGGRAPH 2015: Learning from Failure (2015)](https://www.mediamolecule.com/blog/article/siggraph_2015) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 5 | [Meet the computer that's learning to kill and the man who programmed the chaos (Engadget, 2014)](https://www.engadget.com/2014-06-06-meet-the-computer-thats-learning-to-kill-and-the-man-who-progra.html) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 5 | [Mega Crit, Slay the Spire 1.0: Farewell Early Access (Steam, 23 January 2019)](https://steamcommunity.com/games/646570/announcements/detail/1714084208003916507) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Mega Crit, Slay the Spire Patch V2.0: The Watcher (Steam, 14 January 2020)](https://steamcommunity.com/games/646570/announcements/detail/1708485147042638404) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -3124,6 +3138,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [0 A.D. Release 28, unknown.json](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/unknown.json) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [80 Level, Building Warhammer Vermintide with Stingray (2015)](https://80.lv/articles/warhammer-vermintide-stingray-interview) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 4 | [80 Level, Tiny Glade developers interview (2024)](https://80.lv/articles/exclusive-tiny-glade-developers-discuss-bevy-proceduralism-publishers-cozy-games) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 4 | [Aaron Souppouris, 'Dreams' isn't an enigma, it's 'LittleBigPlanet' reborn (Engadget, 2015)](https://www.engadget.com/2015-10-30-dreams-ps4-paris-games-week.html) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 4 | [Age of Empires II: Definitive Edition, Update 153015 (August 2025)](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-153015/) | [examples/age-of-empires](examples/age-of-empires/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 4 | [Age of Empires Series Wiki, Random map](https://ageofempires.fandom.com/wiki/Random_map) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Age of Empires Support, Using the Terrain Layout Tool (Age of Empires IV)](https://support.ageofempires.com/hc/en-us/articles/4544564998420-Using-the-Terrain-Layout-Tool) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
@@ -3249,6 +3264,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Delver Engine tags (GitHub)](https://github.com/Interrupt/delverengine/tags) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Dierk Ohlerich, A History of Farbrausch Tools (Assembly 2003, video on scene.org)](https://files.scene.org/view/parties/2003/assembly03/seminars/20-dierk_ohlerich-a_history_of_farbrausch_tools_xvid.avi) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 4 | [dinodeck, rogue_dungeon_gen (C#, How to Make an RPG)](https://github.com/dinodeck/rogue_dungeon_gen) | [examples/rogue](examples/rogue/README.md) | 2026-12-01 |
+| 4 | [Dreamschool, Dreams under the Hood #2 with Alex Evans (fan summary, 2019)](https://dreamskool.wordpress.com/2019/11/27/dreams-under-the-hood-2-with-alex-evans/) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 4 | [DualShockers, Bytten Studio announces split from Chucklefish (2019)](https://www.dualshockers.com/lennas-inception-first-trailer/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [Dwarf Fortress Wiki, Engraving](https://dwarffortresswiki.org/index.php/Engraving) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 4 | [Dwarf Fortress Wiki, Legends](https://dwarffortresswiki.org/index.php/Legends) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
@@ -3376,6 +3392,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [HyperRogue Wiki, Crossroads](https://hyperrogue.fandom.com/wiki/Crossroads) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 4 | [HyperRogue Wiki, Living Cave](https://hyperrogue.fandom.com/wiki/Living_Cave) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 4 | [Ian Boudreau, Streamers helped balance Slay the Spire (PCGamesN, 2019)](https://www.pcgamesn.com/slay-the-spire/slay-the-spire-balance) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 4 | [Indreams, Dreams v2.64 release notes (2023)](https://docs.indreams.me/en/whats-happening/updates/release-notes/dreams/v264) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
+| 4 | [Indreams, Dreams v2.65 release notes (2025)](https://docs.indreams.me/en/whats-happening/updates/release-notes/dreams/v265) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 4 | [Infinite Refraction, generated puzzles](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/puzzles/generated.txt) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 4 | [Infinite Refraction, index.html](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/game/index.html) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 4 | [Infinite Refraction, math.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/math.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
@@ -3458,6 +3476,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Maxis, Spore API sample creation file (model XML)](https://www.spore.com/static/model/500/226/147/500226147573.xml) | [examples/spore](examples/spore/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 4 | [Maxis, Spore API stats](https://www.spore.com/rest/stats) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [mebusy, notes of Procedural level design in Brogue and beyond](https://github.com/mebusy/notes/blob/master/dev_notes/pcg_brogue.md) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Media Molecule, Alex at Umbra Ignite 2015: Learning from Failure (video post)](https://www.mediamolecule.com/blog/article/alex_at_umbra_ignite_2015_learning_from_failure_video) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
+| 4 | [Media Molecule, Announcing our Winning Engine Name for Dreams! (2015)](https://www.mediamolecule.com/blog/article/announcing_our_winning_engine_name_for_dreams) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 4 | [Mega Crit, Slay the Spire is Now Available! (Steam, 15 November 2017)](https://steamcommunity.com/games/646570/announcements/detail/1449458952762944629) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Mega Crit, Slay the Spire Weekly Patch 13: Thinking Ahead (Steam, 23 February 2018)](https://steamcommunity.com/games/646570/announcements/detail/1665640704357569254) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Mega Crit, Slay the Spire Weekly Patch 16: Back to Work (Steam, 15 March 2018)](https://steamcommunity.com/games/646570/announcements/detail/2505564096546152317) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -3795,6 +3815,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Deep Rock Galactic: Rogue Core](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Rogue_Core) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Deep Rock Galactic: Survivor](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Survivor) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Development of Spore](https://en.wikipedia.org/wiki/Development_of_Spore) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Dreams (video game)](https://en.wikipedia.org/wiki/Dreams_%28video_game%29) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 4 | [Wikipedia, Elite Dangerous](https://en.wikipedia.org/wiki/Elite_Dangerous) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, FreeCell](https://en.wikipedia.org/wiki/FreeCell) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Frontier: Elite II](https://en.wikipedia.org/wiki/Frontier:_Elite_II) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
