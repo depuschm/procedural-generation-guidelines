@@ -166,6 +166,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [KeeperRL](examples/keeperrl/README.md) | A world map and sites built from composable level makers and a map scripting language, from open-source code |
 |  | [Creatures](examples/creatures/README.md) | Creatures whose brains and chemistry grow from genomes that breed and mutate, and who learn from the player's strokes and slaps |
 |  | [Hammurabi](examples/hammurabi/README.md) | Viziers whose reports, advice and decisions come from one tagged grammar each |
+|  | [Space Nerds In Space](examples/space-nerds-in-space/README.md) | Planet textures made offline: gas giants from particles moved through a curl-noise field, earthlike planets from real elevation data |
 | Strategy | [Into the Breach](examples/into-the-breach/README.md) | Hand-made maps with random details, enemies from limits and formulas, and every attack shown in advance |
 |  | [Bad North](examples/bad-north/README.md) | Islands from a 3D Wave Function Collapse that keeps them walkable and restarts when one fails, and a campaign map from random walks |
 |  | [OpenXcom](examples/openxcom/README.md) | Battle maps joined from hand-made blocks by map scripts, and alien missions from monthly scripts, from open-source code |

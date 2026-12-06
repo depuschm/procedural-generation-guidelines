@@ -133,6 +133,7 @@ Only rules the adopted references don't already cover, or choices between option
 | [Starbound](../../examples/starbound/README.md) | Star systems with four regions of orbits, each orbit filled by chance, mostly with a planet of the star's tier | [Starbounder, Stars](https://starbounder.org/Stars) |
 | [SpaceEngine](../../examples/spaceengine/README.md) | Real catalogues first, then stars in a ten-level tree ordered by brightness, made on demand, each with a seed and a name from its address | [SpaceEngine, Procedural stars update](https://spaceengine.org/news/blog100201/) |
 | [Voyageur](../../examples/voyageur/README.md) | A galaxy for each game, and a paragraph for every planet written from a model of its facts | [Dias, Voyageur](https://brunodias.itch.io/voyageur), [Dias, Improv](https://www.procjam.com/tutorials/en/improv/) |
+| [Space Nerds In Space](../../examples/space-nerds-in-space/README.md) | Six planets per solar system wear cube-map textures made offline; the server picks a texture of each requested type from the system's seed, and the type sets the planet's size and habitability | [snis_server.c](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/snis_server.c), [howto-add-new-solarsystems](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/doc/howto-add-new-solarsystems) |
 
 ## Tutorials and further reading
 

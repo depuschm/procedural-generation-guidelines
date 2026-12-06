@@ -44,7 +44,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1569 sources.
+1582 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -63,6 +63,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Bob Nystrom, Rooms and Mazes: A Procedural Dungeon Generator](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) | [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-04 |
 | 8 | [Booth, GDC 2009](https://steamcdn-a.akamaihd.net/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 8 | [Boris the Brave, Dungeon Generation in Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) | [examples/delver](examples/delver/README.md), [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 8 | [Bridson, Hourihan and Nordenstam, Curl-Noise for Procedural Fluid Flow (SIGGRAPH 2007)](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph2007-curlnoise.pdf) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [specific/textures](specific/textures/README.md) | 2026-12-06 |
 | 8 | [Browne, Automatic generation and evaluation of recombination games (PhD thesis, QUT, 2008)](https://eprints.qut.edu.au/17025/1/Cameron_Browne_Thesis.pdf) | [examples/yavalath](examples/yavalath/README.md), [general/grammars](general/grammars.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-12-05 |
 | 8 | [Browne, Evolutionary Game Design: Automated Game Design Comes of Age (SIGEVOlution 6(2), 2012)](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) | [examples/yavalath](examples/yavalath/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Bruce Dawson, Floating-Point Determinism](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/) | [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -259,6 +260,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Burrows, StarGen Manual](https://eldacur.com/~brons/NerdCorner/StarGen/Manual.html) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 7 | [Butler et al., Automatic Game Progression Design through Analysis of Solution Features (CHI 2015)](https://adamsmith.as/papers/pn1061-butlerA.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md), [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [examples/yavalath](examples/yavalath/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
+| 7 | [Cameron, earthlike: generating earthlike planets (slides)](https://smcameron.github.io/space-nerds-in-space/earthlike/example/slideshow.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [general/noise](general/noise.md), [specific/textures](specific/textures/README.md) | 2026-12-06 |
+| 7 | [Cameron, Procedural Gas Giant Planet Textures (slides, 2014)](https://smcameron.github.io/space-nerds-in-space/gaseous-giganticus-slides/slideshow.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [specific/textures](specific/textures/README.md) | 2026-12-06 |
 | 7 | [Cataclysm-DDA 0.I-1, data/json/regional_map_settings.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/json/regional_map_settings.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 7 | [Cataclysm-DDA 0.I-1, doc/JSON/REGION_SETTINGS.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/REGION_SETTINGS.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 7 | [Cataclysm-DDA 0.I-1, src/mapgen.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/mapgen.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -334,6 +337,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Gallotta et al., Large Language Models and Games: A Survey and Roadmap (2024)](https://arxiv.org/abs/2402.18659) | [general/machine-learning](general/machine-learning.md), [specific/characters](specific/characters/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-11-28 |
 | 7 | [Gamasutra, How RimWorld fleshes out the Dwarf Fortress formula (2016)](https://www.gamedeveloper.com/design/how-i-rimworld-i-fleshes-out-the-i-dwarf-fortress-i-formula) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/rimworld](examples/rimworld/README.md), [specific/quests](specific/quests/README.md) | 2026-11-30 |
 | 7 | [Game Developer, 2018](https://www.gamedeveloper.com/design/devs-weigh-in-on-the-best-ways-to-use-but-not-abuse-procedural-generation) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 7 | [gaseous-giganticus(1) manual page (Cameron)](https://raw.githubusercontent.com/smcameron/gaseous-giganticus/f08cc5d683197481e9a3bde2e7b76afff8762c34/gaseous-giganticus.1) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [general/noise](general/noise.md), [general/simulation](general/simulation.md), [specific/textures](specific/textures/README.md) | 2026-12-06 |
+| 7 | [gaseous-giganticus, gaseous-giganticus.c (Cameron)](https://raw.githubusercontent.com/smcameron/gaseous-giganticus/f08cc5d683197481e9a3bde2e7b76afff8762c34/gaseous-giganticus.c) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 7 | [Gatt and Krahmer, Survey of the State of the Art in Natural Language Generation (arXiv 2017)](https://arxiv.org/abs/1703.09902) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 7 | [Gatys, Ecker and Bethge, Texture Synthesis Using Convolutional Neural Networks (2015)](https://arxiv.org/abs/1505.07376) | [specific/textures](specific/textures/README.md) | 2026-11-30 |
 | 7 | [GDC, Evolving Worlds from Chaos](https://www.youtube.com/watch?v=9j3I3owY8a8) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
@@ -558,6 +563,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Software Engineering Daily, Caves of Qud with Brian Bucklew (podcast transcript, February 2025)](https://softwareengineeringdaily.com/wp-content/uploads/2025/01/SED1801-Caves-of-Qud.txt) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/sampling](general/sampling.md) | 2026-11-29 |
 | 7 | [Sony AI, Don't Cross That Line: How Our AI Agent Learned Sportsmanship (2022)](https://ai.sony/archive/dont-cross-that-line-how-our-ai-agent-learned-sportsmanship) | [examples/gt-sophy](examples/gt-sophy/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
 | 7 | [Sony AI, From Hypothesis to Reality: The GT Sophy Team Explains the Evolution (2024)](https://ai.sony/archive/from-hypothesis-to-reality-the-gt-sophy-team-explains-the-evolution-of-the-breakthrough-ai-agent) | [examples/gt-sophy](examples/gt-sophy/README.md), [general/machine-learning](general/machine-learning.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
+| 7 | [Space Nerds In Space, doc/howto-add-new-solarsystems](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/doc/howto-add-new-solarsystems) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [specific/space](specific/space/README.md) | 2026-12-06 |
+| 7 | [Space Nerds In Space, doc/howto-generate-earthlike-planets.txt](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/doc/howto-generate-earthlike-planets.txt) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
+| 7 | [Space Nerds In Space, earthlike.c](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/earthlike.c) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-06 |
 | 7 | [SpaceEngine manual, Creating a DSO](https://spaceengine.org/manual/making-addons/creating-a-dso/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
 | 7 | [SpaceEngine manual, Creating a star](https://spaceengine.org/manual/making-addons/creating-a-star/) | [examples/spaceengine](examples/spaceengine/README.md), [specific/space](specific/space/README.md) | 2026-12-05 |
 | 7 | [SpaceEngine, 0.991: The Universe Generation Update is coming soon (8 September 2025)](https://spaceengine.org/news/blog250908/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
@@ -775,6 +783,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brzozowski, Steeds and z-level overhaul (4 February 2022)](https://keeperrl.com/steeds-and-z-level-overhaul/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Brzozowski, Warlord mode and moddable map generation (24 September 2020)](https://keeperrl.com/warlord-mode-and-moddable-map-generation/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 6 | [Cameron, Planetary Rings in Space Nerds In Space (slides)](https://smcameron.github.io/space-nerds-in-space/planetary-rings/example/slideshow.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 6 | [Carlini et al., Extracting Training Data from Diffusion Models (2023)](https://arxiv.org/abs/2301.13188) | [general/machine-learning](general/machine-learning.md) | 2026-12-01 |
 | 6 | [Cataclysm-DDA 0.I-1, data/changelog.txt (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/changelog.txt) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Cataclysm-DDA 0.I-1, data/core/external_options.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/core/external_options.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -891,6 +900,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Dwarf Fortress Wiki, World rejection](https://dwarffortresswiki.org/index.php/World_rejection) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 6 | [Earendel, Friday Facts #386 – Vulcanus](https://factorio.com/blog/post/fff-386) | [examples/factorio](examples/factorio/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 6 | [Earendel, Friday Facts #429 – Vulcanus Demolisher Enemies](https://factorio.com/blog/post/fff-429) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
+| 6 | [earthlike(1) manual page (Space Nerds In Space)](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/man/earthlike.1) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-06 |
 | 6 | [Ebert et al., Texturing and Modeling: A Procedural Approach, 3rd edition (Elsevier)](https://shop.elsevier.com/books/texturing-and-modeling/ebert/978-1-55860-848-1) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [Ed Key, Proteus coming to PS3 and Vita in October with geographically-generated islands (PlayStation Blog, 2013)](https://blog.playstation.com/archive/2013/10/08/proteus-coming-to-ps3-and-vita-in-october-with-geographically-generated-islands/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-05 |
 | 6 | [Edmund McMillen, Postmortem: McMillen and Himsl's The Binding of Isaac](https://www.gamedeveloper.com/business/postmortem-mcmillen-and-himsl-s-i-the-binding-of-isaac-i-) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [specific/items](specific/items/README.md) | 2026-11-28 |
@@ -978,6 +988,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [GamesBeat, Shadow of Mordor's Nemesis system draws from Burnout, football, and an architecture book (2015)](https://gamesbeat.com/shadow-of-mordors-nemesis-system-draws-from-burnout-football-and-an-architecture-book/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md), [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-02 |
 | 6 | [GamesBeat, Shadow of Mordor's Nemesis system draws from Burnout, football, and an architecture book, page 2 (2015)](https://gamesbeat.com/shadow-of-mordors-nemesis-system-draws-from-burnout-football-and-an-architecture-book/2/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Garst, Developing Spore: An oral history 10 years on (Game Developer, 2018)](https://www.gamedeveloper.com/audio/developing-i-spore-i-an-oral-sporal-history-10-years-on) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 6 | [gaseous-giganticus README (Cameron)](https://raw.githubusercontent.com/smcameron/gaseous-giganticus/f08cc5d683197481e9a3bde2e7b76afff8762c34/README.md) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [general/simulation](general/simulation.md) | 2026-12-06 |
 | 6 | [GDC 2008: Kent Jolly, Procedural Music in SPORE (Internet Archive)](https://archive.org/details/GDC2008Jolly) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [GDC Vault](https://www.gdcvault.com/play/1026333/Into-the-Breach-Design) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-03 |
 | 6 | [GDC Vault, 'Slay the Spire': Metrics Driven Design and Balance (session page, GDC 2019)](https://gdcvault.com/play/1025731/-Slay-the-Spire-Metrics) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-12-01 |
@@ -1438,6 +1449,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Smith, Cha and Whitehead, A Framework for Analysis of 2D Platformer Levels (Sandbox 2008)](https://expressiveintelligence.github.io/papers/smith-sandbox-08.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 6 | [Smith, Othenin-Girard, Whitehead and Wardrip-Fruin, PCG-Based Game Design: Creating Endless Web (FDG 2012)](https://expressiveintelligence.github.io/papers/smith-fdg12.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 6 | [Sony AI, Gran Turismo Sophy, Five Years On (2026)](https://ai.sony/archive/gran-turismo-sophy-five-years-on-from-nature-cover-to-open-frontier) | [examples/gt-sophy](examples/gt-sophy/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
+| 6 | [Space Nerds In Space, planetary_ring_data.c](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/planetary_ring_data.c) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
+| 6 | [Space Nerds In Space, snis_server.c](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/snis_server.c) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [specific/space](specific/space/README.md) | 2026-12-06 |
 | 6 | [SpaceEngine 0.990 release (11 June 2019)](https://spaceengine.org/news/blog190611/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
 | 6 | [SpaceEngine manual, Creating a planet](https://spaceengine.org/manual/making-addons/creating-a-planet) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
 | 6 | [SpaceEngine, Current work and new nebulae (29 July 2017)](https://spaceengine.org/news/blog170729/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
@@ -1620,7 +1633,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2182 sources.
+2195 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2065,6 +2078,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [GamesRadar+, Exclusive interview with the Lead Designer of Halo Wars, page 3 (2009)](https://www.gamesradar.com/exclusive-interview-with-the-lead-designer-of-halo-wars/3/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 5 | [GamesRadar+, Faliszek interview 2009, page 2](https://www.gamesradar.com/left-4-dead-2-dev-interview/2/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 5 | [GamesRadar+, Faliszek interview 2009, page 3](https://www.gamesradar.com/left-4-dead-2-dev-interview/3/) | [examples/left-4-dead](examples/left-4-dead/README.md), [specific/items](specific/items/README.md) | 2026-12-01 |
+| 5 | [gaseous-gusty-ball README (Cameron, 2026)](https://raw.githubusercontent.com/smcameron/gaseous-gusty-ball/772a570b385942e40569c47ca7fa9b2380bcc0d3/README.md) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 5 | [GDC 2021 report: how the generated missions of a Watch Dogs with no main character work](https://www.4gamer.net/games/464/G046433/20210721106/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 5 | [GDC Vault](https://gdcvault.com/play/1020541/Rogue-Legacy-Design-Postmortem-Budget) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [GDC Vault](https://gdcvault.com/play/1023089/Darkest-Dungeon-A-Design) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-03 |
@@ -2697,6 +2711,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Sony AI, Event Tables for Efficient Experience Replay (2023)](https://ai.sony/archive/event-tables-for-efficient-experience-replay) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [Sony AI, Sony AI Announces Full Global Release of GT Sophy 2.0 (2023)](https://ai.sony/archive/sonyai022) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [Sony AI, Sony AI Expands Capabilities of GT Sophy (2.1, 2025)](https://ai.sony/archive/sony-ai-expands-capabilities-of-breakthrough-ai-agent-gran-turismo-sophy-offering-players-a-more-flexible-and-personalized-experience) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
+| 5 | [Space Nerds In Space (official website)](https://smcameron.github.io/space-nerds-in-space/) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
+| 5 | [Space Nerds In Space, default solar system assets.txt](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/share/snis/solarsystems/default/assets.txt) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
+| 5 | [Space Nerds In Space, planetary_ring_data.h](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/planetary_ring_data.h) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
+| 5 | [Space Nerds In Space, snis_client.c](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/snis_client.c) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 5 | [SpaceEngine (official site)](https://spaceengine.org/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [SpaceEngine manual, FAQ](https://spaceengine.org/manual/faq/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
 | 5 | [SpaceEngine, Multiple stars (2 May 2011)](https://spaceengine.org/news/blog110502/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
@@ -3116,6 +3134,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Bytten Studio, Lenna's Inception patch notes for v1.1.8 (2022)](https://steamcommunity.com/games/1114870/announcements/detail/3122684555903189868) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [Calamity](https://wildermyth.com/wiki/Calamity) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Caligari87, ObAddon repository (GitHub)](https://github.com/caligari87/ObAddon) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 4 | [Cameron, gaseous-giganticus noise scales (images)](https://smcameron.github.io/space-nerds-in-space/gaseous-giganticus-noise-scale.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [Campaign](https://wildermyth.com/wiki/Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Cataclysm-DDA 0.I-1, data/credits/en.credits (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/credits/en.credits) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [Cataclysm-DDA release 0.I-1 (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/releases/tag/0.I-1) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -3148,11 +3167,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [ColePowered Games, Shadows of Doubt V 33.19 Patch Notes (Steam, 2023)](https://store.steampowered.com/news/app/986130/view/6557848386955465984) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [ColePowered Games, Shadows of Doubt V 34.06 Patch Notes (Steam, 2023)](https://store.steampowered.com/news/app/986130/view/5124584686264287019) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [ColePowered Games, Shadows of Doubt V 35.08 Experimental Branch Patch Notes (Steam, 2023)](https://store.steampowered.com/news/app/986130/view/5382426458973890384) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 4 | [cosmic-space-boxinator README (Cameron)](https://raw.githubusercontent.com/smcameron/cosmic-space-boxinator/5b5ed23b43defea0446da89ec54a19095243e3ce/README.md) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [Cosmos 7.04](https://www.nomanssky.com/2026/09/cosmos-7-04/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 4 | [Cosmos 7.05](https://www.nomanssky.com/2026/09/cosmos-7-05/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 4 | [Craig Stern, Lenna's Inception announced (Indie RPGs, 2014)](https://indierpgs.com/2014/03/lennas-inception-announced/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [Cube World Wiki, Artifacts](https://cubeworld.fandom.com/wiki/Artifacts) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Cube World Wiki, Landscape](https://cubeworld.fandom.com/wiki/Landscape) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 4 | [curly-vortex README (Cameron)](https://raw.githubusercontent.com/smcameron/curly-vortex/16723bc43ddd4b33ccdd806465f74c3fafbd5e80/README.md) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [cuwo, tgen.pyx (zone data wrapper)](https://github.com/matpow2/cuwo/blob/master/cuwo/tgen.pyx) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [CWSDK, Field.h](https://github.com/coremaze/CWSDK/blob/master/cube/Field.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [CWSDK, World.h](https://github.com/coremaze/CWSDK/blob/master/cube/World.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -3240,6 +3261,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [GamingBolt, The Last of Us Part 2's new motion mapping technique (October 2019)](https://gamingbolt.com/the-last-of-us-part-2s-new-motion-mapping-technique-provides-incredible-next-gen-leap-in-animations) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 4 | [GamingBolt, Vermintide 2 interview (2017)](https://gamingbolt.com/warhammer-vermintide-2-interview-rat-kings-crew) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 4 | [GamingOnLinux, Lenna's Inception arrives January 17 (2020)](https://www.gamingonlinux.com/2020/01/lennas-inception-the-zelda-inspired-adventure-with-a-glitched-world-arrives-january-17/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 4 | [gaseous-giganticus, mathutils.c (Cameron)](https://raw.githubusercontent.com/smcameron/gaseous-giganticus/f08cc5d683197481e9a3bde2e7b76afff8762c34/mathutils.c) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [GDC Vault, Designing Without a Pitch - FTL Postmortem (2013)](https://www.gdcvault.com/play/1018034/Designing-Without-a-Pitch-FTL) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [Gearbox, 1.5.1 Update (Steam, 30 November 2026)](https://steamcommunity.com/games/632360/announcements/detail/680768104678034191) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [Gearbox, Seekers of the Storm Dev Diary (Steam, 10 November 2023)](https://steamcommunity.com/games/632360/announcements/detail/3778017276247723534) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
@@ -3595,7 +3617,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Slipped, This Week In Veloren 124: Caves (2021)](https://veloren.net/blog/devblog-124/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 4 | [smog_alado, 2019](https://www.reddit.com/r/IntoTheBreach/comments/dhxkzv/discussion_diving_deep_inside_the_final_mission/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [smog_alado, 2021](https://www.reddit.com/r/IntoTheBreach/comments/ovyja5/comment/h7dmrko/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [snis_update_assets(6) manual page (Space Nerds In Space)](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/man/snis_update_assets.6) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [Source Setup (te4.org wiki)](https://te4.org/wiki/Source_Setup) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
+| 4 | [Space Nerds In Space on Flathub](https://flathub.org/en/apps/io.github.smcameron.space-nerds-in-space) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
+| 4 | [Space Nerds In Space, snis.h](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/snis.h) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
+| 4 | [Space Nerds In Space, snis_version.h](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/snis_version.h) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [SpaceEngine 0.9.8.0 released (30 July 2016)](https://spaceengine.org/news/spaceengine-0-9-8-0-released/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
 | 4 | [SpaceEngine manual, Planet biome presets](https://spaceengine.org/manual/making-addons/planet-biome-presets/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
 | 4 | [SpaceEngine, Procedural planets update (9 September 2010)](https://spaceengine.org/news/blog100909/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
