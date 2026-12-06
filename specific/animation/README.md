@@ -65,6 +65,14 @@ Swinging is a ballistic problem as much as a pose problem. Gibbon: Beyond the Tr
 
 Motion matching sits at the other end. It doesn't make poses: it keeps searching a database of motion capture for the frame that best matches both the current pose and the path the game plans for the character, and blends to it ([Clavet, GDC 2016](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road)). Its memory grows with the amount of data ([Holden, Learned Motion Matching](https://theorangeduck.com/page/learned-motion-matching)), and it needs recordings of the body it animates, which a generated creature doesn't have ([IK survey, section 9.3](https://www.andreasaristidou.com/publications/papers/IK_survey.pdf)).
 
+The demo below shows the difference. Every other demo on this page makes poses; this one chooses them, from a library of clips that code writes for a made-up creature, then corrects the choice with steering, time scaling and feet pinned by IK, as [The Last of Us Part II](../../examples/the-last-of-us-part-ii/README.md) does.
+
+<div class="demo" data-demo="motion-matching" data-step="8" data-steps="1-10" markdown>
+
+[Interactive demo: choosing frames from a library of clips, steps 1 to 10](../../demos/motion-matching.html#step=8&steps=1-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

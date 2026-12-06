@@ -52,6 +52,14 @@ The steps in the order the talk gives them, for the game as it shipped on the Pl
 | 21 | Horses. Horses were easier: walk, trot and canter were recorded, half structured and half not, and the horse is the only character with three speeds in one set; gallop couldn't be recorded for lack of space and a suitable floor, and has a set of its own because the riding style differs. The human motion model, pivoting around its centre, didn't suit a large animal, so the horse's model, inspired by the mocap, delays its facing, simulates understeering and oversteering, and keeps its facing momentum when it stops. On slopes, a main IK chain from the root to the chest keeps each end at its animated height above the ground, sprung with a critically damped spring, and each leg is solved to the ground on its own | [Bodies, feet and steps](../../specific/animation/README.md#bodies-feet-and-steps) | Developer | [Mach and Zhuravlov, 2021, slides 76 to 81](https://s3.amazonaws.com/nd.images/research/tlou2/motion_matching_in_tlou2_nd_final.pptx) |
 | 22 | Cost and verdict. The index search takes about 0.1 ms and a complete update 0.5 to 1.0 ms, against 2 to 3 ms a frame for the old system; the infected hordes used a move set with limited coverage. The pros: high connectivity within and between sets, an organic feel, entry from canned animations "for free", stability and speed. The cons: it needs technically minded animators, is "rather memory hungry", costs much up front, makes the motion model a likely bottleneck, relies on large motion capture stage bandwidth, and makes stunts hard to perform in left-foot and right-foot versions | [Choosing a method](../../specific/animation/README.md#choosing-a-method) | Developer | [Mach and Zhuravlov, 2021, slides 83 to 85](https://s3.amazonaws.com/nd.images/research/tlou2/motion_matching_in_tlou2_nd_final.pptx) |
 
+The demo below rebuilds the loop with a made-up creature and a library of clips that code writes from the seed: a spring plans the path, a search picks the frame, biases and a penalty layer steer the search, and a procedural pass corrects what it chose. Nothing in it comes from the game, and every number is its own.
+
+<div class="demo" data-demo="motion-matching" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: motion matching with a made-up creature, steps 1 to 10](../../demos/motion-matching.html#step=5&steps=1-10)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |
