@@ -37,6 +37,14 @@ The second demo uses a solver instead, on two small puzzles of its own: a grid o
 
 </div>
 
+A third demo applies a requirement to every solution, as the declare-and-solve generators for Refraction do, with a search by brute force in place of the solver: it counts every way of solving a small irrigation puzzle, keeps the puzzle only if all of them join the pieces in one network, and shows how a saved counterexample rules out later candidates.
+
+<div class="demo" data-demo="irrigation-puzzles" data-step="5" data-steps="4-6" markdown>
+
+[Interactive demo: every solution must share one network, steps 4 to 6](../../demos/irrigation-puzzles.html#step=5&steps=4-6)
+
+</div>
+
 **Making it the right difficulty.** What is hard for a computer and hard for a person differ: some small Sokoban puzzles that a computer solves at once by brute force take people hours ([Jarušek and Pelánek](https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf)). Tatham's Sudoku generator grades a puzzle by the hardest kind of reasoning it needs ([Tatham, Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html)). Pelánek models how people solve, step by step, and finds that difficulty comes both from how hard each step is and from how the steps depend on each other ([Pelánek, Sudoku](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf)). Nikoli, a Japanese puzzle publisher, still makes its Sudoku by hand and argues that a generated puzzle can have one hard step at the start and nothing interesting after it ([Nikoli, Why hand made](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/)).
 
 <div class="demo" data-demo="box-puzzles" data-step="9" data-steps="9-10" markdown>

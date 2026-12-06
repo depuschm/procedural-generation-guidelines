@@ -49,6 +49,14 @@ Infinite Refraction as the CHI 2015 paper describes it, and as the source code p
 | 11 | During play, the library built into the game is consulted after each puzzle. The player model counts, for each feature, the puzzles with it that the player completed, minus the unsuccessful attempts, and never below 0; a feature's cost is 1/(1 + that count). The next puzzle must include, if possible, at least one feature whose count is 0, and no puzzle is ever given twice. The released code differs from the study in two ways: its target cost is fixed at 1.5, where "the version used in the CHI study had adaptive pacing", and its cost adds the full weight of every feature with a count of 0 to a tenth of each weight divided by one plus the count. In the released player, "Try a Different Puzzle" counts the puzzle as a loss; the paper doesn't say how a loss was detected in the study | Selection by a player model | Developer (2015) | [Butler et al., 2015](https://adamsmith.as/papers/pn1061-butlerA.pdf), [progression.js](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/game/js/progression.js), [index.html](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/game/index.html) |
 | 12 | The study. Infinite Refraction was posted on Newgrounds and through MochiMedia "without notifying players that they were part of an experiment". Of 2,377 players, 1,221 chosen at random got the generated progression and 1,156 the original game's hand-made progression. Time played didn't differ significantly: a median of 184 seconds against 199. Players of the generated progression completed a median of 8 puzzles against 10, a small but significant difference. The generated progression took much smaller conceptual steps than the hand-made one, and once it "had run out of new concepts to introduce" it chose very similar puzzles again and again. The authors note that without a random progression as a lower bound they can't be sure the progression made any difference | Testing with players | Developer (2015) | [Butler et al., 2015](https://adamsmith.as/papers/pn1061-butlerA.pdf) |
 
+The demo below runs the same steps on a garden of its own, with springs, fields, rocks and channel pieces in place of lasers and spaceships, and a search by brute force in place of the answer set solver: settings, a garden guessed with its reference layout, layout rules, every other solution, the one-network rule, features, a library, and the next puzzle chosen by a player model.
+
+<div class="demo" data-demo="irrigation-puzzles" data-step="5" data-steps="1-12" markdown>
+
+[Interactive demo: puzzles with one network, in an order, steps 1 to 12](../../demos/irrigation-puzzles.html#step=5&steps=1-12)
+
+</div>
+
 ### Who decides what
 
 | Part | Who decides it | Evidence | Source |
