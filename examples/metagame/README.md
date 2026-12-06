@@ -99,7 +99,7 @@ What other generators can learn from this one. Lessons that no rule covers yet s
 | Judge a generator's variety by how players fare: if the ranking of the same agents changes from game to game, the games differ in ways that matter | [`TAX-7`](../../general/taxonomy.md#TAX-7), [`DESIGN-7`](../../specific/game-design/README.md#DESIGN-7) | [Pell, thesis](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.ps.gz) |
 | Cap the length of every game, and end repeated positions in a draw | [`DESIGN-10`](../../specific/game-design/README.md#DESIGN-10) | [Pell, thesis](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.ps.gz) |
 | Let people play generated games before judging them: Turncoat Chess first looked "complicated, arbitrary, and uninteresting" and later proved interesting to researchers | [`DESIGN-16`](../../specific/game-design/README.md#DESIGN-16) | [Pell, thesis](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.ps.gz) |
-| When generated content is a test for programs, publish the generator and keep the instances unknown, so that the problem is fixed but can't be solved by hand in advance | [Game rules and whole games](../../specific/game-design/README.md): no rule yet | [Pell, thesis](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.ps.gz), [Pell, TR-276 record](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-276.html) |
+| When generated content is a test for programs, publish the generator and keep the instances unknown, so that the problem is fixed but can't be solved by hand in advance | [`BHV-21`](../../specific/behaviour/README.md#BHV-21) | [Pell, thesis](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.ps.gz), [Pell, TR-276 record](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-276.html) |
 
 ## Tutorials and further reading
 

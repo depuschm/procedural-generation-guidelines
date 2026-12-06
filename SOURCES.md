@@ -45,7 +45,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1601 sources.
+1602 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -73,6 +73,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Cataclysm-DDA 0.I-1, doc/JSON/OVERMAP.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/OVERMAP.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-02 |
 | 8 | [Cataclysm: Dark Days Ahead, source tree at tag 0.I-1 (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/tree/0.I-1) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 8 | [Chen, Esch, Wonka, Müller and Zhang, Interactive Procedural Street Modeling (SIGGRAPH 2008)](https://web.engr.oregonstate.edu/~zhange/images/street_sig08.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 8 | [Cobbe, Hesse, Hilton and Schulman, Leveraging Procedural Generation to Benchmark Reinforcement Learning (ICML 2020)](https://arxiv.org/abs/1912.01588) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
 | 8 | [Cohen, Shade, Hiller and Deussen, Wang Tiles for Image and Texture Generation (SIGGRAPH 2003)](https://graphics.uni-konstanz.de/publikationen/Cohen2003WangTilesImage/index.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 8 | [Compton, Practical Procedural Generation for Everyone (GDC 2017)](https://www.youtube.com/watch?v=WumyfLEa6bU) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 8 | [Cook and Colton, Ludus Ex Machina (ICCC 2014, author's copy)](https://www.possibilityspace.org/papers/iccc14.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
@@ -178,7 +179,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Stefan Gustavson, Simplex noise demystified](https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Steven Worley, A cellular texture basis function (SIGGRAPH 1996)](https://doi.org/10.1145/237170.237267) | [general/noise](general/noise.md) | 2026-11-29 |
 | 8 | [Stone Soup team, syntax.txt (level design documentation, 0.35.0)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/docs/develop/levels/syntax.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
-| 8 | [Strategy Generation and Evaluation for Meta-Game Playing (Pell, thesis, TR-315)](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.ps.gz) | [examples/metagame](examples/metagame/README.md), [general/grammars](general/grammars.md), [specific/game-design](specific/game-design/README.md) | 2026-12-06 |
+| 8 | [Strategy Generation and Evaluation for Meta-Game Playing (Pell, thesis, TR-315)](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.ps.gz) | [examples/metagame](examples/metagame/README.md), [general/grammars](general/grammars.md), [specific/behaviour](specific/behaviour/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-06 |
 | 8 | [Summerville et al., Procedural Content Generation via Machine Learning (PCGML)](https://arxiv.org/abs/1702.00539) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [Sébastien Bénard, Building the Level Design of a procedurally generated Metroidvania: a hybrid approach](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) | [examples/dead-cells](examples/dead-cells/README.md), [examples/delver](examples/delver/README.md), [examples/ftl](examples/ftl/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-11-28 |
 | 8 | [Taylor and Parberry, Procedural Generation of Sokoban Levels (GAMEON-NA 2011)](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -1192,7 +1193,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Mega Crit, Slay the Spire Weekly Patch 19: Seed (Steam, 6 April 2018)](https://steamcommunity.com/games/646570/announcements/detail/1667896308899681894) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
 | 6 | [Menexopoulos, Pestana and Reiss, The State of the Art in Procedural Audio (JAES 2023, project page)](https://dmenex.github.io/proceduralaudioreview/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [METAGAME Workbench 2.0.0 announcement](https://www.cs.cmu.edu/Groups/AI/areas/games/metagame/metagame.txt) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
-| 6 | [METAGAME: A New Challenge for Games and Learning (Pell, TR-276 record page)](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-276.html) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
+| 6 | [METAGAME: A New Challenge for Games and Learning (Pell, TR-276 record page)](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-276.html) | [examples/metagame](examples/metagame/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
 | 6 | [METAGAME: A New Challenge for Games and Learning (Pell, TR-276, PostScript)](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-276.ps.gz) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 6 | [Michael Fogleman, Solving Rush Hour, the Puzzle (2018)](https://www.michaelfogleman.com/rush/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Microsoft, US patent 7,090,576: Personalized behavior of computer controlled avatars in a virtual reality environment](https://patents.google.com/patent/US7090576B2/en) | [examples/forza](examples/forza/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |

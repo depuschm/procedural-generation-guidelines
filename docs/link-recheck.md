@@ -3486,6 +3486,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.gamedeveloper.com/game-platforms/semi-secret-s-ios-title-i-canabalt-i-now-open-source | fetch.py on 2026-12-06 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | Kris Graft, Semi Secret's iOS Title Canabalt Now Open Source (Game Developer, 2011) | [canabalt](../examples/canabalt/README.md) |
 | https://en.wikipedia.org/wiki/Canabalt | fetch.py on 2026-12-06 (Firecrawl credits used up): first answer HTTP 429, refetched with HTTP 200, no redirect; quoted phrases checked by script | Canabalt (Wikipedia) | [canabalt](../examples/canabalt/README.md) |
 | https://finji.itch.io/canabalt-classic | fetch.py on 2026-12-06 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | Finji, Canabalt Classic (itch.io) | [canabalt](../examples/canabalt/README.md) |
+| https://arxiv.org/abs/1912.01588 | curl and pdftotext on 2026-12-06 (Firecrawl credits used up): abstract page HTTP 200, no redirect; the PDF's protocol of training on a finite set of levels and testing on the full distribution, and its sentence on agents that "overfit to remarkably large training sets", checked by script | Cobbe, Hesse, Hilton and Schulman, Leveraging Procedural Generation to Benchmark Reinforcement Learning (ICML 2020) | [behaviour](../specific/behaviour/README.md) |
 
 ## Only partly checked
 
