@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simplex noise, corner by corner</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 22px; height: 22px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row input[type="range"] { flex: 1 1 auto; min-width: 70px; }
+  .controls div.row { align-self: end; }
+  code { font-size: .92em; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  .ckey label output { min-width: 2.6em; }
+  /* All ten steps in one frame: numbers only, and arrows without words, so the row stays on one line. */
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+  .cnav.tighter .steps button { min-width: 30px; padding: 3px 6px; }
+  canvas#view.pick { cursor: crosshair; }
+  select { font: inherit; font-size: .88rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .ckey select { font-size: .84rem; padding: 3px 6px; flex: 1 1 auto; }
+  .side table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
+  .side th, .side td { text-align: right; padding: 1px 6px 1px 0; border-bottom: 1px solid var(--border); font-weight: 400; }
+  .side th { color: var(--muted); font-size: .78rem; vertical-align: bottom; }
+  .side th:first-child, .side td:first-child { text-align: left; }
+  .side tr.now td { font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Simplex noise, corner by corner</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Classic Perlin noise blends the four corners of a square. Simplex noise, Ken Perlin's replacement for it, adds up the three corners of a triangle instead.
+    This page builds the two-dimensional version one piece at a time: the grid of triangles, the skew that finds the right one, the gradient at each corner,
+    the small bump around it, and the sum. Click through the steps, click or drag in the picture to move the point P, and change the seed.
+    The method follows Stefan Gustavson's paper <a href="https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf">Simplex noise demystified</a> (2005).
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="Diagram of two-dimensional simplex noise"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label><span class="lx">Point P, across (steps 1 to 8)</span><span class="ls">P across</span> <output id="pxOut"></output>
+      <input type="range" id="px" min="1.2" max="2.8" step="0.05">
+    </label>
+    <label><span class="lx">Point P, up (steps 1 to 8)</span><span class="ls">P up</span> <output id="pyOut"></output>
+      <input type="range" id="py" min="1.2" max="2.8" step="0.05">
+    </label>
+    <label><span class="lx">Skew: how far the grid is straightened (step 3)</span><span class="ls">Skew</span> <output id="skewOut"></output>
+      <input type="range" id="skew" min="0" max="100" step="5">
+    </label>
+    <label><span class="lx">Gradients to pick from</span><span class="ls">Gradients</span>
+      <select id="grads">
+        <option value="12">12, as in the paper's code</option>
+        <option value="8">8 around the circle</option>
+        <option value="16">16 around the circle</option>
+        <option value="64">64 around the circle</option>
+      </select>
+    </label>
+    <label><span class="lx">Corner whose surflet is shown (step 7)</span><span class="ls">Corner</span> <output id="cornerOut"></output>
+      <input type="range" id="corner" min="0" max="2" step="1">
+    </label>
+    <label><span class="lx">Part of the surflet shown (step 7)</span><span class="ls">Show</span>
+      <select id="part">
+        <option value="ramp">The ramp</option>
+        <option value="falloff">The falloff</option>
+        <option value="surflet">Ramp × falloff: the surflet</option>
+      </select>
+    </label>
+    <label><span class="lx">Surflets added (step 8)</span><span class="ls">Added</span> <output id="addOut"></output>
+      <input type="range" id="add" min="1" max="4" step="1">
+    </label>
+    <label><span class="lx">Dimensions in the chart (step 9)</span><span class="ls">Up to</span> <output id="dimsOut"></output>
+      <input type="range" id="dims" min="2" max="10" step="1">
+    </label>
+    <label><span class="lx">Octaves (step 10)</span><span class="ls">Octaves</span> <output id="octOut"></output>
+      <input type="range" id="oct" min="1" max="4" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="grid"> <span class="lx">Draw the grid over the picture</span><span class="ls">Draw the grid</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why does the falloff stop at 0.5?</strong> On the real grid a triangle's side is √(2/3) ≈ 0.816 long, which makes its height √0.5 ≈ 0.707.
+    A falloff that reaches zero when <em>r</em>² = 0.5 therefore ends exactly on the far edge of each of the six triangles around a corner, so a corner never reaches a triangle it doesn't belong to.
+    That is why three terms are always enough (step 8). The paper says only that the influence reaches zero before the next simplex; the arithmetic here is this page's own check.
+  </div>
+
+  <h2 data-full-only>Twelve seeds</h2>
+  <p class="lede" data-full-only>The seed only shuffles the table that hands out the gradients. The grid, the skew and the falloff never change. Click a picture to open its seed.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: Stefan Gustavson, <a href="https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf" target="_blank" rel="noopener">Simplex noise demystified</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="simplex-noise.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: Stefan Gustavson,
+      <a href="https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf">Simplex noise demystified</a> (Linköping University, 2005), which explains
+      the simplex noise that Ken Perlin presented in 2001. Only that paper was read for this demo.
+    </p>
+    <p>
+      <strong>From the paper's text</strong> come the ideas of the steps. Classic noise: a pseudo-random gradient at every point of a square grid, a ramp from each of the four corners
+      (the gradient times the vector from the corner to P), and a blend along each axis with the curve 6<em>t</em>⁵ − 15<em>t</em>⁴ + 10<em>t</em>³; the blend is written here the way the paper's own margin note corrects it.
+      Simplex grids: the simplest shape that tiles the plane is a triangle, two of which make a square squashed along its diagonal; in N dimensions a simplex has N + 1 corners against 2<sup>N</sup> for a hypercube,
+      and N! simplices fill one squashed hypercube. The sum that replaces the blend: each corner contributes its ramp times a falloff that depends on the distance alone and reaches zero before the next simplex,
+      so a point gets three terms in 2D; the word “surflet” is Perlin's, as the paper says. Finding the simplex: skew the plane so the squashed squares become unit squares, take the whole-number parts, and compare x with y:
+      if x is larger the corners are (0, 0), (1, 0) and (1, 1), otherwise (0, 0), (0, 1) and (1, 1). Gradients: of unit length, 8 or 16 around the circle being a good choice for 2D, found by hashing the corner's whole-number coordinates
+      into a table. The cost of O(N²) against O(2<sup>N</sup>) is the paper's, as corrected in its margin, and so are the claims that simplex noise has no noticeable directional artifacts and a slightly different visual character.
+    </p>
+    <p>
+      <strong>From the paper's 2D example code</strong> come the numbers: the skew factor (√3 − 1)/2 and the unskew factor (3 − √3)/6; the offsets of the second and third corner; the falloff (0.5 − <em>r</em>²)⁴, with nothing once it turns negative;
+      the factor 70 on the sum; the hash, which looks the corner's two coordinates up one after the other in a table of the numbers 0 to 255 and takes the remainder by the number of gradients;
+      and the option “12, as in the paper's code”, which uses the x and y parts of the twelve edge midpoints of a cube, so four diagonal gradients are √2 long and the four along the axes are 1 long and come up twice.
+      <strong>No code and no table were copied</strong>: the functions here are written from the paper's description, and the table is shuffled from the seed instead of using the paper's fixed one,
+      so the same coordinates do not give the paper's values.
+    </p>
+    <p>
+      <strong>This page's own choices.</strong> The table is shuffled with this page's random number generator, seeded by a hash of the seed text. The paper describes classic noise in 2D in equations only, so its code here,
+      the use of the same table and gradients for both noises, and leaving it unscaled are this page's. The sets of 8, 16 and 64 gradients start at angle 0 and are evenly spaced; 64 is not in the paper, and is there to show the grids without the gradient set.
+      With the unit-length sets the factor 70 gives values within about ±0.71, by this page's measurement, and within ±1 with the paper's twelve.
+      The colours grow with the value to the power 0.75, so that weak values still show, the ramp alone is drawn at 0.35 of its strength and the falloff alone 16 times stronger. The octaves of step 10 double the frequency and halve the strength each time, without turning the grid, which the paper does not cover.
+      Also this page's: the point P and its range, the scale of the pictures, the amount of skew as a slider, adding the surflets one at a time, the check that three corners finish the triangle, the arrow lengths and all colours.
+    </p>
+    <p>
+      <strong>The roses of step 10 are this page's measurement, not the paper's.</strong> Each takes 300 × 300 points spread over about 124 units of the noise, finds the slope at each by a small difference,
+      and adds the squared steepness to one of 24 directions of 7.5°; a slope and its opposite count as the same direction. The paper's evidence for “no noticeable directional artifacts” is a set of pictures side by side.
+      By this measure neither noise is perfectly even, the gradient set shows in both, and with the paper's twelve gradients simplex noise does not come out more even than classic noise in 2D. With more than one octave both roses come out rounder. The times of step 9 are measured in your browser for this page's JavaScript, in 2D only.
+    </p>
+    <p>
+      <strong>What is left out.</strong> Noise in 3D and 4D, which the paper covers with code and where simplex noise saves the most; the analytic derivative; Perlin's own bit-twiddling hash; and the classic noise of the paper's first half in 1D and 3D.
+      The patent that covered some uses of simplex noise in 3D and higher has expired: see rule NOISE-4 on the <a href="../general/noise/">noise</a> page, which also lists OpenSimplex2, a later simplex-type noise.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      The demo serves the <a href="../general/noise/">noise</a> page (rule NOISE-1).
+      See also the sibling demos that use classic gradient noise: <a href="terrain-pipeline.html">A world from one function</a>, <a href="textures.html">Two ways to make a texture</a> and
+      <a href="flow-fields.html">Curves that follow a grid of angles</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never from the clock or the browser.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const TAU = 6.283185307179586;
+
+// ---------------------------------------------------------------------------
+// The numbers of the paper's 2D simplex noise.
+// ---------------------------------------------------------------------------
+const SKEW = (Math.sqrt(3) - 1) / 2;   // add (x + y) * SKEW to x and y: the triangles become half squares
+const UNSKEW = (3 - Math.sqrt(3)) / 6; // take (i + j) * UNSKEW away from i and j: back to the real grid
+const REACH2 = 0.5;                    // a corner has no say once the squared distance reaches this
+const SCALE = 70;                      // brings the sum of the three surflets to about -1 to 1
+// This page's own numbers.
+const LACUNARITY = 2, GAIN = 0.5;      // the octaves of step 10
+
+// The lists of gradients a corner can get. "12" is the paper's code: the x and y parts of the twelve edge
+// midpoints of a cube, which leaves four diagonals of length sqrt(2) and four axis directions, each twice.
+function gradientSet(name) {
+  const list = [];
+  if (name === "12") {
+    for (const x of [1, -1]) for (const y of [1, -1]) list.push(x, y);          // the edges with z = 0
+    for (let twice = 0; twice < 2; twice++) for (const x of [1, -1]) list.push(x, 0);   // the edges with y = 0
+    for (let twice = 0; twice < 2; twice++) for (const y of [1, -1]) list.push(0, y);   // the edges with x = 0
+  } else {
+    const n = parseInt(name, 10);
+    for (let k = 0; k < n; k++) list.push(Math.cos(k * TAU / n), Math.sin(k * TAU / n));
+  }
+  return Float64Array.from(list);
+}
+const GRAD_NAMES = ["12", "8", "16", "64"];
+
+// A noise maker for one seed and one list of gradients: the shuffled table, the hash, and both noises.
+const makers = new Map();
+function makerOf(seed, gradName) {
+  const key = gradName + "|" + seed;
+  let M = makers.get(key);
+  if (M) return M;
+  // The table: the numbers 0 to 255 in an order the seed decides (a Fisher-Yates shuffle).
+  const table = new Uint8Array(256), random = mulberry32(hashString(seed));
+  for (let i = 0; i < 256; i++) table[i] = i;
+  for (let i = 255; i > 0; i--) { const j = Math.floor(random() * (i + 1)), t = table[i]; table[i] = table[j]; table[j] = t; }
+  const G = gradientSet(gradName), count = G.length / 2;
+  // Which gradient a grid point gets: look j up, add i, look that up, and take the remainder.
+  const pick = (i, j) => table[(i + table[j & 255]) & 255] % count;
+
+  // One corner's surflet at (x, y): the corner is grid point (a, b) of the skewed grid.
+  function surflet(a, b, x, y) {
+    const back = (a + b) * UNSKEW, dx = x - (a - back), dy = y - (b - back);
+    let fall = REACH2 - dx * dx - dy * dy;
+    if (fall <= 0) return 0;
+    fall *= fall;
+    const g = pick(a, b) * 2;
+    return fall * fall * (G[g] * dx + G[g + 1] * dy);
+  }
+  // Simplex noise: skew, find the cell and the triangle, add the three surflets.
+  function simplex(x, y) {
+    const s = (x + y) * SKEW, i = Math.floor(x + s), j = Math.floor(y + s);
+    const back = (i + j) * UNSKEW, x0 = x - (i - back), y0 = y - (j - back);
+    const i1 = x0 > y0 ? 1 : 0, j1 = 1 - i1;
+    const x1 = x0 - i1 + UNSKEW, y1 = y0 - j1 + UNSKEW, x2 = x0 - 1 + 2 * UNSKEW, y2 = y0 - 1 + 2 * UNSKEW;
+    let sum = 0, f = REACH2 - x0 * x0 - y0 * y0, g;
+    if (f > 0) { f *= f; g = pick(i, j) * 2; sum += f * f * (G[g] * x0 + G[g + 1] * y0); }
+    f = REACH2 - x1 * x1 - y1 * y1;
+    if (f > 0) { f *= f; g = pick(i + i1, j + j1) * 2; sum += f * f * (G[g] * x1 + G[g + 1] * y1); }
+    f = REACH2 - x2 * x2 - y2 * y2;
+    if (f > 0) { f *= f; g = pick(i + 1, j + 1) * 2; sum += f * f * (G[g] * x2 + G[g + 1] * y2); }
+    return SCALE * sum;
+  }
+  // Classic gradient noise: four ramps, blended along x and then along y.
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+  function classic(x, y) {
+    const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
+    let g = pick(i, j) * 2; const n00 = G[g] * u + G[g + 1] * v;
+    g = pick(i + 1, j) * 2; const n10 = G[g] * (u - 1) + G[g + 1] * v;
+    g = pick(i, j + 1) * 2; const n01 = G[g] * u + G[g + 1] * (v - 1);
+    g = pick(i + 1, j + 1) * 2; const n11 = G[g] * (u - 1) + G[g + 1] * (v - 1);
+    const fu = fade(u), fv = fade(v), low = n00 + (n10 - n00) * fu, high = n01 + (n11 - n01) * fu;
+    return low + (high - low) * fv;
+  }
+  M = { table, G, count, pick, surflet, simplex, classic, fade, gradName };
+  makers.set(key, M);
+  if (makers.size > 40) makers.delete(makers.keys().next().value);
+  return M;
+}
+// Where grid point (a, b) sits on the real grid.
+const real = (a, b) => { const back = (a + b) * UNSKEW; return [a - back, b - back]; };
+
+// Everything simplex noise works out for one point, kept for the pictures and the numbers beside them.
+function inspect(M, x, y) {
+  const s = (x + y) * SKEW, xs = x + s, ys = y + s, i = Math.floor(xs), j = Math.floor(ys);
+  const lower = xs - i > ys - j, i1 = lower ? 1 : 0, j1 = 1 - i1;
+  const corners = [[i, j], [i + i1, j + j1], [i + 1, j + 1]].map(([a, b]) => {
+    const [X, Y] = real(a, b), dx = x - X, dy = y - Y, g = M.pick(a, b), gx = M.G[g * 2], gy = M.G[g * 2 + 1];
+    const t = REACH2 - dx * dx - dy * dy, fall = t > 0 ? t * t * t * t : 0, ramp = gx * dx + gy * dy;
+    return { a, b, X, Y, dx, dy, g, gx, gy, r2: dx * dx + dy * dy, fall, ramp, n: fall * ramp, row: M.table[b & 255], slot: M.table[(a + M.table[b & 255]) & 255] };
+  });
+  const sum = corners[0].n + corners[1].n + corners[2].n;
+  return { x, y, xs, ys, i, j, fx: xs - i, fy: ys - j, lower, corners, sum, value: SCALE * sum };
+}
+// The same for classic noise.
+function inspectClassic(M, x, y) {
+  const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
+  const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => {
+    const g = M.pick(i + a, j + b), gx = M.G[g * 2], gy = M.G[g * 2 + 1];
+    return { a: i + a, b: j + b, gx, gy, ramp: gx * (u - a) + gy * (v - b) };
+  });
+  return { i, j, u, v, fu: M.fade(u), fv: M.fade(v), corners, value: M.classic(x, y) };
+}
+// Octaves: the same noise at doubled frequencies and halved strengths, divided by the total strength.
+function octaves(noise, x, y, count) {
+  let sum = 0, total = 0, f = 1, a = 1;
+  for (let o = 0; o < count; o++) { sum += a * noise(x * f, y * f); total += a; f *= LACUNARITY; a *= GAIN; }
+  return sum / total;
+}
+
+// ---------------------------------------------------------------------------
+// This page's measurement for step 10: which way do the slopes face? Each sample adds its squared
+// steepness to one of 24 directions of 7.5 degrees; a slope and its opposite are the same direction.
+// ---------------------------------------------------------------------------
+const ROSE_BINS = 24, ROSE_N = 300, ROSE_STEP = 0.4137;
+const roses = new Map();
+function roseOf(seed, gradName, kind, count) {
+  const key = [gradName, kind, count, seed].join("|");
+  let R = roses.get(key);
+  if (R) return R;
+  const M = makerOf(seed, gradName), noise = M[kind], bins = new Float64Array(ROSE_BINS), e = 0.002;
+  const at = count === 1 ? noise : (x, y) => octaves(noise, x, y, count);
+  for (let b = 0; b < ROSE_N; b++) {
+    for (let a = 0; a < ROSE_N; a++) {
+      const x = 3.3 + a * ROSE_STEP, y = 1.7 + b * ROSE_STEP, v = at(x, y), sx = at(x + e, y) - v, sy = at(x, y + e) - v;
+      let angle = Math.atan2(sy, sx);
+      if (angle < 0) angle += Math.PI;
+      bins[Math.min(ROSE_BINS - 1, Math.floor(angle / Math.PI * ROSE_BINS))] += sx * sx + sy * sy;
+    }
+  }
+  let mean = 0, lo = Infinity, hi = 0;
+  for (const v of bins) mean += v / ROSE_BINS;
+  for (let k = 0; k < ROSE_BINS; k++) { bins[k] /= mean; lo = Math.min(lo, bins[k]); hi = Math.max(hi, bins[k]); }
+  R = { bins, lo, hi, ratio: hi / lo };
+  roses.set(key, R);
+  if (roses.size > 60) roses.delete(roses.keys().next().value);
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Classic", "Classic noise: the four corners of a square",
+   "Classic Perlin noise puts a pseudo-random gradient, a direction of steepest climb, at every point of a square grid. Each of the four corners around a point P offers a value: a slanted plane that is zero at the corner and climbs along its arrow, read at P. The four values are blended along x and then along y, with a curve that is flat at both ends. Click or drag in the picture to move P."],
+  ["Triangles", "A grid of triangles: three corners",
+   "A square has more corners than a tile needs. The simplest shape that fills the plane is a triangle, and two triangles make a square that has been squashed along its diagonal. Simplex noise puts its gradients on this grid, so a point has three corners around it instead of four."],
+  ["Skew", "Skew the triangles into squares",
+   "Finding the triangle that holds P is awkward on a slanted grid, so the grid is straightened first. Add (x + y) × (√3 − 1)/2 to both coordinates, and every squashed square becomes a real one, one unit wide. Rounding P's new coordinates down then names its cell. Move the slider to skew the grid and back."],
+  ["Which half", "Which of the two triangles",
+   "Inside its cell, P is on one side of the diagonal or the other, so one comparison decides. If its x is larger than its y, P is in the lower triangle; otherwise it is in the upper one. The same comparison orders the three corners: start at the cell's origin, step one unit along the larger coordinate, then one along the other."],
+  ["Offsets", "Back to the real grid: three offsets",
+   "The three corners are moved back to the real grid by taking (i + j) × (3 − √3)/6 away from both of their coordinates. Subtracting each corner from P gives three offsets, drawn here as arrows. Everything that follows needs only these three short vectors."],
+  ["Gradients", "A gradient at every corner",
+   "Each corner gets a gradient. Its two whole-number coordinates are looked up, one after the other, in a table of the numbers 0 to 255 that the seed has shuffled, and the result picks one arrow from a short list. A corner belongs to six triangles, and it gets the same arrow whichever of them asks."],
+  ["Surflet", "One corner's surflet: a ramp that fades out",
+   "A corner's ramp is its gradient times the offset to P: zero at the corner, climbing along the arrow. The ramp is multiplied by a falloff that depends only on the distance r, (0.5 − r²)⁴, and that is nothing at all once r² reaches 0.5. That distance is the height of a triangle, so the bump ends where the corner's own six triangles end. Perlin calls the product a surflet."],
+  ["Sum", "Add the three surflets",
+   "The noise at P is the sum of its three corners' surflets, times 70 to bring it to about −1 to 1. Nothing is blended along the axes, and no fourth corner is needed, because every other surflet has faded to zero before it reaches P's triangle. Add the corners one at a time: after three, the picture inside the triangle is finished."],
+  ["Dimensions", "Corners in more dimensions",
+   "A triangle has 3 corners and a square 4, which saves little. But in N dimensions a cube has 2ᴺ corners and a simplex only N + 1, so the gap grows quickly: 16 against 5 in four dimensions. The paper puts the cost of simplex noise at about N² against 2ᴺ for classic noise."],
+  ["Compare", "Beside classic noise",
+   "The same seed, table and gradients on both grids, at the same scale. The paper shows such pictures side by side and says that simplex noise has no noticeable directional artifacts, and a slightly different look. The rose under each picture is this page's own measurement of which way the slopes face, and a circle would mean no favoured direction. With 64 gradients the grids show on their own: four lobes for the squares, six for the triangles."],
+];
+const ST = { CLASSIC: 0, GRID: 1, SKEW: 2, HALF: 3, OFFSETS: 4, GRADS: 5, SURFLET: 6, SUM: 7, DIMS: 8, COMPARE: 9 };
+
+const DEFAULTS = { seed: "corner", step: 8, px: 2.3, py: 1.75, skew: 100, grads: "12", corner: 0, part: "surflet", add: 3, dims: 6, oct: 1, grid: true };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Drawing. Fields are painted point by point into a small image and scaled up; the rest is plain lines.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", text: "#5f6670", ink: "#1f2328", halo: "rgba(255,255,255,.85)", tag: "rgba(255,255,255,.88)",
+    zero: [246, 243, 235], neg: [30, 96, 176], pos: [212, 80, 16],
+    grid: "rgba(31,35,40,.42)", faint: "rgba(31,35,40,.2)", cell: "#1f2328", fill: "rgba(43,108,176,.2)", fill2: "rgba(31,35,40,.06)",
+    mark: "#0b3d91", c: ["#0b7285", "#862e9c", "#2b8a3e"], a: "#2b6cb0", b: "#d9480f",
+  },
+  dark: {
+    bg: "#1a1c22", text: "#a2a9b3", ink: "#e6e8eb", halo: "rgba(0,0,0,.75)", tag: "rgba(21,23,28,.88)",
+    zero: [28, 30, 37], neg: [84, 156, 240], pos: [255, 140, 48],
+    grid: "rgba(230,232,235,.45)", faint: "rgba(230,232,235,.22)", cell: "#ffffff", fill: "rgba(111,168,240,.24)", fill2: "rgba(230,232,235,.07)",
+    mark: "#ffffff", c: ["#3bc9db", "#e599f7", "#8ce99a"], a: "#6fa8f0", b: "#ff922b",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+
+const surfaces = new Map();
+function surface(w, h) {
+  const key = w + "x" + h;
+  let o = surfaces.get(key);
+  if (!o) { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const ctx = cv.getContext("2d"); o = { cv, ctx, img: ctx.createImageData(w, h) }; surfaces.set(key, o); }
+  return o;
+}
+// Paints value(x, y) over a rectangle of w x h points. (x0, y0) is the world position of the top left, and y grows upwards.
+function paint(w, h, x0, y0, unit, value, pal) {
+  const o = surface(w, h), d = o.img.data, Z = pal.zero, P = pal.pos, N = pal.neg;
+  let p = 0;
+  for (let b = 0; b < h; b++) {
+    const y = y0 - (b + 0.5) * unit;
+    for (let a = 0; a < w; a++) {
+      const v = value(x0 + (a + 0.5) * unit, y), to = v > 0 ? P : N, k = Math.pow(Math.min(1, Math.abs(v)), 0.75);
+      d[p++] = Z[0] + (to[0] - Z[0]) * k; d[p++] = Z[1] + (to[1] - Z[1]) * k; d[p++] = Z[2] + (to[2] - Z[2]) * k; d[p++] = 255;
+    }
+  }
+  o.ctx.putImageData(o.img, 0, 0);
+  return o.cv;
+}
+
+// The camera: world units to pixels, with y upwards, and optionally a share of the skew applied first.
+function camera(W, H, S, cx, cy, amount) {
+  const k = amount * SKEW;
+  return {
+    W, H, S, amount,
+    x: (x, y) => W / 2 + (x + (x + y) * k - cx) * S,
+    y: (x, y) => H / 2 - (y + (x + y) * k - cy) * S,
+    world: (px, py) => { const dx = cx + (px - W / 2) / S, dy = cy - (py - H / 2) / S, s = (dx + dy) * k / (1 + 2 * k); return [dx - s, dy - s]; },
+    left: cx - W / 2 / S, top: cy + H / 2 / S,
+  };
+}
+function arrow(ctx, x, y, dx, dy, colour, width, halo) {
+  const len = Math.hypot(dx, dy);
+  if (len < 2) return;
+  const ux = dx / len, uy = dy / len, hd = Math.min(4 + width * 2.2, len * 0.5);
+  const shaft = () => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx - ux * hd * 0.6, y + dy - uy * hd * 0.6); ctx.stroke(); };
+  const head = () => { ctx.beginPath(); ctx.moveTo(x + dx, y + dy); ctx.lineTo(x + dx - ux * hd - uy * hd * 0.55, y + dy - uy * hd + ux * hd * 0.55); ctx.lineTo(x + dx - ux * hd + uy * hd * 0.55, y + dy - uy * hd - ux * hd * 0.55); ctx.closePath(); };
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  if (halo) { ctx.strokeStyle = halo; ctx.lineWidth = width + 3; shaft(); head(); ctx.lineWidth = 3; ctx.stroke(); }
+  ctx.strokeStyle = colour; ctx.fillStyle = colour; ctx.lineWidth = width; shaft(); head(); ctx.fill();
+}
+function words(ctx, text, x, y, colour, size, align, bold, halo) {
+  ctx.font = (bold ? "600 " : "") + size + "px system-ui, sans-serif"; ctx.textAlign = align || "left"; ctx.textBaseline = "middle";
+  if (halo) { ctx.strokeStyle = halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(text, x, y); }
+  ctx.fillStyle = colour; ctx.fillText(text, x, y);
+}
+// One line of text on a plate, in a corner of the picture.
+function tag(ctx, pal, text, x, y, size, maxWidth) {
+  ctx.font = "600 " + size + "px system-ui, sans-serif";
+  const w = Math.min(maxWidth, ctx.measureText(text).width) + 16, h = size + 12;
+  ctx.fillStyle = pal.tag; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = pal.ink; ctx.fillText(text, x + 8, y + h / 2 + 0.5, maxWidth);
+}
+function disc(ctx, x, y, r, fill, ring) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill();
+  if (ring) { ctx.strokeStyle = ring; ctx.lineWidth = 2; ctx.stroke(); }
+}
+// A numbered corner.
+function badge(ctx, pal, x, y, text, colour, size) {
+  disc(ctx, x, y, size * 0.72, colour, pal.halo);
+  words(ctx, text, x, y + 0.5, themeName() === "dark" ? "#15171c" : "#ffffff", size, "center", true);
+}
+function pointP(ctx, pal, x, y, size) {
+  disc(ctx, x, y, 5.5, pal.mark, pal.halo);
+  words(ctx, "P", x + 9, y - 10, pal.ink, size + 1, "left", true, pal.halo);
+}
+// The grid of triangles (or, fully skewed, of squares with one diagonal), as one path.
+function triangles(ctx, cam, colour, width) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "round";
+  ctx.beginPath();
+  for (let j = -9; j <= 15; j++) for (let i = -9; i <= 15; i++) {
+    const [x, y] = real(i, j), px = cam.x(x, y), py = cam.y(x, y);
+    if (px < -cam.S * 2 || px > cam.W + cam.S * 2 || py < -cam.S * 2 || py > cam.H + cam.S * 2) continue;
+    for (const [a, b] of [[1, 0], [0, 1], [1, 1]]) { const [u, v] = real(i + a, j + b); ctx.moveTo(px, py); ctx.lineTo(cam.x(u, v), cam.y(u, v)); }
+  }
+  ctx.stroke();
+}
+function squares(ctx, cam, colour, width) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width;
+  ctx.beginPath();
+  for (let i = Math.floor(cam.left); i <= cam.left + cam.W / cam.S + 1; i++) { ctx.moveTo(cam.x(i, 0), 0); ctx.lineTo(cam.x(i, 0), cam.H); }
+  for (let j = Math.floor(cam.top - cam.H / cam.S); j <= cam.top + 1; j++) { ctx.moveTo(0, cam.y(0, j)); ctx.lineTo(cam.W, cam.y(0, j)); }
+  ctx.stroke();
+}
+function outline(ctx, cam, points, stroke, width, fill, dash) {
+  ctx.beginPath();
+  points.forEach(([x, y], k) => { if (k) ctx.lineTo(cam.x(x, y), cam.y(x, y)); else ctx.moveTo(cam.x(x, y), cam.y(x, y)); });
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.lineJoin = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); }
+}
+// A gradient arrow at every grid point in view. `at` gives a point's world position, `grad` its gradient.
+const ARROW = 0.3;                      // a gradient of length 1 is drawn this many units long
+function gradientArrows(ctx, cam, M, pal, onTriangles) {
+  for (let j = -9; j <= 15; j++) for (let i = -9; i <= 15; i++) {
+    const [x, y] = onTriangles ? real(i, j) : [i, j], px = cam.x(x, y), py = cam.y(x, y);
+    if (px < -40 || px > cam.W + 40 || py < -40 || py > cam.H + 40) continue;
+    const g = M.pick(i, j) * 2;
+    arrow(ctx, px, py, M.G[g] * ARROW * cam.S, -M.G[g + 1] * ARROW * cam.S, pal.ink, 1.6, pal.halo);
+    disc(ctx, px, py, 2.6, pal.ink);
+  }
+}
+const f3 = v => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3).replace("-", "−");
+const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace("-", "−");
+const VIEW_S = 125, CENTRE = 2;         // pixels per unit, and the world point in the middle of the picture
+const MINI = 150, COMPARE_S = 26;
+const factorial = n => n < 2 ? 1 : n * factorial(n - 1);
+
+// Draws one picture and returns what it used, for the text beside it.
+let lastCam = null;
+function draw(canvas, P, opt) {
+  const pal = palette(), s = P.step, M = makerOf(P.seed, P.grads), ctx = canvas.getContext("2d");
+  if (opt.mini) {
+    canvas.width = canvas.height = MINI;
+    const noise = s === ST.CLASSIC ? M.classic : M.simplex, count = s === ST.COMPARE ? P.oct : 1, unit = 1 / COMPARE_S;
+    ctx.drawImage(paint(MINI, MINI, 0, MINI * unit, unit, (x, y) => octaves(noise, x, y, count), pal), 0, 0);
+    return { M };
+  }
+  const narrow = !!opt.narrow, W = narrow ? 450 : 700, H = 450, fs = narrow ? 15 : 13;
+  canvas.width = W; canvas.height = H;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  const I = inspect(M, P.px, P.py), D = { M, I, narrow };
+  const field = (cam, value) => ctx.drawImage(paint(W >> 1, H >> 1, cam.left, cam.top, 2 / cam.S, value, pal), 0, 0, W, H);
+  const tri = I.corners.map(c => [c.X, c.Y]);
+  const cell = [real(I.i, I.j), real(I.i + 1, I.j), real(I.i + 1, I.j + 1), real(I.i, I.j + 1)];
+  const badges = (cam, only) => I.corners.forEach((c, k) => { if (only == null || only === k) badge(ctx, pal, cam.x(c.X, c.Y), cam.y(c.X, c.Y), String(k), pal.c[k], fs); });
+  let cam = camera(W, H, VIEW_S, CENTRE, CENTRE, 0);
+  const px = () => cam.x(P.px, P.py), py = () => cam.y(P.px, P.py);
+
+  if (s === ST.CLASSIC) {
+    const C = D.classic = inspectClassic(M, P.px, P.py);
+    field(cam, (x, y) => M.classic(x, y));
+    if (P.grid) squares(ctx, cam, pal.grid, 1);
+    outline(ctx, cam, [[C.i, C.j], [C.i + 1, C.j], [C.i + 1, C.j + 1], [C.i, C.j + 1]], pal.cell, 2.5);
+    gradientArrows(ctx, cam, M, pal, false);
+    for (const c of C.corners) {
+      ctx.strokeStyle = pal.cell; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(cam.x(c.a, c.b), cam.y(c.a, c.b)); ctx.lineTo(px(), py()); ctx.stroke(); ctx.setLineDash([]);
+      disc(ctx, cam.x(c.a, c.b), cam.y(c.a, c.b), 5, pal.mark, pal.halo);
+    }
+    pointP(ctx, pal, px(), py(), fs);
+    tag(ctx, pal, "classic noise at P: " + f3(C.value), 8, 8, fs, W - 32);
+  } else if (s === ST.GRID) {
+    outline(ctx, cam, cell, null, 0, pal.fill2);
+    outline(ctx, cam, tri, null, 0, pal.fill);
+    triangles(ctx, cam, pal.grid, 1.2);
+    outline(ctx, cam, cell, pal.cell, 2, null, [7, 5]);
+    outline(ctx, cam, tri, pal.cell, 2.5);
+    for (const c of I.corners) disc(ctx, cam.x(c.X, c.Y), cam.y(c.X, c.Y), 5, pal.mark, pal.halo);
+    pointP(ctx, pal, px(), py(), fs);
+    tag(ctx, pal, narrow ? "3 corners; 2 triangles = 1 squashed square" : "P's triangle has 3 corners; the dashed pair of triangles is one squashed square", 8, 8, fs, W - 32);
+  } else if (s === ST.SKEW) {
+    const a = P.skew / 100, k = a * SKEW, mid = CENTRE + 2 * CENTRE * k;
+    cam = camera(W, H, VIEW_S * (1 - 0.2 * a), mid, mid, a);
+    outline(ctx, cam, cell, null, 0, pal.fill2);
+    outline(ctx, cam, tri, null, 0, pal.fill);
+    triangles(ctx, cam, pal.grid, 1.2);
+    outline(ctx, cam, cell, pal.cell, 2.5);
+    // whole-number names of the grid points, where there is room for them
+    for (let j = -9; j <= 15; j++) for (let i = -9; i <= 15; i++) {
+      const [x, y] = real(i, j), qx = cam.x(x, y), qy = cam.y(x, y);
+      if (qx < 20 || qx > W - 20 || qy < fs + 40 || qy > H - 8) continue;
+      disc(ctx, qx, qy, 2.6, pal.ink);
+      words(ctx, i + ", " + j, qx + 5, qy + fs * 0.75, pal.text, fs - 2, "left", false, pal.halo);
+    }
+    pointP(ctx, pal, px(), py(), fs);
+    D.shown = [P.px + (P.px + P.py) * k, P.py + (P.px + P.py) * k];
+    tag(ctx, pal, a >= 1 ? "skewed P = (" + f2(I.xs) + ", " + f2(I.ys) + "), so its cell is " + I.i + ", " + I.j
+                 : a <= 0 ? "the real grid: P = (" + f2(P.px) + ", " + f2(P.py) + "), in the cell named " + I.i + ", " + I.j
+                 : "skewed " + P.skew + "% of the way: P's cell is the one named " + I.i + ", " + I.j, 8, 8, fs, W - 32);
+  } else if (s === ST.HALF) {
+    const S = narrow ? 140 : 150;
+    cam = camera(W, H, S, I.i + 0.5, I.j + 0.5, 1);
+    const other = [real(I.i, I.j), real(I.i + (I.lower ? 0 : 1), I.j + (I.lower ? 1 : 0)), real(I.i + 1, I.j + 1)];
+    outline(ctx, cam, other, null, 0, pal.fill2);
+    outline(ctx, cam, tri, null, 0, pal.fill);
+    triangles(ctx, cam, pal.grid, 1.2);
+    outline(ctx, cam, cell, pal.cell, 2.5);
+    const X = v => W / 2 + (v - 0.5) * S, Y = v => H / 2 - (v - 0.5) * S;   // inside the cell, from 0 to 1
+    words(ctx, "lower: x > y", X(0.5), Y(0) + 20, I.lower ? pal.ink : pal.text, fs + 1, "center", I.lower, pal.halo);
+    words(ctx, "upper: y > x", X(0.5), Y(1) - 20, I.lower ? pal.text : pal.ink, fs + 1, "center", !I.lower, pal.halo);
+    // P's two coordinates inside the cell, as dashed lines down to the edges
+    ctx.strokeStyle = pal.cell; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X(I.fx), Y(I.fy)); ctx.lineTo(X(I.fx), Y(0)); ctx.moveTo(X(I.fx), Y(I.fy)); ctx.lineTo(X(0), Y(I.fy)); ctx.stroke(); ctx.setLineDash([]);
+    // the two unit steps from the origin to the far corner
+    const mid = I.lower ? [1, 0] : [0, 1], gap = 13;
+    arrow(ctx, X(0) + (mid[0] ? gap : 0), Y(0) - (mid[1] ? gap : 0), mid[0] * (S - 2 * gap), -mid[1] * (S - 2 * gap), pal.c[1], 3.5, pal.halo);
+    arrow(ctx, X(mid[0]) + (mid[1] ? gap : 0), Y(mid[1]) - (mid[0] ? gap : 0), mid[1] * (S - 2 * gap), -mid[0] * (S - 2 * gap), pal.c[2], 3.5, pal.halo);
+    [[0, 0], mid, [1, 1]].forEach(([a, b], k) => {
+      badge(ctx, pal, X(a), Y(b), String(k), pal.c[k], fs);
+      words(ctx, (I.i + a) + ", " + (I.j + b), X(a) + (a ? 14 : -14), Y(b) + (b ? -18 : 18), pal.ink, fs, a ? "left" : "right", false, pal.halo);
+    });
+    disc(ctx, X(I.fx), Y(I.fy), 5.5, pal.mark, pal.halo);
+    words(ctx, "P", X(I.fx) + 9, Y(I.fy) - 10, pal.ink, fs + 1, "left", true, pal.halo);
+    tag(ctx, pal, "in the cell, x = " + f2(I.fx) + " and y = " + f2(I.fy) + ": the " + (I.lower ? "lower" : "upper") + " triangle", 8, 8, fs, W - 32);
+  } else if (s === ST.OFFSETS || s === ST.GRADS) {
+    outline(ctx, cam, tri, null, 0, pal.fill);
+    triangles(ctx, cam, s === ST.GRADS ? pal.faint : pal.grid, 1.2);
+    outline(ctx, cam, tri, pal.cell, 2.5);
+    if (s === ST.GRADS) {
+      gradientArrows(ctx, cam, M, pal, true);
+      I.corners.forEach((c, k) => arrow(ctx, cam.x(c.X, c.Y), cam.y(c.X, c.Y), c.gx * ARROW * cam.S, -c.gy * ARROW * cam.S, pal.c[k], 3.5, pal.halo));
+      badges(cam);
+      pointP(ctx, pal, px(), py(), fs);
+      tag(ctx, pal, "corners 0, 1 and 2 get gradients " + I.corners.map(c => c.g).join(", ") + " of the " + M.count, 8, 8, fs, W - 32);
+    } else {
+      I.corners.forEach((c, k) => {
+        const x = cam.x(c.X, c.Y), y = cam.y(c.X, c.Y), dx = px() - x, dy = py() - y, len = Math.hypot(dx, dy) || 1, cut = Math.max(0, len - 7) / len;
+        arrow(ctx, x, y, dx * cut, dy * cut, pal.c[k], 3, pal.halo);
+      });
+      badges(cam);
+      pointP(ctx, pal, px(), py(), fs);
+      tag(ctx, pal, "from corner 0 to P: (" + f2(I.corners[0].dx) + ", " + f2(I.corners[0].dy) + ")", 8, 8, fs, W - 32);
+    }
+  } else if (s === ST.SURFLET) {
+    const k = P.corner, c = I.corners[k], g = M.pick(c.a, c.b) * 2, gx = M.G[g], gy = M.G[g + 1];
+    const ramp = (x, y) => gx * (x - c.X) + gy * (y - c.Y);
+    const fall = (x, y) => { const t = REACH2 - (x - c.X) * (x - c.X) - (y - c.Y) * (y - c.Y); return t > 0 ? t * t * t * t : 0; };
+    field(cam, P.part === "ramp" ? (x, y) => 0.35 * ramp(x, y) : P.part === "falloff" ? (x, y) => 16 * fall(x, y) : (x, y) => SCALE * M.surflet(c.a, c.b, x, y));
+    if (P.grid) triangles(ctx, cam, pal.grid, 1);
+    const x = cam.x(c.X, c.Y), y = cam.y(c.X, c.Y);
+    ctx.strokeStyle = pal.c[k]; ctx.lineWidth = 2.5; ctx.setLineDash([8, 5]); ctx.beginPath(); ctx.arc(x, y, Math.sqrt(REACH2) * cam.S, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = pal.cell; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(px(), py()); ctx.stroke(); ctx.setLineDash([]);
+    if (P.part !== "falloff") arrow(ctx, x, y, gx * ARROW * cam.S, -gy * ARROW * cam.S, pal.c[k], 3.5, pal.halo);
+    badges(cam, k);
+    pointP(ctx, pal, px(), py(), fs);
+    tag(ctx, pal, P.part === "ramp" ? "corner " + k + ": its ramp at P is " + f3(c.ramp)
+                 : P.part === "falloff" ? "corner " + k + ": its falloff at P is " + c.fall.toFixed(4)
+                 : "corner " + k + ": ramp × falloff × 70 at P is " + f3(SCALE * c.n), 8, 8, fs, W - 32);
+  } else if (s === ST.SUM) {
+    const all = P.add >= 4, n = Math.min(3, P.add), used = I.corners.slice(0, n);
+    const part = (x, y) => { let v = 0; for (const c of used) v += M.surflet(c.a, c.b, x, y); return SCALE * v; };
+    field(cam, all ? (x, y) => M.simplex(x, y) : (x, y) => part(x, y));
+    if (P.grid) triangles(ctx, cam, pal.grid, 1);
+    outline(ctx, cam, tri, pal.cell, 2.5);
+    used.forEach((c, k) => {
+      ctx.strokeStyle = pal.c[k]; ctx.lineWidth = 2.2; ctx.setLineDash([8, 5]); ctx.beginPath(); ctx.arc(cam.x(c.X, c.Y), cam.y(c.X, c.Y), Math.sqrt(REACH2) * cam.S, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    });
+    I.corners.forEach((c, k) => { if (k < n) badge(ctx, pal, cam.x(c.X, c.Y), cam.y(c.X, c.Y), String(k), pal.c[k], fs); else disc(ctx, cam.x(c.X, c.Y), cam.y(c.X, c.Y), 5, pal.bg, pal.cell); });
+    pointP(ctx, pal, px(), py(), fs);
+    // How far is this picture from the finished noise, inside P's triangle? Checked on a mesh of points in it.
+    let worst = 0;
+    for (let a = 0; a <= 24; a++) for (let b = 0; a + b <= 24; b++) {
+      const u = a / 24, v = b / 24, w = 1 - u - v, x = tri[0][0] * w + tri[1][0] * u + tri[2][0] * v, y = tri[0][1] * w + tri[1][1] * u + tri[2][1] * v;
+      worst = Math.max(worst, Math.abs((all ? M.simplex(x, y) : part(x, y)) - M.simplex(x, y)));
+    }
+    D.worst = worst; D.partAtP = SCALE * used.reduce((v, c) => v + c.n, 0);
+    tag(ctx, pal, all ? "every corner of the grid: " + f3(I.value) + " at P" : n === 3 ? "corners 0, 1 and 2: " + f3(I.value) + " at P, its final value" : (n === 1 ? "corner 0 alone: " : "corners 0 and 1: ") + f3(D.partAtP) + " at P", 8, 8, fs, W - 32);
+  } else if (s === ST.DIMS) {
+    drawChart(ctx, pal, P, W, H, fs);
+  } else {
+    drawCompare(ctx, pal, P, M, D, W, H, fs, narrow);
+  }
+  D.cam = s <= ST.SUM ? cam : null;
+  return D;
+}
+
+// Step 9: corners read for one sample, by dimension.
+function drawChart(ctx, pal, P, W, H, fs) {
+  const n = P.dims, top = 2 ** n, x0 = 16, x1 = W - 12, y0 = 86, y1 = H - 34, group = (x1 - x0) / n, bar = Math.min(34, group * 0.36);
+  words(ctx, "Corners read for one sample", 12, 18, pal.ink, fs + 1, "left", true);
+  ctx.fillStyle = pal.a; ctx.fillRect(12, 34, 14, 14); words(ctx, "classic noise: a square, a cube, …  2ᴺ", 32, 41.5, pal.ink, fs, "left");
+  ctx.fillStyle = pal.b; ctx.fillRect(12, 56, 14, 14); words(ctx, "simplex noise: a triangle, …  N + 1", 32, 63.5, pal.ink, fs, "left");
+  ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y1 + 0.5); ctx.lineTo(x1, y1 + 0.5); ctx.stroke();
+  for (let d = 1; d <= n; d++) {
+    const cx = x0 + group * (d - 0.5), hc = Math.max(2, (y1 - y0) * 2 ** d / top), hs = Math.max(2, (y1 - y0) * (d + 1) / top);
+    ctx.fillStyle = pal.a; ctx.fillRect(cx - bar - 1, y1 - hc, bar, hc);
+    ctx.fillStyle = pal.b; ctx.fillRect(cx + 1, y1 - hs, bar, hs);
+    words(ctx, String(2 ** d), cx - bar / 2 - 1, y1 - hc - fs * 0.8, pal.a, fs, "center", true);
+    words(ctx, String(d + 1), cx + bar / 2 + 1, y1 - hs - fs * 0.8, pal.b, fs, "center", true);
+    words(ctx, d + "D", cx, y1 + 17, pal.text, fs, "center");
+  }
+}
+
+// Step 10: the two noises side by side, each with its rose of slope directions.
+function drawCompare(ctx, pal, P, M, D, W, H, fs, narrow) {
+  const half = W / 2, top = 30, size = narrow ? 219 : 250, unit = 1 / COMPARE_S, pw = half - 6;
+  D.rose = [];
+  ["classic", "simplex"].forEach((kind, k) => {
+    const x0 = k * half + (k ? 3 : 3), noise = M[kind], colour = k ? pal.b : pal.a;
+    words(ctx, k ? "Simplex noise: triangles" : "Classic noise: squares", x0 + 4, 15, pal.ink, fs, "left", true);
+    ctx.drawImage(paint(pw, size, 0, size * unit, unit, P.oct === 1 ? (x, y) => noise(x, y) : (x, y) => octaves(noise, x, y, P.oct), pal), x0, top);
+    const R = roseOf(P.seed, P.grads, kind, P.oct);
+    D.rose.push(R);
+    // the rose: 48 petals, the same 24 on both sides; the dashed circle is where every petal would end if no direction were favoured
+    const below = H - top - size, r1 = narrow ? 36 : 44, cx = narrow ? x0 + pw / 2 : x0 + 104, cy = narrow ? top + size + 16 + r1 * 2 : top + size + below / 2;
+    ctx.fillStyle = colour;
+    for (let b = 0; b < ROSE_BINS * 2; b++) {
+      const a0 = b * Math.PI / ROSE_BINS, a1 = a0 + Math.PI / ROSE_BINS, r = r1 * Math.min(1.9, R.bins[b % ROSE_BINS]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, -a1, -a0); ctx.closePath(); ctx.fill();   // y is upwards, so angles turn the other way
+    }
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(cx, cy, r1, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    const ratio = "strongest ÷ weakest: " + R.ratio.toFixed(2);
+    if (narrow) words(ctx, ratio, cx, H - 12, pal.ink, fs - 1, "center");
+    else { words(ctx, "Slope directions", cx + 96, cy - 20, pal.ink, fs, "left", true); words(ctx, "strongest ÷ weakest", cx + 96, cy, pal.text, fs, "left"); words(ctx, R.ratio.toFixed(2), cx + 96, cy + 20, pal.ink, fs + 2, "left", true); }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the numbers behind the step.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(css, text) {
+  const li = el("li"), i = el("i");
+  i.style.background = css; i.setAttribute("aria-hidden", "true");
+  li.append(i, el("span", text));
+  return li;
+}
+const rgbOf = c => "rgb(" + c.join(",") + ")";
+const GRAD_TEXT = { "12": "12 gradients, as in the paper's code: four diagonals of length √2, and the four axis directions of length 1, each twice", "8": "8 gradients of length 1, 45° apart",
+                    "16": "16 gradients of length 1, 22.5° apart", "64": "64 gradients of length 1, about 5.6° apart (this page's addition)" };
+function table(head, rows, now) {
+  const t = el("table"), h = el("tr");
+  for (const c of head) h.append(el("th", c));
+  t.append(h);
+  rows.forEach((r, k) => { const tr = el("tr"); if (k === now) tr.className = "now"; for (const c of r) tr.append(el("td", String(c))); t.append(tr); });
+  return t;
+}
+
+function renderSide(D) {
+  const box = $("side"), s = state.step, pal = palette(), I = D.I, M = D.M;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const fieldChip = () => lg.append(chip("linear-gradient(90deg, " + rgbOf(pal.neg) + ", " + rgbOf(pal.zero) + ", " + rgbOf(pal.pos) + ")", "Value: −, 0, +"));
+  if (s === ST.CLASSIC || s === ST.SURFLET || s === ST.SUM || s === ST.COMPARE) fieldChip();
+  if (s <= ST.SUM) lg.append(chip(pal.mark, "P and its corners"));
+  if (s === ST.GRID || s === ST.SKEW || s === ST.HALF || s === ST.OFFSETS || s === ST.GRADS) lg.append(chip(pal.fill, "P's triangle"));
+  if (s === ST.GRID || s === ST.HALF) lg.append(chip(pal.fill2, "The other half"));
+  if (s === ST.CLASSIC || s === ST.GRADS || s === ST.SURFLET) lg.append(chip(pal.ink, "Arrow: a gradient"));
+  if (s >= ST.HALF && s <= ST.SUM) pal.c.forEach((c, k) => lg.append(chip(c, "Corner " + k)));
+  if (s === ST.SURFLET || s === ST.SUM) lg.append(chip("repeating-linear-gradient(90deg, " + pal.c[0] + " 0 5px, transparent 5px 9px)", "Reach: r² = 0.5"));
+  if (s === ST.DIMS || s === ST.COMPARE) lg.append(chip(pal.a, "Classic noise"), chip(pal.b, "Simplex noise"));
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  const p = text => box.append(el("p", text, "num"));
+  const pair = (x, y) => "(" + f3(x) + ", " + f3(y) + ")";
+  if (s === ST.CLASSIC) {
+    const C = D.classic;
+    p("P = " + pair(state.px, state.py) + " is in the square " + C.i + ", " + C.j + ", at u = " + f3(C.u) + " and v = " + f3(C.v) + " inside it.");
+    box.append(table(["Corner", "Gradient", "Ramp at P"], C.corners.map(c => [c.a + ", " + c.b, "(" + f2(c.gx) + ", " + f2(c.gy) + ")", f3(c.ramp)])));
+    p("Blend weights: " + f3(C.fu) + " along x and " + f3(C.fv) + " along y, from the curve 6t⁵ − 15t⁴ + 10t³. Result: " + f3(C.value) + ".");
+    p("The value is 0 at every grid point, because every ramp is 0 at its own corner.");
+  }
+  if (s === ST.GRID || s === ST.DIMS) {
+    const n = s === ST.GRID ? 4 : state.dims;
+    box.append(table(["Dimensions", "Cube corners", "Simplex corners", "Simplices in a cube"], Array.from({ length: n }, (_, k) => [k + 1, 2 ** (k + 1), k + 2, factorial(k + 1)]), s === ST.GRID ? 1 : -1));
+    if (s === ST.GRID) p("A side of a triangle is √(2/3) ≈ 0.816 units long, and a grid point is shared by six triangles.");
+    else {
+      p("Each corner also costs more as N grows, because its ramp is a product of N numbers with N others. That is this page's reading of where N² comes from; the paper gives only the figure.");
+      p("The times under the picture are for this page's 2D code in your browser. Three corners against four is a small difference; the chart is about what happens beyond 2D, which this page does not time.");
+    }
+  }
+  if (s === ST.SKEW) {
+    p("Skew factor: (√3 − 1)/2 ≈ " + SKEW.toFixed(4) + ".");
+    p("P = " + pair(state.px, state.py) + ". x + y = " + f3(state.px + state.py) + ", times the factor is " + f3((state.px + state.py) * SKEW) + ", added to both: " + pair(I.xs, I.ys) + ".");
+    p("Rounded down: " + I.i + ", " + I.j + ". That names the cell, a pair of triangles.");
+    p("The numbers at the grid points are their coordinates on the fully skewed grid.");
+  }
+  if (s === ST.HALF) {
+    p("Skewed P = " + pair(I.xs, I.ys) + ", in cell " + I.i + ", " + I.j + ".");
+    p("Inside the cell: x = " + f3(I.fx) + ", y = " + f3(I.fy) + ". " + (I.lower ? "x is larger, so P is in the lower triangle and the steps go along x, then y." : "x is not larger, so P is in the upper triangle and the steps go along y, then x."));
+    p("Corners: " + I.corners.map(c => c.a + ", " + c.b).join(" → ") + ".");
+  }
+  if (s === ST.OFFSETS) {
+    p("Unskew factor: (3 − √3)/6 ≈ " + UNSKEW.toFixed(4) + ".");
+    box.append(table(["Corner", "On the real grid", "Offset to P"], I.corners.map((c, k) => [k + ": " + c.a + ", " + c.b, "(" + f2(c.X) + ", " + f2(c.Y) + ")", "(" + f2(c.dx) + ", " + f2(c.dy) + ")"])));
+    p("Corner 0 is the cell's origin. Corner 1 is one step along x or y from it, and corner 2 is one step along both.");
+  }
+  if (s === ST.GRADS) {
+    p(GRAD_TEXT[state.grads] + ".");
+    box.append(table(["Corner", "table[j]", "table[i + that]", "Gradient"], I.corners.map((c, k) => [k + ": " + c.a + ", " + c.b, c.row, c.slot, c.g + ": (" + f2(c.gx) + ", " + f2(c.gy) + ")"])));
+    p("The last column is the remainder of the one before it, divided by " + M.count + ". The table starts " + Array.from(M.table.slice(0, 8)).join(", ") + ", … for the seed “" + state.seed + "”.");
+  }
+  if (s === ST.SURFLET) {
+    const c = I.corners[state.corner];
+    p("Corner " + state.corner + " (" + c.a + ", " + c.b + "), gradient (" + f2(c.gx) + ", " + f2(c.gy) + "), offset to P " + pair(c.dx, c.dy) + ".");
+    p("Ramp: gradient · offset = " + f3(c.ramp) + ".");
+    p("Falloff: r² = " + f3(c.r2) + ", so (0.5 − r²)⁴ = " + c.fall.toFixed(4) + (c.r2 >= REACH2 ? ". P is out of this corner's reach." : "."));
+    p("Surflet at P: " + c.n.toFixed(5) + ", or " + f3(SCALE * c.n) + " after the factor 70.");
+    p("The dashed circle has the radius √0.5 ≈ 0.707. Alone, the ramp is drawn at 0.35 of its strength and the falloff 16 times stronger, so its top is 1.");
+  }
+  if (s === ST.SUM) {
+    box.append(table(["Corner", "Ramp", "Falloff", "Surflet"], I.corners.map((c, k) => [k, f3(c.ramp), c.fall.toFixed(4), c.n.toFixed(5)])));
+    p("Sum: " + I.sum.toFixed(5) + ". Times 70: " + f3(I.value) + ".");
+    p(state.add >= 4 ? "Every grid point's surflet is added: this is the finished noise."
+      : "With " + (state.add === 1 ? "one corner" : state.add === 2 ? "two corners" : "three corners") + " added, the largest difference from the finished noise inside P's triangle is " + (D.worst < 1e-12 ? "0" : f3(D.worst)) + ", checked at 325 points.");
+  }
+  if (s === ST.COMPARE) {
+    p(GRAD_TEXT[state.grads] + ".");
+    p("Classic: the strongest slope direction carries " + D.rose[0].ratio.toFixed(2) + " times as much as the weakest. Simplex: " + D.rose[1].ratio.toFixed(2) + " times. 1.00 would be perfectly even.");
+    p("Measured at " + (ROSE_N * ROSE_N).toLocaleString("en") + " points of " + (state.oct === 1 ? "the noise" : "the " + state.oct + " octaves") + ", in " + ROSE_BINS + " directions of 7.5°. The dashed circle is the average.");
+    if (state.oct > 1) p("With more than one octave the slopes of the layers add up, and by this measure both roses come out rounder.");
+    p("One unit is " + COMPARE_S + " pixels: a square of classic noise is 1 unit wide, a triangle's side 0.816.");
+  }
+  if ((s >= ST.GRID && s <= ST.OFFSETS) || s === ST.DIMS) p("The seed plays no part in this step.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and all settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGES = { px: [1.2, 2.8, 0.05], py: [1.2, 2.8, 0.05], skew: [0, 100, 5], corner: [0, 2, 1], add: [1, 4, 1], dims: [2, 10, 1], oct: [1, 4, 1] };
+const CHOICES = { grads: GRAD_NAMES, part: ["ramp", "falloff", "surflet"] };
+const FLAGS = ["grid"];
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  const st = parseFloat(q.get("step"));
+  state.step = clamp(Math.round(Number.isFinite(st) ? st : DEFAULTS.step) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of Object.keys(RANGES)) {
+    const [lo, hi, unit] = RANGES[k], n = parseFloat(q.get(k)), v = Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k];
+    state[k] = +(Math.round(v / unit) * unit).toFixed(2);
+  }
+  for (const k of Object.keys(CHOICES)) state[k] = CHOICES[k].includes(q.get(k)) ? q.get(k) : DEFAULTS[k];
+  for (const k of FLAGS) state[k] = q.has(k) && (q.get(k) === "1" || q.get(k) === "0") ? q.get(k) === "1" : DEFAULTS[k];
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of Object.keys(RANGES)) q.set(k, state[k]);
+  for (const k of Object.keys(CHOICES)) q.set(k, state[k]);
+  for (const k of FLAGS) q.set(k, state[k] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Each of the four corners of a square offers a ramp along its arrow, and the four are blended.",
+  "Two triangles make one squashed square, and a point has three corners around it instead of four.",
+  "Adding a share of x + y to both coordinates straightens the triangles into unit squares.",
+  "If x is larger than y inside the cell, P is in the lower triangle; otherwise in the upper one.",
+  "Moved back to the real grid, each corner gives one offset: the vector from the corner to P.",
+  "A table shuffled by the seed turns each corner's coordinates into one arrow from a short list.",
+  "A corner's ramp times a round falloff that ends at the far edge of its six triangles.",
+  "After three corners the picture inside P's triangle is finished: no other surflet reaches it.",
+  "A cube in N dimensions has 2ᴺ corners, a simplex N + 1.",
+  "The same gradients on squares and on triangles, with a rose of the directions the slopes face.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["px", "py"], ["px", "py"], ["skew", "px"], ["px", "py"], ["px", "py"], ["grads", "seed"], ["part", "corner"], ["add", "px"], ["dims"], ["oct", "grads"]];
+// The steps at which each control does something.
+const USED = { px: [0, 1, 2, 3, 4, 5, 6, 7], py: [0, 1, 2, 3, 4, 5, 6, 7], skew: [2], grads: [0, 5, 6, 7, 9], corner: [6], part: [6], add: [7], dims: [8], oct: [9], grid: [0, 6, 7] };
+const usedAt = (id, s) => USED[id].includes(s);
+const CREDIT = ["Stefan Gustavson", "Simplex noise demystified"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// The gallery draws twelve more seeds, one per time slice, and gives up as soon as anything changes.
+let galleryTimer = 0, galleryJob = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery"), job = ++galleryJob, P0 = { ...state };
+  box.textContent = "";
+  const todo = [];
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = MINI;
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+    todo.push({ cv, P: { ...P0, seed } });
+  }
+  const work = () => {
+    if (job !== galleryJob || !todo.length) return;
+    const item = todo.shift();
+    draw(item.cv, item.P, { mini: true });
+    galleryTimer = setTimeout(work, 0);
+  };
+  work();
+}
+
+// Step 9: how long one sample takes in this browser, for this page's two functions in 2D. Shown as text only.
+const timings = new Map();
+function timingOf(M) {
+  let T = timings.get(M);
+  if (T) return T;
+  const run = noise => { let sum = 0; const t0 = performance.now(); for (let k = 0; k < 150000; k++) sum += noise(k * 0.0137 + 0.3, k * 0.0091 + 0.7); return [(performance.now() - t0) / 150000 * 1e6, sum]; };
+  run(M.classic); run(M.simplex);       // once to warm up
+  T = { classic: run(M.classic)[0], simplex: run(M.simplex)[0] };
+  timings.set(M, T);
+  return T;
+}
+
+const ARIA = [
+  P => "A field of classic gradient noise on a square grid, with a gradient arrow at every grid point and the square around the point P outlined",
+  P => "A grid of triangles, with the triangle that holds the point P filled and the pair of triangles of its cell outlined",
+  P => "The grid of triangles skewed " + P.skew + " percent of the way into a grid of squares with one diagonal each, with the point P and its cell",
+  P => "One square cell of the skewed grid cut by its diagonal, with the point P, the triangle it is in, and the two unit steps from the cell's origin to its far corner",
+  P => "The triangle that holds the point P on the real grid, with an arrow from each of its three corners to P",
+  P => "The grid of triangles with a gradient arrow at every grid point; the three corners around the point P are coloured",
+  P => "The " + (P.part === "ramp" ? "ramp" : P.part === "falloff" ? "falloff" : "surflet, the ramp times the falloff,") + " of corner " + P.corner + " of the triangle around the point P, with a dashed circle where it ends",
+  P => (P.add >= 4 ? "The finished simplex noise, the sum of every grid point's surflet" : "The sum of the surflets of " + P.add + " of the three corners around the point P") + ", with the triangle outlined",
+  P => "Bar chart of the corners read for one sample in 1 to " + P.dims + " dimensions: 2 to the power N for classic noise, N plus 1 for simplex noise",
+  P => "Classic noise and simplex noise side by side with " + P.oct + (P.oct === 1 ? " octave" : " octaves") + ", each above a rose chart of the directions its slopes face",
+];
+
+let narrow = false;
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  narrow = view.parentElement.clientWidth < 520;
+  const s = state.step, t0 = performance.now(), D = draw(view, state, { narrow }), took = performance.now() - t0;
+  lastCam = D.cam;
+  view.classList.toggle("pick", !!D.cam);
+  renderSide(D);
+  const [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", ARIA[s](state) + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ".");
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  const out = { px: state.px.toFixed(2), py: state.py.toFixed(2), skew: state.skew + "%", corner: state.corner, add: state.add >= 4 ? "every corner" : state.add + " of 3", dims: state.dims + "D", oct: state.oct };
+  for (const k of Object.keys(RANGES)) { $(k).value = state[k]; $(k + "Out").textContent = out[k]; }
+  for (const k of Object.keys(CHOICES)) $(k).value = state[k];
+  for (const k of FLAGS) $(k).checked = state[k];
+  for (const k of Object.keys(USED)) {
+    $(k).disabled = !usedAt(k, s);
+    // embedded: leave out the controls that no step of the range uses
+    let any = false; for (let i = state.lo; i <= state.hi; i++) if (usedAt(k, i)) any = true;
+    $(k).closest("label").hidden = state.embed && !any;
+  }
+  $("budget").textContent = s >= ST.GRID && s <= ST.OFFSETS ? "the grid alone: no gradients yet"
+    : s === ST.DIMS ? "corners per sample, 1D to " + state.dims + "D"
+    : "table of 256 shuffled by the seed · " + D.M.count + " gradients" + (s === ST.COMPARE ? " · " + state.oct + (state.oct === 1 ? " octave" : " octaves") : "");
+  const ms = v => v < 10 ? v.toFixed(1) : String(Math.round(v));
+  if (s === ST.DIMS) { const T = timingOf(D.M); $("summary").textContent = "in this browser, in 2D: classic " + Math.round(T.classic) + " ns a sample, simplex " + Math.round(T.simplex) + " ns"; }
+  else $("summary").textContent = "drawn in " + ms(took) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer); galleryJob++;
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["apex", "bump", "crest", "dimple", "edge", "facet", "grid", "hex", "island", "joint", "kernel", "lattice", "mesh", "node", "offset", "peak", "ramp", "skew", "tile", "vertex", "wiggle"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of Object.keys(RANGES)) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  for (const id of Object.keys(CHOICES)) $(id).addEventListener("change", e => { state[id] = e.target.value; update(); });
+  for (const id of FLAGS) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  // Click in the picture, or drag with a mouse, to move P. The two sliders do the same from the keyboard.
+  let dragging = false;
+  const moveP = e => {
+    if (!lastCam) return;
+    const r = view.getBoundingClientRect();
+    const [x, y] = lastCam.world((e.clientX - r.left) * view.width / r.width, (e.clientY - r.top) * view.height / r.height);
+    const snap = v => +(Math.round(clamp(v, RANGES.px[0], RANGES.px[1]) / 0.05) * 0.05).toFixed(2);
+    if (snap(x) === state.px && snap(y) === state.py) return;
+    state.px = snap(x); state.py = snap(y);
+    update();
+  };
+  view.addEventListener("click", moveP);
+  view.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0) dragging = true; });
+  view.addEventListener("pointermove", e => { if (dragging && state.step !== ST.HALF) moveP(e); });
+  window.addEventListener("pointerup", () => { dragging = false; });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if ((view.parentElement.clientWidth < 520) !== narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

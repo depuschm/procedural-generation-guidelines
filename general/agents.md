@@ -44,6 +44,14 @@ Rooms and mazes combines placement with a maze. Nystrom scatters rooms, fills th
 
 Agents can shape terrain too. In Doran and Parberry's generator, coastline agents raise a landmass above the sea, splitting into smaller agents until each works on about 1000 points, and each one favours points near a random attractor and away from a random repulsor and the map's edge. Smoothing agents then wander and average heights, beach agents flatten the shore, mountain and hill agents raise ridges as they walk, and river agents climb from the coast to a mountain and dig their way back down. Each agent has a number of tokens, the actions it may take, and each river agent makes one river. Their 512 × 512 heightmaps took about 20 seconds on a 3.2 GHz Pentium 4 ([Doran and Parberry, 2010](https://ianparberry.com/pubs/terrain.pdf)). The textbook presents their work as more controllable than fractal terrain, and describes city generators in which agents build the road network ([PCG book, chapter 4](https://www.pcgbook.com/chapter04.pdf)).
 
+The demo raises an island with the same kinds of agent on a map a quarter of the size. It draws the order of the agents' turns from the seed ([`WALK-9`](#WALK-9)) and gives the designer the number of agents of each kind as controls ([`WALK-10`](#WALK-10)); the paper runs its agents in a random order and lets designers set agent counts and tokens ([Doran and Parberry, 2010](https://ianparberry.com/pubs/terrain.pdf)):
+
+<div class="demo" data-demo="agent-island" data-step="9" data-steps="1-11" markdown>
+
+[Interactive demo: an island raised by agents, steps 1 to 11](../demos/agent-island.html#step=9&steps=1-11)
+
+</div>
+
 The first Civilization (1991) builds its land from many short random walks, each up to 64 steps long, stacked like layers of crust until the land covers its share of the map ([darkpanda, Civ1 Map Generation explained](https://forums.civfanatics.com/threads/civ1-map-generation-explained.498630/)):
 
 <div class="demo" data-demo="civ-worlds" data-step="3" data-steps="2-4" markdown>

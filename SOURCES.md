@@ -45,7 +45,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1607 sources.
+1608 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Cook and Colton, Ludus Ex Machina (ICCC 2014, author's copy)](https://www.possibilityspace.org/papers/iccc14.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 8 | [Cook and Colton, Multi-Faceted Evolution Of Simple Arcade Games (CIG 2011, author's copy)](https://www.possibilityspace.org/papers/cig11.pdf) | [examples/angelina](examples/angelina/README.md), [general/search-based](general/search-based.md) | 2026-12-06 |
 | 8 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part I (authors' manuscript)](https://research.gold.ac.uk/id/eprint/17349/1/COM-Cook2016a.pdf) | [examples/angelina](examples/angelina/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
-| 8 | [Daniel Lemire, Fast Random Integer Generation in an Interval (ACM TOMACS, 2019)](https://arxiv.org/abs/1805.10941) | [general/showcase](general/showcase.md) | 2026-12-06 |
+| 8 | [Daniel Lemire, Fast Random Integer Generation in an Interval (ACM TOMACS, 2019)](https://arxiv.org/abs/1805.10941) | [general/randomness](general/randomness.md), [general/showcase](general/showcase.md) | 2026-12-06 |
 | 8 | [Debenham, What’s coming in Shattered Pixel Dungeon v0.6.0 pt.1 (2017)](https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 8 | [Dole, Formation of Planetary Systems by Aggregation: A Computer Simulation (RAND P-4226, 1969)](https://www.rand.org/pubs/papers/P4226.html) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [specific/space](specific/space/README.md) | 2026-12-05 |
 | 8 | [Doran and Parberry, A Prototype Quest Generator Based on a Structural Analysis of Quests from Four MMORPGs (PCG 2011)](https://ianparberry.com/pubs/pcg2011.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
@@ -125,6 +125,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Lorensen and Cline, Marching Cubes (free copy, Jonathan Shewchuk's course site)](https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 8 | [Luanti 5.18.1, doc/lua_api.md (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/doc/lua_api.md) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 8 | [Luanti 5.18.1, source tree src/mapgen (GitHub)](https://github.com/luanti-org/luanti/tree/5.18.1/src/mapgen) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
+| 8 | [M.E. O'Neill, Efficiently Generating a Number in a Range (PCG blog, 2018)](https://www.pcg-random.org/posts/bounded-rands.html) | [general/randomness](general/randomness.md) | 2026-12-06 |
 | 8 | [McKendrick, Continuous World Generation in No Man's Sky (GDC 2017)](https://gdcvault.com/play/1024265/Continuous-World-Generation-in-No) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 8 | [Melissa O'Neill, PCG, A Family of Better Random Number Generators](https://www.pcg-random.org/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [METAGAME in Symmetric Chess-Like Games (Pell, TR-277)](https://www.kmjn.org/pdf/UCAM-CL-TR-277.pdf) | [examples/metagame](examples/metagame/README.md), [general/grammars](general/grammars.md), [specific/game-design](specific/game-design/README.md) | 2026-12-06 |

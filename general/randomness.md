@@ -41,6 +41,14 @@ Balatro shows the same idea in a run of a card game: each kind of draw has its o
 
 Determinism also has to survive new compilers, new platforms and new versions of the game. The engines of the C++ standard library, such as `std::mt19937`, are specified exactly, but its distributions, many language runtimes' default generators, and floating-point maths are not. And any change to the generator itself changes every seed's world.
 
+Turning random bits into a number in a range is one of those distributions. Taking the remainder, or multiplying and keeping the high bits, is biased. OpenBSD's method, Java's, Lemire's and the bitmask method refuse some values and draw again, so they are fair, but they differ in how many divisions a roll costs, and the bitmask method in how often it draws again ([Lemire, Fast Random Integer Generation in an Interval](https://arxiv.org/abs/1805.10941), [O'Neill, Efficiently Generating a Number in a Range](https://www.pcg-random.org/posts/bounded-rands.html)). The methods also map the same bits to different results, so swapping one for another changes what every seed makes. In the demo, step 9 shows this with a shuffled deck, and step 10 shows a stored test that catches the swap ([`SEED-7`](#SEED-7)):
+
+<div class="demo" data-demo="ranged-dice" data-step="2" data-steps="1-10" markdown>
+
+[Interactive demo: dice from random bits, steps 1 to 10](../demos/ranged-dice.html#step=2&steps=1-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

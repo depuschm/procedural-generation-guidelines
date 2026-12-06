@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dice from random bits: turning random words into rolls in a range</title>
+<style>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 22px; height: 22px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row input[type="range"] { flex: 1 1 auto; min-width: 70px; }
+  .controls div.row { align-self: end; }
+  code { font-size: .92em; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .controls select, .ckey select { font: inherit; font-size: .88rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { font-size: .84rem; padding: 3px 6px; flex: 1 1 auto; }
+  .ckey label output { min-width: 3.4em; }
+  .embed.narrow canvas#view { max-height: none; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .legend i.out { background: none !important; border: 2px solid; border-radius: 2px; }
+  .note table { border-collapse: collapse; margin: 8px 0 2px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .note th, .note td { text-align: left; padding: 2px 14px 2px 0; vertical-align: top; }
+  .note th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Dice from random bits: turning random words into rolls in a range</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A random number generator hands out words of random bits, and a game wants a die roll, a card or an index into a list. The function in between is short, there are several
+    ways to write it, and they do not agree: some are biased, they use different numbers of words, and each one turns the same seed into different rolls.
+    This page runs six of them on one stream of words. The methods follow Daniel Lemire's paper
+    <a href="https://arxiv.org/abs/1805.10941">Fast Random Integer Generation in an Interval</a> and Melissa O'Neill's article
+    <a href="https://www.pcg-random.org/posts/bounded-rands.html">Efficiently Generating a Number in a Range</a>.
+    Click through the steps, change the word size and the range, and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="Random words turned into rolls in a range"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label><span class="lx">Size of a random word</span><span class="ls">Word size</span> <output id="bitsOut"></output>
+      <input type="range" id="bits" min="0" max="3" step="1">
+    </label>
+    <label><span class="lx">Size of the range, <em>s</em>: results run from 0 to <em>s</em> − 1 (steps 2 to 8 and 10)</span><span class="ls">Range</span> <output id="sOut"></output>
+      <input type="range" id="s" min="2" max="255" step="1">
+    </label>
+    <label><span class="lx">Method (steps 8 to 10; steps 2 to 7 each show their own)</span><span class="ls">Method</span>
+      <select id="method" aria-label="Method"></select>
+    </label>
+    <label><span class="lx">Rolls counted for the charts and the totals</span><span class="ls">Rolls</span> <output id="rollsOut"></output>
+      <input type="range" id="rolls" min="2" max="6" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the arithmetic behind each word, in place of the chart)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>How large is the bias in practice?</strong> It depends on the word size far more than on the method. The table gives the exact numbers for a six-sided die with plain modulo.
+    Real generators produce 32-bit or 64-bit words, where the bias of a die is far too small to see in any chart on this page; the 4-bit, 8-bit and 16-bit words exist here to make it visible.
+    <div class="scroll"><table>
+      <tr><th>Word size</th><th>Possible words</th><th>Words for each of four results</th><th>Words for each of the other two</th></tr>
+      <tr><td>4 bits</td><td>16</td><td>3</td><td>2</td></tr>
+      <tr><td>8 bits</td><td>256</td><td>43</td><td>42</td></tr>
+      <tr><td>16 bits</td><td>65,536</td><td>10,923</td><td>10,922</td></tr>
+      <tr><td>32 bits</td><td>4,294,967,296</td><td>715,827,883</td><td>715,827,882</td></tr>
+    </table></div>
+    O'Neill's article gives the same sum for a 52-card deck and 32-bit words: 48 of the cards can be drawn in 82,595,525 ways and the last four in 82,595,524.
+    It adds that the bias grows in step with the range: for 32-bit words it stays under 0.5% while the range is below 2<sup>24</sup>, and above 2<sup>31</sup> some results come up half as often as others;
+    and that with 64-bit words the bias is likely to be negligible in typical use. Small as it is, the choice still matters for a seed: step 9 shows that two fair methods deal two different worlds.
+  </div>
+
+  <p class="credit" data-embed-only>
+    Method: Daniel Lemire, <a href="https://arxiv.org/abs/1805.10941" target="_blank" rel="noopener">Fast Random Integer Generation in an Interval</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="ranged-dice.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Two sources were read for it, and every claim on the page comes from one of them or is listed below as the page's own.
+      The main source is Daniel Lemire, <a href="https://arxiv.org/abs/1805.10941">Fast Random Integer Generation in an Interval</a>
+      (ACM Transactions on Modeling and Computer Simulation 29(1), 2019; read as arXiv version 4 of December 2018). The companion is Melissa O'Neill,
+      <a href="https://www.pcg-random.org/posts/bounded-rands.html">Efficiently Generating a Number in a Range</a> (PCG blog, July 2018), which builds on that paper.
+      The text summarises both in the page's own words.
+    </p>
+    <p>
+      <strong>From Lemire's paper:</strong> generators that produce words of L bits in which no value is more likely than another (section 1); modulo as a common but biased method,
+      and the picture of whole cycles followed by a cut-short one (sections 1 and 2); the multiplication (x × s) ÷ 2<sup>L</sup>, its bias, and its likeness to multiplying by a floating-point
+      fraction (sections 1 and 4); the OpenBSD method, Algorithm 3, with its two remainders and the libraries the paper finds it in (section 3.1); the Java method, Algorithm 4,
+      with one remainder for most rolls and no upper limit (section 3.2); the paper's own method, Algorithm 5 and Lemma 4.1, where the low part of the product decides and the threshold
+      is only worked out when that part is below s (section 4); that the number of words follows a geometric distribution with a success probability of 1 − (2<sup>L</sup> mod s) ÷ 2<sup>L</sup>
+      and an average below two, the same for all three methods (sections 3 and 4); the expected remainders in the “exact” column of step 8 for those three methods (Table 1);
+      the Fisher–Yates shuffle of step 9, which draws one number in a range per item (Algorithm 1); and the remark that Go adopted the paper's method for its shuffle function.
+      The paper also notes that the rejection method does not suit applications whose streams of random numbers have to stay synchronised, which is what step 9 shows.
+    </p>
+    <p>
+      <strong>From O'Neill's article:</strong> the name “classic” for modulo and the sum for a 52-card deck quoted in the note above, with its figures on how the bias grows with the range;
+      that integer multiplication is biased in exactly the same way as floating-point multiplication, and differently from modulo; Perl's int(rand(10)) as an example;
+      the bitmask method of step 7, that Apple adopted it for arc4random_uniform in macOS Sierra, and that for a small range it refuses words much more often than the other fair methods.
+      The article and the paper describe the OpenBSD, Java and Lemire methods alike.
+    </p>
+    <p>
+      <strong>The code is this page's own</strong>, written from those descriptions. It copies none of the code in the paper's appendix, in the article or in their repositories,
+      and it was not compared with any library. What the page says about libraries is what the two sources said in 2018, about the versions they name; it makes no claim about any library today.
+    </p>
+    <p>
+      <strong>This page's own choices.</strong> <strong>Real generators use words of 32 or 64 bits.</strong> The 4-bit, 8-bit and 16-bit words are the page's, to make the bias large enough to see and the
+      set of possible words small enough to draw; 64-bit words are left out. The generator is the page's own: output number <em>i</em> is a 32-bit hash of the seed and of <em>i</em>, and a word is the top L bits of it.
+      The range is limited to 2 to 255, or to 15 with 4-bit words, and results are shown as 0 to s − 1, as in the sources.
+      The pictures are the page's: the map of all possible words, the outlines around the extra words, the chart of each result's distance from a fair share, and the window on the stream,
+      which moves to the first refused word from step 4 on. So are the comparisons in the top rows, and the observation that a fair method agrees with its biased relative up to its first refused word.
+      The bitmask keeps the low bits of the word. In step 8, the “counted” columns are counts from this page's code, and three sets of “exact” figures follow from the methods and are not in the sources:
+      one word a roll for the two biased methods, an average of (the next power of two) ÷ s words for the bitmask, and the remainders of modulo (one), multiplication (none) and the bitmask (none).
+      The deck of step 9, its 15 rooms and their shares, and the path they are laid out on are invented for this page.
+      The stored test of step 10, its 16 results and its digest (FNV-1a over the results) are the page's, as an example of the golden-seed tests that the guidelines recommend.
+    </p>
+    <p>
+      <strong>What is left out.</strong> All measurements of speed: the paper and the article are mostly about how fast each method runs, and this page times nothing.
+      The floating-point form of step 3 is described and not run, and step 3 runs the integer form. O'Neill's “division with rejection” method, her two optimisations
+      (an early test before the threshold, and a modulo that avoids division) and her benchmarks are not shown, nor are the paper's reservoir sampling and buffered shuffle.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      The demo serves the page on <a href="../general/randomness/">seeds and randomness</a>: rule <code>SEED-7</code> (own the code of your generator and of every distribution you use, steps 2 to 10)
+      and rule <code>SEED-14</code> (deal from a shuffled list, step 9). See also the sibling demo
+      <a href="balatro-seed.html">One seed, a stream for each kind of draw</a>, on keeping separate streams so that one extra draw does not shift the others.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random word comes from the seed, never from the clock or the browser.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mix32(h) {
+  h |= 0; h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+  return h >>> 0;
+}
+// The page's generator: output number i is a hash of the seed and of i, 32 bits wide.
+// A word of L bits is the top L bits of one output. (Real generators hand out 32 or 64 bits.)
+const raw32 = (seedN, i) => mix32(seedN + Math.imul(i + 1, 0x9e3779b9));
+// The start of one seed's stream, kept so that the six methods can read the same outputs without hashing again.
+const stream = { seedN: -1, raw: new Uint32Array(0) };
+function rawBlock(seedN, length) {
+  if (stream.seedN === seedN && stream.raw.length >= length) return stream.raw;
+  const old = stream.seedN === seedN ? stream.raw : new Uint32Array(0), raw = new Uint32Array(Math.max(length, 4096));
+  raw.set(old);
+  for (let i = old.length; i < raw.length; i++) raw[i] = mix32(seedN + Math.imul(i + 1, 0x9e3779b9));
+  stream.seedN = seedN; stream.raw = raw;
+  return raw;
+}
+const wordAt = (seedN, i, L) => raw32(seedN, i) >>> (32 - L);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// ---------------------------------------------------------------------------
+// The six methods. Each takes one word x in [0, M), with M = 2^L, and a range size s, and returns
+// a result in [0, s), or -1 when the word is refused and the next word must be drawn instead.
+// All sums stay below 2^53, so plain numbers are exact (x < 2^32 and s < 2^8).
+// ---------------------------------------------------------------------------
+const METHODS = [
+  { id: "mod",    name: "Modulo",             label: "modulo",       fair: false },
+  { id: "mul",    name: "Multiply and shift", label: "multiply",     fair: false },
+  { id: "bsd",    name: "OpenBSD's method",   label: "OpenBSD",      fair: true },
+  { id: "java",   name: "Java's method",      label: "Java",         fair: true },
+  { id: "lemire", name: "Lemire's method",    label: "Lemire",       fair: true },
+  { id: "mask",   name: "Bitmask",            label: "bitmask",      fair: true },
+];
+const MI = { mod: 0, mul: 1, bsd: 2, java: 3, lemire: 4, mask: 5 };
+const maskFor = s => { let m = 1; while (m < s) m *= 2; return m - 1; };   // just enough low bits to hold s - 1
+const lowPart = (x, s, M) => { const m = x * s; return m - Math.floor(m / M) * M; };
+
+function classify(mi, x, s, M) {
+  switch (mi) {
+    case 0: return x % s;                                   // the remainder
+    case 1: return Math.floor(x * s / M);                   // the high part of x * s
+    case 2: return x < M % s ? -1 : x % s;                  // refuse the first (M mod s) words
+    case 3: { const r = x % s; return x - r + s > M ? -1 : r; }   // refuse the cut-short cycle at the top
+    case 4: return lowPart(x, s, M) < M % s ? -1 : Math.floor(x * s / M);   // refuse a low part below (M mod s)
+    default: { const v = x & maskFor(s); return v < s ? v : -1; }           // refuse what doesn't fit
+  }
+}
+
+// Rolls n results with one method from the start of the seed's stream, and counts what it cost.
+const HEAD = 4096;
+const simCache = new Map();
+function simulate(mi, seedN, L, s, n) {
+  const key = [mi, seedN, L, s, n].join("|");
+  if (simCache.has(key)) return simCache.get(key);
+  const M = 2 ** L, t = M % s, sh = 32 - L, mask = maskFor(s), counts = new Float64Array(s), head = new Uint8Array(Math.min(n, HEAD));
+  let i = 0, rolls = 0, rem = 0, firstRej = -1, rejected = 0, digest = 0x811c9dc5, fresh = true, run = 0, longest = 1;
+  const limit = n * 40 + 4096;
+  let raw = rawBlock(seedN, n + 4096), tab = null, low = null;
+  if (L <= 16) {                                // the same arithmetic as below, done once per possible word
+    tab = new Int16Array(M); low = new Uint8Array(M);
+    for (let x = 0; x < M; x++) { tab[x] = classify(mi, x, s, M); low[x] = lowPart(x, s, M) < s ? 1 : 0; }
+  }
+  while (rolls < n && i < limit) {
+    if (i >= raw.length) raw = rawBlock(seedN, raw.length * 2);
+    const x = raw[i] >>> sh;
+    i++; run++;
+    let v;
+    if (tab) {                                  // short words: look the result up
+      v = tab[x];
+      if (mi === 0 || mi === 3) rem++;
+      else if (mi === 2) { if (v >= 0) rem += 2; }
+      else if (mi === 4 && fresh && low[x]) rem++;
+    }
+    else if (mi === 0) { v = x % s; rem++; }
+    else if (mi === 1) v = Math.floor(x * s / M);
+    else if (mi === 2) { v = x < t ? -1 : x % s; if (v >= 0) rem += 2; }      // one remainder for the threshold, one for the result
+    else if (mi === 3) { const r = x % s; rem++; v = x - r + s > M ? -1 : r; }
+    else if (mi === 4) {
+      const m = x * s, hi = Math.floor(m / M), lo = m - hi * M;
+      if (fresh && lo < s) rem++;                                               // only now is the threshold worked out
+      v = lo < t ? -1 : hi;
+    } else { v = x & mask; if (v >= s) v = -1; }
+    if (v < 0) { rejected++; fresh = false; if (firstRej < 0) firstRej = i - 1; continue; }
+    counts[v]++;
+    if (rolls < head.length) head[rolls] = v;
+    digest = Math.imul(digest ^ v, 0x01000193);
+    rolls++; fresh = true;
+    if (run > longest) longest = run;
+    run = 0;
+  }
+  const R = { counts, head, words: i, rolls, rem, firstRej, rejected, longest, digest: (digest >>> 0).toString(16).padStart(8, "0") };
+  if (simCache.size > 60) simCache.clear();
+  simCache.set(key, R);
+  return R;
+}
+// Step 1: how often the first n words fall in each sixteenth of their range.
+function simulateWords(seedN, L, n) {
+  const key = ["w", seedN, L, n].join("|");
+  if (simCache.has(key)) return simCache.get(key);
+  const counts = new Float64Array(16), sh = 28;                // the top four bits of the word
+  const raw = rawBlock(seedN, n);
+  for (let i = 0; i < n; i++) counts[raw[i] >>> sh]++;
+  const R = { counts, words: n, rolls: n };
+  simCache.set(key, R);
+  return R;
+}
+// Exactly how many of the M possible words give each result, and how many are refused.
+function exact(mi, L, s) {
+  const M = 2 ** L, q = Math.floor(M / s), t = M % s, counts = new Float64Array(s);
+  let refused = 0;
+  const ceilDiv = (a, b) => Math.floor((a + b - 1) / b);
+  for (let v = 0; v < s; v++) {
+    if (mi === 0) counts[v] = q + (v < t ? 1 : 0);
+    else if (mi === 1) counts[v] = ceilDiv((v + 1) * M, s) - ceilDiv(v * M, s);
+    else if (mi === 5) counts[v] = M / (maskFor(s) + 1);
+    else counts[v] = q;
+  }
+  if (mi >= 2 && mi <= 4) refused = t;
+  if (mi === 5) refused = M - s * counts[0];
+  let lo = Infinity, hi = 0, nHi = 0;
+  for (const c of counts) { lo = Math.min(lo, c); hi = Math.max(hi, c); }
+  for (const c of counts) if (c === hi) nHi++;
+  return { M, q, t, counts, refused, lo, hi, nHi, kept: M - refused };
+}
+// The average number of words and of remainders one roll costs. The remainders of the three
+// threshold methods are those of Lemire's Table 1; the rest follow from the methods.
+function expected(mi, L, s) {
+  const M = 2 ** L, t = M % s, geo = M / (M - t);
+  return [{ words: 1, rem: 1 }, { words: 1, rem: 0 }, { words: geo, rem: 2 }, { words: geo, rem: geo }, { words: geo, rem: s / M },
+          { words: (maskFor(s) + 1) / s, rem: 0 }][mi];
+}
+
+// Fisher–Yates: for i from n - 1 down to 1, swap item i with a random item from 0 to i.
+const ROOMS = [["monster", "M", 7], ["event", "?", 3], ["rest", "R", 2], ["shop", "$", 2], ["elite", "E", 1]];
+const DECK = ROOMS.flatMap(([, , count], k) => Array(count).fill(k));
+function shuffleWith(mi, seedN, L) {
+  const M = 2 ** L, deck = DECK.slice(), js = new Array(deck.length).fill(-1);
+  let w = 0, refused = 0, firstRej = -1;
+  for (let i = deck.length - 1; i >= 1; i--) {
+    let j = -1;
+    while (j < 0 && w < 100000) { j = classify(mi, wordAt(seedN, w, L), i + 1, M); if (j < 0) { refused++; if (firstRej < 0) firstRej = w; } w++; }
+    if (j < 0) j = 0;
+    js[i] = j;
+    const tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+  }
+  return { deck, js, words: w, refused, firstRej };
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Words", "A generator hands out words of random bits",
+   "A pseudo-random generator does not roll dice. It produces words: whole numbers with a fixed number of bits, where every value is as likely as any other. Real generators make words of 32 or 64 bits; this page also offers 4, 8 and 16 bits, so that every possible word fits in one picture. The top row shows the first words of this seed's stream, and everything on this page is made from that stream."],
+  ["Modulo", "Take the remainder, and some results get an extra word",
+   "The classic way to get a number from 0 to s − 1 is the remainder of the word divided by s. Counting up through the words, the results run through whole cycles, but unless s divides the number of words exactly, the last cycle is cut short, and the results in it have one more word than the others. With 8-bit words and a six-sided die, four results have 43 words each and two have 42. The outlined words are that cut-short cycle."],
+  ["Multiply", "Multiply and keep the high part: the same bias on other results",
+   "Multiply the word by s and divide by the number of possible words, which is only a shift of the bits: the high part of the product is the result. This needs no division, and it reads the high bits of the word where the remainder reads the low ones, so the same word gives another result. It is exactly as biased as modulo, but the extra words (outlined) are spread across the range and favour other results. Scaling a random fraction between 0 and 1 by s in floating point is the same idea, with the same bias."],
+  ["OpenBSD", "Refuse the extra words and draw again: OpenBSD's method",
+   "A fair method has to refuse some words: when one of them comes up, it draws the next word instead. OpenBSD's function refuses the first few words, as many as the cut-short cycle holds, and takes the remainder of all the others, so every result is left with the same number of words. It always works out two remainders, one for the number of words to refuse and one for the result. Up to the first refused word it agrees with plain modulo, and from then on every roll comes from a different word."],
+  ["Java", "Java's method refuses the last words, with one remainder",
+   "Java's Random class takes the remainder first, and then checks with that remainder alone whether the word lies in the cut-short cycle at the top of the range. Most rolls therefore cost one remainder where OpenBSD's method costs two, though a run of refused words has no upper limit. It refuses other words than OpenBSD's method does, so the two give the same results only until one of them refuses a word."],
+  ["Lemire", "Lemire's method multiplies, and divides only when it has to",
+   "Daniel Lemire's method takes the bias out of step 3. The low part of the product shows whether a word is one of the extra ones: the word is refused when its low part is below the same threshold as in step 4. Working out that threshold costs a remainder, but a low part of s or more is always above it, so the remainder is only computed when the low part is below s. For a small range that almost never happens."],
+  ["Bitmask", "Or keep only the bits you need, and refuse what is too large",
+   "A third fair method neither multiplies nor divides. It keeps just enough bits of the word to hold s − 1, and draws again when the number is s or more. No result is favoured, but many more words are refused: for a six-sided die it keeps three bits, which hold eight values, and refuses two of the eight."],
+  ["Cost", "Count the words and the remainders that a roll costs",
+   "A method that refuses words uses a varying number of them. For the three threshold methods that number follows a geometric distribution with an average below two, and for a small range it is barely above one; the bitmask's average jumps up after every power of two. Division is the slow operation, so the paper counts remainders: always two for OpenBSD's method, about one for Java's, and almost none for Lemire's. Move the range towards half the number of possible words to see the worst case."],
+  ["Shuffle", "Change the method, and the same seed deals another world",
+   "A shuffle draws one number in a range for each item, from a smaller range every time. Here the same stream of words shuffles the same deck of 15 rooms with each of the six methods. The remainder methods and the multiplication methods read different ends of each word, so they disagree almost at once, and a method that refuses a single word is out of step with its relatives for the rest of the deal. None of the fair deals is wrong, but they are different, so a saved seed means nothing without the method."],
+  ["Test", "Own the function, and pin its output with a test",
+   "The sources find a different one of these methods in one library after another, so a game that calls its library's ranged function gets whichever method that library has. Write the function yourself, next to the generator, and store the first results of a few seeds as a test. The card shows such a stored list for the chosen method, and the rows show what the test reports when each of the other methods takes its place."],
+];
+const ST = { WORDS: 0, MOD: 1, MUL: 2, BSD: 3, JAVA: 4, LEMIRE: 5, MASK: 6, COST: 7, SHUFFLE: 8, TEST: 9 };
+const BITS = [4, 8, 16, 32];
+const DEFAULTS = { seed: "dice", step: 1, bits: 8, s: 6, method: "lemire", rolls: 1000000, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+// The method a step shows, and the earlier method its results are compared with in the top rows.
+const methodOf = P => (P.step >= ST.MOD && P.step <= ST.MASK ? P.step - 1 : MI[P.method]);
+const COMPARE = { [ST.MUL]: 0, [ST.BSD]: 0, [ST.JAVA]: 2, [ST.LEMIRE]: 1, [ST.MASK]: 0 };
+const sOf = P => Math.min(P.s, 2 ** P.bits - 1);             // the methods need s below the number of words
+const USAGE = [
+  "O'Neill's article calls this the classic method, written as rand() % 52 for a deck of cards.",
+  "O'Neill's article gives Perl's int(rand(10)) as an example of the floating-point form of this method.",
+  "Lemire's paper (2018) finds this method in the C library of OpenBSD and macOS (arc4random_uniform), in Go 1.9 (Int63n and Int31n) and in the GNU C++ standard library 7.2.",
+  "Lemire's paper (2018) finds this method in Java's Random class, as of OpenJDK 9.",
+  "Lemire's paper says that Go adopted this method for its shuffle function.",
+  "O'Neill's article says that Apple adopted this method for arc4random_uniform in macOS Sierra.",
+];
+
+// ---------------------------------------------------------------------------
+// Numbers as text
+// ---------------------------------------------------------------------------
+const commas = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const plural = (n, word) => commas(n) + " " + word + (n === 1 ? "" : "s");
+const M_NAME = { 4: "16", 8: "256", 16: "65536", 32: "2³²" };
+// A percentage with two significant digits, however small, and never in exponent form.
+function pct(x) {
+  const a = Math.abs(x) * 100;
+  if (a === 0) return "0%";
+  if (a >= 10) return a.toFixed(0) + "%";
+  if (a >= 1) return a.toFixed(1) + "%";
+  const digits = Math.min(12, 1 - Math.floor(Math.log10(a)));
+  return a.toFixed(digits) + "%";
+}
+const fixed3 = x => (Math.abs(x - Math.round(x)) < 5e-7 ? String(Math.round(x)) : x < 0.001 ? x.toPrecision(2).replace(/e-(\d+)$/, " × 10⁻$1").replace(/⁻(\d)/, (_, d) => "⁻" + "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]) : x.toFixed(3));
+const bitsOf = (x, L) => x.toString(2).padStart(L, "0");
+const hexOf = (x, digits) => x.toString(16).toUpperCase().padStart(digits, "0");
+
+// The arithmetic one method does with one word, as a line of text.
+function detail(mi, x, s, L) {
+  const M = 2 ** L, Mn = M_NAME[L], t = M % s, r = x % s, m = x * s, hi = Math.floor(m / M), lo = m - hi * M;
+  switch (mi) {
+    case 0: return x + " mod " + s + " = " + r;
+    case 1: return x + " × " + s + " = " + hi + " × " + Mn + " + " + lo + ", so " + hi;
+    case 2: return x < t ? x + " < " + t + ": refused" : x + " ≥ " + t + ", so " + x + " mod " + s + " = " + r;
+    case 3: return x + " mod " + s + " = " + r + "; " + (x - r) + " + " + s + (x - r + s > M ? " > " + Mn + ": refused" : " ≤ " + Mn + ": kept");
+    case 4: return x + " × " + s + " = " + hi + " × " + Mn + " + " + lo + "; " + (lo >= s ? lo + " ≥ " + s + ", so " + hi : lo < t ? lo + " < " + t + ": refused" : lo + " < " + s + ", but ≥ " + t + ", so " + hi);
+    default: { const k = maskFor(s), v = x & k; return x + " AND " + k + " = " + v + (v < s ? "" : " ≥ " + s + ": refused"); }
+  }
+}
+// One sentence on how the possible words are shared out among the results.
+function shareText(mi, L, s) {
+  const E = exact(mi, L, s), M = E.M;
+  if (E.hi === E.lo) {
+    return "Every result has " + plural(E.hi, "word") + (E.refused ? ", and " + commas(E.refused) + " of the " + commas(M) + " possible words " + (E.refused === 1 ? "is" : "are") + " refused: " + pct(E.refused / M) + " of all draws." : ": " + commas(s) + " divides " + commas(M) + " exactly, so nothing is left over.");
+  }
+  return plural(E.nHi, "result") + (E.nHi === 1 ? " has " : " have ") + commas(E.hi) + " of the " + commas(M) + " possible words" + (E.nHi === 1 ? "" : " each") + " and " + plural(s - E.nHi, "result") + (s - E.nHi === 1 ? " has " : " have ") + commas(E.lo) +
+    ", so the favoured ones are " + pct(E.hi / E.lo - 1) + " more likely.";
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#dcd7ca", accent: "#2b6cb0", hot: "#c2410c", good: "#2f855a", card: "#fffdf8", rej: "#b5b0a4", tint: "#cfe0f3", plain: "#ece8dd",
+    types: ["#8892a4", "#0f766e", "#4d7c0f", "#b45309", "#7c3aed"] },
+  dark: { bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", accent: "#6fa8f0", hot: "#ff9a4d", good: "#4ade80", card: "#20232b", rej: "#565b66", tint: "#2c4567", plain: "#2a2e37",
+    types: ["#6b7488", "#2dd4bf", "#9bd65a", "#fbbf24", "#b79cff"] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const RAMP = [[43, 95, 168], [42, 157, 143], [138, 184, 80], [241, 198, 68], [238, 138, 58], [200, 64, 42]];
+function rampRGB(v, s) {
+  const t = s <= 1 ? 0 : v / (s - 1) * (RAMP.length - 1), k = Math.min(RAMP.length - 2, Math.floor(t)), f = t - k;
+  return RAMP[k].map((c, i) => Math.round(c + (RAMP[k + 1][i] - c) * f));
+}
+const css = c => "rgb(" + c.join(",") + ")";
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const inkOn = c => (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114 > 140 ? "#1f2328" : "#ffffff");
+
+function T(ctx, s, x, y, o) {
+  ctx.font = (o.bold ? "600 " : "") + (o.size || 11) + "px " + (o.mono ? MONO : SANS);
+  if (o.max && ctx.measureText(s).width > o.max) {
+    while (s.length > 1 && ctx.measureText(s + "…").width > o.max) s = s.slice(0, -1);
+    s += "…";
+  }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function wrap(ctx, s, x, y, w, o) {
+  ctx.font = (o.bold ? "600 " : "") + (o.size || 11) + "px " + (o.mono ? MONO : SANS);
+  const lh = (o.size || 11) + 4;
+  let ln = "";
+  for (const word of s.split(" ")) {
+    if (ln && ctx.measureText(ln + " " + word).width > w) { T(ctx, ln, x, y, o); y += lh; ln = word; }
+    else ln = ln ? ln + " " + word : word;
+  }
+  if (ln) { T(ctx, ln, x, y, o); y += lh; }
+  return y;
+}
+function line(ctx, x0, y0, x1, y1, color, w, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = w || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function box(ctx, x, y, w, h, fill, stroke, r, lw) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r || 0); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+}
+// A result as a small coloured tile with its number; a refused word as a grey tile with a cross.
+function tile(ctx, pal, x, y, w, h, v, s, o) {
+  o = o || {};
+  if (v == null) return;
+  if (v < 0) {
+    box(ctx, x, y, w, h, pal.rej, null, 3);
+    line(ctx, x + w / 2 - 4, y + h / 2 - 4, x + w / 2 + 4, y + h / 2 + 4, pal.ink, 1.5); line(ctx, x + w / 2 + 4, y + h / 2 - 4, x + w / 2 - 4, y + h / 2 + 4, pal.ink, 1.5);
+    return;
+  }
+  const c = o.fill ? hexRGB(o.fill) : rampRGB(v, s);
+  box(ctx, x, y, w, h, css(c), null, 3);
+  T(ctx, o.text != null ? o.text : String(v), x + w / 2, y + h / 2 + 0.5, { size: o.size || 11, bold: true, mono: true, color: inkOn(c), align: "center" });
+  if (o.mark) { box(ctx, x - 1.5, y - 1.5, w + 3, h + 3, null, pal.ink, 4, 2); }
+}
+
+// The top rows: a window on the stream of words, and what the step's method makes of each word.
+function drawStrip(ctx, pal, R, V) {
+  const G = R.w < 500 ? 66 : 76, K = V.words.length, bw = Math.floor((R.w - G) / K), x0 = R.x + G;
+  T(ctx, V.stripTitle, R.x, R.y + 9, { size: 11, color: pal.muted, max: R.w });
+  T(ctx, "word", R.x, R.y + 38, { size: 10.5, color: pal.muted });
+  V.words.forEach((wd, k) => {
+    const x = x0 + k * bw;
+    box(ctx, x + 1, R.y + 19, bw - 3, 38, pal.card, pal.line, 4);
+    T(ctx, "no. " + commas(wd.i + 1), x + 5, R.y + 26, { size: 8.5, color: pal.muted });
+    T(ctx, String(wd.x), x + bw / 2, R.y + 39, { size: V.L === 32 ? 10.5 : 12.5, bold: true, mono: true, color: pal.ink, align: "center" });
+    T(ctx, V.L <= 8 ? bitsOf(wd.x, V.L) : "0x" + hexOf(wd.x, V.L / 4), x + bw / 2, R.y + 51, { size: 8.5, mono: true, color: pal.muted, align: "center" });
+  });
+  V.rows.forEach((row, r) => {
+    const y = R.y + 62 + r * 30;
+    T(ctx, row.label, R.x, y + 9, { size: 10.5, color: r ? pal.muted : pal.ink, bold: !r, max: G - 6 });
+    if (row.sub) T(ctx, row.sub, R.x, y + 21, { size: 8.5, color: pal.muted, max: G - 6 });
+    row.cells.forEach((c, k) => {
+      const x = x0 + k * bw, cx = x + bw / 2;
+      if (c.text != null) { T(ctx, c.text, cx, y + 9, { size: c.size || 9.5, mono: true, color: pal.ink, align: "center", max: bw - 4 }); return; }
+      const tw = Math.min(30, bw - 12);
+      tile(ctx, pal, cx - tw / 2, y, tw, 18, c.v, c.s, { mark: c.mark });
+      T(ctx, c.note, cx, y + 24, { size: 8.5, color: c.v < 0 ? pal.hot : pal.muted, align: "center", max: bw - 2 });
+    });
+  });
+}
+
+// Every possible word, coloured by the result the method gives it.
+const mapCache = new Map();
+function drawMap(ctx, pal, R, V) {
+  const L = V.L, s = V.s, mi = V.mi, M = 2 ** L, t = M % s, plain = V.step === ST.WORDS;
+  const extra = x => !plain && (mi === 0 ? x >= M - t : mi === 1 ? lowPart(x, s, M) < t : false);
+  const shown = new Set(V.words.map(w => w.x));
+  T(ctx, V.mapTitle, R.x, R.y + 7, { size: 11, color: pal.muted, max: R.w });
+  if (L <= 8) {
+    const n = L === 4 ? 4 : 16, cell = 288 / n, ox = R.x + Math.round((R.w - 288) / 2), oy = R.y + 17;
+    for (let x = 0; x < M; x++) {
+      const cx = ox + (x % n) * cell, cy = oy + Math.floor(x / n) * cell, v = plain ? null : classify(mi, x, s, M);
+      const rgb = plain ? hexRGB(shown.has(x) ? pal.tint : pal.plain) : v < 0 ? hexRGB(pal.rej) : rampRGB(v, s), ink = plain || v < 0 ? pal.ink : inkOn(rgb);
+      ctx.fillStyle = css(rgb); ctx.fillRect(cx, cy, cell - 1, cell - 1);
+      if (L === 4) {
+        T(ctx, String(x), cx + 6, cy + 13, { size: 11, color: ink });
+        T(ctx, bitsOf(x, 4), cx + cell - 7, cy + 13, { size: 10, mono: true, color: ink, align: "right" });
+        T(ctx, plain ? "" : v < 0 ? "refused" : String(v), cx + cell / 2, cy + cell / 2 + 6, { size: v < 0 ? 12 : 22, bold: true, color: ink, align: "center" });
+      } else if (plain) T(ctx, String(x), cx + cell / 2 - 0.5, cy + cell / 2, { size: 7.5, color: shown.has(x) ? pal.ink : pal.muted, align: "center" });
+      else if (v < 0) { line(ctx, cx + 5, cy + 5, cx + cell - 6, cy + cell - 6, ink, 1.2); line(ctx, cx + cell - 6, cy + 5, cx + 5, cy + cell - 6, ink, 1.2); }
+      else if (s <= 100) T(ctx, String(v), cx + cell / 2 - 0.5, cy + cell / 2 + 0.5, { size: v < 10 ? 10 : 8.5, color: ink, align: "center" });
+      if (extra(x) || (plain && shown.has(x))) {
+        ctx.strokeStyle = pal.bg; ctx.lineWidth = 1; ctx.strokeRect(cx + 2.5, cy + 2.5, cell - 6, cell - 6);
+        ctx.strokeStyle = plain ? pal.accent : pal.ink; ctx.lineWidth = 2; ctx.strokeRect(cx + 1, cy + 1, cell - 3, cell - 3);
+      }
+    }
+    return;
+  }
+  const key = [mi, L, s, themeName(), plain].join("|"), ox = R.x + Math.round((R.w - 256) / 2), oy = R.y + 17 + 16;
+  let img = mapCache.get(key);
+  if (!img) {
+    img = document.createElement("canvas"); img.width = img.height = 256;
+    const c2 = img.getContext("2d"), D = c2.createImageData(256, 256), rej = hexRGB(pal.rej), ink = hexRGB(pal.ink), flat = hexRGB(pal.plain), ramp = [];
+    for (let v = 0; v < s; v++) ramp.push(rampRGB(v, s));
+    for (let p = 0; p < 65536; p++) {
+      const x = L === 16 ? p : p * 65536, v = plain ? 0 : classify(mi, x, s, M), c = plain ? flat : extra(x) ? ink : v < 0 ? rej : ramp[v];
+      D.data[p * 4] = c[0]; D.data[p * 4 + 1] = c[1]; D.data[p * 4 + 2] = c[2]; D.data[p * 4 + 3] = 255;
+    }
+    c2.putImageData(D, 0, 0);
+    if (mapCache.size > 24) mapCache.clear();
+    mapCache.set(key, img);
+  }
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, ox, oy, 256, 256);
+  ctx.imageSmoothingEnabled = true;
+  if (plain) for (const w of V.words) {
+    const p = L === 16 ? w.x : Math.floor(w.x / 65536);
+    box(ctx, ox + (p % 256) - 3, oy + Math.floor(p / 256) - 3, 7, 7, null, pal.accent, 0, 2);
+  }
+  T(ctx, "0", ox - 4, oy + 5, { size: 9, color: pal.muted, align: "right" });
+  T(ctx, L === 16 ? "65,535" : "2³² − 1", ox + 256, oy + 266, { size: 9, color: pal.muted, align: "right" });
+}
+
+// How far each result's share of the rolls is from a fair share: bars for the seed's rolls, ticks for the exact shares.
+function niceCeil(x) {
+  if (!(x > 0)) return 0.01;
+  const p = 10 ** Math.floor(Math.log10(x)), f = x / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+}
+function drawChart(ctx, pal, R, V) {
+  const C = V.chart, n = C.meas.length, x0 = R.x + 50, x1 = R.x + R.w - 4, top = R.y + 26, bot = R.y + R.h - 50, mid = (top + bot) / 2, bw = (x1 - x0) / n;
+  T(ctx, C.title, R.x, R.y + 7, { size: 11, color: pal.muted, max: R.w });
+  let most = 0;
+  const dm = Array.from(C.meas, c => c / C.total * n - 1), de = C.exp ? Array.from(C.exp, c => c / C.expTotal * n - 1) : null;
+  for (const d of dm) most = Math.max(most, Math.abs(d));
+  if (de) for (const d of de) most = Math.max(most, Math.abs(d));
+  const top_ = niceCeil(most * 1.05), Y = d => mid - d / top_ * (mid - top);
+  for (const [d, name] of [[top_, "+" + pct(top_)], [0, "fair"], [-top_, "−" + pct(top_)]]) {
+    line(ctx, x0, Math.round(Y(d)) + 0.5, x1, Math.round(Y(d)) + 0.5, d ? pal.line : pal.muted, 1, d ? [3, 3] : null);
+    T(ctx, name, x0 - 5, Y(d), { size: 9.5, color: pal.muted, align: "right", max: 46 });
+  }
+  const gap = bw > 6 ? Math.min(3, bw * 0.15) : 0;
+  for (let v = 0; v < n; v++) {
+    const x = x0 + v * bw, y = Y(dm[v]);
+    ctx.fillStyle = C.plain ? pal.accent : css(rampRGB(v, n));
+    ctx.fillRect(x + gap, Math.min(y, mid), Math.max(1, bw - 2 * gap), Math.max(1, Math.abs(y - mid)));
+  }
+  if (de) for (let v = 0; v < n; v++) {
+    const x = x0 + v * bw, y = Math.round(Y(de[v]));
+    ctx.fillStyle = pal.bg; ctx.fillRect(x, y - 2.5, bw, 5);
+    ctx.fillStyle = pal.ink; ctx.fillRect(x, y - 1.5, bw, 3);
+  }
+  const every = n <= 16 ? 1 : n <= 40 ? 5 : n <= 100 ? 10 : 50;
+  for (let v = 0; v < n; v += every) T(ctx, C.names ? C.names[v] : String(v), x0 + (v + 0.5) * bw, bot + 9, { size: 9.5, color: pal.muted, align: "center" });
+  T(ctx, C.axis, (x0 + x1) / 2, bot + 22, { size: 9.5, color: pal.muted, align: "center", max: x1 - x0 });
+  ctx.fillStyle = C.plain ? pal.accent : css(rampRGB(Math.floor(n / 4), n)); ctx.fillRect(R.x, bot + 33, 12, 9);
+  let x = R.x + 16 + T(ctx, C.plain ? "this seed's words" : "this seed's rolls", R.x + 16, bot + 38, { size: 9.5, color: pal.muted }) + 12;
+  ctx.fillStyle = pal.ink; ctx.fillRect(x, bot + 36.5, 12, 3);
+  T(ctx, C.plain ? "equal shares" : "the method's exact shares", x + 16, bot + 38, { size: 9.5, color: pal.muted, max: R.x + R.w - x - 16 });
+}
+
+// "Show the inside": the arithmetic for each word of the top row.
+function drawInside(ctx, pal, R, V) {
+  T(ctx, V.insideTitle, R.x, R.y + 7, { size: 11, color: pal.muted, max: R.w });
+  let y = R.y + 26;
+  for (const [no, text, bad] of V.insideLines) {
+    T(ctx, no, R.x + 44, y, { size: 9.5, color: pal.muted, align: "right" });
+    T(ctx, text, R.x + 52, y, { size: 10, mono: true, color: bad ? pal.hot : pal.ink, max: R.w - 52 });
+    y += 16;
+  }
+  y += 6;
+  for (const para of V.insideNotes) y = wrap(ctx, para, R.x, y, R.w, { size: 10.5, color: pal.muted }) + 4;
+}
+
+// Step 8: the average number of words a roll uses, for every range the slider reaches.
+function drawCurve(ctx, pal, R, V) {
+  const L = V.L, top = 2 ** L - 1 < 255 ? 2 ** L - 1 : 255, x0 = R.x + 30, x1 = R.x + R.w - 8, y0 = R.y + R.h - 34, y1 = R.y + 52;
+  const X = s => x0 + (s - 2) / (top - 2) * (x1 - x0), Y = w => y0 - (w - 1) * (y0 - y1);
+  T(ctx, "Average words per roll, for every range up to " + top, R.x, R.y + 7, { size: 11, color: pal.muted, max: R.w });
+  for (const w of [1, 1.5, 2]) { line(ctx, x0, Math.round(Y(w)) + 0.5, x1, Math.round(Y(w)) + 0.5, pal.line, 1, w === 1 ? null : [3, 3]); T(ctx, w === 1.5 ? "1.5" : String(w), x0 - 5, Y(w), { size: 9.5, color: pal.muted, align: "right" }); }
+  const ticks = top === 15 ? [2, 4, 8, 15] : [2, 64, 128, 192, 255];
+  for (const s of ticks) T(ctx, String(s), X(s), y0 + 10, { size: 9.5, color: pal.muted, align: "center" });
+  T(ctx, "size of the range, s", (x0 + x1) / 2, y0 + 24, { size: 9.5, color: pal.muted, align: "center" });
+  const curve = (mi, color, w) => {
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.beginPath();
+    for (let s = 2; s <= top; s++) { const y = Y(expected(mi, L, s).words); if (s === 2) ctx.moveTo(X(s), y); else ctx.lineTo(X(s), y); }
+    ctx.stroke();
+  };
+  curve(5, pal.hot, 1.4); curve(2, pal.accent, 2);
+  const sx = Math.round(X(V.s)) + 0.5;
+  line(ctx, sx, y1 - 6, sx, y0, pal.ink, 1, [2, 2]);
+  T(ctx, "s = " + V.s, clamp(sx, x0 + 14, x1 - 18), y1 - 13, { size: 9.5, bold: true, color: pal.ink, align: "center" });
+  for (const mi of [5, 2]) { ctx.beginPath(); ctx.arc(sx, Y(expected(mi, L, V.s).words), 3.5, 0, Math.PI * 2); ctx.fillStyle = mi === 5 ? pal.hot : pal.accent; ctx.fill(); ctx.strokeStyle = pal.bg; ctx.lineWidth = 1; ctx.stroke(); }
+  ctx.fillStyle = pal.accent; ctx.fillRect(R.x, R.y + 20.5, 12, 3);
+  const x = R.x + 16 + T(ctx, "OpenBSD, Java, Lemire", R.x + 16, R.y + 22, { size: 9.5, color: pal.muted }) + 12;
+  ctx.fillStyle = pal.hot; ctx.fillRect(x, R.y + 20.5, 12, 3);
+  T(ctx, "bitmask", x + 16, R.y + 22, { size: 9.5, color: pal.muted });
+}
+function drawTable(ctx, pal, R, V) {
+  const cols = [R.x + 4, R.x + 122, R.x + R.w - 178, R.x + R.w - 120, R.x + R.w - 62, R.x + R.w - 4], rh = 27;
+  T(ctx, "Per roll, in " + commas(V.n) + " rolls from this seed, and the exact average", R.x, R.y + 7, { size: 11, color: pal.muted, max: R.w });
+  const y0 = R.y + 34;
+  T(ctx, "words", cols[3], y0 - 12, { size: 9.5, bold: true, color: pal.muted, align: "right" });
+  T(ctx, "remainders", cols[5], y0 - 12, { size: 9.5, bold: true, color: pal.muted, align: "right" });
+  [["method", 0, "left"], ["fair?", 1, "left"], ["counted", 2, "right"], ["exact", 3, "right"], ["counted", 4, "right"], ["exact", 5, "right"]]
+    .forEach(([s, c, a]) => T(ctx, s, cols[c], y0 + 2, { size: 9.5, color: pal.muted, align: a }));
+  line(ctx, R.x, y0 + 10.5, R.x + R.w, y0 + 10.5, pal.line, 1);
+  V.costs.forEach((c, r) => {
+    const y = y0 + 25 + r * rh, on = r === V.mi;
+    if (on) box(ctx, R.x, y - rh / 2 + 1, R.w, rh - 2, pal.tint, null, 4);
+    T(ctx, METHODS[r].name, cols[0], y, { size: 10.5, bold: on, color: pal.ink, max: cols[1] - cols[0] - 6 });
+    T(ctx, METHODS[r].fair ? "fair" : "biased", cols[1], y, { size: 10.5, color: METHODS[r].fair ? pal.good : pal.hot, bold: true });
+    T(ctx, c.words.toFixed(3), cols[2], y, { size: 10.5, mono: true, color: pal.ink, align: "right" });
+    T(ctx, fixed3(c.eWords), cols[3], y, { size: 10.5, mono: true, color: pal.muted, align: "right" });
+    T(ctx, c.rem.toFixed(3), cols[4], y, { size: 10.5, mono: true, color: pal.ink, align: "right" });
+    T(ctx, fixed3(c.eRem), cols[5], y, { size: 10.5, mono: true, color: pal.muted, align: "right" });
+  });
+  const y = y0 + 25 + 6 * rh - 4;
+  wrap(ctx, V.costNote, R.x, y + 6, R.w, { size: 10, color: pal.muted });
+}
+
+// Steps 9 and 10: one row of tiles per method.
+function drawRows(ctx, pal, R, V) {
+  T(ctx, V.rowsTitle, R.x, R.y + 7, { size: 11, color: pal.muted, max: R.w });
+  const rh = (R.h - 16) / V.list.length, n = V.list[0].tiles.length, tw = Math.min(24, Math.floor((R.w - 8) / n));
+  V.list.forEach((row, r) => {
+    const y = R.y + 17 + r * rh;
+    if (row.on) box(ctx, R.x, y, R.w, rh - 3, pal.tint, null, 5);
+    const w = T(ctx, row.name, R.x + 5, y + 11, { size: 10.5, bold: true, color: pal.ink });
+    T(ctx, row.status, R.x + 5 + w + 8, y + 11, { size: 10, color: row.bad ? pal.hot : row.on ? pal.ink : pal.good, max: R.w - w - 18 });
+    row.tiles.forEach((t, k) => {
+      const x = R.x + 5 + k * tw;
+      tile(ctx, pal, x, y + 21, tw - 3, 18, t.v, t.s, t.type != null ? { fill: pal.types[t.type], text: ROOMS[t.type][1], size: 10 } : { size: 10 });
+      if (t.diff) { ctx.fillStyle = pal.hot; ctx.fillRect(x, y + 41, tw - 3, 2.5); }
+    });
+  });
+}
+// Step 9: the chosen method's deal as a path of rooms.
+function drawPath(ctx, pal, R, V) {
+  T(ctx, V.pathTitle, R.x, R.y + 7, { size: 11, color: pal.muted, max: R.w });
+  const cols = 5, rows = 3, gx = Math.min(58, (R.w - 20) / cols), gy = Math.min(56, (R.h - 62) / rows), ox = R.x + (R.w - gx * cols) / 2 + gx / 2, oy = R.y + 22 + gy / 2, sz = 34;
+  const at = k => { const r = Math.floor(k / cols), c = r % 2 ? cols - 1 - (k % cols) : k % cols; return [ox + c * gx, oy + r * gy]; };
+  ctx.strokeStyle = pal.muted; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.beginPath();
+  V.deal.forEach((_, k) => { const [x, y] = at(k); if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+  ctx.stroke();
+  V.deal.forEach((type, k) => {
+    const [x, y] = at(k), c = hexRGB(pal.types[type]);
+    box(ctx, x - sz / 2, y - sz / 2, sz, sz, css(c), pal.bg, 8, 2);
+    T(ctx, ROOMS[type][1], x, y + 1, { size: 15, bold: true, color: inkOn(c), align: "center" });
+    T(ctx, String(k + 1), x - sz / 2 + 4, y - sz / 2 + 8, { size: 8, color: inkOn(c) });
+  });
+  let x = R.x, y = R.y + 22 + rows * gy + 12;
+  ROOMS.forEach(([name, letter, count], k) => {
+    const label = count + " " + name + (count === 1 ? "" : "s");
+    ctx.font = "10px " + SANS;
+    const w = 20 + ctx.measureText(label).width + 12;
+    if (x + w > R.x + R.w + 8) { x = R.x; y += 18; }
+    const c = hexRGB(pal.types[k]);
+    box(ctx, x, y - 7, 15, 14, css(c), null, 3);
+    T(ctx, letter, x + 7.5, y + 0.5, { size: 9.5, bold: true, color: inkOn(c), align: "center" });
+    T(ctx, label, x + 20, y, { size: 10, color: pal.muted });
+    x += w;
+  });
+}
+// Step 10: the stored test.
+function drawCard(ctx, pal, R, V) {
+  T(ctx, "A stored test for the chosen method", R.x, R.y + 7, { size: 11, color: pal.muted, max: R.w });
+  const w = Math.min(R.w, 300), x = R.x + (R.w - w) / 2, h = R.h - 22;
+  box(ctx, x, R.y + 18, w, h, pal.card, pal.line, 6);
+  let y = R.y + 36;
+  for (const [k, v] of V.card) {
+    T(ctx, k, x + 12, y, { size: 10, color: pal.muted });
+    T(ctx, v, x + 92, y, { size: 10.5, mono: true, color: pal.ink, max: w - 100 });
+    y += 18;
+  }
+  y += 2;
+  T(ctx, "first 16 results", x + 12, y, { size: 10, color: pal.muted });
+  y += 11;
+  const tw = Math.floor((w - 24) / 8);
+  V.gold.forEach((v, k) => tile(ctx, pal, x + 12 + (k % 8) * tw, y + Math.floor(k / 8) * 23, tw - 3, 19, v, V.s, { size: 10 }));
+}
+
+// ---------------------------------------------------------------------------
+// What a step shows: everything the picture and the text beside it need.
+// ---------------------------------------------------------------------------
+const acceptedCache = new Map();
+function acceptedBefore(mi, seedN, L, s, w0) {            // how many rolls the words before word w0 made
+  if (!w0 || !METHODS[mi].fair) return w0;
+  const key = [mi, seedN, L, s, w0].join("|");
+  if (acceptedCache.has(key)) return acceptedCache.get(key);
+  const M = 2 ** L;
+  let a = 0;
+  for (let i = 0; i < w0; i++) if (classify(mi, wordAt(seedN, i, L), s, M) >= 0) a++;
+  if (acceptedCache.size > 60) acceptedCache.clear();
+  acceptedCache.set(key, a);
+  return a;
+}
+const hasInside = st => st <= ST.MASK || st === ST.SHUFFLE;
+function compute(P) {
+  const seedN = hashString(P.seed), L = P.bits, M = 2 ** L, s = sOf(P), st = P.step, mi = methodOf(P), n = P.rolls, narrow = !!P.narrow, me = METHODS[mi];
+  const V = { step: st, L, s, mi, n, narrow, seed: P.seed, inside: P.inside && hasInside(st) };
+  const K = narrow ? (L === 32 ? 4 : 5) : (L === 32 ? 8 : 10), cmp = COMPARE[st];
+  const sim = V.sim = st === ST.WORDS ? simulateWords(seedN, L, n) : simulate(mi, seedN, L, s, n);
+
+  // The window on the stream: from the start, or around the first refused word when the step is about refusing.
+  let w0 = 0;
+  if (st >= ST.BSD && st <= ST.COST) {
+    let first = sim.firstRej;
+    if (cmp != null && METHODS[cmp].fair) { const f = simulate(cmp, seedN, L, s, n).firstRej; if (f >= 0 && (first < 0 || f < first)) first = f; }
+    if (first >= 0) w0 = Math.max(0, first - (narrow ? 1 : 3));
+  }
+  V.w0 = w0;
+  V.words = [];
+  for (let k = 0; k < K; k++) V.words.push({ i: w0 + k, x: wordAt(seedN, w0 + k, L), raw: raw32(seedN, w0 + k) });
+  const span = w0 ? "Words no. " + commas(w0 + 1) + " to " + commas(w0 + K) + (narrow ? "" : " of the stream") + ", around the first refused word" : "The first " + K + " words of the stream for seed “" + P.seed + "”";
+  const tail = text => (narrow ? "" : text);
+  const rollRow = (m, label, sub) => {
+    let roll = acceptedBefore(m, seedN, L, s, w0);
+    return { label, sub, cells: V.words.map(w => { const v = classify(m, w.x, s, M); return { v, s, note: v < 0 ? "refused" : "roll " + commas(++roll) }; }) };
+  };
+  if (st === ST.WORDS) {
+    V.stripTitle = span;
+    V.rows = [{ label: "32-bit output", sub: L === 32 ? "is the word" : "", cells: V.words.map(w => ({ text: hexOf(w.raw, 8), size: 9 })) }];
+    if (L < 32) V.rows.push({ label: "top " + L + " bits", sub: "are the word", cells: V.words.map(w => ({ text: L <= 8 ? bitsOf(w.x, L) : hexOf(w.x, 4), size: 9 })) });
+  } else if (st === ST.SHUFFLE) {
+    V.stripTitle = span + tail(", and the swap each one picks");
+    let i = DECK.length - 1;
+    V.rows = [{ label: me.label, sub: "item to swap", cells: V.words.map(w => {
+      if (i < 1) return { v: null, note: "" };
+      const v = classify(mi, w.x, i + 1, M), c = { v, s: i + 1, note: v < 0 ? "refused" : "from 0–" + i };
+      if (v >= 0) i--;
+      return c;
+    }) }];
+  } else {
+    V.stripTitle = span + tail(", and the roll each one becomes");
+    V.rows = [rollRow(mi, me.label, st <= ST.MASK ? "this step" : "chosen")];
+    if (cmp != null) V.rows.push(rollRow(cmp, METHODS[cmp].label, "step " + (cmp + 2)));
+  }
+
+  const count = commas(M) + " possible words";
+  V.mapTitle = st === ST.WORDS ? (L <= 8 ? "All " + count + "; outlined: the top row" : L === 16 ? "All " + count + " as pixels; squares: the top row" : "One pixel per 65,536 words; squares: the top row")
+    : L === 4 ? "All 16 possible words, and the result of each"
+    : L === 8 ? "All 256 possible words, row by row, coloured by result"
+    : L === 16 ? "All 65,536 possible words, one pixel each, by result"
+    : "One word in every 65,536, one pixel each, by result";
+
+  if (st === ST.WORDS) {
+    V.chart = { meas: sim.counts, total: n, exp: null, plain: true, axis: "sixteenth of the range that a word falls in",
+                title: "Share of " + commas(n) + " words in each sixteenth of the range" };
+    V.insideTitle = "Where each word of the top row comes from";
+    V.insideLines = V.words.map(w => ["no. " + (w.i + 1), "0x" + hexOf(w.raw, 8) + (L === 32 ? " = " + w.x : " → top " + L + " bits " + (L <= 16 ? bitsOf(w.x, L) + " " : "") + "= " + w.x), false]);
+    V.insideNotes = ["Output number i is this page's own hash of the seed and of i. A word is the top " + L + " of its 32 bits" + (L === 32 ? ", so all of them." : "; the other " + (32 - L) + " are thrown away.")];
+  } else if (st <= ST.MASK) {
+    const E = V.exact = exact(mi, L, s);
+    V.chart = { meas: sim.counts, total: sim.rolls, exp: E.counts, expTotal: E.kept, axis: "result",
+                title: "Each result's share of " + commas(sim.rolls) + " rolls, against a fair 1 in " + s };
+    V.insideTitle = "What " + me.name + " does with each word of the top row";
+    V.insideLines = V.words.map(w => ["no. " + commas(w.i + 1), detail(mi, w.x, s, L), classify(mi, w.x, s, M) < 0]);
+    V.insideNotes = [shareText(mi, L, s)];
+    if (mi >= 2 && mi <= 4) V.insideNotes.push("The threshold is " + M_NAME[L] + " mod " + s + " = " + E.t + ".");
+    if (mi === 5) V.insideNotes.push("The mask " + maskFor(s) + " keeps " + Math.log2(maskFor(s) + 1) + " bits, which hold " + (maskFor(s) + 1) + " values.");
+  }
+  if (st === ST.COST) {
+    V.costs = METHODS.map((m, r) => { const S = simulate(r, seedN, L, s, n), e = expected(r, L, s); return { words: S.words / S.rolls, rem: S.rem / S.rolls, eWords: e.words, eRem: e.rem, longest: S.longest }; });
+    const worst = Math.max(...V.costs.map(c => c.longest));
+    V.costNote = "The longest run of words for a single roll here was " + worst + (worst > 1 ? " (" + METHODS.filter((m, r) => V.costs[r].longest === worst).map(m => m.label).join(", ") + ")" : "") +
+      ". Divisions by a power of two are shifts, and are not counted.";
+  }
+  if (st === ST.SHUFFLE) {
+    const all = METHODS.map((m, r) => shuffleWith(r, seedN, L)), mine = all[mi];
+    V.deal = mine.deck; V.shuffles = all;
+    V.pathTitle = m_name(mi) + (mi === 5 ? ": the" : "'s") + " deal as a path of 15 rooms";
+    V.rowsTitle = V.inside ? "The item each swap picked, from the last position down to the second" : "The same deck, dealt by each method from the same words";
+    V.list = all.map((A, r) => {
+      const diff = A.deck.map((t, k) => t !== mine.deck[k]), nd = diff.filter(Boolean).length, extra = A.refused ? ", " + plural(A.refused, "word") + " refused" : "";
+      const tiles = V.inside ? A.js.slice(1).reverse().map((j, k) => ({ v: j, s: DECK.length - k, diff: j !== mine.js[DECK.length - 1 - k] })) : A.deck.map((t, k) => ({ v: 0, type: t, diff: diff[k] }));
+      return { name: m_name(r), on: r === mi, bad: r !== mi && nd > 0, tiles,
+               status: r === mi ? "the chosen method: " + A.words + " words used" + extra : nd ? nd + " of 15 rooms differ" + extra : "the same deal" + extra };
+    });
+    V.differ = V.list.filter(r => r.bad).length;
+  }
+  if (st === ST.TEST) {
+    const sims = METHODS.map((m, r) => simulate(r, seedN, L, s, n)), mine = sims[mi];
+    V.gold = Array.from(mine.head.slice(0, 16));
+    V.card = [["seed", "“" + P.seed + "”"], ["word size", L + " bits"], ["range", "0 to " + (s - 1)], ["method", me.name], ["digest", mine.digest + " of " + commas(n) + " rolls"]];
+    V.rowsTitle = "The stored test, run against each method: its first 16 results";
+    V.list = sims.map((S, r) => {
+      let d = -1;
+      for (let k = 0; k < S.head.length && d < 0; k++) if (S.head[k] !== mine.head[k]) d = k;
+      const same = S.digest === mine.digest;
+      return { name: m_name(r), on: r === mi, bad: !same, tiles: Array.from(S.head.slice(0, 16)).map((v, k) => ({ v, s, diff: v !== V.gold[k] })),
+               status: r === mi ? "the stored method: passes" : same ? "passes: the same " + commas(n) + " results" : d >= 0 ? "fails at roll " + commas(d + 1) + " · digest " + S.digest : "fails after roll " + commas(S.head.length) + " · digest " + S.digest };
+    });
+    V.fails = V.list.filter(r => r.bad).length;
+  }
+  return V;
+}
+const m_name = r => METHODS[r].name.replace("'s method", "");
+
+// Sizes of the picture: wide, or narrow with the two lower panels stacked.
+function layoutOf(V) {
+  if (!V.narrow) return { W: 700, H: 440, S: { x: 10, y: 0, w: 680, h: 126 }, A: { x: 10, y: 130, w: 288, h: 306 }, B: { x: 316, y: 130, w: 374, h: 306 } };
+  const st = V.step, ah = st <= ST.MASK ? 310 : st === ST.COST ? 200 : st === ST.SHUFFLE ? 236 : 200, bh = st <= ST.MASK ? (V.inside ? 214 : 200) : st === ST.COST ? 262 : 306;
+  return { W: 400, H: 130 + ah + 12 + bh + 4, S: { x: 8, y: 0, w: 384, h: 126 }, A: { x: 8, y: 130, w: 384, h: ah }, B: { x: 8, y: 130 + ah + 12, w: 384, h: bh } };
+}
+function draw(canvas, V) {
+  const pal = palette(), Q = layoutOf(V), k = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+  if (canvas.width !== Q.W * k || canvas.height !== Q.H * k) { canvas.width = Q.W * k; canvas.height = Q.H * k; }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, Q.W, Q.H);
+  drawStrip(ctx, pal, Q.S, V);
+  line(ctx, 0, 125.5, Q.W, 125.5, pal.line, 1);
+  const st = V.step;
+  if (st <= ST.MASK) { drawMap(ctx, pal, Q.A, V); if (V.inside) drawInside(ctx, pal, Q.B, V); else drawChart(ctx, pal, Q.B, V); }
+  else if (st === ST.COST) { drawCurve(ctx, pal, Q.A, V); drawTable(ctx, pal, Q.B, V); }
+  else if (st === ST.SHUFFLE) { drawPath(ctx, pal, Q.A, V); drawRows(ctx, pal, Q.B, V); }
+  else { drawCard(ctx, pal, Q.A, V); drawRows(ctx, pal, Q.B, V); }
+  return Q;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the numbers behind the step.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(cssValue, text, outline) {
+  const li = el("li"), i = el("i");
+  if (outline) { i.className = "out"; i.style.borderColor = cssValue; } else i.style.background = cssValue;
+  i.setAttribute("aria-hidden", "true");
+  li.append(i, el("span", text));
+  return li;
+}
+function renderSide(V) {
+  const box_ = $("side"), st = V.step, pal = palette(), L = V.L, s = V.s, M = 2 ** L, me = METHODS[V.mi];
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), rampCss = "linear-gradient(90deg, " + RAMP.map(css).join(", ") + ")";
+  if (st === ST.WORDS) lg.append(chip(pal.tint, "A word of the top row"), chip(pal.accent, "Share of the words"));
+  if (st >= ST.MOD && st !== ST.SHUFFLE) lg.append(chip(rampCss, "Result, 0 to " + (s - 1)));
+  if (st >= ST.BSD && st !== ST.SHUFFLE && st !== ST.TEST) lg.append(chip(pal.rej, "Refused word"));
+  if (st === ST.MOD || st === ST.MUL) lg.append(chip(pal.ink, "Extra word", true));
+  if (st >= ST.MOD && st <= ST.MASK && !V.inside) lg.append(chip(pal.ink, "Tick: exact share"));
+  if (st === ST.COST) lg.append(chip(pal.accent, "OpenBSD, Java, Lemire"), chip(pal.hot, "Bitmask"));
+  if (st === ST.SHUFFLE) { if (!V.inside) ROOMS.forEach(([name], k) => lg.append(chip(pal.types[k], name[0].toUpperCase() + name.slice(1)))); else lg.append(chip(rampCss, "Item picked")); lg.append(chip(pal.hot, "Bar: differs from the chosen")); }
+  if (st === ST.TEST) lg.append(chip(pal.hot, "Bar: differs from the stored list"));
+  box_.append(lg);
+
+  box_.append(el("h3", "Inside"));
+  const p = text => box_.append(el("p", text, "num"));
+  p(commas(M) + " possible words of " + L + " bits." + (st === ST.WORDS || st === ST.SHUFFLE ? "" : " Range " + s + ": results 0 to " + (s - 1) + (s === 6 ? ", or the faces of a die after adding 1." : ".")));
+  if (st === ST.WORDS) p("Every word is the top " + L + " bits of one 32-bit output of this page's generator, so each of the " + commas(M) + " values is as likely as any other.");
+  if (st >= ST.MOD && st <= ST.MASK) {
+    p(me.name + ": " + shareText(V.mi, L, s));
+    const S = V.sim;
+    p("In " + commas(S.rolls) + " rolls from this seed it used " + plural(S.words, "word") + (S.rejected ? ", refused " + commas(S.rejected) + " of them, and first refused word no. " + commas(S.firstRej + 1) + "." : me.fair ? " and refused none." : ", one per roll."));
+    p(USAGE[V.mi]);
+  }
+  if (st === ST.COST) {
+    const E = exact(2, L, s);
+    p("Threshold methods: " + commas(E.t) + " of " + commas(M) + " words refused, so a roll takes 1 ÷ " + (1 - E.t / M).toFixed(4) + " words on average. Bitmask: " + (maskFor(s) + 1 - s) + " of every " + (maskFor(s) + 1) + " masked values refused.");
+    p("The chosen method, " + me.name + ", is the highlighted row and the first row of results at the top.");
+  }
+  if (st === ST.SHUFFLE) {
+    p("The deck: " + ROOMS.map(([name, , count]) => count + " " + name + (count === 1 ? "" : "s")).join(", ") + ". The shuffle draws 14 numbers, from ranges of 15 down to 2.");
+    p(V.differ === 0 ? "All six methods dealt the same deck for this seed and word size." : plural(V.differ, "method") + " of the other five dealt a different deck than " + me.name + " did.");
+  }
+  if (st === ST.TEST) {
+    p("The digest is a 32-bit hash of the first " + commas(V.n) + " results, so the test also catches a difference after the 16 that are listed.");
+    p(V.fails === 0 ? "No other method fails the test for this seed, word size and range." : plural(V.fails, "method") + " of the other five " + (V.fails === 1 ? "fails" : "fail") + " the test. A method that passes gave the same results in these rolls; it can still differ on a word that did not come up.");
+  }
+  if (hasInside(st) && !V.inside) p(st === ST.SHUFFLE ? "Tick “Show the inside” to see the number each swap drew." : "Tick “Show the inside” to swap the chart with the arithmetic for each word of the top row.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and all settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  const st = parseFloat(q.get("step"));
+  state.step = clamp(Math.round(Number.isFinite(st) ? st : DEFAULTS.step) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  const bits = parseInt(q.get("bits"), 10), s = parseFloat(q.get("s")), rolls = parseFloat(q.get("rolls"));
+  state.bits = BITS.includes(bits) ? bits : DEFAULTS.bits;
+  state.s = Number.isFinite(s) ? clamp(Math.round(s), 2, 255) : DEFAULTS.s;
+  state.rolls = Number.isFinite(rolls) && rolls > 0 ? 10 ** clamp(Math.round(Math.log10(rolls)), 2, 6) : DEFAULTS.rolls;
+  state.method = q.get("method") in MI ? q.get("method") : DEFAULTS.method;
+  state.inside = q.get("inside") === "1" || (q.get("inside") !== "0" && DEFAULTS.inside);
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, bits: state.bits, s: state.s, method: state.method, rolls: state.rolls, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+  for (const m of METHODS) { const o = el("option", m.name); o.value = m.id; $("method").append(o); }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Whole numbers with a fixed number of bits, every value as likely as any other.",
+  "The last cycle of remainders is cut short, so the results in it have one word more.",
+  "The high part of word × s is just as biased, on other results, and reads the word's other end.",
+  "It refuses the first few words and takes the remainder of the rest, at two remainders a roll.",
+  "It refuses the top few words instead, and usually needs one remainder.",
+  "It refuses by the low part of the product, and works out the threshold only when that part is below s.",
+  "Fair without any division, but it refuses far more words when the range is small.",
+  "Fair methods use more than one word now and then, and differ most in how often they divide.",
+  "The same words shuffle the same deck differently under each method.",
+  "A stored list of results fails as soon as another method takes the function's place.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["bits", "seed"], ["bits", "s"], ["bits", "s"], ["bits", "s"], ["bits", "s"], ["s", "bits"], ["s", "bits"], ["s", "bits"], ["method", "bits"], ["method", "seed"]];
+// The steps at which each control does something.
+const USED = { bits: () => true, s: st => st !== ST.WORDS && st !== ST.SHUFFLE, method: st => st >= ST.COST, rolls: st => st !== ST.SHUFFLE, inside: hasInside };
+const CREDIT = ["Daniel Lemire", "Fast Random Integer Generation in an Interval"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// On a narrow page the picture is drawn narrow, with its panels stacked, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 560;
+let renderCount = 0;
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  state.s = sOf(state);
+  const s = state.step, t0 = performance.now(), V = compute(state), Q = draw(view, V), ms = performance.now() - t0;
+  view.style.width = state.embed ? Q.W + "px" : "";
+  renderSide(V);
+  const [, title, text] = STEPS[s], me = METHODS[V.mi];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const what = s === ST.WORDS ? "a chart of how evenly " + commas(V.n) + " words are spread over their range"
+    : s <= ST.MASK ? "a map of all possible words coloured by the result that " + me.name + " gives each one, and " + (V.inside ? "the arithmetic for each word" : "a chart of each result's share of " + commas(V.n) + " rolls against a fair share") + ". " + shareText(V.mi, V.L, V.s)
+    : s === ST.COST ? "a chart of the average number of words per roll for every range, and a table of the words and remainders per roll of the six methods"
+    : s === ST.SHUFFLE ? "a deck of 15 rooms shuffled by each of the six methods from the same words, with the deal of " + me.name + " laid out as a path. " + (V.differ ? plural(V.differ, "other method") + " dealt a different deck" : "All six dealt the same deck")
+    : "a stored list of the first 16 results of " + me.name + ", and the result of testing each of the six methods against it. " + (V.fails ? plural(V.fails, "other method") + (V.fails === 1 ? " fails" : " fail") : "No other method fails");
+  view.setAttribute("aria-label", "Dice from random bits, step " + (s + 1) + ": " + title + ". Seed " + state.seed + ", " + V.L + "-bit words" + (USED.s(s) ? ", range " + V.s : "") +
+    ". The top rows show " + V.words.length + " words of the seed's stream" + (s === ST.WORDS ? "" : " and what " + me.name + " makes of each") + "; below, " + what + ".");
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("bits").value = BITS.indexOf(state.bits); $("bitsOut").textContent = state.bits + " bits";
+  $("s").max = Math.min(255, 2 ** state.bits - 1); $("s").value = state.s; $("sOut").textContent = state.s;
+  $("rolls").value = Math.round(Math.log10(state.rolls)); $("rollsOut").textContent = commas(state.rolls);
+  $("method").value = state.method;
+  $("inside").checked = state.inside;
+  for (const k of Object.keys(USED)) {
+    $(k).disabled = !USED[k](s);
+    // embedded: leave out the controls that no step of the range uses
+    let any = false; for (let i = state.lo; i <= state.hi; i++) if (USED[k](i)) any = true;
+    $(k).closest("label").hidden = state.embed && !any;
+  }
+  $("budget").textContent = state.bits + "-bit words" + (USED.s(s) ? " · range " + V.s : "") + (s === ST.SHUFFLE ? " · a deck of 15" : " · " + commas(V.n) + (s === ST.WORDS ? " words" : " rolls")) + (s >= ST.MOD ? " · " + me.name : "");
+  $("summary").textContent = "computed and drawn in " + (ms < 10 ? ms.toFixed(1) : String(Math.round(ms))) + " ms";
+  syncLayout();
+  writeHash();
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["ante", "boxcars", "cast", "deuce", "doubles", "hazard", "knuckle", "natural", "pips", "shaker", "snake-eyes", "tumble", "trey", "yahtzee"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("bits").addEventListener("input", e => { state.bits = BITS[clamp(parseInt(e.target.value, 10) || 0, 0, 3)]; update(); });
+  $("s").addEventListener("input", e => { state.s = clamp(parseInt(e.target.value, 10) || 2, 2, 255); update(); });
+  $("rolls").addEventListener("input", e => { state.rolls = 10 ** clamp(parseInt(e.target.value, 10) || 2, 2, 6); update(); });
+  $("method").addEventListener("change", e => { state.method = e.target.value in MI ? e.target.value : DEFAULTS.method; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

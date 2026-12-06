@@ -22,6 +22,14 @@ Scope: coherent noise, meaning smooth pseudo-random functions of position, and t
 
 Coherent noise returns similar values for nearby positions and unrelated values for distant ones. Most kinds hash the corners of a lattice and interpolate between them. Value noise interpolates random values and tends to look blocky. Gradient noise, of which Perlin noise is the best-known kind, gives each lattice point a random gradient instead, so its value is zero at every lattice point. Simplex noise and OpenSimplex2 place the gradients on a simplex grid, which costs less in higher dimensions and has fewer axis-aligned artifacts. Cellular (Worley) noise measures the distance to the nearest random feature points, which gives cell-like patterns.
 
+Gustavson's paper explains the two-dimensional case step by step. It skews the plane so that its grid of triangles becomes a grid of squares, finds which triangle a point is in, and adds up one contribution from each of the triangle's three corners: the corner's gradient, damped by a falloff that depends only on the distance. Classic noise instead interpolates between the four corners of a square ([Gustavson, Simplex noise demystified](https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf)). The demo builds it one piece at a time. Its last step puts both noises side by side, each with a rose of slope directions; the roses are the demo's own measurement, not the paper's:
+
+<div class="demo" data-demo="simplex-noise" data-step="8" data-steps="1-10" markdown>
+
+[Interactive demo: simplex noise, corner by corner, steps 1 to 10](../demos/simplex-noise.html#step=8&steps=1-10)
+
+</div>
+
 One noise layer has one feature size, set by its frequency. Fractal Brownian motion (fBm) adds several layers, called octaves: each octave multiplies the frequency by the lacunarity (usually 2) and the amplitude by the gain or persistence (usually 0.5). Taking the absolute value of each octave gives "billow" noise with rounded bumps and sharp creases; inverting those creases gives ridged noise, with sharp crests.
 
 Domain warping changes where a noise is sampled instead of what it returns: it offsets the input coordinates by another noise. The word "turbulence" means two different things in the sources. Perlin and *The Book of Shaders* use it for an fBm of absolute values, which is billow noise. Tippetts and the Accidental Noise Library use it for domain warping. In the demo, step 3 moves every point by a different random amount, and step 4 warps the height coordinate of a simple gradient with fBm instead, which bends the ground surface into hills, overhangs and floating islands.

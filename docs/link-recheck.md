@@ -3492,6 +3492,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://dev.epicgames.com/documentation/unreal-engine/using-shape-grammar-with-pcg-in-unreal-engine | fetch.py on 2026-12-06 (Firecrawl credits used up): HTTP 200, no redirect; the grammar's symbols and the sentence on modules that still fit checked by script | Epic Games, Using Shape Grammar with PCG in Unreal Engine | [grammars](../general/grammars.md) |
 | https://dev.epicgames.com/documentation/fortnite/using-shape-grammar-with-pcg-in-fortnite | fetch.py on 2026-12-06 (Firecrawl credits used up): HTTP 200, no redirect; the same grammar text checked by script | Epic Games, Using Shape Grammar with PCG in Fortnite | [grammars](../general/grammars.md) |
 | https://dev.epicgames.com/documentation/fortnite/procedural-content-generation-overview-for-uefn | fetch.py on 2026-12-06 (Firecrawl credits used up): HTTP 200, no redirect; "UEFN has no Verse API for PCG, it is editor only" checked by script | Epic Games, Procedural Content Generation Overview for UEFN | [grammars](../general/grammars.md) |
+| https://www.pcg-random.org/posts/bounded-rands.html | fetch.py on 2026-12-06 (Firecrawl credits used up): HTTP 200, no redirect; the bitmask method and its adoption in macOS Sierra's `arc4random_uniform`, and OpenBSD's method, checked by script | M.E. O'Neill, Efficiently Generating a Number in a Range (2018) | [randomness](../general/randomness.md), [demos](../demos/README.md) |
 
 ## Only partly checked
 
