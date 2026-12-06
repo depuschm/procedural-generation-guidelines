@@ -29,6 +29,14 @@ A procedural texture is a function. Perlin's 1985 system ran the same short prog
 
 </div>
 
+Not every procedural texture is a function of the point. Space Nerds In Space's gas giants come from a process run over time: millions of coloured particles drift through a velocity field made from the curl of noise, a field without sources or sinks, so the colour swirls without piling up, and they paint fading trails into six images until the developer stops the run by eye ([gaseous-giganticus.1](https://raw.githubusercontent.com/smcameron/gaseous-giganticus/f08cc5d683197481e9a3bde2e7b76afff8762c34/gaseous-giganticus.1), [Bridson et al., 2007](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph2007-curlnoise.pdf)). A process like this runs on the whole texture at once, and the game makes these textures offline and ships them as images ([Space Nerds In Space](../../examples/space-nerds-in-space/README.md)).
+
+<div class="demo" data-demo="curl-noise" data-step="7" data-steps="5-10" markdown>
+
+[Interactive demo: colour carried through the curl of noise, steps 5 to 10](../../demos/curl-noise.html#step=7&steps=5-10)
+
+</div>
+
 Synthesis from an example works the other way round: it takes a picture and makes more of it. Efros and Leung grow the output one pixel at a time from matching neighbourhoods in the example ([Efros and Leung, 1999](https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html)); image quilting copies whole patches and cuts the seams between them ([Efros and Freeman, 2001](https://people.eecs.berkeley.edu/~efros/research/quilting.html)); the overlapping model of WFC allows only patterns that occur in the example ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)). The survey by Wei and others sums up the trade-off: a procedural texture is a small function that needs little memory and runs only where the surface is visible, but it's hard to make it match a given look, which is exactly what synthesis from an example does well ([Wei et al., 2009](https://diglib.eg.org/items/95f4e964-c6cb-4fd0-9b72-ca150a0b249c)).
 
 <div class="demo" data-demo="textures" data-step="8" data-steps="6-10" markdown>
