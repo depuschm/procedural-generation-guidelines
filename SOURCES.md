@@ -620,7 +620,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Tyler Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) | [general/noise](general/noise.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Tynan Sylvester, RimWorld: Contrarian, Ridiculous, and Impossible Game Design Methods (GDC 2017, video)](https://www.youtube.com/watch?v=VdqhHKjepiE) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
 | 7 | [Tynan Sylvester, The Simulation Dream (2013)](https://tynansylvester.com/2013/06/the-simulation-dream/) | [examples/rimworld](examples/rimworld/README.md), [specific/characters](specific/characters/README.md) | 2026-11-30 |
-| 7 | [Ubisoft La Forge, Introducing Learned Motion Matching (2020)](https://www.ubisoft.com/en-us/studio/laforge/news/6xXL85Q3bF2vEj76xmnmIu/introducing-learned-motion-matching) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
+| 7 | [Ubisoft La Forge, Introducing Learned Motion Matching (2020)](https://www.ubisoft.com/en-us/studio/laforge/news/6xXL85Q3bF2vEj76xmnmIu/introducing-learned-motion-matching) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-12-06 |
 | 7 | [UFOpaedia, Ruleset Reference Nightly (OpenXcom): Map Scripts](https://www.ufopaedia.org/index.php/Ruleset_Reference_Nightly_%28OpenXcom%29#Map_Scripts) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 7 | [Umoria 5.7.15, src/dungeon_generate.cpp (GitHub)](https://github.com/dungeons-of-moria/umoria/blob/v5.7.15/src/dungeon_generate.cpp) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-29 |
 | 7 | [Unciv 5.0.4, MapGenerator.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/MapGenerator.kt) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
@@ -840,7 +840,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [D3, d3-delaunay: Voronoi diagrams](https://d3js.org/d3-delaunay/voronoi) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Dahlskog and Togelius, Patterns and Procedural Content Generation: Revisiting Mario in World 1 Level 1 (DPG 2012)](https://julian.togelius.com/Dahlskog2012Patterns.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 6 | [Dan_GGG, Procedural Level Generation Bug (2017)](https://www.pathofexile.com/forum/view-thread/1998012) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
-| 6 | [Daniel Holden, Motion-Matching, database.h](https://raw.githubusercontent.com/orangeduck/Motion-Matching/57b7250e0d34a4e456a34d47e24c2f05fdcc711e/database.h) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
+| 6 | [Daniel Holden, Motion-Matching, database.h](https://raw.githubusercontent.com/orangeduck/Motion-Matching/57b7250e0d34a4e456a34d47e24c2f05fdcc711e/database.h) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-12-06 |
 | 6 | [Daniel Holden, Motion-Matching, README](https://raw.githubusercontent.com/orangeduck/Motion-Matching/57b7250e0d34a4e456a34d47e24c2f05fdcc711e/README.md) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 6 | [Darius Kazemi, Spelunky Generator Lessons, part 2](https://tinysubversions.com/spelunkyGen2/) | [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 6 | [Darius Kazemi, Spelunky's Procedural Space (2009)](https://tinysubversions.com/2009/09/spelunkys-procedural-space/index.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -1018,7 +1018,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hastings, Guha and Stanley, Demonstrating Automatic Content Generation in the Galactic Arms Race Video Game (AIIDE 2009)](https://ojs.aaai.org/index.php/AIIDE/article/view/12345) | [general/search-based](general/search-based.md), [specific/items](specific/items/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Atlas Rises Update (1.3)](https://www.nomanssky.com/atlas-rises-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Foundation Update (1.1)](https://www.nomanssky.com/foundation-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
-| 6 | [Hello Games, NEXT Update (1.5)](https://www.nomanssky.com/next-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
+| 6 | [Hello Games, NEXT Update (1.5)](https://www.nomanssky.com/next-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/space](specific/space/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Origins Update (3.0)](https://www.nomanssky.com/origins-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Update 1.03 (2016)](https://www.nomanssky.com/2016/08/update-1-03/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [Hello Games, Worlds Part I Update (5.0)](https://www.nomanssky.com/worlds-part-i-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
@@ -1464,7 +1464,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [SpeedTree Modeler documentation, Real-time modeling tips](https://docs.speedtree.com/doku.php?id=real-time_modeling_tips) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 6 | [spelunky.fyi, Overlunky documentation (Spelunky 2 scripting API)](https://spelunky-fyi.github.io/overlunky/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Spranger, From Research to Deployment in One Year (Sony AI, 2023)](https://ai.sony/archive/from-research-to-deployment-in-one-year-gt-sophy-is-now-available-to-all-gt7-players) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
-| 6 | [Starbounder, Biome](https://starbounder.org/Biome) | [examples/starbound](examples/starbound/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-29 |
+| 6 | [Starbounder, Biome](https://starbounder.org/Biome) | [examples/starbound](examples/starbound/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/space](specific/space/README.md) | 2026-11-29 |
 | 6 | [Starbounder, Layer](https://starbounder.org/Layer) | [examples/starbound](examples/starbound/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
 | 6 | [Starbounder, Planets](https://starbounder.org/Planets) | [examples/starbound](examples/starbound/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
 | 6 | [Starbounder, Stars](https://starbounder.org/Stars) | [examples/starbound](examples/starbound/README.md), [specific/space](specific/space/README.md) | 2026-11-29 |
@@ -2727,7 +2727,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Spelunky Classic 1.1 source, scrLevelGen.gml (Derek Yu, in an unofficial port's copy)](https://github.com/twangodev/spelunky/blob/main/references/classic-1.1/Scripts/Level%20Generation/scrLevelGen.gml) | [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md) | 2026-12-02 |
 | 5 | [spelunky.fyi, Overlunky game data: room templates (Spelunky 2)](https://spelunky-fyi.github.io/overlunky/game_data/room_templates.txt) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Spore Wiki, Terraforming](https://spore.fandom.com/wiki/Terraforming) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
-| 5 | [Starbounder, Difficulty](https://starbounder.org/Difficulty) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Starbounder, Difficulty](https://starbounder.org/Difficulty) | [examples/starbound](examples/starbound/README.md), [specific/space](specific/space/README.md) | 2026-11-29 |
 | 5 | [Starbounder, Dungeons](https://starbounder.org/Dungeons) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Starbounder, Monster](https://starbounder.org/Monster) | [examples/starbound](examples/starbound/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-11-29 |
 | 5 | [Starbounder, Navigation: Coordinates](https://starbounder.org/Navigation#Coordinates) | [examples/starbound](examples/starbound/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
