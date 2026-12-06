@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roads grown by an L-system: a city's road map, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 666px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { flex: 1 1 auto; }
+  .string { font: .78rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; background: var(--chip); border-radius: 4px; padding: 4px 6px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+  @media (max-width: 560px) { .embed .ckey { min-height: 76px; align-content: flex-start; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Roads grown by an L-system: a city's road map, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A city's roads follow the land, the people and a plan. This page grows a road map the way Yoav Parish and Pascal Müller describe in
+    <a href="https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf">Procedural Modeling of Cities</a> (SIGGRAPH 2001): an L-system proposes each new piece of road,
+    one function decides where it should go, another makes it fit what is already there, and the areas between the finished roads are divided into lots.
+    Click through the steps, move the sliders and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="900" height="600" role="img" aria-label="Generated road map"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this road map</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="playLabel"><span class="lx">Replay the rewriting (steps 2, 3 and 7)</span><span class="ls">Replay</span> <output id="playOut"></output>
+      <input type="range" id="play" min="0" max="100" step="1">
+    </label>
+    <label><span class="lx">Map behind the roads</span><span class="ls">Map</span>
+      <select id="map">
+        <option value="auto">The step's own</option>
+        <option value="land">Land and water</option>
+        <option value="people">People</option>
+        <option value="patterns">Street patterns</option>
+      </select>
+    </label>
+    <label><span class="lx">Street patterns of the centres</span><span class="ls">Patterns</span>
+      <select id="pattern">
+        <option value="mix">Mixed, by centre</option>
+        <option value="grid">Grids only</option>
+        <option value="radial">Rings and spokes only</option>
+        <option value="none">None: follow the people</option>
+      </select>
+    </label>
+    <label><span class="lx">Water, as a share of the map</span><span class="ls">Water</span> <output id="seaOut"></output>
+      <input type="range" id="sea" min="0" max="60" step="1">
+    </label>
+    <label><span class="lx">Steepest land, closed to roads</span><span class="ls">Too steep</span> <output id="steepOut"></output>
+      <input type="range" id="steep" min="0" max="40" step="1">
+    </label>
+    <label><span class="lx">Population centres</span><span class="ls">Centres</span> <output id="peaksOut"></output>
+      <input type="range" id="peaks" min="1" max="6" step="1">
+    </label>
+    <label><span class="lx">Length of a street segment</span><span class="ls">Street length</span> <output id="streetOut"></output>
+      <input type="range" id="street" min="12" max="24" step="2">
+    </label>
+    <label id="delayLabel"><span class="lx">Delay of street branches off a highway</span><span class="ls">Street delay</span> <output id="delayOut"></output>
+      <input type="range" id="delay" min="0" max="20" step="1">
+    </label>
+    <label id="lotLabel"><span class="lx">Target area of a lot (step 9)</span><span class="ls">Lot area</span> <output id="lotOut"></output>
+      <input type="range" id="lot" min="20" max="200" step="10">
+    </label>
+    <label class="check" id="joinLabel"><input type="checkbox" id="join"> <span class="lx">Join the roads into crossings (from step 4)</span><span class="ls">Join the roads</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the string, the ray samples, the deleted proposals)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why not write it all into the L-system?</strong> A plant's L-system holds its angles and lengths in the productions. A road has far more to consider: people, patterns, water, slopes and every other road.
+    Parish and Müller write that with all of that inside the productions, each new condition means rewriting many rules. So their productions only say what follows what, here nine of them,
+    and two ordinary functions set and correct the numbers. A new goal or a new constraint is then a change to a function, and the productions stay as they are.
+  </div>
+
+  <h2 data-full-only>Same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>The seed decides the land, the water, where people live and which pattern each centre has. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf" target="_blank" rel="noopener">Parish and Müller, Procedural Modeling of Cities</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="city-roads.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: Yoav I. H. Parish and Pascal Müller,
+      <a href="https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf">Procedural Modeling of Cities</a> (SIGGRAPH 2001), the paper that introduced the CityEngine system:
+      chapter 3 for the extended L-system, its nine productions, the global goals and the local constraints, and section 4.1 for the division into lots.
+      Nothing is copied from it: this page is a new implementation with its own maps and pictures.
+    </p>
+    <p>
+      What is this page's own, and what is simplified.
+      <strong>The maps:</strong> the paper's maps are images that the user supplies; here the height map is seeded noise, the water is its lowest part, and the population is a few seeded centres with noise.
+      The paper names elevation among the local constraints without saying how it is used: closing the steepest land to roads, and letting highways tunnel through a short stretch of it, is this page's reading.
+      Parks, zones, building heights and the paper's San Francisco rule, which lets roads follow the elevation, are left out.
+      <strong>The goals:</strong> the paper shoots the rays radially within a preset radius; here nine rays cover 45° to each side of the road's direction, out to 170 units, with a sample every 8 units.
+      The paper controls each pattern with a grey-scale map and adds up the proposals of the active patterns by those weights; here the weights fall off around each centre, a rule proposes the nearest of its four directions,
+      a grid's blocks are one and a half street lengths long, and a street under the basic rule looks ahead with a narrow fan of rays.
+      Step 3 grows the highways without patterns, to show the first goal alone.
+      In the paper streets lower the population density around them; that is not done here, and streets stop where the density is below a fixed value.
+      When a branch of a highway is another highway (a seeded 14% chance where enough people live) and that street branches off a highway wait, six steps by default, are choices of this page.
+      <strong>The rewriting:</strong> the productions are the paper's p1 to p9. The paper's axiom is one road end; from step 3 on this page starts with two, back to back, at the largest centre.
+      Every segment keeps its own start point, so no turtle is needed to read the string. Rewriting is parallel, and the paper doesn't say in which order the questions of one step are answered:
+      here it is their order in the string, and each accepted segment is in the road graph at once.
+      <strong>The constraints:</strong> the paper lists shortening, turning and crossing for highways without numbers or an order.
+      Here a highway first tries a bridge or tunnel of at most 64 units, then any road is shortened to no less than half its length, then turned by up to 60° in steps of 10°.
+      Roads join within 0.55 street lengths. Four checks are added so that the map stays readable: a segment is deleted if it is too short, repeats a road, meets a road at less than 32°, or runs alongside one.
+      Unticking “Join the roads” switches off the search for other roads, for comparison; the paper has no such switch. The paper also smooths its roads by subdivision, which this page doesn't.
+      <strong>Blocks and lots:</strong> the paper says little about how blocks are found; here they are the faces of the road graph, moved in by half the width of each road, and those that are very large,
+      mostly water or without people are left open. The lots follow the paper's description: the cut joins the middles of the longest side and of the side roughly parallel to it, and a cut at a right angle is used when
+      there is no such side. The paper forbids concave lots; here a piece that is still concave is removed, and so is one smaller than 22% of the target area.
+      Buildings and their façades, the second half of the paper, are not shown.
+      Growth stops at 4,200 segments or 420 rewriting steps.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact road map.
+      See also the sibling demos: <a href="l-systems.html">Plants from rewriting rules</a> for L-systems themselves,
+      <a href="cataclysm-overmap.html">An overmap made next to its neighbours</a> for roads laid between cities by a least-cost search,
+      <a href="openttd-tgp.html">A map from value noise and a histogram</a> for a town that grows along its own roads,
+      and <a href="townscaper-grid.html">An organic grid of quads</a> for a town built on cells.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never from the built-in random function.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function stream(seed, name) { return mulberry32(hashString(seed + "/" + name)); }
+function hash01(base, a, b) {          // a number from 0 to 1 for a pair of whole numbers
+  let h = base ^ Math.imul(a, 0x27d4eb2d) ^ Math.imul(b, 0x165667b1);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };   // a - b, from -180 to 180 degrees
+
+// Smooth value noise: random values on a square lattice, blended in between.
+function makeNoise(seed, name) {
+  const base = hashString(seed + "/" + name);
+  const one = (x, y) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash01(base, x0, y0), b = hash01(base, x0 + 1, y0), c = hash01(base, x0, y0 + 1), d = hash01(base, x0 + 1, y0 + 1);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  };
+  return (x, y, octaves) => { let s = 0, amp = 1, tot = 0; for (let o = 0; o < octaves; o++) { s += amp * one(x + o * 17.3, y - o * 4.1); tot += amp; amp *= 0.5; x *= 2; y *= 2; } return s / tot; };
+}
+
+// ---------------------------------------------------------------------------
+// The input maps (step 1). The world is 600 by 400 units; the maps are stored on a lattice with a
+// point every 2 units and read in between by blending the four points around.
+// ---------------------------------------------------------------------------
+const WW = 600, WH = 400, CELL = 2, NX = WW / CELL + 1, NY = WH / CELL + 1;
+const MIN_POP = 0.07;                  // streets stop where the population density is below this
+
+const cache = new Map();
+function memo(key, make) {
+  let v = cache.get(key);
+  if (v === undefined) { if (cache.size > 40) cache.delete(cache.keys().next().value); v = make(); cache.set(key, v); }
+  return v;
+}
+
+function buildWorld(P) {
+  return memo(["world", P.seed, P.sea, P.steep, P.peaks, P.pattern].join("|"), () => {
+    const noise = makeNoise(P.seed, "height"), detail = makeNoise(P.seed, "people"), rand = stream(P.seed, "maps");
+    const tilt = rand() * TAU, tx = Math.cos(tilt), ty = Math.sin(tilt);
+    const h = new Float32Array(NX * NY);
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const x = i * CELL, y = j * CELL;
+      h[j * NX + i] = noise(x / 190, y / 190, 4) + 0.3 * ((x - WW / 2) * tx + (y - WH / 2) * ty) / 360;
+    }
+    // Water: the lowest `sea` percent of the map.
+    const sorted = Float32Array.from(h).sort();
+    const sea = P.sea > 0 ? sorted[Math.min(sorted.length - 1, Math.floor(P.sea / 100 * sorted.length))] : -1, top = sorted[sorted.length - 1];
+    // Steep ground: the steepest `steep` percent of the land.
+    const slope = new Float32Array(NX * NY), landSlopes = [];
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const k = j * NX + i, i0 = Math.max(0, i - 1), i1 = Math.min(NX - 1, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(NY - 1, j + 1);
+      slope[k] = Math.hypot((h[j * NX + i1] - h[j * NX + i0]) / (i1 - i0), (h[j1 * NX + i] - h[j0 * NX + i]) / (j1 - j0));
+      if (h[k] >= sea) landSlopes.push(slope[k]);
+    }
+    landSlopes.sort((a, b) => a - b);
+    const maxSlope = P.steep > 0 && landSlopes.length ? landSlopes[Math.max(0, Math.floor((1 - P.steep / 100) * (landSlopes.length - 1)))] : Infinity;
+
+    const at = (arr, x, y) => {          // read a map between its lattice points
+      const gx = clamp(x / CELL, 0, NX - 1.001), gy = clamp(y / CELL, 0, NY - 1.001), i = Math.floor(gx), j = Math.floor(gy), fx = gx - i, fy = gy - j, k = j * NX + i;
+      return (arr[k] * (1 - fx) + arr[k + 1] * fx) * (1 - fy) + (arr[k + NX] * (1 - fx) + arr[k + NX + 1] * fx) * fy;
+    };
+    const inMap = (x, y) => x >= 3 && y >= 3 && x <= WW - 3 && y <= WH - 3;
+    // Why a road may not be here: 0 nothing, 1 water, 2 too steep, 3 off the map.
+    const illegal = (x, y) => !inMap(x, y) ? 3 : at(h, x, y) < sea ? 1 : at(slope, x, y) > maxSlope ? 2 : 0;
+
+    // Population centres: seeded places on land where roads may be built, kept apart.
+    const centres = [];
+    for (let tries = 0, apart = 150; centres.length < P.peaks && tries < 4000; tries++) {
+      if (tries && tries % 300 === 0) apart *= 0.8;
+      const x = 70 + rand() * (WW - 140), y = 60 + rand() * (WH - 120), r = rand(), r2 = rand(), r3 = rand();
+      if (illegal(x, y) || at(h, x, y) < sea + 0.02) continue;
+      if (centres.some(c => Math.hypot(c.x - x, c.y - y) < apart)) continue;
+      centres.push({ x, y, sigma: centres.length ? 36 + r * 26 : 62, strength: centres.length ? 0.62 + r2 * 0.3 : 1, angle: r3 * Math.PI / 2, name: "ABCDEF"[centres.length] });
+    }
+    if (!centres.length) centres.push({ x: WW / 2, y: WH / 2, sigma: 62, strength: 1, angle: 0, name: "A" });
+    // The street pattern of each centre: a grid at its own angle, or rings and spokes around it.
+    centres.forEach((c, i) => {
+      c.rule = P.pattern === "grid" ? "grid" : P.pattern === "radial" ? "radial" : P.pattern === "none" ? "none" : i === 0 ? "grid" : i === 1 ? "radial" : hash01(hashString(P.seed + "/rule"), i, 7) < 0.5 ? "grid" : "radial";
+    });
+    const pop = new Float32Array(NX * NY);
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const k = j * NX + i, x = i * CELL, y = j * CELL;
+      if (h[k] < sea) continue;
+      let p = 0;
+      for (const c of centres) { const d2 = (x - c.x) * (x - c.x) + (y - c.y) * (y - c.y); p = Math.max(p, c.strength * Math.exp(-d2 / (2 * c.sigma * c.sigma))); }
+      p *= 0.72 + 0.56 * detail(x / 60, y / 60, 2);
+      if (slope[k] > maxSlope) p *= 0.35;
+      pop[k] = clamp(p, 0, 1);
+    }
+    // The weight of each centre's pattern at a place; what is left over, 1 - s, belongs to the basic rule.
+    const weights = new Float64Array(centres.length);
+    const pattern = (x, y) => {
+      let total = 0;
+      for (let i = 0; i < centres.length; i++) {
+        const c = centres[i], sg = c.sigma * 1.25;
+        const raw = c.rule === "none" ? 0 : Math.exp(-((x - c.x) * (x - c.x) + (y - c.y) * (y - c.y)) / (2 * sg * sg));
+        weights[i] = raw; total += raw;
+      }
+      const s = Math.min(1, total * 2.2);
+      if (total > 0) for (let i = 0; i < centres.length; i++) weights[i] *= s / total;
+      return s;
+    };
+    const land = h.reduce((n, v) => n + (v >= sea ? 1 : 0), 0);
+    return { h, pop, slope, sea, top, maxSlope, centres, at, illegal, pattern, weights, waterShare: 1 - land / h.length,
+      popAt: (x, y) => at(pop, x, y), hAt: (x, y) => at(h, x, y) };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// The road graph: nodes are crossings and road ends, edges are pieces of road between them.
+// A lattice of buckets finds the edges and nodes near a place quickly.
+// ---------------------------------------------------------------------------
+const BUCKET = 24, BX = Math.ceil(WW / BUCKET) + 2, BY = Math.ceil(WH / BUCKET) + 2;
+function makeGraph() {
+  const nodes = [], edges = [], eb = Array.from({ length: BX * BY }, () => []), nb = Array.from({ length: BX * BY }, () => []);
+  const bk = (x, y) => clamp(Math.floor(y / BUCKET) + 1, 0, BY - 1) * BX + clamp(Math.floor(x / BUCKET) + 1, 0, BX - 1);
+  const G = { nodes, edges };
+  G.addNode = (x, y) => { const id = nodes.length; nodes.push({ x, y, edges: [] }); nb[bk(x, y)].push(id); return id; };
+  G.addEdge = (a, b, type, kind, seg) => {
+    const id = edges.length, A = nodes[a], B = nodes[b];
+    edges.push({ a, b, type, kind, seg, dead: false });
+    A.edges.push(id); B.edges.push(id);
+    const x0 = Math.min(A.x, B.x), x1 = Math.max(A.x, B.x), y0 = Math.min(A.y, B.y), y1 = Math.max(A.y, B.y);
+    for (let by = Math.floor(y0 / BUCKET); by <= Math.floor(y1 / BUCKET); by++) for (let bx = Math.floor(x0 / BUCKET); bx <= Math.floor(x1 / BUCKET); bx++) eb[bk(bx * BUCKET, by * BUCKET)].push(id);
+    return id;
+  };
+  const stamp = []; let tick = 0;
+  // Call f(edge, id) once for every live edge that may touch the box.
+  G.nearEdges = (x0, y0, x1, y1, f) => {
+    tick++;
+    if (x0 > x1) { const t = x0; x0 = x1; x1 = t; } if (y0 > y1) { const t = y0; y0 = y1; y1 = t; }
+    for (let by = Math.floor(y0 / BUCKET); by <= Math.floor(y1 / BUCKET); by++) for (let bx = Math.floor(x0 / BUCKET); bx <= Math.floor(x1 / BUCKET); bx++) {
+      for (const id of eb[bk(bx * BUCKET, by * BUCKET)]) { if (stamp[id] === tick || edges[id].dead) continue; stamp[id] = tick; f(edges[id], id); }
+    }
+  };
+  G.nearestNode = (x, y, r, skip) => {
+    let best = -1, bd = r;
+    for (let by = Math.floor((y - r) / BUCKET); by <= Math.floor((y + r) / BUCKET); by++) for (let bx = Math.floor((x - r) / BUCKET); bx <= Math.floor((x + r) / BUCKET); bx++) {
+      for (const id of nb[bk(bx * BUCKET, by * BUCKET)]) { if (id === skip) continue; const d = Math.hypot(nodes[id].x - x, nodes[id].y - y); if (d < bd) { bd = d; best = id; } }
+    }
+    return best;
+  };
+  // The first place where the line from (x0, y0) to (x1, y1) crosses an edge that doesn't touch the nodes in `skip`.
+  G.firstCrossing = (x0, y0, x1, y1, skip) => {
+    let best = null;
+    const dx = x1 - x0, dy = y1 - y0;
+    G.nearEdges(x0, y0, x1, y1, (e, id) => {
+      if (skip.includes(e.a) || skip.includes(e.b)) return;
+      const A = nodes[e.a], B = nodes[e.b], ex = B.x - A.x, ey = B.y - A.y, den = dx * ey - dy * ex;
+      if (Math.abs(den) < 1e-9) return;
+      const t = ((A.x - x0) * ey - (A.y - y0) * ex) / den, u = ((A.x - x0) * dy - (A.y - y0) * dx) / den;
+      if (t < 1e-6 || t > 1 || u < -1e-6 || u > 1 + 1e-6) return;
+      if (!best || t < best.t) best = { t, u: clamp(u, 0, 1), edge: id, x: x0 + dx * t, y: y0 + dy * t };
+    });
+    return best;
+  };
+  G.split = (id, x, y) => {             // put a node on an edge; near one of its ends, use that end
+    const e = edges[id], A = nodes[e.a], B = nodes[e.b];
+    e.dead = true;
+    A.edges.splice(A.edges.indexOf(id), 1); B.edges.splice(B.edges.indexOf(id), 1);
+    const n = G.addNode(x, y);
+    G.addEdge(e.a, n, e.type, e.kind, e.seg); G.addEdge(n, e.b, e.type, e.kind, e.seg);
+    return n;
+  };
+  G.linked = (a, b) => nodes[a].edges.some(id => edges[id].a === b || edges[id].b === b);
+  return G;
+}
+const distToSeg = (px, py, ax, ay, bx, by) => {
+  const ex = bx - ax, ey = by - ay, l2 = ex * ex + ey * ey, t = l2 ? clamp(((px - ax) * ex + (py - ay) * ey) / l2, 0, 1) : 0;
+  return Math.hypot(px - ax - ex * t, py - ay - ey * t);
+};
+
+// ---------------------------------------------------------------------------
+// The extended L-system (steps 2 to 7). The string is a list of modules:
+//   R  a road end that waits for the answer to its question      ?I  the question: may this segment be built?
+//   B  a branch that waits `del` rewriting steps                 F   an accepted segment     [ ]  a branch
+// The productions p1 to p9 are the paper's; globalGoals and localConstraints are separate functions.
+// ---------------------------------------------------------------------------
+const UNASSIGNED = 0, SUCCEED = 1, FAILED = 2, HIGHWAY = 0, STREET = 1;
+const MAX_SEGMENTS = 4200, MAX_STEPS = 420, BARE_STEPS = 16;
+const RAYS = 9, FAN = 45 * DEG, RAY_FROM = 16, RAY_STEP = 8;
+
+function tuning(P) {
+  const S = P.street;
+  return { S, hwy: 2 * S, rayHwy: 170, rayStreet: 3 * S, snap: 0.55 * S, minLen: 0.45 * S, close: 0.3 * S, minAngle: 32 * DEG,
+    prune: 0.5, turn: 60 * DEG, bridge: 64 };
+}
+
+function grow(P, mode) {                 // mode: "bare" (step 2), "highways" (step 3) or "full"
+  return memo(["grow", mode, P.seed, P.sea, P.steep, P.peaks, P.pattern, P.street, P.delay, P.join ? 1 : 0].join("|"), () => {
+    const t0 = performance.now();
+    const W = buildWorld(P), T = tuning(P), G = makeGraph(), bare = mode === "bare", join = P.join && !bare;
+    const segs = [], failed = [], counts = [], strings = [], base = hashString(P.seed + "/roads");
+    let step = 0;
+
+    // --- Global goals: where should the next segment go? ---
+    // Rays from a road end: add up the population along each ray, each sample weighted by 1 / distance.
+    const scan = (x, y, heading, radius, fan) => {
+      const sums = new Float32Array(RAYS); let best = -1, norm = 0;
+      for (let d = RAY_FROM; d <= radius; d += RAY_STEP) norm += 1 / d;
+      for (let r = 0; r < RAYS; r++) {
+        const a = heading + (r / (RAYS - 1) * 2 - 1) * fan, ca = Math.cos(a), sa = Math.sin(a);
+        let s = 0;
+        for (let d = RAY_FROM; d <= radius; d += RAY_STEP) { const px = x + ca * d, py = y + sa * d; if (px < 0 || py < 0 || px > WW || py > WH) break; s += W.popAt(px, py) / d; }
+        sums[r] = s / norm;
+        // the largest sum wins; of equal sums, the ray closest to straight on
+        if (best < 0 || s / norm > sums[best] + 1e-9 || (Math.abs(s / norm - sums[best]) <= 1e-9 && Math.abs(r - (RAYS - 1) / 2) < Math.abs(best - (RAYS - 1) / 2))) best = r;
+      }
+      return { x, y, heading, radius, fan, sums, best, angle: heading + (best / (RAYS - 1) * 2 - 1) * fan };
+    };
+    // Each active pattern proposes an angle and a length; the proposals are added up by their weights.
+    const blend = (x, y, angle, len, type) => {
+      const s = mode === "highways" ? 0 : W.pattern(x, y);      // step 3 shows the first goal on its own
+      if (s <= 0) return { angle, len };
+      let da = 0, dl = 0;
+      for (let i = 0; i < W.centres.length; i++) {
+        const w = W.weights[i], c = W.centres[i];
+        if (w <= 0) continue;
+        const axis = c.rule === "grid" ? c.angle : Math.atan2(y - c.y, x - c.x);
+        const k = Math.round(angDiff(angle, axis) / (Math.PI / 2)), along = (k & 1) === 0;
+        da += w * angDiff(axis + k * Math.PI / 2, angle);
+        // a grid's blocks are longer along its main direction; rings are a street length apart
+        const want = c.rule === "grid" ? (along ? 1.5 : 1) * T.S : (along ? 1.25 : 1) * T.S;
+        dl += w * (want * (type === HIGHWAY ? 2 : 1) - len);
+      }
+      return { angle: angle + da, len: len + dl };
+    };
+    const off = { del: -1, rule: null, road: null };
+    function globalGoals(rule, road) {
+      const seg = road.seg, x = seg.x1, y = seg.y1, a0 = Math.atan2(seg.y1 - seg.y0, seg.x1 - seg.x0), node = seg.n1;
+      const make = (type, del, angle, len) => ({ del, rule: { type }, road: { x, y, node, angle, len, type } });
+      if (bare) return [make(HIGHWAY, 0, a0, T.hwy), make(HIGHWAY, 0, a0 - Math.PI / 2, T.hwy), make(HIGHWAY, 0, a0 + Math.PI / 2, T.hwy)];
+      if (seg.stop) return [off, off, off];           // a road that made a crossing stops growing
+      const here = W.popAt(x, y), out = [];
+      if (rule.type === HIGHWAY) {
+        const rays = scan(x, y, a0, T.rayHwy, FAN);
+        seg.rays = rays;
+        if (rays.sums[rays.best] < 0.012) out.push(off);       // no people ahead: the highway ends
+        else { const b = blend(x, y, rays.angle, T.hwy, HIGHWAY); out.push(make(HIGHWAY, 0, b.angle, b.len)); }
+        for (const side of [-1, 1]) {
+          const hw = here > 0.16 && hash01(base, seg.id, side) < 0.14 && mode !== "bare";
+          if (!hw && (mode === "highways" || here < MIN_POP)) { out.push(off); continue; }
+          const type = hw ? HIGHWAY : STREET, b = blend(x, y, a0 + side * Math.PI / 2, type === HIGHWAY ? T.hwy : T.S * 1.2, type);
+          out.push(make(type, hw ? 0 : P.delay, b.angle, b.len));
+        }
+      } else {
+        if (here < MIN_POP) return [off, off, off];            // streets stop where nobody lives
+        const rays = scan(x, y, a0, T.rayStreet, 20 * DEG), b = blend(x, y, rays.angle, T.S * 1.2, STREET);
+        out.push(make(STREET, 0, b.angle, b.len));
+        for (const side of [-1, 1]) { const s = blend(x, y, a0 + side * Math.PI / 2, T.S * 1.2, STREET); out.push(make(STREET, 0, s.angle, s.len)); }
+      }
+      return out;
+    }
+
+    // --- Local constraints: does the segment fit, and what must change so that it does? ---
+    const firstIllegal = (x, y, ca, sa, from, to) => { for (let d = from; d <= to; d += 1) { const k = W.illegal(x + ca * d, y + sa * d); if (k) return { d, k }; } return null; };
+    const fail = (road, x1, y1, why) => { failed.push({ x0: road.x, y0: road.y, x1, y1, why, step, type: road.type }); return FAILED; };
+    function localConstraints(road) {
+      const x0 = road.x, y0 = road.y, hw = road.type === HIGHWAY;
+      let a = road.angle, len = road.len, ca = Math.cos(a), sa = Math.sin(a), land = null, kind = "road";
+      if (bare) return commit(road, x0 + ca * len, y0 + sa * len, -1, null, null, null, "road");
+      // 1. Does it end in, or cross, water, steep ground or the edge of the map?
+      const bad = firstIllegal(x0, y0, ca, sa, 1, len);
+      if (bad) {
+        let ok = false;
+        if (hw && bad.k !== 3) {                               // a highway may cross a short stretch: a bridge or a tunnel
+          for (let d = bad.d + 1; d <= bad.d + T.bridge && !ok; d += 1) {
+            const k = W.illegal(x0 + ca * d, y0 + sa * d);
+            if (k === 3) break;
+            if (!k && !firstIllegal(x0, y0, ca, sa, d, d + 5)) { len = Math.max(len, d + 5); land = "bridge"; kind = bad.k === 1 ? "bridge" : "tunnel"; ok = true; }
+          }
+          if (ok && firstIllegal(x0, y0, ca, sa, len - 4, len)) ok = false, land = null, kind = "road", len = road.len;
+        }
+        if (!ok && bad.d - 2 >= T.prune * len) { len = bad.d - 2; land = "prune"; ok = true; }      // shorten it
+        for (let k = 1; k <= 6 && !ok; k++) for (const sgn of [1, -1]) {                            // or turn it
+          const b = a + sgn * k * T.turn / 6, cb = Math.cos(b), sb = Math.sin(b);
+          if (!firstIllegal(x0, y0, cb, sb, 1, len)) { a = b; ca = cb; sa = sb; land = "turn"; ok = true; break; }
+        }
+        if (!ok) return fail(road, x0 + ca * len, y0 + sa * len, ["", "water", "steep", "edge"][bad.k]);
+      }
+      let x1 = x0 + ca * len, y1 = y0 + sa * len, how = null, end = -1, cut = null;
+      // 2. Other roads: a crossing, a crossing nearby, or a road just ahead.
+      if (join) {
+        const hit = G.firstCrossing(x0, y0, x1, y1, [road.node]);
+        if (hit) { cut = hit; how = "cut"; }
+        else {
+          const n = G.nearestNode(x1, y1, T.snap, road.node);
+          if (n >= 0) {
+            end = n; how = "snap";
+            if (G.firstCrossing(x0, y0, G.nodes[n].x, G.nodes[n].y, [road.node, n])) return fail(road, x1, y1, "crossing");
+          } else {
+            const ahead = G.firstCrossing(x1, y1, x1 + ca * T.snap, y1 + sa * T.snap, [road.node]);
+            if (ahead) { cut = ahead; how = "extend"; }
+          }
+        }
+        if (cut) {                                            // near an end of the road that was hit, use that crossing
+          const e = G.edges[cut.edge], A = G.nodes[e.a], B = G.nodes[e.b];
+          if (Math.hypot(cut.x - A.x, cut.y - A.y) < T.close) end = e.a;
+          else if (Math.hypot(cut.x - B.x, cut.y - B.y) < T.close) end = e.b;
+          if (end >= 0) cut = null;
+        }
+        if (end >= 0) { x1 = G.nodes[end].x; y1 = G.nodes[end].y; } else if (cut) { x1 = cut.x; y1 = cut.y; }
+      }
+      // 3. Checks of this page's own: long enough, not at a sharp angle to a road, not alongside one.
+      const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), dir = Math.atan2(dy, dx);
+      if (end === road.node || L < T.minLen) return fail(road, x1, y1, "short");
+      if (end >= 0 && G.linked(road.node, end)) return fail(road, x1, y1, "double");
+      if (how && land !== "bridge" && firstIllegal(x0, y0, dx / L, dy / L, 1, L - 1)) return fail(road, x1, y1, "water");
+      const sharp = (n, away) => G.nodes[n].edges.some(id => { const e = G.edges[id], o = G.nodes[e.a === n ? e.b : e.a]; return Math.abs(angDiff(Math.atan2(o.y - G.nodes[n].y, o.x - G.nodes[n].x), away)) < T.minAngle; });
+      if (sharp(road.node, dir) || (end >= 0 && sharp(end, dir + Math.PI))) return fail(road, x1, y1, "angle");
+      if (cut) { const e = G.edges[cut.edge], d = Math.abs(angDiff(Math.atan2(G.nodes[e.b].y - G.nodes[e.a].y, G.nodes[e.b].x - G.nodes[e.a].x), dir)); if (Math.min(d, Math.PI - d) < T.minAngle) return fail(road, x1, y1, "angle"); }
+      let along = false;
+      for (const t of [0.3, 0.5, 0.7, 1]) {
+        if (t === 1 && how) break;
+        const px = x0 + dx * t, py = y0 + dy * t;
+        G.nearEdges(px - T.close, py - T.close, px + T.close, py + T.close, e => {
+          if (along || e.a === road.node || e.b === road.node || e.a === end || e.b === end) return;
+          const A = G.nodes[e.a], B = G.nodes[e.b];
+          if (distToSeg(px, py, A.x, A.y, B.x, B.y) >= T.close) return;
+          const d = Math.abs(angDiff(Math.atan2(B.y - A.y, B.x - A.x), dir));
+          if (Math.min(d, Math.PI - d) < 40 * DEG) along = true;
+        });
+      }
+      if (along) return fail(road, x1, y1, "close");
+      return commit(road, x1, y1, end, cut, land, how, kind);
+    }
+    function commit(road, x1, y1, end, cut, land, how, kind) {
+      if (cut) end = G.split(cut.edge, x1, y1);
+      if (end < 0) end = G.addNode(x1, y1);
+      const seg = { id: segs.length, x0: road.x, y0: road.y, x1, y1, n0: road.node, n1: end, type: road.type, step, land, how, kind, stop: !!how, wanted: { x: road.x + Math.cos(road.angle) * road.len, y: road.y + Math.sin(road.angle) * road.len } };
+      G.addEdge(road.node, end, road.type, kind, seg.id);
+      segs.push(seg); road.seg = seg;
+      return SUCCEED;
+    }
+
+    // --- The axiom: a road end and its question. Here two, back to back, at the largest population centre. ---
+    const c0 = W.centres[0], start = G.addNode(c0.x, c0.y), a0 = bare || c0.rule !== "radial" ? c0.angle : stream(P.seed, "axiom")() * TAU;
+    let str = [];
+    for (const a of bare ? [a0] : [a0, a0 + Math.PI]) {
+      str.push({ t: "R", del: 0, rule: { type: HIGHWAY } }, { t: "I", state: UNASSIGNED, road: { x: c0.x, y: c0.y, node: start, angle: a, len: T.hwy, type: HIGHWAY } });
+    }
+    const text = list => list.map(m => m.t === "I" ? "?I" : m.t === "B" ? "B" + (m.del > 0 ? m.del : "") : m.t).join(" ");
+    const count = list => { const c = { R: 0, I: 0, B: 0, F: 0 }; for (const m of list) if (c[m.t] !== undefined) c[m.t]++; return c; };
+    counts.push(count(str)); if (bare) strings.push(text(str));
+
+    // --- Rewriting: every module is replaced in every step, by the first production that fits. ---
+    let active = true;
+    while (active && step < (bare ? BARE_STEPS : MAX_STEPS) && segs.length < MAX_SEGMENTS) {
+      step++;
+      const out = [];
+      for (let i = 0; i < str.length; i++) {
+        const m = str[i], next = str[i + 1], prev = str[i - 1];
+        if (m.t === "R") {
+          if (m.del < 0) continue;                                             // p1: a road end that was called off
+          if (next && next.t === "I" && next.state === SUCCEED) {                // p2: the segment is built; the ideal successor follows
+            const g = globalGoals(m.rule, next.road);
+            out.push({ t: "F", seg: next.road.seg }, { t: "B", ...g[1] }, { t: "B", ...g[2] }, { t: "R", del: g[0].del, rule: g[0].rule }, { t: "I", state: UNASSIGNED, road: g[0].road });
+          } else if (next && next.t === "I" && next.state === FAILED) continue;  // p3: the segment failed
+          else out.push(m);
+        } else if (m.t === "B") {
+          if (m.del > 0) out.push({ ...m, del: m.del - 1 });                     // p4: count down
+          else if (m.del === 0) out.push({ t: "[" }, { t: "R", del: 0, rule: m.rule }, { t: "I", state: UNASSIGNED, road: m.road }, { t: "]" });   // p5: the branch becomes a road
+          // p6: del < 0, the branch is dropped
+        } else if (m.t === "I") {
+          if (prev && prev.t === "R" && prev.del < 0) continue;                  // p7
+          if (m.state === UNASSIGNED) out.push({ ...m, state: localConstraints(m.road) });   // p8: ask the surroundings
+          // p9: an answered question is removed
+        } else if (m.t === "]" && out.length && out[out.length - 1].t === "[") out.pop();   // tidy up: an empty branch
+        else out.push(m);
+      }
+      str = out;
+      const c = count(str); counts.push(c); if (bare) strings.push(text(str));
+      active = c.R + c.I + c.B > 0;
+    }
+    const dead = G.nodes.reduce((n, v) => n + (v.edges.length === 1 ? 1 : 0), 0);
+    return { W, T, G, segs, failed, counts, strings, steps: step, done: !active, deadEnds: dead, ms: performance.now() - t0 };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Blocks (step 8): the faces of the road graph, once dead ends are taken off.
+// ---------------------------------------------------------------------------
+const HALF = [3.3, 1.7];                // half the width of a highway and of a street, with the pavement
+function polyArea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i].x * q.y - q.x * p[i].y; } return a / 2; }
+function findBlocks(R) {
+  if (R.blocks) return R.blocks;
+  const { G, W, T } = R, N = G.nodes.length;
+  const alive = G.edges.map(e => !e.dead), deg = new Int32Array(N), removed = [];
+  G.edges.forEach((e, id) => { if (alive[id]) { deg[e.a]++; deg[e.b]++; } });
+  const strip = () => {                 // take off dead ends, again and again
+    const stack = []; for (let n = 0; n < N; n++) if (deg[n] === 1) stack.push(n);
+    while (stack.length) {
+      const n = stack.pop(); if (deg[n] !== 1) continue;
+      const id = G.nodes[n].edges.find(k => alive[k]); if (id === undefined) continue;
+      alive[id] = false; removed.push(id);
+      const e = G.edges[id], o = e.a === n ? e.b : e.a; deg[n]--; deg[o]--; if (deg[o] === 1) stack.push(o);
+    }
+  };
+  strip();
+  let faces = [];
+  for (let round = 0; round < 6; round++) {
+    // half-edges around every node, sorted by direction
+    const out = Array.from({ length: N }, () => []);
+    G.edges.forEach((e, id) => { if (!alive[id]) return; const A = G.nodes[e.a], B = G.nodes[e.b]; out[e.a].push({ h: 2 * id, to: e.b, ang: Math.atan2(B.y - A.y, B.x - A.x) }); out[e.b].push({ h: 2 * id + 1, to: e.a, ang: Math.atan2(A.y - B.y, A.x - B.x) }); });
+    const pos = new Int32Array(2 * G.edges.length), from = new Int32Array(2 * G.edges.length);
+    out.forEach((list, n) => { list.sort((p, q) => p.ang - q.ang || p.h - q.h); list.forEach((he, i) => { pos[he.h] = i; from[he.h] = n; }); });
+    const face = new Int32Array(2 * G.edges.length).fill(-1);
+    faces = [];
+    for (let n = 0; n < N; n++) for (const first of out[n]) {
+      if (face[first.h] >= 0) continue;
+      const f = faces.length, loop = [];
+      let he = first, guard = 0;
+      do {
+        face[he.h] = f; loop.push(he.h);
+        const list = out[he.to], twin = he.h ^ 1;
+        he = list[(pos[twin] + list.length - 1) % list.length];
+      } while (he.h !== first.h && ++guard < 100000);
+      faces.push(loop);
+    }
+    // a road with the same face on both sides encloses nothing: take it off and trace again
+    let again = false;
+    G.edges.forEach((e, id) => { if (alive[id] && face[2 * id] === face[2 * id + 1]) { alive[id] = false; removed.push(id); deg[e.a]--; deg[e.b]--; again = true; } });
+    if (!again) { faces = faces.map(loop => loop.map(h => ({ n: from[h], e: h >> 1 }))); break; }
+    strip(); faces = [];
+  }
+  const blocks = [];
+  for (const loop of faces) {
+    const pts = loop.map(v => ({ x: G.nodes[v.n].x, y: G.nodes[v.n].y, type: G.edges[v.e].type }));
+    const area = polyArea(pts);
+    if (area <= 1) continue;             // the outside of the network runs the other way round
+    // move every side in from its road by half the road's width
+    const n = pts.length, inner = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+      const ax = p1.x - p0.x, ay = p1.y - p0.y, bx = p2.x - p1.x, by = p2.y - p1.y, la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+      const da = HALF[p0.type], db = HALF[p1.type], nax = -ay / la, nay = ax / la, nbx = -by / lb, nby = bx / lb;
+      const cross = ax * by - ay * bx;
+      if (Math.abs(cross) < 0.12 * la * lb) { const d = (da + db) / 2, mx = nax + nbx, my = nay + nby, ml = Math.hypot(mx, my) || 1; inner.push({ x: p1.x + mx / ml * d, y: p1.y + my / ml * d, street: true, straight: true }); continue; }
+      // the crossing of the two moved lines
+      const qx = p0.x + nax * da, qy = p0.y + nay * da, rx = p1.x + nbx * db, ry = p1.y + nby * db;
+      const t = ((rx - qx) * by - (ry - qy) * bx) / cross;
+      inner.push({ x: qx + ax * t, y: qy + ay * t, street: true });
+    }
+    let poly = inner.filter(p => !p.straight);
+    if (poly.length < 3) poly = inner;
+    const a2 = polyArea(poly);
+    let cx = 0, cy = 0; for (const p of pts) { cx += p.x; cy += p.y; } cx /= n; cy /= n;
+    let wet = 0; for (const p of poly) if (W.illegal((p.x + cx) / 2, (p.y + cy) / 2) === 1) wet++;
+    const open = a2 < 12 || a2 > area ? "small" : area > 16 * T.S * T.S ? "large" : W.illegal(cx, cy) === 1 || wet > poly.length / 3 ? "water" : W.popAt(cx, cy) < MIN_POP * 0.6 ? "empty" : null;
+    blocks.push({ pts, poly, area: a2, open, cx, cy });
+  }
+  R.blocks = { blocks, removed, alive };
+  return R.blocks;
+}
+
+// ---------------------------------------------------------------------------
+// Lots (step 9): cut each block across its longest side and the side roughly parallel to it,
+// again and again, until every piece is under the target area.
+// ---------------------------------------------------------------------------
+function cutPoly(poly, px, py, nx, ny) {             // the part of a convex polygon on the side the normal points to
+  const out = [], n = poly.length, side = p => (p.x - px) * nx + (p.y - py) * ny;
+  for (let i = 0; i < n; i++) {
+    const A = poly[i], B = poly[(i + 1) % n], da = side(A), db = side(B);
+    if (da >= 0) out.push(A);
+    if ((da >= 0) !== (db >= 0)) {
+      const t = da / (da - db), X = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t, street: da >= 0 ? false : A.street };
+      out.push(X);                         // the side that leaves X is the cut when we are going out, or the rest of this side when coming in
+    }
+  }
+  return out;
+}
+function isConvex(poly) { let sign = 0; const n = poly.length; for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n], c = poly[(i + 2) % n], z = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x); if (Math.abs(z) < 0.5) continue; if (sign && Math.sign(z) !== sign) return false; sign = Math.sign(z); } return true; }
+function findLots(R, target) {
+  if (R.lots && R.lots.target === target) return R.lots;
+  const { blocks } = findBlocks(R), lots = [], minArea = target * 0.22;
+  let cuts = 0;
+  const divide = (poly, block, depth) => {
+    const area = polyArea(poly), n = poly.length;
+    if (area <= target || depth > 14 || n < 3) { lots.push({ poly, area, block, why: !isConvex(poly) ? "concave" : area < minArea ? "small" : !poly.some(p => p.street) ? "access" : null }); return; }
+    let li = 0, ll = 0;
+    const len = i => Math.hypot(poly[(i + 1) % n].x - poly[i].x, poly[(i + 1) % n].y - poly[i].y);
+    for (let i = 0; i < n; i++) if (len(i) > ll) { ll = len(i); li = i; }
+    const A = poly[li], B = poly[(li + 1) % n], dir = Math.atan2(B.y - A.y, B.x - A.x);
+    let oj = -1, ol = 0;                   // the longest other side that runs roughly parallel
+    for (let j = 0; j < n; j++) {
+      if (j === li) continue;
+      const C = poly[j], D = poly[(j + 1) % n], d = Math.abs(angDiff(Math.atan2(D.y - C.y, D.x - C.x), dir + Math.PI));
+      if (d < 30 * DEG && len(j) > ol) { ol = len(j); oj = j; }
+    }
+    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    let cx, cy;
+    if (oj >= 0) { const C = poly[oj], D = poly[(oj + 1) % n]; cx = (C.x + D.x) / 2 - mx; cy = (C.y + D.y) / 2 - my; }
+    else { cx = -(B.y - A.y); cy = B.x - A.x; }      // no such side: cut at a right angle
+    const cl = Math.hypot(cx, cy) || 1, nx = -cy / cl, ny = cx / cl;
+    const one = cutPoly(poly, mx, my, nx, ny), two = cutPoly(poly, mx, my, -nx, -ny);
+    if (one.length < 3 || two.length < 3 || polyArea(one) < 1 || polyArea(two) < 1) { lots.push({ poly, area, block, why: "small" }); return; }
+    cuts++;
+    divide(one, block, depth + 1); divide(two, block, depth + 1);
+  };
+  blocks.forEach((b, i) => { if (!b.open) divide(b.poly, i, 0); });
+  R.lots = { target, lots, cuts, kept: lots.filter(l => !l.why).length };
+  return R.lots;
+}
+
+// ---------------------------------------------------------------------------
+// The steps. Each one adds a single idea to the one before it.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Maps", "Start from maps of the land and the people",
+   "The generator takes its instructions from maps. This page makes two from the seed: a height map, whose lowest part is water, and a map of population density with a few centres. In Parish and Müller's system the user supplies such maps as images, drawn or scanned, along with maps for street patterns, zones and the maximum height of buildings. Roads can't be built on water, and here not on the steepest ground either."],
+  ["Rewriting", "An L-system that only proposes",
+   "Roads grow by rewriting a string of modules. One production says: when the last segment of a road was accepted, write it down (F), and add two branches (B), a new road end (R) and a question to the surroundings (?I). The productions don't say where anything goes. They return a generic template, which the paper calls the ideal successor. With the simplest answers, straight on, branches at right angles and yes to every question, the roads run over each other, and over the water if it's in their way. Drag “Replay” to rewrite step by step."],
+  ["Highways", "Global goals: highways head for people",
+   "A function outside the productions, globalGoals, fills in the template. For a highway it shoots rays from the road end, adds up the population along each ray, with every sample weighted by one over its distance, and continues along the ray with the largest sum. So highways run to the population centres and join them. Only the highways are grown here, and without a street pattern; the next steps add the patterns and the streets, and explain why roads stop at the water and at each other."],
+  ["Patterns", "Global goals: a street pattern for each area",
+   "The second goal is the street pattern of the area. Here every population centre has a rule: a grid at its own angle, which the paper calls the New York rule, or radial around the centre, its Paris rule, read here as spokes towards the centre and rings around it. Without a rule, roads follow the population only, the basic rule. Where rules overlap, each proposes an angle and a length, and the proposals are added up by the weights of the pattern maps, so one pattern turns into the next without a seam (rule CITY-6). Streets branch off the highways and fill the places where people live."],
+  ["Land", "Local constraints: make the segment fit the land",
+   "A second function, localConstraints, checks each proposed segment against its surroundings and changes it until it fits (rule GRAM-4). A segment that would end in water or cross it, or steep ground, is shortened so that it stays on legal land, or turned until it does, which makes roads follow a coast. A highway may cross a short stretch, and its segment is flagged to become a bridge or a tunnel (rule CITY-7). If nothing works, the segment is marked as failed and a production deletes it."],
+  ["Crossings", "Local constraints: join the roads",
+   "Then the same function looks for other roads. A segment that crosses a road is cut there and a crossing is made. A segment that ends near a crossing is moved to it, and one that ends just short of a road is extended to reach it. After a crossing, that road stops growing. This is what turns the tree that an L-system grows into a net of closed loops (rule CITY-5). Untick “Join the roads” to see the tree."],
+  ["Order", "Highways run ahead, streets follow",
+   "Every module is rewritten in every step, so all the road ends grow at the same time. A branch module carries a delay: it counts down by one in each step and becomes a road at zero. Here the street branches of a highway wait, so the highways run ahead and the streets fill in behind them (rule CITY-4). Whichever segment is checked first takes the land: one that comes later has to join it, or is deleted. The colours show the step in which each segment was accepted."],
+  ["Blocks", "The areas between the roads are blocks",
+   "When the road map is finished, every area that roads enclose is a block (rule CITY-1). Here the blocks are the faces of the road graph once its dead ends are taken off, each moved in from its roads by half the road's width. A dead end encloses nothing, which is why the joins of step 6 matter. Areas that are very large, mostly water or without people stay open land."],
+  ["Lots", "Divide each block into lots",
+   "Each block is cut in two, across its longest side and the side that runs roughly parallel to it, and the pieces are cut again until each is smaller than a target area. Lots that are too small or that don't touch a street are then removed (rule CITY-10). In the paper's pipeline a second L-system puts a building on every lot; this page stops at the lots."],
+];
+const S = { MAPS: 0, BARE: 1, HIGHWAYS: 2, PATTERNS: 3, LAND: 4, JOIN: 5, ORDER: 6, BLOCKS: 7, LOTS: 8 };
+const MAPS = ["auto", "land", "people", "patterns"], PATTERNS = ["mix", "grid", "radial", "none"];
+const AUTO_MAP = ["people", "land", "people", "patterns", "land", "land", "land", "land", "land"];
+
+const DEFAULTS = { seed: "quay-7", step: 9, sea: 30, peaks: 4, steep: 10, pattern: "mix", street: 16, delay: 6, lot: 60, play: 100, map: "auto", join: true, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", ink: "#1f2328", plate: "rgba(255,255,255,.88)",
+    land: [[220, 231, 200], [235, 223, 184], [216, 205, 190]], water: [[178, 213, 233], [138, 184, 215]], hatch: 0.8,
+    people: [150, 40, 140], grid: [30, 105, 200], radial: [215, 100, 15],
+    street: "#ffffff", streetCase: "#8a8377", hwy: "#f4b942", hwyCase: "#7d5a12", plain: "#ffffff", plainCase: "#5c5850",
+    mute: "#b9b3a6", muteCase: "rgba(60,56,48,.35)", now: "#c2255c",
+    prune: "#e8590c", turn: "#c2255c", bridge: "#0b7285", cut: "#1864ab", snap: "#2b8a3e", extend: "#862e9c", fail: "#e03131", dead: "#e03131",
+    ray: "70,40,120", block: "#f7f1e1", blockEdge: "rgba(80,70,50,.55)", open: "rgba(120,140,100,.35)",
+    lots: ["#f6ead2", "#ecd9b4", "#f3dfc6", "#e6d2ae"], lotEdge: "rgba(90,70,40,.6)", gone: "rgba(224,49,49,.45)",
+    ramp: [[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [240, 210, 40]], node: "#1f2328",
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", plate: "rgba(20,22,26,.85)",
+    land: [[42, 52, 42], [60, 56, 42], [76, 70, 62]], water: [[30, 62, 88], [20, 44, 68]], hatch: 1.3,
+    people: [235, 120, 225], grid: [100, 170, 255], radial: [255, 160, 70],
+    street: "#d9d5c9", streetCase: "#0f1012", hwy: "#f2b340", hwyCase: "#0f1012", plain: "#d9d5c9", plainCase: "#0f1012",
+    mute: "#7b7b78", muteCase: "rgba(0,0,0,.45)", now: "#ff6b9d",
+    prune: "#ff922b", turn: "#ff6b9d", bridge: "#3bc9db", cut: "#74c0fc", snap: "#69db7c", extend: "#da77f2", fail: "#ff6b6b", dead: "#ff6b6b",
+    ray: "235,225,255", block: "#4b4a40", blockEdge: "rgba(0,0,0,.6)", open: "rgba(110,140,100,.25)",
+    lots: ["#6b6350", "#5a5444", "#746a52", "#61594a"], lotEdge: "rgba(0,0,0,.65)", gone: "rgba(255,107,107,.5)",
+    ramp: [[150, 90, 200], [90, 130, 220], [50, 170, 165], [120, 210, 110], [250, 225, 70]], node: "#e6e8eb",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+function rampColour(pal, t) {
+  const u = clamp(t, 0, 1) * (pal.ramp.length - 1), i = Math.min(pal.ramp.length - 2, Math.floor(u)), c = mix3(pal.ramp[i], pal.ramp[i + 1], u - i);
+  return "rgb(" + c.map(Math.round).join(",") + ")";
+}
+function label(ctx, text, cx, cy, size, ink, plate) {
+  ctx.font = "600 " + size + "px system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const w = ctx.measureText(text).width + 8;
+  cx = clamp(cx, w / 2 + 2, ctx.canvas.width - w / 2 - 2); cy = clamp(cy, size / 2 + 5, ctx.canvas.height - size / 2 - 5);
+  ctx.fillStyle = plate; ctx.fillRect(Math.round(cx - w / 2), Math.round(cy - size / 2 - 3), Math.round(w), size + 6);
+  ctx.fillStyle = ink; ctx.fillText(text, cx, cy + 0.5);
+}
+const mapOf = P => P.map === "auto" ? AUTO_MAP[P.step] : P.map;
+const RULE_NAME = { grid: "grid", radial: "rings and spokes", none: "no pattern" };
+
+// The maps as a picture: the height map with its water and steep ground, and over it the people or the patterns.
+function baseImage(P, W, w, h, pal, theme, faint) {
+  const mode = mapOf(P);
+  const make = () => {
+    const img = new ImageData(w, h), d = img.data, sc = w / WW, span = Math.max(1e-6, W.top - W.sea);
+    const bands = new Int8Array(w);
+    for (let py = 0, k = 0; py < h; py++) for (let px = 0; px < w; px++, k += 4) {
+      const x = (px + 0.5) / sc, y = (py + 0.5) / sc, hv = W.at(W.h, x, y);
+      let c;
+      if (hv < W.sea) c = mix3(pal.water[0], pal.water[1], clamp((W.sea - hv) * 5, 0, 1));
+      else {
+        const e = clamp((hv - W.sea) / span, 0, 1) * 2;
+        c = e < 1 ? mix3(pal.land[0], pal.land[1], e) : mix3(pal.land[1], pal.land[2], e - 1);
+        if (W.at(W.slope, x, y) > W.maxSlope && ((px + py) % 6) < 2) c = [c[0] * pal.hatch, c[1] * pal.hatch, c[2] * pal.hatch];
+        if (faint) c = mix3(c, pal.land[0], 0.55);
+        if (mode === "people") {
+          const p = W.at(W.pop, x, y), band = p < 0.1 ? 0 : p < 0.3 ? 1 : p < 0.5 ? 2 : p < 0.7 ? 3 : 4;
+          const line = px > 0 && py > 0 && (band !== bands[px - 1] || band !== bands[px]);
+          bands[px] = band;
+          c = mix3(c, pal.people, line ? 0.75 : p * 0.6);
+        } else if (mode === "patterns") {
+          const s = W.pattern(x, y);
+          if (s > 0) { let g = 0, r = 0; W.centres.forEach((ce, i) => { if (ce.rule === "grid") g += W.weights[i]; else r += W.weights[i]; }); c = mix3(mix3(c, pal.grid, g * 0.34), pal.radial, r * 0.34); }
+        }
+      }
+      d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255;
+    }
+    return img;
+  };
+  if (w !== 900) return make();
+  return memo(["img", P.seed, P.sea, P.steep, P.peaks, P.pattern, mode, theme, faint ? 1 : 0].join("|"), make);
+}
+
+function draw(canvas, P, mini) {
+  const t0 = performance.now();
+  const sc = mini ? 0.5 : 1.5, CW = Math.round(WW * sc), CH = Math.round(WH * sc), theme = themeName(), pal = PALETTES[theme];
+  const s = mini ? S.PATTERNS : P.step;
+  canvas.width = CW; canvas.height = CH;
+  const ctx = canvas.getContext("2d");
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  const W = buildWorld(P);
+  const R = s === S.MAPS ? null : grow(P, s === S.BARE ? "bare" : s === S.HIGHWAYS ? "highways" : "full");
+  const info = { W, R, ms: 0 };
+  ctx.putImageData(baseImage(mini ? { ...P, map: "land", step: 1 } : P, W, CW, CH, pal, theme, !mini && s >= S.BLOCKS), 0, 0);
+
+  const line = (x0, y0, x1, y1) => { ctx.moveTo(x0 * sc, y0 * sc); ctx.lineTo(x1 * sc, y1 * sc); };
+  // Roads: all the casings first, then the fills, streets under highways.
+  const roads = (list, style) => {
+    for (const pass of [0, 1]) for (const type of [STREET, HIGHWAY]) {
+      const st = style(type);
+      ctx.beginPath(); ctx.setLineDash([]);
+      for (const g of list) if (g.type === type && g.kind !== "tunnel") line(g.x0, g.y0, g.x1, g.y1);
+      ctx.strokeStyle = pass ? st.fill : st.edge; ctx.lineWidth = (pass ? st.w : st.w + st.rim) * sc * (mini ? 0.8 : 1); ctx.stroke();
+      ctx.beginPath(); ctx.setLineDash([3 * sc, 3.5 * sc]); ctx.lineCap = "butt";
+      for (const g of list) if (g.type === type && g.kind === "tunnel") line(g.x0, g.y0, g.x1, g.y1);
+      ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "round";
+    }
+  };
+  const normal = type => type === HIGHWAY ? { w: 2.9, rim: 1.5, fill: pal.hwy, edge: pal.hwyCase } : { w: 1.5, rim: 1.1, fill: pal.street, edge: pal.streetCase };
+  const muted = type => type === HIGHWAY ? { w: 2.9, rim: 1.2, fill: pal.mute, edge: pal.muteCase } : { w: 1.5, rim: 0.9, fill: pal.mute, edge: pal.muteCase };
+  const stroke = (list, colour, width, dash) => { ctx.beginPath(); ctx.setLineDash(dash || []); for (const g of list) line(g.x0, g.y0, g.x1, g.y1); ctx.strokeStyle = colour; ctx.lineWidth = width * sc; ctx.stroke(); ctx.setLineDash([]); };
+  const dot = (x, y, r, colour, ring) => { ctx.beginPath(); ctx.arc(x * sc, y * sc, r * sc, 0, TAU); if (ring) { ctx.strokeStyle = colour; ctx.lineWidth = 1.1 * sc; ctx.stroke(); } else { ctx.fillStyle = colour; ctx.fill(); } };
+  const centres = withRule => { for (const c of W.centres) label(ctx, c.name + (withRule ? ": " + RULE_NAME[c.rule] : ""), c.x * sc, c.y * sc, 19, pal.ink, pal.plate); };
+  const steps = R ? R.steps : 0, upTo = R && (s === S.BARE || s === S.HIGHWAYS || s === S.ORDER) ? Math.round(P.play / 100 * steps) : steps;
+  info.upTo = upTo; info.steps = steps;
+  const shown = R ? (upTo >= steps ? R.segs : R.segs.filter(g => g.step <= upTo)) : [];
+  info.shown = shown.length;
+
+  if (mini) { roads(R.segs, normal); info.ms = performance.now() - t0; return info; }
+
+  if (s === S.MAPS) {
+    centres(false);
+    if (P.inside) { const c = W.centres[0]; dot(c.x, c.y + 13, 3.2, pal.now); label(ctx, "the first road starts here", c.x * sc, (c.y + 28) * sc, 17, pal.ink, pal.plate); }
+  } else if (s === S.BARE) {
+    roads(shown, () => ({ w: 1.9, rim: 1.3, fill: pal.plain, edge: pal.plainCase }));
+    // the newest segments; one that lies on an older segment is not shown as new
+    const key = g => { const a = Math.round(g.x0) + "," + Math.round(g.y0), b = Math.round(g.x1) + "," + Math.round(g.y1); return a < b ? a + ";" + b : b + ";" + a; };
+    const old = new Set(shown.filter(g => g.step < upTo).map(key)), fresh = shown.filter(g => g.step === upTo && !old.has(key(g)));
+    stroke(fresh, pal.now, 1.9);
+    info.fresh = fresh.length;
+    if (P.inside) for (const g of fresh) dot(g.x1, g.y1, 2.6, pal.now);
+  } else if (s === S.HIGHWAYS) {
+    roads(shown, normal);
+    // the rays of the newest road ends
+    let last = -1; for (const g of shown) if (g.rays && g.step > last) last = g.step;
+    const ends = shown.filter(g => g.rays && g.step === last);
+    info.rays = ends.length ? ends[0].rays : null;
+    for (const g of ends) {
+      const r = g.rays, top = Math.max(1e-6, r.sums[r.best]);
+      for (let i = 0; i < RAYS; i++) {
+        const a = r.heading + (i / (RAYS - 1) * 2 - 1) * r.fan, ca = Math.cos(a), sa = Math.sin(a);
+        ctx.beginPath(); line(r.x, r.y, r.x + ca * r.radius, r.y + sa * r.radius);
+        ctx.strokeStyle = i === r.best ? pal.now : "rgba(" + pal.ray + "," + (0.25 + 0.5 * r.sums[i] / top).toFixed(2) + ")";
+        ctx.lineWidth = (i === r.best ? 1.6 : 0.7) * sc; ctx.stroke();
+        if (P.inside) for (let d = RAY_FROM; d <= r.radius; d += RAY_STEP) { const p = W.popAt(r.x + ca * d, r.y + sa * d); if (p > 0.02) dot(r.x + ca * d, r.y + sa * d, 0.5 + 1.8 * p, i === r.best ? pal.now : "rgba(" + pal.ray + ",.7)"); }
+      }
+      dot(r.x, r.y, 2.6, pal.now);
+    }
+  } else if (s === S.PATTERNS) {
+    // the directions the patterns propose, on a lattice of places
+    ctx.beginPath();
+    for (let y = 20; y < WH; y += 40) for (let x = 20; x < WW; x += 40) {
+      const sv = W.pattern(x, y); if (sv < 0.2 || W.illegal(x, y) === 1) continue;
+      let da = 0; W.centres.forEach((c, i) => { const w = W.weights[i]; if (w <= 0) return; const axis = c.rule === "grid" ? c.angle : Math.atan2(y - c.y, x - c.x); da += w * angDiff(axis + Math.round(angDiff(0, axis) / (Math.PI / 2)) * Math.PI / 2, 0); });
+      for (const a of [da, da + Math.PI / 2]) line(x - Math.cos(a) * 7 * sv, y - Math.sin(a) * 7 * sv, x + Math.cos(a) * 7 * sv, y + Math.sin(a) * 7 * sv);
+    }
+    ctx.strokeStyle = "rgba(" + pal.ray + ",.55)"; ctx.lineWidth = 1 * sc; ctx.stroke();
+    roads(shown, normal);
+    centres(true);
+  } else if (s === S.LAND) {
+    roads(shown, muted);
+    for (const how of ["prune", "turn", "bridge"]) stroke(shown.filter(g => g.land === how && g.kind !== "tunnel"), pal[how], 2.4);
+    stroke(shown.filter(g => g.kind === "tunnel"), pal.bridge, 2.4, [3 * sc, 3 * sc]);
+    if (P.inside) {
+      const lost = R.failed.filter(f => f.why === "water" || f.why === "steep" || f.why === "edge");
+      stroke(lost, pal.fail, 0.9, [2 * sc, 2 * sc]);
+      for (const f of lost) dot(f.x1, f.y1, 1.6, pal.fail);
+    }
+  } else if (s === S.JOIN) {
+    roads(shown, muted);
+    for (const how of ["cut", "snap", "extend"]) for (const g of shown) if (g.how === how) dot(g.x1, g.y1, 2.3, pal[how]);
+    R.G.nodes.forEach(n => { if (n.edges.length === 1) dot(n.x, n.y, 3, pal.dead, true); });
+    if (P.inside) {
+      const lost = R.failed.filter(f => !(f.why === "water" || f.why === "steep" || f.why === "edge"));
+      stroke(lost, pal.fail, 0.8, [2 * sc, 2 * sc]);
+    }
+  } else if (s === S.ORDER) {
+    const byStep = new Map();
+    for (const g of shown) { if (!byStep.has(g.step)) byStep.set(g.step, []); byStep.get(g.step).push(g); }
+    stroke(shown, pal.streetCase === "#0f1012" ? "rgba(0,0,0,.7)" : "rgba(40,36,30,.75)", 3.4);
+    for (const [st, list] of byStep) for (const type of [STREET, HIGHWAY]) stroke(list.filter(g => g.type === type), rampColour(pal, st / Math.max(1, steps)), type === HIGHWAY ? 3.4 : 1.7);
+    if (P.inside) stroke(R.failed.filter(f => f.step <= upTo), pal.fail, 0.8, [2 * sc, 2 * sc]);
+  } else {
+    const B = findBlocks(R);
+    info.B = B;
+    const path = poly => { ctx.beginPath(); poly.forEach((p, i) => { if (i) ctx.lineTo(p.x * sc, p.y * sc); else ctx.moveTo(p.x * sc, p.y * sc); }); ctx.closePath(); };
+    if (s === S.BLOCKS) {
+      for (const b of B.blocks) { path(b.poly); ctx.fillStyle = b.open ? pal.open : pal.block; ctx.fill(); if (!b.open) { ctx.strokeStyle = pal.blockEdge; ctx.lineWidth = 0.6 * sc; ctx.stroke(); } }
+      roads(shown, normal);
+      if (P.inside) {
+        stroke(B.removed.map(id => { const e = R.G.edges[id], a = R.G.nodes[e.a], b = R.G.nodes[e.b]; return { x0: a.x, y0: a.y, x1: b.x, y1: b.y }; }), pal.dead, 1.6);
+        for (const b of B.blocks) if (!b.open) for (const p of b.pts) dot(p.x, p.y, 1.1, pal.node);
+      }
+    } else {
+      const L = findLots(R, P.lot);
+      info.L = L;
+      for (const b of B.blocks) if (b.open) { path(b.poly); ctx.fillStyle = pal.open; ctx.fill(); }
+      const tintBase = hashString(P.seed + "/lots");
+      L.lots.forEach((l, i) => {
+        if (l.why && !P.inside) return;
+        path(l.poly);
+        ctx.fillStyle = l.why ? pal.gone : pal.lots[Math.floor(hash01(tintBase, i, l.block) * pal.lots.length)]; ctx.fill();
+        ctx.strokeStyle = pal.lotEdge; ctx.lineWidth = 0.45 * sc; ctx.stroke();
+      });
+      roads(shown, normal);
+    }
+  }
+  info.ms = performance.now() - t0;
+  return info;
+}
+
+// ---------------------------------------------------------------------------
+// The side panel: a legend, and the numbers behind the picture
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(kind, text) {
+  const li = el("li"), cv = document.createElement("canvas"), pal = palette();
+  cv.width = cv.height = 44; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d"), rgb = c => "rgb(" + c.map(Math.round).join(",") + ")";
+  const fill = c => { ctx.fillStyle = c; ctx.fillRect(0, 0, 44, 44); };
+  const bar = (c, w, dash) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(2, 22); ctx.lineTo(42, 22); ctx.stroke(); ctx.setLineDash([]); };
+  const dot = (c, ring) => { ctx.beginPath(); ctx.arc(22, 22, 8, 0, 7); if (ring) { ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.stroke(); } else { ctx.fillStyle = c; ctx.fill(); } };
+  const land = rgb(pal.land[0]);
+  if (kind === "land") fill(rgb(pal.land[1]));
+  else if (kind === "water") fill(rgb(pal.water[0]));
+  else if (kind === "steep") { fill(rgb(pal.land[2])); ctx.fillStyle = rgb(pal.land[2].map(v => v * pal.hatch)); for (let i = -44; i < 44; i += 12) { ctx.beginPath(); ctx.moveTo(i, 44); ctx.lineTo(i + 44, 0); ctx.lineTo(i + 50, 0); ctx.lineTo(i + 6, 44); ctx.fill(); } }
+  else if (kind === "people") fill(rgb(mix3(pal.land[0], pal.people, 0.5)));
+  else if (kind === "grid" || kind === "radial") fill(rgb(mix3(pal.land[0], pal[kind], 0.42)));
+  else if (kind === "hwy") { fill(land); bar(pal.hwyCase, 13); bar(pal.hwy, 8); }
+  else if (kind === "street") { fill(land); bar(pal.streetCase, 9); bar(pal.street, 5); }
+  else if (kind === "plain") { fill(land); bar(pal.plainCase, 10); bar(pal.plain, 6); }
+  else if (kind === "tunnel") { fill(land); bar(pal.bridge, 8, [7, 6]); }
+  else if (kind === "failed") { fill(land); bar(pal.fail, 4, [6, 5]); }
+  else if (kind === "ray") { fill(land); bar("rgba(" + pal.ray + ",.7)", 3); }
+  else if (kind === "deadend") { fill(land); dot(pal.dead, true); }
+  else if (kind === "block") { fill(pal.block); ctx.strokeStyle = pal.blockEdge; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, 41, 41); }
+  else if (kind === "open") { fill(land); fill(pal.open); }
+  else if (kind === "lot") { fill(pal.lots[0]); ctx.fillStyle = pal.lots[1]; ctx.fillRect(22, 0, 22, 44); ctx.strokeStyle = pal.lotEdge; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, 41, 41); ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(22, 44); ctx.stroke(); }
+  else if (kind === "gone") { fill(land); fill(pal.gone); }
+  else if (kind === "early" || kind === "late") { fill(land); bar(rampColour(pal, kind === "early" ? 0.05 : 0.95), 9); }
+  else if (kind === "cut" || kind === "snap" || kind === "extend") { fill(land); bar(pal.mute, 6); dot(pal[kind]); }
+  else { fill(land); bar(pal[kind], 9); }           // now, prune, turn, bridge
+  li.append(cv, el("span", text));
+  return li;
+}
+
+function renderSide(info) {
+  const box = $("side"), s = state.step, inside = state.inside, W = info.W, R = info.R, map = mapOf(state);
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  if (s <= S.LAND) { lg.append(legendItem("water", "Water"), legendItem("land", "Land")); if (state.steep > 0) lg.append(legendItem("steep", "Too steep")); }
+  if (map === "people") lg.append(legendItem("people", "People"));
+  if (map === "patterns") { if (W.centres.some(c => c.rule === "grid")) lg.append(legendItem("grid", "Grid rule")); if (W.centres.some(c => c.rule === "radial")) lg.append(legendItem("radial", "Radial rule")); }
+  if (s === S.BARE) lg.append(legendItem("plain", "Segment"), legendItem("now", "Newest"));
+  else if (s === S.HIGHWAYS) lg.append(legendItem("hwy", "Highway"), legendItem("ray", "Ray"), legendItem("now", "Largest sum"));
+  else if (s === S.PATTERNS || s >= S.BLOCKS) lg.append(legendItem("hwy", "Highway"), legendItem("street", "Street"));
+  if (s === S.LAND) { lg.append(legendItem("prune", "Shortened"), legendItem("turn", "Turned"), legendItem("bridge", "Bridge"), legendItem("tunnel", "Tunnel")); if (inside) lg.append(legendItem("failed", "Deleted")); }
+  if (s === S.JOIN) { lg.append(legendItem("cut", "Cut at a road"), legendItem("snap", "Moved to a crossing"), legendItem("extend", "Extended to a road"), legendItem("deadend", "Dead end")); if (inside) lg.append(legendItem("failed", "Deleted")); }
+  if (s === S.ORDER) { lg.append(legendItem("early", "Accepted early"), legendItem("late", "Accepted late")); if (inside) lg.append(legendItem("failed", "Deleted")); }
+  if (s === S.BLOCKS) { lg.append(legendItem("block", "Block"), legendItem("open", "Open land")); if (inside) lg.append(legendItem("fail", "Taken off")); }
+  if (s === S.LOTS) { lg.append(legendItem("lot", "Lots"), legendItem("open", "Open land")); if (inside) lg.append(legendItem("gone", "Removed lot")); }
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  const p = (text, cls) => box.append(el("p", text, cls || "num"));
+  if (s === S.MAPS) {
+    p(Math.round(W.waterShare * 100) + "% of the map is water, and the steepest " + state.steep + "% of the land is closed to roads.");
+    p(plural(W.centres.length, "population centre") + ": " + W.centres.map(c => c.name + " " + RULE_NAME[c.rule]).join(", ") + ".");
+    p("The maps are stored as " + NX + " × " + NY + " numbers each and blended in between.");
+    return;
+  }
+  const hw = R.segs.filter(g => g.type === HIGHWAY).length, c = R.counts[info.upTo];
+  if (s === S.BARE) {
+    p("After " + plural(info.upTo, "rewriting step") + " of " + R.steps + ": " + plural(info.shown, "segment") + ", " + c.R + " road ends, " + c.I + " questions, " + c.B + " branches waiting.");
+    box.append(el("p", "The string:"));
+    const str = R.strings[info.upTo], pre = el("p", str.length > 330 ? str.slice(0, 330) + " …" : str, "string");
+    box.append(pre);
+    if (inside) p("Every module is rewritten in every step: ?I gets its answer, and one step later R writes F and the ideal successor.");
+    return;
+  }
+  if (s === S.HIGHWAYS) {
+    p("After " + plural(info.upTo, "rewriting step") + " of " + R.steps + ": " + plural(info.shown, "highway segment") + ".");
+    if (info.rays) { p("Sums of the " + RAYS + " rays of the newest road end, left to right, as a share of the largest:"); p([...info.rays.sums].map(v => Math.round(100 * v / Math.max(1e-6, info.rays.sums[info.rays.best])) + "%").join(" · ")); }
+    p("A highway ends where every sum is near zero: nobody lives ahead.");
+    return;
+  }
+  const fails = {}; for (const f of R.failed) fails[f.why] = (fails[f.why] || 0) + 1;
+  const n = k => fails[k] || 0;
+  if (s === S.PATTERNS) {
+    p(plural(hw, "highway segment") + " and " + plural(R.segs.length - hw, "street segment") + " in " + plural(R.steps, "rewriting step") + ".");
+    p("Centres: " + W.centres.map(c => c.name + " " + RULE_NAME[c.rule]).join(", ") + ".");
+    p("The small crosses are the directions the patterns propose at that place.");
+  } else if (s === S.LAND) {
+    const k = h => R.segs.filter(g => g.land === h).length;
+    p(k("prune") + " segments shortened, " + k("turn") + " turned, " + R.segs.filter(g => g.kind === "bridge").length + " bridges and " + R.segs.filter(g => g.kind === "tunnel").length + " tunnels.");
+    p("Deleted: " + n("water") + " at water, " + n("steep") + " at steep ground, " + n("edge") + " at the edge of the map.");
+    p(R.segs.filter(g => !g.land).length + " of " + R.segs.length + " segments fitted the land as proposed.");
+  } else if (s === S.JOIN) {
+    const k = h => R.segs.filter(g => g.how === h).length;
+    p(k("cut") + " segments cut at a road, " + k("snap") + " moved to a crossing, " + k("extend") + " extended to a road.");
+    p(plural(R.deadEnds, "dead end") + " in " + R.segs.length + " segments" + (R.done ? "." : ", stopped at the limit of " + MAX_SEGMENTS + " segments."));
+    p("Deleted by this page's own checks: " + n("double") + " that would repeat a road, " + n("angle") + " at too sharp an angle, " + n("close") + " alongside a road, " + (n("short") + n("crossing")) + " too short or blocked.");
+  } else if (s === S.ORDER) {
+    p("Rewriting step " + info.upTo + " of " + R.steps + ": " + plural(info.shown, "segment") + " accepted.");
+    p("In the string: " + c.F + " F, " + c.R + " road ends, " + c.I + " questions, " + c.B + " branches waiting.");
+    p("Street branches of a highway wait " + plural(state.delay, "step") + ". " + R.failed.length + " proposals were deleted in all.");
+  } else if (s === S.BLOCKS) {
+    const B = info.B, open = B.blocks.filter(b => b.open).length;
+    p(plural(B.blocks.length - open, "block") + " and " + plural(open, "area") + " of open land, from " + R.G.edges.filter(e => !e.dead).length + " pieces of road between " + R.G.nodes.length + " crossings and ends.");
+    p(B.removed.length + " pieces of road enclose nothing and were taken off first: dead ends, and links with the same area on both sides.");
+  } else {
+    const L = info.L, k = w => L.lots.filter(l => l.why === w).length;
+    p(plural(L.kept, "lot") + " from " + plural(info.B.blocks.filter(b => !b.open).length, "block") + ", by " + plural(L.cuts, "cut") + ".");
+    p("Removed: " + k("small") + " too small, " + k("access") + " without a street, " + k("concave") + " not convex.");
+    p("Target area " + state.lot + " square units; a block of this street length is about " + Math.round(1.5 * state.street * state.street) + ".");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce road maps)
+// ---------------------------------------------------------------------------
+const RANGES = { sea: [0, 60], peaks: [1, 6], steep: [0, 40], street: [12, 24], delay: [0, 20], lot: [20, 200], play: [0, 100] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) state[k] = Math.round(num(k, RANGES[k][0], RANGES[k][1]));
+  state.street = Math.round(state.street / 2) * 2; state.lot = Math.round(state.lot / 10) * 10;
+  state.pattern = PATTERNS.includes(q.get("pattern")) ? q.get("pattern") : DEFAULTS.pattern;
+  state.map = MAPS.includes(q.get("map")) ? q.get("map") : DEFAULTS.map;
+  state.join = q.has("join") ? q.get("join") !== "0" : DEFAULTS.join;
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({
+    seed: state.seed, step: state.step + 1, sea: state.sea, peaks: state.peaks, steep: state.steep, pattern: state.pattern, street: state.street,
+    delay: state.delay, lot: state.lot, play: state.play, map: state.map, join: state.join ? 1 : 0, inside: state.inside ? 1 : 0,
+  });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "A height map with water and a map of where people live, both made from the seed.",
+  "The productions add a segment, two branches and a new road end, and say nothing about where they go.",
+  "Each highway end shoots rays and follows the one with the most people along it.",
+  "Each centre has a grid or a radial rule, and where rules overlap their proposals are blended.",
+  "Segments are shortened or turned at water and steep ground, and highways may bridge a short gap.",
+  "Segments are cut at roads, moved to crossings or extended, which closes the tree into loops.",
+  "Street branches wait a few steps, so highways run ahead; earlier segments take the land.",
+  "Every area that roads enclose is a block; dead ends enclose nothing.",
+  "Blocks are cut in two again and again; lots without a street or too small are removed.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["map", "seed"], ["play", "inside"], ["play", "inside"], ["pattern", "inside"], ["sea", "steep"], ["join", "inside"], ["play", "delay"], ["street", "inside"], ["lot", "inside"]];
+const CREDIT = ["Parish and Müller", "Procedural Modeling of Cities"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const key = [state.seed, state.sea, state.peaks, state.steep, state.pattern, state.street, state.delay, state.join, themeName()].join("|");
+  if (key === galleryKey) return;
+  galleryKey = key;
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    draw(cv, { ...state, seed }, true);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  const info = draw(view, state, false), R = info.R, W = info.W;
+  renderSide(info);
+  const s = state.step, [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const hw = R ? R.segs.filter(g => g.type === HIGHWAY).length : 0, st = R ? R.segs.length - hw : 0;
+  const replay = s === S.BARE || s === S.HIGHWAYS || s === S.ORDER;
+  const what = s === S.MAPS ? "Map of land and water, " + Math.round(W.waterShare * 100) + "% water, with " + plural(W.centres.length, "population centre")
+    : s === S.BARE ? plural(info.shown, "road segment") + " grown by the bare L-system after " + plural(info.upTo, "rewriting step") + ", running over water and over each other"
+    : s === S.HIGHWAYS ? plural(info.shown, "highway segment") + " after " + plural(info.upTo, "rewriting step") + ", with the rays of the newest road end"
+    : s === S.PATTERNS ? "Road map of " + plural(hw, "highway segment") + " and " + plural(st, "street segment") + " over the map of street patterns"
+    : s === S.LAND ? "Road map with the segments that were shortened, turned or made into bridges at water and steep ground"
+    : s === S.JOIN ? "Road map with the places where segments were joined to other roads, and " + plural(R.deadEnds, "dead end")
+    : s === S.ORDER ? plural(info.shown, "road segment") + " coloured by the rewriting step that accepted them, up to step " + info.upTo + " of " + info.steps
+    : s === S.BLOCKS ? "Road map with " + plural(info.B.blocks.filter(b => !b.open).length, "block") + " between the roads"
+    : "Road map with its blocks divided into " + plural(info.L.kept, "lot");
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(k => k >= state.lo && k <= state.hi);
+  $("playLabel").hidden = state.embed && !any(S.BARE, S.HIGHWAYS, S.ORDER);
+  $("lotLabel").hidden = state.embed && !any(S.LOTS);
+  $("delayLabel").hidden = state.embed && state.hi < S.PATTERNS;
+  $("joinLabel").hidden = state.embed && state.hi < S.PATTERNS;
+  $("seed").value = state.seed;
+  for (const k in RANGES) $(k).value = state[k];
+  $("seaOut").textContent = state.sea + "%"; $("peaksOut").textContent = state.peaks; $("steepOut").textContent = state.steep + "%";
+  $("streetOut").textContent = state.street; $("delayOut").textContent = plural(state.delay, "step"); $("lotOut").textContent = state.lot;
+  $("playOut").textContent = replay ? info.upTo + " of " + info.steps : state.play + "%";
+  $("pattern").value = state.pattern; $("map").value = state.map;
+  $("join").checked = state.join; $("inside").checked = state.inside;
+  $("play").disabled = !replay;
+  $("lot").disabled = s !== S.LOTS;
+  $("delay").disabled = $("join").disabled = s < S.PATTERNS;
+  $("street").disabled = s === S.MAPS;
+  $("budget").textContent = s === S.MAPS ? Math.round(W.waterShare * 100) + "% water · " + plural(W.centres.length, "population centre")
+    : s === S.BARE || s === S.HIGHWAYS ? plural(info.shown, "segment") + " after " + plural(info.upTo, "rewriting step")
+    : plural(hw, "highway segment") + " · " + plural(st, "street segment") + " · " + plural(R.steps, "rewriting step");
+  $("summary").textContent = (R ? "roads grown in " + Math.round(R.ms) + " ms · " : "") + "drawn in " + Math.round(info.ms) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["avenue", "bridge", "canal", "depot", "embankment", "ferry", "gate", "harbour", "island", "junction", "kerb", "lane", "market", "north", "orchard", "pier", "quay", "ring", "square", "terminus"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id of ["pattern", "map"]) $(id).addEventListener("change", e => { state[id] = e.target.value; update(); });
+  for (const id of ["join", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this road map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

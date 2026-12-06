@@ -35,6 +35,14 @@ The output of an L-system is only a string. A turtle then reads it as drawing co
 
 </div>
 
+Parish and Müller grow road networks with an extended L-system. Its productions only propose a generic road segment; a function called globalGoals sets the segment's direction from maps such as population density, and a function called localConstraints adjusts or rejects it to fit the land and the roads already there. The productions stay simple, and new patterns and constraints need no change to them ([Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [`GRAM-4`](#GRAM-4)).
+
+<div class="demo" data-demo="city-roads" data-step="2" data-steps="2-5" markdown>
+
+[Interactive demo: an L-system that only proposes, and the two functions outside it, steps 2 to 5](../demos/city-roads.html#step=2&steps=2-5)
+
+</div>
+
 Shape grammars rewrite shapes instead of letters. In CGA shape, each shape has a scope, a box in space, and rules apply one at a time: a split divides a façade into floors and each floor into tiles, a repeat split fits as many tiles as there is room for, and a component split turns a volume into its faces ([Müller et al., 2006](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf)). Graph grammars match a small pattern of nodes and edges and replace it, keeping the edges to the rest of the graph. They express missions with locks, keys and several paths more easily than strings can ([PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf)).
 
 A shape grammar can also grow whole levels. Obsidian grows the rooms of a Doom level on a grid: each rule is a small before-and-after picture, tried in eight orientations, in passes that start rooms, grow them, sprout new ones and decorate them ([Obsidian v21, grower.lua](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/grower.lua)):

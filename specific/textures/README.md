@@ -69,6 +69,14 @@ In the demoscene a texture is stored as its recipe. .kkrieger's tool builds each
 
 </div>
 
+A texture's recipe can also be bred. Sims wrote each image as an expression of X and Y, a small tree whose functions, such as noise, blur and colour conversions, each take images and return one; evolution mutates the tree, not the pixels, and the user picks the results to keep ([Sims, 1991](https://www.karlsims.com/papers/SimsSiggraph91.pdf)).
+
+<div class="demo" data-demo="evolved-images" data-step="2" data-steps="1-6" markdown>
+
+[Interactive demo: a texture as an expression, mutated and picked, steps 1 to 6](../../demos/evolved-images.html#step=2&steps=1-6)
+
+</div>
+
 Pixel sprites are small enough to generate cell by cell. Dave Bollinger's method, as ported to JavaScript, starts from a hand-made mask that marks each cell as always empty, always outline, or a random choice, fills the random cells, mirrors the result and draws an outline around the body ([zfedoran, pixel-sprite-generator](https://github.com/zfedoran/pixel-sprite-generator)). Sprator instead runs a cellular automaton on 4 × 8 cells of noise, then mirrors and outlines it ([Sprator](https://github.com/yurkth/sprator)).
 
 ## Techniques

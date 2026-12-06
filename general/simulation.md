@@ -62,6 +62,14 @@ Veloren runs the same equation over its whole map before play, and solves it fro
 
 </div>
 
+**Accretion.** Dole's 1969 program grows a planetary system from nuclei injected into a cloud of dust and gas one at a time; each grows to completion, sweeping up the material within its reach, before the next is injected, so every nucleus changes the cloud for the ones after it. Each series of random numbers gives a different system ([Dole, 1969](https://www.rand.org/pubs/papers/P4226.html)). See [space](../specific/space/README.md).
+
+<div class="demo" data-demo="planet-accretion" data-step="5" data-steps="1-7" markdown>
+
+[Interactive demo: a planetary system grown one nucleus at a time, steps 1 to 7](../demos/planet-accretion.html#step=5&steps=1-7)
+
+</div>
+
 **Simulating or faking it.** Johansen's erosion filter shows the alternative to simulation. Simulating countless drops is slow and doesn't suit generation in chunks, so the filter is a kind of noise that draws branching gullies and ridges along the slope of any height function while every point is still computed on its own. It is fast, runs on the GPU and is trivial to generate in chunks, but a gully sometimes stops halfway down a mountain instead of running to the lowest point ([Johansen, Fast and Gorgeous Erosion Filter](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html)). Falling-sand games such as Noita take a third path: they run a simulation during play, as a cellular automaton ([cellular automata](cellular-automata.md)).
 
 ## Techniques

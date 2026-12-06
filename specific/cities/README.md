@@ -26,6 +26,14 @@ Most city generators work from large to small. Parish and Müller grow the roads
 
 **Roads.** There are three main ways to make the road network. *Growth*: an L-system or a queue of road segments extends the network one segment at a time. A global-goals function proposes each segment's direction, following population density or a district's pattern (grid, radial or following the slope), and a local-constraints function adjusts it, joining it to nearby roads and keeping it out of water ([Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [tmwhere, Procedural City Generation](https://www.tmwhere.com/city_generation.html)). CityEngine's Grow Streets tool grows major streets until they enclose a quarter, then fills the quarter with minor streets ([CityEngine, Generate street networks](https://doc.arcgis.com/en/cityengine/latest/help/help-grow-a-street.htm)). *Tracing*: streets follow the two perpendicular directions of a tensor field, which designers paint from grid and radial elements, so a city's grid can bend along a river or a coast ([Chen et al.](https://web.engr.oregonstate.edu/~zhange/images/street_sig08.pdf), [MapGenerator, Implementation details](https://maps.probabletrain.com/#/algorithmoverview)). *Paths*: roads between settlements are cheapest paths across the terrain, where slopes, rivers and lakes cost more ([Galin et al.](https://www.cs.purdue.edu/homes/bbenes/papers/Galin11CGF.pdf)).
 
+The demo below grows a road map the way [Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf) describe: highways that head for the most people, a street pattern around each centre, and local checks that fit each segment to the land and join it to the roads already there.
+
+<div class="demo" data-demo="city-roads" data-step="6" data-steps="3-7" markdown>
+
+[Interactive demo: roads grown by an L-system, with global goals and local constraints, steps 3 to 7](../../demos/city-roads.html#step=6&steps=3-7)
+
+</div>
+
 Cataclysm: Dark Days Ahead uses paths between its cities: it joins the city centres and the exits of each overmap shortest link first, then lays each link by a search whose costs keep roads on old roads and away from water ([Cataclysm 0.I-1, overmap.cpp](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap.cpp)):
 
 <div class="demo" data-demo="cataclysm-overmap" data-step="8" data-steps="7-8" markdown>
@@ -43,6 +51,14 @@ Towns can also grow from their own roads, without a plan. OpenTTD's towns walk a
 </div>
 
 **Blocks and lots.** A closed loop of streets makes a block ([CityEngine, Blocks](https://doc.arcgis.com/en/cityengine/latest/help/help-layers-block-parameters.htm)). Recursive splitting cuts the block across its oriented bounding box again and again until each lot is small enough. Offset splitting cuts only a strip along the streets, and skeleton splitting cuts the block along its straight skeleton, so every lot faces a street. Lots that are too small or have no street access are merged or removed ([Vanegas et al., 2012](https://www.cs.purdue.edu/cgvlab/papers/aliaga/eg2012.pdf), [Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf)).
+
+The same demo then takes the areas that the roads enclose as blocks, cuts them into lots, and removes the lots that are too small or don't touch a street.
+
+<div class="demo" data-demo="city-roads" data-step="9" data-steps="8-9" markdown>
+
+[Interactive demo: blocks and lots, steps 8 and 9](../../demos/city-roads.html#step=9&steps=8-9)
+
+</div>
 
 **Buildings.** A lot's outline is the start of a shape grammar. The building's type and height come from the zone, its mass model from the outline, and its façades and roofs from rules that split the mass model's faces ([Müller et al.](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf); see [grammars](../../general/grammars.md)). Interiors are planned as a list of rooms and connections first, then laid out on the floor ([Merrell et al.](https://paulmerrell.org/floorplan-final.pdf), [Jefferies, Shadows of Doubt](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/)).
 

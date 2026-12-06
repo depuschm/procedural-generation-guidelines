@@ -33,6 +33,14 @@ There are three classes of evaluation function ([Togelius et al., 2011](https://
 | Simulation-based | An AI agent plays the content and statistics of its play give the score; a static agent stays the same, a dynamic one learns while it plays | More expensive than direct functions; dynamic ones are slow enough to all but rule out online generation | [Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf), [PCG book, chapter 2](https://www.pcgbook.com/chapter02.pdf) |
 | Interactive | A player scores the content, explicitly by answering questions or implicitly by how they use it | The most relevant judgement, but explicit questions interrupt play and implicit data is noisy | [Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf), [PCG book, chapter 2](https://www.pcgbook.com/chapter02.pdf) |
 
+Interactive evaluation can be the whole fitness function. Sims evolved pictures as expressions of X and Y, built from noise, image filters and maths functions: the user picks one or two pictures from each screen of 20 to 40, and their mutated children, or the children of two mated parents, make the next screen ([Sims, 1991](https://www.karlsims.com/papers/SimsSiggraph91.pdf)).
+
+<div class="demo" data-demo="evolved-images" data-step="6" data-steps="3-8" markdown>
+
+[Interactive demo: breed a picture by picking the one you prefer, steps 3 to 8](../demos/evolved-images.html#step=6&steps=3-8)
+
+</div>
+
 Search costs time, and how much is hard to predict. No general proof says such algorithms converge, so there is no guaranteed completion time and no guarantee of a good enough result. The time depends mostly on the evaluation function, and examples in the survey range from under a second to days. That makes search better suited to offline generation, although a whole game can be built on online search when the content it generates is optional ([Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf)); see [`TAX-1`](taxonomy.md#TAX-1) and [`TAX-3`](taxonomy.md#TAX-3).
 
 A search can also be small enough to run at every move. Gibbon: Beyond the Trees found no formula for the release that lands its gibbon on the next handhold, so while the game runs it guesses arcs at random, refines each one for five to ten rounds, scores it, penalising very high arcs and big changes in momentum, and keeps the best ([Boxerman, 2022](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees)).
