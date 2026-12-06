@@ -133,6 +133,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 
 ### Platform and adventure games
 
+- [Canabalt](canabalt/README.md) (endless runner, platform): an endless city of rooftops, built one building at a time as the last one scrolls away, with each gap, width and climb sized from the runner's current speed, a special building every few buildings unless the numbers would make it unfair, and forgiving collision; from the designer's article and two releases of the code.
 - [Gibbon: Beyond the Trees](gibbon-beyond-the-trees/README.md) (adventure, platform): procedural animation of a swinging gibbon, which reaches with its arm at right angles to its velocity, built in levels of detail from the centre of mass to the bones, with each flight chosen by scoring random arcs.
 
 ### Immersive sims

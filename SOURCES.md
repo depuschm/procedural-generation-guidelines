@@ -45,7 +45,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1594 sources.
+1601 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -211,7 +211,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [A Look At No Man's Sky's Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/animation](specific/animation/README.md), [specific/characters](specific/characters/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-05 |
 | 7 | [Abseil, The Abseil Random Library](https://abseil.io/docs/cpp/guides/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Accidental Noise Library, Implicit Modules](https://accidentalnoise.sourceforge.net/implicit.html) | [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
-| 7 | [Adam Saltsman, Tuning Canabalt (Game Developer, 2010)](https://www.gamedeveloper.com/design/tuning-canabalt) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
+| 7 | [Adam Saltsman, Tuning Canabalt (Game Developer, 2010)](https://www.gamedeveloper.com/design/tuning-canabalt) | [examples/canabalt](examples/canabalt/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 7 | [Adobe Substance 3D Designer, Graph parameters](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/graph-parameters) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Age of Empires Support, Random Map Scripting Commands (Age of Empires III: Definitive Edition)](https://support.ageofempires.com/hc/en-us/articles/8478836252564-Random-Map-Scripting-Commands) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 7 | [Alex Wiltshire, How Hades plays with Greek myths (Rock Paper Shotgun, 2020)](https://www.rockpapershotgun.com/how-hades-plays-with-greek-myths) | [examples/hades](examples/hades/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
@@ -264,8 +264,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Burrows, StarGen Manual](https://eldacur.com/~brons/NerdCorner/StarGen/Manual.html) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 7 | [Butler et al., Automatic Game Progression Design through Analysis of Solution Features (CHI 2015)](https://adamsmith.as/papers/pn1061-butlerA.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md), [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [Cameron Browne, Yavalath (game invented by the Ludi program)](https://www.cambolbro.com/games/yavalath/) | [examples/yavalath](examples/yavalath/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-28 |
+| 7 | [Cameron Taylor, Canabalt HaxeFlixel port, readme (2024)](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/readme.md) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 7 | [Cameron, earthlike: generating earthlike planets (slides)](https://smcameron.github.io/space-nerds-in-space/earthlike/example/slideshow.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [general/noise](general/noise.md), [specific/textures](specific/textures/README.md) | 2026-12-06 |
 | 7 | [Cameron, Procedural Gas Giant Planet Textures (slides, 2014)](https://smcameron.github.io/space-nerds-in-space/gaseous-giganticus-slides/slideshow.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [specific/textures](specific/textures/README.md) | 2026-12-06 |
+| 7 | [Canabalt HaxeFlixel port, Sequence.hx (the level generator)](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Sequence.hx) | [examples/canabalt](examples/canabalt/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-06 |
+| 7 | [Canabalt iOS source code, Sequence.m (the level generator)](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/src/Sequence.m) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 7 | [Cataclysm-DDA 0.I-1, data/json/regional_map_settings.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/json/regional_map_settings.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 7 | [Cataclysm-DDA 0.I-1, doc/JSON/REGION_SETTINGS.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/REGION_SETTINGS.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 7 | [Cataclysm-DDA 0.I-1, src/mapgen.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/mapgen.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -544,6 +547,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Sean Barrett, Herringbone Wang Tiles (collection page)](https://nothings.org/gamedev/herringbone/) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Sebastian Lague, Coding Adventure: Hydraulic Erosion (video)](https://www.youtube.com/watch?v=eaXk97ujbPQ) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-29 |
 | 7 | [Sebastian Lague, Coding Adventures (YouTube playlist)](https://www.youtube.com/playlist?list=PLFt_AvWsXl0ehjAfLFsp1PGaatzAwo0uK) | [general/showcase](general/showcase.md) | 2026-11-29 |
+| 7 | [Semi Secret Software, Canabalt iOS source code release, README (2010)](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/README.TXT) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 7 | [Seno, Fuchs and Subramanian, Training the World's Fastest Gran Turismo Racer (Sony AI, 2022)](https://ai.sony/archive/training-the-worlds-fastest-gran-turismo-racer) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 7 | [Sharp and zesterer, This Week In Veloren 30 (2019)](https://veloren.net/blog/devblog-30/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 7 | [Shattered Pixel Dungeon 4.0.3, LoopBuilder.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/LoopBuilder.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
@@ -790,6 +794,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brzozowski, Warlord mode and moddable map generation (24 September 2020)](https://keeperrl.com/warlord-mode-and-moddable-map-generation/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [Cameron, Planetary Rings in Space Nerds In Space (slides)](https://smcameron.github.io/space-nerds-in-space/planetary-rings/example/slideshow.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
+| 6 | [Canabalt HaxeFlixel port, Player.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Player.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
+| 6 | [Canabalt HaxeFlixel port, PlayState.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/PlayState.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
+| 6 | [Canabalt iOS source code, Player.m](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/src/Player.m) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 6 | [Carlini et al., Extracting Training Data from Diffusion Models (2023)](https://arxiv.org/abs/2301.13188) | [general/machine-learning](general/machine-learning.md) | 2026-12-01 |
 | 6 | [Cataclysm-DDA 0.I-1, data/changelog.txt (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/changelog.txt) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Cataclysm-DDA 0.I-1, data/core/external_options.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/core/external_options.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -1646,7 +1653,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2212 sources.
+2222 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1804,6 +1811,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Caligari87, fan-maintained OBLIGE 7.70 repository (GitHub)](https://github.com/caligari87/Oblige) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Caliko (FABRIK in Java, GitHub)](https://github.com/FedUni/caliko) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Camacho, Guimerà and Amaral](https://arxiv.org/abs/cond-mat/0102127) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 5 | [Canabalt HaxeFlixel port, Bomb.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Bomb.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
+| 5 | [Canabalt HaxeFlixel port, DemoMgr.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/DemoMgr.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
+| 5 | [Canabalt HaxeFlixel port, LICENSE.md](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/LICENSE.md) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
+| 5 | [Canabalt HaxeFlixel port, Obstacle.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Obstacle.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
+| 5 | [Canabalt iOS source code, FlxU.m](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/flixel-ios/src/Flixel/FlxU.m) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
+| 5 | [Canabalt iOS source code, PlayState.m](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/src/PlayState.m) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 5 | [Carnevale, Rogue Creator Says We Need A Better Word For Permadeath (Kotaku, 2016)](https://kotaku.com/rogue-creator-says-we-need-a-better-word-for-permadeath-1786822855) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Cataclysm-DDA 0.I-1, data/json/mapgen/house (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/tree/0.I-1/data/json/mapgen/house) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Cataclysm-DDA 0.I-1, data/json/mapgen/house/bungalow06.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/json/mapgen/house/bungalow06.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -2139,6 +2152,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Hades Wiki, Temple of Styx](https://hades.fandom.com/wiki/Temple_of_Styx) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Hades Wiki, Trial of the Gods](https://hades.fandom.com/wiki/Trial_of_the_Gods) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Hades Wiki, Well of Charon](https://hades.fandom.com/wiki/Well_of_Charon) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [HaxeFlixel 5.8.0, FlxRandom.hx](https://raw.githubusercontent.com/HaxeFlixel/flixel/873d5a61a9a59742bbeda13dff3569f249161f61/flixel/math/FlxRandom.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 5 | [Heightmap Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Heightmap_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Hello Games, Cosmos Update (7.0)](https://www.nomanssky.com/cosmos-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Hello Games, No Man's Sky release log](https://www.nomanssky.com/release-log/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -2228,6 +2242,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Kotaku, 2017](https://kotaku.com/middle-earth-shadow-of-wars-nemesis-system-is-about-fr-1793067914) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [Kotaku, Why Video Game Loot Is So Addictive, According To The Creators Of Diablo (Nathan Grayson, 2021)](https://kotaku.com/why-video-game-loot-is-so-addictive-according-to-the-c-1846695147) | [examples/diablo](examples/diablo/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Kris Graft, Road to the IGF: Subset Games' FTL (Game Developer, 2013)](https://www.gamedeveloper.com/design/road-to-the-igf-subset-games-i-ftl-i-) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 5 | [Kris Graft, Semi Secret's iOS Title Canabalt Now Open Source (Game Developer, 2011)](https://www.gamedeveloper.com/game-platforms/semi-secret-s-ios-title-i-canabalt-i-now-open-source) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 5 | [LabLabLab, Hammurabi (itch.io)](https://lablablab.itch.io/hammurabi) | [examples/hammurabi](examples/hammurabi/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 5 | [Lague, Hydraulic-Erosion: Erosion.cs (GitHub)](https://github.com/SebLague/Hydraulic-Erosion/blob/master/Assets/Scripts/Erosion.cs) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [Latitude, OpenAI and Filters (AI Dungeon help)](https://help.voyage.io/faq/openai-and-filters) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
@@ -3153,6 +3168,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Caligari87, ObAddon repository (GitHub)](https://github.com/caligari87/ObAddon) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 4 | [Cameron, gaseous-giganticus noise scales (images)](https://smcameron.github.io/space-nerds-in-space/gaseous-giganticus-noise-scale.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [Campaign](https://wildermyth.com/wiki/Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 4 | [Canabalt (Wikipedia)](https://en.wikipedia.org/wiki/Canabalt) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 4 | [Cataclysm-DDA 0.I-1, data/credits/en.credits (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/credits/en.credits) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [Cataclysm-DDA release 0.I-1 (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/releases/tag/0.I-1) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [Cataclysm: Bright Nights (GitHub)](https://github.com/cataclysmbn/Cataclysm-BN) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -3233,6 +3249,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Evan Lahti, It's Left 4 Dead, but you're badass space miner dwarves (PC Gamer, 2 September 2017)](https://www.pcgamer.com/its-left-4-dead-but-youre-badass-space-miner-dwarves/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [F-Droid, Unciv](https://f-droid.org/en/packages/com.unciv.app/) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [fastscapelib-fortran, Diffusion.f90 (GitHub)](https://github.com/fastscape-lem/fastscapelib-fortran/blob/master/src/Diffusion.f90) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
+| 4 | [Finji, Canabalt Classic (itch.io)](https://finji.itch.io/canabalt-classic) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 4 | [Finn Brice, Biomes (Starbound dev blog, 2012)](https://playstarbound.com/biomes/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Finn Brice, Part parameters (Starbound dev blog, 2014)](https://playstarbound.com/part-parameters/) | [examples/starbound](examples/starbound/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-11-29 |
 | 4 | [Finn Brice, Procedurally generated guns, pewpew (Starbound dev blog, 2012)](https://playstarbound.com/procedurally-generated-guns-pewpew/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |

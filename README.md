@@ -192,7 +192,8 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | Action games | [Ape Out](examples/ape-out/README.md) | A simulated jazz drummer that picks patterns by intensity and similarity from a pool a neural network generated |
 |  | [Ballblazer](examples/ballblazer/README.md) | Theme music improvised while the game plays by riffology, which strings together riffs that musicians wrote |
 |  | [Overgrowth](examples/overgrowth/README.md) | Characters animated from a few key poses, blended, fitted to speed, corrected by IK and balance, and active ragdolls weighted bone by bone, from open-source code |
-| Platform and adventure games | [Gibbon: Beyond the Trees](examples/gibbon-beyond-the-trees/README.md) | Procedural animation of a swinging gibbon in levels of detail, with each flight between handholds chosen by scoring random arcs |
+| Platform and adventure games | [Canabalt](examples/canabalt/README.md) | An endless city built one building at a time, with each gap, width and climb sized from the runner's current speed |
+|  | [Gibbon: Beyond the Trees](examples/gibbon-beyond-the-trees/README.md) | Procedural animation of a swinging gibbon in levels of detail, with each flight between handholds chosen by scoring random arcs |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |
 | Interactive fiction | [Voyageur](examples/voyageur/README.md) | Planet descriptions from a grammar that keeps the text consistent with a model of the planet |
 | Tools and other media | [ANGELINA](examples/angelina/README.md) | An automated game designer that evolves rules, map and layout together and judges them in simulated play, and later themes its games from news articles or a word, from the developers' papers |
