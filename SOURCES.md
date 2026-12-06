@@ -45,7 +45,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1608 sources.
+1614 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -103,6 +103,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Inigo Quilez, articles](https://iquilezles.org/articles/) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 8 | [Inigo Quilez, Domain warping](https://iquilezles.org/articles/warp/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 8 | [Inigo Quilez, fBM](https://iquilezles.org/articles/fbm/) | [general/noise](general/noise.md) | 2026-11-28 |
+| 8 | [J.M.P. van Waveren, The Quake III Arena Bot (MSc thesis, TU Delft, 2001; copy on Fabien Sanglard's site)](https://fabiensanglard.net/fd_proxy/quake3/The-Quake-III-Arena-Bot.pdf) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md), [general/search-based](general/search-based.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
 | 8 | [Jaap van Muijden, GPU-Based Procedural Placement in Horizon Zero Dawn (GDC 2017, slides with notes)](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [general/density-functions](general/density-functions.md), [general/sampling](general/sampling.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 8 | [James Ryan, Curating Simulated Storyworlds (PhD dissertation, UC Santa Cruz, 2018)](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) | [examples/hammurabi](examples/hammurabi/README.md), [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 8 | [Jarzynski and Olano, Hash Functions for GPU Rendering (JCGT 2020)](https://jcgt.org/published/0009/03/02/) | [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -372,6 +373,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [HyperRogue 13.1p, landgen.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landgen.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-12-02 |
 | 7 | [HyperRogue 13.1p, landlock.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landlock.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 7 | [Ian Parberry, Agent Based Procedural Terrain Generation (project page)](https://ianparberry.com/research/terrain/) | [general/agents](general/agents.md) | 2026-11-28 |
+| 7 | [id Software, Quake III Arena GPL source release (1.32, 2005), README.txt at commit dbe4ddb](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/README.txt) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
 | 7 | [Infinite Refraction, generate.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/generate.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-06 |
 | 7 | [Infinite Refraction, progression.js](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/game/js/progression.js) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-06 |
 | 7 | [Infinite Refraction, README](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/README.md) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
@@ -518,6 +520,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [poncle, Patch 1.0 (Steam, 20 October 2022)](https://steamcommunity.com/games/1794680/announcements/detail/6186282400405707304) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 7 | [Python documentation, random: Notes on reproducibility](https://docs.python.org/3/library/random.html#notes-on-reproducibility) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [PyTorch documentation, Reproducibility](https://docs.pytorch.org/docs/stable/notes/randomness.html) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 7 | [Quake III Arena source code at commit dbe4ddb, ai_main.c (the breeding run)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/game/ai_main.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
+| 7 | [Quake III Arena source code at commit dbe4ddb, be_ai_gen.c (genetic selection)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_gen.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md), [general/search-based](general/search-based.md) | 2026-12-06 |
+| 7 | [Quake III Arena source code at commit dbe4ddb, be_ai_goal.c (item choice and breeding hooks)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_goal.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
+| 7 | [Quake III Arena source code at commit dbe4ddb, be_ai_weight.c (weight trees, evaluation, mutation, interbreeding)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_weight.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md), [general/search-based](general/search-based.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
 | 7 | [Quilez, Smooth minimum](https://iquilezles.org/articles/smin/) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 7 | [Rain World devlog archive](https://candlesign.github.io/Rain-World-Devlog/Full%20devlog) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 7 | [Red Blob Games, 2D Point Sets (jittered grid vs Poisson disc)](https://www.redblobgames.com/x/1830-jittered-grid/) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -1660,7 +1666,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2222 sources.
+2234 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1867,6 +1873,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Chris Baker, Road to the Student IGF: Gabe Cuzzillo's Ape Out (Game Developer, 2016)](https://www.gamedeveloper.com/design/road-to-the-student-igf-gabe-cuzzillo-s-i-ape-out-i-) | [examples/ape-out](examples/ape-out/README.md) | 2026-12-05 |
 | 5 | [Chris Burke, Does Borderlands 3 have too many guns? (GamesRadar+, Official Xbox Magazine interview, 2019)](https://www.gamesradar.com/does-borderlands-3-have-too-many-guns-we-definitely-reached-a-threshold-where-it-doesnt-matter-how-big-the-number-is/) | [examples/borderlands](examples/borderlands/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
 | 5 | [ChrisMiuchiz, CWSDK, modding SDK for the Cube World release (GitHub)](https://github.com/coremaze/CWSDK) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 5 | [Christian Jongeneel, Soldiers for the virtual battlefield (Delft Outlook, 2001; web capture in the TU Delft repository)](https://repository.tudelft.nl/file/File_f7fa0a9a-1cb3-441b-bd12-f1d6426be5b1) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
 | 5 | [Christof and others, Five years of Veloren (2023)](https://veloren.net/blog/birthday-5y/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [Chucklefish, [STABLE] Glad Giraffe is here! (2015)](https://playstarbound.com/stable-glad-giraffe-is-here/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Chucklefish, August 26th – Biomic Enhancement (Starbound dev blog, 2014)](https://playstarbound.com/august-26th-biomic-enhancement/) | [examples/starbound](examples/starbound/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-29 |
@@ -2591,6 +2598,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [pyribs documentation (stable, v0.12)](https://docs.pyribs.org/en/stable/) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [pyribs, a Python library for quality diversity optimisation](https://pyribs.org/) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [Python documentation, random.choices](https://docs.python.org/3/library/random.html#random.choices) | [specific/items](specific/items/README.md) | 2026-11-29 |
+| 5 | [Quake III Arena source code at commit dbe4ddb, ai_dmq3.c (kills and deaths)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/game/ai_dmq3.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
+| 5 | [Quake III Arena source code at commit dbe4ddb, be_ai_weap.c (weapon weights)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_weap.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
+| 5 | [Quake III Arena source code at commit dbe4ddb, be_ai_weight.h](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_weight.h) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
+| 5 | [Quake III Arena source code at commit dbe4ddb, g_main.c (tournament queue and end of match)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/game/g_main.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
+| 5 | [Quake III Arena source code at commit dbe4ddb, q_shared.h (version string)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/game/q_shared.h) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
 | 5 | [r/proceduralgeneration](https://www.reddit.com/r/proceduralgeneration/) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 5 | [Rain World Modding Wiki, Level Editor](https://rainworldmodding.miraheze.org/wiki/Level_Editor) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Rain World Wiki, Behavior](https://rainworld.miraheze.org/wiki/Behavior) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
@@ -3589,6 +3601,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Priority Interrupt, Update 1.03 (Steam, 9 March 2018)](https://steamcommunity.com/games/249630/announcements/detail/1669019670867262881) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Puck on itch.io](https://gamesbypuck.itch.io/puck) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Push Square, The Last of Us 2's motion matching system (September 2019)](https://www.pushsquare.com/news/2019/09/the_last_of_us_2s_motion_matching_system_sounds_like_the_future_of_animation_in_games) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
+| 4 | [Quake III Arena source code at commit dbe4ddb, g_bot.c (G_BotConnect)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/game/g_bot.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
+| 4 | [Quake III Arena source code at commit dbe4ddb, g_client.c (ClientConnect)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/game/g_client.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
+| 4 | [Quake III Arena source code at commit dbe4ddb, sv_ccmds.c (map_restart)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/server/sv_ccmds.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
+| 4 | [Quake III Arena source code at commit dbe4ddb, sv_game.c (restarting the game module)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/server/sv_game.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
+| 4 | [Quake III Arena source code at commit dbe4ddb, vm.c (VM_Restart)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/qcommon/vm.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
 | 4 | [Raw Fury, Patch notes v. 1.2.0](https://steamcommunity.com/games/1291340/announcements/detail/3681176566165200444) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Raw Fury, Patch notes v.1.20](https://steamcommunity.com/games/1291340/announcements/detail/3668793570632610486) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [real_tabasco_sauce, circle placement not sorted (2024)](https://gitea.wildfiregames.com/0ad/0ad/commit/95e7653d3ac06fca7df16f98da759ff198195e82) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
@@ -3798,6 +3815,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, OpenSimplex noise](https://en.wikipedia.org/wiki/OpenSimplex_noise) | [general/noise](general/noise.md) | 2026-11-28 |
 | 4 | [Wikipedia, Pixel Dungeon (with a section on Shattered Pixel Dungeon)](https://en.wikipedia.org/wiki/Pixel_Dungeon) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Proteus (video game)](https://en.wikipedia.org/wiki/Proteus_%28video_game%29) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 4 | [Wikipedia, Quake III Arena](https://en.wikipedia.org/wiki/Quake_III_Arena) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
 | 4 | [Wikipedia, SimCity 2000](https://en.wikipedia.org/wiki/SimCity_2000) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 4 | [Wikipedia, Spaceship (cellular automaton)](https://en.wikipedia.org/wiki/Spaceship_%28cellular_automaton%29) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 4 | [Wikipedia, Spore Creature Creator](https://en.wikipedia.org/wiki/Spore_Creature_Creator) | [examples/spore](examples/spore/README.md) | 2026-11-29 |

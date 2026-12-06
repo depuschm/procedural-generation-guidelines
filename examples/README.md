@@ -60,6 +60,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [F.E.A.R.](fear/README.md) (first-person shooter): enemies that plan their moves during play, searching backwards with A* through actions with preconditions and effects that programmers wrote and designers assigned to each kind of character, with squad orders and dialogue written by hand on top.
 - [Battlefield: Bad Company and Battlefield 3](battlefield/README.md) (first-person shooters): hand-made terrain textured during play by material shaders that compute their own masks from slope and height and combine them with painted and destruction masks in a fixed order, and undergrowth scattered from the same masks on a jittered grid seeded by each cell; Battlefield 3 caches the result in a virtual texture.
 - [.kkrieger](kkrieger/README.md) (first-person shooter, demoscene): a game of 96 KB whose textures, meshes, animation and music are built at start-up from the artists' recipes of operators, with the tools released as open source.
+- [Quake III Arena](quake-iii-arena/README.md) (first-person shooter): bot characters whose item and weapon preferences are trees of fuzzy weights written by hand, and a genetic algorithm in the released code that breeds the item weights offline from duels between bots of one character, compared step by step with the bot author's thesis.
 
 ### Racing
 
