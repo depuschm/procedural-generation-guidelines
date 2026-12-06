@@ -43,7 +43,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1536 sources.
+1538 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -177,6 +177,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Tippetts, 3D Cube World Level Generation (Accidental Noise Library)](https://accidentalnoise.sourceforge.net/minecraftworlds.html) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 8 | [Tom Coxon, Metazelda DungeonGenerator.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/generators/DungeonGenerator.java) | [examples/lennas-inception](examples/lennas-inception/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-05 |
 | 8 | [Tom Coxon, Metazelda README](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/README.md) | [examples/lennas-inception](examples/lennas-inception/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-05 |
+| 8 | [Treanor, Investigating Procedural Expression and Interpretation in Videogames (dissertation, UC Santa Cruz, 2013)](https://escholarship.org/content/qt1mn3x85g/qt1mn3x85g.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-12-06 |
 | 8 | [Unciv 5.0.4, map generator source directory](https://github.com/yairm210/Unciv/tree/5.0.4/core/src/com/unciv/logic/map/mapgenerator) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 8 | [UO's resource system](https://www.raphkoster.com/2006/06/03/uos-resource-system/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 8 | [van Muijden, GPU-Based Procedural Placement in Horizon Zero Dawn (GDC 2017, slides, PDF on Guerrilla's site)](https://www.guerrilla-games.com/media/News/Files/GDC2017_VanMuijden_GPUBasedProceduralPlacementInHorizonZeroDawn.pdf) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [general/sampling](general/sampling.md) | 2026-12-05 |
@@ -434,7 +435,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Moxon, Generating system data (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_system_data.html) | [examples/elite](examples/elite/README.md), [general/sampling](general/sampling.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-29 |
 | 7 | [Moxon, Generating system names (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_system_names.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Moxon, Twisting the system seeds (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/twisting_the_system_seeds.html) | [examples/elite](examples/elite/README.md), [general/randomness](general/randomness.md), [specific/space](specific/space/README.md) | 2026-11-29 |
-| 7 | [Nelson and Mateas, Towards Automated Game Design (2007)](https://www.kmjn.org/publications/Automated_AIIA07.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 7 | [Nelson and Mateas, Towards Automated Game Design (2007)](https://www.kmjn.org/publications/Automated_AIIA07.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, dat/dungeon.lua (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/dat/dungeon.lua) | [examples/nethack](examples/nethack/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, dat/themerms.lua (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/dat/themerms.lua) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, doc/lua.adoc (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/doc/lua.adoc) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
@@ -588,7 +589,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Tom's Hardware, 2017](https://www.tomshardware.com/news/nemesis-system-shadow-of-war,35988.html) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
 | 7 | [ToME 1.7.6 source archive without music (te4.org, t-engine4-src-1.7.6-nomusic.tar.bz2)](https://te4.org/dl/t-engine/t-engine4-src-1.7.6-nomusic.tar.bz2) | [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 7 | [Tommy Thompson, Keep Running: Procedural Level Generation in Sure Footing (Game Developer, 2018)](https://www.gamedeveloper.com/design/keep-running-procedural-level-generation-in-sure-footing) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
-| 7 | [Treanor, Blackford, Mateas and Bogost, Game-O-Matic: Generating Videogames that Represent Ideas (2012)](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 7 | [Treanor, Blackford, Mateas and Bogost, Game-O-Matic: Generating Videogames that Represent Ideas (2012)](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 7 | [Treanor, Schweizer, Bogost and Mateas, The Micro-Rhetorics of Game-O-Matic (FDG 2012)](https://mtreanor.com/publications/treanor-micro-rhetorics.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
 | 7 | [Turn Based Lovers, interview with Nate and Annie Austin (2019)](https://turnbasedlovers.com/10-turns-interview/with-wildermyth-developer) | [examples/spelunky](examples/spelunky/README.md), [examples/wildermyth](examples/wildermyth/README.md), [specific/characters](specific/characters/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 7 | [Twinsen, Albert and TOGoS, Friday Facts #219 – Cliffs](https://factorio.com/blog/post/fff-219) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 7 | [Tyler Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields) | [general/noise](general/noise.md), [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -1586,7 +1588,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2133 sources.
+2139 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2152,6 +2154,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [KeeperRL 1.0 hotfix 19, z_level_info.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/z_level_info.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [KeeperRL, commit 95d2be4 on master (27 October 2025, GitHub)](https://github.com/miki151/keeperrl/commit/95d2be4e97db2243210a71918e36a533ad94dcd1) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [Ken Perlin, Noise and Turbulence (Academy Award page)](https://mrl.cs.nyu.edu/~perlin/doc/oscar.html) | [general/noise](general/noise.md) | 2026-11-28 |
+| 5 | [Knight Foundation, Game-O-Matic: interim review of the Knight News Challenge grant](https://s3.amazonaws.com/kf-site-legacy-media/feature_assets/www/KNCsitedemo/pdfs/2010/GameOMatic-2010%20FINAL.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
 | 5 | [Koster, How UO rares were born](https://www.raphkoster.com/2010/11/24/how-uo-rares-were-born/) | [examples/ultima-online](examples/ultima-online/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-01 |
 | 5 | [Koster, Ultima Online is fifteen](https://www.raphkoster.com/2012/09/25/ultima-online-is-fifteen/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [Koster, UO postmortem from GDC2018](https://www.raphkoster.com/2018/03/28/uo-postmortem-from-gdc2018/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
@@ -2606,6 +2609,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Sean Barrett, stb_herringbone_wang_tile.h](https://github.com/nothings/stb/blob/master/stb_herringbone_wang_tile.h) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 5 | [Sebastian Lague, Hydraulic Erosion (interactive demo, itch.io)](https://sebastian.itch.io/hydraulic-erosion) | [general/simulation](general/simulation.md) | 2026-12-01 |
 | 5 | [SeedcrackerX (Minecraft seed cracking mod)](https://github.com/19MisterX98/SeedcrackerX) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
+| 5 | [Senior, Game-O-Matic (PC Gamer, 2013)](https://www.pcgamer.com/game-o-matic/) | [examples/game-o-matic](examples/game-o-matic/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-06 |
 | 5 | [Sentinel Update](https://www.nomanssky.com/sentinel-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 5 | [SevenSpirits, Cause of BTS All-forest One-resource Starts (CivFanatics, 2007)](https://forums.civfanatics.com/threads/cause-of-bts-all-forest-one-resource-starts.252429/) | [examples/civilization](examples/civilization/README.md) | 2026-12-03 |
 | 5 | [Shacknews, 2020](https://www.shacknews.com/article/117448/how-rogue-legacy-2-aims-to-go-from-a-castle-to-a-full-kingdom) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -2749,6 +2753,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Tom Coxon, Metazelda SpaceConstraints.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/constraints/SpaceConstraints.java) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 5 | [Tommy Thompson, Unexplored's Secret: 'Cyclic Dungeon Generation'](https://www.gamedeveloper.com/design/unexplored-s-secret-cyclic-dungeon-generation-) | [examples/unexplored](examples/unexplored/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
 | 5 | [Town Events](https://darkestdungeon.wiki.gg/wiki/Town_Events) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 5 | [Treanor, A Component-based Game Engine for the Game-O-Mat Game Generation System (AIIDE 2021 workshops)](https://ceur-ws.org/Vol-3217/paper6.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
 | 5 | [trimesh 5.2.2 documentation, trimesh.base (Trimesh)](https://trimesh.org/trimesh.base.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [trimesh 5.2.2 documentation, trimesh.collision](https://trimesh.org/trimesh.collision.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [Tulleken, Poisson Disk Sampling (Dev.Mag, 2008)](http://devmag.org.za/2009/05/03/poisson-disk-sampling/) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -3036,6 +3041,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [bit-tech, Procedural Textures: Gaming's Future (interview with Allegorithmic, 2006)](https://www.bit-tech.net/reviews/gaming/Procedural_Textures_Future_Gam/2/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 4 | [Blobfish, Patch 1.1.11 (Steam, 19 June 2025)](https://steamcommunity.com/games/1942280/announcements/detail/499450652730065116) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Blobfish, Patch 1.1.2.0 (Steam, 27 October 2024)](https://steamcommunity.com/games/1942280/announcements/detail/4529024857187287522) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 4 | [Bogost, The Cartoonist Aims to Bring Newsgames to the Masses (MediaShift, 2010)](https://mediashift.org/2010/09/the-cartoonist-aims-to-bring-newsgames-to-the-masses243/) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
 | 4 | [Borderlands Wiki (Fandom), Material Grade](https://borderlands.fandom.com/wiki/Material_Grade) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Borderlands Wiki (Fandom), Prefix](https://borderlands.fandom.com/wiki/Prefix) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Borderlands Wiki (Fandom), Vault Hunter's Relic](https://borderlands.fandom.com/wiki/Vault_Hunter%27s_Relic) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
@@ -3476,6 +3482,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Sam Trenholme, Civ4 Map Script API reference, part 2](https://samiam.org/Civ4/MapScript.reference.part2.html) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 4 | [Samuel Horti, First-person roguelike Delver emerges from four years of Early Access this week (PC Gamer, 30 January 2018)](https://www.pcgamer.com/first-person-roguelike-delver-emerges-from-four-years-of-early-access-this-week/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 4 | [Schweizer, How to Design a Simple Newsgame Authoring Tool (MediaShift, 2011)](https://mediashift.org/2011/03/how-to-design-a-simple-newsgame-authoring-tool066/) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
 | 4 | [Screeps API docs, Deposit](https://docs.screeps.com/api/#Deposit) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 4 | [Screeps API docs, Game.map.getRoomStatus](https://docs.screeps.com/api/#Game.map.getRoomStatus) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 4 | [Screeps API docs, Game.map.getWorldSize](https://docs.screeps.com/api/#Game.map.getWorldSize) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
@@ -3719,6 +3726,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam, Now Available - Delver - Early Access (6 September 2013)](https://store.steampowered.com/oldnews/11414) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 3 | [SupSuper, Nightly builds fixed (OpenXcom, 2024)](https://openxcom.org/2024/07/nighty-builds-fixed/) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 3 | [Tom Senior, Terraria has received its last update (PC Gamer, 2012)](https://www.pcgamer.com/terraria-has-received-its-last-update-we-have-decided-that-it-is-time-to-move-on-says-dev/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 3 | [Treanor, curriculum vitae (American University)](https://www.american.edu/uploads/docs/treanorcv1.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
 | 3 | [Unciv, initial commit](https://github.com/yairm210/Unciv/commit/45b4131c0b7c9aa9c63cfca26ac744056aa70b71) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 3 | [Video Dev Diary: Random Level Generation](https://www.pathofexile.com/forum/view-thread/55129) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-02 |
 | 3 | [Wollay, Xbox controller menus (2026)](https://wollay.com/blog/xbox-controller-menus/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |

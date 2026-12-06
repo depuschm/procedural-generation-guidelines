@@ -189,8 +189,9 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | Platform and adventure games | [Gibbon: Beyond the Trees](examples/gibbon-beyond-the-trees/README.md) | Procedural animation of a swinging gibbon in levels of detail, with each flight between handholds chosen by scoring random arcs |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |
 | Interactive fiction | [Voyageur](examples/voyageur/README.md) | Planet descriptions from a grammar that keeps the text consistent with a model of the planet |
-| Tools and other media | [Obsidian](examples/obsidian/README.md) | A level generator for Doom: rooms grown by a shape grammar, quests cut into the finished rooms, and supplies set by simulated fights, from open-source code |
-| Tools and other media | [SpaceEngine](examples/spaceengine/README.md) | A universe simulator: real catalogues first, then stars in a tree ordered by brightness, each with a seed and a name from its address, from the developers' own posts |
+| Tools and other media | [Game-O-Matic](examples/game-o-matic/README.md) | A newsgame tool that turns a map of nouns joined by verbs into a small arcade game, with mechanics chosen for what each verb means, from the developers' papers |
+|  | [Obsidian](examples/obsidian/README.md) | A level generator for Doom: rooms grown by a shape grammar, quests cut into the finished rooms, and supplies set by simulated fights, from open-source code |
+|  | [SpaceEngine](examples/spaceengine/README.md) | A universe simulator: real catalogues first, then stars in a tree ordered by brightness, each with a seed and a name from its address, from the developers' own posts |
 
 To add an example, copy [`examples/_template`](examples/_template/README.md).
 

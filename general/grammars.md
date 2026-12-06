@@ -126,6 +126,7 @@ Text grammars expand symbols into words. In Tracery, a grammar maps each symbol 
 | [OpenTTD](../examples/openttd/README.md) | Builds each town's name from a 32-bit number, taking each part from its table with a different range of the number's bits, and filters rude results | [townname.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/townname.cpp) |
 | [Obsidian](../examples/obsidian/README.md) | Grows every room of a Doom level with a shape grammar of more than 800 rules, each a small before-and-after pattern on a grid of 128 units, applied in passes that start rooms, grow them, sprout new ones and decorate them | [Obsidian v21, grower.lua](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/grower.lua) |
 | [Yavalath](../examples/yavalath/README.md) | Ludi named each new game with a Markov chain over letter combinations of up to three characters, learnt from a list of 601 Tolkien-style names; larger lists of Latin and Greek words gave worse names | [Browne, thesis](https://eprints.qut.edu.au/17025/1/Cameron_Browne_Thesis.pdf) |
+| [Game-O-Matic](../examples/game-o-matic/README.md) | Builds each game from micro-rhetorics that leave details as non-terminals, whose names start with an underscore, and resolves them at the end to engine components that carry the same tag (Developer, 2012) | [Treanor et al., 2012](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf) |
 
 ## Tutorials and further reading
 
