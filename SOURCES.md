@@ -44,7 +44,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1582 sources.
+1583 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -381,6 +381,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Jarulf's Guide to Diablo and Hellfire: Item creation in dungeon](https://wheybags.gitlab.io/jarulfs-guide/#item-creation-in-dungeon) | [examples/diablo](examples/diablo/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [Jason Grinblat, Procedurally Generating History in Caves of Qud (GDC 2018, video)](https://www.youtube.com/watch?v=H0sLa1y3BW4) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Jest, Snapshot Testing](https://jestjs.io/docs/snapshot-testing) | [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/machine-learning](general/machine-learning.md), [general/noise](general/noise.md), [general/randomness](general/randomness.md), [general/simulation](general/simulation.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
+| 7 | [Joe van den Heuvel, James Cunliffe and Eddie Parker, The Right Foot in the Wrong Place: Half-Life Character Locomotion (SIGGRAPH 2021 Talks)](https://history.siggraph.org/wp-content/uploads/2022/06/2021-Talks-Heuvel_The-Right-Foot-in-the-Wrong-Place.pdf) | [specific/animation](specific/animation/README.md) | 2026-12-06 |
 | 7 | [Johansen, Fast and Gorgeous Erosion Filter (runevision, 2026)](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [Jolly and McLeran, Procedural Music in SPORE (GDC 2008)](https://gdcvault.com/play/323/Procedural-Music-in) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-02 |
 | 7 | [Joris Dormans and Sander Bakkes, Generating Missions and Spaces for Adaptable Play Experiences (IEEE TCIAIG, 2011)](http://sander.landofsand.com/publications/Dormans_Bakkes_-_Generating_Missions_and_Spaces_for_Adaptable_Play_Experiences.pdf) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |

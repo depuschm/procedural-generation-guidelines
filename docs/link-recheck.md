@@ -3439,6 +3439,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://smcameron.github.io/space-nerds-in-space/gaseous-giganticus-slides/slideshow.html | fetch.py on 2026-12-06 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | Cameron, Procedural Gas Giant Planet Textures (slides, 2014) | [space-nerds-in-space](../examples/space-nerds-in-space/README.md) |
 | https://smcameron.github.io/space-nerds-in-space/planetary-rings/example/slideshow.html | fetch.py on 2026-12-06 (Firecrawl credits used up): HTTP 200, no redirect; quoted phrases checked by script | Cameron, Planetary Rings in Space Nerds In Space (slides) | [space-nerds-in-space](../examples/space-nerds-in-space/README.md) |
 | https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph2007-curlnoise.pdf | fetch.py on 2026-12-06 (Firecrawl credits used up): HTTP 200, no redirect; text of the PDF extracted and quoted phrases checked by script | Bridson, Hourihan and Nordenstam, Curl-Noise for Procedural Fluid Flow (SIGGRAPH 2007) | [space-nerds-in-space](../examples/space-nerds-in-space/README.md) |
+| https://history.siggraph.org/wp-content/uploads/2022/06/2021-Talks-Heuvel_The-Right-Foot-in-the-Wrong-Place.pdf | fetch.py on 2026-12-06 (Firecrawl credits used up): HTTP 200, no redirect; text of the PDF extracted and quoted phrases checked by script | van den Heuvel, Cunliffe and Parker, The Right Foot in the Wrong Place (SIGGRAPH 2021 Talks) | [animation](../specific/animation/README.md) |
 
 ## Only partly checked
 
