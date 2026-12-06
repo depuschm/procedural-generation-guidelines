@@ -44,7 +44,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1583 sources.
+1591 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -123,6 +123,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Luanti 5.18.1, source tree src/mapgen (GitHub)](https://github.com/luanti-org/luanti/tree/5.18.1/src/mapgen) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 8 | [McKendrick, Continuous World Generation in No Man's Sky (GDC 2017)](https://gdcvault.com/play/1024265/Continuous-World-Generation-in-No) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 8 | [Melissa O'Neill, PCG, A Family of Better Random Number Generators](https://www.pcg-random.org/) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 8 | [METAGAME in Symmetric Chess-Like Games (Pell, TR-277)](https://www.kmjn.org/pdf/UCAM-CL-TR-277.pdf) | [examples/metagame](examples/metagame/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-06 |
 | 8 | [Michael Booth, The AI Systems of Left 4 Dead (Valve, 2009, slides)](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md), [examples/rimworld](examples/rimworld/README.md), [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [general/randomness](general/randomness.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 8 | [Michal Mach and Maksym Zhuravlov, Motion Matching in The Last of Us Part II (GDC 2021, slides and notes)](https://s3.amazonaws.com/nd.images/research/tlou2/motion_matching_in_tlou2_nd_final.pptx) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-12-06 |
 | 8 | [Mikola Lysenko, Meshing in a Minecraft Game (0 FPS, 2012)](https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
@@ -146,7 +147,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [PCG book, chapter 12: Evaluating content generators](https://www.pcgbook.com/chapter12.pdf) | [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [PCG book, chapter 2: The search-based approach](https://www.pcgbook.com/chapter02.pdf) | [general/machine-learning](general/machine-learning.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [PCG book, chapter 5: Grammars and L-systems](https://www.pcgbook.com/chapter05.pdf) | [general/grammars](general/grammars.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
-| 8 | [PCG book, chapter 6: Rules and mechanics (Nelson, Togelius, Browne and Cook)](https://www.pcgbook.com/chapter06.pdf) | [examples/angelina](examples/angelina/README.md), [examples/yavalath](examples/yavalath/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 8 | [PCG book, chapter 6: Rules and mechanics (Nelson, Togelius, Browne and Cook)](https://www.pcgbook.com/chapter06.pdf) | [examples/angelina](examples/angelina/README.md), [examples/metagame](examples/metagame/README.md), [examples/yavalath](examples/yavalath/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [PCG book, chapter 8: ASP with applications to mazes and levels](https://www.pcgbook.com/chapter08.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
 | 8 | [Peter S. Langston, Six Techniques for Algorithmic Music Composition (ICMC 1989)](https://www.langston.com/Papers/amc.pdf) | [examples/ballblazer](examples/ballblazer/README.md), [general/search-based](general/search-based.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-06 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 1: Graphical modeling using L-systems](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf) | [general/grammars](general/grammars.md) | 2026-11-28 |
@@ -175,6 +176,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Stefan Gustavson, Simplex noise demystified](https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Steven Worley, A cellular texture basis function (SIGGRAPH 1996)](https://doi.org/10.1145/237170.237267) | [general/noise](general/noise.md) | 2026-11-29 |
 | 8 | [Stone Soup team, syntax.txt (level design documentation, 0.35.0)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/docs/develop/levels/syntax.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
+| 8 | [Strategy Generation and Evaluation for Meta-Game Playing (Pell, thesis, TR-315)](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.ps.gz) | [examples/metagame](examples/metagame/README.md), [general/grammars](general/grammars.md), [specific/game-design](specific/game-design/README.md) | 2026-12-06 |
 | 8 | [Summerville et al., Procedural Content Generation via Machine Learning (PCGML)](https://arxiv.org/abs/1702.00539) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 8 | [Sébastien Bénard, Building the Level Design of a procedurally generated Metroidvania: a hybrid approach](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) | [examples/dead-cells](examples/dead-cells/README.md), [examples/delver](examples/delver/README.md), [examples/ftl](examples/ftl/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-11-28 |
 | 8 | [Taylor and Parberry, Procedural Generation of Sokoban Levels (GAMEON-NA 2011)](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -429,6 +431,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [McCoy, Treanor, Samuel, Reed, Mateas and Wardrip-Fruin, Social Story Worlds With Comme il Faut (IEEE TCIAIG 2014)](https://cs.uky.edu/~sgware/reading/papers/mccoy2014cif.pdf) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 7 | [MDN, Math.random()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/random) | [general/grammars](general/grammars.md), [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Merrell, Schkufza and Koltun, Computer-Generated Residential Building Layouts (2010)](https://paulmerrell.org/floorplan-final.pdf) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
+| 7 | [METAGAME Workbench, version 3a (source archive)](https://www.cs.cmu.edu/Groups/AI/areas/games/metagame/v3a/metagame.tgz) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 7 | [Microsoft, US 7,589,742 B2: Random map generation in a strategy video game (Google Patents)](https://patents.google.com/patent/US7589742B2/en) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-03 |
 | 7 | [Mike Bostock, Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Mikola Lysenko, Smooth Voxel Terrain (Part 2) (0 FPS, 2012)](https://0fps.net/2012/07/12/smooth-voxel-terrain-part-2/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
@@ -605,7 +608,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Thorne, Hi Fidelity Visualisation and Simulation (2007)](https://www.floatingorigin.com/Original-site/) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 7 | [Todd et al., GAVEL: Generating Games Via Evolution and Language Models (2024)](https://arxiv.org/abs/2407.09388) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Togelius and Schmidhuber, An Experiment in Automatic Game Design (2008)](https://julian.togelius.com/Togelius2008An.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
-| 7 | [Togelius, Nelson and Liapis, Characteristics of Generatable Games (2014)](https://www.kmjn.org/publications/Generatable_PCG14.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 7 | [Togelius, Nelson and Liapis, Characteristics of Generatable Games (2014)](https://www.kmjn.org/publications/Generatable_PCG14.pdf) | [examples/metagame](examples/metagame/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [TOGoS and Twinsen, Friday Facts #258 – New autoplace](https://factorio.com/blog/post/fff-258) | [examples/factorio](examples/factorio/README.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 7 | [Tokarev, Horizon Zero Dawn: Interview With the Team (80 Level, 2018)](https://80.lv/articles/horizon-zero-dawn-interview-with-the-team) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
 | 7 | [Tom Coxon, Metazelda (GitHub repository)](https://github.com/tcoxon/metazelda) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
@@ -1177,6 +1180,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Mega Crit, Slay the Spire Weekly Patch 14: Bullet Time](https://steamcommunity.com/games/646570/announcements/detail/1667893138240704350) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [general/randomness](general/randomness.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-02 |
 | 6 | [Mega Crit, Slay the Spire Weekly Patch 19: Seed (Steam, 6 April 2018)](https://steamcommunity.com/games/646570/announcements/detail/1667896308899681894) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
 | 6 | [Menexopoulos, Pestana and Reiss, The State of the Art in Procedural Audio (JAES 2023, project page)](https://dmenex.github.io/proceduralaudioreview/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 6 | [METAGAME Workbench 2.0.0 announcement](https://www.cs.cmu.edu/Groups/AI/areas/games/metagame/metagame.txt) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
+| 6 | [METAGAME: A New Challenge for Games and Learning (Pell, TR-276 record page)](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-276.html) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
+| 6 | [METAGAME: A New Challenge for Games and Learning (Pell, TR-276, PostScript)](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-276.ps.gz) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 6 | [Michael Fogleman, Solving Rush Hour, the Puzzle (2018)](https://www.michaelfogleman.com/rush/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Microsoft, US patent 7,090,576: Personalized behavior of computer controlled avatars in a virtual reality environment](https://patents.google.com/patent/US7090576B2/en) | [examples/forza](examples/forza/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
 | 6 | [microsoft/STL issue 3541, uniform_int_distribution output changed from VS 17.4 to 17.5](https://github.com/microsoft/STL/issues/3541) | [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -1329,6 +1335,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Patel, Simple map generation (Blobs in Games, 2010)](https://simblob.blogspot.com/2010/01/simple-map-generation.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [Pathfinder Update](https://www.nomanssky.com/pathfinder-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/items](specific/items/README.md) | 2026-12-05 |
 | 6 | [Paul Merrell, model-synthesis (code)](https://github.com/merrell42/model-synthesis) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 6 | [Pell, TR-277 record page](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-277.html) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
+| 6 | [Pell, TR-315 record page](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.html) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 6 | [Peter Langston, Lucasfilm Games (personal website, 2005)](https://www.langston.com/LFGames/index.php) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 6 | [PeterN, OpenTTD PR #10063 (scale towns and industries by land)](https://github.com/OpenTTD/OpenTTD/pull/10063) | [examples/openttd](examples/openttd/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [Peters, Free blue noise textures (2016)](https://momentsingraphics.de/BlueNoise.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -1634,7 +1642,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2195 sources.
+2199 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2296,6 +2304,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mega Crit, Slay the Spire Weekly Patch 30: Skewer (Steam, 22 June 2018)](https://steamcommunity.com/games/646570/announcements/detail/1699428479880368388) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Mega Crit, Slay the Spire Weekly Patch 3: Balance Balance Balance (Steam, 8 December 2017)](https://steamcommunity.com/games/646570/announcements/detail/1462971926879287268) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Mega Crit, Slay the Spire Weekly Patch 50: The Final Act (Steam, 16 November 2018)](https://steamcommunity.com/games/646570/announcements/detail/2535985526469289504) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 5 | [METAGAME: Game-playing workbench (CMU AI Repository)](https://www.cs.cmu.edu/Groups/AI/areas/games/metagame/0.html) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 5 | [mewo2, terrain: terrain.js (GitHub)](https://github.com/mewo2/terrain/blob/master/terrain.js) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [Michael Cook, Generative Forensics: Procedural Generation and Information Games (arXiv, 2020)](https://arxiv.org/abs/2004.01768) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-02 |
 | 5 | [Michael Fogleman, rush (GitHub)](https://github.com/fogleman/rush) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -3408,6 +3417,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Mega Crit, Slay the Spire Weekly Patch 32: Face Trader (Steam, 6 July 2018)](https://steamcommunity.com/games/646570/announcements/detail/1699429118297774682) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Mega Crit, Slay the Spire: Roadmap, Betas, and Game Difficulty (Steam, 22 November 2017)](https://steamcommunity.com/games/646570/announcements/detail/2921010811520962350) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Meta, Townscaper VR out now](https://www.meta.com/blog/townscaper-vr-out-now-meta-quest-platform/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 4 | [Metagame and General Game Playing (Jay Scott)](https://www.satirist.org/learn-game/projects/metagame.html) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
+| 4 | [METAGAME Workbench 3a file list (CMU AI Repository)](https://www.cs.cmu.edu/Groups/AI/areas/games/metagame/v3a/metagame.ltv) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 4 | [Michael Ciraolo, Lucasfilm & Atari: Creative partners (Antic, August 1984)](https://www.atarimagazines.com/v3n4/lucasfilm.html) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 4 | [Miles (ColePowered Games), Shadows of Doubt DevBlog 26: Populating the Population: Sculpting Faces (2021)](https://colepowered.com/shadows-of-doubt-devblog-26-populating-the-population-sculpting-faces/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Mindustry 6.0 Build 105, SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v105/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -3801,6 +3812,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [John Walker, Impressions: Delver Alpha (Rock Paper Shotgun, 10 September 2013)](https://www.rockpapershotgun.com/impressions-delver-alpha) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 3 | [Luanti Documentation, Calinou's Law](https://docs.luanti.org/for-creators/mapgen/calinous-law/) | [examples/luanti](examples/luanti/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-04 |
+| 3 | [METAGAME folder (CMU AI Repository)](https://www.cs.cmu.edu/Groups/AI/areas/games/metagame/) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 3 | [Mindustry v160.8, core/src/mindustry/maps/planet/TantrosPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/TantrosPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 3 | [Overgrowth website (Wolfire Games)](https://overgrowth.wolfire.com/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 3 | [Random Biome Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Biome_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |

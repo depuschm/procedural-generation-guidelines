@@ -196,6 +196,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | Interactive fiction | [Voyageur](examples/voyageur/README.md) | Planet descriptions from a grammar that keeps the text consistent with a model of the planet |
 | Tools and other media | [ANGELINA](examples/angelina/README.md) | An automated game designer that evolves rules, map and layout together and judges them in simulated play, and later themes its games from news articles or a word, from the developers' papers |
 |  | [Game-O-Matic](examples/game-o-matic/README.md) | A newsgame tool that turns a map of nouns joined by verbs into a small arcade game, with mechanics chosen for what each verb means, from the developers' papers |
+|  | [METAGAME](examples/metagame/README.md) | Chess-like games sampled from a stochastic grammar, with the piece names generated first and goals that can't matter redrawn, to test programs that play games they haven't seen, from the developer's reports, thesis and code |
 |  | [Obsidian](examples/obsidian/README.md) | A level generator for Doom: rooms grown by a shape grammar, quests cut into the finished rooms, and supplies set by simulated fights, from open-source code |
 |  | [SpaceEngine](examples/spaceengine/README.md) | A universe simulator: real catalogues first, then stars in a tree ordered by brightness, each with a seed and a name from its address, from the developers' own posts |
 
