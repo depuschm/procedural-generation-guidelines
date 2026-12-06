@@ -44,7 +44,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1559 sources.
+1562 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -146,6 +146,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [PCG book, chapter 5: Grammars and L-systems](https://www.pcgbook.com/chapter05.pdf) | [general/grammars](general/grammars.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 8 | [PCG book, chapter 6: Rules and mechanics (Nelson, Togelius, Browne and Cook)](https://www.pcgbook.com/chapter06.pdf) | [examples/angelina](examples/angelina/README.md), [examples/yavalath](examples/yavalath/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [PCG book, chapter 8: ASP with applications to mazes and levels](https://www.pcgbook.com/chapter08.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-28 |
+| 8 | [Peter S. Langston, Six Techniques for Algorithmic Music Composition (ICMC 1989)](https://www.langston.com/Papers/amc.pdf) | [examples/ballblazer](examples/ballblazer/README.md), [general/search-based](general/search-based.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-06 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 1: Graphical modeling using L-systems](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 8 | [Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants, chapter 2: Modeling of trees](https://algorithmicbotany.org/papers/abop/abop-ch2.pdf) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
 | 8 | [Quilez, Distance functions](https://iquilezles.org/articles/distfunctions/) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
@@ -491,6 +492,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [PCG Workshop](https://www.pcgworkshop.com/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 7 | [Pelanek, Difficulty Rating of Sudoku Puzzles by a Computational Model (FLAIRS 2011)](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 7 | [Persson, Terrain generation, Part 1 (The Word of Notch, 2011, archived)](https://web.archive.org/web/20120129194417/http://notch.tumblr.com/post/3746989361/terrain-generation-part-1) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
+| 7 | [Peter S. Langston, (201) 644-2332 or Eedie & Eddie on the Wire: An Experiment in Music Generation (USENIX Summer 1986)](https://www.langston.com/Papers/2332.pdf) | [examples/ballblazer](examples/ballblazer/README.md), [general/search-based](general/search-based.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-06 |
 | 7 | [Petri Purho, Exploring the Tech and Design of Noita (GDC 2019, video)](https://www.youtube.com/watch?v=prXuyMCgbTc) | [examples/noita](examples/noita/README.md), [general/cellular-automata](general/cellular-automata.md), [general/showcase](general/showcase.md) | 2026-11-29 |
 | 7 | [Pharr, Jakob and Humphreys, Physically Based Rendering 4th edition, 8.5 Stratified Sampler](https://pbr-book.org/4ed/Sampling_and_Reconstruction/Stratified_Sampler) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 7 | [Piette et al., Ludii - The Ludemic General Game System (ECAI 2020)](https://arxiv.org/abs/1905.05013) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
@@ -1308,6 +1310,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Patel, Simple map generation (Blobs in Games, 2010)](https://simblob.blogspot.com/2010/01/simple-map-generation.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [Pathfinder Update](https://www.nomanssky.com/pathfinder-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/items](specific/items/README.md) | 2026-12-05 |
 | 6 | [Paul Merrell, model-synthesis (code)](https://github.com/merrell42/model-synthesis) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 6 | [Peter Langston, Lucasfilm Games (personal website, 2005)](https://www.langston.com/LFGames/index.php) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 6 | [PeterN, OpenTTD PR #10063 (scale towns and industries by land)](https://github.com/OpenTTD/OpenTTD/pull/10063) | [examples/openttd](examples/openttd/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [Peters, Free blue noise textures (2016)](https://momentsingraphics.de/BlueNoise.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Pixel Dungeon source code (Watabou, GitHub, GPL-3.0)](https://github.com/watabou/pixel-dungeon) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
@@ -1610,7 +1613,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2173 sources.
+2179 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1703,6 +1706,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Balatro Wiki, The Shop: Weights](https://balatrowiki.org/w/The_Shop#Weights) | [examples/balatro](examples/balatro/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 5 | [Balatro Wiki, The Soul](https://balatrowiki.org/w/The_Soul) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 5 | [Balatro Wiki, Vouchers](https://balatrowiki.org/w/Vouchers) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 5 | [Ballblazer manual, Atari 5200 version (AtariAge transcription)](https://www.atariage.com/manual_html_page.php?SoftwareLabelID=608) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 5 | [Basement Renovator (room editor for The Binding of Isaac)](https://github.com/Basement-Renovator/basement-renovator) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Battlefield 3 (Wikipedia)](https://en.wikipedia.org/wiki/Battlefield_3) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
 | 5 | [Battlefield: Bad Company (Wikipedia)](https://en.wikipedia.org/wiki/Battlefield:_Bad_Company) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
@@ -2477,6 +2481,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PCG book, Appendix A: Game-designer interviews](https://www.pcgbook.com/interviews.pdf) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [PCG Workshop, past workshops](https://www.pcgworkshop.com/archive.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 5 | [PCGamesN, 2023](https://www.pcgamesn.com/path-of-exile-2/drops-crafting-uncut-gems) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
+| 5 | [Peter S. Langston, The Influence of the UNIX Operating System on the Development of Two Video Games (EUUG 1985)](https://www.langston.com/Papers/vidgam.pdf) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 5 | [phosit, Adopt the generator based interface by generated maps (2024)](https://gitea.wildfiregames.com/0ad/0ad/commit/e01ea16ae5afb79d46692ee6f23eab2671168231) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [phosit, Equalize space between stronghold (2025)](https://gitea.wildfiregames.com/0ad/0ad/commit/94a0dde58a057b3a2d9b1692c0b9b49e519b0840) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Phosit, PR #8048 Load map scripts as modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8048) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
@@ -3303,6 +3308,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [itch.io, Lenna's Inception](https://tccoxon.itch.io/lennas-inception) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [ItemDropObj.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Game%20Objects/ItemDropObj.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [James Ryan, talktown (GitHub)](https://github.com/james-owen-ryan/talktown) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
+| 4 | [Jimmy Maher, A New Force in Games, Part 1: Fractal Dreamers (The Digital Antiquarian, 2015)](https://www.filfre.net/2015/07/a-new-force-in-games-part-1-fractal-dreamers/) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 4 | [Josh Ge, Cogmind Alpha Access LAUNCHED! (2015)](https://www.gridsagegames.com/blog/2015/05/cogmind-alpha-access-launched/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Josh Ge, Year 10 of the Cogmind (2023)](https://www.gridsagegames.com/blog/2023/12/year-10-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Josh Ge, Year 9 of the Cogmind (2022)](https://www.gridsagegames.com/blog/2022/12/year-9-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
@@ -3370,6 +3376,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Mega Crit, Slay the Spire Weekly Patch 32: Face Trader (Steam, 6 July 2018)](https://steamcommunity.com/games/646570/announcements/detail/1699429118297774682) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Mega Crit, Slay the Spire: Roadmap, Betas, and Game Difficulty (Steam, 22 November 2017)](https://steamcommunity.com/games/646570/announcements/detail/2921010811520962350) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Meta, Townscaper VR out now](https://www.meta.com/blog/townscaper-vr-out-now-meta-quest-platform/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 4 | [Michael Ciraolo, Lucasfilm & Atari: Creative partners (Antic, August 1984)](https://www.atarimagazines.com/v3n4/lucasfilm.html) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 4 | [Miles (ColePowered Games), Shadows of Doubt DevBlog 26: Populating the Population: Sculpting Faces (2021)](https://colepowered.com/shadows-of-doubt-devblog-26-populating-the-population-sculpting-faces/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Mindustry 6.0 Build 105, SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v105/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [Mindustry 6.0 Build 122, SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v122/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -3469,6 +3476,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, Wonder Woman](https://www.pcgamer.com/wonder-woman-game-trailer-nemesis-system/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [PCG Workshop, call for papers (held with FDG)](https://www.pcgworkshop.com/cfp.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 4 | [PCGamesN, Civ 6 game speed, map types and difficulty settings explained (2020)](https://www.pcgamesn.com/civilization-vi/civ-6-difficulties-speeds-map-types-options) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 4 | [Peter S. Langston, Little Languages for Music (Computing Systems, 1990)](https://www.langston.com/Papers/llfm.pdf) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 4 | [Peter Stone, publications: Outracing Champion Gran Turismo Drivers](https://www.cs.utexas.edu/~pstone/Papers/bib2html/b2hd-nature22.html) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 4 | [Phosit, PR #8104 Make rmgen2 modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8104) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Pixel Dungeon, Patch.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Patch.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
@@ -3673,6 +3681,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wiki, Permadeath](https://watchdogs.fandom.com/wiki/Permadeath) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Wiki, Recruitment](https://watchdogs.fandom.com/wiki/Recruitment) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Wiki, Road Battle](https://darkestdungeon.wiki.gg/wiki/Road_Battle) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
+| 4 | [Wikipedia, Ballblazer](https://en.wikipedia.org/wiki/Ballblazer) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 4 | [Wikipedia, Borderlands 2](https://en.wikipedia.org/wiki/Borderlands_2) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Borderlands 3](https://en.wikipedia.org/wiki/Borderlands_3) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Borderlands 4](https://en.wikipedia.org/wiki/Borderlands_4) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
