@@ -7,7 +7,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Start here (9–10)
 
-30 sources.
+31 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -40,11 +40,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 9 | [Smith, Treanor, Whitehead and Mateas, Rhythm-Based Level Generation for 2D Platformers (FDG 2009)](https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf) | [general/search-based](general/search-based.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 9 | [Stanley, Bryant and Miikkulainen, Real-Time Neuroevolution in the NERO Video Game (IEEE TEC, 2005)](https://nn.cs.utexas.edu/downloads/papers/stanley.ieeetec05.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
 | 9 | [Togelius et al., Search-based Procedural Content Generation: A Taxonomy and Survey](https://julian.togelius.com/Togelius2011Searchbased.pdf) | [general/reading-list](general/reading-list.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md), [specific/items](specific/items/README.md) | 2026-11-28 |
+| 9 | [Writing a procedural puzzle generator (Snellman, 2019)](https://www.snellman.net/blog/archive/2019-05-14-procedural-puzzle-generator/) | [examples/linjat](examples/linjat/README.md), [general/search-based](general/search-based.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-06 |
 | 9 | [Wurman et al., Outracing champion Gran Turismo drivers with deep reinforcement learning (Nature, 2022; open copy)](https://www.cs.utexas.edu/~pstone/Papers/bib2html-links/nature22.pdf) | [examples/gt-sophy](examples/gt-sophy/README.md), [general/machine-learning](general/machine-learning.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
 
 ## Recommended (6–8)
 
-1591 sources.
+1594 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -118,6 +119,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Ken Perlin, Noise Hardware (SIGGRAPH 2002 course notes)](https://userpages.cs.umbc.edu/olano/s2002c36/ch02.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Kopczyński, Celińska and Čtrnáct, HyperRogue: Playing with Hyperbolic Geometry (Bridges 2017)](https://archive.bridgesmathart.org/2017/bridges2017-9.pdf) | [examples/hyperrogue](examples/hyperrogue/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-02 |
 | 8 | [Lessard et al., Striving for Author-Friendly Procedural Dialogue Generation (FDG 2017)](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf) | [examples/hammurabi](examples/hammurabi/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
+| 8 | [Linjat src/main.cc (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/src/main.cc) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 8 | [Lorensen and Cline, Marching Cubes (free copy, Jonathan Shewchuk's course site)](https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 8 | [Luanti 5.18.1, doc/lua_api.md (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/doc/lua_api.md) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 8 | [Luanti 5.18.1, source tree src/mapgen (GitHub)](https://github.com/luanti-org/luanti/tree/5.18.1/src/mapgen) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
@@ -166,7 +168,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Shaker et al., The 2010 Mario AI Championship: Level Generation Track (IEEE TCIAIG, 2011)](https://julian.togelius.com/Shaker2011The.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 8 | [Shaker, Liapis, Togelius, Lopes and Bidarra, Constructive generation methods for dungeons and levels (PCG book, chapter 3)](https://www.pcgbook.com/chapter03.pdf) | [examples/rogue](examples/rogue/README.md), [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-11-28 |
 | 8 | [Sharp, This Week In Veloren 43: River postmortem (2019)](https://veloren.net/blog/devblog-43/) | [examples/veloren](examples/veloren/README.md), [general/simulation](general/simulation.md) | 2026-12-02 |
-| 8 | [Simon Tatham, How to write a new puzzle: Puzzle generation (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 8 | [Simon Tatham, How to write a new puzzle: Puzzle generation (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation) | [examples/linjat](examples/linjat/README.md), [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 8 | [Smith and Mateas, Answer Set Programming for Procedural Content Generation: A Design Space Approach (2011)](https://adamsmith.as/papers/tciaig-asp4pcg.pdf) | [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-05 |
 | 8 | [Smith and Mateas, Variations Forever: Flexibly Generating Rulesets from a Sculptable Design Space of Mini-Games (2010)](https://expressiveintelligence.github.io/papers/ieeecig20_vf.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 8 | [Smith, Interview: How Does Level Generation Work In Brogue? (Rock Paper Shotgun, 2015)](https://www.rockpapershotgun.com/how-do-roguelikes-generate-levels) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
@@ -1140,6 +1142,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [libnoise, Perlin module reference](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Perlin.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [libnoise, Tutorial 5: Creating more complex terrain](https://libnoise.sourceforge.net/tutorials/tutorial5.html) | [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [LineageObj.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Game%20Objects/LineageObj.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
+| 6 | [Linjat build-puzzle-collection.pl (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/build-puzzle-collection.pl) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 6 | [Linjat gen.sh (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/gen.sh) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 6 | [LocalThunk, The Balatro Timeline (2025)](https://localthunk.com/blog/balatro-timeline-3aarh) | [examples/balatro](examples/balatro/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 6 | [Locbones, D2R Data Guide (Corrected)](https://locbones.github.io/D2R_DataGuide/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [Longturn documentation, Map Generator (Freeciv21)](https://longturn.readthedocs.io/en/stable/Coding/mapgen.html) | [examples/freeciv](examples/freeciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
@@ -1642,7 +1646,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2199 sources.
+2212 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2239,6 +2243,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [libnoise, Select module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Select.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 5 | [libnoise, Turbulence module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Turbulence.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 5 | [libpd (GitHub)](https://github.com/libpd/libpd) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [Linjat puzzles.json (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/www/data/puzzles.json) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 5 | [Living Ship Update](https://www.nomanssky.com/living-ship-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 5 | [LoadingScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/LoadingScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [LocalThunk, Balatro 1.0.0k patch notes (2024)](https://steamcommunity.com/games/2379780/announcements/detail/4177721893486551589) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
@@ -2703,6 +2708,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Shattered Pixel Dungeon 4.0.3, SewerBossLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/SewerBossLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [Shattered Pixel Dungeon 4.0.3, SewerLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/SewerLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [Shattered Pixel Dungeon 4.0.3, VaultLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/VaultLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Show HN: Linjat, a small puzzle game (4 February 2019)](https://news.ycombinator.com/item?id=19075490) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 5 | [Sid Meier, memoir excerpt on the making of Civilization (PCGamesN, 2020)](https://www.pcgamesn.com/sid-meiers-memoir-civilization) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [SideFX, Houdini 22.0 documentation, Groups](https://www.sidefx.com/docs/houdini/model/groups.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [SideFX, Houdini Engine (product page)](https://www.sidefx.com/products/houdini-engine/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
@@ -2717,6 +2723,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Slay the Spire Wiki, Relics](https://slaythespire.wiki.gg/wiki/Relics) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [smog_alado, 2019](https://www.reddit.com/r/IntoTheBreach/comments/d38p5f/discussion_vekspawning_logic_and_differences/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [smog_alado, 2019](https://www.reddit.com/r/IntoTheBreach/comments/d88qsn/discussion_formulas_for_how_many_vek_emerge_from/) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 5 | [Solving Minesweeper and making it better (Magnus Hovland Hoff)](https://magnushoff.com/articles/minesweeper/) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 5 | [Song et al., Autonomous Overtaking in Gran Turismo Sport Using Curriculum Reinforcement Learning (arXiv, 2021)](https://arxiv.org/abs/2103.14666) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [Sony AI, Event Tables for Efficient Experience Replay (2023)](https://ai.sony/archive/event-tables-for-efficient-experience-replay) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [Sony AI, Sony AI Announces Full Global Release of GT Sophy 2.0 (2023)](https://ai.sony/archive/sonyai022) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
@@ -3373,6 +3380,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Liam Squires-Hand, After years in development v8 of the factory management RTS Mindustry is out (GamingOnLinux, 15 April 2026)](https://www.gamingonlinux.com/2026/04/after-years-in-development-v8-of-the-factory-management-rts-mindustry-is-out/) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [Liam Squires-Hand, First person dungeon-crawler 'Delver' properly open source again (GamingOnLinux, 21 September 2020)](https://www.gamingonlinux.com/2020/09/first-person-dungeon-crawler-delver-properly-open-source-again-pulls-in-lots-of-updates/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [LineageScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/LineageScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 4 | [Linjat (the game)](https://linjat.snellman.net/) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 4 | [Linjat build-puzzle-collection.pl (commit b7e4c20)](https://raw.githubusercontent.com/jsnell/linjat/b7e4c20b6d8bc725fd6e59526cbd28c0bc72e7ff/build-puzzle-collection.pl) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 4 | [Linjat game.js (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/www/stc/game.js) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 4 | [Linjat live puzzle file](https://linjat.snellman.net/data/puzzles.json) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 4 | [Linjat puzzles.json (commit b7e4c20)](https://raw.githubusercontent.com/jsnell/linjat/b7e4c20b6d8bc725fd6e59526cbd28c0bc72e7ff/www/data/puzzles.json) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 4 | [Linjat src/main.cc (commit b7e4c20)](https://raw.githubusercontent.com/jsnell/linjat/b7e4c20b6d8bc725fd6e59526cbd28c0bc72e7ff/src/main.cc) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 4 | [LocalThunk, 2 Million Units Sold + Gameplay Update Announcement (2024)](https://steamcommunity.com/games/2379780/announcements/detail/4363510595754936380) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [LocalThunk, Balatro 1.0.0n patch notes (2024)](https://steamcommunity.com/games/2379780/announcements/detail/4119176366787029187) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [LocalThunk, Balatro Demo now available! (2023)](https://steamcommunity.com/games/2379780/announcements/detail/5973509503906551877) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
@@ -3811,6 +3824,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [John Walker, Impressions: Delver Alpha (Rock Paper Shotgun, 10 September 2013)](https://www.rockpapershotgun.com/impressions-delver-alpha) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 3 | [Linjat CMakeLists.txt (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/CMakeLists.txt) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 3 | [Linjat LICENSE (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/LICENSE) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 3 | [Linjat README (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/README.md) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Luanti Documentation, Calinou's Law](https://docs.luanti.org/for-creators/mapgen/calinous-law/) | [examples/luanti](examples/luanti/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-04 |
 | 3 | [METAGAME folder (CMU AI Repository)](https://www.cs.cmu.edu/Groups/AI/areas/games/metagame/) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 3 | [Mindustry v160.8, core/src/mindustry/maps/planet/TantrosPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/TantrosPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -3837,6 +3853,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Screeps blog, World Review Q2 2017](https://blog.screeps.com/2017/08/world-review-q2-2017/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 3 | [Shadows of Doubt Wiki, Newspaper](https://shadows-of-doubt.fandom.com/wiki/Newspaper) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 3 | [Shaun Prescott, Cube World video offers glimpse of how questing will work (PC Gamer, 2014)](https://www.pcgamer.com/cube-world-video-offers-glimpse-of-how-questing-will-work/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 3 | [Show HN: Linjat (22 January 2019)](https://news.ycombinator.com/item?id=18968378) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Steam, Now Available - Delver - Early Access (6 September 2013)](https://store.steampowered.com/oldnews/11414) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 3 | [SupSuper, Nightly builds fixed (OpenXcom, 2024)](https://openxcom.org/2024/07/nighty-builds-fixed/) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 3 | [Tom Senior, Terraria has received its last update (PC Gamer, 2012)](https://www.pcgamer.com/terraria-has-received-its-last-update-we-have-decided-that-it-is-time-to-move-on-says-dev/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
