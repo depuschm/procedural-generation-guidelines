@@ -100,6 +100,14 @@ Rooms and mazes grows the corridors instead of choosing them: it scatters rooms 
 
 </div>
 
+A solver can also guarantee the goal: an answer set program generates the level and a way to play it at once, so no level comes out without a solution, and further constraints can require that every way to play it takes detours ([Nelson and Smith, chapter 8](https://www.pcgbook.com/chapter08.pdf)).
+
+<div class="demo" data-demo="asp-dungeon" data-step="8" data-steps="6-9" markdown>
+
+[Interactive demo: a dungeon from an answer set program, steps 6 to 9](../../demos/asp-dungeon.html#step=8&steps=6-9)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

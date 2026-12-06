@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A dungeon from an answer set program, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"], .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"], .ckey select { font: inherit; font-size: .84rem; padding: 3px 8px; min-height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* ---- This demo ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  .side code, .explain code, .note code, .lede code, footer code, .controls code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; overflow-wrap: anywhere; }
+  .legend i { flex: none; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; font-style: normal; font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  pre.program { margin: 2px 0 0; padding: 6px 8px; max-height: 250px; overflow: auto; font: .72rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--chip); border: 1px solid var(--border); border-radius: 6px; white-space: pre; }
+  pre.program .cm { color: var(--muted); }
+  pre.program .off, pre.program .off .cm { color: var(--muted); opacity: .6; }
+  pre.program .now { font-weight: 700; }
+  ol.log { margin: 2px 0 0; padding: 0; list-style: none; font-size: .82rem; line-height: 1.4; }
+  ol.log li { margin: 0 0 3px; }
+  ol.log li.bad { color: var(--muted); }
+  footer ul { margin: 0 0 8px; padding-left: 1.2em; }
+  footer li { margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A dungeon from an answer set program, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Answer set programming (ASP) turns level generation round: you write down what a level may contain and what it must never be, and a general solver finds levels that fit.
+    This page follows the dungeon example of Mark Nelson and Adam Smith's chapter
+    <a href="https://www.pcgbook.com/chapter08.pdf">ASP with applications to mazes and levels</a>, constraint by constraint, with a program of its own that states the same rules.
+    A <em>choice rule</em> first allows every map of rock, a crystal and a shrine. Then <em>integrity constraints</em> are added one at a time, and each removes answers,
+    until only playable dungeons with no short cuts are left.
+    A browser can't run the chapter's solver, clingo, so the page has a small search of its own for exactly this program.
+    Click through the steps, change the seed and show the inside.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="A dungeon map found for an answer set program"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend, the whole program and the earlier answers"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this dungeon</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="orderLabel"><span class="lx">Order of decisions: which of the seed's orders gives the large map</span><span class="ls">Order</span> <output id="orderOut"></output>
+      <input type="range" id="order" min="1" max="40" step="1">
+    </label>
+    <label id="widthLabel"><span class="lx">Grid: cells along each side (<code>n</code> in the program)</span><span class="ls">Width</span> <output id="widthOut"></output>
+      <input type="range" id="width" min="8" max="12" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (which cells the search chose, in what order, and which the rules forced)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Reading the picture.</strong> On the left is the program: the lines added so far are dark, the lines of the current step are highlighted, and the lines still to come are grey.
+    The large map is one answer to the program so far. The six small maps are answers to the program as it was <em>before</em> the current step:
+    a cross marks those the new lines reject, with the cells at fault outlined, and a tick those that are still answers. (In steps 1 and 10 they are simply six more answers.)
+    From step 8 an answer also holds a way to play the level, drawn as a line in three parts.
+    The program text, the drawings and the search that finds the maps are this page's own: see the list at the bottom.
+  </div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.pcgbook.com/chapter08.pdf" target="_blank" rel="noopener">Nelson and Smith, ASP with applications to mazes and levels</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="asp-dungeon.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. It follows section 8.5, “Playable dungeons”, and section 8.6, “Constraining the entire space of play”, of
+      Mark J. Nelson and Adam M. Smith, <a href="https://www.pcgbook.com/chapter08.pdf">ASP with applications to mazes and levels</a>,
+      chapter 8 of <em>Procedural Content Generation in Games</em> (Shaker, Togelius and Nelson, 2016).
+      Some general points about solvers come from Adam Smith and Michael Mateas,
+      <a href="https://adamsmith.as/papers/tciaig-asp4pcg.pdf">Answer Set Programming for Procedural Content Generation: A Design Space Approach</a> (2011); the list says which.
+    </p>
+    <p>What each step takes from the sources, in this page's words:</p>
+    <ul>
+      <li><strong>The task and the constraints</strong> are the chapter's, from its figures 8.7 (the core of the level), 8.9 (style), 8.11 (a simulation of play) and 8.13 (short cuts): start at the top left, find a gem in the wall, carry it to an altar, which unlocks the exit, and leave at the bottom right. The chapter's walls, gem and altar are this page's rock, crystal and shrine; its touched tiles and states are visited cells and phases. The chapter's grid is 10 tiles wide.</li>
+      <li><strong>Step 1</strong>, chapter, sections 8.3 and 8.5: a choice rule gives the solver a free choice, and the key rule of the dungeon program lets every tile hold at most one of a wall, the gem and the altar. Smith and Mateas put it as: choice rules say what might be true, integrity constraints what must not be.</li>
+      <li><strong>Step 2</strong>, chapter, sections 8.3 and 8.5: a constraint is a rule with nothing left of <code>:-</code>, and a solution that matches its right-hand side is rejected. The two constraints for exactly one altar and one gem are added at once in the chapter, in the same figure as the choice rule.</li>
+      <li><strong>Steps 3 to 7</strong>, chapter, figure 8.9: the five style constraints, in the chapter's order. The chapter gives the reasons: a few scattered walls don't feel like a dungeon, a wall looks like a wall next to other walls, an altar should have blank space round it, and a gem should be well attached to the walls. It also notes that these maps look reasonable but often have no path from the gem to the altar (step 7's text).</li>
+      <li><strong>Step 8</strong>, chapter, figure 8.11: a reference solution is generated together with the level, which proves that the level can be solved. A predicate says which tiles the player touches in which of three states; touching a tile allows touching its neighbours, the gem and the altar move the state on, walls can't be touched, and the finish must be touched in the last state. “No algorithm is needed to solve a level”, only a definition of a valid solution.</li>
+      <li><strong>Step 9</strong>, chapter, section 8.6 and figure 8.13: the gem and the altar mean little if they lie on the way from the entrance to the exit, so the chapter asks that touching at least as many tiles as the grid is wide, in each state, is unavoidable across all solutions of a level. It does this with the two special predicates of a metaprogramming library by Smith, Butler and Popović and a disjunctive solver: one marks the facts that define a level, the other the condition that must hold. It also explains why a plain constraint on the touched tiles would not do: it would only show solutions that happen to wander.</li>
+      <li><strong>Step 10</strong>: the chapter says each answer is treated as one piece of content, and its commands pass <code>--rand-freq=1</code> to clingo when it samples maps. Smith and Mateas say that solvers can be treated as interchangeable black boxes and that the language's meaning guarantees equivalent results whichever solver is used; that a common kind of solver works property by property and rejects whole parts of the space before any map is complete; and that it backtracks from a dead end.</li>
+    </ul>
+    <p>What is this page's own, and where it differs from the chapter:</p>
+    <ul>
+      <li><strong>The program text.</strong> The program shown is this page's own restatement of the chapter's constraints, not the chapter's code: its own predicates (<code>cell</code>, <code>next</code>, <code>has</code>, <code>visit</code>), its own names for the things on the map, and its own way of writing each rule, with <code>#count</code> and plain constraints. It is meant to allow the same maps as the chapter's program, rule for rule, but it has not been run through clingo. The lines of step 9 are not ASP at all: <code>#fixed</code> and <code>#in_every_play</code> are a shorthand made up for this page, for “hold the map fixed, and reject it unless every way to play it meets this condition”. A real program needs the chapter's metaprogramming library for that.</li>
+      <li><strong>The solver.</strong> The chapter runs clingo. This page runs neither a grounder nor an ASP solver: it has a search written for exactly this program, which knows each rule as a hand-written check. It picks the cells of the crystal and the shrine, then decides rock or open cell by cell, forces what the rules leave no choice about, and undoes its latest choice at a contradiction. Every map it shows is then tested again against each rule read literally, so each is an answer set of the program so far. A real solver would allow the same set of answers; it would find them in another order and show a different one first.</li>
+      <li><strong>Which answer you see.</strong> A seeded order of decisions, not a seeded choice among listed answers: the seed and the order number fix which cell is decided next and whether rock or open is tried first, and the first answer reached is shown. After 300 undone choices a try is given up and the next one starts with its own seed, made from the seed, the order number and the number of the try; at most 4,000 tries. These caps, the even chance of rock or open, and deciding next a cell beside one already decided are this page's choices. The answers are not drawn evenly from all answer sets: maps that this search reaches easily come up more often.</li>
+      <li><strong>One constraint at a time.</strong> The chapter adds its program a file at a time and shows sample maps after each file. This page splits the files into single constraints, and steps 1 and 2 split the chapter's first figure, to show each constraint removing answers. The small maps with crosses and ticks are this page's device.</li>
+      <li><strong>The counts.</strong> The numbers of maps in steps 1 to 5 are this page's own arithmetic, counted with a formula; the chapter gives none. From step 6 the page doesn't count.</li>
+      <li><strong>Step 4, read literally.</strong> The chapter's rule reaches the tiles next to a tile next to the altar, which are the tiles exactly two steps away (and the altar itself). This page's line says the same, and the search checks just that. The cells beside the shrine become clear in step 6, because a rock there could not have two rock neighbours. This reading, and rounding half the number of cells down when the grid has an odd width, are this page's understanding of the chapter's notation.</li>
+      <li><strong>Step 8.</strong> An answer set holds a map and a set of visited cells, so one map stands for many answer sets. The page looks for the map and shows the smallest way to play it, three shortest paths; a solver could return any larger set of visited cells that still hangs together. For this program a valid way to play exists exactly when the entry, the crystal, the shrine and the exit are joined by open cells, and that is what the search checks.</li>
+      <li><strong>Step 9.</strong> For this program, “every way to play visits at least <code>n</code> cells in each phase” comes to three shortest paths: the cells from the entry to the crystal, the cells after the crystal up to the shrine, and the cells after the shrine up to the exit. The page measures these; the reduction is its own and holds for this program only.</li>
+      <li><strong>Left out.</strong> The chapter's mazes (section 8.4), its soft constraints by minimising, and a line of figure 8.7 that only passes the grid's size on. The grid can be 8 to 12 cells wide here; below 8 the full program has few or no answers.</li>
+      <li>The drawings, colours and marks are this page's own, and so are the inside view and the times under the picture, which are measured in your browser and say nothing about clingo.</li>
+    </ul>
+    <p>
+      In the guidelines, see <code>CONS-8</code> (use a general solver, such as answer set programming, when the constraints are global or many: steps 8 and 9),
+      <code>CONS-3</code> (build the connections that play needs into the solve: step 8), <code>CONS-7</code> (decide next a cell beside the area already decided: the inside view from step 6),
+      <code>CONS-9</code> and <code>CONS-10</code> (draw every choice of the solver from one seeded generator, and give every restart its own seed: step 10),
+      <code>DUNG-1</code> (guarantee that the goal can be reached: step 8) and <code>DUNG-13</code> (validate design constraints as well as connectivity: steps 3 to 7 and 9).
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact dungeon.
+      See also the sibling demos <a href="wave-function-collapse.html">Wave Function Collapse</a>, a solver that propagates choices over a grid of tiles,
+      <a href="solver-puzzles.html">Fair puzzles from a solver</a>, where a generator asks a solver whether its puzzle is fair,
+      <a href="irrigation-puzzles.html">Puzzles with one network</a>, where a rule holds for every solution of a puzzle,
+      and <a href="rooms-and-mazes.html">A dungeon from rooms and mazes</a>, a dungeon built by a procedure instead of described by constraints.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never the browser's own random numbers.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+// One stream of numbers per name: each try of the search has its own.
+const stream = (seed, name) => mulberry32(hashString(seed + "/" + name));
+
+// The caps: this page's own numbers.
+const THUMBS = 6;            // small maps beside the large one
+const MAX_UNDO = 300;        // undone choices before a try is given up
+const MAX_TRIES = 4000;      // tries before the page gives up
+const P_ROCK = 0.5;          // chance that "rock" is the value tried first
+
+// ---------------------------------------------------------------------------
+// The grid: n × n cells; cell (1,1) is the entry, (n,n) the exit.
+// ---------------------------------------------------------------------------
+const EMPTY = 0, ROCK = 1, CRYSTAL = 2, SHRINE = 3;
+const GEO = new Map();
+function geometry(w) {
+  if (GEO.has(w)) return GEO.get(w);
+  const N = w * w, nb = [], two = [];
+  for (let c = 0; c < N; c++) {
+    const x = c % w, y = (c - x) / w, a = [], b = [];
+    for (let d = 0; d < N; d++) {
+      const m = Math.abs(d % w - x) + Math.abs(Math.floor(d / w) - y);
+      if (m === 1) a.push(d);          // next(A,B)
+      if (m === 2) b.push(d);          // next(A,B), next(B,C): two steps away
+    }
+    nb.push(a); two.push(b);
+  }
+  const g = { w, N, nb, two, need: Math.floor(N / 2) };
+  GEO.set(w, g);
+  return g;
+}
+const cellName = (c, w) => "(" + (c % w + 1) + "," + (Math.floor(c / w) + 1) + ")";
+// Steps from one cell to every other, through the cells that `pass` allows; -1 where there is no way.
+function bfs(g, from, pass) {
+  const d = new Int16Array(g.N).fill(-1), q = [from];
+  d[from] = 0;
+  for (let i = 0; i < q.length; i++) for (const n of g.nb[q[i]]) if (d[n] < 0 && pass(n)) { d[n] = d[q[i]] + 1; q.push(n); }
+  return d;
+}
+function pathTo(g, d, to) {              // walk the distances back from `to`
+  const path = [to];
+  while (d[path[0]] > 0) { const c = path[0]; path.unshift(g.nb[c].find(n => d[n] === d[c] - 1)); }
+  return path;
+}
+// The smallest way to play a map: the cells visited in phases 1, 2 and 3, or null.
+function reference(g, cells) {
+  const pass = c => cells[c] !== ROCK, crystal = cells.indexOf(CRYSTAL), shrine = cells.indexOf(SHRINE), end = g.N - 1;
+  if (!pass(0)) return null;
+  const d1 = bfs(g, 0, pass), d2 = bfs(g, crystal, pass), d3 = bfs(g, shrine, pass);
+  if (d1[crystal] < 0 || d2[shrine] < 0 || d3[end] < 0) return null;
+  // Phase 1 holds the entry and the crystal; phase 2 begins beside the crystal and holds the shrine; phase 3 begins beside the shrine.
+  return [pathTo(g, d1, crystal), pathTo(g, d2, shrine), pathTo(g, d3, end)];
+}
+const visited = ref => [ref[0].length, ref[1].length - 1, ref[2].length - 1];
+
+// ---------------------------------------------------------------------------
+// The rules, read literally. rule(g, cells, n) says whether a finished map breaks the lines of
+// step n (2 to 9): the cells at fault and the reason in words. Rules 3 to 9 expect one crystal and one shrine.
+// ---------------------------------------------------------------------------
+function rule(g, cells, n) {
+  const { N, w, nb, two, need } = g, where = k => { const a = []; for (let c = 0; c < N; c++) if (cells[c] === k) a.push(c); return a; };
+  const rocksBy = c => { let k = 0; for (const m of nb[c]) if (cells[m] === ROCK) k++; return k; };
+  const bad = (marks, why) => ({ bad: true, marks, why }), fine = { bad: false, marks: [], why: "" };
+  if (n === 2) {
+    const crystals = where(CRYSTAL), shrines = where(SHRINE);
+    return crystals.length === 1 && shrines.length === 1 ? fine
+      : bad([...(crystals.length === 1 ? [] : crystals), ...(shrines.length === 1 ? [] : shrines)], plural(crystals.length, "crystal") + " and " + plural(shrines.length, "shrine"));
+  }
+  const crystal = cells.indexOf(CRYSTAL), shrine = cells.indexOf(SHRINE);
+  if (n === 3) { const k = where(ROCK).length; return k >= need ? fine : bad([], plural(k, "rock") + ", " + need + " needed"); }
+  if (n === 4) { const m = two[shrine].filter(c => cells[c] === ROCK); return m.length ? bad(m, plural(m.length, "rock") + " two steps from the shrine") : fine; }
+  if (n === 5) return nb[shrine].length < 4 ? bad([shrine], "the shrine is on the edge") : fine;
+  if (n === 6) { const m = where(ROCK).filter(c => rocksBy(c) < 2); return m.length ? bad(m, plural(m.length, "rock") + " with fewer than two rock neighbours") : fine; }
+  if (n === 7) { const k = rocksBy(crystal); return k < 3 ? bad([crystal], "the crystal has " + plural(k, "rock neighbour")) : fine; }
+  const pass = c => cells[c] !== ROCK, end = N - 1;
+  if (n === 8) {
+    if (!pass(0)) return bad([0], "rock stands on the entry");
+    const d = bfs(g, 0, pass), m = [crystal, shrine, end].filter(c => d[c] < 0);
+    if (!m.length) return fine;
+    const what = [d[crystal] < 0 ? "the crystal" : "", d[shrine] < 0 ? "the shrine" : "", d[end] < 0 ? "the exit" : ""].filter(Boolean);
+    return bad(m, "no way from the entry to " + (what.length === 3 ? "the crystal, the shrine or the exit" : what.join(" or ")));
+  }
+  const ref = reference(g, cells);
+  if (!ref) return bad([], "it can't be solved");
+  const t = visited(ref), short = [0, 1, 2].filter(i => t[i] < w);
+  if (!short.length) return fine;
+  return bad(short.flatMap(i => i ? ref[i].slice(1) : ref[i]), "a way to play can visit only " + short.map(i => t[i] + " cells in phase " + (i + 1)).join(" and ") + ", " + w + " needed");
+}
+// Every rule up to step `upto`: the numbers of the steps whose lines a map breaks.
+function broken(g, cells, upto) {
+  const out = [];
+  for (let n = 2; n <= upto; n++) { if (rule(g, cells, n).bad) out.push(n); if (n === 2 && out.length) break; }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The page's own search, standing in for an ASP grounder and solver. One try: pick the cells of
+// the crystal and the shrine, then decide rock or open cell by cell. After every decision the rules
+// force what they leave no choice about (propagation); at a contradiction the latest choice is
+// undone and its other value is taken (backtracking). L is the step whose program is solved (2 to 9).
+// ---------------------------------------------------------------------------
+function attempt(g, L, rng) {
+  const { N, w, nb, two, need } = g;
+  const v = new Int8Array(N).fill(-1);          // -1 undecided, 0 open, 1 rock
+  const how = new Uint8Array(N);                // 1 chosen, 2 forced, 3 the crystal and the shrine
+  const trail = [], stack = [], st = { choices: 0, forced: 0, undone: 0 };
+  let open = 0, queue = [];
+  const all = Array.from({ length: N }, (_, i) => i);
+  const pick = list => list[Math.floor(rng() * list.length)];
+  const shrine = pick(all), crystal = pick(all.filter(c => c !== shrine));
+  const canBeRock = c => { let n = 0; for (const m of nb[c]) if (v[m] !== 0) n++; return n; };   // neighbours that are or may become rocks
+  function set(c, val, why) {
+    if (v[c] === val) return true;
+    if (v[c] >= 0) return false;
+    v[c] = val; how[c] = why; trail.push(c);
+    if (val === 0) open++;
+    queue.push(c);
+    return true;
+  }
+  const forceRocks = c => { for (const m of nb[c]) if (v[m] < 0 && !set(m, 1, 2)) return false; return true; };
+  function propagate() {
+    let rockSet = false, openSet = false;
+    while (queue.length) {
+      const c = queue.pop();
+      if (v[c] === 1) {
+        rockSet = true;
+        if (L >= 6) { const p = canBeRock(c); if (p < 2 || (p === 2 && !forceRocks(c))) return false; }       // step 6: a rock needs two rock neighbours
+      } else {
+        openSet = true;
+        if (L >= 3 && N - open < need) return false;                                                         // step 3: half the cells are rock
+        if (L >= 6) for (const m of nb[c]) {
+          if (v[m] === 0) continue;
+          const p = canBeRock(m);
+          if (v[m] === 1) { if (p < 2 || (p === 2 && !forceRocks(m))) return false; }
+          else if (p < 2 && !set(m, 0, 2)) return false;                                                     // it could never be a rock
+        }
+      }
+      if (L >= 7) { const p = canBeRock(crystal); if (p < 3 || (p === 3 && !forceRocks(crystal))) return false; }     // step 7: the crystal needs three
+    }
+    if (L >= 8 && rockSet) {                                                                                 // step 8: a way must stay possible
+      const d = bfs(g, 0, c => v[c] !== 1);
+      if (d[crystal] < 0 || d[shrine] < 0 || d[N - 1] < 0) return false;
+    }
+    if (L >= 9 && openSet) {                                                                                 // step 9: no short cut may be open already
+      const pass = c => v[c] === 0;
+      const d1 = bfs(g, 0, pass)[crystal], d2 = bfs(g, crystal, pass)[shrine], d3 = bfs(g, shrine, pass)[N - 1];
+      if ((d1 >= 0 && d1 + 1 < w) || (d2 >= 0 && d2 < w) || (d3 >= 0 && d3 < w)) return false;
+    }
+    return true;
+  }
+  const fail = () => ({ ok: false, st });
+  set(shrine, 0, 3); set(crystal, 0, 3);
+  if (L >= 5 && nb[shrine].length < 4) return fail();                                                         // step 5: not on the edge
+  if (L >= 4) for (const c of two[shrine]) set(c, 0, 2);                                                      // step 4: clear two steps away
+  if (L >= 8) { set(0, 0, 2); set(N - 1, 0, 2); }                                                            // step 8: the entry and exit are visited
+  if (!propagate()) return fail();
+  // Which cell next: from step 6 a cell beside one already decided, before that any cell.
+  const order = L >= 6 ? null : all.slice();
+  if (order) for (let i = N - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+  let oi = 0;
+  function nextCell() {
+    if (order) { while (oi < N && v[order[oi]] >= 0) oi++; return oi < N ? order[oi] : -1; }
+    const cand = []; let any = -1;
+    for (let c = 0; c < N; c++) if (v[c] < 0) { any = c; for (const m of nb[c]) if (v[m] >= 0) { cand.push(c); break; } }
+    return cand.length ? pick(cand) : any;
+  }
+  const rank = new Int16Array(N).fill(-1);
+  for (;;) {
+    const c = nextCell();
+    if (c < 0) break;
+    const first = (L >= 3 && N - open <= need) || rng() < P_ROCK ? 1 : 0;
+    stack.push({ at: trail.length, cell: c, first, flipped: false, oi });
+    st.choices++;
+    set(c, first, 1);
+    while (!propagate()) {
+      queue.length = 0;
+      let d;
+      for (;;) {                               // back to the latest choice whose other value is untried
+        d = stack.pop();
+        if (!d) return fail();
+        while (trail.length > d.at) { const u = trail.pop(); if (v[u] === 0) open--; v[u] = -1; how[u] = 0; }
+        if (!d.flipped) break;
+      }
+      if (++st.undone > MAX_UNDO) return fail();
+      d.flipped = true; oi = d.oi; stack.push(d);
+      set(d.cell, 1 - d.first, 2);
+    }
+  }
+  const cells = new Uint8Array(N);
+  for (let c = 0; c < N; c++) cells[c] = v[c] === 1 ? ROCK : EMPTY;
+  cells[crystal] = CRYSTAL; cells[shrine] = SHRINE;
+  let k = 0;
+  for (const c of trail) { if (how[c] === 2) st.forced++; if (how[c] === 1) rank[c] = ++k; }
+  return { ok: true, cells, how, rank, st };
+}
+// An answer to the program of step L (1 to 9) for one order of decisions.
+function solve(seed, w, L) {
+  const g = geometry(w);
+  if (L === 1) {                               // the choice rule alone: nothing can go wrong, so no search
+    const rng = stream(seed, "w" + w + "/choice"), cells = new Uint8Array(g.N);
+    for (let c = 0; c < g.N; c++) cells[c] = Math.floor(rng() * 4);
+    return { ok: true, cells, tries: 1, st: { choices: g.N, forced: 0, undone: 0 }, undoneAll: 0 };
+  }
+  let undoneAll = 0;
+  for (let a = 1; a <= MAX_TRIES; a++) {
+    const r = attempt(g, L, stream(seed, "w" + w + "/step" + L + "/try" + a));
+    undoneAll += r.st.undone;
+    if (!r.ok) continue;
+    const b = broken(g, r.cells, L);           // checked again, rule by rule
+    if (b.length) throw new Error("the search returned a map that breaks step " + b.join(", "));
+    r.tries = a; r.undoneAll = undoneAll;
+    return r;
+  }
+  return { ok: false, tries: MAX_TRIES, undoneAll };
+}
+
+// ---------------------------------------------------------------------------
+// How many maps the program of steps 1 to 5 allows: a formula, no search.
+// ---------------------------------------------------------------------------
+const COUNTS = new Map();
+function counts(w) {
+  if (COUNTS.has(w)) return COUNTS.get(w);
+  const g = geometry(w), N = g.N, C = [[1n]];
+  for (let n = 1; n <= N; n++) { C[n] = [1n]; for (let k = 1; k <= n; k++) C[n][k] = C[n - 1][k - 1] + (C[n - 1][k] || 0n); }
+  const tail = free => { let s = 0n; for (let k = g.need; k <= free; k++) s += C[free][k]; return s; };   // ways to put at least `need` rocks on `free` cells
+  const out = [4n ** BigInt(N), BigInt(N * (N - 1)) * 2n ** BigInt(N - 2), BigInt(N * (N - 1)) * tail(N - 2)];
+  let c4 = 0n, c5 = 0n;
+  for (let a = 0; a < N; a++) for (let m = 0; m < N; m++) if (m !== a) {
+    const t = tail(N - 2 - g.two[a].filter(c => c !== m).length);
+    c4 += t; if (g.nb[a].length === 4) c5 += t;
+  }
+  out.push(c4, c5);
+  COUNTS.set(w, out);
+  return out;
+}
+const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+function big(x) {                              // 31415926n -> "3.1 × 10⁷"
+  const s = x.toString();
+  if (s.length <= 6) return s.replace(/\B(?=(\d{3})+$)/g, ",");
+  let m = Math.round(Number(s.slice(0, 3)) / 10), e = s.length - 1;
+  if (m >= 100) { m = 10; e++; }
+  return (m / 10).toFixed(1) + " × 10" + String(e).split("").map(d => SUP[+d]).join("");
+}
+
+// ---------------------------------------------------------------------------
+// What one picture needs: the large answer, the six small ones and their verdicts.
+// ---------------------------------------------------------------------------
+const cache = new Map();
+function answer(seed, w, L, k) {
+  const key = [seed, w, L, k].join("\u0001");
+  if (!cache.has(key)) { if (cache.size > 600) cache.clear(); cache.set(key, solve(seed + "#" + k, w, L)); }
+  return cache.get(key);
+}
+const levelOf = step => Math.min(step + 1, 9);     // step counts from 0 here; step 10 keeps the whole program
+function compute(P) {
+  const w = P.width, g = geometry(w), L = levelOf(P.step), more = P.step === 0 || P.step === 9;
+  const main = answer(P.seed, w, L, P.order), thumbs = [];
+  for (let i = 0; i < THUMBS; i++) {
+    const k = P.order + i + (more ? 1 : 0), a = answer(P.seed, w, more ? L : L - 1, k);
+    thumbs.push({ k, a, verdict: more || !a.ok ? null : rule(g, a.cells, L) });
+  }
+  const rejected = thumbs.filter(t => t.verdict && t.verdict.bad).length;
+  const ref = main.ok && L >= 8 ? reference(g, main.cells) : null;
+  return { w, g, L, more, main, thumbs, rejected, ref, counts: counts(w) };
+}
+
+// ---------------------------------------------------------------------------
+// The program, in the chapter's notation, with long lines broken. PROGRAM[i] holds the lines of step i + 1.
+// ---------------------------------------------------------------------------
+const FACTS = w => [
+  "#const n=" + w + ".",
+  "coord(1..n).",
+  "cell((C,R)) :- coord(C), coord(R).",
+  "next((C1,R1),(C2,R2)) :-",
+  "  cell((C1,R1)), cell((C2,R2)),",
+  "  |C1-C2| + |R1-R2| == 1.",
+  "entry((1,1)).",
+  "exit((n,n)).",
+];
+const PROGRAM = [
+  ["{ has(P,rock); has(P,crystal);", "  has(P,shrine) } 1 :- cell(P)."],
+  [":- #count { P : has(P,shrine) } != 1.", ":- #count { P : has(P,crystal) } != 1."],
+  [":- #count { P : has(P,rock) } < (n*n)/2."],
+  [":- has(A,shrine), next(A,B), next(B,C),", "   has(C,rock)."],
+  [":- has(A,shrine),", "   #count { B : next(A,B) } < 4."],
+  [":- has(A,rock), #count { B : next(A,B),", "     has(B,rock) } < 2."],
+  [":- has(A,crystal), #count { B : next(A,B),", "     has(B,rock) } < 3."],
+  ["visit(P,1) :- entry(P).", "{ visit(B,K) } :- visit(A,K), next(A,B).", "{ visit(B,2) } :- visit(A,1),", "   has(A,crystal), next(A,B).", "{ visit(B,3) } :- visit(A,2),", "   has(A,shrine), next(A,B).",
+    ":- visit(P,K), has(P,rock).", "solved :- exit(P), visit(P,3).", ":- not solved."],
+  ["% this page's shorthand, not clingo:", "#fixed has/2.", "#in_every_play K = 1..3 :", "   #count { P : visit(P,K) } >= n."],
+];
+// This page's own comments for the full listing in the side panel.
+const COMMENT = [
+  "% step 1, a choice rule: a cell holds at most one thing",
+  "% step 2: exactly one shrine and one crystal",
+  "% step 3: at least half the cells are rock",
+  "% step 4: no rock two steps from the shrine",
+  "% step 5: the shrine has four neighbours",
+  "% step 6: a rock has at least two rock neighbours",
+  "% step 7: the crystal has at least three",
+  "% step 8: a way to play, by a second choice rule",
+  "% step 9: no way to play may be shorter",
+];
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture
+// instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f6f4ee", ink: "#1f2328", muted: "#646b76", faint: "#a8a294", line: "#d8d3c6",
+    floor: "#efe9da", grid: "#ddd5c2", rock: "#46505f", rockTop: "#5f6b7d", crystal: "#0e8f7e", crystalLight: "#7fd9cb", shrine: "#d97a1c", shrineLight: "#fbe3c2",
+    s: ["#2b6cb0", "#a8327e", "#6d4bc4"], ok: "#2f7d3a", warn: "#c4473d", accent: "#2b6cb0", accentSoft: "#d5e4f4", onRock: "#ffffff" },
+  dark: { bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", faint: "#6b7380", line: "#343944",
+    floor: "#2a2d36", grid: "#3a3e4a", rock: "#8d99ab", rockTop: "#aab4c3", crystal: "#3fd0bb", crystalLight: "#0d5248", shrine: "#ffa94d", shrineLight: "#5a3a12",
+    s: ["#7ab8f5", "#f08ac0", "#b79cf5"], ok: "#74c47f", warn: "#f0766c", accent: "#6fa8f0", accentSoft: "#223650", onRock: "#14161b" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const font = (px, weight, family) => (weight || 400) + " " + px + "px " + (family || SANS);
+const DASH = [[], [6, 4], [1.5, 4]];             // the three phases of a way to play
+
+function wrap(ctx, text, maxW) {
+  const lines = []; let line = "";
+  for (const word of String(text).split(" ")) {
+    const t = line ? line + " " + word : word;
+    if (line && ctx.measureText(t).width > maxW) { lines.push(line); line = word; } else line = t;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function ellipsis(ctx, text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  while (text.length > 1 && ctx.measureText(text + "…").width > maxW) text = text.slice(0, -1);
+  return text + "…";
+}
+function rounded(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
+}
+
+// One map. o.ref: a way to play; o.inside: the search's marks; o.marks: cells at fault.
+function drawMap(L, x, y, t, w, a, o) {
+  const { ctx, pal } = L, size = t * w, cells = a.cells, big = t >= 14;
+  ctx.fillStyle = pal.floor; ctx.fillRect(x, y, size, size);
+  if (t >= 6) {
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for (let i = 1; i < w; i++) { ctx.moveTo(x + i * t + .5, y); ctx.lineTo(x + i * t + .5, y + size); ctx.moveTo(x, y + i * t + .5); ctx.lineTo(x + size, y + i * t + .5); }
+    ctx.stroke();
+  }
+  for (let c = 0; c < cells.length; c++) {
+    const px = x + (c % w) * t, py = y + Math.floor(c / w) * t, cx = px + t / 2, cy = py + t / 2;
+    if (cells[c] === ROCK) {
+      ctx.fillStyle = pal.rock; ctx.fillRect(px, py, t, t);
+      if (big) { ctx.fillStyle = pal.rockTop; ctx.fillRect(px + 2, py + 2, t - 4, 3); }
+    } else if (cells[c] === CRYSTAL) {               // a diamond
+      const r = t * (big ? .36 : .46);
+      ctx.fillStyle = pal.crystal; ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy); ctx.closePath(); ctx.fill();
+      if (big) { ctx.fillStyle = pal.crystalLight; ctx.beginPath(); ctx.moveTo(cx, cy - r * .55); ctx.lineTo(cx + r * .55, cy); ctx.lineTo(cx, cy); ctx.closePath(); ctx.fill(); }
+    } else if (cells[c] === SHRINE) {             // a square table with a ring
+      const r = t * (big ? .34 : .44);
+      ctx.fillStyle = pal.shrine; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+      if (big) { ctx.strokeStyle = pal.shrineLight; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r * .5, 0, Math.PI * 2); ctx.stroke(); }
+    }
+  }
+  if (big) {                                     // the entry and the exit, which are facts of the program
+    ctx.font = font(Math.min(11, t * .46), 700); ctx.textAlign = "left"; ctx.textBaseline = "top";
+    for (const [c, s] of [[0, "E"], [cells.length - 1, "X"]]) {
+      const lx = x + (c % w) * t + 3, ly = y + Math.floor(c / w) * t + (cells[c] === ROCK ? 6 : 2);
+      if (cells[c] !== ROCK) { ctx.strokeStyle = pal.floor; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.strokeText(s, lx, ly); }   // readable over a crystal or an shrine
+      ctx.fillStyle = cells[c] === ROCK ? pal.onRock : pal.ink;
+      ctx.fillText(s, lx, ly);
+    }
+  }
+  if (o.ref) {
+    const mid = c => [x + (c % w) * t + t / 2, y + Math.floor(c / w) * t + t / 2];
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    o.ref.forEach((leg, i) => {
+      // each part is shifted a little, so that parts sharing a corridor stay apart
+      const off = (i - 1) * Math.min(4, t * .17);
+      ctx.strokeStyle = pal.s[i]; ctx.lineWidth = Math.max(2, t * .11); ctx.setLineDash(DASH[i]);
+      ctx.beginPath();
+      leg.forEach((c, j) => { const [mx, my] = mid(c); if (j) ctx.lineTo(mx + off, my + off); else ctx.moveTo(mx + off, my + off); });
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+  if (o.inside && a.how) {
+    ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.font = font(Math.min(9, t * .4), 700);
+    for (let c = 0; c < cells.length; c++) {
+      const px = x + (c % w) * t, py = y + Math.floor(c / w) * t, onRock = cells[c] === ROCK;
+      if (a.how[c] === 1) { ctx.fillStyle = onRock ? pal.onRock : pal.ink; ctx.fillText(String(a.rank[c]), px + t - 2, py + t - 3); }
+      else if (a.how[c] === 2) { ctx.strokeStyle = onRock ? pal.onRock : pal.muted; ctx.lineWidth = 1.2; ctx.strokeRect(px + t - 7.5, py + t - 7.5, 4, 4); }
+    }
+  }
+  if (o.marks && o.marks.length) {
+    ctx.strokeStyle = pal.warn; ctx.lineWidth = t >= 14 ? 2.5 : 1.5;
+    for (const c of o.marks) ctx.strokeRect(x + (c % w) * t + 1, y + Math.floor(c / w) * t + 1, t - 2, t - 2);
+  }
+  ctx.strokeStyle = o.frame || pal.line; ctx.lineWidth = o.frame ? 2 : 1;
+  ctx.strokeRect(x - .5, y - .5, size + 1, size + 1);
+}
+function badge(L, cx, cy, ok) {                  // a tick or a cross in a disc
+  const { ctx, pal } = L;
+  ctx.fillStyle = ok ? pal.ok : pal.warn; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = pal.bg; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath();
+  if (ok) { ctx.moveTo(cx - 4, cy); ctx.lineTo(cx - 1, cy + 3); ctx.lineTo(cx + 4, cy - 3); }
+  else { ctx.moveTo(cx - 3, cy - 3); ctx.lineTo(cx + 3, cy + 3); ctx.moveTo(cx + 3, cy - 3); ctx.lineTo(cx - 3, cy + 3); }
+  ctx.stroke();
+}
+// The program as a list of steps: lines added so far, the current step's lines highlighted, later lines grey.
+function drawProgram(L, R, P, x, y, width) {
+  const { ctx, pal } = L, textX = x + 24, avail = width - 28, lh = 12;
+  ctx.font = font(10, 400, MONO);
+  const px = Math.min(11, Math.floor(100 * avail / ctx.measureText("0".repeat(42)).width) / 10);
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  PROGRAM.forEach((lines, i) => {
+    const h = lines.length * lh + 4, now = i === P.step, on = i <= P.step;
+    if (now) { ctx.fillStyle = pal.accentSoft; rounded(ctx, x, y, width, h, 5); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(x + 11, y + 9, 7.5, 0, Math.PI * 2);
+    if (on) { ctx.fillStyle = now ? pal.accent : pal.muted; ctx.fill(); } else { ctx.strokeStyle = pal.faint; ctx.lineWidth = 1; ctx.stroke(); }
+    ctx.font = font(9.5, 700); ctx.textAlign = "center"; ctx.fillStyle = on ? pal.bg : pal.faint; ctx.fillText(String(i + 1), x + 11, y + 12.5);
+    ctx.textAlign = "left"; ctx.font = font(px, now ? 600 : 400, MONO); ctx.fillStyle = on ? pal.ink : pal.faint;
+    lines.forEach((line, j) => ctx.fillText(line, textX, y + 12 + j * lh));
+    y += h + 4;
+  });
+  ctx.font = font(10.5); ctx.fillStyle = pal.muted;
+  for (const line of wrap(ctx, "Eight lines of facts come first: the grid, which cells are neighbours, the entry E and the exit X.", width - 4)) { ctx.fillText(line, x + 2, y + 10); y += 13; }
+  return y + 4;
+}
+function stripLines(R, P) {
+  const { L, w, main, counts } = R, out = [];
+  if (L <= 5) {
+    const keep = L > 1 ? counts[L - 2] / counts[L - 1] : 0n;
+    out.push(["Maps this program allows: " + (L === 1 ? "4 to the power " + w * w + ", about " : "about ") + big(counts[L - 1]) + (L > 1 ? ", 1 in " + big(keep) + " of those before." : "."), true]);
+  } else out.push(["Maps this program allows: fewer than the " + big(counts[4]) + " of step 5. No formula counts them.", true]);
+  if (R.more) out.push([P.step === 0 ? "Right: six more answers. Nothing is ruled out yet." : "Right: six more answers to the same program, from six other orders of decisions."]);
+  else {
+    const first = R.thumbs.find(t => t.verdict && t.verdict.bad);
+    out.push(["The new " + ([1, 7, 8].includes(P.step) ? "lines reject " : "line rejects ") + R.rejected + " of the " + THUMBS + " earlier answers on the right" + (first ? " (the first: " + first.verdict.why + ")." : ".")]);
+  }
+  if (!main.ok) out.push(["The page's search found no answer in " + MAX_TRIES + " tries and gave up. A real solver would go on."]);
+  else if (L === 1) out.push(["This map: every cell drawn from the seed. With no constraint, nothing can go wrong."]);
+  else out.push(["This map, by the page's own search: try " + main.tries + ", " + plural(main.st.choices, "choice") + ", " + plural(main.st.forced, "cell") + " forced, " + plural(main.st.undone, "choice") + " undone."]);
+  if (R.ref) { const t = visited(R.ref); out.push(["Smallest way to play it: " + t[0] + " cells visited in phase 1, " + t[1] + " in phase 2, " + t[2] + " in phase 3."]); }
+  return out;
+}
+function paint(L, R, P) {
+  const { ctx, pal, narrow, W } = L, w = R.w, pad = narrow ? 12 : 10;
+  const head = (text, x, y, maxW) => { ctx.font = font(12.5, 700); ctx.fillStyle = pal.ink; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillText(ellipsis(ctx, text, maxW), x, y); };
+  const mainTitle = "One answer: seed “" + P.seed + "”, order " + P.order;
+  const thumbTitle = R.more ? "Six more" : "Before this step";
+  const mapOpts = { ref: R.ref, inside: L.inside };
+  const drawThumbs = (x, y, t, cols, gap, pitchY) => {
+    R.thumbs.forEach((th, i) => {
+      const tx = x + (i % cols) * (t * w + gap), ty = y + Math.floor(i / cols) * pitchY, v = th.verdict;
+      if (!th.a.ok) return;
+      drawMap(L, tx, ty, t, w, th.a, { marks: v ? v.marks : null, frame: v ? (v.bad ? pal.warn : pal.ok) : null });
+      if (v) badge(L, tx + t * w - 7, ty + 7, !v.bad);
+      ctx.font = font(10); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = v ? (v.bad ? pal.warn : pal.ok) : pal.muted;
+      ctx.fillText(v ? (v.bad ? "rejected" : "still an answer") : "order " + th.k, tx, ty + t * w + 11);
+    });
+  };
+  const strip = (x, y, width) => {
+    for (const [text, bold] of stripLines(R, P)) {
+      ctx.font = font(12, bold ? 600 : 400); ctx.fillStyle = bold ? pal.ink : pal.muted; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      for (const line of wrap(ctx, text, width)) { ctx.fillText(line, x, y); y += 15; }
+      y += 3;
+    }
+    return y;
+  };
+  const drawMain = (x, y, t) => {
+    if (R.main.ok) drawMap(L, x, y, t, w, R.main, mapOpts);
+    else { ctx.strokeStyle = pal.line; ctx.strokeRect(x + .5, y + .5, t * w, t * w); ctx.font = font(12); ctx.fillStyle = pal.muted; ctx.textAlign = "center"; ctx.fillText("no answer found", x + t * w / 2, y + t * w / 2); }
+  };
+  if (!narrow) {
+    head("The program so far", pad, 22, 270);
+    drawProgram(L, R, P, pad, 32, 278);
+    const rx = 298, t = Math.floor(236 / w), tt = Math.floor(72 / w), tx = rx + 236 + 10;
+    head(mainTitle, rx, 22, 236);
+    head(thumbTitle, tx, 22, 150);
+    drawMain(rx, 32, t);
+    drawThumbs(tx, 32, tt, 2, 76 - tt * w + 4, 88);
+    strip(rx, 316, 392);
+    return { height: 440 };
+  }
+  let y = 20;
+  head(mainTitle, pad, y, W - 2 * pad);
+  const t = Math.floor((W - 2 * pad) / w), x0 = Math.floor((W - t * w) / 2);
+  drawMain(x0, y + 10, t);
+  y += 10 + t * w + 24;
+  head(thumbTitle, pad, y, W - 2 * pad);
+  const tt = Math.floor(108 / w), gap = Math.floor((W - 2 * pad - 3 * tt * w) / 2);
+  drawThumbs(pad, y + 10, tt, 3, gap, tt * w + 24);
+  y += 10 + 2 * (tt * w + 24) + 12;
+  y = strip(pad, y, W - 2 * pad) + 12;
+  head("The program so far", pad, y, W - 2 * pad);
+  y = drawProgram(L, R, P, pad, y + 10, W - 2 * pad);
+  return { height: y + 4 };
+}
+const WIDE_W = 700, WIDE_H = 440, NARROW_W = 372;
+function draw(canvas, P, o) {
+  const t0 = performance.now(), R = compute(P), pal = palette(), narrow = !!o.narrow, W = narrow ? NARROW_W : WIDE_W;
+  const run = () => {
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return paint({ ctx, pal, W, narrow, inside: o.inside }, R, P);
+  };
+  canvas.width = W; canvas.height = narrow ? 1400 : WIDE_H;
+  let V = run();
+  if (narrow) { canvas.height = Math.ceil(V.height); V = run(); }     // measured once, then drawn at its own height
+  return { R, V, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// The steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Choice rule", "A choice rule opens the design space",
+    "An answer set program says what a level may be, and a general solver finds levels that fit: here a small dungeon of rock, a crystal and a shrine. The first line is a choice rule: every cell holds rock, a crystal, a shrine or nothing, as the solver likes. Each way of choosing is an answer set, and with nothing else in the program all of them are allowed. This page can't run an ASP grounder and solver, so a small search of its own stands in for them. (The chapter's figure 8.7.)"],
+  ["One crystal, one shrine", "Integrity constraints cut the space down",
+    "An integrity constraint is a rule with nothing to the left of “:-”: every answer that matches its right-hand side is thrown out. These two throw out each map that doesn't have exactly one shrine and each that doesn't have exactly one crystal. The small maps are answers to the program before this step, and a cross marks those that the new lines reject. (Figure 8.7, its last two lines.)"],
+  ["Half rock", "Style: at least half the cells are rock",
+    "A dungeon with a few scattered rocks doesn't feel like one, so the first style constraint rejects every map where fewer than half the cells hold rock. A constraint doesn't say how to build a map with much rock. It only removes the maps without the property, and the solver has to find one that is left. (Figure 8.9, first constraint.)"],
+  ["Room at the shrine", "Style: no rock two steps from the shrine",
+    "The shrine should stand in open space: no rock may lie two steps away from it. Read literally, the line only covers the cells exactly two steps away. The cells right beside the shrine become clear in step 6, when a rock there could not have enough rock neighbours. (Figure 8.9, second constraint.)"],
+  ["Shrine off the edge", "Style: the shrine has four neighbours",
+    "A cell on the edge of the map has fewer than four neighbours, so this line keeps the shrine away from the edge. Each constraint is a line of its own. It can be added, changed or taken out without touching the others, which is how the program grows: look at some answers, see what is wrong with them, and write a line against it. (Figure 8.9, third constraint.)"],
+  ["Rock in clumps", "Style: every rock has two rock neighbours",
+    "No single boulders and no spurs: a rock needs at least two neighbouring rocks. Random maps almost never pass this, so the search now has to work the way a solver does. When a rock has only two neighbours left that can still be rock, both are forced, which is propagation. When a rock can't be saved, the latest choice is undone and its other value is tried, which is backtracking. (Figure 8.9, fourth constraint.)"],
+  ["Crystal in the rock", "Style: the crystal has three rock neighbours",
+    "The crystal should be stuck in a larger mass of rock, so it needs at least three neighbouring rocks. The maps now look like dungeons, but nothing in the program says that a player can get anywhere: often there is no way from the crystal to the shrine, or from the entry to the exit. (Figure 8.9, fifth constraint.)"],
+  ["Playable", "A second choice rule plays the level",
+    "To allow only levels that can be solved, the program generates a way to play along with the level. A second choice rule lets the player visit cells: first the entry E, then any cell next to a visited one, and visiting the crystal and then the shrine moves the play from phase 1 to 2 to 3. Constraints forbid visiting rock and reject every answer where the exit X isn't visited in phase 3. No pathfinding is written down, only what counts as a valid way to play. (Figure 8.11.)"],
+  ["No short cuts", "A constraint on every way to play",
+    "If the crystal and the shrine lie on the way to the exit, they add nothing. The last lines ask that every way to play a level, not only the one generated with it, visits at least n cells in each phase. That is not plain ASP: the chapter uses a metaprogramming library and a stronger solver, and the lines shown are this page's shorthand. For this program the demand comes to three shortest paths of at least n cells each, and that is what this page measures. (Figure 8.13.)"],
+  ["Which answer?", "Answer sets have no order",
+    "The program allows a set of answers and says nothing about which comes first. This page makes its decisions in an order drawn from the seed: which cell to decide next, and whether to try rock or open first. It shows the first answer it reaches, so each seed and each order number gives another dungeon from the same program. A real solver would allow exactly the same answers, find them in another order and show a different one first."],
+];
+
+const DEFAULTS = { seed: "lantern", step: 1, width: 10, order: 1, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Side panel: the legend, the whole program and the earlier answers in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function legendItem(style, text, mark) {
+  const li = el("li"), sw = el("i", mark || null);
+  sw.setAttribute("aria-hidden", "true");
+  Object.assign(sw.style, style);
+  li.append(sw, el("span", text));
+  return li;
+}
+const LEGEND = pal => ({
+  floor: [{ background: pal.floor, border: "1px solid " + pal.grid }, "An open cell"],
+  rock: [{ background: pal.rock }, "A rock"],
+  crystal: [{ background: pal.crystal, transform: "rotate(45deg) scale(.72)", borderRadius: "2px" }, "The crystal"],
+  shrine: [{ background: pal.shrine, border: "3px solid " + pal.shrine, boxShadow: "inset 0 0 0 2px " + pal.shrineLight, borderRadius: "2px" }, "The shrine"],
+  sf: [{ color: pal.ink, fontSize: "10px" }, "The entry and the exit", "E X"],
+  s1: [{ borderTop: "3px solid " + pal.s[0], height: "3px", borderRadius: "0" }, "Visited in phase 1: entry to crystal"],
+  s2: [{ borderTop: "3px dashed " + pal.s[1], height: "3px", borderRadius: "0" }, "Phase 2: crystal to shrine"],
+  s3: [{ borderTop: "3px dotted " + pal.s[2], height: "3px", borderRadius: "0" }, "Phase 3: shrine to exit"],
+  bad: [{ background: pal.warn, color: pal.bg, borderRadius: "50%" }, "Rejected by the new lines", "✕"],
+  ok: [{ background: pal.ok, color: pal.bg, borderRadius: "50%" }, "Still an answer", "✓"],
+  fault: [{ border: "2px solid " + pal.warn }, "A cell at fault"],
+  chosen: [{ color: pal.ink, fontSize: "10px" }, "Chosen by the search, in this order", "12"],
+  forced: [{ border: "1.5px solid " + pal.muted, width: "8px", height: "8px", margin: "0 5px", borderRadius: "0" }, "Forced by a rule, or by undoing a choice"],
+});
+function renderSide(R) {
+  const side = $("side"), pal = palette(), all = LEGEND(pal), s = state.step;
+  const scroll = side.querySelector("pre") ? side.querySelector("pre").scrollTop : 0;
+  side.textContent = "";
+  side.append(el("h3", "Legend"));
+  const keys = ["floor", "rock", "crystal", "shrine", "sf"];
+  if (R.ref) keys.push("s1", "s2", "s3");
+  if (!R.more) keys.push("bad", "ok", "fault");
+  if (state.inside && R.L > 1) keys.push("chosen", "forced");
+  const legend = el("ul", null, "legend");
+  for (const key of keys) legend.append(legendItem(all[key][0], all[key][1], all[key][2]));
+  side.append(legend, el("h3", "The whole program"));
+  const pre = el("pre", null, "program");
+  pre.append(el("span", "% the grid: this page's comments start with %\n", "cm"), FACTS(R.w).join("\n") + "\n");
+  PROGRAM.forEach((lines, i) => {
+    const block = el("span", null, i > s ? "off" : i === s ? "now" : "");
+    block.append(el("span", COMMENT[i] + (i > s ? " (not added yet)" : "") + "\n", "cm"), lines.join("\n") + "\n");
+    pre.append(block);
+  });
+  side.append(pre, el("h3", R.more ? "Six more answers" : "The six earlier answers"));
+  const list = el("ol", null, "log");
+  for (const th of R.thumbs) {
+    const v = th.verdict;
+    list.append(el("li", !th.a.ok ? "Order " + th.k + ": no answer found." : v ? "Order " + th.k + ": " + (v.bad ? "rejected, " + v.why + "." : "still an answer.") : "Order " + th.k + ", found on try " + th.a.tries + ".", v && v.bad ? "bad" : ""));
+  }
+  side.append(list);
+  pre.scrollTop = scroll;
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce dungeons)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.width = Math.round(num("width", 8, 12));
+  state.order = Math.round(num("order", 1, 40));
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, width: state.width, order: state.order, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => goStep(i));
+    box.appendChild(b);
+  });
+}
+function goStep(i) { state.step = i; update(); }
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const rejects = R => R.rejected + " of " + THUMBS + " earlier answers rejected.";
+const SHORT = [
+  "Every cell may hold rock, a crystal, a shrine or nothing, and nothing is ruled out.",
+  R => "Exactly one shrine and one crystal: " + rejects(R),
+  R => "At least half the cells must be rock: " + rejects(R),
+  R => "No rock may lie two steps from the shrine: " + rejects(R),
+  R => "The shrine may not stand on the edge: " + rejects(R),
+  R => "A rock needs two rock neighbours: " + rejects(R),
+  R => "The crystal needs three rock neighbours: " + rejects(R),
+  R => "A way to play is generated with the level: " + rejects(R),
+  R => "Every way to play must visit " + R.w + " cells in each phase: " + rejects(R),
+  "The same program and another order of decisions give another dungeon.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "width"], ["seed", "inside"], ["seed", "width"], ["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["seed", "width"], ["order", "seed"]];
+const CREDIT = ["Nelson and Smith", "ASP with applications to mazes and levels"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend, the program and the answers on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout(R) {
+  if (!state.embed) return;
+  const short = SHORT[state.step], cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + (typeof short === "function" ? short(R) : short));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the whole program, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const fmtMs = ms => (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+let renderCount = 0;
+
+function describe(R) {                          // the large map in words, for the canvas label
+  if (!R.main.ok) return "The search found no answer.";
+  const c = R.main.cells, n = k => c.reduce((s, x) => s + (x === k ? 1 : 0), 0), w = R.w;
+  let text = "A " + w + " by " + w + " map with " + plural(n(ROCK), "rock") + ", ";
+  text += R.L === 1 ? plural(n(CRYSTAL), "crystal") + " and " + plural(n(SHRINE), "shrine") + "." : "the crystal at " + cellName(c.indexOf(CRYSTAL), w) + " and the shrine at " + cellName(c.indexOf(SHRINE), w) + ".";
+  if (R.ref) { const t = visited(R.ref); text += " A way to play it visits " + t[0] + ", " + t[1] + " and " + t[2] + " cells in the three phases."; }
+  if (!R.more) text += " Of six answers to the program before this step, the new lines reject " + R.rejected + ".";
+  return text;
+}
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { R, V, ms } = draw(view, state, { narrow: state.narrow, inside: state.inside });
+  renderSide(R);
+  const [, title, text] = STEPS[state.step], s = state.step;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", "A dungeon from an answer set program, step " + (s + 1) + ": " + title + ". Seed " + state.seed + ", order " + state.order + ". " + describe(R));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("order").value = state.order; $("orderOut").textContent = String(state.order);
+  $("width").value = state.width; $("widthOut").textContent = state.width + " × " + state.width;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "Grid " + state.width + " × " + state.width + ", program of step" + (R.L > 1 ? "s 1 to " + R.L : " 1") + ", order " + state.order;
+  $("summary").textContent = "worked out and drawn in " + fmtMs(ms);
+  syncLayout(R);
+  writeHash();
+  window.pggDemo = { steps: STEPS.length, step: state.step + 1, rendered: ++renderCount, height: Math.ceil(V.height) };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => goStep(Math.max(state.lo, state.step - 1)));
+  $("next").addEventListener("click", () => goStep(Math.min(state.hi, state.step + 1)));
+  $("reroll").addEventListener("click", () => {
+    const words = ["amber", "brazier", "crypt", "delve", "ember", "flagstone", "grotto", "hollow", "idol", "keystone", "lantern", "mortar", "niche", "ochre", "pillar", "quarry", "rubble", "sconce", "torch", "vault"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["order", "width"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this dungeon"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") goStep(Math.min(state.hi, state.step + 1));
+    if (e.key === "ArrowLeft") goStep(Math.max(state.lo, state.step - 1));
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

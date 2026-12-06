@@ -47,6 +47,22 @@ Wang tiles are the simplest case: square tiles with labelled edges, placed left 
 
 </div>
 
+The PCG book's chapter on answer set programming builds a small dungeon this way, one rule at a time: a choice rule opens the design space, integrity constraints cut it down, and style constraints shape what is left ([Nelson and Smith, chapter 8](https://www.pcgbook.com/chapter08.pdf)).
+
+<div class="demo" data-demo="asp-dungeon" data-step="2" data-steps="1-7" markdown>
+
+[Interactive demo: a dungeon from an answer set program, steps 1 to 7](../demos/asp-dungeon.html#step=2&steps=1-7)
+
+</div>
+
+The same program can also generate a way to play the level together with the level, and then require something of every way to play it, such as a minimum of walking in each phase of play, so that no way through is a straight run from start to finish ([Nelson and Smith, chapter 8](https://www.pcgbook.com/chapter08.pdf)).
+
+<div class="demo" data-demo="asp-dungeon" data-step="9" data-steps="8-10" markdown>
+
+[Interactive demo: a dungeon from an answer set program, steps 8 to 10](../demos/asp-dungeon.html#step=9&steps=8-10)
+
+</div>
+
 The variables need not be cells of a grid. Watch Dogs: Legion fills in a person's profile as fields that limit each other, such as job, income, age and clothes: it fixes first the field that matters most at that moment, then spreads the choice to the other fields with a flood fill over sets of allowed values ([4Gamer, Census talk, 2021](https://www.4gamer.net/games/464/G046433/20210726074/)). The demo shows the idea with six fields of its own.
 
 <div class="demo" data-demo="legion-census" data-step="3" data-steps="2-5" markdown>
