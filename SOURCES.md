@@ -43,7 +43,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1533 sources.
+1536 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -153,7 +153,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Red Blob Games, Mapgen2 Procedural Island Map Generator](https://www.redblobgames.com/maps/mapgen2/) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 8 | [Red Hook, Modding Guide](https://steamcommunity.com/sharedfiles/filedetails/?id=819597757) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/characters](specific/characters/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 8 | [Risi and Togelius, Neuroevolution in Games: State of the Art and Open Challenges (arXiv 2014)](https://arxiv.org/abs/1410.7326) | [examples/creatures](examples/creatures/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
-| 8 | [Robbins, Using Neural Networks to Control Agent Threat Response (Game AI Pro, 2013)](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
+| 8 | [Robbins, Using Neural Networks to Control Agent Threat Response (Game AI Pro, 2013)](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md), [general/machine-learning](general/machine-learning.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
 | 8 | [Runions, Lane and Prusinkiewicz, Modeling Trees with a Space Colonization Algorithm (2007)](https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf) | [general/simulation](general/simulation.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 8 | [Sean Barrett, Herringbone Tiles (2011)](https://nothings.org/gamedev/herringbone/herringbone_tiles.html) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-05 |
 | 8 | [Shaker et al., The 2010 Mario AI Championship: Level Generation Track (IEEE TCIAIG, 2011)](https://julian.togelius.com/Shaker2011The.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
@@ -1250,6 +1250,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Obsidian v21 build 2025.12.26, scripts/room.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/room.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 6 | [Obsidian v21 build 2025.12.26, scripts/shapes.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/shapes.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 6 | [Obsidian wiki, Prefabs (GitHub)](https://github.com/obsidian-level-maker/Obsidian/wiki/Prefabs) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 6 | [Off the Beaten Path: Non-Traditional Uses of AI (GDC Vault, 2012)](https://gdcvault.com/play/1015405/Off-the-Beaten-Path-Non) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 6 | [Official Dead Cells Wiki, Biomes](https://deadcells.wiki.gg/wiki/Biomes) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 6 | [Official Dead Cells Wiki, Objects](https://deadcells.wiki.gg/wiki/Objects) | [examples/dead-cells](examples/dead-cells/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 6 | [Official Deep Rock Galactic Wiki, Difficulty Scaling](https://deeprockgalactic.wiki.gg/wiki/Difficulty_Scaling) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
@@ -1458,6 +1459,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Supergiant Games, Hades: The Long Winter Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-long-winter-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 6 | [Supergiant Games, Hades: The Nighty Night Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-the-nighty-night-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 6 | [Supergiant Games, Hades: The Superstar Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-superstar-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 6 | [Supreme Commander 2 Patch 1.26 Pt.1 (Steam announcement)](https://steamcommunity.com/games/SupremeCommander2/announcements/detail/1855754171105578824) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
+| 6 | [Supreme Commander 2 Update Released, 31 August 2010 (Steam, 1.2)](https://store.steampowered.com/oldnews/4276) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md), [general/machine-learning](general/machine-learning.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
 | 6 | [Swift, Gamasutra 2009](https://www.gamedeveloper.com/game-platforms/q-a-valve-s-swift-on-i-left-4-dead-2-i-s-production-ai-boost) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 6 | [Søren Lundgaard, interviewed by GamingBolt, Deep Rock Galactic Interview: Heigh-Ho, Off To Plunder We Go (2 November 2017)](https://gamingbolt.com/deep-rock-galactic-interview-heigh-ho-off-to-plunder-we-go) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 6 | [T4 Modules Howto Guide/Zones (te4.org wiki)](https://te4.org/wiki/T4_Modules_Howto_Guide/Zones) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
@@ -1583,7 +1586,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2119 sources.
+2133 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2006,6 +2009,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Fulgur14, Curves of HyperRogue (official site)](https://roguetemple.com/z/hyper/curves.php) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-03 |
 | 5 | [Gael de Sailly, valleys_mapgen (GitHub)](https://github.com/gaelysam/valleys_mapgen) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 5 | [Gaia Sky, Procedural galaxy generation preview (2025)](https://gaiasky.space/news/2025/galaxy-generation/) | [specific/space](specific/space/README.md) | 2026-12-05 |
+| 5 | [Game AI Pro (book site)](https://www.gameaipro.com/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 5 | [Game Developer, 2018](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2018 (Harris)](https://www.gamedeveloper.com/business/how-subset-games-made-the-jump-from-i-ftl-i-to-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2021](https://www.gamedeveloper.com/game-platforms/-i-middle-earth-shadow-of-mordor-i-has-lost-its-online-features-including-vendetta-missions) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
@@ -2224,6 +2228,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Max Kreminski, Felt (GitHub)](https://github.com/mkremins/felt) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 5 | [Maxis, Interview with Cyril Saint Girons (Spore.com, October 2008)](https://www.spore.com/comm/updates/update101508) | [examples/spore](examples/spore/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [McAloon, Game Developer, 2020](https://www.gamedeveloper.com/design/clever-game-dev-tech-is-at-the-core-of-i-watch-dogs-legion-i-s-london) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 5 | [Meet the computer that's learning to kill and the man who programmed the chaos (Engadget, 2014)](https://www.engadget.com/2014-06-06-meet-the-computer-thats-learning-to-kill-and-the-man-who-progra.html) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 5 | [Mega Crit, Slay the Spire 1.0: Farewell Early Access (Steam, 23 January 2019)](https://steamcommunity.com/games/646570/announcements/detail/1714084208003916507) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Mega Crit, Slay the Spire Patch V2.0: The Watcher (Steam, 14 January 2020)](https://steamcommunity.com/games/646570/announcements/detail/1708485147042638404) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Mega Crit, Slay the Spire Weekly Patch 20: Immolate (Steam, 13 April 2018)](https://steamcommunity.com/games/646570/announcements/detail/1667896941894635355) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -2700,6 +2705,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Supergiant Games, Hades: The High Speed Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-the-high-speed-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Supergiant Games, Stay Sharp for the 'Murder Death Kill' Update (2019)](https://www.supergiantgames.com/blog/hades-stay-sharp-for-the-murder-death-kill-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Supergiant Games, The Chaos Update is Now Available (2019)](https://www.supergiantgames.com/blog/hades-the-chaos-update-is-now-available/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Supreme Commander 2 (Wikipedia)](https://en.wikipedia.org/wiki/Supreme_Commander_2) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
+| 5 | [Supreme Commander 2 interview (Eurogamer, 2010)](https://www.eurogamer.net/supreme-commander-2-interview) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
+| 5 | [Supreme Commander 2 Patch 1.24 (Steam announcement)](https://steamcommunity.com/games/SupremeCommander2/announcements/detail/884025153403175820) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
+| 5 | [Supreme Commander 2 PC manual (Square Enix)](https://support.jp.square-enix.com/document/manual/925/SC2_Manual_PC.pdf) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
+| 5 | [Supreme Commander 2 Update Released, 7 October 2010 (Steam, 1.23)](https://store.steampowered.com/oldnews/4454) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
+| 5 | [Supreme Commander 2 v1.11 patch notes (Worthplaying)](https://worthplaying.com/article/2010/4/15/patch/73706-supreme-commander-2-all-rolls-out-v111-patch-improves-ai/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 5 | [SupSuper, What's the deal with OpenXcom Extended? (OpenXcom, 2026)](https://openxcom.org/2026/01/whats-the-deal-with-openxcom-extended/) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [Sylves](https://www.boristhebrave.com/docs/sylves/1/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [Sylves, Relax Modifier](https://www.boristhebrave.com/docs/sylves/1/articles/modifiers/relaxmodifier.html) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
@@ -2713,6 +2724,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Basics](https://classic.battle.net/diablo2exp/basics/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [The Coding Train, Coding Challenge 11: 3D Terrain Generation with Perlin Noise](https://thecodingtrain.com/challenges/11-3d-terrain-generation-with-perlin-noise) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [The Laws of Online World Design](https://www.raphkoster.com/games/laws-of-online-world-design/the-laws-of-online-world-design/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-02 |
+| 5 | [The making of Supreme Commander, page 2 (PC Gamer, 2013)](https://www.pcgamer.com/the-making-of-supreme-commander/2/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 5 | [The Phrozen Keep, Levels.txt File Guide (2003, Diablo II 1.09x)](https://www.d2mods.info/forum/kb/viewarticle?a=232) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [TheOnlyZac, StarMap (Spore galaxy map)](https://github.com/TheOnlyZac/starmap) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 5 | [Therrien, devlog, February 2017](https://candlesign.github.io/Rain-World-Devlog/Pages/087#1726) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
@@ -3288,6 +3300,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ludomotion, The Lost Creatures Update (1.17) (Steam news, 2017)](https://store.steampowered.com/news/app/506870/view/2486412956119886893) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Ludomotion, Unexplored Mithril Run on Steam](https://store.steampowered.com/app/633410/Unexplored_Mithril_Run/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Ludomotion, Unexplored The Dark Ritual on Steam](https://store.steampowered.com/app/913920/Unexplored_The_Dark_Ritual/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 4 | [Major new Supreme Commander 2 patch reworks economy (PC Gamer, 2013)](https://www.pcgamer.com/major-new-supreme-commander-2-patch-reworks-economy-the-games-not-ours/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 4 | [Matei, Un-hardcoded the rmgen output path (2005)](https://gitea.wildfiregames.com/0ad/0ad/commit/c8dc599ab89a66626086e27ca73d40aed8eb47e4) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Maxis, Spore API sample creation file (model XML)](https://www.spore.com/static/model/500/226/147/500226147573.xml) | [examples/spore](examples/spore/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 4 | [Maxis, Spore API stats](https://www.spore.com/rest/stats) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -3537,6 +3550,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Supergiant Games, Hades II: The Olympic Update (2024)](https://www.supergiantgames.com/blog/hades2-olympic-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Supergiant Games, Hades II: The Warsong Update (2025)](https://www.supergiantgames.com/blog/hades2-warsong-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Supergiant Games, Introducing 'Hades', Now in Early Access (2018)](https://www.supergiantgames.com/blog/introducing-hades-now-in-early-access/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Supreme Commander 2 update, 15 April 2010 (Steam)](https://store.steampowered.com/oldnews/3707) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
+| 4 | [Supreme Commander 2 update, 15 November 2010 (Steam)](https://store.steampowered.com/oldnews/4652) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
+| 4 | [Supreme Commander 2 v1.2 patch notes (Worthplaying)](https://worthplaying.com/article/2010/8/31/news/76586-supreme-commander-2-all-rolls-out-v12-patch-changes-balance-and-ai-adds-improvements-and-fixes/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 4 | [Sébastien Bénard, 'Dead Cells': What the F*n!? (GDC 2019, talk page)](https://www.gdcvault.com/play/1025788/-Dead-Cells-What-the) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 4 | [Tangaria, Angband variants table](https://tangaria.com/variants/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [te4 forums, How do I generate a map in various ways? (2013)](https://forums.te4.org/viewtopic.php?p=178017) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
@@ -3587,6 +3603,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Veloren 0.18.0, LICENSE (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/LICENSE) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 4 | [VGC, 2025](https://www.videogameschronicle.com/news/popular-nemesis-system-wasnt-coming-together-cancelled-wonder-woman-game/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [Vice, 2017](https://www.vice.com/en/article/why-it-took-subset-games-so-long-to-make-a-game-after-ftl/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
+| 4 | [Video: Three unorthodox uses for video game AI (Game Developer, 2012)](https://www.gamedeveloper.com/programming/video-three-unorthodox-uses-for-video-game-ai) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 4 | [Watch the man who creates No Man’s Sky’s creature sounds at work](https://www.killscreen.com/watch-creates-no-mans-sky-creature-sounds/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 4 | [Wes Fenlon, So, so many Vampire Survivors clones came out this year (PC Gamer, 29 December 2022)](https://www.pcgamer.com/so-so-many-vampire-survivors-clones-came-out-this-year/) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Wes Fenlon, Unexplored weaves personal roguelike stories with clever random generation (PC Gamer, 2017)](https://www.pcgamer.com/unexplored-weaves-personal-roguelike-stories-with-clever-random-generation/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |

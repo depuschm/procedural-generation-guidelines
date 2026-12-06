@@ -102,6 +102,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Mindustry](mindustry/README.md) (tower defense, real-time strategy): an open-source factory game whose planets are subdivided icosahedra, with one noise field for the globe and every sector, sectors made playable by rooms, paths and a flood fill, and enemy bases and waves set by a sector's threat.
 - [0 A.D.](0-ad/README.md) (real-time strategy): an open-source game of ancient warfare whose random maps are JavaScript scripts run in a sandbox with a seeded generator, built from placers, painters and constraints, biomes kept as data, and starts made fair by giving every player the same base.
 - [Age of Empires](age-of-empires/README.md) (real-time strategy): the series' random maps, from Age of Empires II's plain-text random map scripts, with lands grown from their origins to their share of the map and fair starts by construction, to the XS scripts of Age of Mythology and Age of Empires III and Age of Empires IV's balanced distribution of resources.
+- [Supreme Commander 2](supreme-commander-2/README.md) (real-time strategy): four neural networks that decide whether the computer's platoons fight or flee and what they attack, trained by self-play with random actions and a fitness from before-and-after statistics, an ACU that every platoon fled until the fitness was fixed, aggression set by scaling the inputs, and patches that retrained the networks until 2013.
 
 ### Board games
 
