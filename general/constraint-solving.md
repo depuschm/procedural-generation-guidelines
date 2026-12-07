@@ -39,7 +39,7 @@ The order matters most on large outputs. For small ones it has little effect, bu
 
 </div>
 
-When propagation leaves a cell with no possible tile, the solver has reached a contradiction. Deciding whether a sample allows any output at all is NP-hard, so no fast method avoids contradictions in every case, although with a reasonable tileset they are rare. The reference WFC gives up and starts again, general constraint solvers backtrack to an earlier choice, and model synthesis solves a large area as many small, overlapping blocks ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse), [Boris the Brave, Model Synthesis and Modifying in Blocks](https://www.boristhebrave.com/2021/10/26/model-synthesis-and-modifying-in-blocks/)).
+When propagation leaves a cell with no possible tile, the solver has reached a contradiction. Deciding whether a sample allows any output at all is NP-hard, so no fast method avoids contradictions in every case, although with a reasonable tileset they are rare. The reference WFC gives up and starts again, general constraint solvers backtrack to an earlier choice, and model synthesis solves a large area as many small, overlapping blocks ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse), [Program.cs](https://github.com/mxgmn/WaveFunctionCollapse/blob/master/Program.cs), [Boris the Brave, Model Synthesis and Modifying in Blocks](https://www.boristhebrave.com/2021/10/26/model-synthesis-and-modifying-in-blocks/)).
 
 <div class="demo" data-demo="wave-function-collapse" data-step="7" data-steps="7-8" markdown>
 
