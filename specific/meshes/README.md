@@ -66,6 +66,14 @@ The demo below simplifies a generated terrain the way Garland and Heckbert descr
 
 </div>
 
+Dual contouring simplifies in a different way: it merges cells of the octree rather than edges of a finished mesh. A cell's least-squares error is kept as a small upper triangular matrix, so a parent's error comes from its children's matrices without going back to the samples, and the parent replaces its children when that error is under a tolerance. The mesh is then made in one walk of the tree, across the minimal edges where the sign changes, and optional checks refuse a merge that would change the topology. The demo below does this in 2D with a quadtree ([Ju et al.](https://www.cse.wustl.edu/~taoju/research/dualContour.pdf)).
+
+<div class="demo" data-demo="adaptive-contours" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: dual contouring on a quadtree, steps 1 to 8](../../demos/adaptive-contours.html#step=5&steps=1-8)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

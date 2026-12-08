@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual contouring on a quadtree, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  canvas#view { cursor: crosshair; }
+  /* A slider with a long value keeps room for its track: on a phone the second control goes to the next line. */
+  .ckey #tolLabel, .ckey #pickLabel, .ckey #farLabel, .ckey #walkLabel { min-width: 230px; }
+  .ckey label output { min-width: 3.6em; }
+  .counts { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .counts td { padding: 1px 0; vertical-align: top; }
+  .counts td + td { text-align: right; padding-left: 8px; white-space: nowrap; }
+  .counts tr.now td { font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Dual contouring on a quadtree, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Dual contouring puts one vertex in every square of a grid that the outline of a shape crosses
+    (step 7 of the sibling demo <a href="meshing.html#step=7">Meshes from a field</a> shows it on a uniform grid).
+    The second half of <a href="https://www.cse.wustl.edu/~taoju/research/dualContour.pdf">Dual Contouring of Hermite Data</a>
+    (Tao Ju, Frank Losasso, Scott Schaefer and Joe Warren, SIGGRAPH 2002) makes the grid adaptive: the squares become the leaves of a tree,
+    a parent replaces its four children where one vertex fits the outline within a tolerance, and lines are drawn so that the curve stays closed where large squares meet small ones.
+    This page follows that half in two dimensions, on a quadtree, which is also how the paper explains its procedures.
+    <strong>The field, the tolerances, the depth of the tree and every measurement are this page's own.</strong>
+    Click through the steps, move the tolerance, and click a square in the picture to look at it.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="420" role="img" aria-label="A shape, the quadtree over it and its outline"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this shape</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label id="tolLabel"><span class="lx">Tolerance: the largest error a collapsed square may have, in squared grid units (steps 5 to 8)</span><span class="ls">Tolerance</span> <output id="tolOut"></output>
+      <input type="range" id="tol" min="0" max="10" step="1">
+    </label>
+    <label id="pickLabel"><span class="lx">Square to look at in the panel (steps 2, 3, 4 and 7); a click in the picture picks one too</span><span class="ls">Square</span> <output id="pickOut"></output>
+      <input type="range" id="pick" min="0" max="1" step="1">
+    </label>
+    <label id="farLabel"><span class="lx">Distance of the picture from the origin of its world, in squares (step 4)</span><span class="ls">From the origin</span> <output id="farOut"></output>
+      <input type="range" id="far" min="0" max="4" step="1">
+    </label>
+    <label id="walkLabel"><span class="lx">How far the walk of the tree has got (step 6)</span><span class="ls">Walk</span> <output id="walkOut"></output>
+      <input type="range" id="walk" min="0" max="100" step="1">
+    </label>
+    <label class="check" id="safeLabel"><input type="checkbox" id="safe"> <span class="lx">Refuse collapses that fail the topology checks (steps 7 and 8)</span><span class="ls">Topology checks</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the field as bands of distance, each leaf tinted by its error, and the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What this buys.</strong> A uniform grid spends most of its squares where nothing happens, and tiles flat walls with as many small pieces as curved ones.
+    The tree stores large empty and full areas as single leaves, and the tolerance decides how much of the rest is worth keeping: it is a measured error, so a level of detail can be chosen by it.
+    The lines need no patching where levels meet, and the checks of step 7 keep thin walls and narrow gaps from being simplified away.
+    The repository's page <a href="../specific/meshes/">Meshes and models</a> has the rules on isosurface methods (<code>MESH-2</code>), on keeping a vertex in its cell (<code>MESH-5</code>)
+    and on simplifying by a measured error (<code>MESH-19</code>), with their sources.
+  </div>
+
+  <h2 data-full-only>The same tolerance, eight seeds</h2>
+  <p class="lede" data-full-only>Eight fields simplified with the current tolerance and setting of the checks. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.cse.wustl.edu/~taoju/research/dualContour.pdf" target="_blank" rel="noopener">Ju, Losasso, Schaefer and Warren, Dual Contouring of Hermite Data</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="adaptive-contours.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Source:
+      <a href="https://www.cse.wustl.edu/~taoju/research/dualContour.pdf">Tao Ju, Frank Losasso, Scott Schaefer and Joe Warren, Dual Contouring of Hermite Data</a> (SIGGRAPH 2002).
+      From section 2.2: edges tagged with the exact crossing point and the normal, one vertex for each crossed cell at the minimum of its quadratic error function (equation 1), and a line across every crossed edge (steps 2 and 3).
+      From section 2.3: the error function written as (Ax − b)ᵀ(Ax − b), the usual form that keeps AᵀA, Aᵀb and bᵀb (equation 2) and loses precision in single-precision floats,
+      the QR form that keeps an upper triangular matrix made with Givens rotations (equation 3) and gives the error as the triangle's part plus r²,
+      and the solve about the mean of the crossings that drops singular values under 0.1 (steps 3 and 4).
+      From section 3: the three stages (a signed tree with its homogeneous leaves merged, an error function for each crossed leaf and a simplification by them, lines from the simplified tree) and building the tree from a grid by merging from the bottom (step 1).
+      From section 3.1: a parent's error function as the sum of those of the leaves below it, the sum of two triangular matrices by stacking their rows and rotating them back into a triangle,
+      and collapsing the nodes whose residual is under a tolerance (steps 4 and 5).
+      From section 3.2 and figure 9: minimal edges, the rule that each minimal edge with a sign change gets a line between the vertices of the squares that contain it, the two recursive procedures faceProc and edgeProc, which the paper explains on a quadtree,
+      their running time in proportion to the size of the tree, and the argument that the result is always closed (step 6).
+      From section 4.1 and figure 10: the three checks, the test for a single piece of curve in a cell, taken from Gerstner and Pajarola, and the comparisons of the signs in the middle of an edge, a face and a cube with the corners around them (step 7).
+      The repository's page <a href="../specific/meshes/">Meshes and models</a> lists the paper among its adopted references.
+      Nothing is copied from the paper: this is a new implementation written from its description.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>Two dimensions.</strong> The paper's method is for octrees. Here the tree is a quadtree, a cell is a square, the triangular matrix is 3 × 3 with six numbers instead of 4 × 4 with ten, and a line joins two vertices where the paper's polygon joins three or four.
+      The paper gives the two procedures of step 6 for quadtrees itself; for octrees it uses three.
+      <strong>The checks of step 7 in 2D</strong> are this page's reading of section 4.1: the paper's test on a cube's corners becomes a test on a square's four corners, which fails only when the two diagonals have opposite signs;
+      the sign in the middle of each of the parent's four sides must match one of that side's two ends, and the sign at the parent's centre must match one of its four corners. The paper's check on the middle of a cube has no counterpart here.
+      A square with no sign change passes the first two checks. Figure 10 of the paper shows the checks on quadtrees, but its text states them for cubes.
+      <strong>The field:</strong> a turned box with a round bite, a disc beside it across a narrow slot, a small disc hanging from it by a thin bar and a small turned square, all drawn from the seed, with nothing solid within 1.5 squares of the border.
+      <strong>The Hermite data:</strong> the crossing is found by bisection and the normal is the field's gradient, by central differences. The paper leaves their origin to the application.
+      <strong>The grid</strong> of 32 × 32 squares, a tree five levels deep, and <strong>the tolerances</strong> from 0.001 to 30 squared grid units; a tolerance of 0 switches simplification off.
+      <strong>The vertex</strong> is kept inside its square by clamping, which the paper doesn't do; the error tested against the tolerance is the error at the vertex as placed. The mean of the crossings is kept for every node as a sum and a count.
+      Collapsing goes from the bottom: a square is tried only when its four children are leaves.
+      <strong>The comparison of step 4</strong> is computed here, with every operation rounded to single precision: both forms are built from the same crossings in world coordinates, the picture's own plus the chosen distance from the origin,
+      and both are evaluated at the same vertex and compared with the sum of squared distances computed in doubles. Everything else on the page is computed in doubles, in the picture's own coordinates.
+      The paper reports its own comparison on its temple model: 78,000 polygons with the usual form against 36,000 with the QR form at the same error; the counts shown here are this page's.
+      <strong>Measurements:</strong> the counts of leaves, vertices, calls and minimal edges, the number of separate loops (the connected pieces of the drawn curve), the check that every vertex has an even number of lines, the note on what a refused collapse would have done to the loops, and the chart of step 8.
+      <strong>Left out:</strong> the third dimension, more than two materials (section 4.2), the paper's editing operations and its timings.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="meshing.html">Meshes from a field</a> and <a href="mesh-simplify.html">A mesh that loses its cheapest edges first</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+function makeRng(text) {               // sfc32: a separate stream for each name
+  let a = hashString(text), b = hashString(text + "#b"), c = hashString(text + "#c"), d = 1;
+  const next = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) next();
+  const R = { float: () => next() / 4294967296, range: (lo, hi) => lo + (hi - lo) * R.float(), sign: () => (R.float() < 0.5 ? -1 : 1) };
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// The field (this page's own): signed distances, negative inside, on the square from 0 to 32 in grid units.
+// A turned box with a bite taken out, a disc beside it across a narrow slot, a small disc that hangs from the
+// large one by a thin bar, and a small turned square. The slot and the bar are there for step 7.
+// ---------------------------------------------------------------------------
+const N = 32, DEPTH = 5;                // 32 x 32 squares: a quadtree five levels deep
+const TOLS = [0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30];   // the slider's tolerances, in squared grid units
+const FARS = [0, 32, 256, 1024, 4096];  // step 4: how far the picture is from the origin of its world, in squares
+const SV_MIN = 0.1;                     // singular values below this are dropped (the paper's value)
+function makeScene(seed) {
+  const R = makeRng("scene/" + seed);
+  const rot = R.range(0.15, 0.35), cos = Math.cos(rot), sin = Math.sin(rot);
+  const A = { x: R.range(9.6, 10.6), y: R.range(18.4, 19.6), hx: R.range(3.5, 4.5), hy: R.range(4.5, 5.5), cos, sin };
+  const gap = R.range(1.1, 1.5), rb = R.range(4.8, 5.8), slide = R.range(-0.3, 0.3) * A.hy;
+  const B = { x: A.x + cos * (A.hx + gap + rb) - sin * slide, y: A.y + sin * (A.hx + gap + rb) + cos * slide, r: rb };
+  const D = { x: B.x + R.range(-1.5, 1.5), y: R.range(5.2, 6.2), r: R.range(2.6, 3.2) };
+  const bar = { x: D.x + R.range(-0.6, 0.6), half: R.range(0.58, 0.75), y0: D.y, y1: B.y };
+  const er = Math.PI / 4 + R.range(-0.3, 0.3);
+  const E = { x: R.range(7.2, 9.8), y: R.range(5.9, 6.8), hx: R.range(2.2, 2.8), cos: Math.cos(er), sin: Math.sin(er) };
+  E.hy = E.hx;
+  // the bite: a disc centred near one of the box's two left corners
+  const top = R.sign(), lx = -A.hx * R.range(0.85, 1.1), ly = top * A.hy * R.range(0.85, 1.1);
+  const bite = { x: A.x + cos * lx - sin * ly, y: A.y + sin * lx + cos * ly, r: R.range(2.0, 2.8) };
+  const flip = R.float() < 0.5;         // half of the seeds are mirrored
+  const box = (S, x, y) => {
+    const dx = x - S.x, dy = y - S.y, qx = Math.abs(dx * S.cos + dy * S.sin) - S.hx, qy = Math.abs(-dx * S.sin + dy * S.cos) - S.hy;
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0);
+  };
+  const disc = (S, x, y) => Math.hypot(x - S.x, y - S.y) - S.r;
+  const barBox = { x: bar.x, y: (bar.y0 + bar.y1) / 2, hx: bar.half, hy: (bar.y1 - bar.y0) / 2, cos: 1, sin: 0 };
+  const f = (x0, y) => {
+    const x = flip ? N - x0 : x0;
+    const shapes = Math.min(Math.max(box(A, x, y), -disc(bite, x, y)), disc(B, x, y), disc(D, x, y), box(barBox, x, y), box(E, x, y));
+    return Math.max(shapes, Math.max(Math.abs(x - N / 2), Math.abs(y - N / 2)) - (N / 2 - 1.5));   // nothing solid within 1.5 squares of the border
+  };
+  return { f, gap, bar: bar.half * 2 };
+}
+
+// ---------------------------------------------------------------------------
+// Samples and Hermite data: the sign at every grid point, and on every grid edge whose ends differ in sign
+// the point where the outline crosses it (found by bisection) and the field's unit gradient there.
+// ---------------------------------------------------------------------------
+function sampleGrid(scene) {
+  const f = scene.f, v = new Float64Array((N + 1) * (N + 1));
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) v[j * (N + 1) + i] = f(i, j);
+  const inside = (i, j) => v[j * (N + 1) + i] < 0;
+  const normal = (x, y) => { const d = 1e-5, gx = f(x + d, y) - f(x - d, y), gy = f(x, y + d) - f(x, y - d), l = Math.hypot(gx, gy) || 1; return [gx / l, gy / l]; };
+  const cross = (x0, y0, x1, y1) => {  // bisection between a point inside and a point outside
+    let a = 0, b = 1; const sa = f(x0, y0) < 0;
+    for (let k = 0; k < 44; k++) { const t = (a + b) / 2; if ((f(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) < 0) === sa) a = t; else b = t; }
+    const t = (a + b) / 2, p = [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
+    return { p, n: normal(p[0], p[1]), a: [x0, y0], b: [x1, y1] };
+  };
+  const H = new Map(), V = new Map(), all = [];   // edges along x from (i, j), edges along y from (i, j)
+  for (let j = 0; j <= N; j++) for (let i = 0; i < N; i++) if (inside(i, j) !== inside(i + 1, j)) { const e = cross(i, j, i + 1, j); H.set(j * 64 + i, e); all.push(e); }
+  for (let j = 0; j < N; j++) for (let i = 0; i <= N; i++) if (inside(i, j) !== inside(i, j + 1)) { const e = cross(i, j, i, j + 1); V.set(j * 64 + i, e); all.push(e); }
+  const cellEdges = (i, j) => [H.get(j * 64 + i), V.get(j * 64 + i + 1), H.get((j + 1) * 64 + i), V.get(j * 64 + i)].filter(Boolean);   // bottom, right, top, left
+  return { v, inside, H, V, all, cellEdges };
+}
+
+// ---------------------------------------------------------------------------
+// The error function as a triangular matrix (the paper's QR form), here 3 x 3 for two dimensions:
+//   [ a11 a12 | b1 ]
+//   [  0  a22 | b2 ]      E(x) = |A x - b|^2 + r^2
+//   [  0   0  | r  ]
+// A new row (n.x, n.y, n.p) is rotated into it with Givens rotations. `F` rounds every operation: the identity for
+// doubles, Math.fround for the single-precision comparison of step 4.
+// ---------------------------------------------------------------------------
+const ID = x => x;
+function rotateIn(Q, x, y, d, F) {
+  if (x !== 0) {
+    const h = F(Math.sqrt(F(F(Q[0] * Q[0]) + F(x * x)))), c = F(Q[0] / h), s = F(x / h);
+    const a12 = F(F(c * Q[1]) + F(s * y)), b1 = F(F(c * Q[2]) + F(s * d));
+    y = F(F(c * y) - F(s * Q[1])); d = F(F(c * d) - F(s * Q[2]));
+    Q[0] = h; Q[1] = a12; Q[2] = b1;
+  }
+  if (y !== 0) {
+    const h = F(Math.sqrt(F(F(Q[3] * Q[3]) + F(y * y)))), c = F(Q[3] / h), s = F(y / h);
+    const b2 = F(F(c * Q[4]) + F(s * d));
+    d = F(F(c * d) - F(s * Q[4]));
+    Q[3] = h; Q[4] = b2;
+  }
+  if (d !== 0) Q[5] = F(Math.sqrt(F(F(Q[5] * Q[5]) + F(d * d))));
+}
+function qrOfRows(rows, F, far) {       // rows: Hermite data; far: the offset of step 4
+  const Q = [0, 0, 0, 0, 0, 0];
+  for (const e of rows) { const px = F(e.p[0] + far), py = F(e.p[1] + far), nx = F(e.n[0]), ny = F(e.n[1]); rotateIn(Q, nx, ny, F(F(nx * px) + F(ny * py)), F); }
+  return Q;
+}
+function qrMerge(list, F) {             // the rows of several triangular matrices, stacked and made triangular again
+  const Q = [0, 0, 0, 0, 0, 0];
+  for (const c of list) { rotateIn(Q, c[0], c[1], c[2], F); rotateIn(Q, 0, c[3], c[4], F); rotateIn(Q, 0, 0, c[5], F); }
+  return Q;
+}
+const qrError = (Q, x, y, F) => {
+  const e1 = F(F(F(Q[0] * x) + F(Q[1] * y)) - Q[2]), e2 = F(F(Q[3] * y) - Q[4]);
+  return F(F(F(e1 * e1) + F(e2 * e2)) + F(Q[5] * Q[5]));
+};
+// The usual form for comparison: the six sums of A^T A, A^T b and b^T b (ten numbers in 3D).
+function sumsOfRows(rows, F, far) {
+  const S = [0, 0, 0, 0, 0, 0];         // xx, xy, yy, xd, yd, dd
+  for (const e of rows) {
+    const px = F(e.p[0] + far), py = F(e.p[1] + far), nx = F(e.n[0]), ny = F(e.n[1]), d = F(F(nx * px) + F(ny * py));
+    S[0] = F(S[0] + F(nx * nx)); S[1] = F(S[1] + F(nx * ny)); S[2] = F(S[2] + F(ny * ny)); S[3] = F(S[3] + F(nx * d)); S[4] = F(S[4] + F(ny * d)); S[5] = F(S[5] + F(d * d));
+  }
+  return S;
+}
+const sumsMerge = (list, F) => { const S = [0, 0, 0, 0, 0, 0]; for (const c of list) for (let k = 0; k < 6; k++) S[k] = F(S[k] + c[k]); return S; };
+const sumsError = (S, x, y, F) => {     // x^T A^T A x - 2 x^T A^T b + b^T b
+  const quad = F(F(F(F(S[0] * x) * x) + F(F(F(2 * S[1]) * x) * y)) + F(F(S[2] * y) * y)), lin = F(F(S[3] * x) + F(S[4] * y));
+  return F(F(quad - F(2 * lin)) + S[5]);
+};
+const exactError = (rows, x, y) => { let e = 0; for (const r of rows) e += (r.n[0] * (x - r.p[0]) + r.n[1] * (y - r.p[1])) ** 2; return e; };
+
+// The vertex of a triangular matrix: the least-squares point, found about the mean of the crossings, with singular
+// values under 0.1 dropped as the paper does, and then kept inside the square (this page's addition).
+function solveQr(Q, mean, x0, y0, size) {
+  const [a, b, p, c, q] = Q, d1 = p - (a * mean[0] + b * mean[1]), d2 = q - c * mean[1];
+  const m00 = a * a, m01 = a * b, m11 = b * b + c * c, r0 = a * d1, r1 = b * d1 + c * d2;   // A^T A and A^T d
+  const tr = m00 + m11, df = Math.hypot((m00 - m11) / 2, m01), l1 = tr / 2 + df, l2 = tr / 2 - df;
+  let ex = m01, ey = l1 - m00;
+  if (Math.abs(ex) + Math.abs(ey) < 1e-12) { ex = m00 >= m11 ? 1 : 0; ey = m00 >= m11 ? 0 : 1; }
+  const el = Math.hypot(ex, ey); ex /= el; ey /= el;
+  let x = 0, y = 0, rank = 0;
+  if (l1 >= SV_MIN * SV_MIN) { const t = (ex * r0 + ey * r1) / l1; x += ex * t; y += ey * t; rank++; }
+  if (l2 >= SV_MIN * SV_MIN) { const t = (-ey * r0 + ex * r1) / l2; x += -ey * t; y += ex * t; rank++; }
+  const free = [x + mean[0], y + mean[1]], pos = [clamp(free[0], x0, x0 + size), clamp(free[1], y0, y0 + size)];
+  return { pos, free, rank, moved: pos[0] !== free[0] || pos[1] !== free[1], sv: [Math.sqrt(Math.max(l1, 0)), Math.sqrt(Math.max(l2, 0))], err: qrError(Q, pos[0], pos[1], ID) };
+}
+
+// ---------------------------------------------------------------------------
+// The quadtree, built from the bottom: a square whose samples all have one sign is a leaf, however large.
+// Children are numbered 0 bottom left, 1 bottom right, 2 top left, 3 top right.
+// ---------------------------------------------------------------------------
+function buildTree(G) {
+  const nodes = [];
+  const build = (x, y, s, level) => {
+    const q = { id: 0, x, y, s, level, kids: null, homo: false, rows: null, Q: null, sum: [0, 0], cnt: 0 };
+    if (s === 1) {
+      q.rows = G.cellEdges(x, y); q.homo = !q.rows.length;
+      q.Q = qrOfRows(q.rows, ID, 0);
+      for (const e of q.rows) { q.sum[0] += e.p[0]; q.sum[1] += e.p[1]; q.cnt++; }
+    } else {
+      const h = s / 2, kids = [build(x, y, h, level + 1), build(x + h, y, h, level + 1), build(x, y + h, h, level + 1), build(x + h, y + h, h, level + 1)];
+      q.homo = kids.every(k => k.homo);
+      q.rows = [].concat(...kids.map(k => k.rows));
+      q.Q = qrMerge(kids.map(k => k.Q), ID);
+      for (const k of kids) { q.sum[0] += k.sum[0]; q.sum[1] += k.sum[1]; q.cnt += k.cnt; }
+      if (!q.homo) q.kids = kids;       // homogeneous children are merged away
+    }
+    q.sign = G.inside(x, y);
+    if (!q.homo) { q.mean = [q.sum[0] / q.cnt, q.sum[1] / q.cnt]; q.sol = solveQr(q.Q, q.mean, x, y, s); q.v = q.sol.pos; q.err = q.sol.err; }
+    q.id = nodes.length; nodes.push(q);
+    return q;
+  };
+  const root = build(0, 0, N, 0);
+  return { root, nodes };
+}
+
+// ---------------------------------------------------------------------------
+// The three topology checks, read for two dimensions from the signs at the nine corners of a square's four children.
+// ---------------------------------------------------------------------------
+const oneContour = (a, b, c, d) => !(a === c && b === d && a !== b);   // corners in order round a square: false for the two diagonal cases
+function topology(G, q) {
+  const h = q.s / 2, s = (i, j) => G.inside(q.x + i * h, q.y + j * h);
+  const coarse = oneContour(s(0, 0), s(2, 0), s(2, 2), s(0, 2));
+  const fine = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => oneContour(s(i, j), s(i + 1, j), s(i + 1, j + 1), s(i, j + 1)));
+  const mids = [[1, 0, 0, 0, 2, 0], [2, 1, 2, 0, 2, 2], [1, 2, 0, 2, 2, 2], [0, 1, 0, 0, 0, 2]].map(([i, j, a, b, c, d]) => s(i, j) === s(a, b) || s(i, j) === s(c, d));   // bottom, right, top, left
+  const centre = [s(0, 0), s(2, 0), s(2, 2), s(0, 2)].includes(s(1, 1));
+  const signs = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) signs.push(s(i, j));
+  const c2 = fine.every(Boolean), c3 = mids.every(Boolean) && centre;
+  return { ok: coarse && c2 && c3, c1: coarse, c2, c3, fine, mids, centre, signs, failed: !coarse ? 1 : !c2 ? 2 : !c3 ? 3 : 0 };
+}
+
+// Simplification, from the bottom: a square whose four children are leaves becomes a leaf itself when its error is
+// within the tolerance and, with `safe`, the topology checks pass. Returns the set of collapsed squares.
+function simplify(T, G, tol, safe, errOf) {
+  const collapsed = new Set(), refused = [];
+  const visit = q => {
+    if (!q.kids) return true;
+    let all = true; for (const k of q.kids) if (!visit(k)) all = false;
+    if (!all) return false;
+    const err = errOf ? errOf(q) : q.err;
+    if (!(tol > 0 && err <= tol)) return false;   // a tolerance of 0 switches simplification off
+    if (safe) { const t = topology(G, q); if (!t.ok) { refused.push({ q, t }); return false; } }
+    collapsed.add(q.id);
+    return true;
+  };
+  visit(T.root);
+  return { collapsed, refused, isLeaf: q => !q.kids || collapsed.has(q.id) };
+}
+
+// ---------------------------------------------------------------------------
+// Lines from the tree: the paper's two procedures for quadtrees. faceProc visits a square, edgeProc a pair of squares
+// that share an edge; when both are leaves, the part they share is a minimal edge.
+// ---------------------------------------------------------------------------
+function contour(T, G, isLeaf) {
+  const edges = [], segs = [], leaves = [], degree = new Map();
+  let faceCalls = 0, edgeCalls = 0;
+  const edgeProc = (a, b, dir) => {     // dir 0: a is left of b; dir 1: a is below b
+    edgeCalls++;
+    const la = isLeaf(a), lb = isLeaf(b);
+    if (la && lb) {
+      let x0, y0, x1, y1;
+      if (dir === 0) { x0 = x1 = b.x; y0 = Math.max(a.y, b.y); y1 = Math.min(a.y + a.s, b.y + b.s); }
+      else { y0 = y1 = b.y; x0 = Math.max(a.x, b.x); x1 = Math.min(a.x + a.s, b.x + b.s); }
+      const e = { x0, y0, x1, y1, a, b, cross: G.inside(x0, y0) !== G.inside(x1, y1) };
+      edges.push(e);
+      if (e.cross) { segs.push(e); degree.set(a.id, (degree.get(a.id) || 0) + 1); degree.set(b.id, (degree.get(b.id) || 0) + 1); }
+      return;
+    }
+    if (dir === 0) { edgeProc(la ? a : a.kids[1], lb ? b : b.kids[0], 0); edgeProc(la ? a : a.kids[3], lb ? b : b.kids[2], 0); }
+    else { edgeProc(la ? a : a.kids[2], lb ? b : b.kids[0], 1); edgeProc(la ? a : a.kids[3], lb ? b : b.kids[1], 1); }
+  };
+  const faceProc = q => {
+    faceCalls++;
+    if (isLeaf(q)) { leaves.push(q); return; }
+    for (const k of q.kids) faceProc(k);
+    const k = q.kids;
+    edgeProc(k[0], k[1], 0); edgeProc(k[2], k[3], 0); edgeProc(k[0], k[2], 1); edgeProc(k[1], k[3], 1);
+  };
+  faceProc(T.root);
+  // checks: every vertex has an even number of lines (a closed curve), and the number of separate loops
+  let odd = 0; for (const d of degree.values()) if (d % 2) odd++;
+  const parent = new Map(), find = i => { while (parent.get(i) !== i) { parent.set(i, parent.get(parent.get(i))); i = parent.get(i); } return i; };
+  for (const id of degree.keys()) parent.set(id, id);
+  for (const e of segs) parent.set(find(e.a.id), find(e.b.id));
+  let loops = 0; for (const id of degree.keys()) if (find(id) === id) loops++;
+  return { edges, segs, leaves, degree, faceCalls, edgeCalls, odd, loops, verts: degree.size, crossed: leaves.filter(q => !q.homo).length };
+}
+// ---- END OF CORE: everything above is the method. Below: what each view needs, the drawing and the page.
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, text]
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Quadtree", "A grid of signs, kept as a tree",
+    "The field is sampled at the corners of 32 × 32 squares, and every sample is either inside the shape or outside. The paper keeps such a grid as a tree: a square splits in four, down to the squares of the grid, and four squares whose corners all have the same sign are merged back into one leaf. Only the squares that the outline crosses stay small. In 3D the tree is an octree; this page uses a quadtree."],
+  ["Hermite data", "Crossings and normals on the edges",
+    "Signs alone don't say where the outline is. On every edge of the grid whose two ends differ in sign, the method stores the exact point where the outline crosses the edge and the direction it faces there, its normal: the paper calls this Hermite data. Here the point is found by bisection and the normal is the field's gradient, which is this page's choice."],
+  ["Error matrix", "One vertex per leaf, from a small triangular matrix",
+    "Each crossed leaf gets one vertex: the point closest, by least squares, to the tangent lines through its crossings. The paper stores this error function as an upper triangular matrix, made by rotating the rows (normal, normal · point) into one another. In 2D it has six numbers; in 3D, ten. The top rows give the vertex, and the last number, r, is what no point can remove: the error at the best point is r²."],
+  ["Parent's sum", "A parent's matrix from its children's",
+    "The error function of a parent is the sum of its children's. For triangular matrices that means stacking the children's rows and rotating them into a triangle again. The usual form adds up products of coordinates instead; they grow with the square of the distance from the origin, and in single-precision floats the small error drowns in their rounding. The panel measures both, here, against the same sum computed in doubles. Move the picture away from the origin and the plain sums fail first."],
+  ["Collapse", "A square with a small error becomes one vertex",
+    "The tree is now simplified from the bottom. A square whose four children are leaves becomes a leaf itself, with one vertex, when the error of its summed matrix is within the tolerance. Flat sides go first, because one vertex fits a straight line exactly; curves and corners hold out longer. Raise the tolerance and the curve loses vertices."],
+  ["Minimal edges", "Lines only across minimal edges",
+    "Leaves now differ in size, so which edges get a line? Only the minimal ones: an edge of a leaf that doesn't contain the edge of a smaller neighbour. Two procedures that call each other find them in one walk of the tree: one visits a square and its four children, the other takes two squares that share an edge and descends on both sides until both are leaves. A minimal edge whose ends differ in sign gets a line between the two leaves' vertices, and the curve stays closed without any patching."],
+  ["Topology", "Three checks before a collapse",
+    "Collapsing by error alone can change the shape: a thin bar breaks, or two shapes join across a narrow gap. The paper adds three checks on the signs at the nine corners of the four children. The collapsed square must hold a single piece of curve; so must each child; and the sign in the middle of each side, and at the centre, must match one of the corners around it. A collapse that fails is refused, whatever its error. The paper states the checks for cubes: their 2D form is this page's reading."],
+  ["Counts", "Vertices against the tolerance",
+    "The number of vertices at each tolerance, for this field, with and without the checks. Most of the saving comes at the smallest tolerance, from the flat sides. At high tolerances the checks cost vertices, and they are what keeps the number of separate loops from changing. All of these counts are computed here."],
+];
+const S = { TREE: 0, HERMITE: 1, QEF: 2, SUM: 3, COLLAPSE: 4, MINIMAL: 5, TOPO: 6, COUNTS: 7 };
+const DEFAULTS = { seed: "harbour", step: 1, tol: 8, pick: 0, far: 2, walk: 100, safe: true, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const FLAT = 0.01;                      // step 4 compares the two forms at this tolerance, and on the parents whose error is under it
+const GALLERY_SEEDS = ["harbour", "moss", "quay", "marl", "reef", "cairn", "ledge", "zinc"];
+
+// ---------------------------------------------------------------------------
+// What the views need, remembered by seed and setting
+// ---------------------------------------------------------------------------
+const MEMO = new Map();
+function memo(key, make) { if (!MEMO.has(key)) { if (MEMO.size > 80) MEMO.clear(); MEMO.set(key, make()); } return MEMO.get(key); }
+const finest = q => !q.kids;
+function world(seed) {
+  return memo("w|" + seed, () => {
+    const scene = makeScene(seed), G = sampleGrid(scene), T = buildTree(G), base = contour(T, G, finest);
+    // squares the panel can look at: crossed leaves, the most corner-like first, and parents, the smallest first
+    const leaves = T.nodes.filter(q => q.s === 1 && !q.homo).sort((a, b) => b.sol.sv[1] - a.sol.sv[1] || a.id - b.id);
+    const parents = T.nodes.filter(q => q.kids).sort((a, b) => a.s - b.s || b.rows.length - a.rows.length || a.id - b.id);
+    return { seed, scene, G, T, base, leaves, parents };
+  });
+}
+function simplified(W, tolIx) {
+  return memo("s|" + W.seed + "|" + tolIx, () => {
+    const tol = TOLS[tolIx], off = simplify(W.T, W.G, tol, false), on = simplify(W.T, W.G, tol, true);
+    const Coff = contour(W.T, W.G, off.isLeaf), Con = contour(W.T, W.G, on.isLeaf);
+    // what each refused collapse would have done, taken alone, to the number of loops
+    const refused = on.refused.map(r => { const set = new Set(on.collapsed); set.add(r.q.id); return { q: r.q, t: r.t, loops: contour(W.T, W.G, q => !q.kids || set.has(q.id)).loops }; });
+    refused.sort((a, b) => (b.loops !== Con.loops) - (a.loops !== Con.loops) || a.q.s - b.q.s || a.q.id - b.q.id);
+    return { tol, off, on, Coff, Con, refused };
+  });
+}
+// Step 4: both forms in single precision, with the picture `far` squares from the origin, for every parent.
+function precision(W, farIx) {
+  return memo("p|" + W.seed + "|" + farIx, () => {
+    const far = FARS[farIx], F = Math.fround, forms = new Map(), E = new Map();
+    const visit = q => {
+      let f;
+      if (q.homo) f = { qr: [0, 0, 0, 0, 0, 0], sums: [0, 0, 0, 0, 0, 0] };
+      else if (q.s === 1) f = { qr: qrOfRows(q.rows, F, far), sums: sumsOfRows(q.rows, F, far) };
+      else { const k = q.kids.map(visit); f = { qr: qrMerge(k.map(c => c.qr), F), sums: sumsMerge(k.map(c => c.sums), F) }; }
+      forms.set(q.id, f);
+      return f;
+    };
+    visit(W.T.root);
+    let missQr = 0, missSums = 0, flat = 0;   // the largest misses among the parents whose true error is under FLAT
+    for (const q of W.parents) {
+      const x = F(q.v[0] + far), y = F(q.v[1] + far), f = forms.get(q.id);
+      const e = { exact: exactError(q.rows, x - far, y - far), qr: qrError(f.qr, x, y, F), sums: sumsError(f.sums, x, y, F) };
+      E.set(q.id, e);
+      if (e.exact < FLAT) { flat++; missQr = Math.max(missQr, Math.abs(e.qr - e.exact)); missSums = Math.max(missSums, Math.abs(e.sums - e.exact)); }
+    }
+    return { far, forms, E, missQr, missSums, flat };
+  });
+}
+function precisionCounts(W, farIx) {      // what each form's errors do to the simplification at the tolerance FLAT
+  return memo("pc|" + W.seed + "|" + farIx, () => {
+    const Pr = precision(W, farIx), tol = FLAT, out = {};
+    for (const form of ["exact", "qr", "sums"]) out[form] = contour(W.T, W.G, simplify(W.T, W.G, tol, false, q => Pr.E.get(q.id)[form]).isLeaf).verts;
+    out.wrong = W.parents.filter(q => { const e = Pr.E.get(q.id); return (e.sums <= tol) !== (e.exact <= tol); });
+    return out;
+  });
+}
+const chart = W => memo("c|" + W.seed, () => TOLS.map((tol, ix) => { const s = simplified(W, ix); return { tol, off: s.Coff.verts, on: s.Con.verts, loopsOff: s.Coff.loops, loopsOn: s.Con.loops }; }));
+// The leaf that step 6 zooms on: a large one with a side shared by several smaller leaves, where a line crosses.
+function meetingLeaf(C) {
+  const score = new Map();
+  for (const e of C.edges) for (const q of [e.a, e.b]) {
+    const len = Math.max(e.x1 - e.x0, e.y1 - e.y0);
+    if (!q.homo && len < q.s) score.set(q.id, (score.get(q.id) || 0) + (e.cross ? 100 : 1));
+  }
+  let best = null, bestScore = -1;
+  for (const q of C.leaves) { const sc = score.get(q.id) || 0; if (sc >= 100) { const v = sc + q.s * 1000; if (v > bestScore) { bestScore = v; best = q; } } }
+  return best;
+}
+// Everything a step shows, from the state.
+function derive(P) {
+  const W = world(P.seed), Sm = simplified(W, P.tol), s = P.step, D = { W, Sm, tol: TOLS[P.tol] };
+  const safe = s >= S.TOPO && P.safe;
+  D.view = s <= S.SUM ? { isLeaf: finest, C: W.base, collapsed: new Set() } : safe ? { isLeaf: Sm.on.isLeaf, C: Sm.Con, collapsed: Sm.on.collapsed } : { isLeaf: Sm.off.isLeaf, C: Sm.Coff, collapsed: Sm.off.collapsed };
+  D.safe = safe;
+  D.cands = s === S.HERMITE || s === S.QEF ? W.leaves : s === S.SUM ? W.parents : s === S.TOPO ? Sm.refused.map(r => r.q) : [];
+  D.pickIx = D.cands.length ? P.pick % D.cands.length : -1;
+  D.picked = D.pickIx >= 0 ? D.cands[D.pickIx] : null;
+  if (s === S.SUM) { D.Pr = precision(W, P.far); D.Pc = precisionCounts(W, P.far); D.far = FARS[P.far]; }
+  if (s === S.MINIMAL) { D.meet = meetingLeaf(D.view.C); D.shown = Math.round(D.view.C.edges.length * P.walk / 100); }
+  if (s === S.TOPO) D.ref = D.picked ? Sm.refused[D.pickIx] : null;
+  if (s === S.COUNTS) D.chart = chart(W);
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", ink: "#1f2328", muted: "#676e79", line: "#ddd8ca", card: "#fffdf7", panel: "#fbf9f2", grid: "#e6e1d3", tree: "#aaa187",
+    solid: "#ddd6c0", solid2: "#cdc4a9", outside: "#fbf9f2", truth: "#8a8370", mesh: "#2b6cb0", vert: "#1d4f86", normal: "#2f8f4e",
+    amber: "#b7791f", warn: "#c0392b", ok: "#2f8f4e", accent: "#2b6cb0", on: "#ffffff",
+    soft: "rgba(43,108,176,.16)", warnSoft: "rgba(192,57,43,.16)", heat: [183, 121, 31],
+  },
+  dark: {
+    bg: "#1a1c22", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", card: "#22252d", panel: "#1e2027", grid: "#2a2e37", tree: "#5d6573",
+    solid: "#3b3f48", solid2: "#4a4f5a", outside: "#1e2027", truth: "#8e96a3", mesh: "#6fa8f0", vert: "#a9cbf7", normal: "#62c487",
+    amber: "#e0a84a", warn: "#f0766c", ok: "#62c487", accent: "#6fa8f0", on: "#0d1117",
+    soft: "rgba(111,168,240,.2)", warnSoft: "rgba(240,118,108,.2)", heat: [224, 168, 74],
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const rgb = hex => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const MINUS = "−";
+const signed = s => s.replace("-", MINUS);
+const nf = v => (Math.abs(v) < 5e-4 ? "0" : signed(Math.abs(v) >= 1000 ? v.toFixed(1) : Math.abs(v) >= 100 ? v.toFixed(2) : v.toFixed(3)));
+const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+function small(v) {                     // a small or large measurement in plain figures: 0.031, 4 × 10⁻⁷
+  const a = Math.abs(v);
+  if (a === 0) return "0";
+  if (a >= 0.001 && a < 100000) return signed(a >= 100 ? v.toFixed(0) : a >= 1 ? v.toFixed(2) : v.toPrecision(2));
+  const e = Math.floor(Math.log10(a)), mant = Math.round(a / 10 ** e);
+  const e2 = mant === 10 ? e + 1 : e, m2 = mant === 10 ? 1 : mant;
+  return (v < 0 ? MINUS : "") + m2 + " × 10" + (e2 < 0 ? "⁻" : "") + String(Math.abs(e2)).split("").map(c => SUP[+c]).join("");
+}
+const tolText = t => (t === 0 ? "0 (off)" : String(t));
+const pt = v => "(" + v[0].toFixed(2) + ", " + v[1].toFixed(2) + ")";
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T_(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T_(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold, o.mono); } else line = next;
+  }
+  if (line) { T_(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]);
+}
+function disc(ctx, x, y, r, fill, stroke, width) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+}
+function poly(ctx, pts, fill) { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+function arrow(ctx, x1, y1, x2, y2, colour, width) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 3 + (width || 1) * 2;
+  seg(ctx, x1, y1, x2, y2, colour, width);
+  poly(ctx, [[x2, y2], [x2 - h * Math.cos(a - 0.45), y2 - h * Math.sin(a - 0.45)], [x2 - h * Math.cos(a + 0.45), y2 - h * Math.sin(a + 0.45)]], colour);
+}
+
+// A view of part of the field: grid units to pixels, y upwards.
+const FULLWIN = { x0: 0, y0: 0, x1: N, y1: N };
+function mapper(R, win) { const c = R.w / (win.x1 - win.x0); return { R, win, c, x: g => R.x + (g - win.x0) * c, y: g => R.y + R.h - (g - win.y0) * c }; }
+const around = (q, margin) => ({ x0: q.x - margin, y0: q.y - margin, x1: q.x + q.s + margin, y1: q.y + q.s + margin });
+// The field painted pixel by pixel: the solid as a soft shape with its true outline, or as bands of distance one square wide.
+const FIELD_IMAGES = new Map();
+function fieldImage(ctx, W, m, pal, bands) {
+  const w = Math.round(m.R.w), h = Math.round(m.R.h), key = [W.seed, themeName(), w, h, m.win.x0, m.win.y0, m.win.x1, bands ? 1 : 0].join("/");
+  if (FIELD_IMAGES.has(key)) return FIELD_IMAGES.get(key);
+  if (FIELD_IMAGES.size > 40) FIELD_IMAGES.clear();
+  const img = ctx.createImageData(w, h), d = img.data, f = W.scene.f, cIn = rgb(pal.solid), cIn2 = rgb(pal.solid2), cOut = rgb(pal.outside), cOut2 = rgb(pal.grid), cLine = rgb(pal.truth);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = f(m.win.x0 + (x + 0.5) / m.c, m.win.y1 - (y + 0.5) / m.c), o = (y * w + x) * 4, band = Math.floor(Math.abs(v)) % 2;
+    const c = v < 0 ? (bands && band ? cIn2 : cIn) : bands && band ? cOut2 : cOut, a = clamp(1.3 - Math.abs(v) * m.c, 0, 1) * 0.7;
+    d[o] = c[0] + (cLine[0] - c[0]) * a; d[o + 1] = c[1] + (cLine[1] - c[1]) * a; d[o + 2] = c[2] + (cLine[2] - c[2]) * a; d[o + 3] = 255;
+  }
+  FIELD_IMAGES.set(key, img);
+  return img;
+}
+
+function draw(canvas, P, o) {
+  const t0 = performance.now(), pal = palette(), narrow = !!o.narrow, s = P.step, D = derive(P), { W, Sm } = D, G = W.G, T = W.T, V = D.view, C = V.C;
+  const Wd = narrow ? 372 : 700, MS = narrow ? 352 : 400;
+  const M = { x: 10, y: 10, w: MS, h: MS }, X = narrow ? { x: 10, y: MS + 42, w: 352, h: 640 } : { x: 420, y: 10, w: 270, h: 420 };
+  let ctx, sy = 0;
+  const sx = X.x + 10, sw = X.w - 20;
+  const px = v => Math.round(v) + 0.5;
+  const seen = (m, q) => !(q.x + q.s < m.win.x0 || q.x > m.win.x1 || q.y + q.s < m.win.y0 || q.y > m.win.y1);
+  const boxes = (m, list, colour, width, dash, fill) => {
+    ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+    for (const q of list) {
+      if (!seen(m, q)) continue;
+      const x = Math.round(m.x(q.x)), y = Math.round(m.y(q.y + q.s)), w = Math.round(m.x(q.x + q.s)) - x, h = Math.round(m.y(q.y)) - y;
+      if (fill) { ctx.fillStyle = typeof fill === "function" ? fill(q) : fill; ctx.fillRect(x, y, w, h); }
+      if (colour) { ctx.strokeStyle = colour; ctx.strokeRect(x + 0.5, y + 0.5, w, h); }
+    }
+    ctx.setLineDash([]);
+  };
+  const lines = (m, segs, colour, width) => { for (const e of segs) seg(ctx, m.x(e.a.v[0]), m.y(e.a.v[1]), m.x(e.b.v[0]), m.y(e.b.v[1]), colour, width); };
+  const vertices = (m, K, r) => { for (const q of K.leaves) if (!q.homo && seen(m, q)) { if (K.degree.get(q.id)) disc(ctx, m.x(q.v[0]), m.y(q.v[1]), r, pal.vert, pal.card, 1); else disc(ctx, m.x(q.v[0]), m.y(q.v[1]), r, pal.card, pal.muted, 1); } };
+  const samples = (m, r, list) => {
+    const pts = list || (() => { const out = []; for (let j = Math.max(0, Math.ceil(m.win.y0)); j <= Math.min(N, m.win.y1); j++) for (let i = Math.max(0, Math.ceil(m.win.x0)); i <= Math.min(N, m.win.x1); i++) out.push([i, j]); return out; })();
+    for (const [i, j] of pts) { if (G.inside(i, j)) disc(ctx, m.x(i), m.y(j), r, pal.ink); else disc(ctx, m.x(i), m.y(j), r - 0.4, pal.card, pal.muted, 1); }
+  };
+  const hermite = (m, list, len, r, width) => {
+    for (const e of list) {
+      if (e.p[0] < m.win.x0 || e.p[0] > m.win.x1 || e.p[1] < m.win.y0 || e.p[1] > m.win.y1) continue;
+      const x = m.x(e.p[0]), y = m.y(e.p[1]);
+      arrow(ctx, x, y, x + e.n[0] * len, y - e.n[1] * len, pal.normal, width);
+      disc(ctx, x, y, r, pal.amber, pal.card, 1);
+    }
+  };
+  const gridLines = (m, colour) => { for (let i = Math.max(0, Math.ceil(m.win.x0)); i <= Math.min(N, m.win.x1); i++) seg(ctx, px(m.x(i)), m.y(Math.max(0, m.win.y0)), px(m.x(i)), m.y(Math.min(N, m.win.y1)), colour, 1); for (let j = Math.max(0, Math.ceil(m.win.y0)); j <= Math.min(N, m.win.y1); j++) seg(ctx, m.x(Math.max(0, m.win.x0)), px(m.y(j)), m.x(Math.min(N, m.win.x1)), px(m.y(j)), colour, 1); };
+  const heat = q => { const a = clamp((Math.log10(Math.max(q.err, 1e-9)) + 6) / 7, 0.06, 1) * 0.6; return "rgba(" + pal.heat.join(",") + "," + a.toFixed(3) + ")"; };
+  const backdrop = m => ctx.putImageData(fieldImage(ctx, W, m, pal, P.inside), m.R.x, m.R.y);
+  const zoom = (R, win, body) => {
+    const m = mapper(R, win);
+    backdrop(m);
+    ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip(); body(m); ctx.restore();
+    frame(ctx, R.x + 0.5, R.y + 0.5, R.w - 1, R.h - 1, pal.line, 1);
+  };
+  // -- the text panel --
+  const head = text => { T_(ctx, text, sx, sy + 8, { size: 11.5, bold: true, color: pal.ink, max: sw }); sy += 19; };
+  const note = (text, colour) => { sy = para(ctx, text, sx, sy, sw, { size: 11.5, color: colour || pal.muted, lh: 15 }) + 5; };
+  const kv = (label, value, colour) => {
+    setFont(ctx, 11.5, true); const vw = ctx.measureText(value).width;
+    T_(ctx, label, sx, sy + 8, { size: 11.5, color: pal.muted, max: sw - vw - 8 }); T_(ctx, value, sx + sw, sy + 8, { size: 11.5, bold: true, color: colour || pal.ink, align: "right" }); sy += 17;
+  };
+  const matrix = (rows, x, y, mo) => {   // rows of strings in brackets; returns its size
+    const cw = mo.cw || 54, lh = 15, cols = rows[0].length, w = cols * cw + 10, h = rows.length * lh + 4;
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.moveTo(x + 4.5, y + 0.5); ctx.lineTo(x + 0.5, y + 0.5); ctx.lineTo(x + 0.5, y + h - 0.5); ctx.lineTo(x + 4.5, y + h - 0.5);
+    ctx.moveTo(x + w - 4.5, y + 0.5); ctx.lineTo(x + w - 0.5, y + 0.5); ctx.lineTo(x + w - 0.5, y + h - 0.5); ctx.lineTo(x + w - 4.5, y + h - 0.5); ctx.stroke();
+    if (mo.bar != null) seg(ctx, x + 6.5 + mo.bar * cw, y + 3, x + 6.5 + mo.bar * cw, y + h - 3, pal.line, 1);
+    rows.forEach((r, j) => r.forEach((c, i) => T_(ctx, c, x + 3 + (i + 1) * cw, y + 2 + lh * (j + 0.5), { size: 10.5, mono: true, align: "right", color: (mo.colour && mo.colour(j, i)) || (c === "0" ? pal.muted : pal.ink) })));
+    return { w, h };
+  };
+  const bars = rows => {                // [label, count, colour]
+    const max = Math.max(1, ...rows.map(r => r[1])), x0 = sx + 82, bw = sw - 82 - 38;
+    for (const [label, n, colour] of rows) {
+      T_(ctx, label, sx, sy + 7, { size: 11, color: pal.muted, max: 78 });
+      ctx.fillStyle = pal.grid; ctx.fillRect(x0, sy + 2, bw, 10);
+      ctx.fillStyle = colour; ctx.fillRect(x0, sy + 2, Math.max(n ? 2 : 0, bw * n / max), 10);
+      T_(ctx, fmt(n), sx + sw, sy + 7, { size: 11, color: pal.ink, align: "right" });
+      sy += 15;
+    }
+    sy += 5;
+  };
+  const sizesOf = (K, pred) => [16, 8, 4, 2, 1].map(z => K.leaves.filter(q => q.s === z && pred(q)).length);
+  const triRows = Q => [[nf(Q[0]), nf(Q[1]), nf(Q[2])], ["0", nf(Q[3]), nf(Q[4])], ["0", "0", nf(Q[5])]];
+
+  const paint = () => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = pal.card; ctx.fillRect(X.x, X.y, X.w, X.h);
+    const m = mapper(M, FULLWIN), leaves = C.leaves, crossed = leaves.filter(q => !q.homo);
+    backdrop(m);
+    let stat = "";
+    // ---- the picture ----
+    if (s === S.TREE) {
+      gridLines(m, pal.grid);
+      boxes(m, leaves, pal.tree, 1);
+      samples(m, narrow ? 1.6 : 1.8);
+      stat = fmt(N * N) + " squares of the grid, " + fmt(leaves.length) + " leaves of the tree";
+    } else if (s === S.HERMITE) {
+      boxes(m, leaves, pal.grid, 1);
+      for (const e of G.all) seg(ctx, m.x(e.a[0]), m.y(e.a[1]), m.x(e.b[0]), m.y(e.b[1]), pal.tree, 2);
+      if (P.inside) samples(m, 1.6);
+      hermite(m, G.all, 10, 2.1, 1);
+      stat = fmt(G.all.length) + " of " + fmt(2 * N * (N + 1)) + " edges are crossed: a point and a normal on each";
+    } else if (s === S.QEF) {
+      boxes(m, leaves, pal.grid, 1, null, P.inside ? q => (q.homo ? "rgba(0,0,0,0)" : heat(q)) : null);
+      boxes(m, crossed, pal.tree, 1);
+      lines(m, C.segs, pal.mesh, 1.6); vertices(m, C, 1.9);
+      stat = fmt(C.verts) + " vertices, one in each crossed leaf, and " + fmt(C.segs.length) + " lines";
+    } else if (s === S.SUM) {
+      boxes(m, leaves, pal.grid, 1);
+      boxes(m, D.Pc.wrong, pal.warn, 1.5, null, pal.warnSoft);
+      lines(m, C.segs, pal.mesh, 1.4);
+      stat = D.Pc.wrong.length ? D.Pc.wrong.length + " of " + W.parents.length + " parents misjudged by plain sums at tolerance " + FLAT : "At a tolerance of " + FLAT + ", the plain sums judge all " + W.parents.length + " parents as the doubles do";
+    } else {
+      boxes(m, leaves, s === S.MINIMAL ? pal.grid : pal.tree, 1, null, q => (q.homo ? "rgba(0,0,0,0)" : P.inside ? heat(q) : V.collapsed.has(q.id) ? pal.soft : "rgba(0,0,0,0)"));
+      if (s === S.MINIMAL) {
+        const found = C.edges.slice(0, D.shown);
+        for (const e of found) if (!e.cross) seg(ctx, px(m.x(e.x0)) - (e.y0 === e.y1 ? 0.5 : 0), px(m.y(e.y0)) - (e.x0 === e.x1 ? 0.5 : 0), px(m.x(e.x1)) - (e.y0 === e.y1 ? 0.5 : 0), px(m.y(e.y1)) - (e.x0 === e.x1 ? 0.5 : 0), pal.tree, 1);
+        lines(m, found.filter(e => e.cross), pal.mesh, 2);
+        for (const e of found) if (e.cross) seg(ctx, m.x(e.x0), m.y(e.y0), m.x(e.x1), m.y(e.y1), pal.amber, 3);
+        vertices(m, C, 2.4);
+        if (D.meet) boxes(m, [D.meet], pal.accent, 2.5);
+        stat = fmt(D.shown) + " of " + fmt(C.edges.length) + " minimal edges found, " + fmt(found.filter(e => e.cross).length) + " with a sign change";
+      } else {
+        lines(m, C.segs, pal.mesh, 2); vertices(m, C, 2.4);
+        if (s === S.TOPO) boxes(m, Sm.refused.map(r => r.q), pal.warn, 1.6, D.safe ? null : [4, 3]);
+        stat = "Tolerance " + tolText(D.tol) + (s >= S.TOPO ? (D.safe ? ", checks on" : ", checks off") : "") + ": " + plural(C.verts, "vertex", "vertices") + " of " + W.base.verts + ", " + plural(C.loops, "loop");
+      }
+    }
+    if (D.picked) boxes(m, [D.picked], s === S.TOPO ? pal.warn : pal.accent, s === S.TOPO ? 3 : 2.5);
+    if (s === S.SUM && D.picked) { boxes(m, D.picked.kids, pal.accent, 1); disc(ctx, m.x(D.picked.v[0]), m.y(D.picked.v[1]), 3.2, pal.vert, pal.card, 1); }
+    frame(ctx, M.x + 0.5, M.y + 0.5, M.w - 1, M.h - 1, pal.line, 1);
+    T_(ctx, stat, M.x + 2, M.y + M.h + 15, { size: 11.5, bold: true, color: pal.ink, max: M.w - 4 });
+
+    // ---- the panel ----
+    sy = X.y + 10;
+    const q = D.picked;
+    if (s === S.TREE) {
+      head("Merged when every corner agrees");
+      const example = (x, odd, label) => {
+        const y = sy, c = 19, dots = (x0, n, size) => { for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const fill = odd && i === n && j === 0; disc(ctx, x0 + i * size, y + j * size, fill ? 3 : 2.6, fill ? pal.ink : pal.card, fill ? null : pal.muted, 1); } };
+        frame(ctx, x + 0.5, y + 0.5, 2 * c, 2 * c, pal.tree, 1); seg(ctx, x + c + 0.5, y, x + c + 0.5, y + 2 * c, pal.tree, 1); seg(ctx, x, y + c + 0.5, x + 2 * c, y + c + 0.5, pal.tree, 1);
+        dots(x + 0.5, 2, c);
+        arrow(ctx, x + 2 * c + 8, y + c, x + 2 * c + 24, y + c, pal.muted, 1.2);
+        const x2 = x + 2 * c + 32;
+        frame(ctx, x2 + 0.5, y + 0.5, 2 * c, 2 * c, pal.tree, 1);
+        if (odd) { seg(ctx, x2 + c + 0.5, y, x2 + c + 0.5, y + 2 * c, pal.tree, 1); seg(ctx, x2, y + c + 0.5, x2 + 2 * c, y + c + 0.5, pal.tree, 1); dots(x2 + 0.5, 2, c); }
+        else { for (const [i, j] of [[0, 0], [2, 0], [0, 2], [2, 2]]) disc(ctx, x2 + 0.5 + i * c, y + j * c, 2.6, pal.card, pal.muted, 1); }
+        T_(ctx, label, x + c + 16 + c, y + 2 * c + 14, { size: 11, color: pal.muted, align: "center", max: 122 });
+      };
+      sy += 4; example(sx + 2, false, "one leaf"); example(sx + sw / 2 + 6, true, "stays four"); sy += 2 * 19 + 30;
+      head("Leaves by size");
+      const homo = sizesOf(C, q2 => q2.homo);
+      bars([...[16, 8, 4, 2, 1].map((z, i) => [z + " × " + z, homo[i], pal.tree]), ["1 × 1, crossed", crossed.length, pal.mesh]]);
+      kv("Squares of the grid", fmt(N * N)); kv("Leaves of the tree", fmt(leaves.length)); kv("Levels below the root", String(DEPTH));
+      note("A filled dot is a sample inside the shape. A leaf that the outline crosses is never merged here: that comes in step 5.");
+    } else if (s === S.HERMITE || s === S.QEF) {
+      head("Leaf at column " + (q.x + 1) + ", row " + (q.y + 1) + (s === S.QEF ? ": its vertex" : ": " + plural(q.rows.length, "crossing")));
+      const zs = s === S.QEF ? (narrow ? 150 : 128) : 150, R = { x: sx, y: sy, w: zs, h: zs };
+      zoom(R, around(q, 0.6), z => {
+        gridLines(z, pal.tree); boxes(z, [q], pal.accent, 2);
+        if (s === S.QEF) for (const e of q.rows) seg(ctx, z.x(e.p[0] + e.n[1] * 5), z.y(e.p[1] - e.n[0] * 5), z.x(e.p[0] - e.n[1] * 5), z.y(e.p[1] + e.n[0] * 5), pal.normal, 1, [4, 3]);
+        samples(z, 4.2); hermite(z, q.rows, zs * 0.17, 3.2, 1.5);
+        if (s === S.QEF) disc(ctx, z.x(q.v[0]), z.y(q.v[1]), 4.6, pal.vert, pal.card, 1.5);
+      });
+      const tx = sx + zs + 10, tw = sw - zs - 10; let ty = sy;
+      const side = (text, colour) => { ty = para(ctx, text, tx, ty, tw, { size: 11, color: colour || pal.muted, lh: 14 }) + 5; };
+      if (s === S.HERMITE) { side("Orange dot: where the outline crosses an edge."); side("Green arrow: the normal there, pointing out of the shape."); side("Filled corner: inside."); }
+      else { side("Dashed: the tangent line through each crossing."); side("Blue dot: the vertex, the point nearest to all of them."); }
+      sy += zs + 8;
+      if (s === S.HERMITE) {
+        head("What the leaf's edges store");
+        for (const e of q.rows) { disc(ctx, sx + 4, sy + 7, 3, pal.amber); T_(ctx, "p " + pt(e.p) + "  n " + pt(e.n).replace(/-/g, MINUS), sx + 13, sy + 7, { size: 10.5, mono: true, color: pal.ink, max: sw - 13 }); sy += 15; }
+        sy += 6;
+        kv("Crossed edges of the grid", fmt(G.all.length) + " of " + fmt(2 * N * (N + 1)));
+        kv("Crossed leaves", fmt(crossed.length));
+        note("An edge between two leaves is stored once and read by both.");
+      } else {
+        head("Rows: normal, and normal · point");
+        let z = matrix(q.rows.map(e => [nf(e.n[0]), nf(e.n[1]), nf(e.n[0] * e.p[0] + e.n[1] * e.p[1])]), sx, sy, { bar: 2 }); sy += z.h + 5;
+        T_(ctx, "↓ rotated into a triangle", sx + 4, sy + 7, { size: 11, color: pal.muted }); sy += 17;
+        z = matrix(triRows(q.Q), sx, sy, { bar: 2, colour: (j, i) => (j === 2 && i === 2 ? pal.amber : null) });
+        T_(ctx, "r", sx + z.w + 8, sy + z.h - 9, { size: 11.5, bold: true, color: pal.amber }); sy += z.h + 7;
+        kv("Vertex", pt(q.v)); kv("Error at the vertex", small(q.err)); kv("r²", small(q.Q[5] * q.Q[5]), pal.amber);
+        if (q.rows.length === 2 && q.sol.rank === 2) note("Two lines always meet in a point, so r is 0 here. With more crossings, as in a parent, it isn't.");
+        if (q.sol.rank < 2) note("The normals are nearly parallel, so only one direction is solved; along the line the vertex stays at the mean of the crossings.");
+        else if (q.sol.moved) note("The best point lies outside the square; the page keeps the vertex inside, so its error is above r².");
+      }
+    } else if (s === S.SUM) {
+      const f = D.Pr.forms.get(q.id), e = D.Pr.E.get(q.id);
+      head("Parent " + q.s + " × " + q.s + " at " + (D.far ? fmt(D.far) + " squares from the origin" : "the origin"));
+      // the stacked rows of the four children, and the triangle they become
+      const g = 6, gx0 = sx + 2, gy0 = sy + 2;
+      for (let k = 0; k < 4; k++) for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+        const x = gx0 + i * g, y = gy0 + (k * 3 + j) * g + k * 2, on = i >= j && !q.kids[k].homo;
+        if (on) { ctx.fillStyle = pal.ink; ctx.fillRect(x, y, g - 1.5, g - 1.5); } else frame(ctx, x + 0.5, y + 0.5, g - 2.5, g - 2.5, pal.tree, 1);
+      }
+      const gh = 12 * g + 6;
+      arrow(ctx, gx0 + 3 * g + 5, gy0 + gh / 2, gx0 + 3 * g + 23, gy0 + gh / 2, pal.muted, 1.2);
+      const mx = gx0 + 3 * g + 30;
+      T_(ctx, "Triangular, in floats", mx, sy + 7, { size: 11, color: pal.muted });
+      const z = matrix(triRows(f.qr), mx, sy + 17, { bar: 2, cw: Math.min(60, (sx + sw - mx - 10) / 3) });
+      T_(ctx, "12 rows of 4 children → 3 rows", mx, sy + 17 + z.h + 11, { size: 11, color: pal.muted, max: sx + sw - mx });
+      sy += Math.max(gh, 17 + z.h + 20) + 8;
+      head("Plain sums, in floats");
+      kv("AᵀA", [f.sums[0], f.sums[1], f.sums[2]].map(nf).join("  ")); kv("Aᵀb", [f.sums[3], f.sums[4]].map(nf).join("  ")); kv("bᵀb", fmt(Math.round(f.sums[5])), pal.amber);
+      sy += 4; head("Error of this parent at its vertex");
+      const miss = v => (Math.abs(v - e.exact) < 5e-10 ? "exact" : "off by " + small(Math.abs(v - e.exact)));
+      kv("Doubles, from the crossings", small(e.exact));
+      kv("Triangular, floats: " + miss(e.qr), small(e.qr), pal.ok);
+      kv("Plain sums, floats: " + miss(e.sums), small(e.sums), Math.abs(e.sums - e.exact) > Math.max(1e-3, 0.1 * e.exact) ? pal.warn : pal.ink);
+      sy += 4; head("The " + D.Pr.flat + " parents with an error under " + FLAT);
+      kv("Largest miss, triangular", small(D.Pr.missQr)); kv("Largest miss, plain sums", small(D.Pr.missSums), D.Pr.missSums > 1e-3 ? pal.warn : pal.ink);
+      head("Vertices when simplified at " + FLAT);
+      kv("Doubles · triangular · plain sums", D.Pc.exact + " · " + D.Pc.qr + " · " + D.Pc.sums, D.Pc.sums !== D.Pc.exact ? pal.warn : pal.ink);
+      note("Red squares: parents that the plain sums put on the wrong side of the tolerance " + FLAT + ". Measured here.");
+    } else if (s === S.COLLAPSE) {
+      const open = T.nodes.filter(k => k.kids && !V.collapsed.has(k.id) && k.kids.every(V.isLeaf)), done = T.nodes.filter(k => V.collapsed.has(k.id));
+      head("Tolerance " + tolText(D.tol));
+      kv("Squares collapsed", fmt(done.length)); kv("Vertices", C.verts + " of " + W.base.verts); kv("Leaves of the tree", fmt(leaves.length));
+      sy += 4; head("Leaves with a vertex, by size");
+      const sz = sizesOf(C, k => !k.homo);
+      bars([16, 8, 4, 2, 1].map((z, i) => [z + " × " + z, sz[i], z === 1 ? pal.tree : pal.mesh]));
+      if (done.length) kv("Largest error accepted", small(Math.max(...done.map(k => k.err))));
+      if (open.length) kv("Smallest error refused", small(Math.min(...open.map(k => k.err))));
+      note(D.tol === 0 ? "At 0 nothing is collapsed: this is the curve of step 3." : "Tinted squares are collapsed parents. Each holds one vertex where its children held several, and the lines follow (step 6 shows how).");
+      note("The error is a sum of squared distances, in squares of the grid, from the vertex to the tangent lines.");
+    } else if (s === S.MINIMAL) {
+      const k = D.meet;
+      head(k ? "Where a " + k.s + " × " + k.s + " leaf meets smaller ones" : "Leaves of one size");
+      const zs = narrow ? 200 : 176, R = { x: sx + (sw - zs) / 2, y: sy, w: zs, h: zs }, target = k || crossed[0];
+      zoom(R, around(target, Math.max(1.5, target.s * 0.45)), z => {
+        boxes(z, leaves, pal.tree, 1);
+        const here = C.edges.slice(0, D.shown);
+        lines(z, here.filter(e => e.cross), pal.mesh, 2.2);
+        for (const e of here) if (e.cross) seg(ctx, z.x(e.x0), z.y(e.y0), z.x(e.x1), z.y(e.y1), pal.amber, 4);
+        if (k) boxes(z, [k], pal.accent, 2);
+        vertices(z, C, 3.6);
+      });
+      sy += zs + 8;
+      kv("Calls on one square", fmt(C.faceCalls)); kv("Calls on a pair of squares", fmt(C.edgeCalls));
+      kv("Minimal edges", fmt(C.edges.length)); kv("With a sign change: lines", fmt(C.segs.length), pal.amber);
+      kv("Loose ends", C.odd ? String(C.odd) : "none: the curve is closed", C.odd ? pal.warn : pal.ok);
+      note(k ? "The large leaf's side is cut into the edges of its smaller neighbours. Each piece is tested on its own, so the large leaf's vertex can get several lines through one side. A loose end would be a vertex with an odd number of lines." : "With a tolerance of 0 every crossed leaf is one square, and every edge between two leaves is minimal.");
+    } else if (s === S.TOPO) {
+      const r = D.ref;
+      if (!r) {
+        head("No collapse is refused");
+        note("At tolerance " + tolText(D.tol) + " every collapse that the error allows also passes the three checks. Raise the tolerance, or try another seed.");
+      } else {
+        head("A " + r.q.s + " × " + r.q.s + " square, error " + small(r.q.err) + ": refused");
+        const zs = narrow ? 150 : 124, R = { x: sx, y: sy, w: zs, h: zs }, h2 = r.q.s / 2;
+        zoom(R, around(r.q, Math.max(1, r.q.s * 0.3)), z => {
+          boxes(z, Sm.on.isLeaf === V.isLeaf ? leaves : Sm.Con.leaves, pal.tree, 1);
+          lines(z, Sm.Con.segs, pal.mesh, 2.2); vertices(z, Sm.Con, 3.2);
+          boxes(z, [r.q], pal.warn, 2.5);
+        });
+        // the nine signs, with what fails ringed
+        const gs = Math.min(42, (sw - zs - 34) / 2), g0x = sx + zs + 20, g0y = sy + (zs - 2 * gs) / 2 - 6, at = (i, j) => [g0x + i * gs, g0y + (2 - j) * gs];
+        frame(ctx, g0x + 0.5, g0y + 0.5, 2 * gs, 2 * gs, pal.tree, 1.5); seg(ctx, g0x + gs + 0.5, g0y, g0x + gs + 0.5, g0y + 2 * gs, pal.tree, 1); seg(ctx, g0x, g0y + gs + 0.5, g0x + 2 * gs, g0y + gs + 0.5, pal.tree, 1);
+        const bad = [];
+        if (r.t.failed === 1) bad.push([0, 0], [2, 0], [2, 2], [0, 2]);
+        if (r.t.failed === 2) [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j], k) => { if (!r.t.fine[k]) { ctx.fillStyle = pal.warnSoft; ctx.fillRect(g0x + i * gs, g0y + (1 - j) * gs, gs, gs); } });
+        if (r.t.failed === 3) { [[1, 0], [2, 1], [1, 2], [0, 1]].forEach((p, k) => { if (!r.t.mids[k]) bad.push(p); }); if (!r.t.centre) bad.push([1, 1]); }
+        for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const [x, y] = at(i, j), inside = r.t.signs[j * 3 + i]; disc(ctx, x + 0.5, y + 0.5, 4.5, inside ? pal.ink : pal.card, inside ? null : pal.muted, 1.2); }
+        for (const [i, j] of bad) { const [x, y] = at(i, j); disc(ctx, x + 0.5, y + 0.5, 8.5, null, pal.warn, 2); }
+        T_(ctx, "its nine signs", g0x + gs, g0y + 2 * gs + 16, { size: 11, color: pal.muted, align: "center" });
+        sy += zs + 8;
+        const check = (label, pass, reached) => kv(label, !reached ? "not reached" : pass ? "passes" : "fails", !reached ? pal.muted : pass ? pal.ok : pal.warn);
+        check("1. One piece of curve in the parent", r.t.c1, true);
+        check("2. One piece in each child", r.t.c2, r.t.failed !== 1);
+        check("3. Middles match a corner", r.t.c3, r.t.failed === 0 || r.t.failed === 3);
+        note(r.loops !== Sm.Con.loops ? "Collapsed anyway, on its own, it would leave " + plural(r.loops, "loop") + " where there are " + Sm.Con.loops + "." : "Collapsed anyway, on its own, it would leave the number of loops at " + r.loops + " here. The checks look only at the signs, and refuse it all the same.", r.loops !== Sm.Con.loops ? pal.warn : pal.muted);
+      }
+      sy += 2; head(D.safe ? "With the checks" : "Without the checks");
+      kv("Collapses refused", D.safe ? fmt(Sm.refused.length) : "none");
+      kv("Loops in the finest tree", String(W.base.loops)); kv("Loops now", String(C.loops), C.loops === W.base.loops ? pal.ok : pal.warn); kv("Vertices", C.verts + " of " + W.base.verts);
+      if (!D.safe && Sm.refused.length) note("Dashed red: squares the checks would have kept from collapsing.");
+    } else {
+      head("Vertices at each tolerance");
+      const R = { x: sx + 30, y: sy + 6, w: sw - 40, h: narrow ? 170 : 190 }, data = D.chart, top = Math.ceil(W.base.verts / 50) * 50;
+      const cx = i => R.x + R.w * i / (data.length - 1), cy = v => R.y + R.h - R.h * v / top;
+      for (let v = 0; v <= top; v += 50) { seg(ctx, R.x, px(cy(v)), R.x + R.w, px(cy(v)), pal.grid, 1); T_(ctx, String(v), R.x - 6, cy(v), { size: 10.5, color: pal.muted, align: "right" }); }
+      seg(ctx, px(cx(P.tol)), R.y, px(cx(P.tol)), R.y + R.h, pal.accent, 1, [3, 3]);
+      data.forEach((d, i) => { if (i % 2 === 1 || i === 0) T_(ctx, i === 0 ? "0" : String(d.tol).replace(/^0\./, "."), cx(i), R.y + R.h + 11, { size: 10.5, color: pal.muted, align: "center" }); });
+      T_(ctx, "tolerance", R.x + R.w / 2, R.y + R.h + 26, { size: 10.5, color: pal.muted, align: "center" });
+      const curve = (key, colour, square) => {
+        ctx.beginPath(); data.forEach((d, i) => (i ? ctx.lineTo(cx(i), cy(d[key])) : ctx.moveTo(cx(i), cy(d[key])))); ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.stroke();
+        data.forEach((d, i) => { if (square) { ctx.fillStyle = colour; ctx.fillRect(cx(i) - 3, cy(d[key]) - 3, 6, 6); } else disc(ctx, cx(i), cy(d[key]), 3, pal.card, colour, 1.6); });
+      };
+      curve("on", pal.ok, true); curve("off", pal.mesh, false);
+      sy = R.y + R.h + 40;
+      ctx.fillStyle = pal.ok; ctx.fillRect(sx + 1, sy + 4, 7, 7); T_(ctx, "with the checks", sx + 14, sy + 8, { size: 11, color: pal.muted });
+      disc(ctx, sx + sw / 2 + 5, sy + 8, 3.2, pal.card, pal.mesh, 1.6); T_(ctx, "without", sx + sw / 2 + 14, sy + 8, { size: 11, color: pal.muted }); sy += 21;
+      const d = data[P.tol];
+      head("At tolerance " + tolText(D.tol));
+      kv("Vertices: without · with", d.off + " · " + d.on + " of " + W.base.verts);
+      kv("Loops: without · with", d.loopsOff + " · " + d.loopsOn, d.loopsOff === W.base.loops ? pal.ink : pal.warn);
+      kv("Loops in the finest tree", String(W.base.loops));
+      note("Counted here, for this seed's field.");
+    }
+    return sy;
+  };
+  canvas.width = Wd; canvas.height = narrow ? X.y + X.h + 10 : 440; ctx = canvas.getContext("2d");
+  const bottom = paint();
+  if (narrow) { X.h = Math.ceil(bottom - X.y + 6); canvas.height = X.y + X.h + 10; ctx = canvas.getContext("2d"); paint(); }
+  return { D, ms: performance.now() - t0, bottom, over: !narrow && bottom > X.y + X.h };
+}
+// Gallery: the leaves and the curve of one seed, small.
+function drawMini(canvas, seed, P) {
+  const pal = palette(), W = world(seed), Sm = simplified(W, P.tol), C = P.safe ? Sm.Con : Sm.Coff, c = 150 / N;
+  canvas.width = 150; canvas.height = 150;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.panel; ctx.fillRect(0, 0, 150, 150);
+  ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+  for (const q of C.leaves) ctx.strokeRect(Math.round(q.x * c) + 0.5, Math.round(150 - (q.y + q.s) * c) + 0.5, Math.round(q.s * c), Math.round(q.s * c));
+  for (const e of C.segs) seg(ctx, e.a.v[0] * c, 150 - e.a.v[1] * c, e.b.v[0] * c, 150 - e.b.v[1] * c, pal.mesh, 1.6);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the numbers behind the picture.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, W = D.W, C = D.view.C;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const add = (fn, text) => lg.append(legendItem(fn, text));
+  const sq = (stroke, fill, width, dash) => (ctx, pal) => { if (fill) { ctx.fillStyle = pal[fill]; ctx.fillRect(3, 3, 12, 12); } frame(ctx, 3.5, 3.5, 11, 11, pal[stroke], width || 1, dash); };
+  const ln = (colour, width) => (ctx, pal) => seg(ctx, 2, 13, 16, 5, pal[colour], width);
+  add((ctx, pal) => { ctx.fillStyle = pal.solid; ctx.fillRect(2, 2, 14, 14); seg(ctx, 2, 2.5, 16, 2.5, pal.truth, 1); }, "The shape, and its true outline");
+  if (s === S.TREE || s === S.HERMITE || s === S.QEF) { add((ctx, pal) => disc(ctx, 9, 9, 3.4, pal.ink), "Sample inside"); add((ctx, pal) => disc(ctx, 9, 9, 3, pal.card, pal.muted, 1), "Sample outside"); }
+  add(sq("tree"), "A leaf of the tree");
+  if (s === S.HERMITE || s === S.QEF) { add((ctx, pal) => disc(ctx, 9, 9, 3.4, pal.amber), "Crossing point"); add((ctx, pal) => arrow(ctx, 3, 14, 14, 4, pal.normal, 1.4), "Normal"); }
+  if (s >= S.QEF && s !== S.SUM) { add(ln("mesh", 2), "The curve"); add((ctx, pal) => disc(ctx, 9, 9, 3.4, pal.vert, pal.card, 1), "Vertex"); }
+  if (s === S.HERMITE || s === S.QEF || s === S.SUM) add(sq("accent", null, 2), "The square in the panel");
+  if (s === S.SUM) add(sq("warn", "warnSoft", 1.5), "Misjudged by plain sums");
+  if (s === S.COLLAPSE || s >= S.TOPO) add(sq("tree", "soft"), "Collapsed parent");
+  if (s === S.MINIMAL) { add(ln("amber", 3), "Minimal edge with a sign change"); add(sq("accent", null, 2), "The leaf in the panel"); }
+  if (s === S.TOPO) add(sq("warn", null, 1.6, D.safe ? null : [3, 2]), D.safe ? "Collapse refused" : "Would be refused");
+  if (P.inside && s !== S.TREE && s !== S.HERMITE && s !== S.SUM) add((ctx, pal) => { ctx.fillStyle = "rgba(" + pal.heat.join(",") + ",.55)"; ctx.fillRect(3, 3, 12, 12); }, "Error of a leaf (darker is larger)");
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  const table = rows => { const t = el("table", null, "counts"); for (const [a, b, now] of rows) { const tr = el("tr"); if (now) tr.className = "now"; tr.append(el("td", a), el("td", b)); t.append(tr); } box_.append(t); };
+  box_.append(el("h3", "This picture"));
+  const rows = [["Grid", N + " × " + N + " squares"], ["Leaves of the tree", fmt(C.leaves.length)], ["Vertices", C.verts + (s > S.SUM ? " of " + W.base.verts : "")], ["Lines", fmt(C.segs.length)], ["Separate loops", String(C.loops)]];
+  if (s > S.SUM) rows.push(["Tolerance", tolText(D.tol)]);
+  if (s >= S.TOPO) rows.push(["Topology checks", D.safe ? "on, " + plural(D.Sm.refused.length, "collapse") + " refused" : "off"]);
+  table(rows);
+  if (D.picked) p((s === S.SUM ? "The panel shows the parent" : s === S.TOPO ? "The panel shows the refused square" : "The panel shows the leaf") + " at column " + (D.picked.x + 1) + ", row " + (D.picked.y + 1) + (D.picked.s > 1 ? ", " + D.picked.s + " squares wide" : "") + ": number " + (D.pickIx + 1) + " of " + D.cands.length + ". Click a square in the picture to look at another.");
+  if (s === S.COUNTS) { box_.append(el("h3", "Vertices and loops, computed here")); table([["Tolerance", "without · with checks"], ...D.chart.map((d, i) => [tolText(d.tol), d.off + " (" + plural(d.loopsOff, "loop") + ") · " + d.on + " (" + plural(d.loopsOn, "loop") + ")", i === P.tol])]); }
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  p("The field is drawn as bands of distance, one square wide" + (s === S.TREE || s === S.HERMITE || s === S.SUM ? "." : ", and each leaf with a vertex is tinted by its error, on a logarithmic scale from a millionth to ten."));
+  table([["Nodes built", fmt(W.T.nodes.length)], ["Calls on one square", fmt(C.faceCalls)], ["Calls on a pair of squares", fmt(C.edgeCalls)], ["Minimal edges", fmt(C.edges.length)], ["Vertices with an odd number of lines", String(C.odd)]]);
+  if (D.picked && D.picked.Q) { const Q = D.picked.Q; p("Triangular matrix of the square in the panel, in doubles: " + [[Q[0], Q[1], Q[2]], [0, Q[3], Q[4]], [0, 0, Q[5]]].map(r => "[" + r.map(nf).join(", ") + "]").join(" ") + "; singular values " + D.picked.sol.sv.map(v => v.toFixed(3)).join(" and ") + "; error " + small(D.picked.err) + "."); }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.tol = Math.round(numq("tol", 0, TOLS.length - 1));
+  state.pick = Math.round(numq("pick", 0, 9999));
+  state.far = Math.round(numq("far", 0, FARS.length - 1));
+  state.walk = Math.round(numq("walk", 0, 100));
+  state.safe = flag("safe");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, tol: state.tol, pick: state.pick, far: state.far, walk: state.walk, safe: state.safe ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Squares whose corners all have one sign are merged into one leaf.",
+  "Each crossed edge stores the crossing point and the normal there.",
+  "Six numbers per leaf hold its least-squares error, and give its vertex.",
+  "Children's rows are stacked and rotated; plain sums in floats lose the error.",
+  "A parent within the tolerance becomes one leaf with one vertex.",
+  "A line crosses each minimal edge with a sign change, and the curve stays closed.",
+  "A collapse that would change the shape's topology is refused.",
+  "Counted here, with and without the checks.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["pick", "seed"], ["pick", "inside"], ["far", "pick"], ["tol", "inside"], ["walk", "tol"], ["safe", "tol"], ["tol", "safe"]];
+const CREDIT = ["Ju and others,", "Dual Contouring of Hermite Data"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.tol, state.safe, themeName()].join("/");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (const seed of GALLERY_SEEDS) {
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    drawMini(cv, seed, state);
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.pick = 0; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title_, text_] = STEPS[s], W = D.W, C = D.view.C, q = D.picked;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = text_;
+  const where = q ? "the " + (q.s > 1 ? q.s + " by " + q.s + " square" : "leaf") + " at column " + (q.x + 1) + ", row " + (q.y + 1) : "";
+  const curve = "a curve of " + C.verts + " vertices and " + C.segs.length + " lines in " + plural(C.loops, "closed loop");
+  const what = [
+    "A shape on a grid of " + N + " by " + N + " squares with a sample at every corner, filled inside the shape and hollow outside, and the quadtree over it: " + C.leaves.length + " leaves, large where all corners agree and single squares along the outline",
+    "The " + W.G.all.length + " edges of the grid that the outline crosses, each with a dot at the crossing and an arrow for the normal; the panel enlarges " + where,
+    "One vertex in each of the " + C.verts + " crossed leaves, joined into " + curve + "; the panel shows the rows, the triangular matrix and the vertex of " + where,
+    D.Pr ? "The finest tree with " + where + " outlined; the panel compares its error computed in doubles, " + small(D.Pr.E.get(q.id).exact) + ", with the triangular form in floats, " + small(D.Pr.E.get(q.id).qr) + ", and the plain sums in floats, " + small(D.Pr.E.get(q.id).sums) + ", " + D.far + " squares from the origin" : "",
+    "The tree simplified with tolerance " + tolText(D.tol) + ": " + D.view.collapsed.size + " parents collapsed, leaving " + curve + ", from " + W.base.verts + " vertices in the finest tree",
+    D.meet !== undefined ? "The simplified tree with its minimal edges: " + D.shown + " of " + C.edges.length + " found, those with a sign change drawn thick, and a line across each; every vertex has an even number of lines" + (D.meet ? "; the panel enlarges a " + D.meet.s + " by " + D.meet.s + " leaf beside smaller ones" : "") : "",
+    "The tree simplified with tolerance " + tolText(D.tol) + " and the topology checks " + (D.safe ? "on" : "off") + ": " + curve + ", where the finest tree has " + plural(W.base.loops, "loop") + "; " + plural(D.Sm.refused.length, "collapse") + (D.safe ? " refused" : " would be refused") + (q ? ", and the panel shows the nine signs of " + where : ""),
+    D.chart ? "The curve at tolerance " + tolText(D.tol) + " with the checks " + (D.safe ? "on" : "off") + ", and a chart of vertices against tolerance: without the checks from " + D.chart[0].off + " down to " + D.chart[D.chart.length - 1].off + ", with them down to " + D.chart[D.chart.length - 1].on : "",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the field as bands of distance" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(k => k >= state.lo && k <= state.hi);
+  $("tolLabel").hidden = state.embed && !any(S.COLLAPSE, S.MINIMAL, S.TOPO, S.COUNTS);
+  $("pickLabel").hidden = state.embed && !any(S.HERMITE, S.QEF, S.SUM, S.TOPO);
+  $("farLabel").hidden = state.embed && !any(S.SUM);
+  $("walkLabel").hidden = state.embed && !any(S.MINIMAL);
+  $("safeLabel").hidden = state.embed && !any(S.TOPO, S.COUNTS);
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("tol").value = state.tol; $("tolOut").textContent = tolText(D.tol);
+  const n = D.cands.length;
+  $("pick").max = Math.max(1, n - 1); $("pick").disabled = n < 2; $("pick").value = Math.max(0, D.pickIx);
+  $("pickOut").textContent = n ? (D.pickIx + 1) + " of " + n : s === S.TOPO ? "none" : "steps 2, 3, 4, 7";
+  $("far").value = state.far; $("farOut").textContent = fmt(FARS[state.far]);
+  $("walk").value = state.walk; $("walkOut").textContent = state.walk + "%";
+  $("safe").checked = state.safe;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "Seed “" + state.seed + "” · " + N + " × " + N + " squares · " + C.leaves.length + " leaves · " + C.verts + " vertices" + (s > S.SUM ? " · tolerance " + tolText(D.tol) : "");
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; state.pick = 0; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new random seed name. This is the only place where non-seeded randomness is used.
+    const words = ["quarry", "ridge", "moss", "delta", "basalt", "cairn", "flint", "gully", "kiln", "ledge", "marl", "notch", "pebble", "quartz", "scree", "tarn", "umber", "vale", "wold", "zinc"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["tol", "pick", "far", "walk"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("safe").addEventListener("change", e => { state.safe = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  // A click in the picture picks the smallest square of the step's list that contains the point.
+  view.addEventListener("click", e => {
+    const r = view.getBoundingClientRect(), k = view.width / r.width, cx = (e.clientX - r.left) * k, cy = (e.clientY - r.top) * k, ms = state.narrow ? 352 : 400;
+    const gx = (cx - 10) / ms * N, gy = (10 + ms - cy) / ms * N, D = derive(state);
+    if (gx < 0 || gx > N || gy < 0 || gy > N || !D.cands.length) return;
+    let best = -1;
+    D.cands.forEach((q, i) => { if (gx >= q.x && gx <= q.x + q.s && gy >= q.y && gy <= q.y + q.s && (best < 0 || q.s < D.cands[best].s)) best = i; });
+    if (best < 0) { let bd = Infinity; D.cands.forEach((q, i) => { const d = Math.hypot(q.x + q.s / 2 - gx, q.y + q.s / 2 - gy); if (d < bd) { bd = d; best = i; } }); }
+    state.pick = best; update();
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this shape"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
