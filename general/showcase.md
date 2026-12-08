@@ -91,7 +91,10 @@ Generators that would make good demos for this repository, each with the source 
 
 ### Not built yet
 
-None at the moment: every idea listed so far has been built.
+- `8` [Evolving Virtual Creatures](https://www.karlsims.com/papers/siggraph94.pdf) (Karl Sims, SIGGRAPH 1994): bodies grown from a directed graph of parts and connections. A part that connects to itself makes a chain up to its recursive limit, a reflected connection mirrors a whole limb, and a terminal-only connection adds a hand or a tail at the end of a chain. Then mutation, crossover and grafting, with the reader choosing the parents in place of the paper's simulated fitness. For the meshes page, after the creature-blueprints demo.
+- `8` [How to Make Insane, Procedural Platformer Levels](https://www.gamedeveloper.com/design/how-to-make-insane-procedural-platformer-levels) (Jordan Fisher, Game Developer, 2012): Cloudberry Kingdom's levels as a depth-first search that adds one block at a time, with a player AI that proves each level can be beaten, up to 10 tries per block before it backs up, and preferences such as never running at less than half speed. For the platformer levels page; the physics and the heuristics would be the demo's own.
+- `8` [Six Techniques for Algorithmic Music Composition](https://www.langston.com/Papers/amc.pdf) (Peter S. Langston, ICMC 1989): rhythms by stochastic binary subdivision. A bar is split in two with a set probability at each level, down to a shortest note, so that notes rarely cross a stronger beat; among several instruments the one listed first plays, and melody lines are pitches or steps in a scale. For the sound and music page, beside the riffology demo, which follows another technique of the same paper.
+- `7` [Ideas and dynamic conversation in Heaven's Vault](https://www.gamedeveloper.com/business/ideas-and-dynamic-conversation-in-heaven-s-vault) (Jon Ingold, inkle, 2018): lines with requirements that must all hold and redundancies of which one is enough to rule a line out, a list for the whole game whose first two valid topics are offered, and the last ten states the player set pushing up the lines they trigger, with the plain list when nothing is relevant. For the dialogue and text page.
 
 ### Built
 
