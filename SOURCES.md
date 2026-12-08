@@ -45,7 +45,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1651 sources.
+1653 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -99,6 +99,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Godot Engine documentation, Large world coordinates](https://docs.godotengine.org/en/stable/tutorials/physics/large_world_coordinates.html) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 8 | [Grand, Cliff and Malhotra, Creatures: Artificial Life Autonomous Software Agents for Home Entertainment (University of Sussex, 1996)](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf) | [examples/creatures](examples/creatures/README.md), [general/search-based](general/search-based.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-04 |
 | 8 | [Gravina, Khalifa, Liapis, Togelius and Yannakakis, Procedural Content Generation through Quality Diversity (IEEE CoG 2019)](https://arxiv.org/abs/1907.04053) | [general/search-based](general/search-based.md) | 2026-11-28 |
+| 8 | [Grøntved, Pedersen, Madsen and Svendsen, Huddle Up! Making the (SPOILER) of INSIDE (Playdead, GDC 2017 slides)](https://media.githubusercontent.com/media/playdeadgames/publications/master/INSIDE/Grontved_Huddle%20Up!%20Making.pdf) | [examples/inside](examples/inside/README.md), [specific/animation](specific/animation/README.md) | 2026-12-08 |
 | 8 | [Guerrilla Games, GPU-Based Procedural Placement in Horizon Zero Dawn (van Muijden, GDC 2017)](https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
 | 8 | [Hecker et al., Real-time Motion Retargeting (free copy, Chalmers course page)](https://www.cse.chalmers.se/edu/year/2011/course/TDA361/Advanced%20Computer%20Graphics/027-hecker%20copy.pdf) | [examples/spore](examples/spore/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 8 | [Hillaire, A Scalable and Production Ready Sky and Atmosphere Rendering Technique (EGSR 2020)](https://sebh.github.io/publications/egsr2020.pdf) | [specific/space](specific/space/README.md) | 2026-12-05 |
@@ -1042,6 +1043,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [GDC Vault](https://www.gdcvault.com/play/1026333/Into-the-Breach-Design) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-03 |
 | 6 | [GDC Vault, 'Slay the Spire': Metrics Driven Design and Balance (session page, GDC 2019)](https://gdcvault.com/play/1025731/-Slay-the-Spire-Metrics) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-12-01 |
 | 6 | [GDC Vault, Exploring the Tech and Design of 'Noita' (session page)](https://gdcvault.com/play/1025695/Exploring-the-Tech-and-Design) | [examples/noita](examples/noita/README.md), [general/cellular-automata](general/cellular-automata.md), [general/showcase](general/showcase.md) | 2026-11-28 |
+| 6 | [GDC Vault, Huddle up! Making the (SPOILER) of 'INSIDE' (GDC 2017)](https://gdcvault.com/play/1024126/Huddle-up-Making-the-SPOILER) | [examples/inside](examples/inside/README.md) | 2026-12-08 |
 | 6 | [GDC Vault, Math for Game Developers: End-to-End Procedural Generation in 'Caves of Qud' (session page, GDC 2019)](https://gdcvault.com/play/1026313/Math-for-Game-Developers-End) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [GDC Vault, Motion Matching in 'The Last of Us Part II' (GDC 2021)](https://gdcvault.com/play/1027118/Motion-Matching-in-The-Last) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 6 | [GDC Vault, Procedurally Generating History in 'Caves of Qud' (session page, GDC 2018)](https://gdcvault.com/play/1025379/Procedurally-Generating-History-in-Caves) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -1703,7 +1705,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2298 sources.
+2302 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2114,6 +2116,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Five on Friday, 10 August 2007](https://www.uoguide.com/Five_on_Friday_-_August_10,_2007) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [ForgottenArbiter, Is Every Game of Slay the Spire Winnable? (2020)](https://forgottenarbiter.github.io/Is-Every-Seed-Winnable/) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [ForgottenArbiter, SeedSearch (Slay the Spire seed-search mod)](https://github.com/ForgottenArbiter/SeedSearch) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 5 | [Francis, How Rembrandt, Princess Mononoke, and an emu with arms inspired Inside's flesh potato (PC Gamer, 2017)](https://www.pcgamer.com/how-rembrandt-princess-mononoke-and-an-emu-with-arms-inspired-insides-flesh-potato/) | [examples/inside](examples/inside/README.md) | 2026-12-08 |
 | 5 | [Freeciv 3.2.7, common/map.h](https://github.com/freeciv/freeciv/blob/R3_2_7/common/map.h) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 5 | [Freeciv 3.2.7, server/gamehand.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/gamehand.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 5 | [Freeciv 3.2.7, server/generator/mapgen_topology.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen_topology.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
@@ -2195,6 +2198,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Graham, Initial Movement Features (Wolfire blog, 2010)](https://www.wolfire.com/blog/2010/04/Initial-Movement-Features/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Grid Sage Games, REXPaint](https://www.gridsagegames.com/rexpaint/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 5 | [Grinding Gear Games, Path of Exile Item Filter Guide](https://www.pathofexile.com/item-filter/about) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
+| 5 | [Grøntved and Fasterholdt, Animation & Computerspil (Playdead, slides in Danish)](https://docs.google.com/presentation/d/1QN99FZUQl3KE4c7eg9-GLLEl3Og0FqreJbiTrCc8ZAk/htmlpresent) | [examples/inside](examples/inside/README.md) | 2026-12-08 |
 | 5 | [GVGAI framework (GitHub)](https://github.com/GAIGResearch/GVGAI) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Hades Wiki, Boons](https://hades.fandom.com/wiki/Boons) | [examples/hades](examples/hades/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 5 | [Hades Wiki, Chaos Gate](https://hades.fandom.com/wiki/Chaos_Gate) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
@@ -2611,6 +2615,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Plausible Concept, Bad North patch 2.00, Jotunn Edition (24 July 2019)](https://www.badnorth.com/news/patch/2-00-jotunn-edition) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Plausible Concept, Bad North press kit](https://www.badnorth.com/press-kit) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Plausible Concept, Release bugs and patching plan (24 August 2018)](https://www.badnorth.com/news/2018/8/24/release-bugs-patching-plan) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 5 | [Playdead, INSIDE Presentations](https://blog.playdead.com/articles/inside_presentations/inside_publications.html) | [examples/inside](examples/inside/README.md) | 2026-12-08 |
 | 5 | [PlayStation Blog, First look at Spelunky 2 gameplay, plus new Derek Yu interview (2018)](https://blog.playstation.com/archive/2018/08/29/first-look-at-spelunky-2-gameplay-plus-new-derek-yu-interview) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [PoE2DB community wiki, Crafting](https://poe2db.tw/us/Crafting) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [PoEDB community wiki, Currency](https://poedb.tw/us/Currency) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -3897,6 +3902,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Hack (video game)](https://en.wikipedia.org/wiki/Hack_%28video_game%29) | [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Halo Wars](https://en.wikipedia.org/wiki/Halo_Wars) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Infiniminer](https://en.wikipedia.org/wiki/Infiniminer) | [examples/luanti](examples/luanti/README.md) | 2026-12-04 |
+| 4 | [Wikipedia, Inside (video game)](https://en.wikipedia.org/wiki/Inside_%28video_game%29) | [examples/inside](examples/inside/README.md) | 2026-12-08 |
 | 4 | [Wikipedia, Into the Breach](https://en.wikipedia.org/wiki/Into_the_Breach) | [examples/ftl](examples/ftl/README.md), [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Left 4 Dead](https://en.wikipedia.org/wiki/Left_4_Dead) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Left 4 Dead 2](https://en.wikipedia.org/wiki/Left_4_Dead_2) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
