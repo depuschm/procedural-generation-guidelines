@@ -39,6 +39,14 @@ A demo follows Yarn Spinner's saliency with a lock-keeper's barks of its own: th
 
 </div>
 
+A second demo follows Heaven's Vault's knowledge model on an island of its own, with topics and lines of its own. A line is offered only while every state it requires is set and none of its redundancies is; one list for the whole game offers its first two valid topics; and the last ten states set push up the lines they trigger, with the plain list when nothing is relevant ([Ingold, 2018](https://www.gamedeveloper.com/business/ideas-and-dynamic-conversation-in-heaven-s-vault)).
+
+<div class="demo" data-demo="knowledge-topics" data-step="7" data-steps="2-9" markdown>
+
+[Interactive demo: what the characters are thinking about, steps 2 to 9](../../demos/knowledge-topics.html#step=7&steps=2-9)
+
+</div>
+
 **Assembling text from grammars.** A text grammar expands symbols into phrases ([grammars](../../general/grammars.md)). Expressionist adds tags to the symbols, so that a game can ask for text with given tags, "targeted generation", and read the tags of what it got ([Ryan, section 12.2](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)). Hammurabi gives each advisor a grammar of their own. A request names tags a fragment must have and tags it would be nice to have; output tags report what a line decided, such as to steal from the budget; and memory tags carry a fact to later turns. Its writers vary "at the higher level of phrases rather than words", because varying words alone still felt repetitive ([Lessard et al.](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf)). Bruno Dias's Improv, written for Voyageur, refers to a model of the thing it describes: filters score each group of phrases, the mismatch filter drops groups whose tags contradict the model, and the tags of each phrase used are added to the model, so that later sentences agree with earlier ones ([Dias](https://www.procjam.com/tutorials/en/improv/)).
 
 Two demos follow these grammars with text of their own. The first gives three advisors a report each year from tags that a fragment must have or would like to have, a grammar that decides instead of speaking, and a memory that later years pick up. The second describes planets from a model, drops phrases that would contradict it, and adds what each sentence says to the model.

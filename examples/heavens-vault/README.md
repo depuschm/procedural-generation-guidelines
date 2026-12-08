@@ -53,6 +53,14 @@ The game as the sources describe it, from 2017 to 2020. Steps 1 and 2 are the fo
 | 11 | Text from knowledge. In Plotkin's reading after two runs, everything is described by what the player knows at the moment: map labels, navigation choices and references in dialogue. A site may be called an undiscovered Holy Empire site, a garden or a mausoleum, depending on what the player found there and concluded; one site had different names in Plotkin's two runs. A saved game opens with a summary of the story so far in at most five lines, linked by cause and effect. During a translation, the feedback joins two judgements with "and" or "but", so Plotkin infers that the game tracks successes and failures within each puzzle. No developer source found describes how these texts are built | [Telling only what is known](../../specific/derived-content/README.md#recording) | Analysis (2019) | [Plotkin, 2019](https://blog.zarfhome.com/2019/05/heavens-vault-design-ruminations) |
 | 12 | What a player sees. Ingold expected some of the written content never to be seen by anyone. Plotkin recalls Ingold saying that no one sees more than 30% of the content in one run; this is secondhand, and no developer source found gives the figure. Plotkin's second run visited the same places and reached the same final destination, but almost every detail differed, and one revelation depended on staying a few minutes longer on a moon. Short found the generated object descriptions idiomatic but too alike, "the classic bowl of oatmeal problem" | [Perceptual differentiation](../../general/taxonomy.md#how-good-it-is-properties-and-measures) | Developer (2017, before release); Analysis (2019; secondhand for the 30%) | [Ingold, 2017](https://www.gamedeveloper.com/design/authored-embellishments-to-procedural-narrative), [Plotkin, 2019](https://blog.zarfhome.com/2019/05/heavens-vault-design-ruminations), [Short, 2019](https://emshort.blog/2019/07/23/heavens-vault-inkle/) |
 
+The demo below follows steps 4 and 5 on an island of its own, with two characters, topics and lines of its own, none of them the game's. A seed sets the route of its walk, which the game doesn't need. It shows the list for the whole game offering its first two valid topics, the same topics coming back, and the last ten states set pushing up the lines they trigger. The post doesn't say how several relevant lines are ranked against each other, so the demo's order, the most recently set trigger first, is its own ([Ingold, 2018](https://www.gamedeveloper.com/business/ideas-and-dynamic-conversation-in-heaven-s-vault)).
+
+<div class="demo" data-demo="knowledge-topics" data-step="7" data-steps="4-8" markdown>
+
+[Interactive demo: what the characters are thinking about, steps 4 to 8](../../demos/knowledge-topics.html#step=7&steps=4-8)
+
+</div>
+
 ### Who decides what
 
 | Part | Who decides it | Evidence | Source |
