@@ -51,6 +51,14 @@ The third demo goes back to the oldest generator in this list, Ballblazer's riff
 
 </div>
 
+The fourth demo follows a patent for music that changes only where its composer allows, with a fight score of its own. The composer marks decision points, places where several actions would sound right; the game sets a value, and at the next decision point whose hook matches it the music jumps, brings a part in or changes key. A transition is written from points in the fight to victory music and another to defeat music, so the change sounds composed rather than cut ([Land and McConnell, US patent 5,315,057](https://patents.google.com/patent/US5315057A/en)).
+
+<div class="demo" data-demo="music-hooks" data-step="5" data-steps="3-6" markdown>
+
+[Interactive demo: music that waits for the right bar, steps 3 to 6](../../demos/music-hooks.html#step=5&steps=3-6)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

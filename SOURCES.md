@@ -45,7 +45,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1631 sources.
+1632 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -122,6 +122,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [KeeperRL, source tree at tag 1_0_hotfix_19 (GitHub)](https://github.com/miki151/keeperrl/tree/1_0_hotfix_19) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 8 | [Ken Perlin, Noise Hardware (SIGGRAPH 2002 course notes)](https://userpages.cs.umbc.edu/olano/s2002c36/ch02.pdf) | [general/noise](general/noise.md) | 2026-11-28 |
 | 8 | [Kopczyński, Celińska and Čtrnáct, HyperRogue: Playing with Hyperbolic Geometry (Bridges 2017)](https://archive.bridgesmathart.org/2017/bridges2017-9.pdf) | [examples/hyperrogue](examples/hyperrogue/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-02 |
+| 8 | [Land and McConnell, US patent 5,315,057: Method and apparatus for dynamically composing music and sound effects (LucasArts, 1994)](https://patents.google.com/patent/US5315057A/en) | [general/showcase](general/showcase.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-08 |
 | 8 | [Lessard et al., Striving for Author-Friendly Procedural Dialogue Generation (FDG 2017)](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf) | [examples/hammurabi](examples/hammurabi/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 8 | [Linjat src/main.cc (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/src/main.cc) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 8 | [Lorensen and Cline, Marching Cubes (free copy, Jonathan Shewchuk's course site)](https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
