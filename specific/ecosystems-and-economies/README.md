@@ -132,6 +132,7 @@ The demo below runs Doran and Parberry's market of agents, with money kept in wh
 | [Balatro](../../examples/balatro/README.md) | Stocks each shop with two cards, two packs and a voucher; a reroll costs $5 and then $1 more each time, starts again in the next shop, and replaces only the cards | [Balatro Wiki, The Shop](https://balatrowiki.org/w/The_Shop#Reroll) |
 | [Vampire Survivors](../../examples/vampire-survivors/README.md) | Refills each minute's wave to its minimum count and otherwise adds one of each enemy kind, stops spawning at 300 enemies and everything at 500 | [Vampire Survivors Wiki, Enemies](https://vampire.survivors.wiki/w/Enemies) |
 | [0 A.D.](../../examples/0-ad/README.md) | Since Alpha 25, maps marked best for multiplayer scale their metal with the number of players and place slightly more mines, for fairer starts | [wraitii, balanced mines (0 A.D. commit)](https://gitea.wildfiregames.com/0ad/0ad/commit/e1a0cabf5a162eff48e702dd8244710c7634e7ff) |
+| [Stardew Valley](../../examples/stardew-valley/README.md) | The Traveling Cart sells ten random items in limited quantities on each visit, and an option guarantees Red Cabbage Seeds on one visit in the first year, drawn when the save is created; forage appears overnight on the tiles that allow it, up to six items per map each week (Wiki, 1.6.15) | [Stardew Valley Wiki, Traveling Cart](https://stardewvalleywiki.com/Traveling_Cart), [Foraging](https://stardewvalleywiki.com/Foraging) |
 
 ## Tutorials and further reading
 

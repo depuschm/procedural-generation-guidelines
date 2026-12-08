@@ -95,6 +95,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Creatures](creatures/README.md) (artificial life): norns whose brains and body chemistry are built from a genome, which learn from rewards, punishments and the player's strokes and slaps, and whose children inherit crossed and mutated genomes.
 - [Hammurabi](hammurabi/README.md) (simulation, on its itch.io page): three viziers whose reports, advice and decisions come from one tagged grammar each, with tags that a line must have, tags that would be nice, and tags the game reads back as a decision.
 - [Space Nerds In Space](space-nerds-in-space/README.md) (cooperative starship bridge simulator): planet textures made offline by the developer, gas giants by moving millions of coloured particles through a field from the curl of noise, earthlike planets from bumps of real elevation data with a sea level set from a histogram, and ring variants made from one texture.
+- [Stardew Valley](stardew-valley/README.md) (farm life sim): a farm game whose mine floors are hand-made layouts filled with random rocks, ores, monsters and ladders on each visit, whose daily results are rolled from the save's seed and fixed for the day, and whose procedurally generated mines were scrapped before release.
 
 ### Strategy
 

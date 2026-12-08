@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1675 sources.
+1683 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -626,6 +626,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [SpeedTree SDK documentation, Level of detail overview](https://docs.speedtree.com/doku.php?id=overview_level-ofdetail) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Spufford, Masters of their universe (The Guardian, 2003)](https://www.theguardian.com/books/2003/oct/18/features.weekend) | [examples/elite](examples/elite/README.md), [general/grammars](general/grammars.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 7 | [Squirrel Eiserloh, SquirrelNoise5.hpp](http://eiserloh.net/noise/SquirrelNoise5.hpp) | [general/noise](general/noise.md), [general/randomness](general/randomness.md) | 2026-11-28 |
+| 7 | [Stardew Valley Wiki, The Mines](https://stardewvalleywiki.com/The_Mines) | [examples/stardew-valley](examples/stardew-valley/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-08 |
 | 7 | [Steele, Lea and Flood, Fast splittable pseudorandom number generators (OOPSLA 2014)](https://doi.org/10.1145/2714064.2660195) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Stone Soup 0.34.1, dungeon.cc (GitHub)](https://github.com/crawl/crawl/blob/0.34.1/crawl-ref/source/dungeon.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-01 |
 | 7 | [Stone Soup 0.35.0, branch-data.h (GitHub)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/source/branch-data.h) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-04 |
@@ -883,6 +884,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [ColePowered Games, Shadows of Doubt V39.07 (1.0 Release) Patch Notes (Steam, 2024)](https://store.steampowered.com/news/app/986130/view/6339469370182424116) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 6 | [Companions Update](https://www.nomanssky.com/companions-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/characters](specific/characters/README.md) | 2026-12-05 |
 | 6 | [Compton et al., Creating Spherical Worlds (slides)](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 6 | [ConcernedApe, Dev Update #26 (2015)](https://www.stardewvalley.net/dev-update-26/) | [examples/stardew-valley](examples/stardew-valley/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-08 |
+| 6 | [ConcernedApe, Stardew Valley 1-year Anniversary (2017)](https://www.stardewvalley.net/stardew-valley-1-year-anniversary/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 6 | [ConcernedApe, Stardew Valley 1.4 Update full changelog (2019)](https://www.stardewvalley.net/stardew-valley-1-4-update-full-changelog/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 6 | [ConcernedApe, Stardew Valley 1.5 Update full changelog (2020)](https://www.stardewvalley.net/stardew-valley-1-5-update-full-changelog/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 6 | [ConcernedApe, Stardew Valley 1.6 Update full changelog (2024)](https://www.stardewvalley.net/stardew-valley-1-6-update-full-changelog/) | [examples/stardew-valley](examples/stardew-valley/README.md), [general/randomness](general/randomness.md) | 2026-12-08 |
 | 6 | [Condor, original Diablo pitch document (1994, published by David Brevik 2016)](https://www.graybeardgames.com/download/diablo_pitch.pdf) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [Conway, Higley and Jacopin, Goal-Oriented Action Planning: Ten Years Old and No Fear! (GDC Vault, 2015)](https://gdcvault.com/play/1022019/Goal-Oriented-Action-Planning-Ten) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 6 | [Cook, Colton and Gow, Automating Game Design In Three Dimensions (AISB 2014)](https://research.gold.ac.uk/id/eprint/17354/1/COM-Cook2014.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
@@ -1555,6 +1561,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Starbounder, Layer](https://starbounder.org/Layer) | [examples/starbound](examples/starbound/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
 | 6 | [Starbounder, Planets](https://starbounder.org/Planets) | [examples/starbound](examples/starbound/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
 | 6 | [Starbounder, Stars](https://starbounder.org/Stars) | [examples/starbound](examples/starbound/README.md), [specific/space](specific/space/README.md) | 2026-11-29 |
+| 6 | [Stardew Valley Wiki, Options](https://stardewvalleywiki.com/Options) | [examples/stardew-valley](examples/stardew-valley/README.md), [general/randomness](general/randomness.md) | 2026-12-08 |
+| 6 | [Stardew Valley Wiki, Skull Cavern](https://stardewvalleywiki.com/Skull_Cavern) | [examples/stardew-valley](examples/stardew-valley/README.md), [general/randomness](general/randomness.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-08 |
 | 6 | [Stefan Gustavson, webgl-noise](https://github.com/stegu/webgl-noise) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Steve Haske, 'Starbound' Offers a Totally Different Kind of Space Adventure (Inverse, 2016)](https://www.inverse.com/article/19751-starbound-developer-interview-finn-brice) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 6 | [Stone Soup 0.1.1, dungeon.cc (Linley Henzell and others, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/dungeon.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
@@ -1729,7 +1737,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2322 sources.
+2349 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1803,6 +1811,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Angband Releases: 3.5.0 (official site)](https://rephial.org/release/3.5.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband Releases: 4.0.0 (official site)](https://rephial.org/release/4.0.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband Releases: 4.1.1 (official site)](https://rephial.org/release/4.1.1) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Anna Koselke, Stardew Valley creator 'wanted the mines to be like Terraria' (GamesRadar+, 27 February 2026)](https://www.gamesradar.com/games/simulation/stardew-valley-creator-wanted-the-mines-to-be-like-terraria-but-it-was-way-too-ambitious-in-the-end-should-have-been-an-entire-game-on-its-own/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 5 | [Anuken, 6.0 Build 105 alpha release notes (GitHub, 15 September 2020)](https://github.com/Anuken/Mindustry/releases/tag/v105) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Anuken, 7.0 Build 136 alpha release notes (GitHub, 16 July 2022)](https://github.com/Anuken/Mindustry/releases/tag/v136) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Anuken, Arc framework at 7445105cd2, Simplex.java (GitHub)](https://github.com/Anuken/Arc/blob/7445105cd2/arc-core/src/arc/util/noise/Simplex.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -1965,6 +1974,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ColePowered Games, Shadows of Doubt Steam Workshop, update 41.04 (Steam, 2026)](https://store.steampowered.com/news/app/986130/view/1821288646586144) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [ColePowered Games, Shadows of Doubt V 35.04 Patch Notes - Cheats and Liars Update (Steam, 2023)](https://store.steampowered.com/news/app/986130/view/5219165352637682626) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [ColePowered Games, Shadows of Doubt V 38.06 Patch Notes (Steam, 2024)](https://store.steampowered.com/news/app/986130/view/5963413728352914080) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 5 | [ConcernedApe, Stardew Valley 1.5 Update out now on PC! (2020)](https://www.stardewvalley.net/stardew-valley-1-5-update-out-now-on-pc/) | [examples/stardew-valley](examples/stardew-valley/README.md), [specific/items](specific/items/README.md) | 2026-12-08 |
+| 5 | [ConcernedApe, Stardew Valley 1.6.4 Patch (Steam, 2024)](https://store.steampowered.com/news/app/413150/view/4176601063663111285) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 5 | [Cook and Smith, Formalizing Non-Formalism (FDG 2015)](https://www.possibilityspace.org/papers/fdg15.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 5 | [Cook, A Vision for Continuous Automated Game Design (2017)](https://cdn.aaai.org/ojs/12967/12967-52-16484-1-2-20201228.pdf) | [examples/angelina](examples/angelina/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Cook, Colton and Gow, Nobody's A Critic (ICCC 2013)](https://www.possibilityspace.org/papers/iccc13.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
@@ -2350,6 +2361,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [libnoise, Select module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Select.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 5 | [libnoise, Turbulence module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Turbulence.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 5 | [libpd (GitHub)](https://github.com/libpd/libpd) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 5 | [Lincoln Carpenter, An early version of Stardew Valley's mines featured an 'underground goblin village' (PC Gamer, 26 February 2026)](https://www.pcgamer.com/games/life-sim/an-early-version-of-stardew-valleys-mines-featured-an-underground-goblin-village-before-concernedape-scrapped-it/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 5 | [Linjat puzzles.json (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/www/data/puzzles.json) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 5 | [Living Ship Update](https://www.nomanssky.com/living-ship-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 5 | [LoadingScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/LoadingScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -2868,6 +2880,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Starbounder, Navigation: World Generation](https://starbounder.org/Navigation#World_Generation) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Starbounder, Version history](https://starbounder.org/Version_history) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Starbounder, Weapons](https://starbounder.org/Weapons) | [examples/starbound](examples/starbound/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
+| 5 | [Stardew Valley Wiki, Foraging](https://stardewvalleywiki.com/Foraging) | [examples/stardew-valley](examples/stardew-valley/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-08 |
+| 5 | [Stardew Valley Wiki, Luck](https://stardewvalleywiki.com/Luck) | [examples/stardew-valley](examples/stardew-valley/README.md), [general/randomness](general/randomness.md) | 2026-12-08 |
+| 5 | [Stardew Valley Wiki, Quests](https://stardewvalleywiki.com/Quests) | [examples/stardew-valley](examples/stardew-valley/README.md), [specific/quests](specific/quests/README.md) | 2026-12-08 |
+| 5 | [Stardew Valley Wiki, Random Events](https://stardewvalleywiki.com/Random_Events) | [examples/stardew-valley](examples/stardew-valley/README.md), [specific/quests](specific/quests/README.md) | 2026-12-08 |
+| 5 | [Stardew Valley Wiki, Remixed Bundles](https://stardewvalleywiki.com/Remixed_Bundles) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 5 | [Stardew Valley Wiki, Traveling Cart](https://stardewvalleywiki.com/Traveling_Cart) | [examples/stardew-valley](examples/stardew-valley/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-08 |
+| 5 | [Stardew Valley Wiki, Version History](https://stardewvalleywiki.com/Version_History) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 5 | [Stardew Valley Wiki, Volcano Dungeon](https://stardewvalleywiki.com/Volcano_Dungeon) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 5 | [Stardew Valley Wiki, Weather](https://stardewvalleywiki.com/Weather) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 5 | [Steam forum, HyperRogue: Procedural generation consistent? (2017)](https://steamcommunity.com/app/342610/discussions/0/1470840994970724215/) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-03 |
 | 5 | [Steam, Caves of Qud (store page)](https://store.steampowered.com/app/333640/Caves_of_Qud/) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 5 | [Steam, Cube World (store page)](https://store.steampowered.com/app/1128000/Cube_World/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -2973,6 +2994,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Tom Coxon, Metazelda Condition.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/Condition.java) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 5 | [Tom Coxon, Metazelda IDungeonConstraints.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/constraints/IDungeonConstraints.java) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 5 | [Tom Coxon, Metazelda SpaceConstraints.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/constraints/SpaceConstraints.java) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 5 | [Tom Marks, Interview: What's next for Stardew Valley, page 2 (PC Gamer, 10 March 2016)](https://www.pcgamer.com/stardew-valley-interview/2/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 5 | [Tommy Thompson, Unexplored's Secret: 'Cyclic Dungeon Generation'](https://www.gamedeveloper.com/design/unexplored-s-secret-cyclic-dungeon-generation-) | [examples/unexplored](examples/unexplored/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
 | 5 | [Town Events](https://darkestdungeon.wiki.gg/wiki/Town_Events) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 5 | [Treanor, A Component-based Game Engine for the Game-O-Mat Game Generation System (AIIDE 2021 workshops)](https://ceur-ws.org/Vol-3217/paper6.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
@@ -3128,6 +3150,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Spelunky 2](https://en.wikipedia.org/wiki/Spelunky_2) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [Wikipedia, Spore (2008 video game)](https://en.wikipedia.org/wiki/Spore_%282008_video_game%29) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 5 | [Wikipedia, Starbound](https://en.wikipedia.org/wiki/Starbound) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 5 | [Wikipedia, Stardew Valley](https://en.wikipedia.org/wiki/Stardew_Valley) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 5 | [Wikipedia, Summed-area table](https://en.wikipedia.org/wiki/Summed-area_table) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Tales of Maj'Eyal](https://en.wikipedia.org/wiki/Tales_of_Maj%27Eyal) | [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, The Binding of Isaac (video game)](https://en.wikipedia.org/wiki/The_Binding_of_Isaac_%28video_game%29) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
@@ -3323,6 +3346,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [ColePowered Games, Shadows of Doubt V 33.19 Patch Notes (Steam, 2023)](https://store.steampowered.com/news/app/986130/view/6557848386955465984) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [ColePowered Games, Shadows of Doubt V 34.06 Patch Notes (Steam, 2023)](https://store.steampowered.com/news/app/986130/view/5124584686264287019) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [ColePowered Games, Shadows of Doubt V 35.08 Experimental Branch Patch Notes (Steam, 2023)](https://store.steampowered.com/news/app/986130/view/5382426458973890384) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 4 | [ConcernedApe, Dev Update #25 (2015)](https://www.stardewvalley.net/dev-update-25/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [ConcernedApe, Mini Dev Update #5 (2013)](https://www.stardewvalley.net/mini-dev-update-5/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [ConcernedApe, Stardew Valley 1.6.15 Patch now available (Steam, 2024)](https://store.steampowered.com/news/app/413150/view/517448731263500640) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [ConcernedApe, Stardew Valley 1.6.9 changelog (2024)](https://www.stardewvalley.net/stardew-valley-1-6-9-changelog/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 4 | [cosmic-space-boxinator README (Cameron)](https://raw.githubusercontent.com/smcameron/cosmic-space-boxinator/5b5ed23b43defea0446da89ec54a19095243e3ce/README.md) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [Cosmos 7.04](https://www.nomanssky.com/2026/09/cosmos-7-04/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 4 | [Cosmos 7.05](https://www.nomanssky.com/2026/09/cosmos-7-05/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
@@ -3819,6 +3846,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Starbounder, Sectors](https://starbounder.org/Sectors) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Starbounder, Terraforming](https://starbounder.org/Terraforming) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Starbounder, Tiy](https://starbounder.org/Tiy) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
+| 4 | [Stardew Valley Wiki, About](https://stardewvalleywiki.com/Stardew_Valley_Wiki:About) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [Stardew Valley Wiki, Artifact Spot](https://stardewvalleywiki.com/Artifact_Spot) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [Stardew Valley Wiki, Farm Maps](https://stardewvalleywiki.com/Farm_Maps) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [Stardew Valley Wiki, Fishing](https://stardewvalleywiki.com/Fishing) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [Stardew Valley Wiki, Garbage Can](https://stardewvalleywiki.com/Garbage_Can) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [Stardew Valley Wiki, main page (current versions)](https://stardewvalleywiki.com/Stardew_Valley_Wiki) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [Stardew Valley Wiki, Quarry Mine](https://stardewvalleywiki.com/Quarry_Mine) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [Stardew Valley Wiki, Statue Of Blessings](https://stardewvalleywiki.com/Statue_Of_Blessings) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 4 | [Stat](https://wildermyth.com/wiki/Stat) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Steam store, Deep Rock Galactic: Rogue Core](https://store.steampowered.com/app/2605790/Deep_Rock_Galactic_Rogue_Core/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Steam, 1.2.88](https://store.steampowered.com/news/app/590380/view/5035621474426108511) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
