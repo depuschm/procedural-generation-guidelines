@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A planet's maps from its seed: Oolite's noise, sea level, colours, ice, relief and clouds, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled, select:disabled { opacity: .55; }
+  select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1 1 auto; min-height: 30px; }
+  /* The planet turns when it is dragged. Up and down still scrolls the page on a touch screen. */
+  canvas#view { touch-action: pan-y; cursor: grab; }
+  canvas#view.dragging { cursor: grabbing; }
+  /* Many settings: two columns of them behind "More". */
+  .cmore .controls { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 16px; }
+  canvas#view.still { cursor: default; }
+  .legend .sw { display: inline-block; }
+  .controls .row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+  .ckey .row input[type="range"] { min-width: 60px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A planet's maps from its seed: Oolite's noise, sea level, colours, ice, relief and clouds, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Oolite, the open-source game in the spirit of Elite, loads no pictures for its planets. When it sets a planet up, it computes a colour map,
+    a normal map that also holds the shine of the sea, and a cloud map, from a seed and a few numbers such as the share of land.
+    This page follows that generator as it is in version 1.92.1, one stage at a time, on maps a quarter of the game's size.
+    <strong>The planets here are the page's own</strong>: the page has its own seeded generator, so no seed gives a system of the game.
+    Click through the steps and change the settings.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A planet's maps"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this planet</button>
+  </div>
+
+  <div class="controls">
+    <label id="seedLabel"><span class="lx">Seed (the table of random numbers and the colours)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label id="detailLabel"><span class="lx">Graphics detail: it sets the map size and whether there is a normal map</span><span class="ls">Detail</span>
+      <select id="detail">
+        <option value="1">Shaders off: 512 pixels (here 128)</option>
+        <option value="2">Shaders: 1,024 pixels (here 256)</option>
+        <option value="3">Extra Detail: 2,048 pixels (here 512)</option>
+      </select>
+    </label>
+    <label id="octLabel"><span class="lx">Octaves added up (step 2)</span><span class="ls">Octaves</span> <output id="octOut"></output>
+      <input type="range" id="oct" min="1" max="6" step="1">
+    </label>
+    <label class="check" id="edgeLabel"><input type="checkbox" id="edge"> <span class="lx">Put the east and west edge in the middle of the picture (step 2)</span><span class="ls">Edge in the middle</span></label>
+    <label id="landLabel"><span class="lx">Share of land, <code>percent_land</code> (from step 3)</span><span class="ls">Land</span> <output id="landOut"></output>
+      <input type="range" id="land" min="0" max="100" step="1">
+    </label>
+    <label class="check" id="pullLabel"><input type="checkbox" id="pull"> <span class="lx">Pull the heights towards the poles (step 4)</span><span class="ls">Pull at the poles</span></label>
+    <label id="iceLabel"><span class="lx">Polar ice, <code>percent_ice</code> (from step 6)</span><span class="ls">Ice</span> <output id="iceOut"></output>
+      <input type="range" id="ice" min="0" max="100" step="1">
+    </label>
+    <label class="check" id="poleLabel"><input type="checkbox" id="pole"> <span class="lx">Look down on the north pole, without the pull and the ice (step 8)</span><span class="ls">Look down on a pole</span></label>
+    <label id="p3dLabel"><span class="lx">3D noise, <code>perlin_3d</code> (steps 9 and 10)</span><span class="ls">3D noise</span>
+      <select id="p3d">
+        <option value="auto">default: on at Extra Detail only</option>
+        <option value="on">on</option>
+        <option value="off">off: the flat map</option>
+      </select>
+    </label>
+    <label id="cloudLabel"><span class="lx">Share of cloud, <code>percent_cloud</code> (steps 9 and 10)</span><span class="ls">Cloud</span> <output id="cloudOut"></output>
+      <input type="range" id="cloud" min="0" max="100" step="1">
+    </label>
+    <label class="check" id="cloudsLabel"><input type="checkbox" id="clouds"> <span class="lx">Draw the cloud layer (step 10)</span><span class="ls">Clouds</span></label>
+    <label id="turnLabel"><span class="lx">Turn the planet (degrees; or drag it). The clouds turn half again as fast</span><span class="ls">Turn</span> <output id="turnOut"></output>
+      <span class="row"><input type="range" id="turn" min="0" max="715" step="5"><button class="btn" id="spin" type="button" aria-pressed="false">Spin</button></span>
+    </label>
+    <label id="tiltLabel"><span class="lx">Tilt the planet (degrees; or drag it)</span><span class="ls">Tilt</span> <output id="tiltOut"></output>
+      <input type="range" id="tilt" min="-85" max="85" step="5">
+    </label>
+    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers, one octave, the heights, the bands, the ice test, a close-up, the raw noise, the cloud cover, the maps)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Two ideas, next to other choices.</strong> Step 3 moves the sea level by a fixed amount, so the share of land that comes out is only near the setting.
+    The demo <a href="openttd-tgp.html#step=3">A map from value noise and a histogram</a> builds the same kind of noise and then ranks the heights, as OpenTTD does, which makes the share exact
+    (rule <code>TERR-24</code> in the repository's <a href="../specific/terrain/#techniques">terrain guidelines</a>).
+    Steps 4 and 8 are about a flat map on a sphere: the demo <a href="sphere-grids.html#step=2">A grid for a planet</a> reads one noise at latitude and longitude and at the 3D point, side by side
+    (rule <code>SPACE-2</code> in the <a href="../specific/space/#techniques">space guidelines</a>). The page this demo belongs to is <a href="../examples/oolite/">Oolite</a>.
+  </div>
+
+  <p class="credit" data-embed-only>
+    Method: <a id="creditLink" href="https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/src/Core/Materials/OOPlanetTextureGenerator.m" target="_blank" rel="noopener">Oolite 1.92.1</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="oolite-planets.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. What comes from where: every stage follows the source code of
+      <strong>Oolite 1.92.1</strong> (GPL, version 2 or later), read for its behaviour and its numbers and written again from scratch; no code or comment is copied.
+      From <a href="https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/src/Core/Materials/OOPlanetTextureGenerator.m">OOPlanetTextureGenerator.m</a>:
+      the table of 128 × 128 random numbers; the octaves of value noise (8 cells first at weight 0.5, doubling and halving while the cells are fewer than the map is high,
+      the curve 3t² − 2t³, a lattice that wraps at each octave's number of cells, every octave reading the table from the same corner);
+      the 3D noise (a point on the unit sphere for each pixel, a table of 1,024 random indexes, 12 gradient directions, the same curve, octaves from frequency 4 at weight 0.4, half added at the end);
+      the height as noise plus land share minus 1; the pull towards the poles by the square of the distance from the equator, to 0 or to half the land share;
+      the bands of colour and their limits (2/160, 40/160, 1/160, two thirds of the land share, 1), the pale sea colour, the 85% deep sea and the 70% darkening;
+      the ice test and its threshold, (1 − ice) × (0.28 + 0.24 × land); the shine of sea, coast, land and ice;
+      the normal from the four neighbours, read across a pole on the far side of the map, flattened by the shine; the slope scale that doubles with the map size and trebles when the relief is baked in;
+      the map sizes of the three detail levels and of miniatures, and 3D noise as the default at Extra Detail only.
+      From <a href="https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/src/Core/Entities/OOPlanetEntity.m">OOPlanetEntity.m</a>:
+      the colours as random hue, saturation and brightness (brightness from 0.5 up), the sea drawn again while its dot product with the land is above 0.8, more saturation for a sea below 0.22,
+      the land's brightness capped at 0.66, the paler polar colours, and the ranges the game draws from when a system sets no share of land (24 to 71%) or cloud (35 to 97%).
+      From <a href="https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/src/Core/Materials/OOStandaloneAtmosphereGenerator.m">OOStandaloneAtmosphereGenerator.m</a>:
+      the cloud map from the same noise seed, its size, the offset by the clear share of the sky, the paler colour and the thinning near the poles, and the 3D table built by a shuffle.
+      The versions (3D noise since 1.86, Extra Detail since 1.80) are from the game's
+      <a href="https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/Doc/CHANGELOG.TXT">CHANGELOG.TXT</a>.
+      The repository's <a href="../examples/oolite/">Oolite page</a> gives the same steps with their evidence.
+    </p>
+    <p>
+      Where the page departs from the game, and what is its own:
+      <strong>the random numbers.</strong> The seed text is hashed (FNV-1a) and fed to a small generator (mulberry32). Oolite seeds from each system's <code>random_seed</code>
+      with generators of its own, RANROT among them, which the page doesn't reproduce. So every planet here is the page's own, and none is a system of the game. The seed names are the page's too.
+      Before it draws colours, the game also throws away 14 random numbers to keep old planets' colours; the page has no old planets and skips that.
+      <strong>The sizes.</strong> The maps are a quarter of the game's (128, 256 and 512 pixels for 512, 1,024 and 2,048), which keeps the page fast. Because the octaves stop by the map's height,
+      each map has two octaves fewer than the game's; the last octave's cells are as wide in pixels as in the game. The slope scale of the relief is a quarter of the game's as well, to match.
+      <strong>The settings.</strong> The shares of land, ice and cloud are sliders with defaults of the page's own, where the game reads them from each system's data or draws them from the seed;
+      the cloud opacity (<code>cloud_alpha</code>) stays at 1. The page lets steps 2 to 7 show the flat map at every detail level, and applies the stages one at a time; the game runs them in one pass.
+      <strong>The pictures.</strong> Which way up the map is drawn, and which gradient direction each table entry picks, are the page's choices. The sea and land colours of steps 3 and 4,
+      the flat colours of the bands, the greys, the frames on the table, the histogram and the close-up are the page's. The measures are the page's own:
+      the shares of land, ice and cloud on the map and on the sphere (each row weighted by the cosine of its latitude), the largest steps between columns, and the cloud over sea and over land.
+      The view from above a pole is the page's projection. <strong>The planet of step 10</strong> is drawn by the page, pixel by pixel:
+      its light, its highlight on the sea, and the clouds turning half again as fast as the surface are the page's own, since the game lights its planets with shaders that this page doesn't follow.
+      "About 0.64 pixels" for the last octave of the 3D noise is the Oolite page's analysis: π × frequency ÷ height cells to a pixel at the equator.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact planet.
+      See also the sibling demos, <a href="sphere-grids.html">A grid for a planet</a>, <a href="openttd-tgp.html">A map from value noise and a histogram</a>,
+      <a href="spore-planets.html">A planet from brushes</a> and <a href="planet-precision.html">Precision at planet scale</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+// ---------------------------------------------------------------------------
+// Numbers: a hash for the seed text and a small seeded generator. All randomness in generation
+// comes from here. Oolite uses generators of its own, which this page doesn't reproduce.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function makeRng(seed) {               // mulberry32
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mix = (a, b, t) => a + (b - a) * t;
+const thousands = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+const pct1 = x => (x * 100).toFixed(1) + "%";
+const f2 = x => x.toFixed(2), f3 = x => x.toFixed(3);
+const RAD = Math.PI / 180;
+const MEMO = new Map();
+let genMs = 0, depth = 0;               // time spent making maps during the current render
+function memo(key, make) {             // maps are kept, so turning the planet only redraws
+  if (MEMO.has(key)) return MEMO.get(key);
+  if (MEMO.size > 48) MEMO.clear();
+  const t = performance.now();
+  depth++;
+  const v = make();
+  if (!--depth) genMs += performance.now() - t;
+  MEMO.set(key, v);
+  return v;
+}
+
+// ---------------------------------------------------------------------------
+// The generator. Sizes are a quarter of the game's.
+// ---------------------------------------------------------------------------
+const TABLE = 128;                                  // the table of random numbers is 128 x 128
+const SIZES = [128, 256, 512], REAL = [512, 1024, 2048];
+const DETAIL = ["Shaders off", "Shaders", "Extra Detail"];
+const fade = t => t * t * (3 - 2 * t);              // 3t^2 - 2t^3
+
+const tableOf = seed => memo("table|" + seed, () => {
+  const next = makeRng(hashString(seed)), t = new Float32Array(TABLE * TABLE);
+  for (let i = 0; i < t.length; i++) t[i] = next();
+  return t;
+});
+
+// The flat map's octaves: 8 cells across at weight 0.5, then twice the cells and half the weight,
+// while the cells are fewer than the map is high.
+function flatOctaves(size) {
+  const list = [];
+  for (let cells = 8, weight = 0.5; cells < size; cells *= 2, weight /= 2) list.push({ cells, weight, px: size / cells });
+  return list;
+}
+// The 3D noise's octaves: frequency 4 at weight 0.4, while the frequency is below the map's height.
+function sphereOctaves(height) {
+  const list = [];
+  for (let freq = 4, weight = 0.4; freq < height; freq *= 2, weight /= 2) list.push({ freq, weight, px: height / (Math.PI * freq) });
+  return list;
+}
+
+// One octave of value noise, added to `out`. The lattice wraps at `cells`; the table is read from
+// its first corner and wraps at its own size.
+function addFlatOctave(out, table, size, cells, weight) {
+  const wrap = cells - 1, last = TABLE - 1, step = cells / size;
+  const c0 = new Int32Array(size), c1 = new Int32Array(size), ft = new Float32Array(size);
+  for (let x = 0; x < size; x++) {
+    const q = x * step, i = Math.floor(q);
+    c0[x] = i & last; c1[x] = ((i + 1) & wrap) & last; ft[x] = fade(q - i);
+  }
+  for (let y = 0, o = 0; y < size; y++) {
+    const r0 = c0[y] * TABLE, r1 = c1[y] * TABLE, ty = ft[y];
+    for (let x = 0; x < size; x++, o++) {
+      const a = table[r0 + c0[x]], b = table[r0 + c1[x]], c = table[r1 + c0[x]], d = table[r1 + c1[x]], tx = ft[x];
+      const top = a + (b - a) * tx, low = c + (d - c) * tx;
+      out[o] += weight * (top + (low - top) * ty);
+    }
+  }
+}
+// The sum of the first `count` octaves (all of them when count is 0), or one octave alone.
+const flatNoise = (seed, size, count, only) => memo("flat|" + seed + "|" + size + "|" + count + "|" + (only || 0), () => {
+  const out = new Float32Array(size * size), table = tableOf(seed), octs = flatOctaves(size);
+  octs.forEach((o, i) => {
+    if (only ? i === only - 1 : !count || i < count) addFlatOctave(out, table, size, o.cells, only ? 1 : o.weight);
+  });
+  return out;
+});
+// One column of the flat map, for the check of the east and west edges. `x` may be the column after
+// the last one. With `open`, the lattice doesn't wrap at the octave's number of cells.
+function flatColumn(seed, size, count, x, open) {
+  const table = tableOf(seed), col = new Float64Array(size), last = TABLE - 1;
+  flatOctaves(size).slice(0, count).forEach(o => {
+    const wrap = open ? -1 : o.cells - 1, step = o.cells / size;
+    const q = x * step, i = Math.floor(q), tx = fade(q - i), x0 = (i & wrap) & last, x1 = ((i + 1) & wrap) & last;
+    for (let y = 0; y < size; y++) {
+      const p = y * step, j = Math.floor(p), ty = fade(p - j), r0 = (j & last) * TABLE, r1 = (((j + 1) & (o.cells - 1)) & last) * TABLE;
+      const top = mix(table[r0 + x0], table[r0 + x1], tx), low = mix(table[r1 + x0], table[r1 + x1], tx);
+      col[y] += o.weight * mix(top, low, ty);
+    }
+  });
+  return col;
+}
+function edgeCheck(seed, size, count) {
+  return memo("edge|" + seed + "|" + size + "|" + count, () => {
+    const n = flatNoise(seed, size, count);
+    let inner = 0, seam = 0, open = 0, after = 0;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size - 1; x++) inner = Math.max(inner, Math.abs(n[y * size + x + 1] - n[y * size + x]));
+    const first = flatColumn(seed, size, count, 0), lastOpen = flatColumn(seed, size, count, size - 1, true), next = flatColumn(seed, size, count, size);
+    for (let y = 0; y < size; y++) {
+      seam = Math.max(seam, Math.abs(n[y * size] - n[y * size + size - 1]));
+      open = Math.max(open, Math.abs(first[y] - lastOpen[y]));
+      after = Math.max(after, Math.abs(first[y] - next[y]));
+    }
+    return { inner, seam, open, after };
+  });
+}
+
+// Gradient noise in 3D: 12 directions, to the middles of a cube's edges.
+const GX = [], GY = [], GZ = [];
+for (let axis = 0; axis < 3; axis++) for (const a of [1, -1]) for (const b of [1, -1]) {
+  const g = axis === 0 ? [0, a, b] : axis === 1 ? [a, 0, b] : [a, b, 0];
+  GX.push(g[0]); GY.push(g[1]); GZ.push(g[2]);
+}
+const PERM = 1024;
+// The surface's table: random indexes, not a shuffle. The cloud map's table is a shuffle.
+const permOf = (seed, shuffled) => memo("perm|" + seed + "|" + shuffled, () => {
+  const next = makeRng(hashString(seed)), p = new Uint16Array(PERM);
+  if (shuffled) {
+    for (let i = 0; i < PERM; i++) p[i] = i;
+    for (let i = PERM - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)), t = p[i]; p[i] = p[j]; p[j] = t; }
+  } else for (let i = 1; i < PERM; i++) p[i] = Math.floor(next() * PERM);
+  return p;
+});
+function gradNoise(p, x, y, z) {
+  const m = PERM - 1, xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const a = x - xi, b = y - yi, c = z - zi, u = fade(a), v = fade(b), w = fade(c);
+  const z0 = p[zi & m], z1 = p[(zi + 1) & m];
+  const y00 = p[(yi + z0) & m], y10 = p[(yi + 1 + z0) & m], y01 = p[(yi + z1) & m], y11 = p[(yi + 1 + z1) & m];
+  const g = (h, dx, dy, dz) => { const k = p[h & m] % 12; return GX[k] * dx + GY[k] * dy + GZ[k] * dz; };
+  const n000 = g(xi + y00, a, b, c), n100 = g(xi + 1 + y00, a - 1, b, c);
+  const n010 = g(xi + y10, a, b - 1, c), n110 = g(xi + 1 + y10, a - 1, b - 1, c);
+  const n001 = g(xi + y01, a, b, c - 1), n101 = g(xi + 1 + y01, a - 1, b, c - 1);
+  const n011 = g(xi + y11, a, b - 1, c - 1), n111 = g(xi + 1 + y11, a - 1, b - 1, c - 1);
+  const front = mix(mix(n000, n100, u), mix(n010, n110, u), v), back = mix(mix(n001, n101, u), mix(n011, n111, u), v);
+  return mix(front, back, w);
+}
+// The 3D map: twice as wide as high. Each pixel's longitude and latitude become a point on the unit
+// sphere, and the noise is read there. Row 0 is the north pole on this page.
+const sphereNoise = (seed, W, H, shuffled) => memo("sphere|" + seed + "|" + W + "|" + H + "|" + shuffled, () => {
+  const out = new Float32Array(W * H), p = permOf(seed, shuffled), octs = sphereOctaves(H);
+  const sinLon = new Float64Array(W), cosLon = new Float64Array(W);
+  for (let x = 0; x < W; x++) { const lon = -Math.PI + x * 2 * Math.PI / W; sinLon[x] = Math.sin(lon); cosLon[x] = Math.cos(lon); }
+  for (let y = 0, o = 0; y < H; y++) {
+    const lat = Math.PI / 2 - y * Math.PI / H, py = Math.sin(lat), cl = Math.cos(lat);
+    for (let x = 0; x < W; x++, o++) {
+      const px = sinLon[x] * cl, pz = cosLon[x] * cl;
+      let sum = 0.5;
+      for (const oc of octs) sum += oc.weight * gradNoise(p, px * oc.freq, py * oc.freq, pz * oc.freq);
+      out[o] = sum;
+    }
+  }
+  return out;
+});
+
+// How near the pole a row is: 0 at the equator, 1 at the pole, by the square of the distance.
+const nearPole = (y, H) => { const d = (2 * y - H) / H; return d * d; };
+const rowWeight = (y, H) => Math.cos(Math.PI / 2 - (y + 0.5) * Math.PI / H);     // a row's share of the sphere
+
+// Colours: random hue, saturation and brightness, with three bounds.
+function hsb(h, s, v) {
+  h = ((h % 1) + 1) % 1 * 6;
+  const i = Math.floor(h), f = h - i, p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+  return [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i % 6];
+}
+const DARKEN = 0.7;
+const coloursOf = seed => memo("colours|" + seed, () => {
+  const next = makeRng((hashString(seed) ^ 0x5bd1e995) >>> 0), byte = () => Math.floor(next() * 256);
+  const draw = () => [byte() / 256, byte() / 256, 0.5 + byte() / 512];
+  const paler = c => [c[0], c[1] * 0.25, 1 - c[2] * 0.1];
+  const land = draw();
+  let sea, draws = 0;
+  do { sea = draw(); draws++; } while (land[0] * sea[0] + land[1] * sea[1] + land[2] * sea[2] > 0.8 && draws < 200);
+  const greySea = sea[1] < 0.22, brightLand = land[2] > 0.66, was = { sat: sea[1], bri: land[2] };
+  if (greySea) sea[1] = sea[1] * 0.3 + 0.2;
+  if (brightLand) land[2] = 0.66;
+  draw();                                           // the game draws a colour twice for the clouds and keeps the second
+  const cloud = draw(), pc = paler(cloud), polarCloud = [(cloud[0] + pc[0]) / 2, (cloud[1] + pc[1]) / 2, (cloud[2] + pc[2]) / 2];
+  const dark = c => hsb(c[0], c[1], c[2]).map(v => v * DARKEN);
+  const C = { landHSB: land, seaHSB: sea, cloudHSB: cloud, draws, greySea, brightLand, was,
+    land: dark(land), sea: dark(sea), paleLand: dark(paler(land)), polarSea: dark(paler(sea)), cloud: dark(cloud), polarCloud: dark(polarCloud) };
+  C.paleSea = [0, 1, 2].map(i => mix(mix(C.land[i], C.sea[i], 0.7), C.polarSea[i], 0.35));
+  C.deepSea = C.sea.map(v => v * 0.85);
+  return C;
+});
+
+const COAST = 1 / 160, SHALLOWS = 2 / 160, DEEPS = 40 / 160;
+const BANDS = ["deep sea", "sea", "shallows", "coast", "land", "pale land", "snow", "ice"];
+// The surface maps. o: { path: "flat" | "3d", detail: 1..3, pull, ice }.
+function surface(P, o) {
+  return memo(["surface", P.seed, o.path, o.detail, P.land, o.ice ? P.ice : -1, o.pull ? 1 : 0].join("|"), () => {
+    const size = SIZES[o.detail - 1], W = size, H = o.path === "3d" ? size / 2 : size, shaders = o.detail > 1;
+    const noise = o.path === "3d" ? sphereNoise(P.seed, W, H, false) : flatNoise(P.seed, size, 0);
+    const land = P.land / 100, bias = land - 1, poleValue = land > 0.5 ? 0.5 * land : 0;
+    const C = coloursOf(P.seed), hi = (2 / 3) * land, cap = (1 - P.ice / 100) * (0.28 + 0.24 * land);
+    const q = new Float32Array(W * H), col = new Float32Array(W * H * 3), shine = new Float32Array(W * H), band = new Uint8Array(W * H);
+    const nrm = new Float32Array(W * H * 3), light = new Float32Array(W * H);
+    let landMap = 0, landSphere = 0, iceMap = 0, iceSphere = 0, weights = 0;
+    for (let y = 0, i = 0; y < H; y++) {
+      const np = o.pull ? nearPole(y, H) : 0;
+      for (let x = 0; x < W; x++, i++) q[i] = (noise[i] + bias) * (1 - np) + np * poleValue;
+    }
+    for (let y = 0, i = 0; y < H; y++) {
+      const np = nearPole(y, H), phi = 2 * cap - np, w = rowWeight(y, H);
+      weights += w * W;
+      for (let x = 0; x < W; x++, i++) {
+        const h = q[i];
+        let a, b, t, s = 0.01, k;
+        if (h <= 0) {
+          if (h > -SHALLOWS) { a = C.paleSea; b = C.sea; t = -h / SHALLOWS; s = 1; k = 2; }
+          else { a = C.sea; b = C.deepSea; t = Math.min(1, -h / DEEPS); s = 1 + 0.15 * h; k = h > -DEEPS ? 1 : 0; }
+        } else if (h < COAST) { a = C.paleSea; b = C.land; t = h / COAST; s = 1 - t; k = 3; }
+        else if (h > 1) { a = b = WHITE; t = 0; k = 6; }
+        else if (h > hi) { a = C.paleLand; b = WHITE; t = (h - hi) / (1 - hi); k = 5; }
+        else { a = C.paleLand; b = C.land; t = (hi - h) / hi; k = 4; }
+        let r = a[0] + (b[0] - a[0]) * t, g = a[1] + (b[1] - a[1]) * t, bl = a[2] + (b[2] - a[2]) * t;
+        if (h > 0) { landMap++; landSphere += w; }
+        if (o.ice && h > phi) {
+          const thick = h > phi + 0.02 ? 1 : 0.2 + (h - phi) * 40;
+          r += (C.polarSea[0] - r) * thick; g += (C.polarSea[1] - g) * thick; bl += (C.polarSea[2] - bl) * thick;
+          s = thick * 0.5; k = 7; iceMap++; iceSphere += w;
+        }
+        col[i * 3] = r; col[i * 3 + 1] = g; col[i * 3 + 2] = bl; shine[i] = s; band[i] = k;
+      }
+    }
+    // Relief: the slope from the four neighbours. Across a pole the neighbour is on the far side of the map.
+    const scale = [4, 8, 16][o.detail - 1] * (shaders ? 1 : 3) / 4;
+    const at = (x, y) => {
+      if (y < 0) { y = 0; x += W >> 1; } else if (y >= H) { y = H - 1; x += W >> 1; }
+      return q[y * W + (x & (W - 1))];
+    };
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+      const east = scale * (at(x + 1, y) - at(x - 1, y)), north = scale * (at(x, y - 1) - at(x, y + 1));
+      const len = Math.sqrt(east * east + north * north + 1), s = shine[i], up = 1 / len;
+      light[i] = up + s - s * up;                                   // light from straight above, and none of it on the sea
+      nrm[i * 3] = -east / len * (1 - s); nrm[i * 3 + 1] = -north / len * (1 - s); nrm[i * 3 + 2] = up + (1 - up) * s;
+    }
+    return { W, H, path: o.path, detail: o.detail, shaders, noise, q, col, shine, band, nrm, light, C, hi, cap, poleValue, scale,
+      landMap: landMap / (W * H), landSphere: landSphere / weights, iceMap: iceMap / (W * H), iceSphere: iceSphere / weights };
+  });
+}
+const WHITE = [1, 1, 1];
+
+// The cloud map: never larger than the middle size.
+function cloudMap(P, path, detail) {
+  return memo(["cloud", P.seed, path, Math.min(detail, 2), P.cloud].join("|"), () => {
+    const size = SIZES[Math.min(detail, 2) - 1], W = size, H = path === "3d" ? size / 2 : size;
+    const noise = path === "3d" ? sphereNoise(P.seed, W, H, true) : flatNoise(P.seed, size, 0);
+    const clear = 1 - P.cloud / 100, poleValue = clear * noise[0] < 1 - clear ? 0 : 1, C = coloursOf(P.seed);
+    const alpha = new Float32Array(W * H), tint = new Float32Array(H);
+    let covered = 0, weights = 0, mean = 0;
+    for (let y = 0, i = 0; y < H; y++) {
+      const np = nearPole(y, H), w = rowWeight(y, H);
+      const pale = np > 0.33 ? Math.min(1, (np - 0.33) * 5) : 0, thin = np > 0.33 ? Math.min(1, (np - 0.33) * 1.6) : 0;
+      tint[y] = pale; weights += w * W;
+      for (let x = 0; x < W; x++, i++) {
+        const h = (noise[i] + clear) * (1 - np) + np * poleValue - 0.25;
+        const a = Math.min(1, mix(2, 0.05, clamp(h + 0.5, 0, 1)) * (1 - 0.4 * thin));
+        alpha[i] = a; mean += a * w; if (a > 0.5) covered += w;
+      }
+    }
+    return { W, H, path, alpha, tint, C, clear, poleValue, covered: covered / weights, mean: mean / weights };
+  });
+}
+// Mean cloud cover over the sea and over the land of a surface map (the page's own measure).
+function cloudOver(S, Cl) {
+  let sea = 0, seaW = 0, land = 0, landW = 0;
+  for (let y = 0; y < S.H; y++) {
+    const w = rowWeight(y, S.H), cy = Math.min(Cl.H - 1, Math.floor(y * Cl.H / S.H));
+    for (let x = 0; x < S.W; x++) {
+      const a = Cl.alpha[cy * Cl.W + Math.floor(x * Cl.W / S.W)];
+      if (S.q[y * S.W + x] > 0) { land += a * w; landW += w; } else { sea += a * w; seaW += w; }
+    }
+  }
+  return { sea: seaW ? sea / seaW : 0, land: landW ? land / landW : 0 };
+}
+
+// ---------------------------------------------------------------------------
+// Steps and state
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Seed", "A seed fills a table of random numbers",
+    "The seed text becomes a number, and a small generator turns it into a table of 128 × 128 random values between 0 and 1. All the flat maps read this table, and every octave of noise starts at the same corner of it: the frames show how much each one reads. Oolite seeds from each system's random_seed with generators of its own (RANROT for the noise), which this page doesn't reproduce, so its planets are the page's own and never a system of the game."],
+  ["Octaves", "Octaves of value noise on a flat map that wraps",
+    "The first octave lays 8 cells across the map and blends the table's values between their corners with the curve 3t² − 2t³, at weight 0.5. Each next octave has twice the cells and half the weight, until the cells are 2 pixels wide. Every octave's lattice wraps at its number of cells, so the east and west edges meet without a seam: put the edge in the middle to check."],
+  ["Land share", "The share of land moves the sea level by a fixed amount",
+    "The height is the noise plus the land share minus 1, and the sea is wherever it is 0 or below. So percent_land only slides a line along the noise's histogram: nothing measures how much land comes out, and the readout shows how far it is from the setting on this seed. Ranking the heights, as this repository's demo “A map from value noise and a histogram” does, would make the share exact."],
+  ["Poles", "Heights are pulled to a fixed value near the poles",
+    "A flat map wrapped round a sphere squeezes each row of pixels into a shorter circle, down to a point at the pole. Oolite hides this by blending every height towards one fixed value, the more the nearer the pole, so the poles end up flat. On planets with at most half land the value is sea level, which moves no coast and only flattens what is there. Above half land it is half the land share, which turns the polar seas into land: move the land share across 50% to see it."],
+  ["Colours", "Bands of height become colours",
+    "The colour comes from the height alone: deep sea at 85% of the sea colour, sea, pale shallows 2/160 deep, a coast 1/160 high, land that pales up to two thirds of the land share, then white at a height of 1 and snow above. The land and sea colours are random hue, saturation and brightness, kept usable by three bounds: the sea is drawn again while it is too close to the land, a grey sea gets more saturation, and the land's brightness is capped at 0.66. Every colour is then darkened to 70%, so that snow and highlights stand out."],
+  ["Ice", "Ice where height and closeness to the pole pass a threshold",
+    "A pixel is under ice where the mean of its height and its closeness to the pole is above a threshold. A higher percent_ice lowers the threshold and a higher land share raises it, and high ground freezes further from the poles than the sea does. The ice thickens from thin to solid over a narrow band, in the pale polar sea colour."],
+  ["Relief", "A normal map with shaders, baked shading without",
+    "With shaders on, the differences in height between each pixel's east and west and its north and south neighbours give a normal map, flattened where the sea shines; the shine goes into its fourth channel, and the colour map stays unshaded. With shaders off there is no normal map: the relief is baked into the colour as light from straight above, with the slopes three times as steep, and not on the sea. Change the detail level to switch between the two."],
+  ["3D noise", "At Extra Detail, noise read at the point on the sphere",
+    "Since version 1.86, Extra Detail reads gradient noise at each pixel's 3D point on the sphere instead: 12 gradient directions, a table of 1,024 random indexes, the same curve 3t² − 2t³, and octaves from frequency 4 at weight 0.4 while the frequency is below the map's height. The map is twice as wide as high. The same seed now gives other continents, and looking down on a pole shows that the flat map pinches there and this one doesn't."],
+  ["Clouds", "A cloud map from the same seed",
+    "Every planet with an atmosphere gets a cloud map from the same noise seed, with the share of cloud as an offset, as the land share is. Near the poles the clouds take a paler colour and thin out, and the cloud map is never larger than the middle size. With the flat map it reads the same table as the surface, so both maps hold the same pattern: the readout compares the cloud over the sea and over the land."],
+  ["Planet", "The maps on a sphere",
+    "The colour map, the normal map with its shine and the cloud map wrap a sphere, and the cloud layer turns at its own speed. Each detail level has one map size: 512 pixels with shaders off, 1,024 with shaders and 2,048 at Extra Detail, where 3D noise is the default; the miniature of a planet always gets the smallest. This page draws them at a quarter of those sizes, and the light is the page's own."],
+];
+const S = { SEED: 0, OCT: 1, LAND: 2, POLES: 3, COLOUR: 4, ICE: 5, RELIEF: 6, P3D: 7, CLOUD: 8, PLANET: 9 };
+const P3D = ["auto", "on", "off"];
+const DEFAULTS = { seed: "lagoon-415", step: 10, detail: 3, oct: 6, edge: false, land: 45, pull: true, ice: 5, pole: false, p3d: "auto", cloud: 80, clouds: true, turn: 30, tilt: 20, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };
+// Steps 2 to 7 show the flat map; step 8 shows both; steps 9 and 10 follow the setting.
+const pathOf = P => (P.p3d === "on" || (P.p3d === "auto" && P.detail === 3) ? "3d" : "flat");
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#676e79", line: "#e0dbce", soft: "#ece8dc", accent: "#2b6cb0", mark: "#d6362b", ok: "#1f8a4c", space: "#0c0e14" },
+  dark: { bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", soft: "#272b34", accent: "#6fa8f0", mark: "#ff7a66", ok: "#5fd08f", space: "#07080c" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {    // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function frame(ctx, x, y, w, h, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.strokeRect(x, y, w, h); ctx.restore();
+}
+const rgb = c => "rgb(" + Math.round(c[0] * 255) + "," + Math.round(c[1] * 255) + "," + Math.round(c[2] * 255) + ")";
+function measure(ctx, s, bold) { setFont(ctx, 12, bold); return ctx.measureText(s).width; }
+function rows(ctx, pal, x, y, w, list, cw) {           // rows of a label and one or more values; cw: width of a value column
+  cw = cw || 0;
+  for (const row of list) {
+    if (row.head) { T(ctx, row.head, x, y + 9, { size: 13, bold: true, color: pal.ink, max: w }); y += 22; continue; }
+    const values = row.slice(1), n = values.length;
+    if (row.swatch) { ctx.fillStyle = row.swatch; ctx.fillRect(x, y + 2, 14, 12); frame(ctx, x + 0.5, y + 2.5, 13, 11, pal.line, 1); }
+    const lx = x + (row.swatch ? 20 : 0);
+    T(ctx, row[0], lx, y + 8, { size: 12, color: row.dim ? pal.muted : pal.muted, max: n > 1 ? w - n * cw + 8 - (lx - x) : w - measure(ctx, values[0], row.bold) - 8 - (lx - x) });
+    values.forEach((v, i) => T(ctx, v, x + w - (n - 1 - i) * cw, y + 8, { size: 12, bold: !!row.bold, color: row.dim ? pal.muted : row.color || pal.ink, align: "right" }));
+    y += 18;
+  }
+  return y;
+}
+function note(ctx, pal, s, x, y, w) { return para(ctx, s, x, y + 4, w, { size: 11, color: pal.muted, lh: 15 }) + 4; }
+function chip(ctx, pal, s, x, y, align) {              // a small label on top of a picture
+  setFont(ctx, 11, true);
+  const w = ctx.measureText(s).width + 10, left = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
+  ctx.fillStyle = "rgba(12,14,20,.78)"; ctx.fillRect(left, y, w, 18);
+  T(ctx, s, left + 5, y + 9.5, { size: 11, bold: true, color: "#f4f5f7" });
+}
+
+let SCRATCH = null;
+// Draw a map of W x H pixels into a rectangle. fill(data) writes its RGBA bytes; src picks a part of it.
+function blit(ctx, W, H, x, y, w, h, fill, src, smooth) {
+  if (!SCRATCH) SCRATCH = document.createElement("canvas");
+  SCRATCH.width = W; SCRATCH.height = H;
+  const sx = SCRATCH.getContext("2d"), img = sx.createImageData(W, H);
+  fill(img.data);
+  sx.putImageData(img, 0, 0);
+  ctx.save(); ctx.imageSmoothingEnabled = !!smooth;
+  if (src) ctx.drawImage(SCRATCH, src[0], src[1], src[2], src[3], x, y, w, h); else ctx.drawImage(SCRATCH, x, y, w, h);
+  ctx.restore();
+}
+// Fillers: each turns one of a map's arrays into pixels.
+const greys = (a, n, lo, hi, shift, W) => d => {
+  for (let i = 0; i < n; i++) {
+    const j = shift ? i - (i % W) + ((i % W) + shift) % W : i, v = clamp((a[j] - lo) / (hi - lo), 0, 1) * 255, o = i * 4;
+    d[o] = d[o + 1] = d[o + 2] = v; d[o + 3] = 255;
+  }
+};
+const FLAT_SEA = [0.21, 0.38, 0.56], FLAT_LAND = [0.72, 0.66, 0.47];           // the page's own colours for steps 3 and 4
+const seaLand = S_ => d => {
+  for (let i = 0, n = S_.W * S_.H; i < n; i++) { const c = S_.q[i] > 0 ? FLAT_LAND : FLAT_SEA, o = i * 4; d[o] = c[0] * 255; d[o + 1] = c[1] * 255; d[o + 2] = c[2] * 255; d[o + 3] = 255; }
+};
+const tinted = S_ => d => {                        // sea and land, darker the deeper and paler the higher
+  const q = S_.q;
+  for (let i = 0, n = S_.W * S_.H; i < n; i++) {
+    const h = q[i], o = i * 4, t = h > 0 ? clamp(h / 0.45, 0, 1) : clamp(-h / 0.45, 0, 1), c = h > 0 ? FLAT_LAND : FLAT_SEA, k = h > 0 ? 1 : 0.12;
+    d[o] = mix(c[0], k, t * 0.75) * 255; d[o + 1] = mix(c[1], k, t * 0.75) * 255; d[o + 2] = mix(c[2], k, t * 0.75) * 255; d[o + 3] = 255;
+  }
+};
+const heightGreys = (S_, pal) => d => {            // heights as greys, with the coast in the accent colour
+  const { q, W, H } = S_, line = pal.markRGB;
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+    const o = i * 4, up = q[i] > 0, edge = (x + 1 < W && (q[i + 1] > 0) !== up) || (y + 1 < H && (q[i + W] > 0) !== up);
+    if (edge) { d[o] = line[0]; d[o + 1] = line[1]; d[o + 2] = line[2]; } else d[o] = d[o + 1] = d[o + 2] = clamp(0.5 + q[i] * 0.7, 0, 1) * 255;
+    d[o + 3] = 255;
+  }
+};
+const colours = (S_, baked) => d => {
+  const { col, light } = S_;
+  for (let i = 0, n = S_.W * S_.H; i < n; i++) { const o = i * 4, k = baked ? light[i] * 255 : 255; d[o] = col[i * 3] * k; d[o + 1] = col[i * 3 + 1] * k; d[o + 2] = col[i * 3 + 2] * k; d[o + 3] = 255; }
+};
+const BAND_COLOURS = [[20, 34, 84], [36, 84, 160], [120, 200, 220], [244, 214, 96], [92, 150, 72], [186, 176, 130], [250, 250, 250], [190, 150, 220]];
+const bands = S_ => d => { for (let i = 0, n = S_.W * S_.H; i < n; i++) { const c = BAND_COLOURS[S_.band[i]], o = i * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; } };
+const normals = S_ => d => { for (let i = 0, n = S_.W * S_.H; i < n; i++) { const o = i * 4; d[o] = 127.5 * (S_.nrm[i * 3] + 1); d[o + 1] = 127.5 * (S_.nrm[i * 3 + 1] + 1); d[o + 2] = 127.5 * (S_.nrm[i * 3 + 2] + 1); d[o + 3] = 255; } };
+const cloudPixels = (Cl, solid) => d => {
+  const { W, H, alpha, tint, C } = Cl;
+  for (let y = 0, i = 0; y < H; y++) {
+    const t = tint[y], r = mix(C.cloud[0], C.polarCloud[0], t) * 255, g = mix(C.cloud[1], C.polarCloud[1], t) * 255, b = mix(C.cloud[2], C.polarCloud[2], t) * 255;
+    for (let x = 0; x < W; x++, i++) {
+      const o = i * 4, a = alpha[i];
+      if (solid) { d[o] = d[o + 1] = d[o + 2] = a * 255; d[o + 3] = 255; } else { d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = a * 255; }
+    }
+  }
+};
+
+// Layout: a square for the map and a panel for the numbers; side by side when wide, stacked when narrow.
+const layout = narrow => (narrow ? { mx: 14, my: 14, ms: 344, L: { x: 14, y: 372, w: 344 }, narrow } : { mx: 14, my: 15, ms: 420, L: { x: 462, y: 14, w: 226 }, narrow });
+const realSize = (S_) => thousands(S_.W * 4) + " × " + thousands(S_.H * 4);
+const sizeRows = S_ => [["Map on this page", S_.W + " × " + S_.H], ["In the game", realSize(S_)]];
+
+function stepSeed(ctx, pal, P, G) {
+  const table = tableOf(P.seed), octs = flatOctaves(SIZES[P.detail - 1]), k = G.ms / TABLE, { mx, my, ms, L } = G;
+  if (P.inside) {
+    blit(ctx, TABLE, TABLE, mx, my, ms, ms, greys(table, TABLE * TABLE, 0, 1), [0, 0, 8, 8]);
+    const c = ms / 8;
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const v = table[y * TABLE + x];
+      T(ctx, v.toFixed(2), mx + (x + 0.5) * c, my + (y + 0.5) * c, { size: G.narrow ? 11 : 13, bold: true, color: v > 0.55 ? "#101216" : "#f4f5f7", align: "center" });
+    }
+  } else {
+    blit(ctx, TABLE, TABLE, mx, my, ms, ms, greys(table, TABLE * TABLE, 0, 1));
+    octs.forEach((o, i) => {
+      const side = Math.min(o.cells, TABLE) * k;
+      frame(ctx, mx + 0.5, my + 0.5, side - 1, side - 1, pal.frame, 2);
+      if (o.cells <= TABLE) chip(ctx, pal, String(i + 1), mx + side - 3, my + side - 21, "right");
+    });
+  }
+  frame(ctx, mx + 0.5, my + 0.5, ms - 1, ms - 1, pal.line, 1);
+  const h = hashString(P.seed);
+  let y = rows(ctx, pal, L.x, L.y, L.w, [{ head: "The seed" }, ["Text", "“" + P.seed + "”"], ["As a number", thousands(h)],
+    ["Table", "128 × 128 = 16,384"], ["First numbers", [0, 1, 2].map(i => table[i].toFixed(2)).join(", ")], { head: "What each octave reads" }]);
+  y = rows(ctx, pal, L.x, y, L.w, octs.map((o, i) => [(i + 1) + ": " + o.cells + " cells across",
+    o.cells < TABLE ? o.cells + " × " + o.cells : o.cells === TABLE ? "all of it" : "all, " + (o.cells / TABLE) + " times across"]));
+  y = note(ctx, pal, P.inside ? "The 8 × 8 numbers in the table's first corner: all that the first octave reads, and the start of every later octave."
+    : "Each frame starts at the same corner, so every octave repeats what the octaves before it read. Oolite fills its table with its own generator; this page uses another.", L.x, y, L.w);
+  return { bottom: Math.max(y, G.narrow ? 0 : my + ms), octs, table };
+}
+
+function stepOctaves(ctx, pal, P, G) {
+  const size = SIZES[P.detail - 1], octs = flatOctaves(size), n = Math.min(P.oct, octs.length), { mx, my, ms, L } = G;
+  const field = P.inside ? flatNoise(P.seed, size, 0, n) : flatNoise(P.seed, size, n), shift = P.edge ? size / 2 : 0;
+  blit(ctx, size, size, mx, my, ms, ms, greys(field, size * size, 0, 1, shift, size));
+  if (P.inside) {
+    const cells = octs[n - 1].cells, gap = ms / cells;
+    if (gap >= 5) for (let i = 1; i < cells; i++) { seg(ctx, mx + i * gap, my, mx + i * gap, my + ms, pal.grid, 1); seg(ctx, mx, my + i * gap, mx + ms, my + i * gap, pal.grid, 1); }
+  }
+  if (P.edge) { seg(ctx, mx + ms / 2, my, mx + ms / 2, my + ms, pal.mark, 1.5, [5, 4]); chip(ctx, pal, "west edge | east edge", mx + ms / 2, my + 6, "center"); }
+  frame(ctx, mx + 0.5, my + 0.5, ms - 1, ms - 1, pal.line, 1);
+  const E = edgeCheck(P.seed, size, n);
+  let y = rows(ctx, pal, L.x, L.y, L.w, [{ head: P.inside ? "Octave " + n + " alone" : "Octaves 1 to " + n + " of " + octs.length }, Object.assign(["Octave", "cells", "weight", "pixels"], { dim: true })], 56);
+  y = rows(ctx, pal, L.x, y, L.w, octs.map((o, i) => Object.assign([String(i + 1), String(o.cells), "1/" + 1 / o.weight, String(o.px)], { bold: P.inside ? i === n - 1 : i < n, dim: P.inside ? i !== n - 1 : i >= n })), 56);
+  y = rows(ctx, pal, L.x, y + 4, L.w, [{ head: "Where east meets west" }, ["Largest step between columns", f3(E.inner)], ["Across the east and west edge", f3(E.seam)],
+    Object.assign(["If the lattice didn't wrap", f3(E.open)], { color: pal.mark })]);
+  y = note(ctx, pal, "The game's maps are " + thousands(size * 4) + " pixels at this detail level, with " + (octs.length + 2) + " octaves. This page's are a quarter of the size, so they stop two octaves sooner, at the same 2 pixels a cell.", L.x, y, L.w);
+  return { bottom: Math.max(y, G.narrow ? 0 : my + ms), octs, n, E, size };
+}
+
+function histogram(ctx, pal, x, y, w, h, noise, level) {
+  const bins = 46, count = new Float64Array(bins);
+  for (let i = 0; i < noise.length; i++) count[clamp(Math.floor(noise[i] * bins), 0, bins - 1)]++;
+  let top = 0; for (const c of count) top = Math.max(top, c);
+  const bw = w / bins;
+  for (let i = 0; i < bins; i++) {
+    const bh = count[i] / top * h;
+    ctx.fillStyle = rgb((i + 0.5) / bins > level ? FLAT_LAND : FLAT_SEA);
+    ctx.fillRect(x + i * bw, y + h - bh, Math.max(1, bw - 1), bh);
+  }
+  seg(ctx, x, y + h + 0.5, x + w, y + h + 0.5, pal.muted, 1);
+  const lx = x + clamp(level, 0, 1) * w;
+  seg(ctx, lx, y - 4, lx, y + h + 4, pal.mark, 2);
+  T(ctx, "0", x, y + h + 11, { size: 11, color: pal.muted });
+  T(ctx, "1", x + w, y + h + 11, { size: 11, color: pal.muted, align: "right" });
+  T(ctx, "the noise", x + w / 2, y + h + 11, { size: 11, color: pal.muted, align: "center" });
+  return y + h + 22;
+}
+function stepLand(ctx, pal, P, G, withPull) {
+  const o = { path: "flat", detail: P.detail, pull: withPull && P.pull, ice: false }, S_ = surface(P, o), { mx, my, ms, L } = G;
+  blit(ctx, S_.W, S_.H, mx, my, ms, ms, P.inside ? heightGreys(S_, pal) : withPull ? tinted(S_) : seaLand(S_));
+  frame(ctx, mx + 0.5, my + 0.5, ms - 1, ms - 1, pal.line, 1);
+  const land = P.land / 100, diff = (S_.landSphere - land) * 100;
+  let y;
+  if (!withPull) {
+    y = rows(ctx, pal, L.x, L.y, L.w, [{ head: "The share of land" }, ["percent_land", P.land + "%"], Object.assign(["Land on the map", pct1(S_.landMap)], { bold: true }),
+      Object.assign(["Land on the sphere", pct1(S_.landSphere)], { bold: true }), ["Off the setting by", (diff >= 0 ? "+" : "−") + Math.abs(diff).toFixed(1) + " points"], { head: "Where the sea level falls" }]);
+    y = histogram(ctx, pal, L.x, y + 6, L.w, 74, S_.noise, 1 - land);
+    y = note(ctx, pal, "The line is at 1 minus the land share: " + f2(1 - land) + ". Noise below it is sea. The line moves with the setting; where the bars are doesn't matter to it.", L.x, y, L.w);
+  } else {
+    const before = surface(P, { ...o, pull: false });
+    y = rows(ctx, pal, L.x, L.y, L.w, [{ head: "The pull towards the poles" }, ["Heights go to", S_.poleValue ? f2(S_.poleValue) + ", half the land share" : "0, sea level"],
+      ["Land on the sphere, no pull", pct1(before.landSphere)], Object.assign(["With the pull", P.pull ? pct1(S_.landSphere) : "off"], { bold: true }),
+      ["Land on the map, no pull", pct1(before.landMap)], Object.assign(["With the pull", P.pull ? pct1(S_.landMap) : "off"], { bold: true }), { head: "How strong, by latitude" }]);
+    const gx = L.x, gy = y + 6, gw = L.w, gh = 62;
+    ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 0; i <= 60; i++) { const t = i / 60, p = (2 * t - 1) * (2 * t - 1); ctx[i ? "lineTo" : "moveTo"](gx + t * gw, gy + gh - p * gh); }
+    ctx.stroke(); ctx.restore();
+    seg(ctx, gx, gy + gh + 0.5, gx + gw, gy + gh + 0.5, pal.muted, 1);
+    T(ctx, "north pole", gx, gy + gh + 11, { size: 11, color: pal.muted });
+    T(ctx, "equator", gx + gw / 2, gy + gh + 11, { size: 11, color: pal.muted, align: "center" });
+    T(ctx, "south pole", gx + gw, gy + gh + 11, { size: 11, color: pal.muted, align: "right" });
+    T(ctx, "all", gx + 16, gy + 6, { size: 11, color: pal.muted }); T(ctx, "none", gx + gw / 2, gy + gh - 9, { size: 11, color: pal.muted, align: "center" });
+    y = note(ctx, pal, "The share of the fixed value in each height: the square of the distance from the equator. " + (S_.poleValue ? "The value is above sea level, so the pull makes land of the polar seas." : "A pull to sea level moves no coast, since no height changes sign. It flattens the land and the sea bed, which the later steps colour and shade."), L.x, gy + gh + 22, L.w);
+  }
+  return { bottom: Math.max(y, G.narrow ? 0 : my + ms), S: S_ };
+}
+
+function ramp(ctx, x, y, a, b) {
+  const g = ctx.createLinearGradient(x, 0, x + 30, 0); g.addColorStop(0, rgb(a)); g.addColorStop(1, rgb(b));
+  ctx.fillStyle = g; ctx.fillRect(x, y + 2, 30, 12);
+}
+function stepColours(ctx, pal, P, G, withIce) {
+  const S_ = surface(P, { path: "flat", detail: P.detail, pull: true, ice: withIce }), C = S_.C, { mx, my, ms, L } = G;
+  let y;
+  if (withIce && P.inside) {
+    // The ice test: the mean of the height and the closeness to the pole, with the threshold as a line.
+    const test = new Float32Array(S_.W * S_.H);
+    for (let yy = 0, i = 0; yy < S_.H; yy++) { const np = nearPole(yy, S_.H); for (let x = 0; x < S_.W; x++, i++) test[i] = (S_.q[i] + np) / 2; }
+    blit(ctx, S_.W, S_.H, mx, my, ms, ms, d => {
+      const m = pal.markRGB;
+      for (let yy = 0, i = 0; yy < S_.H; yy++) for (let x = 0; x < S_.W; x++, i++) {
+        const o = i * 4, up = test[i] > S_.cap, edge = (x + 1 < S_.W && (test[i + 1] > S_.cap) !== up) || (yy + 1 < S_.H && (test[i + S_.W] > S_.cap) !== up);
+        if (edge) { d[o] = m[0]; d[o + 1] = m[1]; d[o + 2] = m[2]; } else d[o] = d[o + 1] = d[o + 2] = clamp(0.5 + test[i] * 0.6, 0, 1) * 255;
+        d[o + 3] = 255;
+      }
+    });
+  } else blit(ctx, S_.W, S_.H, mx, my, ms, ms, !withIce && P.inside ? bands(S_) : colours(S_, false));
+  frame(ctx, mx + 0.5, my + 0.5, ms - 1, ms - 1, pal.line, 1);
+  if (!withIce) {
+    const hsbText = c => f2(c[0]) + ", " + f2(c[1]) + ", " + f2(c[2]);
+    y = rows(ctx, pal, L.x, L.y, L.w, [{ head: "Colours from the seed" },
+      Object.assign(["Land", hsbText(C.landHSB)], { swatch: rgb(C.land) }), Object.assign(["Sea", hsbText(C.seaHSB)], { swatch: rgb(C.sea) }),
+      ["Sea drawn", C.draws === 1 ? "once" : C.draws + " times"],
+      ["Grey sea", C.greySea ? "saturation " + f2(C.was.sat) + " → " + f2(C.seaHSB[1]) : "no"], ["Bright land", C.brightLand ? "brightness " + f2(C.was.bri) + " → 0.66" : "no"],
+      { head: "Bands, by height" }]);
+    const list = [["Snow", "above 1", WHITE, WHITE], ["Pale land to white", f2(S_.hi) + " to 1", C.paleLand, WHITE], ["Land to pale land", "to " + f2(S_.hi), C.land, C.paleLand],
+      ["Coast", "0 to 1/160", C.paleSea, C.land], ["Shallows", "0 to −2/160", C.paleSea, C.sea], ["Sea, darkening", "to −40/160", C.sea, C.deepSea], ["Deep sea, 85%", "below", C.deepSea, C.deepSea]];
+    for (const [name, range, a, b] of list) {
+      ramp(ctx, L.x, y, a, b); frame(ctx, L.x + 0.5, y + 2.5, 29, 11, pal.line, 1);
+      T(ctx, name, L.x + 38, y + 8, { size: 12, color: pal.muted }); T(ctx, range, L.x + L.w, y + 8, { size: 12, color: pal.ink, align: "right" });
+      y += 18;
+    }
+    y = note(ctx, pal, "Hue, saturation and brightness, each from 0 to 1. " + f2(S_.hi) + " is two thirds of the land share. The swatches are after the darkening to 70%.", L.x, y, L.w);
+  } else {
+    y = rows(ctx, pal, L.x, L.y, L.w, [{ head: "Ice" }, ["percent_ice", P.ice + "%"], ["percent_land", P.land + "%"], Object.assign(["Threshold", f3(S_.cap)], { bold: true }),
+      Object.assign(["Under ice, on the map", pct1(S_.iceMap)], { bold: true }), Object.assign(["Under ice, on the sphere", pct1(S_.iceSphere)], { bold: true }),
+      Object.assign(["Ice colour: the polar sea", ""], { swatch: rgb(C.polarSea) })]);
+    y = note(ctx, pal, "The threshold is (1 − ice) × (0.28 + 0.24 × land). Ice is where the mean of the height and the closeness to the pole is above it. At the pole itself the closeness is 1, and at the equator 0."
+      + (P.inside ? " The picture shows that mean as greys, with the threshold as a line." : ""), L.x, y, L.w);
+  }
+  return { bottom: Math.max(y, G.narrow ? 0 : my + ms), S: S_ };
+}
+
+function stepRelief(ctx, pal, P, G) {
+  const S_ = surface(P, { path: "flat", detail: P.detail, pull: true, ice: true }), narrow = G.narrow;
+  const size = narrow ? 110 : 216, gap = narrow ? 7 : 12, x0 = 14, y0 = narrow ? 34 : 40;
+  const z = S_.W / 4, src = P.inside ? [S_.W / 2 - z / 2, S_.H / 2 - z / 2, z, z] : null;
+  const tiles = S_.shaders
+    ? [[narrow ? "Colour map" : "Colour map: no shading", colours(S_, false)], ["Normal map", normals(S_)], [narrow ? "Shine" : "Shine: its fourth channel", greys(S_.shine, S_.W * S_.H, 0, 1)]]
+    : [[narrow ? "Colours" : "The colours", colours(S_, false)], [narrow ? "Light from above" : "Light from straight above", greys(S_.light, S_.W * S_.H, 0.8, 1)], [narrow ? "Colour map" : "Colour map: relief baked in", colours(S_, true)]];
+  tiles.forEach(([name, fill], i) => {
+    const x = x0 + i * (size + gap);
+    T(ctx, name, x, y0 - 12, { size: narrow ? 11 : 13, bold: true, color: pal.ink, max: size });
+    blit(ctx, S_.W, S_.H, x, y0, size, size, fill, src);
+    frame(ctx, x + 0.5, y0 + 0.5, size - 1, size - 1, pal.line, 1);
+  });
+  const w = narrow ? 344 : 672, game = [4, 8, 16][P.detail - 1];
+  let y = y0 + size + 12;
+  const list = [["Detail level", DETAIL[P.detail - 1] + ": " + thousands(REAL[P.detail - 1]) + " pixels in the game, " + S_.W + " here"],
+    ["Maps made", S_.shaders ? "colour, and normal with shine" : "colour only"],
+    ["Slope scale in the game", S_.shaders ? String(game) : game + " × 3 = " + game * 3],
+    ["Slope scale here, a quarter", String(S_.scale)]];
+  if (narrow) for (const [k, v] of list) { T(ctx, k, 14, y + 8, { size: 12, color: pal.muted }); y += 17; T(ctx, v, 14, y + 8, { size: 12, color: pal.ink, max: w }); y += 21; }
+  else y = rows(ctx, pal, 14, y, 440, list);
+  const text = (S_.shaders ? "The normal map tilts where the height changes between a pixel's neighbours and stays flat (an even colour) on the sea, where the shine is 1. The colour map carries no shading at all: the light is worked out when the planet is drawn."
+    : "The middle picture is how much light each pixel gets from straight above: less on a slope, all of it on the sea. The colour map is the colours times that light, so the relief shows without a normal map.")
+    + (P.inside ? " The pictures show the middle of the map, four times as large." : "");
+  if (narrow) y = note(ctx, pal, text, 14, y, w);
+  else note(ctx, pal, text, 476, y0 + size + 12, 210);
+  return { bottom: Math.max(y, narrow ? 0 : 436), S: S_ };
+}
+
+// A view from above the north pole: the distance from the centre is the distance from the pole.
+function polar(ctx, S_, cx, cy, R, reach, fillOf) {
+  const size = 2 * R, W = S_.W, H = S_.H;
+  blit(ctx, size, size, cx - R, cy - R, size, size, d => {
+    const px = new Uint8ClampedArray(W * H * 4); fillOf(px);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const dx = (x + 0.5 - R) / R, dy = (y + 0.5 - R) / R, r = Math.hypot(dx, dy), o = (y * size + x) * 4;
+      if (r > 1) continue;
+      const row = Math.min(H - 1, Math.floor(r * reach / 180 * H)), lon = Math.atan2(dx, dy);
+      const colm = Math.floor((lon + Math.PI) / (2 * Math.PI) * W) & (W - 1), s = (row * W + colm) * 4;
+      d[o] = px[s]; d[o + 1] = px[s + 1]; d[o + 2] = px[s + 2]; d[o + 3] = 255;
+    }
+  });
+}
+function stepP3D(ctx, pal, P, G) {
+  const { mx, my, ms, L } = G, plain = P.pole;                    // the pole view leaves out the pull and the ice
+  const A = surface(P, { path: "flat", detail: P.detail, pull: !plain, ice: !plain }), B = surface(P, { path: "3d", detail: P.detail, pull: !plain, ice: !plain });
+  const fillOf = S_ => (P.inside ? greys(S_.noise, S_.W * S_.H, 0, 1) : colours(S_, false));
+  if (P.pole) {
+    const R = Math.floor(ms / 4) - 6, cy = my + R + 26, reach = 40;
+    ctx.fillStyle = pal.space; ctx.fillRect(mx, my, ms, 2 * R + 38);
+    polar(ctx, A, mx + ms / 4, cy, R, reach, fillOf(A)); polar(ctx, B, mx + 3 * ms / 4, cy, R, reach, fillOf(B));
+    chip(ctx, pal, "Flat map", mx + ms / 4, my + 4, "center"); chip(ctx, pal, "3D noise", mx + 3 * ms / 4, my + 4, "center");
+    const ty = note(ctx, pal, "Both maps seen from above the north pole, out to " + reach + "° from it" + (P.inside ? ", as the raw noise" : ", coloured without the pull and the ice that would hide the pole")
+      + ". The flat map gives every row the same number of pixels, so its features stretch into spokes round the pole. The 3D noise is read at the point on the sphere, and looks the same there as anywhere.", mx, my + 2 * R + 42, ms);
+    G.used = ty;
+  } else {
+    const h = ms / 2 - 4;
+    blit(ctx, A.W, A.H, mx, my, ms, h, fillOf(A)); blit(ctx, B.W, B.H, mx, my + ms / 2 + 4, ms, h, fillOf(B));
+    frame(ctx, mx + 0.5, my + 0.5, ms - 1, h - 1, pal.line, 1); frame(ctx, mx + 0.5, my + ms / 2 + 4.5, ms - 1, h - 1, pal.line, 1);
+    chip(ctx, pal, "Flat map, stretched to 2 : 1", mx + 6, my + 6); chip(ctx, pal, "3D noise", mx + 6, my + ms / 2 + 10);
+    G.used = my + ms;
+  }
+  const fo = flatOctaves(A.W), so = sphereOctaves(B.H);
+  let y = rows(ctx, pal, L.x, G.narrow ? G.used + 14 : L.y, L.w, [{ head: "Flat map" }, ...sizeRows(A), ["Octaves here, in the game", fo.length + ", " + (fo.length + 2)], ["Last octave's cells", fo[fo.length - 1].px + " pixels"], ["Land on the sphere", pct1(A.landSphere)],
+    { head: "3D noise" }, ...sizeRows(B), ["Octaves here, in the game", so.length + ", " + (so.length + 2)], ["Last cells, at the equator", f2(so[so.length - 1].px) + " pixels"],
+    ["Its weight, against the first", "1/" + Math.pow(2, so.length - 1)], ["Land on the sphere", pct1(B.landSphere)]]);
+  y = note(ctx, pal, "One seed, one land share of " + P.land + "%, two different planets: the two kinds of noise read different tables in different ways.", L.x, y, L.w);
+  return { bottom: Math.max(y, G.narrow ? G.used : my + ms), A, B, fo, so };
+}
+
+function stepClouds(ctx, pal, P, G) {
+  const path = pathOf(P), S_ = surface(P, { path, detail: P.detail, pull: true, ice: true }), Cl = cloudMap(P, path, P.detail), { mx, my, ms, L } = G;
+  const h = path === "3d" ? ms / 2 : ms, top = my + (G.narrow ? 0 : (ms - h) / 2);
+  if (P.inside) blit(ctx, Cl.W, Cl.H, mx, top, ms, h, cloudPixels(Cl, true));
+  else { blit(ctx, S_.W, S_.H, mx, top, ms, h, colours(S_, !S_.shaders)); blit(ctx, Cl.W, Cl.H, mx, top, ms, h, cloudPixels(Cl, false), null, true); }
+  frame(ctx, mx + 0.5, top + 0.5, ms - 1, h - 1, pal.line, 1);
+  G.used = top + h;
+  const over = cloudOver(S_, Cl);
+  let y = rows(ctx, pal, L.x, G.narrow ? G.used + 14 : L.y, L.w, [{ head: "The cloud map" }, ["percent_cloud", P.cloud + "%"], ["Offset", "+" + f2(Cl.clear) + ", the clear share"],
+    ["Cloud map on this page", Cl.W + " × " + Cl.H], ["In the game", thousands(Cl.W * 4) + " × " + thousands(Cl.H * 4)], ["Noise", path === "3d" ? "3D, a table by a shuffle" : "flat, the surface's table"],
+    Object.assign(["Sphere over half covered", pct1(Cl.covered)], { bold: true }), ["Mean cover over the sea", pct1(over.sea)], ["Mean cover over the land", pct1(over.land)],
+    Object.assign(["Cloud colour", ""], { swatch: rgb(Cl.C.cloud) }), Object.assign(["Polar cloud colour", ""], { swatch: rgb(Cl.C.polarCloud) })]);
+  y = note(ctx, pal, (path === "3d" ? "With 3D noise the cloud map builds its table by a shuffle, so its pattern is not the surface's."
+    : "With the flat map the clouds read the surface's table: low noise is sea on one map and cloud on the other.") + (P.inside ? " The picture shows the cover alone: white is full cloud." : ""), L.x, y, L.w);
+  return { bottom: Math.max(y, G.narrow ? G.used : my + ms), S: S_, Cl, path, over };
+}
+
+// The planet: every pixel of the disc finds its longitude and latitude, reads the maps there, and is lit.
+// The light and the highlight are the page's own.
+let PLANET = null;
+function drawPlanet(ctx, pal, cx, cy, R, P, S_, Cl) {
+  const size = 2 * R + 2, c = size / 2;
+  if (!PLANET) PLANET = document.createElement("canvas");
+  PLANET.width = size; PLANET.height = size;
+  const sx = PLANET.getContext("2d"), img = sx.createImageData(size, size), d = img.data;
+  const cT = Math.cos(P.turn * RAD), sT = Math.sin(P.turn * RAD), ct = Math.cos(P.tilt * RAD), st = Math.sin(P.tilt * RAD);
+  const toWorld = v => { const y = v[1] * ct + v[2] * st, z = -v[1] * st + v[2] * ct; return [v[0] * cT + z * sT, y, -v[0] * sT + z * cT]; };
+  const unit = v => { const m = Math.hypot(v[0], v[1], v[2]); return [v[0] / m, v[1] / m, v[2] / m]; };
+  const Lv = unit([-0.62, 0.42, 0.66]), Lw = toWorld(Lv), Hw = toWorld(unit([Lv[0], Lv[1], Lv[2] + 1]));
+  const { W, H, col, nrm, shine, light, shaders } = S_, TAU = 2 * Math.PI, cloudTurn = P.turn * 0.5 * RAD;
+  for (let py = 0; py < size; py++) {
+    const vy = -(py + 0.5 - c) / R;
+    for (let px = 0; px < size; px++) {
+      const vx = (px + 0.5 - c) / R, r2 = vx * vx + vy * vy;
+      if (r2 > 1) continue;
+      const vz = Math.sqrt(1 - r2), wy = vy * ct + vz * st, z1 = -vy * st + vz * ct, wx = vx * cT + z1 * sT, wz = -vx * sT + z1 * cT;
+      const lat = Math.asin(clamp(wy, -1, 1)), lon = Math.atan2(wx, wz);
+      // bilinear read of the surface maps
+      const u = (lon + Math.PI) / TAU * W - 0.5, v = clamp((Math.PI / 2 - lat) / Math.PI * H - 0.5, 0, H - 1);
+      const u0 = Math.floor(u), v0 = Math.floor(v), fu = u - u0, fv = v - v0, xa = u0 & (W - 1), xb = (u0 + 1) & (W - 1), ya = v0 * W, yb = Math.min(H - 1, v0 + 1) * W;
+      const w00 = (1 - fu) * (1 - fv), w10 = fu * (1 - fv), w01 = (1 - fu) * fv, w11 = fu * fv, i00 = ya + xa, i10 = ya + xb, i01 = yb + xa, i11 = yb + xb;
+      let r = col[i00 * 3] * w00 + col[i10 * 3] * w10 + col[i01 * 3] * w01 + col[i11 * 3] * w11;
+      let g = col[i00 * 3 + 1] * w00 + col[i10 * 3 + 1] * w10 + col[i01 * 3 + 1] * w01 + col[i11 * 3 + 1] * w11;
+      let b = col[i00 * 3 + 2] * w00 + col[i10 * 3 + 2] * w10 + col[i01 * 3 + 2] * w01 + col[i11 * 3 + 2] * w11;
+      const flat = Math.max(0, wx * Lw[0] + wy * Lw[1] + wz * Lw[2]);
+      let lit = flat, glint = 0;
+      if (shaders) {
+        const ne = nrm[i00 * 3] * w00 + nrm[i10 * 3] * w10 + nrm[i01 * 3] * w01 + nrm[i11 * 3] * w11;
+        const nn = nrm[i00 * 3 + 1] * w00 + nrm[i10 * 3 + 1] * w10 + nrm[i01 * 3 + 1] * w01 + nrm[i11 * 3 + 1] * w11;
+        const nu = nrm[i00 * 3 + 2] * w00 + nrm[i10 * 3 + 2] * w10 + nrm[i01 * 3 + 2] * w01 + nrm[i11 * 3 + 2] * w11;
+        const sh = shine[i00] * w00 + shine[i10] * w10 + shine[i01] * w01 + shine[i11] * w11;
+        const cl = Math.cos(lat), sl = wy, so = Math.sin(lon), co = Math.cos(lon);
+        // east and north on the sphere at this point, and the normal tilted by the map
+        let nx = wx * nu + co * ne - so * sl * nn, ny = wy * nu + cl * nn, nz = wz * nu - so * ne - co * sl * nn;
+        const m = Math.hypot(nx, ny, nz) || 1; nx /= m; ny /= m; nz /= m;
+        lit = Math.max(0, nx * Lw[0] + ny * Lw[1] + nz * Lw[2]) * Math.min(1, flat * 6);
+        glint = sh * Math.pow(Math.max(0, nx * Hw[0] + ny * Hw[1] + nz * Hw[2]), 36) * 0.55 * Math.min(1, flat * 6);
+      } else {
+        const k = light[i00] * w00 + light[i10] * w10 + light[i01] * w01 + light[i11] * w11;
+        r *= k; g *= k; b *= k;
+      }
+      const amb = 0.05, k = amb + (1 - amb) * lit;
+      r = r * k + glint; g = g * k + glint; b = b * k + glint;
+      if (Cl && P.clouds) {
+        const CW = Cl.W, CH = Cl.H, cu = ((lon + cloudTurn + Math.PI) / TAU % 1 + 1) % 1 * CW - 0.5, cv = clamp((Math.PI / 2 - lat) / Math.PI * CH - 0.5, 0, CH - 1);
+        const a0 = Math.floor(cu), b0 = Math.floor(cv), ga = cu - a0, gb = cv - b0, ca = a0 & (CW - 1), cb = (a0 + 1) & (CW - 1), ra = b0 * CW, rb = Math.min(CH - 1, b0 + 1) * CW;
+        const a = (Cl.alpha[ra + ca] * (1 - ga) + Cl.alpha[ra + cb] * ga) * (1 - gb) + (Cl.alpha[rb + ca] * (1 - ga) + Cl.alpha[rb + cb] * ga) * gb;
+        const t = Cl.tint[Math.round(cv)], kc = amb + (1 - amb) * flat;
+        r += (mix(Cl.C.cloud[0], Cl.C.polarCloud[0], t) * kc - r) * a; g += (mix(Cl.C.cloud[1], Cl.C.polarCloud[1], t) * kc - g) * a; b += (mix(Cl.C.cloud[2], Cl.C.polarCloud[2], t) * kc - b) * a;
+      }
+      const o = (py * size + px) * 4, edge = clamp((1 - Math.sqrt(r2)) * R, 0, 1);       // a soft rim, one pixel wide
+      d[o] = Math.sqrt(clamp(r, 0, 1)) * 255; d[o + 1] = Math.sqrt(clamp(g, 0, 1)) * 255; d[o + 2] = Math.sqrt(clamp(b, 0, 1)) * 255; d[o + 3] = edge * 255;
+    }
+  }
+  sx.putImageData(img, 0, 0);
+  ctx.drawImage(PLANET, cx - c, cy - c);
+}
+let lastView = null;
+function stepPlanet(ctx, pal, P, G) {
+  const path = pathOf(P), S_ = surface(P, { path, detail: P.detail, pull: true, ice: true }), Cl = cloudMap(P, path, P.detail), { mx, my, ms, L } = G;
+  ctx.fillStyle = pal.space; ctx.fillRect(mx, my, ms, ms);
+  if (P.inside) {
+    // The maps the sphere reads, as stored.
+    const maps = [["Colour map", colours(S_, !S_.shaders), S_], S_.shaders ? ["Normal map", normals(S_), S_] : null, S_.shaders ? ["Shine", greys(S_.shine, S_.W * S_.H, 0, 1), S_] : null, ["Cloud cover", cloudPixels(Cl, true), Cl]].filter(Boolean);
+    const cols = 2, rowsN = Math.ceil(maps.length / cols), cw = (ms - 30) / cols, chMax = (ms - 10 - rowsN * 26) / rowsN;
+    maps.forEach(([name, fill, M], i) => {
+      const w = Math.min(cw, chMax * M.W / M.H), h = w * M.H / M.W, x = mx + 10 + (i % cols) * (cw + 10) + (cw - w) / 2, y = my + 8 + Math.floor(i / cols) * (chMax + 26) + 20;
+      T(ctx, name + ", " + M.W + " × " + M.H, x, y - 10, { size: 12, bold: true, color: "#f4f5f7" });
+      blit(ctx, M.W, M.H, x, y, w, h, fill);
+    });
+    lastView = null;
+  } else {
+    const R = Math.floor(ms / 2) - 12, cx = mx + ms / 2, cy = my + ms / 2;
+    drawPlanet(ctx, pal, Math.round(cx), Math.round(cy), R, P, S_, Cl);
+    lastView = { R };
+  }
+  let y = rows(ctx, pal, L.x, L.y, L.w, [{ head: "This planet's maps" }, ["Detail", DETAIL[P.detail - 1]], ["Noise", path === "3d" ? "3D, at the point" : "the flat map"],
+    ["Colour map", S_.W + " × " + S_.H], ["In the game", realSize(S_)], ["Normal map and shine", S_.shaders ? "the same size" : "none: baked in"],
+    ["Cloud map", Cl.W + " × " + Cl.H], ["In the game", thousands(Cl.W * 4) + " × " + thousands(Cl.H * 4)], ["A miniature's maps", "512 in the game"],
+    { head: "The settings" }, ["Land, ice, cloud", P.land + "%, " + P.ice + "%, " + P.cloud + "%"], ["Land on the sphere", pct1(S_.landSphere)], ["Under ice", pct1(S_.iceSphere)]]);
+  y = note(ctx, pal, P.inside ? "The maps as stored. The planet reads them at each pixel's longitude and latitude." : (S_.shaders ? "The normal map tilts the light and the shine puts a highlight on the sea." : "No normal map at this level: the relief is in the colours, and the sea has no highlight.")
+    + " Drag the planet to turn it.", L.x, y, L.w);
+  return { bottom: Math.max(y, G.narrow ? my + ms : my + ms), S: S_, Cl, path };
+}
+
+function draw(canvas, P) {
+  const t1 = performance.now(), base = palette(), narrow = !!P.narrow, width = narrow ? 372 : 700, s = P.step;
+  const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const pal = { ...base, markRGB: hex(base.mark), frame: "#ffb02e", grid: "rgba(255,176,46,.75)" };
+  let info = null;
+  genMs = 0;
+  const run = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const G = layout(narrow);
+    if (!narrow && s !== S.RELIEF) seg(ctx, 449.5, 10, 449.5, 440, pal.line, 1);
+    if (s !== S.PLANET) lastView = null;
+    info = s === S.SEED ? stepSeed(ctx, pal, P, G) : s === S.OCT ? stepOctaves(ctx, pal, P, G) : s === S.LAND ? stepLand(ctx, pal, P, G, false) : s === S.POLES ? stepLand(ctx, pal, P, G, true)
+      : s === S.COLOUR ? stepColours(ctx, pal, P, G, false) : s === S.ICE ? stepColours(ctx, pal, P, G, true) : s === S.RELIEF ? stepRelief(ctx, pal, P, G) : s === S.P3D ? stepP3D(ctx, pal, P, G)
+      : s === S.CLOUD ? stepClouds(ctx, pal, P, G) : stepPlanet(ctx, pal, P, G);
+    return info.bottom + 8;
+  };
+  canvas.width = width; canvas.height = narrow ? 1100 : 450;
+  const height = run(canvas.getContext("2d")), made = genMs;
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 300, 1100)); run(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { info, ms: performance.now() - t1, made };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function renderSide(info) {
+  const box = $("side"), s = state.step, P = state, pal = palette();
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const Box = (fill, text) => { const li = el("li"), sw = el("span", null, "sw"); sw.style.background = fill; li.append(sw, el("span", text)); lg.append(li); };
+  const grey = () => { Box("#111", "0, or low"); Box("#eee", "1, or high"); };
+  if (s === S.SEED) { grey(); if (!P.inside) Box("#ffb02e", "what an octave reads"); }
+  else if (s === S.OCT) { grey(); if (P.edge) Box(pal.mark, "the east and west edge"); if (P.inside) Box("#ffb02e", "the octave's lattice"); }
+  else if (s === S.LAND || s === S.POLES) {
+    if (P.inside) { grey(); Box(pal.mark, "the coast, height 0"); }
+    else if (s === S.POLES) { Box("rgb(40,48,58)", "deep"); Box(rgb(FLAT_SEA), "sea, near 0"); Box(rgb(FLAT_LAND), "land, near 0"); Box("rgb(237,233,220)", "high"); }
+    else { Box(rgb(FLAT_SEA), "sea: 0 or below"); Box(rgb(FLAT_LAND), "land: above 0"); }
+  }
+  else if (s === S.COLOUR && P.inside) BANDS.slice(0, 7).forEach((name, i) => Box("rgb(" + BAND_COLOURS[i].join(",") + ")", name));
+  else if (s === S.ICE && P.inside) { grey(); Box(pal.mark, "the threshold"); }
+  else if (s === S.CLOUD && P.inside) { Box("#111", "clear sky"); Box("#eee", "full cloud"); }
+  else {
+    const C = coloursOf(P.seed);
+    Box(rgb(C.deepSea), "deep sea"); Box(rgb(C.sea), "sea"); Box(rgb(C.paleSea), "shallows, coast"); Box(rgb(C.land), "land"); Box(rgb(C.paleLand), "pale land"); Box("#fff", "snow");
+    if (s >= S.ICE) Box(rgb(C.polarSea), "ice");
+    if (s >= S.CLOUD) Box(rgb(C.cloud), "cloud");
+  }
+  box.append(lg);
+  const p = text => box.append(el("p", text));
+  box.append(el("h3", "This planet"));
+  const size = SIZES[P.detail - 1], real = thousands(REAL[P.detail - 1]);
+  p("Seed “" + P.seed + "”, at " + DETAIL[P.detail - 1] + ": maps of " + real + " pixels in the game, " + size + " on this page.");
+  if (s === S.SEED) p("The table holds 16,384 numbers. At this detail level the flat map has " + info.octs.length + " octaves here (" + (info.octs.length + 2) + " in the game), and the widest reads " + (info.octs[info.octs.length - 1].cells > TABLE ? "the whole table more than once." : "at most the whole table."));
+  else if (s === S.OCT) p((P.inside ? "Octave " + info.n + " alone" : "The sum of " + info.n + " of " + info.octs.length + " octaves") + ". Between neighbouring columns the noise steps by at most " + f3(info.E.inner) + ", and across the east and west edge by " + f3(info.E.seam)
+    + ". With a lattice that didn't wrap, the edge would step by up to " + f3(info.E.open) + ".");
+  else if (s === S.LAND) p("percent_land is " + P.land + "%. " + pct1(info.S.landMap) + " of the map's pixels are land, and " + pct1(info.S.landSphere) + " of the sphere's surface, where each row counts by the cosine of its latitude. The pull towards the poles comes in the next step.");
+  else if (s === S.POLES) p("Heights near the poles go to " + (info.S.poleValue ? f2(info.S.poleValue) + ", half the land share, so the poles are land." : "0, sea level, so the poles are sea.") + " With the pull " + (P.pull ? "on" : "off") + ", " + pct1(info.S.landSphere) + " of the sphere is land, for a setting of " + P.land + "%.");
+  else if (s === S.COLOUR) { const C = info.S.C; p("The sea colour was drawn " + (C.draws === 1 ? "once" : C.draws + " times") + (C.greySea ? "; it was grey, so its saturation was raised" : "") + (C.brightLand ? "; the land was bright, so its brightness was capped at 0.66" : "") + ". Polar colours are paler versions of the land and the sea."); }
+  else if (s === S.ICE) p("percent_ice is " + P.ice + "% and the threshold " + f3(info.S.cap) + ". Ice covers " + pct1(info.S.iceSphere) + " of the sphere, which is not " + P.ice + "%: the setting moves a threshold, as percent_land does.");
+  else if (s === S.RELIEF) p(info.S.shaders ? "Shaders are on at this level, so there are two maps: colour, and a normal map with the shine in its fourth channel." : "Shaders are off at this level, so there is one map, with the relief baked into the colour.");
+  else if (s === S.P3D) p("The flat map has " + pct1(info.A.landSphere) + " of the sphere as land and the 3D noise " + pct1(info.B.landSphere) + ", from the same seed and the same " + P.land + "%. In the game the 3D noise is the default at Extra Detail only, and a system can set perlin_3d either way.");
+  else if (s === S.CLOUD) p("percent_cloud is " + P.cloud + "%; " + pct1(info.Cl.covered) + " of the sphere is more than half covered. The mean cover is " + pct1(info.over.sea) + " over the sea and " + pct1(info.over.land) + " over the land. The noise is " + (info.path === "3d" ? "3D" : "the flat map") + ".");
+  else p("Noise: " + (info.path === "3d" ? "3D, read at the point on the sphere" : "the flat map") + ". Colour map " + info.S.W + " × " + info.S.H + ", cloud map " + info.Cl.W + " × " + info.Cl.H + ". Land " + pct1(info.S.landSphere) + ", ice " + pct1(info.S.iceSphere) + " of the sphere.");
+  if (s >= S.OCT && s <= S.RELIEF) p("Steps 2 to 7 show the flat map at every detail level.");
+  if (!P.inside) return;
+  box.append(el("h3", "Inside"));
+  p(["The first 8 × 8 numbers of the table, as the first octave reads them at its lattice points.",
+    "One octave on its own, at full strength, with its lattice. Between the lines the values are blended with 3t² − 2t³.",
+    "The heights as greys: noise plus land share minus 1. The line is where the height is 0.",
+    "The heights as greys, after the pull. Near the poles they fade to one value.",
+    "Each band in a flat colour of the page's own, which shows how thin the shallows and the coast are.",
+    "The value the ice test compares: the mean of the height and the closeness to the pole. The line is the threshold.",
+    "The middle sixteenth of the map, four times as large, where single pixels show.",
+    "The raw noise of both maps, before the land share, the pull and the colours.",
+    "The cloud cover alone, from clear to full cloud.",
+    "The maps as stored, which the planet reads at each pixel's longitude and latitude."][s]);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce planets)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");        // optional range of steps, such as steps=3-5 (numbered from 1)
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.detail = Math.round(numq("detail", 1, 3));
+  state.oct = Math.round(numq("oct", 1, 6));
+  state.edge = flag("edge");
+  state.land = Math.round(numq("land", 0, 100));
+  state.pull = flag("pull");
+  state.ice = Math.round(numq("ice", 0, 100));
+  state.pole = flag("pole");
+  state.p3d = P3D.includes(q.get("p3d")) ? q.get("p3d") : DEFAULTS.p3d;
+  state.cloud = Math.round(numq("cloud", 0, 100));
+  state.clouds = flag("clouds");
+  state.turn = ((Math.round(numq("turn", -720, 1440)) % 720) + 720) % 720;
+  state.tilt = Math.round(numq("tilt", -85, 85));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const b = v => (v ? 1 : 0);
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, detail: state.detail, oct: state.oct, edge: b(state.edge), land: state.land, pull: b(state.pull), ice: state.ice, pole: b(state.pole),
+    p3d: state.p3d, cloud: state.cloud, clouds: b(state.clouds), turn: state.turn, tilt: state.tilt, inside: b(state.inside) });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  try { history.replaceState(null, "", "#" + stateParams(false)); } catch { /* a browser may limit how often the address changes; the next change writes it */ }
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Every flat map reads one table of random numbers; the frames show what each octave reads.",
+  "Each octave has twice the cells and half the weight; the lattice wraps, so east meets west.",
+  "The setting only moves the sea level, so the share of land that comes out differs from it.",
+  "Near the poles every height is blended towards one value, which hides the pinch of the flat map.",
+  "Height alone picks the colour, and three bounds keep the random colours usable.",
+  "Ice needs height or a pole: the mean of the two must pass a threshold.",
+  "With shaders, a normal map and a shine map; without, the shading is baked into the colour.",
+  "The same seed gives other continents; seen from above a pole, only the flat map pinches.",
+  "The share of cloud is an offset too, and the poles get paler, thinner cloud.",
+  "Three maps on a sphere: drag it to turn it, and change the detail level.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["oct", "edge"], ["land", "inside"], ["land", "pull"], ["seed", "land"], ["ice", "land"], ["detail", "inside"], ["pole", "inside"], ["cloud", "inside"], ["detail", "turn"]];
+const GEN = ["OOPlanetTextureGenerator.m", "https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/src/Core/Materials/OOPlanetTextureGenerator.m"];
+const ENT = ["OOPlanetEntity.m", "https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/src/Core/Entities/OOPlanetEntity.m"];
+const ATM = ["OOStandaloneAtmosphereGenerator.m", "https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/src/Core/Materials/OOStandaloneAtmosphereGenerator.m"];
+const CREDITS = [ENT, GEN, GEN, GEN, ENT, GEN, GEN, GEN, ATM, GEN];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = $("creditLink"), open = $("openFull");
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  const [what, href] = CREDITS[state.step], source = $("creditLink");
+  source.href = href; source.textContent = "Oolite 1.92.1"; source.append(el("span", ", " + what, "nm"));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id + "Label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let renderCount = 0, spinning = 0;
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+
+function update(quiet) {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step;
+  if (s !== S.PLANET && spinning) stopSpin();
+  const { info, ms, made } = draw(view, state);
+  renderSide(info);
+  const [, title, text] = STEPS[s], size = SIZES[state.detail - 1];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const what = [
+    () => (state.inside ? "The first 8 by 8 numbers of the table of random numbers, each written in its cell" : "A table of 128 by 128 random numbers drawn as greys, with a frame from its first corner for what each of the " + info.octs.length + " octaves reads"),
+    () => "A flat map of value noise in greys, " + (state.inside ? "octave " + info.n + " alone with its lattice" : "the sum of " + info.n + " of " + info.octs.length + " octaves") + (state.edge ? ", shifted so that the east and west edge is in the middle, where no seam shows" : "") + "; across that edge the noise steps by " + f3(info.E.seam) + ", against " + f3(info.E.inner) + " at most between other columns",
+    () => "A flat map of sea and land for a land share of " + state.land + "%: " + pct1(info.S.landMap) + " of the map and " + pct1(info.S.landSphere) + " of the sphere come out as land, with a histogram of the noise and the sea level as a line",
+    () => "A flat map of sea and land, darker the deeper and paler the higher, with the heights " + (state.pull ? "pulled" : "not pulled") + " towards " + (info.S.poleValue ? "land" : "sea level") + " at the poles, and a curve of how strong the pull is by latitude; " + pct1(info.S.landSphere) + " of the sphere is land",
+    () => "A flat map " + (state.inside ? "with each band of height in a flat colour" : "coloured by height: deep sea, sea, shallows, coast, land, pale land and snow") + ", with the land and sea colours drawn from the seed and a list of the bands",
+    () => (state.inside ? "The ice test as greys with the threshold as a line" : "The coloured flat map with ice at the poles and on high ground") + ": ice covers " + pct1(info.S.iceSphere) + " of the sphere for percent_ice " + state.ice + "%",
+    () => "Three pictures of the flat map: " + (info.S.shaders ? "the unshaded colour map, the normal map and the shine" : "the colours, the light from straight above and the colour map with the relief baked in") + (state.inside ? ", as a close-up of the middle" : ""),
+    () => (state.pole ? "The flat map and the 3D noise seen from above the north pole: the flat map stretches into spokes and the 3D noise doesn't" : "Two maps from the same seed, the flat map above and the 3D noise below, with different continents") + (state.inside ? ", shown as raw noise" : ""),
+    () => (state.inside ? "The cloud cover as greys" : "The surface map with the cloud map over it") + ": " + pct1(info.Cl.covered) + " of the sphere is more than half covered for percent_cloud " + state.cloud + "%, with " + (info.path === "3d" ? "3D noise" : "the flat map"),
+    () => (state.inside ? "The colour, normal, shine and cloud maps as stored" : "A lit planet turned " + state.turn + "° and tilted " + state.tilt + "°, with seas, land, ice" + (state.clouds ? " and clouds" : "")) + ", at " + DETAIL[state.detail - 1] + " with " + (info.path === "3d" ? "3D noise" : "the flat map"),
+  ][s]();
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ".");
+  view.classList.toggle("still", s !== S.PLANET || state.inside);
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = list => list.some(q => q >= state.lo && q <= state.hi);
+  const from = a => STEPS.map((_, i) => i).filter(i => i >= a);
+  const use = { detail: from(S.SEED), oct: [S.OCT], edge: [S.OCT], land: from(S.LAND), pull: [S.POLES], ice: from(S.ICE), pole: [S.P3D], p3d: [S.CLOUD, S.PLANET], cloud: [S.CLOUD, S.PLANET], clouds: [S.PLANET], turn: [S.PLANET], tilt: [S.PLANET] };
+  for (const id in use) { $(id + "Label").hidden = state.embed && !any(use[id]); $(id).disabled = !use[id].includes(s); }
+  $("spin").disabled = s !== S.PLANET || state.inside;
+  $("spin").setAttribute("aria-pressed", String(!!spinning)); $("spin").textContent = spinning ? "Stop" : "Spin";
+  const octs = flatOctaves(size).length;
+  $("seed").value = state.seed;
+  $("detail").value = String(state.detail);
+  $("oct").max = String(octs); $("oct").value = Math.min(state.oct, octs); $("octOut").textContent = Math.min(state.oct, octs) + " of " + octs;
+  $("edge").checked = state.edge;
+  $("land").value = state.land; $("landOut").textContent = state.land + "%";
+  $("pull").checked = state.pull;
+  $("ice").value = state.ice; $("iceOut").textContent = state.ice + "%";
+  $("pole").checked = state.pole;
+  $("p3d").value = state.p3d;
+  $("cloud").value = state.cloud; $("cloudOut").textContent = state.cloud + "%";
+  $("clouds").checked = state.clouds;
+  $("turn").value = state.turn; $("turnOut").textContent = state.turn + "°";
+  $("tilt").value = state.tilt; $("tiltOut").textContent = signed(state.tilt) + "°";
+  $("inside").checked = state.inside;
+  $("budget").textContent = [
+    () => "128 × 128 random numbers · " + info.octs.length + " octaves read them",
+    () => size + " × " + size + " pixels · " + info.n + " of " + info.octs.length + " octaves",
+    () => "percent_land " + state.land + "% · land on the sphere " + pct1(info.S.landSphere),
+    () => "pull " + (state.pull ? "on" : "off") + " · land on the sphere " + pct1(info.S.landSphere),
+    () => "sea drawn " + (info.S.C.draws === 1 ? "once" : info.S.C.draws + " times") + " · 7 bands of height",
+    () => "percent_ice " + state.ice + "% · under ice " + pct1(info.S.iceSphere) + " of the sphere",
+    () => DETAIL[state.detail - 1] + " · " + (info.S.shaders ? "a normal map with shine" : "relief baked into the colour"),
+    () => "flat " + info.A.W + " × " + info.A.H + ", " + info.fo.length + " octaves · 3D " + info.B.W + " × " + info.B.H + ", " + info.so.length + " octaves",
+    () => "percent_cloud " + state.cloud + "% · cloud map " + info.Cl.W + " × " + info.Cl.H,
+    () => DETAIL[state.detail - 1] + " · " + (info.path === "3d" ? "3D noise" : "flat map") + " · " + info.S.W + " × " + info.S.H,
+  ][s]();
+  const t = x => (x < 10 ? x.toFixed(1) : String(Math.round(x)));
+  $("summary").textContent = (made > 0.05 ? "maps made in " + t(made) + " ms · " : "") + "drawn in " + t(ms) + " ms";
+  syncLayout();
+  if (!quiet) writeHash();
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+function stopSpin() { if (spinning) cancelAnimationFrame(spinning); spinning = 0; }
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  $("reroll").addEventListener("click", () => {
+    const words = ["albedo", "basalt", "corona", "delta", "ecliptic", "fjord", "glacier", "harbour", "isthmus", "lagoon", "mesa", "nadir", "orbit", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  for (const id of ["oct", "land", "ice", "cloud", "turn", "tilt"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("detail").addEventListener("change", e => { state.detail = parseInt(e.target.value, 10); update(); });
+  $("p3d").addEventListener("change", e => { state.p3d = e.target.value; update(); });
+  for (const id of ["edge", "pull", "pole", "clouds", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  // Spin: the planet turns a degree a frame until it is stopped. The address is written when it stops.
+  $("spin").addEventListener("click", () => {
+    if (spinning) { stopSpin(); update(); return; }
+    const tick = () => { state.turn = (state.turn + 1) % 720; spinning = requestAnimationFrame(tick); update(true); };
+    spinning = requestAnimationFrame(tick);
+  });
+  // Dragging turns the planet.
+  let drag = null, frameId = 0;
+  const scale = () => view.width / view.getBoundingClientRect().width;
+  view.addEventListener("pointerdown", e => {
+    if (e.button || !lastView) return;
+    stopSpin();
+    drag = { x: e.clientX, y: e.clientY, turn: state.turn, tilt: state.tilt, moved: false };
+    try { view.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
+  });
+  view.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = (e.clientX - drag.x) * scale(), dy = (e.clientY - drag.y) * scale();
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+    drag.moved = true; view.classList.add("dragging");
+    const k = 180 / Math.PI / (lastView ? lastView.R : 200);
+    state.turn = ((Math.round(drag.turn - dx * k) % 720) + 720) % 720;
+    state.tilt = clamp(Math.round(drag.tilt + dy * k), -85, 85);
+    if (!frameId) frameId = requestAnimationFrame(() => { frameId = 0; update(true); });   // the address is written when the drag ends
+  });
+  const drop = () => { if (!drag) return; drag = null; view.classList.remove("dragging"); update(); };
+  view.addEventListener("pointerup", drop);
+  view.addEventListener("pointercancel", drop);
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this planet"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", () => update());
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
