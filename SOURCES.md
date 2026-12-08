@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1669 sources.
+1671 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -430,6 +430,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Josh Ge, Mapgen: Tunneling Algorithm (2014)](https://www.gridsagegames.com/blog/2014/06/mapgen-tunneling-algorithm/) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [general/agents](general/agents.md) | 2026-11-29 |
 | 7 | [Josh Ge, Roguelike Level Design Addendum: Procedural Layouts (2019)](https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-procedural-layouts/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 7 | [Josh Ge, Working with Seeds (2017)](https://www.gridsagegames.com/blog/2017/05/working-seeds/) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
+| 7 | [Keen Software House, SpaceEngineers source code (GitHub, archived; mods-only licence)](https://github.com/KeenSoftwareHouse/SpaceEngineers) | [examples/space-engineers](examples/space-engineers/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/randomness](general/randomness.md), [specific/meshes](specific/meshes/README.md), [specific/space](specific/space/README.md) | 2026-12-08 |
 | 7 | [KeeperRL 1.0 hotfix 19, campaign.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/campaign.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 7 | [KeeperRL 1.0 hotfix 19, campaign_builder.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/campaign_builder.cpp) | [examples/keeperrl](examples/keeperrl/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-02 |
 | 7 | [KeeperRL 1.0 hotfix 19, data_free/game_config/random_layouts.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/random_layouts.txt) | [examples/keeperrl](examples/keeperrl/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-02 |
@@ -459,6 +460,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Luanti Documentation, Map Generator Evolution](https://docs.luanti.org/about/history/mapgen-evolution/) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 7 | [Luo and Reiss, Procedural Music Generation Systems in Games (AES AIMLA 2025, arXiv)](https://arxiv.org/abs/2512.12834) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Making Discrete Overland Tiles](http://yonderinglands.blogspot.com/2018/01/making-discrete-overland-tiles.html) | [examples/wildermyth](examples/wildermyth/README.md), [general/sampling](general/sampling.md) | 2026-12-02 |
+| 7 | [Marek Rosa, Space Engineers: Super-large worlds, Procedural asteroids and Exploration (17 December 2014)](https://blog.marekrosa.org/2014/12/space-engineers-super-large-worlds_17/) | [examples/space-engineers](examples/space-engineers/README.md), [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md), [specific/space](specific/space/README.md) | 2026-12-08 |
 | 7 | [Maxim Gumin, MarkovJunior (GitHub)](https://github.com/mxgmn/MarkovJunior) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [McCoy, Treanor, Samuel, Reed, Mateas and Wardrip-Fruin, Social Story Worlds With Comme il Faut (IEEE TCIAIG 2014)](https://cs.uky.edu/~sgware/reading/papers/mccoy2014cif.pdf) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 7 | [MDN, Math.random()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/random) | [general/grammars](general/grammars.md), [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -1723,7 +1725,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2318 sources.
+2322 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2390,6 +2392,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Maleki and Zhao, PCG in Games: A Survey with Insights on Emerging LLM Integration](https://arxiv.org/abs/2410.15644) | [general/machine-learning](general/machine-learning.md), [general/reading-list](general/reading-list.md) | 2026-12-01 |
 | 5 | [Mao et al., Procedural Content Generation via Generative Artificial Intelligence (2024, journal 2026)](https://arxiv.org/abs/2407.09013) | [general/machine-learning](general/machine-learning.md) | 2026-12-01 |
 | 5 | [marder, Adjust playerPlacementRiver to group teams (2022)](https://gitea.wildfiregames.com/0ad/0ad/commit/f8ff908d7333fff988c23b2a13efa15761ec4c4c) | [examples/0-ad](examples/0-ad/README.md), [general/search-based](general/search-based.md) | 2026-12-02 |
+| 5 | [Marek Rosa, Space Engineers: full source code access, total modifications and 100,000 USD fund (14 May 2015)](https://blog.marekrosa.org/2015/05/space-engineers-full-source-code-access_40/) | [examples/space-engineers](examples/space-engineers/README.md) | 2026-12-08 |
 | 5 | [Mark Brown, How (and Why) Spelunky Makes its Own Levels (Game Maker's Toolkit, video)](https://www.youtube.com/watch?v=Uqk5Zf0tw3o) | [examples/spelunky](examples/spelunky/README.md), [general/showcase](general/showcase.md) | 2026-12-01 |
 | 5 | [Marshall Honorof, Hades exclusive: Supergiant explains why we love (and hate) roguelikes (Tom's Guide, 2021)](https://www.tomsguide.com/features/hades-exclusive-interview-supergiant) | [examples/hades](examples/hades/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 5 | [marukrap, Roguelike Development Resources (GitHub)](https://github.com/marukrap/RoguelikeDevResources) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -3559,6 +3562,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ludomotion, Unexplored Mithril Run on Steam](https://store.steampowered.com/app/633410/Unexplored_Mithril_Run/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Ludomotion, Unexplored The Dark Ritual on Steam](https://store.steampowered.com/app/913920/Unexplored_The_Dark_Ritual/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Major new Supreme Commander 2 patch reworks economy (PC Gamer, 2013)](https://www.pcgamer.com/major-new-supreme-commander-2-patch-reworks-economy-the-games-not-ours/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
+| 4 | [Marek Rosa, Statement on Space Engineers GitHub (4 August 2017)](https://blog.marekrosa.org/2017/08/statement-on-space-engineers-github/) | [examples/space-engineers](examples/space-engineers/README.md) | 2026-12-08 |
 | 4 | [Matei, Un-hardcoded the rmgen output path (2005)](https://gitea.wildfiregames.com/0ad/0ad/commit/c8dc599ab89a66626086e27ca73d40aed8eb47e4) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Maxis, Spore API sample creation file (model XML)](https://www.spore.com/static/model/500/226/147/500226147573.xml) | [examples/spore](examples/spore/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 4 | [Maxis, Spore API stats](https://www.spore.com/rest/stats) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -3953,6 +3957,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Proteus (video game)](https://en.wikipedia.org/wiki/Proteus_%28video_game%29) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Quake III Arena](https://en.wikipedia.org/wiki/Quake_III_Arena) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
 | 4 | [Wikipedia, SimCity 2000](https://en.wikipedia.org/wiki/SimCity_2000) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
+| 4 | [Wikipedia, Space Engineers](https://en.wikipedia.org/wiki/Space_Engineers) | [examples/space-engineers](examples/space-engineers/README.md) | 2026-12-08 |
 | 4 | [Wikipedia, Spaceship (cellular automaton)](https://en.wikipedia.org/wiki/Spaceship_%28cellular_automaton%29) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 4 | [Wikipedia, Spore Creature Creator](https://en.wikipedia.org/wiki/Spore_Creature_Creator) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Star Control II](https://en.wikipedia.org/wiki/Star_Control_II) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
@@ -4001,6 +4006,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Finn Brice, Forest Biome (Starbound dev blog, 2012)](https://playstarbound.com/forest-biome/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Game Developer, 2017](https://www.gamedeveloper.com/design/take-a-look-at-the-early-design-notes-that-led-to-i-rogue-legacy-i-) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 3 | [GameGrin, Space Engineers: Update 01.062 Brings Super Large Worlds (28 December 2014)](https://www.gamegrin.com/news/space-engineers-update-01.062-brings-super-large-worlds/) | [examples/space-engineers](examples/space-engineers/README.md) | 2026-12-08 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [John Walker, Impressions: Delver Alpha (Rock Paper Shotgun, 10 September 2013)](https://www.rockpapershotgun.com/impressions-delver-alpha) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 3 | [Justin Olivetti, Jukebox Heroes: Anarchy Online's soundtrack (Engadget, 2012)](https://www.engadget.com/2012-12-18-jukebox-heroes-anarchy-onlines-soundtrack.html) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |

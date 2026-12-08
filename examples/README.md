@@ -78,6 +78,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [No Man's Sky](no-mans-sky/README.md) (action-adventure, survival): a universe from one seed, with planets generated on demand from noise and voxels, and how updates regenerated it.
 - [Rain World](rain-world/README.md) (platform, survival): hand-made rooms filled with creatures that hunt, flee and go home whether or not the player is watching, simulated in full on the screen and more coarsely elsewhere, each built from one number.
 - [Rust](rust/README.md) (survival, multiplayer): an island generated anew at every wipe from a seed and a size, split into tiers by the quality of the loot, with hand-made monuments placed by trying many layouts, a ring road and rails that join them, and resources that respawn toward a target mix.
+- [Space Engineers](space-engineers/README.md) (sandbox, simulation): procedural asteroids made of filled and removed signed-distance shapes pushed in and out by noise, generated in cells near players at the level of detail needed, meshed by dual contouring and kept only when players change them, read from Keen's archived source code.
 
 ### Simulation
 
