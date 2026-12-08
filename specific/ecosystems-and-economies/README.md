@@ -30,6 +30,14 @@ The demo below simulates a toy region of creatures in the manner of Rain World: 
 
 </div>
 
+A landscape can also be given its plants and animals once, offline. Ecormier-Nocca et al. assume a steady state: each year deaths make up for growth, so no species can use more of another than that species' yearly growth, and what is left unused is the surplus. Each species scores a place, resource by resource, by the share of the place's yearly range that lies inside the species' fitness range, and the scarcest resource decides: the score is the lowest of these shares. The food chain is then solved level by level, from plants up, each level sharing out the surplus of the level below within confinement regions that cliffs, rivers or dense vegetation close off. Lowering a density spreads up and down the chain: fewer resources for the level above, more surplus left in the level below ([Ecormier-Nocca et al., 2021](https://www.cs.purdue.edu/homes/bbenes/papers/Nocca21ToG.pdf); [`ECO-1`](#ECO-1)).
+
+<div class="demo" data-demo="food-chain-landscape" data-step="6" data-steps="1-9" markdown>
+
+[Interactive demo: plants, herds and hunters that the land can feed, steps 1 to 9](../../demos/food-chain-landscape.html#step=6&steps=1-9)
+
+</div>
+
 **Economies.** Every game economy can be drawn as resources that flow between pools: sources make them, drains destroy them, converters turn one into another, and traders exchange them between players or parts of the game ([Dormans](https://cdn.aaai.org/ojs/12477/12477-52-16005-1-2-20201228.pdf)). The simplest generated market is a formula: Elite gives each good a base price, adds a factor times the system's economy, so that food is cheap in poor agricultural systems and dear in rich industrial ones, and adds a masked random byte, so that narcotics swing far more than food; the quantity on sale moves the other way ([Moxon, Market item prices](https://elite.bbcelite.com/deep_dives/market_item_prices_and_availability.html)). Vendors that react to trade keep a little state: a Minecraft villager raises its price for an item as demand for it grows, sells each offer a limited number of times, and restocks twice a day ([Minecraft Wiki, Trading](https://minecraft.wiki/w/Trading)). A full market simulates its traders: in Doran and Parberry's model, each agent produces goods by its role's rules, believes each price lies in a range, and narrows or shifts the range as its offers are accepted or rejected ([Doran and Parberry](https://ianparberry.com/pubs/econ.pdf)).
 
 The demo below runs Doran and Parberry's market of agents, with money kept in whole pence: roles and their rules, beliefs about prices, offers and the clearing house, bankruptcy, the economy's sources and drains, and many random rule sets with a filter that keeps those that behave ([`ECO-7`](#ECO-7), [`ECO-12`](#ECO-12), [`ECO-14`](#ECO-14)).

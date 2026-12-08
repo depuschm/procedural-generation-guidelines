@@ -34,6 +34,14 @@ The demo below follows one toy run from its record to its story: the chronicle o
 
 </div>
 
+**Sifting while it happens.** A sifter can also watch events as they happen, so that a story can be told while it is still playing out, as baseball commentators do. Winnow compiles each sifting pattern into an acceptor over a pool of partial matches. A new event that fits a match's next step forks it, and the original stays in the pool in case another event advances it later; an event that matches one of the pattern's unless-event clauses, such as the guest leaving town before the host harms them, kills it; any other event leaves it as it is. Winnow removes only completed and killed matches, so the authors suggest pruning the pool, for example by dropping matches that haven't advanced in the last K events, or every match that involves a character who has just died ([Kreminski et al., 2021](https://mkremins.github.io/publications/Winnow_AIIDE2021.pdf); [`QUEST-7`](../quests/README.md#QUEST-7)).
+
+<div class="demo" data-demo="story-sifting" data-step="5" data-steps="4-7" markdown>
+
+[Interactive demo: stories found while they happen, steps 4 to 7](../../demos/story-sifting.html#step=5&steps=4-7)
+
+</div>
+
 **Characters who remember.** For Middle-earth: Shadow of Mordor, de Plater's team listed the events that players would remember, and chose being killed by an enemy as the main "anchor". The game generates orcs unique to each player's game, tracks every fight, and shows the results as scars and as a shared history with the player, leaving the rest to the player's imagination ([GamesBeat, 2015](https://gamesbeat.com/shadow-of-mordors-nemesis-system-draws-from-burnout-football-and-an-architecture-book/)). The patent describes the parts: an enemy who kills the player may be promoted, an enemy who survives a defeat returns with a scar that matches how he was hurt, and his lines refer to the last meeting ([US 10,926,179](https://patents.google.com/patent/US10926179B2/en)). Talk of the Town goes further: each character keeps its own beliefs, each with a source and a strength, and can forget, misremember or lie ([Ryan et al., 2015](https://cdn.aaai.org/ojs/12825/12825-52-16341-1-2-20201228.pdf)). In Dwarf Fortress, news of an adventurer's deeds spreads as rumors from the people who saw them ([Dwarf Fortress Wiki, Rumor](https://dwarffortresswiki.org/index.php/Rumor)).
 
 The demo below runs a toy campaign against an army in the manner of the Nemesis system: the orc who kills the player rises, changes wait for a moment that hides them, captains come back with scars, and the last meeting chooses each captain's line ([`SIM-12`](../../general/simulation.md#SIM-12)).
