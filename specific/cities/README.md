@@ -155,6 +155,7 @@ The demo below fills the addresses of a hand-drawn floor plan with rooms in the 
 | [Cataclysm: Dark Days Ahead](../../examples/cataclysm-dda/README.md) | Grows each city's streets from a central crossroads, picks shops, parks and houses by their distance from the centre, and joins towns by a spanning tree of roads laid by a path search with terrain costs | [overmap.cpp](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap.cpp) |
 | [OpenXcom](../../examples/openxcom/README.md) | A city map gets a road from north to south half the time, from east to west a quarter of the time, and both otherwise, before its blocks are filled in | [OpenXcom, mapScripts.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/mapScripts.rul) |
 | [No Man's Sky](../../examples/no-mans-sky/README.md) | Since Frontiers (3.6, 2021), generates settlements with their own buildings, neighbourhood layouts, colour schemes and decoration, building each house only from the parts that players build bases with (Developer) | [Hello Games, Frontiers](https://www.nomanssky.com/frontiers-update/) |
+| [Bad News](../../examples/bad-news/README.md) | Talk of the Town cuts a plat of nine by nine blocks into lots and larger tracts with a quadtree, builds streets only as buildings need them, and places each new business by its nearness to the others, so that a downtown grows (Developer, 2018) | [Ryan](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) |
 
 ## Tutorials and further reading
 
