@@ -110,7 +110,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [James Ryan, Curating Simulated Storyworlds (PhD dissertation, UC Santa Cruz, 2018)](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) | [examples/hammurabi](examples/hammurabi/README.md), [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 8 | [Jarzynski and Olano, Hash Functions for GPU Rendering (JCGT 2020)](https://jcgt.org/published/0009/03/02/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Johnson, Yannakakis and Togelius, Cellular automata for real-time generation of infinite cave levels (PCG Workshop 2010)](https://julian.togelius.com/Johnson2010Cellular.pdf) | [general/cellular-automata](general/cellular-automata.md) | 2026-12-05 |
-| 8 | [Jordan Fisher, How to Make Insane, Procedural Platformer Levels (Cloudberry Kingdom, Game Developer, 2012)](https://www.gamedeveloper.com/design/how-to-make-insane-procedural-platformer-levels) | [general/showcase](general/showcase.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
+| 8 | [Jordan Fisher, How to Make Insane, Procedural Platformer Levels (Cloudberry Kingdom, Game Developer, 2012)](https://www.gamedeveloper.com/design/how-to-make-insane-procedural-platformer-levels) | [examples/cloudberry-kingdom](examples/cloudberry-kingdom/README.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 8 | [Joris Dormans, A Handcrafted Feel: 'Unexplored' Explores Cyclic Dungeon Generation](https://ctrl500.com/tech/handcrafted-feel-dungeon-generation-unexplored-explores-cyclic-dungeon-generation/) | [examples/unexplored](examples/unexplored/README.md), [general/grammars](general/grammars.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 8 | [Joris Dormans, Adventures in level design: generating missions and spaces for action adventure games](https://dl.acm.org/doi/10.1145/1814256.1814257) | [general/grammars](general/grammars.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
 | 8 | [Joris Dormans, Adventures in Level Design: Generating Missions and Spaces for Action Adventure Games (PCG workshop, 2010, free copy)](https://www.pcgworkshop.com/archive/dormans2010adventures.pdf) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
@@ -1695,7 +1695,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2289 sources.
+2293 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3267,6 +3267,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [CivFanatics, [Civ2] Land mass? Earth's age? Climate? (2018, quoting the manual)](https://forums.civfanatics.com/threads/land-mass-earths-age-climate-how-do-they-affect-terrains.635201/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [CivFanatics, Civilization VI Base Game Patch Notes (February 2018, repost)](https://forums.civfanatics.com/threads/base-game-patch-notes-february-2018.628045/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 4 | [Civilization Modding Wiki, CIV5Civilizations](https://modiki.civfanatics.com/index.php/CIV5Civilizations) | [examples/civilization](examples/civilization/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [Cloudberry Kingdom on Steam (store page, no longer for sale)](https://store.steampowered.com/app/210870/Cloudberry_Kingdom/) | [examples/cloudberry-kingdom](examples/cloudberry-kingdom/README.md) | 2026-12-08 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 25: Closed Alpha Conclusions (2021)](https://colepowered.com/shadows-of-doubt-devblog-25-closed-alpha-conclusions/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 3: Moving Forward (2018)](https://colepowered.com/shadows-of-doubt-devblog-3-moving-forward/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 41: 1.0! (2024)](https://colepowered.com/shadows-of-doubt-devblog-1-0/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -3709,6 +3710,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Samuel Horti, First-person roguelike Delver emerges from four years of Early Access this week (PC Gamer, 30 January 2018)](https://www.pcgamer.com/first-person-roguelike-delver-emerges-from-four-years-of-early-access-this-week/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Schweizer, How to Design a Simple Newsgame Authoring Tool (MediaShift, 2011)](https://mediashift.org/2011/03/how-to-design-a-simple-newsgame-authoring-tool066/) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
+| 4 | [Scott Nichols, Cloudberry Kingdom review (Xbox Live): Procedural ambition falls short (Digital Spy, 2013)](https://www.digitalspy.com/videogames/a502264/cloudberry-kingdom-review-xbox-live-procedural-ambition-falls-short/) | [examples/cloudberry-kingdom](examples/cloudberry-kingdom/README.md) | 2026-12-08 |
 | 4 | [Screeps API docs, Deposit](https://docs.screeps.com/api/#Deposit) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 4 | [Screeps API docs, Game.map.getRoomStatus](https://docs.screeps.com/api/#Game.map.getRoomStatus) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 4 | [Screeps API docs, Game.map.getWorldSize](https://docs.screeps.com/api/#Game.map.getWorldSize) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
@@ -3871,6 +3873,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Chucklefish](https://en.wikipedia.org/wiki/Chucklefish) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Civilization III](https://en.wikipedia.org/wiki/Civilization_III) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Civilization VII](https://en.wikipedia.org/wiki/Civilization_VII) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [Wikipedia, Cloudberry Kingdom](https://en.wikipedia.org/wiki/Cloudberry_Kingdom) | [examples/cloudberry-kingdom](examples/cloudberry-kingdom/README.md) | 2026-12-08 |
 | 4 | [Wikipedia, Deep Rock Galactic: Rogue Core](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Rogue_Core) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Deep Rock Galactic: Survivor](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Survivor) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Development of Spore](https://en.wikipedia.org/wiki/Development_of_Spore) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
@@ -3984,6 +3987,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [The Ur-Quan Masters source code at commit 3ec5f47, units.h (screen and map sizes)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/units.h?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
 | 3 | [Tom Senior, Terraria has received its last update (PC Gamer, 2012)](https://www.pcgamer.com/terraria-has-received-its-last-update-we-have-decided-that-it-is-time-to-move-on-says-dev/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Treanor, curriculum vitae (American University)](https://www.american.edu/uploads/docs/treanorcv1.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
+| 3 | [Tyler Fischer, Forgotten Wii U Game Stealth Released on Nintendo Switch 13 Years Later (ComicBook.com, 2026)](https://comicbook.com/gaming/news/forgotten-wii-u-game-stealth-released-on-nintendo-switch-13-years-later/) | [examples/cloudberry-kingdom](examples/cloudberry-kingdom/README.md) | 2026-12-08 |
 | 3 | [Unciv, initial commit](https://github.com/yairm210/Unciv/commit/45b4131c0b7c9aa9c63cfca26ac744056aa70b71) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 3 | [Video Dev Diary: Random Level Generation](https://www.pathofexile.com/forum/view-thread/55129) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-02 |
 | 3 | [Wollay, Xbox controller menus (2026)](https://wollay.com/blog/xbox-controller-menus/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |

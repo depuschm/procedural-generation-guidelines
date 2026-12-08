@@ -197,6 +197,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Ballblazer](examples/ballblazer/README.md) | Theme music improvised while the game plays by riffology, which strings together riffs that musicians wrote |
 |  | [Overgrowth](examples/overgrowth/README.md) | Characters animated from a few key poses, blended, fitted to speed, corrected by IK and balance, and active ragdolls weighted bone by bone, from open-source code |
 | Platform and adventure games | [Canabalt](examples/canabalt/README.md) | An endless city built one building at a time, with each gap, width and climb sized from the runner's current speed |
+|  | [Cloudberry Kingdom](examples/cloudberry-kingdom/README.md) | Fast platformer levels built block by block by a depth-first search that keeps a block only if a player AI can still reach it, with thousands of parameters behind one difficulty rating |
 |  | [Gibbon: Beyond the Trees](examples/gibbon-beyond-the-trees/README.md) | Procedural animation of a swinging gibbon in levels of detail, with each flight between handholds chosen by scoring random arcs |
 |  | [Heaven's Vault](examples/heavens-vault/README.md) | Conversations offered from over 10,000 written lines by a model of what the player knows, and generated artefacts with hand-written lines for those whose attributes match |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |
