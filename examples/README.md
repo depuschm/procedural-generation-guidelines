@@ -51,6 +51,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 ### Online role-playing games
 
 - [Ultima Online](ultima-online/README.md) (MMORPG): an early generated ecology, in which creatures were spawned from surplus resources and hunted by their needs, the economy of sources and drains that replaced it, and loot from budgets, in a hand-made world shared by thousands of players.
+- [Anarchy Online](anarchy-online/README.md) (MMORPG): endless music strung during play from more than 750 recorded samples by the transitions the composers wrote for each one, started on the beat, with a shortest path to the track of a new area or a fight, and fading to silence at regular intervals.
 
 ### Shooters
 

@@ -140,6 +140,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Veloren](examples/veloren/README.md) | A voxel world eroded and settled by simulation before play, from open-source code |
 |  | [Horizon Zero Dawn](examples/horizon-zero-dawn/README.md) | A hand-made landscape dressed during play on the GPU: a density map per asset from painted world maps, dithered into points by footprint |
 | Online role-playing games | [Ultima Online](examples/ultima-online/README.md) | An ecology of creatures spawned from surplus resources, the economy of sources and drains that replaced it, and loot from budgets |
+|  | [Anarchy Online](examples/anarchy-online/README.md) | Endless music strung during play from recorded samples by transitions the composers wrote, on the beat, with a shortest path to the track of a new area or fight |
 | Shooters | [Deep Rock Galactic](examples/deep-rock-galactic/README.md) | Caves carved from hand-made room templates and roughened by noise, with enemy pools and waves per mission |
 |  | [Left 4 Dead](examples/left-4-dead/README.md) | Hand-made maps and an AI Director that paces the Infected and places items during play from the Survivors' intensity |
 |  | [Risk of Rain 2](examples/risk-of-rain-2/README.md) | Directors that buy monsters, elites and chests from credit budgets that grow with time |

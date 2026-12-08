@@ -45,7 +45,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1632 sources.
+1633 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -61,6 +61,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Authoring Consistent Landscapes with Flora and Fauna](https://www.cs.purdue.edu/homes/bbenes/papers/Nocca21ToG.pdf) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 8 | [Bell, Text Elite (version 1.5, with C source)](http://www.iancgbell.clara.net/elite/text/index.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 8 | [Beyer, Implementation of a method for hydraulic erosion (bachelor's thesis, TU Munich, 2015, author's copy)](https://ardordeosis.github.io/implementation-of-a-method-for-hydraulic-erosion/thesis-beyer.pdf) | [general/simulation](general/simulation.md) | 2026-11-28 |
+| 8 | [Bjørn Arve Lagim, The Music of Anarchy Online: Creating Music for MMOGs (Gamasutra, 2002)](https://www.gamedeveloper.com/audio/the-music-of-i-anarchy-online-i-creating-music-for-mmogs) | [examples/anarchy-online](examples/anarchy-online/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-08 |
 | 8 | [Blackman and Vigna, xoshiro / xoroshiro generators and the PRNG shootout](https://prng.di.unimi.it/) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 8 | [Bob Nystrom, Rooms and Mazes: A Procedural Dungeon Generator](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) | [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-04 |
 | 8 | [Booth, GDC 2009](https://steamcdn-a.akamaihd.net/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
@@ -1684,7 +1685,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2280 sources.
+2284 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3173,6 +3174,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Alissa McAloon, How Supergiant weaves narrative rewards into Hades' cycle of perpetual death (Game Developer, 2020)](https://www.gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Amidst (Minecraft seed map)](https://github.com/toolbox4minecraft/amidst) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 4 | [amitp/mapgen (GitHub)](https://github.com/amitp/mapgen) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
+| 4 | [Anarchy Online (Wikipedia)](https://en.wikipedia.org/wiki/Anarchy_Online) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |
 | 4 | [Andrew Apted, About OBLIGE](https://oblige.sourceforge.net/doc_about.html) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 4 | [Angband 3.5.0, lib/edit/room_template.txt (GitHub)](https://github.com/angband/angband/blob/v3.5.0/lib/edit/room_template.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Angband 4.2.1, lib/gamedata/dungeon_profile.txt (GitHub)](https://github.com/angband/angband/blob/4.2.1/lib/gamedata/dungeon_profile.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -3329,6 +3331,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [FTL Wiki, Store (event)](https://ftl.fandom.com/wiki/Store) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [FTL: Hyperspace, documentation home](https://ftl-hyperspace.github.io/FTL-Hyperspace/en/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [FTL: Hyperspace, Features](https://ftl-hyperspace.github.io/FTL-Hyperspace/en/features/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 4 | [Funcom, Anarchy Online: Music Collection (Steam, 2017)](https://store.steampowered.com/app/663420/Anarchy_Online_Music_Collection/) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |
+| 4 | [Funcom, Anarchy Online: Shadowlands Blueprint #3 (GamesXtreme repost, undated)](https://www.gamesxtreme.com/article/1154/anarchy-online-shadowlands-blueprint-3) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |
 | 4 | [Game Developer, 2015](https://www.gamedeveloper.com/business/-i-darkest-dungeon-i-designing-for-despair-and-kicking-you-when-you-re-down) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [Game Developer, 2018 (Francis)](https://www.gamedeveloper.com/design/-i-into-the-breach-s-i-designers-explain-how-to-follow-up-from-a-hit-game) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Game Developer, 2019](https://www.gamedeveloper.com/design/behind-the-mashed-up-roguelike-charm-of-i-twinfold-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
@@ -3928,6 +3932,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [John Walker, Impressions: Delver Alpha (Rock Paper Shotgun, 10 September 2013)](https://www.rockpapershotgun.com/impressions-delver-alpha) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 3 | [Justin Olivetti, Jukebox Heroes: Anarchy Online's soundtrack (Engadget, 2012)](https://www.engadget.com/2012-12-18-jukebox-heroes-anarchy-onlines-soundtrack.html) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |
 | 3 | [Linjat CMakeLists.txt (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/CMakeLists.txt) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Linjat LICENSE (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/LICENSE) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Linjat README (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/README.md) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
